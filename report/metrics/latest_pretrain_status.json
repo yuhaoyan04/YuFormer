@@ -1,39 +1,39 @@
 {
-  "actual_lr_observations": 10472,
+  "actual_lr_observations": 10872,
   "attempt_id": "c5bc01ad619700958f8fdac0967605f2",
-  "checkpoint_receipt_count": 418,
+  "checkpoint_receipt_count": 434,
   "data_cursor_phase": {
-    "consumed_samples": 107008000,
+    "consumed_samples": 111104000,
     "frozen_sample_limits": [
       12207104,
       174868480,
       36620288
     ],
-    "latest_native_step": 104500,
+    "latest_native_step": 108500,
     "phase_index": 1,
     "stream": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/token_streams/pretrain-1t/stable.tokens.bin"
   },
   "final_capability_completed": false,
-  "labels_at_last_logged_step": 439143628800,
+  "labels_at_last_logged_step": 455920844800,
   "latest_validation_losses": {
-    "academic": 2.2848899364471436,
-    "aggregate": 2.2526586055755615,
-    "books": 2.5656473636627197,
-    "chinese": 2.8451194763183594,
-    "code": 1.0730178356170654,
-    "encyclopedia": 2.3117098808288574,
-    "math": 1.8266260623931885,
-    "multilingual": 2.458143711090088,
-    "qa": 2.269862413406372,
-    "web": 2.638911008834839
+    "academic": 2.2834362983703613,
+    "aggregate": 2.250511646270752,
+    "books": 2.5640640258789062,
+    "chinese": 2.8409876823425293,
+    "code": 1.0733509063720703,
+    "encyclopedia": 2.3075528144836426,
+    "math": 1.8252146244049072,
+    "multilingual": 2.4528698921203613,
+    "qa": 2.2691006660461426,
+    "web": 2.638028383255005
   },
-  "latest_validation_step": 104000,
-  "next_review_at": "2026-11-29T00:46:12.619001+00:00",
-  "original_review": "data/health/assistant-half-day-pretrain-review-20261128T1246.json",
-  "original_review_sha256": "2e13028c77e8775fbc2a97db0ce0de8dcafdb78fa435a25bd3b8982830063397",
+  "latest_validation_step": 108000,
+  "next_review_at": "2026-11-29T12:46:12.619001+00:00",
+  "original_review": "data/health/assistant-half-day-pretrain-review-20261129T0046.json",
+  "original_review_sha256": "8f127c3e01b1ef53ed1cffc26faf0f1e00d94b8c483d51b16a22d3a6bc491156",
   "phase": "stable",
-  "projected_completion_utc": "2026-12-16T21:15:51.011938+00:00",
-  "projected_total_days": 31.452445491002265,
+  "projected_completion_utc": "2026-12-16T19:42:24.719807+00:00",
+  "projected_total_days": 31.38755785060515,
   "qualifications": {
     "final-all-cpu-suites.json": {
       "source": "data/health/final-all-cpu-suites.json",
@@ -66,22 +66,24 @@
       "status": "PASS"
     }
   },
-  "regressed_domains": {},
-  "reviewed_at": "2026-11-28T12:46:35.050561+00:00",
+  "regressed_domains": {
+    "validation_metrics/domain/code/loss": 0.031040560925377214
+  },
+  "reviewed_at": "2026-11-29T00:46:27.907831+00:00",
   "schema_version": 1,
   "scope": "ACTUAL_CONTROL_AND_FIXED_HELDOUT_PROGRESS_NOT_FINAL_CAPABILITY_NOT_REPEATED_FULL_TENSOR_FINITE_SCAN",
   "sft_rl_training_completed": false,
-  "status": "PASS_HALF_DAY_OPERATIONAL_REVIEW",
+  "status": "HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION",
   "total_training_labels": 966254395392,
   "training_metrics": {
-    "grad_norm": 0.2378,
-    "log_timestamp_utc": "2026-11-28 12:42:57",
-    "loss": 2.32981,
+    "grad_norm": 0.2418,
+    "log_timestamp_utc": "2026-11-29 00:44:31",
+    "loss": 2.25349,
     "loss_is_finite": true,
     "memory_gib": 67.46,
-    "mfu_pct": 46.75,
-    "step": 104700,
-    "tps_per_device": 48485
+    "mfu_pct": 46.57,
+    "step": 108700,
+    "tps_per_device": 48301
   },
-  "whole_chain_remaining_days": 18.353815824926603
+  "whole_chain_remaining_days": 17.78899555164996
 }
