@@ -50,7 +50,7 @@ After a completed review, prefer `GH_CONFIG_DIR=/opt/yuformer-build/github-auth-
 
 Cleanup20261123 removed961files/13,661,559,135bytes from52obsolete caches/retired pre-calibration canary directories.391frozen dependencies unchanged; machine proof `report/metrics/cleanup_dependency_verification.json`, manifest `report/metrics/cleanup_20261123.json`. Training/weights/token streams/active releases untouched. Avoid broad deletion of data/ or all historical configs. Historical failure cases and referenced fixtures have a retention purpose.
 
-Current docs: `report/TECHNICAL_REPORT.md`, `report/metrics/README.md`, `docs/engineering/PLAYBOOK.md`, `docs/engineering/INCIDENTS.md`, `docs/engineering/REPOSITORY_MAINTENANCE.md`. Registry has44historical+18recent cases; append new facts with evidence and unresolved causes, do not invent completed SFT/RL results. User wants transferable full-pipeline engineering experience across future projects.
+Current docs: `report/TECHNICAL_REPORT.md`, `report/metrics/README.md`, `docs/engineering/PLAYBOOK.md`, `docs/engineering/INCIDENTS.md`, `docs/engineering/REPOSITORY_MAINTENANCE.md`. Registry has44historical+19recent cases; append new facts with evidence and unresolved causes, do not invent completed SFT/RL results. User wants transferable full-pipeline engineering experience across future projects.
 
 
 ### 2026-11-23T12:51:56.040119+00:00 —12h review HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION
@@ -126,3 +126,7 @@ Actual116680steps/489,391,390,720labels/phasestable/loss2.27696/TPS48470. 466nat
 ### 2026-11-30T12:46:27.623783+00:00 —12h review HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION
 
 Actual120680steps/506,168,606,720labels/phasestable/loss2.28172/TPS48506. 482nativecontrolreceipts250..120500 independentlyverified;12070LRscalarsmatched;actualcursorstreamstable.tokens.bin. Fixedvalidation[116000, 118000, 120000],latestaggregate2.242680550,change-0.06%,domainregressions{"validation_metrics/domain/academic/loss": 0.04316702152573626, "validation_metrics/domain/code/loss": 0.014047092235180969, "validation_metrics/domain/multilingual/loss": 0.21548708914225223};prefixesSHAandindependentreadPASS.8GPUECC0,memoryfailcnt4,sourceAF54 unchanged. Forecast31.1915days/remaining16.0929days includes4KWSD/16K/64K. Evidence `data/health/assistant-half-day-pretrain-review-20261130T1246.json`,SHAc22ee1c94a76837266d1428a859c2038761ae1dcdc0228ad94869cf67d78d0fc;report `report/PRETRAIN_HALF_DAY_REVIEW_20261130T1246.md`. Next2026-12-01T00:46:12.619001+00:00,no pollingbetween.
+
+## Additional user-requested quality audit2026-11-30
+
+See report/INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md and P019OPEN_EVALUATION_COVERAGE_GAP. Actual fixedheldout120000CE2.24268055/PPL9.41854, all9domains improve vs100000. Sparse stable log7sigma proxy4498points: loss0flags,gradient8flags, including preclip2.1612/1.6015 at78660/100640; nextloggednorms normal, cause unknown. Public downstream and per-document CI remain unmeasured; independent baseline100000/candidate120000native evaluation plan is specification only. No GPU work scheduled or launched, no change to frozen capability gate. Original monitoring cadence unchanged.

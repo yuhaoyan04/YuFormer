@@ -724,6 +724,22 @@
           "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261130T1246.md"
         }
       ]
+    },
+    {
+      "id": "P019",
+      "stage": "evaluation",
+      "title": "低验证PPL尚不能证明公开下游能力达标",
+      "status": "OPEN_EVALUATION_COVERAGE_GAP",
+      "symptom": "正式训练超过500B labels，固定九域CE/PPL长期改善，但未完成当前生产模型的公开下游任务评测及逐样本CI；不能判断相对同规模模型的能力水平。",
+      "root_cause": "周期验证只输出64窗口/域聚合CE；公开任务adapter/数据准入和独立计算尚未完成，不能用预启动资格或未来长阶段计划填补真实能力结果。",
+      "action": "以OLMo2/SmolLM2/DCLM原文对照，计算真实CE→PPL及日志尖峰代理；明确局部回退和8个梯度标记，提出保留100000/120000checkpoint的同协议独立补测。未抢占GPU、未改配方或冻结门禁。",
+      "validation": "61个固定验证点重算等域宏平均；120000 CE2.24268055/PPL9.418544，九域相对100000均改善。日志前缀绑定SHA、去除rank重复，训练loss7sigma代理0/4498，梯度8/4498；两个裁剪前梯度点>1并后续回到范围，根因未定。公开任务成绩和逐文档CI仍未测。",
+      "reusable_rule": "分别核对优化、语言建模、下游任务和系统可靠性；PPL是exp自然对数CE，跨tokenizer不可直接排名；使用真实文本bytes计算BPB。记录空缺，不用loss替代准确率或代码通过率。",
+      "evidence": [
+        "report/INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md",
+        "report/metrics/industry_quality_comparison_20261130.json",
+        "report/metrics/downstream_diagnostic_plan_20261130.json"
+      ]
     }
   ],
   "future_scope": "SFT/RL checks in PLAYBOOK are contracts and planned qualification, not completed training results."

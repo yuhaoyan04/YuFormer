@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 18 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 19 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | P016 | validation | books短窗小幅回升 | OPEN_OBSERVATION |
 | P017 | repository | 旧归档进入待提交集合和远端写权限不足 | RESOLVED_CLEANUP_AND_REMOTE_SNAPSHOT_VERIFIED |
 | P018 | validation | 多域短窗回升与比较基准不一致 | OPEN_OBSERVATION |
+| P019 | evaluation | 低验证PPL尚不能证明公开下游能力达标 | OPEN_EVALUATION_COVERAGE_GAP |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -296,6 +297,20 @@
 后续测量（2026-11-30T12:46:27.623783+00:00）：120000相对116000，academic/code/multilingual分别回升0.043167%/0.014047%/0.215487%；code和multilingual最新均低于118000。聚合2.243932009→2.244335890→2.242680550，最新相对窗口起点下降0.055771%。482份断点控制记录、12070个实际LR标量、stable游标及固定验证前缀通过；未发现对应配置/恢复错误，根因仍未知。固定64样本不提供此处置信区间，保持attention和冻结配方，不把旧域计数当作新窗口实测，下一半日复核跟进；最终质量门禁不变。 见 `report/PRETRAIN_HALF_DAY_REVIEW_20261130T1246.md`。
 
 证据：`report/PRETRAIN_HALF_DAY_REVIEW_20261123T1246.md`, `report/PRETRAIN_DOMAIN_VALIDATION_FOLLOWUP_20261123T1246.md`, `report/metrics/domain_validation_followup_20261123T1246.json`。
+
+## P019 低验证PPL尚不能证明公开下游能力达标
+
+**症状：** 正式训练超过500B labels，固定九域CE/PPL长期改善，但未完成当前生产模型的公开下游任务评测及逐样本CI；不能判断相对同规模模型的能力水平。
+
+**根因/未知项：** 周期验证只输出64窗口/域聚合CE；公开任务adapter/数据准入和独立计算尚未完成，不能用预启动资格或未来长阶段计划填补真实能力结果。
+
+**处置：** 以OLMo2/SmolLM2/DCLM原文对照，计算真实CE→PPL及日志尖峰代理；明确局部回退和8个梯度标记，提出保留100000/120000checkpoint的同协议独立补测。未抢占GPU、未改配方或冻结门禁。
+
+**验证与范围：** 61个固定验证点重算等域宏平均；120000 CE2.24268055/PPL9.418544，九域相对100000均改善。日志前缀绑定SHA、去除rank重复，训练loss7sigma代理0/4498，梯度8/4498；两个裁剪前梯度点>1并后续回到范围，根因未定。公开任务成绩和逐文档CI仍未测。
+
+**可复用规则：** 分别核对优化、语言建模、下游任务和系统可靠性；PPL是exp自然对数CE，跨tokenizer不可直接排名；使用真实文本bytes计算BPB。记录空缺，不用loss替代准确率或代码通过率。
+
+证据：`report/INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md`, `report/metrics/industry_quality_comparison_20261130.json`, `report/metrics/downstream_diagnostic_plan_20261130.json`。
 
 ## 历史案例索引
 

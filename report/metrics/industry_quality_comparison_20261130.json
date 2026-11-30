@@ -1,0 +1,224 @@
+{
+  "aggregate_increases": [
+    [
+      62000,
+      64000,
+      0.0028390884399414062
+    ],
+    [
+      88000,
+      90000,
+      0.0005700588226318359
+    ],
+    [
+      110000,
+      112000,
+      0.00024390220642089844
+    ],
+    [
+      116000,
+      118000,
+      0.0004038810729980469
+    ]
+  ],
+  "aggregate_milestones": [
+    {
+      "labels": 50331648000,
+      "loss": 2.768414258956909,
+      "ppl": 15.9333478028398,
+      "step": 12000
+    },
+    {
+      "labels": 167772160000,
+      "loss": 2.3644351959228516,
+      "ppl": 10.63802871841256,
+      "step": 40000
+    },
+    {
+      "labels": 335544320000,
+      "loss": 2.2785143852233887,
+      "ppl": 9.762166812123041,
+      "step": 80000
+    },
+    {
+      "labels": 419430400000,
+      "loss": 2.2556278705596924,
+      "ppl": 9.541282119996186,
+      "step": 100000
+    },
+    {
+      "labels": 503316480000,
+      "loss": 2.242680549621582,
+      "ppl": 9.418544355413585,
+      "step": 120000
+    }
+  ],
+  "analysis_tool_sha256": "c1c7231125c70e3ccc4421f7c7c23178b867820b28ae2d4ca7c84b36b70f02de",
+  "analyzed_at": "2026-11-30T16:24:12.256722+00:00",
+  "gradient_followup": {
+    "following_logged_norm": {
+      "100660": 0.2055,
+      "78680": 0.2584
+    },
+    "interpretation": "Clipping path before optimizer step confirmed in pinned trainer; gradient spikes are observed preclip norms, not postclip failure evidence. Sparse logs do not reveal skipped-step rate, update norm or per-update tails. Cause unresolved.",
+    "logged_preclip_norm_exceeding1_at_flagged_points": {
+      "100640": 1.6015,
+      "78660": 2.1612
+    }
+  },
+  "last20k_labels_gain": {
+    "labels": 83886080000,
+    "loss_delta": -0.012947320938110352,
+    "ppl_change_percent": -1.2863864943828864
+  },
+  "latest_domains": [
+    {
+      "delta_loss_vs100000": -0.008101701736450195,
+      "domain": "academic",
+      "loss": 2.2792890071868896,
+      "ppl": 9.769731730544782,
+      "relative_ppl_change_vs100000_percent": -0.8068971401052554
+    },
+    {
+      "delta_loss_vs100000": -0.013191699981689453,
+      "domain": "books",
+      "loss": 2.556929111480713,
+      "ppl": 12.896153794956271,
+      "relative_ppl_change_vs100000_percent": -1.3105070854360978
+    },
+    {
+      "delta_loss_vs100000": -0.018694162368774414,
+      "domain": "chinese",
+      "loss": 2.8299965858459473,
+      "ppl": 16.945402970226027,
+      "relative_ppl_change_vs100000_percent": -1.852051029244119
+    },
+    {
+      "delta_loss_vs100000": -0.0065947771072387695,
+      "domain": "code",
+      "loss": 1.0685882568359375,
+      "ppl": 2.911266636733625,
+      "relative_ppl_change_vs100000_percent": -0.6573079288319479
+    },
+    {
+      "delta_loss_vs100000": -0.01701951026916504,
+      "domain": "encyclopedia",
+      "loss": 2.2966043949127197,
+      "ppl": 9.940371506930068,
+      "relative_ppl_change_vs100000_percent": -1.68754965758896
+    },
+    {
+      "delta_loss_vs100000": -0.012377619743347168,
+      "domain": "math",
+      "loss": 1.8161203861236572,
+      "ppl": 6.14796040975752,
+      "relative_ppl_change_vs100000_percent": -1.2301332085687378
+    },
+    {
+      "delta_loss_vs100000": -0.017503976821899414,
+      "domain": "multilingual",
+      "loss": 2.4455718994140625,
+      "ppl": 11.53714579940008,
+      "relative_ppl_change_vs100000_percent": -1.7351672160086775
+    },
+    {
+      "delta_loss_vs100000": -0.011884927749633789,
+      "domain": "qa",
+      "loss": 2.2608821392059326,
+      "ppl": 9.591546515163191,
+      "relative_ppl_change_vs100000_percent": -1.1814580960459844
+    },
+    {
+      "delta_loss_vs100000": -0.011158227920532227,
+      "domain": "web",
+      "loss": 2.6301424503326416,
+      "ppl": 13.875746366038085,
+      "relative_ppl_change_vs100000_percent": -1.1096205795382361
+    }
+  ],
+  "limitations": [
+    "No per-example/document validation NLL or confidence intervals in periodic receipts.",
+    "No completed current-production public downstream benchmark suite found; quality relative to peers unestablished.",
+    "Training loss uses the actual web-heavy mixture; validation uses equal-domain weights; their gap cannot establish overfitting.",
+    "Tokenizer/context/data differ across external models; no comparable absolute PPL target or validated final-loss forecast.",
+    "Logged sampled gradient norm is not a full per-update or parameter-update norm audit."
+  ],
+  "ppl_formula": "exp(token-average natural-log cross entropy); exp(equal-domain macro CE) is geometric mean of domain PPL, not arithmetic mean; equal target-token counts are required for pooled equivalence.",
+  "recent1000_displayed_points": {
+    "grad_norm": {
+      "max": 0.638,
+      "mean": 0.2447002,
+      "min": 0.1963
+    },
+    "loss": {
+      "max": 2.3965,
+      "mean": 2.27733925,
+      "min": 2.18383
+    },
+    "mfu": {
+      "max": 47.02,
+      "mean": 46.72057,
+      "min": 45.56
+    },
+    "tps": {
+      "max": 48767,
+      "mean": 48454.553,
+      "min": 47249
+    }
+  },
+  "sources": [
+    {
+      "title": "OLMo2 stability and downstream/heldout methodology",
+      "url": "https://arxiv.org/html/2501.00656v3"
+    },
+    {
+      "title": "SmolLM2 WSD and stage evaluations",
+      "url": "https://arxiv.org/html/2502.02737v1"
+    },
+    {
+      "title": "DCLM evaluation protocol",
+      "url": "https://arxiv.org/html/2406.11794v1"
+    },
+    {
+      "title": "HuggingFace perplexity definition and context sensitivity",
+      "url": "https://huggingface.co/docs/transformers/perplexity"
+    }
+  ],
+  "spike_proxy": {
+    "grad_norm": {
+      "evaluated_logged_points": 4498,
+      "flagged_count": 8,
+      "flagged_steps": [
+        35780,
+        41580,
+        43480,
+        51660,
+        78660,
+        100640,
+        109380,
+        120860
+      ],
+      "scope": "Descriptive OLMo-style7sigma proxy on every20-update displayed points, previous1000points; not official OLMo per-update spike score. All-rank duplicate lines collapsed; unlogged updates unobserved."
+    },
+    "loss": {
+      "evaluated_logged_points": 4498,
+      "flagged_count": 0,
+      "flagged_steps": [],
+      "scope": "Descriptive OLMo-style7sigma proxy on every20-update displayed points, previous1000points; not official OLMo per-update spike score. All-rank duplicate lines collapsed; unlogged updates unobserved."
+    }
+  },
+  "status": "DESCRIPTIVE_OPTIMIZATION_IMPROVES_DOWNSTREAM_UNMEASURED",
+  "targets_per_domain": 262144,
+  "training_log_prefix": {
+    "bytes": 16876568,
+    "latest_step": 121880,
+    "nonfinite_displayed_metrics": 0,
+    "path": "report/logs/authorized-pretrain/full_pretrain.log",
+    "sha256": "1af0d95f84c8bd66ad3d7bc5f915c2314a0311d60096cd17c59e3ec422be5876",
+    "unique_displayed_points": 6095
+  },
+  "validation_csv_sha256": "981e10af294d8f4a52950c1ab7b1716b54b2b29812413327ae8a64dc6cbb1e05",
+  "validation_point_count": 61,
+  "validation_samples_per_domain": 64,
+  "validation_step": 120000
+}
