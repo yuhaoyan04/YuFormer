@@ -1,3 +1,13 @@
+当前运行状态（2026-11-30T00:46:30.050970+00:00）：**正式八卡1.5166B pretrain半日检查PASS_HALF_DAY_OPERATIONAL_REVIEW。** 最新116680步/loss2.27696，累计489,391,390,720labels，phase=stable，TPS48470每卡，CUDA峰值67.46GiB。原生数据游标对应stable.tokens.bin。
+
+466份250..116500原生结构/完整控制状态验收独立复核，11670个实际LR标量匹配，无数值/源/控制告警。最新116000固定九域aggregate2.243932009，相对112000变化-0.23%；域回退观测{}。事件prefix独立SHA及重读PASS。报告PRETRAIN_HALF_DAY_REVIEW_20261130T0046.md，机器证据assistant-half-day-pretrain-review-20261130T0046.json，SHAca456d4dc7c19af8f9963b15f2e709f001dd59a0f521a0c2a555e9c0b434faaf。当前是早期heldout进展，不是最终能力完成。
+
+八卡ECC0、显存读数详见本次机器证据，历史memory.failcnt4未增，同c5bc attempt/sourceAF54。总预算966254395392labels含4K WSD/16K/64K，90%duty保守总工期31.255天、剩余16.656天，预计2026-12-16T16:30:57.047898+00:00完成，目标33天。114冻结输入coordinator仍等待完整4K，长阶段未开始；严禁热改执行源或在active run调用finalcollector。按用户每12h汇总，下次2026-11-30T12:46:12.619001+00:00。
+
+以下为历史时点记录；以上及实时health为准。
+
+---
+
 当前运行状态（2026-11-29T12:46:34.080447+00:00）：**正式八卡1.5166B pretrain半日检查HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION。** 最新112700步/loss2.22707，累计472,698,060,800labels，phase=stable，TPS48507每卡，CUDA峰值67.46GiB。原生数据游标对应stable.tokens.bin。
 
 450份250..112500原生结构/完整控制状态验收独立复核，11272个实际LR标量匹配，无数值/源/控制告警。最新112000固定九域aggregate2.248996496，相对108000变化-0.07%；域回退观测{"validation_metrics/domain/multilingual/loss": 0.5466908214767363}。事件prefix独立SHA及重读PASS。报告PRETRAIN_HALF_DAY_REVIEW_20261129T1246.md，机器证据assistant-half-day-pretrain-review-20261129T1246.json，SHAeab9f96d9cd6c7dad83417bd1101fc12a9a88216fe88bd6215cdce66d6a5ca9e。当前是早期heldout进展，不是最终能力完成。
