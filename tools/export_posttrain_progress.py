@@ -13,17 +13,24 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main(args):
-    base=ROOT/'data/posttrain';acquisitions=[];sources=[]
+    base=ROOT/'data/posttrain';acquisitions=[];sources=[];declared_assets=set();verified_assets=set()
     for name in ['preparation-20261204-v1','chinese-addon-20261204-v1','benchmark-references-20261204-v1',
         'code-reward-addon-20261204-v1','code-benchmark-addon-20261204-v1','taco-addon-20261204-v1','taco-benchmark-20261204-v1',
-        'longwriter-addon-20261204-v1','infinity-authorized-addon-20261204-v1']:
+        'longwriter-addon-20261204-v1','infinity-authorized-addon-20261204-v1',
+        'infinity-core-gen-addon-20261204-v1','benchmark-expanded-addon-20261204-v1']:
         p=base/name/'download_status.json'
         if not p.exists():continue
         state=json.loads(p.read_text());lock=json.loads((p.parent/'source_assets.lock.json').read_text())
         verified_bytes=0
         for asset in lock['assets']:
+            identity=(asset['repo'],asset['revision'],asset['file']);declared_assets.add(identity)
             f=p.parent/'raw'/asset['source_id']/asset['revision']/asset['file']
-            if f.with_name(f.name+'.receipt.json').is_file():verified_bytes+=asset['bytes']
+            receipt=f.with_name(f.name+'.receipt.json')
+            if receipt.is_file():
+                proof=json.loads(receipt.read_text())
+                if (proof['status']=='VERIFIED_DOWNLOAD' and f.is_file() and f.stat().st_size==asset['bytes']
+                        and (not asset['sha256'] or proof['actual_sha256']==asset['sha256'])):
+                    verified_bytes+=asset['bytes'];verified_assets.add(identity)
         acquisitions.append({'attempt':name,'status':state['status'],'completed':state['completed'],
             'total':state['total'],'declared_total_bytes':state['total_bytes'],'verified_bytes':verified_bytes,
             'errors':state.get('errors',[]),'lock_sha256':sha(p.parent/'source_assets.lock.json')})
@@ -50,6 +57,12 @@ def main(args):
     packed=snapshot('qualifications/packed-full-accounting-20261204-v1.json')
     hf_access=snapshot('hf-account-access-20261204.json')
     infinity=snapshot('infinity-prepared-20261204-v1/preparation_status.json')
+    variants={k:snapshot(p+'/preparation_status.json') for k,p in (
+        ('7M_core','infinity-core-prepared-20261204-v1'),('Gen','infinity-gen-prepared-20261204-v1'))}
+    metadata_inventory=snapshot('qualifications/infinity-core-gen-metadata-inventory-20261204-v1.json')
+    additional_benchmarks=snapshot('additional-benchmark-audit-20261204-v1/audit_status.json')
+    extension_pipeline=snapshot('extension-pipeline-20261204-v2/controller_status.json')
+    cache_advice_v2=snapshot('qualifications/completed-posttrain-cache-advice-20261204-v2.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -76,12 +89,18 @@ def main(args):
         'longwriter_source_preparation':longwriter,
         'short_prompt_review_recovery':short_recovery,
         'hf_account_access':hf_access,'infinity_source_preparation':infinity,
+        'infinity_variant_preparation':variants,'infinity_variant_metadata_inventory':metadata_inventory,
+        'additional_benchmark_audit':additional_benchmarks,'expanded_candidate_pipeline':extension_pipeline,
+        'completed_posttrain_artifact_cache_advice':cache_advice_v2,
+        'unique_upstream_asset_coverage':{'declared':len(declared_assets),'verified':len(declared_assets & verified_assets),
+            'missing':len(declared_assets-verified_assets),'identity':'repo/revision/file; not unique rows or tokens'},
         'packed_full_accounting':packed,'online_rl_durable_cpu':durable,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
         'production_sft_started':False,'production_rl_started':False,'final_data_release_issued':False,
         'remaining_gates':['independent selected-pool reservation/schema/hash audit; full-pool curation scans completed',
+            'expanded MMLU/MMLU-Pro overlap recuration and whole-pool independent audit; baseline candidate packs not approved',
             'broader near-duplicate/semantic/content review beyond completed declared canonical scans',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
@@ -93,6 +112,7 @@ def main(args):
     passed=sum(a['completed'] for a in acquisitions);total=sum(a['total'] for a in acquisitions)
     lines=['# 后训练并行准备进度（2026-12-04）','',f"采样时间：{public['sampled_at']}。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。",'',
         f"逐attempt已校验下载 **{passed}/{total}** 个资产，约 **{sum(a['verified_bytes'] for a in acquisitions)/1e9:.3f} GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。",'',
+        f"按repo/revision/file去重的资产覆盖：{len(declared_assets & verified_assets)}/{len(declared_assets)}，尚未验证{len(declared_assets-verified_assets)}。这仅去掉重复文件清单，不代表内容/行级去重；历史失败分片由独立授权attempt补齐。",'',
         f"**{q['passed']}项CPU测试通过**（{q['duration_seconds']}秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。",'',
         '## 数据处理快照','', '| 来源尝试 | 状态 | 实际源行数 |','|---|---|---:|']
     lines += [f"| {s['attempt']} | {s['status']} | {s['source_rows']} |" for s in sources]
@@ -110,6 +130,15 @@ def main(args):
     if longwriter:lines += ['',f"LongWriter独立源处理：{longwriter['status']}，已对账{longwriter.get('counts',{}).get('source_rows',0)}行；目的标签显式映射统一schema，超32K保留review且不截断，尚未全局治理/合入。"]
     if hf_access:lines += ['',f"HF官方隔离OAuth登录与固定revision文件访问：{hf_access['status']}。未导出任何凭据。"]
     if infinity:lines += ['',f"Infinity补充源：{infinity['status']}，已处理{infinity.get('counts',{}).get('source_rows',0):,}/{infinity.get('expected_parquet_rows',0):,}行。独立包装器复用现有adapter，sole-length drop保留review，终态前全量schema/输出计数复核；CC-BY-SA-4.0来源许可独立保留，尚未全局合入。"]
+    if metadata_inventory:
+        for name,profile in metadata_inventory['profiles'].items():
+            zh=sum(v for k,v in profile['languages'].items() if k.startswith('zh'))
+            lines += ['',f"新增{name}全量metadata：{profile['rows']:,}行，上游中文标签{zh:,}行（{zh/profile['rows']:.2%}）；不是独立语言验证或assistant token比例。"]
+        lines += ['', '0625实际中文上游标签仅8077/659808（1.224%），不能把目录级中英标签当成中文补充已达标。7M_core原始子来源19个，保留逐记录来源元数据并待许可/质量复核；Gen原始source=Subjective。']
+    for name,variant in variants.items():
+        if variant:lines += ['',f"{name}结构处理：{variant['status']}，已处理{variant.get('counts',{}).get('source_rows',0):,}/{variant.get('expected_parquet_rows',0):,}行；独立source_id，不与0625混为一份来源配额。"]
+    if additional_benchmarks:lines += ['',f"新增MMLU/MMLU-Pro全池扫描：{additional_benchmarks['status']}，当前计数{json.dumps(additional_benchmarks.get('counts',{}),sort_keys=True)}。已实证存在旧候选训练题与heldout完整正文重叠，P035保持BLOCKED并需新一轮curation；现有packing计数PASS不等于数据可训练。非终态计数只是已扫描前缀。"]
+    if extension_pipeline:lines += ['',f"扩展候选流水线：{extension_pipeline['status']}；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]

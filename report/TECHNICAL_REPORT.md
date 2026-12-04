@@ -92,3 +92,6 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 ## 并行后训练准备
 
 公开后训练数据治理、SFT/RL CPU实现及待完成资格见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。CPU机制通过不等于正式1.52B后训练或GPU吞吐通过；正式训练完成标记继续保留为false。
+
+
+2026-12-04后训练准备增量：已验证250/250唯一来源文件资产；145项SFT/RL CPU检查及独立6项候选DAG检查通过，正式SFT/RL尚未开始。原8K训练候选956513条/989018729监督目标已完成全二进制/ID/混合窗口审计；扩展MMLU/MMLU-Pro覆盖后，全1018347条候选中11506条保守策略命中需复核，旧pack被明确阻止准入。V2源归并/13类基准curation/独立审计正在排队，后续还须完成assistant token配比、语义/近重复与GPU资格。完整[扫描回执](metrics/posttrain_additional_benchmark_audit_20261204_v1.json)保留其声明范围，不把字符串策略命中率当成语义污染率。

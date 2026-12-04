@@ -1,10 +1,12 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T16:23:50.568086+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-04T17:16:16.777534+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
-逐attempt已校验下载 **217/224** 个资产，约 **15.097 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
+逐attempt已校验下载 **256/263** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
-**141项CPU测试通过**（53.82秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
+按repo/revision/file去重的资产覆盖：250/250，尚未验证0。这仅去掉重复文件清单，不代表内容/行级去重；历史失败分片由独立授权attempt补齐。
+
+**145项CPU测试通过**（55.25秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
 
 ## 数据处理快照
 
@@ -44,11 +46,25 @@ LongWriter独立源处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE�
 
 HF官方隔离OAuth登录与固定revision文件访问：HF_ACCOUNT_AND_PINNED_INFINITY_FILE_ACCESS_VERIFIED。未导出任何凭据。
 
-Infinity补充源：BUILDING_STRUCTURAL_CANDIDATE，已处理317,000/659,808行。独立包装器复用现有adapter，sole-length drop保留review，终态前全量schema/输出计数复核；CC-BY-SA-4.0来源许可独立保留，尚未全局合入。
+Infinity补充源：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理659,808/659,808行。独立包装器复用现有adapter，sole-length drop保留review，终态前全量schema/输出计数复核；CC-BY-SA-4.0来源许可独立保留，尚未全局合入。
+
+新增infinity_core全量metadata：1,483,097行，上游中文标签89,233行（6.02%）；不是独立语言验证或assistant token比例。
+
+新增infinity_gen全量metadata：1,456,927行，上游中文标签306,149行（21.01%）；不是独立语言验证或assistant token比例。
+
+0625实际中文上游标签仅8077/659808（1.224%），不能把目录级中英标签当成中文补充已达标。7M_core原始子来源19个，保留逐记录来源元数据并待许可/质量复核；Gen原始source=Subjective。
+
+7M_core结构处理：BUILDING_STRUCTURAL_CANDIDATE，已处理766,000/1,483,097行；独立source_id，不与0625混为一份来源配额。
+
+Gen结构处理：BUILDING_STRUCTURAL_CANDIDATE，已处理496,000/1,456,927行；独立source_id，不与0625混为一份来源配额。
+
+新增MMLU/MMLU-Pro全池扫描：ADDITIONAL_BENCHMARK_OVERLAPS_REQUIRE_RECURATION_NOT_TRAINING_RELEASE，当前计数{"files": 49, "records": 1018347, "review_required": 11506}。已实证存在旧候选训练题与heldout完整正文重叠，P035保持BLOCKED并需新一轮curation；现有packing计数PASS不等于数据可训练。非终态计数只是已扫描前缀。
+
+扩展候选流水线：WAITING_FOR_DEPENDENCIES；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。
 
 旧源length-only drop重建：SHORT_PROMPT_REVIEW_POOL_RECONSTRUCTED_NOT_TRAINING_RELEASE，计数{"alpaca_zh": 1374, "belle_zh": 555, "opencoder": 3}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。
 
-TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理11940/25443行、1576条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
+TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理13360/25443行、1766条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
 
 真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异0.0；对独立串行目标差异4.66e-10。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。
 

@@ -48,7 +48,8 @@ def benchmark_rows(source, path):
 def question(source, row):
     field = {'gsm8k_eval':'question', 'math500_eval':'problem', 'humaneval_eval':'prompt',
              'ifeval_eval':'prompt', 'ceval_eval':'question', 'cmmlu_eval':'Question',
-             'hellaswag_eval':'ctx', 'arc_eval':'question', 'apps_eval':'question', 'mbpp_eval':'text'}[source]
+             'hellaswag_eval':'ctx', 'arc_eval':'question', 'apps_eval':'question', 'mbpp_eval':'text',
+             'mmlu_eval':'question', 'mmlu_pro_eval':'question'}[source]
     value = row[field]
     if not isinstance(value, str) or not value.strip():
         raise ValueError('empty/nontext benchmark question')

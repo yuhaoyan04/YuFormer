@@ -16,3 +16,6 @@ P032：[短中文长度过滤回放](posttrain_short_prompt_length_fix_20261204_
 
 
 新增[141项CPU资格](posttrain_cpu_qualification_20261204_v11.json)、[全pack计数/边界/ID审计](posttrain_packed_full_accounting_20261204_v1.json)、[在线RL静止边界恢复/真实CPU子进程SIGKILL](online_rl_durable_cpu_20261204_v2.json)、[当前源码在线控制v4](online_grpo_cpu_20261204_v4.json)及[可学习正对照v4](online_grpo_positive_control_cpu_20261204_v4.json)。它们不覆盖正式GPU后训练或下游能力。前轮[140pass/1fail记录](posttrain_cpu_failure_20261204_v10.json)保留，重测通过不等于偶发校准根因已修复。
+
+
+最新[145项SFT/RL CPU检查](posttrain_cpu_qualification_20261204_v12.json)与[候选DAG 6项CPU反例](candidate_controller_cpu_qualification_20261204_v1.json)分开计数。[新增MMLU/MMLU-Pro全池扫描](posttrain_additional_benchmark_audit_20261204_v1.json)发现11506条声明策略命中，保留[独立题目文本确认](expanded_benchmark_overlap_confirmation_20261204_v1.json)和[训练数据阻塞项](posttrain_expanded_heldout_blocker_20261204_v1.json)，不把每条规则命中都称为语义污染。[Core/Gen全量metadata](infinity_core_gen_metadata_inventory_20261204_v1.json)为上游行标签，不能替代实际监督token配比。

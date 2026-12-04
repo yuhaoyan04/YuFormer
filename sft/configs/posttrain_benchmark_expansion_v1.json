@@ -1,0 +1,29 @@
+{
+  "max_total_bytes": 16777216,
+  "purpose": "HELDOUT_CONTAMINATION_REFERENCES_ONLY_NEVER_TRAIN",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "mmlu_eval",
+      "license": "MIT",
+      "patterns": [
+        "all/test-*.parquet",
+        "all/dev-*.parquet",
+        "all/validation-*.parquet"
+      ],
+      "repo": "cais/mmlu",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "use": "benchmark_reference"
+    },
+    {
+      "id": "mmlu_pro_eval",
+      "license": "MIT",
+      "patterns": [
+        "data/*.parquet"
+      ],
+      "repo": "TIGER-Lab/MMLU-Pro",
+      "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+      "use": "benchmark_reference"
+    }
+  ]
+}

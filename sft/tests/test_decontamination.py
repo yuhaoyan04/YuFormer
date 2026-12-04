@@ -2,7 +2,7 @@ import io
 import zipfile
 
 import pytest
-from yuformer_sft.decontamination import BenchmarkIndex, benchmark_rows
+from yuformer_sft.decontamination import BenchmarkIndex, benchmark_rows, question
 
 
 def test_overlap_scans_late_answer_and_reasoning_but_does_not_join_messages():
@@ -34,3 +34,14 @@ def test_zip_paths_and_budget_are_checked_without_extracting(tmp_path):
     with zipfile.ZipFile(path,'w') as archive:
         archive.writestr('test/a.csv','Question,A,B,C,D,Answer\nabc,a,b,c,d,A\n')
     assert list(benchmark_rows('cmmlu_eval',path))[0][1]['Question'] == 'abc'
+
+
+@pytest.mark.parametrize('source', ['mmlu_eval', 'mmlu_pro_eval'])
+def test_new_heldout_sources_are_question_references_and_catch_answer_embedded_copy(source):
+    prompt = 'Which of these molecules has the largest dipole moment under the stated conditions?'
+    value = question(source, {'question': prompt, 'answer': 'C', 'cot_content': 'Never use this as SFT.'})
+    assert value == prompt
+    index = BenchmarkIndex([('heldout:1', source, value)])
+    assert index.scan([{'role': 'assistant', 'content': 'For example, '+prompt}])['status'] == 'REVIEW_EXACT_BENCHMARK_OVERLAP'
+    with pytest.raises(ValueError, match='empty/nontext'):
+        question(source, {'question': ''})

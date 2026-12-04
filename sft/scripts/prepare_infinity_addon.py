@@ -12,6 +12,7 @@ sys.path[:0] = [str(ROOT/'sft/scripts'), str(ROOT/'sft/src')]
 import prepare_posttrain_corpus as base
 
 REVISION = 'bddc39a8feadbd679c30623197f4e736b7e75b48'
+SUBSETS = {'0625': ('infinity', 7), '7M_core': ('infinity_core', 15), 'Gen': ('infinity_gen', 15)}
 
 
 def source_quality(record):
@@ -31,17 +32,21 @@ def main(args):
     lock_path = args.acquisition/'source_assets.lock.json'
     schema_path = ROOT/'sft/schemas/posttrain.schema.json'
     state = json.loads(state_path.read_text())
-    assets = json.loads(lock_path.read_text())['assets']
-    files = {f'0625/train-{i:05d}-of-00007.parquet' for i in range(7)}
-    if state['status'] != 'VERIFIED_ALL_DOWNLOADS' or state['completed'] != 8 or state['total'] != 8:
+    subset = getattr(args, 'subset', '0625')
+    source_id, shards = SUBSETS[subset]
+    roster = json.loads(lock_path.read_text())['assets']
+    assets = [a for a in roster if a['source_id'] == source_id]
+    files = {f'{subset}/train-{i:05d}-of-{shards:05d}.parquet' for i in range(shards)}
+    if (state['status'] != 'VERIFIED_ALL_DOWNLOADS' or state['completed'] != len(roster)
+            or state['total'] != len(roster) or state.get('errors')):
         raise ValueError('entire pinned source acquisition must be verified')
-    if (len(assets) != 8 or {a['file'] for a in assets if a['kind'] == 'data'} != files
+    if (len(assets) != shards+1 or {a['file'] for a in assets if a['kind'] == 'data'} != files
             or [(a['file'], a['kind']) for a in assets if a['kind'] != 'data'] != [('README.md', 'provenance')]):
         raise ValueError('unexpected pinned source roster')
     expected_rows = 0
     for a in assets:
         if (a['source_id'], a['repo'], a['revision'], a['license'], a['use']) != (
-                'infinity', 'BAAI/Infinity-Instruct', REVISION, 'cc-by-sa-4.0', 'sft_bilingual'):
+                source_id, 'BAAI/Infinity-Instruct', REVISION, 'cc-by-sa-4.0', 'sft_bilingual'):
             raise ValueError('unqualified Infinity identity/license')
         path = args.acquisition/'raw'/a['source_id']/a['revision']/a['file']
         receipt = json.loads(path.with_name(path.name+'.receipt.json').read_text())
@@ -62,14 +67,23 @@ def main(args):
     args.out.mkdir(parents=True)
     owner = (args.out/'source.lock').open('x')
     fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    original_atomic, original_quality = base.atomic, base.quality
+    original_atomic, original_quality, original_adapt = base.atomic, base.quality, base.adapt
+
+    def adapt_variant(raw, asset, row):
+        # Dialogue semantics are the already qualified Infinity adapter; keep
+        # the variant as a distinct source cohort and retain upstream metadata.
+        record = original_adapt(raw, {**asset, 'source_id': 'infinity'}, row)
+        record['metadata']['source_id'] = source_id
+        record['metadata']['source_subset'] = subset
+        record['metadata']['adapter_transformations'] = ['qualified_infinity_adapter_with_distinct_variant_source_id']
+        return record
 
     def publish(path, value):
         if any(base.sha(ROOT/p) != digest for p, digest in pins.items()):
             raise ValueError('source implementation changed during preparation')
         if any(base.sha(p) != digest for p, digest in identities.items()):
             raise ValueError('source/tokenizer contract changed')
-        value = {**value, 'source_pins': pins, 'expected_parquet_rows': expected_rows,
+        value = {**value, 'source_pins': pins, 'source_subset': subset, 'expected_parquet_rows': expected_rows,
             'quality_policy': 'sole_length_drop_to_review_no_automatic_promotion'}
         if value['status'] == 'STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':
             counts = value['counts']
@@ -92,11 +106,13 @@ def main(args):
         original_atomic(path, value)
 
     base.atomic, base.quality = publish, source_quality
+    if subset != '0625':
+        base.adapt = adapt_variant
     try:
         base.main(argparse.Namespace(acquisition=args.acquisition, out=args.out,
-            tokenizer=args.tokenizer, source_id='infinity'))
+            tokenizer=args.tokenizer, source_id=source_id))
     finally:
-        base.atomic, base.quality = original_atomic, original_quality
+        base.atomic, base.quality, base.adapt = original_atomic, original_quality, original_adapt
         owner.close()
 
 
@@ -105,4 +121,5 @@ if __name__ == '__main__':
     parser.add_argument('--acquisition', required=True, type=Path)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--tokenizer', required=True, type=Path)
+    parser.add_argument('--subset', choices=sorted(SUBSETS), default='0625')
     main(parser.parse_args())

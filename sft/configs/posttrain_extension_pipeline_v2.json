@@ -1,0 +1,135 @@
+{
+  "bound_files": [
+    "sft/configs/posttrain_global_merge_v2.json",
+    "sft/configs/posttrain_curation_v2.json",
+    "sft/schemas/posttrain_curated.schema.json"
+  ],
+  "memory_policy_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "schema_version": 1,
+  "stages": [
+    {
+      "args": [
+        "--config",
+        "{root}/sft/configs/posttrain_global_merge_v2.json",
+        "--out",
+        "{root}/data/posttrain/global-20261204-v2"
+      ],
+      "artifact": "data/posttrain/global-20261204-v2/merge_status.json",
+      "dependencies": [
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/smoltalk/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/openr1_math/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/openthoughts-v2/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/opencoder/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/ultrachat/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/alpaca_zh/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/belle_zh/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/dapo_math/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/codeforces/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/prepared-20261204-v1/coig-review/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/infinity-prepared-20261204-v1/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/infinity-core-prepared-20261204-v1.process.json",
+          "path": "data/posttrain/infinity-core-prepared-20261204-v1/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/infinity-gen-prepared-20261204-v1.process.json",
+          "path": "data/posttrain/infinity-gen-prepared-20261204-v1/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/longwriter-prepared-20261204-v2/preparation_status.json"
+        }
+      ],
+      "expected": "GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE",
+      "name": "global_merge",
+      "script": "merge_posttrain_corpus.py"
+    },
+    {
+      "args": [
+        "--config",
+        "{root}/sft/configs/posttrain_curation_v2.json",
+        "--out",
+        "{root}/data/posttrain/curated-20261204-v2",
+        "--scratch",
+        "{scratch}/extension-20261204-v2/selection"
+      ],
+      "artifact": "data/posttrain/curated-20261204-v2/curation_status.json",
+      "dependencies": [
+        {
+          "expected": "GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/global-20261204-v2/merge_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/taco-reward-prepared-20261204-v1.process-identity.json",
+          "path": "data/posttrain/taco-reward-prepared-20261204-v1/preparation_status.json"
+        }
+      ],
+      "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+      "name": "curation",
+      "script": "curate_posttrain_dataset.py"
+    },
+    {
+      "args": [
+        "--corpus",
+        "{root}/data/posttrain/curated-20261204-v2",
+        "--roster",
+        "{root}/data/posttrain/question-reservations-20261204-v2",
+        "--schema",
+        "{root}/sft/schemas/posttrain_curated.schema.json",
+        "--tokenizer",
+        "{root}/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--scratch",
+        "{scratch}/extension-20261204-v2/audit",
+        "--out",
+        "{root}/data/posttrain/curated-20261204-v2.contract-audit.json"
+      ],
+      "artifact": "data/posttrain/curated-20261204-v2.contract-audit.json",
+      "dependencies": [
+        {
+          "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/curated-20261204-v2/curation_status.json"
+        }
+      ],
+      "expected": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
+      "name": "contract_audit",
+      "script": "audit_curated_candidates.py"
+    }
+  ],
+  "status_scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE"
+}

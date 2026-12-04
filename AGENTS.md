@@ -1,35 +1,28 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-> 2026-12-04 16:24UTC 当前增量：141CPU测试/53.82s通过（v11）；首轮v10为140pass/1次MBPP校准review，失败日志SHA和P034保留，原因未确定，未放宽sandbox。RL静止边界持久恢复v2通过真实自有CPU子进程marker前后SIGKILL、全部状态/RNG/下一更新差0；仅固定LR/lag0/无在途CPU，GPU/native分片未合格。8K train/val/test已全部物化并独立全文件/标签/边界/ID/944混合窗口审计PASS，956513训练条/989018729targets/171392packs，占用84.42%；仍非release。HF已官方OAuth登录Yuhao04并验证访问，补充attempt7分片+README1235209015bytes全部完成，勿再生成登录码。Infinity新wrapper PID2398391处理659808行，绑定wrapper/baseprepare/init/governance/packing/data_contract/schema、raw锁和tokenizer，禁止热改这些文件；独立sole-length→review，公共quality等TACO1449670结束后再迁移。原pretrain保持运行，下一完整复核2026-12-05T00:46:12.619001UTC，勿频繁轮询或占GPU。
+## 当前事实与操作约束（2026-12-04 17:15UTC）
 
-> 2026-12-04 14:24UTC：101CPU测试/26.08s通过。P032实证有效短中文被旧<8字符规则误drop；LongWriter已保存v1源码/旧attempt，v2 worker3929167完成6000行5971candidate/22drop/7review，6条转review，既有candidate输出SHA不变。历史长度唯一drop1932条（OpenCoder3/Alpaca1374/BELLE555）由tools/recover_short_prompt_reviews.py从原SHA/行号全部重建、schema验证为review-only，未promote。公共governance.quality尚未迁移：TACO/pack等依赖活跃，禁止热改。LongWriter v2和recovery3963810均已完成；主8K train pack仍等待检查最终回执，TACO1449670继续校准。HF登录刷新问题仍待答，下一pretrain复核2026-12-05T00:46:12.619001UTC。
+正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核12:46UTC：152620步/640.135B labels、验证CE2.227047682，multilingual/QA小幅回升保持P018观察；公开下游能力缺口P019仍OPEN。下一完整复核2026-12-05T00:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
 
-> 2026-12-04 13:55UTC：全套100CPU测试/25.05s通过；候选1018347条独立契约审计PASS，P026具体包装正文缺口在声明策略下已修复，语义改写/更宽近重复仍OPEN。8K validation/test pack完成，train仍运行，owner1000099。LongWriter独立adapter prepare_longwriter_addon.py已测试并启动PID3629796，状态longwriter-prepared-20261204-v1；该脚本和全部sft/src运行SHA绑定，勿热改。新adapter只源内结构候选，仍需全局治理，不可直接训练。最新public full CPU receipt v6，历史v5 96项保留；pretrain下一12h复核不变00:46UTC。
+**预训练保护：** 不改活跃源码、config、环境、驱动、数据和generation/租约，不重启或占用任一GPU；SFT/RL只能CPU/nice15/CUDA隐藏准备。正式GPU后训练必须等待真实4K WSD→16K→64K完整链路及能力门禁PASS，阶段间短暂空闲不算资源释放。391项受保护输入快照在data/repository_maintenance/20261123-protected-before-cleanup.json，发布前核验。
 
-> 2026-12-04 13:40UTC：半日review152620步/640.135Blabels仍stable、预计剩11.6405天，下一2026-12-05T00:46:12.619001UTC。global/curation已完成2470244输入，995000SFT train+16940RL train候选，audit PID3142211由V2owner1000099管理，8K packs尚待audit。仍不改运行绑定的全部sft/src/三个消费脚本/config/schema。P031仅对已退出curator的本机18.46GBscratch DB做逐文件fsync+DONTNEED，保留文件、未触及pretrain；raw门槛不变后audit成功启动。实际两中文源14.5万条只占8K监督targets1.41%/全候选.95%，正式token混合/replay/语义近重门禁仍OPEN。LongWriter149.22MB独立下载2/2完成，尚未有source adapter/全局治理；不可直接作为训练release。HF刷新问题仍待回复，未登录。
+**后训练当前状态：** 145项SFT/RL CPU测试55.25s通过(v12)，候选controller另6项真实子进程测试通过。原生双Gloo/DDP rank同步SFT恢复、在线lag0静止边界RL持久恢复与自有CPU子进程marker前后SIGKILL已验证；GPU/FSDP/NCCL/在途队列恢复尚未合格。P034一次代码校准review导致测试失败的证据保留，后续完整重测通过但根因仍OPEN。verl/SGLang旧依赖锁BLOCKED，不能混装到生产环境。
 
-> 2026-12-04 11UTC增量：96项CPU测试通过（含队列容量1/每更新2组真实运行、整数几何和内存准入反例）。52063 canonical RL题保留索引完成（58282源行，1条不可保留显式review），完整SFT池扫描待执行；原P026不能提前关闭。global池2464780条已完成，V1流水线因raw-only内存守卫等待而停止（无子任务）；V2 owner PID1000099使用raw16GiB+有界clean-inactive信用后启动curation/audit/8K pack，全部sft/src及三个消费脚本被源SHA绑定，运行期间勿热改。global归并PID1045145已完成退出；TACO gold PID1449670仍活跃。原生2个Gloo/DDP rank同步DCP恢复模型/AdamW/实际LR scheduler/游标/全部RNG后下一更新差异0；GPU/FSDP/NCCL资格未通过。真实2worker在线CPU GRPO60次更新、每更新2组、版本ACK60、过期组0；合成多任务仍近随机，正对照概率.24024→.63864只证明优化/协议。HF官方device码已过期，等待用户准备好刷新，尚无HF授权成功。新动态报告保留各项未完成门禁。
+HF官方OAuth已登录Yuhao04并获目标访问；凭据仅在隔离HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth（700/600），不读出或提交token，不再生成登录码。250/250唯一repo/revision/file资产已验证覆盖；逐attempt256/263含原401历史，缺失7片已由独立attempt补齐。0625完成659808行及654486条输出schema校验，但中文上游标签仅1.224%。新增Core/Gen原始1483097/1456927行，中文标签89233/306149；这是行标签，非assistant目标token比例。
 
-> 2026-12-04增量：62项CPU测试已通过，独立TorchTitan SFT候选adapter与二进制pack/游标落地；Flex CPU仅前向，GPU反向/八卡恢复待资格。首批10源完成分源处理，global-20261204-v1进程1045145仍在归并/扫描基准；其merge/global_corpus/decontamination三份源码被运行SHA绑定，不热改。APPS/MBPP真实代码gold及负对照701/5464条局部候选，非模型成绩。P026记录DAPO包装题与SFT裸题哈希隔离缺口，最终curation补保留索引前禁止发release。SFT入口必须等完整4K/16K/64K链路结束，不能只凭GPU暂空闲抢占。最新report与机器快照见同名posttrain进度。
+**活跃CPU闭包，不热改：** Core3387673、Gen3387704使用prepare_infinity_addon.py（SHA1376970d...），TACO1449670继续gold校准。候选DAG owner3684945等待源完成→global-20261204-v2→curated-v2（等待TACO）→独立契约审计，状态data/posttrain/extension-pipeline-20261204-v2/controller_status.json。它绑定全部sft/src、merge/curate/audit三个consumer脚本、V2 config/schema、memory policy及工具本身；禁止热改。必要修改须先核实仅该CPU owner的子任务并显式停止/归档旧attempt，再开新attempt，绝不影响pretrain。该DAG不自动pack或签发GPU/data release。P032共享短提示规则迁移等这些依赖结束；新增wrapper已将sole-length drop保留review，历史1932条已重建review-only，不能自动promote。
 
-> 2026-12-04 后训练并行准备已获用户授权：继续pretrain/12小时复核，同时下载治理SFT/RL数据、搭建SFT并设计/验证RL。当前新增44项CPU测试、真实候选tiny SFT20步/精确CPU恢复及tiny GRPO80步通过；正式1.52B后训练/八卡资格尚未完成。数据源worker限并发4、nice15、CUDA隐藏，状态见data/posttrain/prepared-20261204-v1/orchestrator_status.json。Infinity7文件401保留原INCOMPLETE，已用独立中文替代清单继续；新源在全清单下载后才处理。活跃后训练worker也绑定源码SHA，修复时保存旧尝试并重新启动对应源，不热改worker代码。RL旧锁经源码复核标BLOCKED，不能安装或修改活跃环境/驱动。新工作见report/POSTTRAIN_PREPARATION_STATUS_20261204.md、sft/docs/PREPARATION_20261204.md及rl/docs/INDUSTRIAL_PLAN_20261204.md。
+**P035阻塞：** 对原1018347选中记录新增MMLU/MMLU-Pro全量扫描，11506条保守策略命中需隔离/复核（SFT train11411、RL train50、heldout45），不称全部确认语义污染。旧8K packs几何/计数PASS但严禁训练准入；V2纳入13类基准后须重审。语义/更宽近重复、中文assistant token配比、32K短replay和实际1.52B八卡训练/恢复门禁仍OPEN。所有进度和边界见[动态后训练报告](report/POSTTRAIN_PREPARATION_STATUS_20261204.md)，不能把CPU协议或候选行数写成能力提升/训练release。
 
-> 2026-11-23 当前事实：1.516600064B 正式八卡 pretrain 已于 11 月 15 日启动，4K stable 运行中；总预算 966254395392 labels 包含 WSD、16K 与 64K，上限 33 天。当前状态见 `report/metrics/latest_pretrain_status.json`、`report/TECHNICAL_REPORT.md` 和半日复核。下文早期的“未启动”、四卡和0.5B条目属于历史范围，不能覆盖当前生产事实。
->
-> 用户于 2026-11-23 明确授权维护并更新 `git@github.com:yuhaoyan04/YuFormer.git`，包括提交/推送最新源码、轻量实验数据、动态技术报告，以及清理确认过期的本地文件；这项授权覆盖旧交接记录中“不提交/不推送”的限制。已通过本机隔离 GitHub CLI 以 `yuhaoyan04` 登录，首次完整快照 `b41084f` 已推送并核验远端 main；后续每次发布仍须核对实际远端 SHA。聊天连接器未切换，本仓库推送使用独立 HTTPS 凭据。不强推覆盖未知远端变更。
->
-> 新任务先读 `docs/engineering/PLAYBOOK.md` 和相关 `INCIDENTS.md`，复用事故反例及验证方法。新异常追加症状、证据、已知/未知根因、修复、验证和迁移规则。完整历史已索引在 `docs/engineering/incidents.json`，不把历史实验或计划中的SFT/RL写成已完成训练。
->
-> 用户要求每12小时复核并保持会话；后台守护负责心跳，不持续空转采样。半日复核后可用 `tools/export_pretrain_report.py` 更新轻量指标/README/技术报告，`tools/plot_pretrain_metrics.py` 更新曲线。原训练、租约generation和冻结依赖不得因仓库整理而改动。清理先运行 `tools/clean_stale_artifacts.py` 生成计划，再对已授权且通过保护检查的目标使用 `--apply`；保留小型故障证据。
+**内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。
 
-> 2026-11-13 当前用户要求：使用全部八张 H800 做分布式预训练，目标约 30 天，启动工期上限 33 天。配置为 world_size=8、microbatch=8、grad_accum=16，保持 4,194,304 tokens/update。此前 E1 waiver 继续有效；数据、数值、恢复与八卡吞吐门禁不可跳过。四卡配方与 canary 已归档并标为 STALE。详见 `report/EIGHT_GPU_PRETRAIN_PLAN_20261113.md`。
+**仓库授权：** 用户明确要求维护并提交/推送git@github.com:yuhaoyan04/YuFormer.git及清理确认过期文件；授权覆盖早期“不主动提交”的限制。GitHub CLI以yuhaoyan04隔离登录，GH_CONFIG_DIR=/opt/yuformer-build/github-auth-yuhaoyan04，推送使用已配置HTTPS凭据，绝不强推未知远端。最近核验main为abdc9a9d755c271ae2b3c63c8e0b7dd1266be0a4；实际最新值以data/health/repository-publication-20261123.json为准。每次发布先源码/轻量证据/报告审计，再推送并核对真实远端SHA；语料/权重/凭据不入Git。
 
-> 2026-11-14 模型选型更新：按用户“允许接近 30 天，优先选择更大模型”的要求，当前候选已改为专用 `pretrain-final` 配置的 **1.516600064B / 18L / H2560 / FFN6912 / 40Q10KV / attention_every6**，峰值 LR=1e-4，`cudnn_flex_swa`，200 步持续实测预计 32.432922 天（duty=.9）。候选配置已发布，正式训练仍等待完整新门禁。下文 0.5B 是历史研究基线，不得覆盖当前专用模型配置或据此复用旧 GPU 资格。当前事实见 `report/ACTIVE_PRETRAIN_OPERATIONS.md` 和 `report/GPU_MODEL_SIZE_SWEEP_20261114.md`；原始数据 release 保留身份，采用训练专用冻结，最终仅用 `--reuse-prepared-production` 入口点火。
-
+先读[经验手册](docs/engineering/PLAYBOOK.md)与相关[案例库](docs/engineering/INCIDENTS.md)。记录症状、证据、已知/未知根因、修复、验证边界及复用规则；不把推测写成故障根因。不使用子代理，除非用户另行明确授权。
 
 > 本文件是 YuFormer 项目的开发宪法，指导 AI 协作者与人类开发者统一思路。
 > 调研基线见 [`docs/research/ZGCM-1-认知框架.md`](docs/research/ZGCM-1-认知框架.md)。
-> 当前事实与门禁见 [`report/PROJECT_AUDIT_20261018.md`](report/PROJECT_AUDIT_20261018.md)。
+> 当前事实与门禁见 [`report/TECHNICAL_REPORT.md`](report/TECHNICAL_REPORT.md) 和最新运行交接。
 
 ---
 
@@ -111,7 +104,7 @@ YuFormer/
 - **ZGCM-1 参考**：32 层 / hidden 4096 / GQA 32Q+8KV；27 层 128-token 门控滑窗 + 5 层全局（每 6 层一个全局）；门控 `x*sigmoid(gate)` 仅作用于滑窗层，gate 融合在 QKV 投影（QGKV 布局）；RMSNorm + QK-LN；RoPE rotary_percent 0.334；无独立模型文件，=Megatron-Core GPTModel + 两个自定义开关。
 - **YuFormer 思路**：**从零实现模型架构**（PyTorch，非 vendored Megatron），这是"从零做 LLM"的核心学习价值。先实现标准 dense Transformer（GQA + SwiGLU + RMSNorm + RoPE）跑通；再作为研究模块实现混合注意力（滑窗+全局）与门控变体，做消融对比。架构定义集中在 `model/`，训练框架侧通过配置选用。
 - **创新空间**：① 混合注意力的层间分布研究（全局层位置/比例对长上下文的影响，报告结论）；② 门控机制的变体（如门控施加范围、激活函数选择）；③ 与其他高效注意力（如线性注意力、稀疏注意力）的对比研究；④ 极小规模下验证架构可扩展性（缩放律初步验证）。
-- **待决问题**：模型规模（✅ 锁定 `pretrain-0.5b` 预设：32L/h1024/ffn2816/16Q8KV/vocab65536，~473M，**tied embedding**——untied 占 0.5B 档 30% 参数不划算，列为 E3 消融）；门控+滑窗（✅ 已实现并按 ZGCM 官方规格对齐：1-indexed 层分布、QGKV 融合门控仅滑窗层、QK-RMSNorm、rot_dim 截断、depth 缩放初始化，全部开关化可消融）；E3 架构消融（固定 ~0.5B 总参数变 depth/width/MLP 比例，见规模核算文档）；训练框架（pretrain/ 阶段实现 FSDP 训练循环）。
+- **待决问题**：模型规模（当前正式`pretrain-final`为1.516600064B/18L/H2560/FFN6912/40Q10KV/tied embedding；历史`pretrain-0.5b`预设仅供研究消融）；门控+滑窗（✅ 已实现并按 ZGCM 官方规格对齐：1-indexed 层分布、QGKV 融合门控仅滑窗层、QK-RMSNorm、rot_dim 截断、depth 缩放初始化，全部开关化可消融）；E3 架构消融（固定 ~0.5B 总参数变 depth/width/MLP 比例，见规模核算文档）；训练框架（pretrain/ 阶段实现 FSDP 训练循环）。
 
 ### 3.4 pretrain：预训练
 
@@ -141,7 +134,7 @@ YuFormer/
 
 - **核心思想**：用可验证奖励的 GRPO 让模型从"会答"到"答对"。数学用二元答案正确性、代码用测试通过比例；组内标准化优势 + 动态采样（零方差组替换）+ 参考策略 KL 正则。
 - **ZGCM-1 参考**：Megatron-RL（fork 附带）；GRPO + DAPO 式非对称裁剪 + 重要性采样修正；五步协议（难度预筛→分组采样→域奖励→零方差替换→组相对优势更新）；actor LR 2e-6；生成 65,536/上下文 98,304；`rl/` 一级目录是纯文档，实际代码在 sft/ 内。
-- **YuFormer 思路**：正式主线已锁定 verl + SGLang，先跑数学 exact-answer GRPO/DAPO；版本 pin 与 DAPO 复现 pin 分开记录。rollout 更新前门禁已覆盖完整分组、零方差组、reward/长度、KL、importance ratio、clip 与截断统计。下一步接模型 adapter、隔离 verifier 与动态采样，再扩展到代码执行奖励。
+- **YuFormer 思路**：候选生产路线为verl + SGLang，但当前锁与宿主依赖不兼容，保持BLOCKED；已有原生KV/GRPO/DAPO CPU参考闭环；版本 pin 与 DAPO 复现 pin 分开记录。rollout 更新前门禁已覆盖完整分组、零方差组、reward/长度、KL、importance ratio、clip 与截断统计。下一步接模型 adapter、隔离 verifier 与动态采样，再扩展到代码执行奖励。
 - **创新空间**：① 奖励 shaping 的消融（纯 0/1 vs 阶梯式 partial/format/negative）；② KL 系数与长度惩罚的影响；③ 动态采样策略的改进；④ GRPO vs 其他 RL 算法（PPO/ReMax）的对比（报告）；⑤ 代码执行沙箱的工程化（安全性、超时、资源限制）。
 - **待决问题**：首轮 group size、生成长度、难度预筛阈值，以及数学 verifier 数据与 held-out 评测的隔离方案。
 
@@ -179,7 +172,7 @@ model ─────────┤               ├─→ pretrain ──→ 
 
 **建议推进顺序**（每步先出可审核的设计，锁定后再实现）：
 
-1. **规模与目标**：0.5B 模型 / pretrain 主候选约 1T tokens / 单机 8×H800 / 4K base + 16K→64K context extension；最终规模由 isoFLOP 拟合、吞吐 canary 和 PASS 数据 release 共同裁定。
+1. **规模与目标**：1.516600064B 模型 / 总966.254B训练labels / 单机8×H800 / 4K WSD + 16K→64K；已按实际吞吐、质量和恢复资格启动，后续能力门禁仍按冻结协议执行。
 2. `data-process` 骨架（Sample/Decision/Pipeline + 共享前后缀 + JSONL/manifest 契约）
 3. `tokenizer`（自训 BPE + 评估报告 + 特殊 token 设计）
 4. `model`（标准 dense Transformer 跑通，再叠混合注意力/门控研究）
@@ -217,7 +210,7 @@ model ─────────┤               ├─→ pretrain ──→ 
 | 维度 | ZGCM-1 | YuFormer |
 |---|---|---|
 | 定位 | 生产级开源大模型 | 全链路学习 + 创新工程 + 报告 |
-| 规模 | 7.39B / 4.19T / 192×H100 | 0.5B / 约 1T（三段质量课程候选）/ 8×H800 单机 |
+| 规模 | 7.39B / 4.19T / 192×H100 | 1.5166B / 总966.254B labels（含16K/64K）/ 8×H800 单机 |
 | 模型架构 | vendored Megatron + 2 开关 | **从零实现**（研究导向） |
 | Tokenizer | 复用 GLM-5.1 | **自训 BPE + 词表消融** |
 | 优化器 | Muon + FP8 | AdamW 起步，Muon 作研究模块 |

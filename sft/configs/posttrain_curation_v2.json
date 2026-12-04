@@ -1,0 +1,53 @@
+{
+  "additional_global_benchmarks": [
+    "taco_eval"
+  ],
+  "all_benchmarks": [
+    "data/posttrain/benchmark-references-20261204-v1",
+    "data/posttrain/code-benchmark-addon-20261204-v1",
+    "data/posttrain/taco-benchmark-20261204-v1",
+    "data/posttrain/benchmark-expanded-addon-20261204-v1"
+  ],
+  "code_reward_sources": [
+    "data/posttrain/code-reward-prepared-20261204-v1",
+    "data/posttrain/taco-reward-prepared-20261204-v1"
+  ],
+  "global_pool": "data/posttrain/global-20261204-v2",
+  "heldout_max_per_source_stage_split": 512,
+  "license_policy": "PRESERVE_EACH_SOURCE_LICENSE_AND_SEPARATE_COHORTS_NO_RELABELING",
+  "max_sft_context_tokens": 32768,
+  "reservation_roster": "data/posttrain/question-reservations-20261204-v2",
+  "rl_prompt_token_cap": 4096,
+  "rows_per_shard": 50000,
+  "schema_version": 1,
+  "scope": "Expanded source candidate selection with MMLU/MMLU-Pro heldout fences and calibrated TACO. Row caps are screening caps, NOT a frozen assistant-target-token mixture or training release. Chinese token balance, long/short replay, broader semantic/near-duplicate review and actual GPU gates remain mandatory.",
+  "seed": 20261204,
+  "sft_train_source_caps": {
+    "alpaca_zh": 45000,
+    "belle_zh": 100000,
+    "infinity": 80000,
+    "infinity_core": 200000,
+    "infinity_gen": 250000,
+    "longwriter": 6000,
+    "opencoder": 200000,
+    "openr1_math": 60000,
+    "openthoughts": 90000,
+    "smoltalk": 350000,
+    "ultrachat": 150000
+  },
+  "short_sft_context_tokens": 8192,
+  "source_priority": {
+    "alpaca_zh": 40,
+    "belle_zh": 60,
+    "infinity": 45,
+    "infinity_core": 40,
+    "infinity_gen": 35,
+    "longwriter": 40,
+    "opencoder": 30,
+    "openr1_math": 10,
+    "openthoughts": 20,
+    "smoltalk": 40,
+    "ultrachat": 50
+  },
+  "tokenizer": "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json"
+}

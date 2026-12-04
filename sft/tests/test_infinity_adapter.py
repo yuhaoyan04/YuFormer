@@ -15,16 +15,17 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
-def fixture(tmp_path):
+def fixture(tmp_path, subset='0625'):
     acquisition = tmp_path/'acquisition'
-    directory = acquisition/'raw/infinity'/module.REVISION
+    source_id, shards = module.SUBSETS[subset]
+    directory = acquisition/'raw'/source_id/module.REVISION
     directory.mkdir(parents=True)
     assets = []
-    for i in range(8):
-        name = f'0625/train-{i:05d}-of-00007.parquet' if i < 7 else 'README.md'
+    for i in range(shards+1):
+        name = f'{subset}/train-{i:05d}-of-{shards:05d}.parquet' if i < shards else 'README.md'
         path = directory/name
         path.parent.mkdir(parents=True, exist_ok=True)
-        if i < 7:
+        if i < shards:
             prompt = '写一本玄幻小说' if i == 0 else f'Explain sorting algorithm variant number {i}.'
             rows = [{'conversations': [{'from': 'human', 'value': prompt}, {'from': 'gpt', 'value': 'A detailed answer.'}],
                 'id': str(i), 'langdetect': 'zh' if i == 0 else 'en'}]
@@ -32,12 +33,12 @@ def fixture(tmp_path):
         else:
             path.write_text('Pinned provenance')
         digest = module.base.sha(path)
-        a = {'source_id': 'infinity', 'repo': 'BAAI/Infinity-Instruct', 'revision': module.REVISION,
+        a = {'source_id': source_id, 'repo': 'BAAI/Infinity-Instruct', 'revision': module.REVISION,
             'license': 'cc-by-sa-4.0', 'use': 'sft_bilingual', 'file': name, 'bytes': path.stat().st_size,
-            'sha256': digest if i < 7 else None, 'kind': 'data' if i < 7 else 'provenance'}
+            'sha256': digest if i < shards else None, 'kind': 'data' if i < shards else 'provenance'}
         assets.append(a)
         path.with_name(path.name+'.receipt.json').write_text(json.dumps({**a, 'status': 'VERIFIED_DOWNLOAD', 'actual_sha256': digest}))
-    (acquisition/'download_status.json').write_text(json.dumps({'status': 'VERIFIED_ALL_DOWNLOADS', 'completed': 8, 'total': 8}))
+    (acquisition/'download_status.json').write_text(json.dumps({'status': 'VERIFIED_ALL_DOWNLOADS', 'completed': shards+1, 'total': shards+1}))
     (acquisition/'source_assets.lock.json').write_text(json.dumps({'assets': assets}))
     vocab = {s: i for i, s in enumerate([*REQUIRED_SPECIAL_TOKENS, '[UNK]', 'user', 'assistant'])}
     tokenizer = Tokenizer(models.WordLevel(vocab, unk_token='[UNK]'))
@@ -45,7 +46,7 @@ def fixture(tmp_path):
     tokenizer.add_special_tokens([AddedToken(t, special=True) for t in REQUIRED_SPECIAL_TOKENS])
     token_path = tmp_path/'tokenizer.json'
     tokenizer.save(str(token_path))
-    return argparse.Namespace(acquisition=acquisition, out=tmp_path/'prepared', tokenizer=token_path)
+    return argparse.Namespace(acquisition=acquisition, out=tmp_path/'prepared', tokenizer=token_path, subset=subset)
 
 
 def test_real_parquet_adapter_full_accounting_license_schema_and_short_review(tmp_path):
@@ -82,3 +83,17 @@ def test_incomplete_changed_or_wrong_license_source_never_publishes(tmp_path, fa
     with pytest.raises(ValueError):
         module.main(args)
     assert not (args.out/'preparation_status.json').exists()
+
+
+@pytest.mark.parametrize('subset', ['7M_core', 'Gen'])
+def test_variants_keep_distinct_source_cohorts_and_upstream_labels(tmp_path, subset):
+    args = fixture(tmp_path, subset)
+    original = module.base.adapt
+    module.main(args)
+    assert module.base.adapt is original
+    state = json.loads((args.out/'preparation_status.json').read_text())
+    assert state['source_subset'] == subset and state['expected_parquet_rows'] == 15
+    assert state['counts']['decision_candidate'] == 14 and state['counts']['decision_review'] == 1
+    records = [json.loads(line) for path in args.out.glob('sft.*.jsonl') for line in path.read_text().splitlines()]
+    assert len(records) == 15 and all(r['metadata']['source_id'] == module.SUBSETS[subset][0] for r in records)
+    assert all(r['metadata']['source_subset'] == subset and r['metadata']['source_file'].startswith(subset+'/') for r in records)

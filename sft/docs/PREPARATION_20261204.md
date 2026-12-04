@@ -86,3 +86,6 @@ V1 CPU owner因raw-only内存门槛持续等待，未启动子任务，已停止
 用户官方HF OAuth与目标源访问已通过；Infinity独立补充attempt7分片及README共1235209015bytes全部验证，原401/INCOMPLETE保留。现有adapter已对真实parquet列核对，独立prepare_infinity_addon.py绑定实现闭包与源锁/tokenizer，全659808行CPU处理，sole-length drop改review且终态前全输出schema验证。保留CC-BY-SA-4.0来源和标签；未与LongWriter或基线池自动混合。活动wrapper与TACO仍依赖共享governance/packing/baseprepare，禁止热改。
 
 最新全套141CPU测试/53.82s通过；先前一轮MBPP校准偶发review导致140pass/1fail，保留失败回执并追加断言metadata，原因仍未知，不放宽grader门槛。语义质量/更宽近重复、中文目标token平衡、32K短replay与1.52B八卡训练/恢复资格仍待完成。
+
+
+全0625七分片的上游metadata实际盘点共659808行：en641610，zh-cn7972+zh-tw105（中文标签8077行，仅1.224%），其余语言10121行；全部source=Subjective。目录级en/zh标签不能证明选中config中文丰富，0625不能被当成中文补充成功。上游标签也不是独立语言验证或assistant token比例；下一步按固定revision另盘点Gen/7M_core实际文件预算与语言/任务分布后再选补充，不修改正在跑的0625attempt。见[实际盘点](../../report/metrics/infinity_upstream_metadata_inventory_20261204_v1.json)。

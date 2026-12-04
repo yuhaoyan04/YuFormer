@@ -417,7 +417,8 @@
       ],
       "follow_up_notes": [
         "后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。",
-        "真实后训练curation995000条SFT train中，Alpaca/BELLE合计145000条，但目标token仅13987317；8K份额1.4143%、加入32K后0.95385%。行数配额不是有效监督token配额；5%/10%只作待测目标情景，不自动重复低质量数据或宣称中文退化已经发生。"
+        "真实后训练curation995000条SFT train中，Alpaca/BELLE合计145000条，但目标token仅13987317；8K份额1.4143%、加入32K后0.95385%。行数配额不是有效监督token配额；5%/10%只作待测目标情景，不自动重复低质量数据或宣称中文退化已经发生。",
+        "Infinity目录级en/zh不等于选中config的语言配比：完整0625仅8077/659808上游中文标签1.224%，Gen306149/1456927约21.01%，7M_core89233/1483097约6.02%。已下载两额外config并保留独立source_id；上游行标签与真实assistant目标token比例继续分开。"
       ]
     },
     {
@@ -988,6 +989,9 @@
           "observation": "curation完成后其18,463,838,208字节本机scratch SQLite缓存使raw余量仅12.15GB，继续保持原门槛。验证worker退出0后仅对该文件fsync+POSIX_FADV_DONTNEED，文件stat不变；cgroup usage1937853763584→1918987018240（含并发影响），failcnt4/oom_kill0不变。独立audit随后启动。不写drop_caches、不触及生产训练mmap。",
           "evidence": "report/metrics/posttrain_preparation_20261204.json"
         }
+      ],
+      "follow_up_notes": [
+        "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。"
       ]
     },
     {
@@ -1038,6 +1042,28 @@
         "report/metrics/posttrain_cpu_failure_20261204_v10.json",
         "rl/tests/test_code_reward_preparation.py",
         "report/metrics/posttrain_cpu_qualification_20261204_v11.json"
+      ]
+    },
+    {
+      "id": "P035",
+      "stage": "posttrain_benchmark_coverage",
+      "title": "原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠",
+      "status": "BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED",
+      "symptom": "新增27960条MMLU/MMLU-Pro含dev/validation/test参考；旧候选池前2万记录已发现52条重叠（50RL训练DAPO、2SFT训练OpenR1），之后全池扫描继续。",
+      "root_cause": "去污染只覆盖清单内基准；原11类清单未含MMLU/MMLU-Pro，契约计数和packing PASS不能证明更宽评测无泄漏。",
+      "action": "下载固定revision7文件，仅benchmark_reference；新增question adapter与负对照测试。全1018347选中记录独立只读扫描，保存命中来源/样本ID/参考ID，禁止旧pack准入。V2源归并/curation配置纳入两基准及TACO，再做独立完整审计；原candidate产物不回写伪造旧门禁。",
+      "validation": "5条跨RL/SFT的命中逐一从原parquet行与curated JSONL重读，所有参考完整规范问题都出现在实际消息内，不只anchor误判。145SFT/RL CPU测试55.25s通过，新增两参考question反例；全49文件1018347选中记录扫描已完成，11506条策略命中需复核/隔离：11411SFT train、50RL train、45heldout；不能将全部保守规则命中称作已确认语义污染。新V2治理/独立审计尚未完成，不称修复通过。独立CPU候选controller6项实际子进程/错误门禁测试通过。",
+      "reusable_rule": "冻结训练release同时冻结完整heldout覆盖清单；新增评测任务必须回查全训练候选，已pack不等于可训练。扩展覆盖发现命中要新建候选并复审，不能仅更新参考清单后继承旧PASS。",
+      "evidence": [
+        "report/metrics/expanded_benchmark_overlap_confirmation_20261204_v1.json",
+        "report/metrics/posttrain_expanded_heldout_blocker_20261204_v1.json",
+        "report/metrics/posttrain_cpu_qualification_20261204_v12.json",
+        "sft/configs/posttrain_benchmark_expansion_v1.json",
+        "sft/configs/posttrain_extension_pipeline_v2.json",
+        "report/metrics/posttrain_additional_benchmark_audit_20261204_v1.json"
+      ],
+      "follow_up_notes": [
+        "全池扫描完成17:05:59，命中11506；原11类PASS与新13类范围区分。V2候选controller3684945按完成依赖/内存门槛自动排队，禁止自动pack/GPU/release。"
       ]
     }
   ],

@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 34 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 35 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -31,8 +31,16 @@
 | P023 | rl_verifier | 容器子挂载与代码grader基础设施状态伪造边界 | FIXED_WITH_LOCAL_ISOLATION_TESTS |
 | P024 | rl_rollout | 非方形decode因果对齐与旧策略KVcache边界 | CPU_PARITY_BOUNDARIES_QUALIFIED_GPU_PENDING |
 | P025 | sft_attention | Flex CPU反向不支持与SFT候选资格边界 | CPU_FORWARD_AND_SDPA_GRADIENT_PARITY_GPU_BACKWARD_PENDING |
-| P026 | posttrain_split | RL包装问题与SFT裸问题的哈希隔离缺口 | OPEN_WRAPPED_QUESTION_RESERVATION_REQUIRED_BEFORE_RELEASE |
+| P026 | posttrain_split | RL包装问题与SFT裸问题的哈希隔离缺口 | FIXED_DECLARED_WRAPPER_FULL_BODY_POLICY_SEMANTIC_PARAPHRASE_REVIEW_OPEN |
 | P027 | rl_verifier | 下载的代码测试覆盖不足与gold校准失败边界 | FILTERED_LOCAL_GOLD_CALIBRATED_POOL_GLOBAL_GATES_PENDING |
+| P028 | online_rl | 零滞后预取产生大量必弃旧组 | FIXED_CPU_PROTOCOL_GPU_QUALIFICATION_PENDING |
+| P029 | sft_base_handoff | 同形权重的RoPE语义交接风险 | GUARDED_NEGATIVE_FIXTURE_NOT_ACTUAL_PRODUCTION_INCIDENT |
+| P030 | rl_task_reservation | 保留索引的短题解析失败与有界全文匹配 | ROSTER_COMPLETE_ONE_UNRESERVABLE_REVIEW_FULL_SCAN_PENDING |
+| P031 | posttrain_cpu_resources | 把全量page cache当成不可用内存导致新任务一直等待 | RAW_PLUS_BOUNDED_CLEAN_INACTIVE_CREDIT_TESTED_NEW_ATTEMPT_REQUIRED |
+| P032 | sft_source_quality | 统一字符长度阈值误丢有效短中文指令 | LENGTH_ONLY_DROPS_RECONSTRUCTED_FOR_REVIEW_COMMON_RULE_MIGRATION_PENDING |
+| P033 | rl_checkpoint | 静止边界在线RL恢复与原子完成marker故障注入 | CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING |
+| P034 | rl_verifier_test | 全套CPU测试中一次代码校准返回review，单项暂未复现 | OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED |
+| P035 | posttrain_benchmark_coverage | 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠 | BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -592,3 +600,18 @@ P020：用户完成官方HF OAuth，固定revision补充7分片及README共1,235
 P033：CPU静止边界在线RL持久恢复通过；实际自有子进程SIGKILL验证不完整marker拒载、完整保存可恢复并继续，控制下一更新差0。只覆盖固定LR/lag0/无在途CPU协议，GPU/native分片/在途任务未合格。详见[实际恢复回执](../../report/metrics/online_rl_durable_cpu_20261204_v2.json)。
 
 P034：新增全套首次140通过/1失败，简单MBPP校准返回review；单项及五次直接重复通过，根因仍未知。补断言诊断并保留[失败回执](../../report/metrics/posttrain_cpu_failure_20261204_v10.json)，不降低sandbox门槛或冒称根因修复。完整重测结果另列CPU资格回执。
+
+
+## P035 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠
+
+**症状：** 新增27960条MMLU/MMLU-Pro含dev/validation/test参考；旧候选池前2万记录已发现52条重叠（50RL训练DAPO、2SFT训练OpenR1），之后全池扫描继续。
+
+**根因：** 去污染只覆盖清单内基准；原11类清单未含MMLU/MMLU-Pro，契约计数和packing PASS不能证明更宽评测无泄漏。
+
+**处置：** 下载固定revision7文件，仅benchmark_reference；新增question adapter与负对照测试。全1018347选中记录独立只读扫描，保存命中来源/样本ID/参考ID，禁止旧pack准入。V2源归并/curation配置纳入两基准及TACO，再做独立完整审计；原candidate产物不回写伪造旧门禁。
+
+**验证范围：** 5条跨RL/SFT的命中逐一从原parquet行与curated JSONL重读，所有参考完整规范问题都出现在实际消息内，不只anchor误判。145SFT/RL CPU测试55.25s通过，新增两参考question反例；全池扫描尚未完成时只报前缀计数，不称已修复。独立CPU候选controller6项实际子进程/错误门禁测试通过。
+
+**复用规则：** 冻结训练release同时冻结完整heldout覆盖清单；新增评测任务必须回查全训练候选，已pack不等于可训练。扩展覆盖发现命中要新建候选并复审，不能仅更新参考清单后继承旧PASS。
+
+P035完成扫描：49文件、1018347条已选记录全量对账，11506条保守策略命中需隔离/复核，其中SFT train11411、RL train50、heldout45；并非全部已确认语义污染。V2治理和独立审计仍待执行，旧pack不得准入。详见[完整扫描回执](../../report/metrics/posttrain_additional_benchmark_audit_20261204_v1.json)。

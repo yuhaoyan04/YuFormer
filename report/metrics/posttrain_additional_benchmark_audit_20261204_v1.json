@@ -1,0 +1,90 @@
+{
+  "benchmark_assets": [
+    {
+      "file": "all/dev-00000-of-00001.parquet",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "sha256": "2b19bde1ed8ca6b482fb283abc90e8e0d9d228947029c0b91795d64b28b3bc3f",
+      "source": "mmlu_eval"
+    },
+    {
+      "file": "all/test-00000-of-00001.parquet",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+      "source": "mmlu_eval"
+    },
+    {
+      "file": "all/validation-00000-of-00001.parquet",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "sha256": "66cdf0b090ccb657d18d13cd81e31fdc55c3467da9642ffb178653268a97c8ef",
+      "source": "mmlu_eval"
+    },
+    {
+      "file": "data/test-00000-of-00001.parquet",
+      "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+      "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+      "source": "mmlu_pro_eval"
+    },
+    {
+      "file": "data/validation-00000-of-00001.parquet",
+      "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+      "sha256": "139423c23722e480c807ac4a191409a710cfce4eba744c1d641cf88e730e2078",
+      "source": "mmlu_pro_eval"
+    }
+  ],
+  "benchmark_counts": {
+    "mmlu_eval": 15858,
+    "mmlu_pro_eval": 12102
+  },
+  "benchmark_lock_sha256": "de90d7c6ac619b928007726e777edd952d976a0f343552581226132da2219477",
+  "corpus_status_sha256": "38078587309da4ffb44a379480dfac757df7184ff7c6f833104f3ca3a6407c4f",
+  "counts": {
+    "files": 49,
+    "records": 1018347,
+    "review_required": 11506
+  },
+  "output": {
+    "file": "overlaps.review-only.jsonl",
+    "rows": 11506,
+    "sha256": "309d94aac52c0028c879151bcb889a7de8987e2a2803b4501345128988b00280"
+  },
+  "overlap_cohorts": {
+    "rl/train/dapo_math": 50,
+    "sft/test/opencoder": 1,
+    "sft/test/openr1_math": 1,
+    "sft/test/openthoughts": 1,
+    "sft/test/smoltalk": 6,
+    "sft/test/ultrachat": 11,
+    "sft/train/alpaca_zh": 3,
+    "sft/train/belle_zh": 2,
+    "sft/train/opencoder": 687,
+    "sft/train/openr1_math": 77,
+    "sft/train/openthoughts": 571,
+    "sft/train/smoltalk": 8335,
+    "sft/train/ultrachat": 1736,
+    "sft/validation/opencoder": 2,
+    "sft/validation/openthoughts": 4,
+    "sft/validation/smoltalk": 11,
+    "sft/validation/ultrachat": 8
+  },
+  "scope": "Full selected pool including user/assistant/reasoning fields; declared exact/canonical/multi-anchor policy only. Corpus and existing packs unchanged. Any new overlap requires a new curation/release; no semantic/paraphrase freedom or model benchmark-score claim.",
+  "source_pins": {
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
+    "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "tools/audit_additional_posttrain_benchmarks.py": "5c4011ee62a153a2571e8dfe88168529c5ebb3ffd500317bd658346c02c2ee4f"
+  },
+  "started_at": "2026-12-04T16:48:23.938840+00:00",
+  "status": "ADDITIONAL_BENCHMARK_OVERLAPS_REQUIRE_RECURATION_NOT_TRAINING_RELEASE",
+  "updated_at": "2026-12-04T17:05:59.080982+00:00"
+}
