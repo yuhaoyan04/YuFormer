@@ -1,0 +1,18 @@
+{
+  "candidate_controller_tests": 6,
+  "checked_at": "2026-12-04T21:07:33.312969+00:00",
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q tools/tests/test_posttrain_near_review.py tools/tests/test_posttrain_stage_controller.py",
+  "duration_seconds": 0.81,
+  "near_review_tests": 16,
+  "passed": 22,
+  "scope": "16 lexical review mechanism tests plus6 previously separate candidate-controller tests, not another22 on top of prior6. Main145 SFT/RL tests separate and unchanged; actual1000paired retrieval control separate. Qualifier telemetry source covered by actual permanent experiment, not unit line coverage.",
+  "source_pins": {
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "tools/qualify_posttrain_lexical_review.py": "a71cb8ff28fcc54a1a38e2fd7a631abc492785d36204781fe27846a9a6f82df5",
+    "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823",
+    "tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192",
+    "tools/tests/test_posttrain_near_review.py": "ee27ff2f84fbd595aaaaf4f0fe47bf5080cbcb8bba88b6c008b97403764ea7b3",
+    "tools/tests/test_posttrain_stage_controller.py": "56461681abb4ab2d6b05913b7c0e2dda3b31a054ba91573132187c997e0cda3c"
+  },
+  "status": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE"
+}

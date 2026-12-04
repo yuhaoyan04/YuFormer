@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T18:27:05.210252+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-04T21:09:03.670911+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **256/263** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -62,11 +62,15 @@ Gen结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 
 扩展候选流水线：RUNNING_CPU_CANDIDATE_STAGE；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。
 
-当前global-20261204-v2：BUILDING_GLOBAL_CANDIDATE；当前输入38,000条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。
+当前global-20261204-v2：BUILDING_GLOBAL_CANDIDATE；当前输入2,469,000条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。
+
+独立辅助工具22项CPU反例通过：16项近重复审查、6项候选DAG；后者已包含在22中，不能再加此前6项。它们与145项SFT/RL检查分开统计。
+
+文本近重复可控检索：1000/1000组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格3.406秒，其中索引/检索1.191秒；不代表语义/真实改写召回或百万级性能。全V2池review图仍等待候选池和独立审计；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。
 
 旧源length-only drop重建：SHORT_PROMPT_REVIEW_POOL_RECONSTRUCTED_NOT_TRAINING_RELEASE，计数{"alpaca_zh": 1374, "belle_zh": 555, "opencoder": 3}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。
 
-TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理15360/25443行、2025条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
+TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理19720/25443行、2589条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
 
 真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异0.0；对独立串行目标差异4.66e-10。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。
 

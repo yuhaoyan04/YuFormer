@@ -992,7 +992,8 @@
       ],
       "follow_up_notes": [
         "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。",
-        "18:20DAG曾因raw8.76GB等待；拟对已完成Core/Gen输出做额外cache advice，但18:22原门槛自然满足，global子进程已开始。helper在idle边界检查即拒绝，尚未发SIGSTOP或做fsync/fadvise；明确SKIPPED无动作、不重试。运行状态变化后不能继续沿用旧“已无consumer”的结论。"
+        "18:20DAG曾因raw8.76GB等待；拟对已完成Core/Gen输出做额外cache advice，但18:22原门槛自然满足，global子进程已开始。helper在idle边界检查即拒绝，尚未发SIGSTOP或做fsync/fadvise；明确SKIPPED无动作、不重试。运行状态变化后不能继续沿用旧“已无consumer”的结论。",
+        "21UTC微型近重复复核仍遵守原floor，先被raw16.52GB(低于16GiB)守卫暂缓。核实旧curated-v1全部49JSONL已完成、无fd/保护inode，且与所有global-v2当前与后续curation-v2输入目录不相交，才逐文件fsync+DONTNEED。fincore resident9108709376→0，stat不变、文件保留，无信号/暂停、未触及当前输入。usage1935242125312→1926117801984含并发影响；随后原准入raw23799357440/effective40979226624自然通过，CPU控制实验v2完成。"
       ]
     },
     {
@@ -1065,6 +1066,23 @@
       ],
       "follow_up_notes": [
         "全池扫描完成17:05:59，命中11506；原11类PASS与新13类范围区分。V2候选controller3684945按完成依赖/内存门槛自动排队，禁止自动pack/GPU/release。"
+      ]
+    },
+    {
+      "id": "P036",
+      "stage": "posttrain_near_review",
+      "title": "近重复哈希碰撞、数学表示归一化与预算截断的审查边界",
+      "status": "GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING",
+      "symptom": "新增负对照：LSH签名碰撞不能证明相似；仅一个数字改变的题可有很高Jaccard，NFKC也能把x²与x2映射相同；热门bucket触顶后仅审当前记录会漏掉此前成员。是预防性资格反例，并非已发生GPU训练事故。",
+      "root_cause": "检索、规范化文本相似和语义等价是不同命题；预算限流可能造成未比较关系，不能把缺结果当成无重复。",
+      "action": "独立只读review graph用32模素数仿射hash/8x4分带找候选，原始规范shingle集合精算Jaccard。所有边只review，保留源数据；热门bucket全部前后成员及长/短/候选预算异常输出unresolved，绑定完整语料SHA/行数/stat/源码和配置。",
+      "validation": "16项near反例+6项候选DAG测试通过，和145SFT/RL主测试分开计数。固定MMLU/MMLU-Pro各500文本构造1字符扰动，独立Jaccard合格1000/1000均检回；全资格3.4059s，索引/检索1.1907s，Python3.12.16/NumPy2.5.4/SQLite3.53.1。只是该控制集经验召回，无语义/真实改写或百万级性能保证；全V2池图与语义/分量split门禁未完成。",
+      "reusable_rule": "候选哈希与最终文本度量分层，热门桶的历史成员也要追溯。保守review优先于自动去掉条件不同的题；评测检索效率与LLM下游能力分开。",
+      "evidence": [
+        "tools/review_posttrain_near_duplicates.py",
+        "sft/docs/LEXICAL_NEAR_REVIEW_20261204.md",
+        "report/metrics/posttrain_auxiliary_cpu_qualification_20261204_v1.json",
+        "report/metrics/posttrain_lexical_near_retrieval_control_20261204_v2.json"
       ]
     }
   ],

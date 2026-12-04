@@ -237,6 +237,24 @@
     "status": "ADDITIONAL_BENCHMARK_OVERLAPS_REQUIRE_RECURATION_NOT_TRAINING_RELEASE",
     "updated_at": "2026-12-04T17:05:59.080982+00:00"
   },
+  "auxiliary_cpu_tests": {
+    "candidate_controller_tests": 6,
+    "checked_at": "2026-12-04T21:07:33.312969+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q tools/tests/test_posttrain_near_review.py tools/tests/test_posttrain_stage_controller.py",
+    "duration_seconds": 0.81,
+    "near_review_tests": 16,
+    "passed": 22,
+    "scope": "16 lexical review mechanism tests plus6 previously separate candidate-controller tests, not another22 on top of prior6. Main145 SFT/RL tests separate and unchanged; actual1000paired retrieval control separate. Qualifier telemetry source covered by actual permanent experiment, not unit line coverage.",
+    "source_pins": {
+      "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "tools/qualify_posttrain_lexical_review.py": "a71cb8ff28fcc54a1a38e2fd7a631abc492785d36204781fe27846a9a6f82df5",
+      "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823",
+      "tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192",
+      "tools/tests/test_posttrain_near_review.py": "ee27ff2f84fbd595aaaaf4f0fe47bf5080cbcb8bba88b6c008b97403764ea7b3",
+      "tools/tests/test_posttrain_stage_controller.py": "56461681abb4ab2d6b05913b7c0e2dda3b31a054ba91573132187c997e0cda3c"
+    },
+    "status": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE"
+  },
   "candidate_contract_audit": {
     "assistant_targets": {
       "rl/apps_train/test": 0,
@@ -2128,7 +2146,7 @@
     },
     "started_at": "2026-12-04T17:08:40.685299+00:00",
     "status": "RUNNING_CPU_CANDIDATE_STAGE",
-    "updated_at": "2026-12-04T18:27:02.552709+00:00"
+    "updated_at": "2026-12-04T21:08:40.752666+00:00"
   },
   "expanded_curated_pool": null,
   "expanded_global_merge": {
@@ -2755,22 +2773,103 @@
     },
     "config_sha256": "23694b148b85426e4098726e1930568b374dc2bdcda60375abb8da8dd62526dd",
     "counts": {
-      "cross_source_exact_dialogue_duplicates": 0,
-      "input_unique_records": 38000
+      "cross_source_exact_dialogue_duplicates": 11,
+      "input_unique_records": 2469000
     },
     "source_counts": {
-      "smoltalk": 38000
+      "alpaca_zh": 47427,
+      "belle_zh": 914017,
+      "codeforces": 9977,
+      "coig": 42997,
+      "dapo_math": 17398,
+      "infinity": 4220,
+      "opencoder": 398871,
+      "openr1_math": 64913,
+      "openthoughts": 113895,
+      "smoltalk": 624696,
+      "ultrachat": 230589
     },
     "source_pins": {
       "sft/scripts/merge_posttrain_corpus.py": "243d9cf6e3562925e9374c1e34b9388935ae888a4a2ad2f4402430c582b18497",
       "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
       "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4"
     },
-    "sources": [],
+    "sources": [
+      {
+        "candidate_database_sha256": "ec96df5c799a6abbe270bc3fc9fed77637e4d0d2bba098d9e2d9fcd5a5dc9895",
+        "id": "smoltalk",
+        "rows": 624906,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "43738b0f3051790a7d7d2c6962c334df33cfcf318b83907b5aaca9baad850392"
+      },
+      {
+        "candidate_database_sha256": "e9be95118eaff63266ac9ac214382d93556247614b6c18d1bba48716fa1ab786",
+        "id": "openr1_math",
+        "rows": 93733,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "2c7902d4c01968f08524eba01f0df18b9b2b4f1789fca70714bc1d7f76484752"
+      },
+      {
+        "candidate_database_sha256": "710cf503ca9ad8d63fb8c1966fb24bc291a76880bd8f8816c02c887f3f704756",
+        "id": "openthoughts",
+        "rows": 113957,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "6e6ec273826b2527b17ca3751bebfedddc67627665a5c3269f1061db3f82aa34"
+      },
+      {
+        "candidate_database_sha256": "c482f541eab80906b3a94ff5947afdbad81653826beb37daccc4e070dd2e5a6c",
+        "id": "opencoder",
+        "rows": 400404,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "2306c18da63388b2d7a6da7f7265cb2b673a87b62856c4d89bb143a78a4a2114"
+      },
+      {
+        "candidate_database_sha256": "23d7fa267ce5148650df9c74f8381bcf30ca9711fb56544318ba3b1b8ab31d16",
+        "id": "ultrachat",
+        "rows": 230975,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "79e465481fbb4ded7735fb4622bab7ad014f1f9061f89f885bf8daf0fb31984b"
+      },
+      {
+        "candidate_database_sha256": "0c284293206a90887ce5e4b32d545fcc6def5f4a9411f390648bcb1beae17654",
+        "id": "alpaca_zh",
+        "rows": 48818,
+        "source_lock_sha256": "1471973099345d09fb5cd28805704e40b85fea179a0f4fb8105f0820f984dbf5",
+        "status_sha256": "731b7021af0497f6704c3a96643038491f636f1e528b6386166f9961bdaf3839"
+      },
+      {
+        "candidate_database_sha256": "d841208e023428c10258830c2e5c4e2252d8962c86eea4cb6dc70fc366161698",
+        "id": "belle_zh",
+        "rows": 917424,
+        "source_lock_sha256": "1471973099345d09fb5cd28805704e40b85fea179a0f4fb8105f0820f984dbf5",
+        "status_sha256": "64b55033abe325713c3096cd03019d8f27461b3221c73640467afd4efd1192d1"
+      },
+      {
+        "candidate_database_sha256": "f1eef82601779a14fc63a6e69c16df56e81cb568c025f7581ec9df30c2e540db",
+        "id": "dapo_math",
+        "rows": 1791700,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "a28310a6cd5939985a090687e7e23c0c684780013510193d69fbc7e9b212c7fc"
+      },
+      {
+        "candidate_database_sha256": "941ed7d942dcfb3da3425a10aaae352e3ded601e5fd0ea30931136be112fed4f",
+        "id": "codeforces",
+        "rows": 10024,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "2e58682b2840949a6fd4df39601c4338c792d3afe7a2848db1f39f22c3548fda"
+      },
+      {
+        "candidate_database_sha256": "d3c6aa77639ac2c6f2a91f15f4d74fd200a67653d89964709947954da0847c59",
+        "id": "coig",
+        "rows": 44694,
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+        "status_sha256": "ee8a325a5c66a3ae45c68cdecfe27f590ce435a7e8a2f0ae540f80d9a4adb23a"
+      }
+    ],
     "started_at": "2026-12-04T18:22:17.595894+00:00",
     "status": "BUILDING_GLOBAL_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T18:27:03.703284+00:00"
+    "updated_at": "2026-12-04T21:08:56.907090+00:00"
   },
   "final_data_release_issued": false,
   "global_merge": {
@@ -18689,6 +18788,110 @@
       "updated_at": "2026-12-04T18:07:56.268344+00:00"
     }
   },
+  "lexical_near_retrieval_cpu": {
+    "benchmark_assets": [
+      {
+        "file": "all/dev-00000-of-00001.parquet",
+        "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+        "sha256": "2b19bde1ed8ca6b482fb283abc90e8e0d9d228947029c0b91795d64b28b3bc3f",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/test-00000-of-00001.parquet",
+        "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+        "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/validation-00000-of-00001.parquet",
+        "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+        "sha256": "66cdf0b090ccb657d18d13cd81e31fdc55c3467da9642ffb178653268a97c8ef",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+        "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+        "source": "mmlu_pro_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+        "sha256": "139423c23722e480c807ac4a191409a710cfce4eba744c1d641cf88e730e2078",
+        "source": "mmlu_pro_eval"
+      }
+    ],
+    "checked_at": "2026-12-04T21:03:43.602461+00:00",
+    "config": {
+      "bands": 8,
+      "cache_bytes": 67108864,
+      "max_body_bytes": 65536,
+      "max_bucket": 128,
+      "max_candidates": 512,
+      "max_records": 2000000,
+      "permutations": 32,
+      "seed": 20261204,
+      "shingle_size": 5,
+      "threshold": 0.85
+    },
+    "elapsed_scope": "Index insertion and paired-neighbor verification; excludes source SHA verification and reference screening",
+    "elapsed_seconds": 1.1906816586852074,
+    "eligible_pairs": 1000,
+    "empirical_paired_recall": 1.0,
+    "environment": {
+      "numpy": "2.5.4",
+      "python": "3.12.16",
+      "sqlite": "3.53.1"
+    },
+    "index_counts": {
+      "candidate_pairs_checked": 3110,
+      "cross_branch_edges": 0,
+      "cross_split_edges": 1010,
+      "records": 2000,
+      "review_edges": 1019
+    },
+    "jaccard_min_median_max": [
+      0.8732394366197183,
+      0.9540816326530612,
+      0.9963689179375453
+    ],
+    "missed": [],
+    "paired_neighbors_retrieved": 1000,
+    "peak_rss_kib": 170352,
+    "reference_controls": 1000,
+    "reference_roster_sha256": "2e666124a6b7a3ce540acfe1c1dcad8f6764c18108d9844d3269d87a8a3f146f",
+    "reference_screening_counts": {
+      "local_edit_below_declared_jaccard_threshold": 2,
+      "outside_length_byte_budget": 9994,
+      "reference_rows": 27960
+    },
+    "scope": "500 distinct frozen reference questions per source plus one-character synthetic edits; simulated train/test labels only, no model training. Empirical retrieval control for this set/seed, not million-scale performance, semantic duplicates, complete/paraphrase recall or production data admission.",
+    "selected_per_source": {
+      "mmlu_eval": 500,
+      "mmlu_pro_eval": 500
+    },
+    "source_lock_sha256": "de90d7c6ac619b928007726e777edd952d976a0f343552581226132da2219477",
+    "source_pins": {
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "tools/qualify_posttrain_lexical_review.py": "a71cb8ff28fcc54a1a38e2fd7a631abc492785d36204781fe27846a9a6f82df5",
+      "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
+    },
+    "status": "PASS_BOUNDED_LEXICAL_RETRIEVAL_CONTROL_NOT_TRAINING_RELEASE",
+    "total_qualification_seconds": 3.405856816098094
+  },
   "longwriter_source_preparation": {
     "assistant_targets": {
       "candidate/en_or_other": 13225540,
@@ -21684,7 +21887,7 @@
     "online RL GPU/native distributed transport/load/recovery and capability evaluation; in-flight queue replay not qualified",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-04T18:27:05.210252+00:00",
+  "sampled_at": "2026-12-04T21:09:03.670911+00:00",
   "short_prompt_review_recovery": {
     "assistant_targets": {
       "alpaca_zh": 142198,
@@ -22083,10 +22286,10 @@
   ],
   "taco_gold_calibration": {
     "counts": {
-      "decision_candidate": 2025,
-      "decision_review": 13335,
-      "source_rows": 15360,
-      "source_taco_train": 15360
+      "decision_candidate": 2589,
+      "decision_review": 17131,
+      "source_rows": 19720,
+      "source_taco_train": 19720
     },
     "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
     "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
@@ -22099,7 +22302,7 @@
     "started_at": "2026-12-04T08:58:54.490908+00:00",
     "status": "BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T18:26:32.083469+00:00",
+    "updated_at": "2026-12-04T21:09:00.318316+00:00",
     "workers": 2
   },
   "token_mixture_audit": {

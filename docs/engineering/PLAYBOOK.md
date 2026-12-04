@@ -75,3 +75,5 @@ CPU数据后台任务的准入不能仅用cgroup limit−usage；近TB的file ca
 整套测试出现一次grader review即保留失败，不以随后单项通过删除异常；断言输出gold/负对照的底层状态。并发负载不等于已证实根因，也不据此放宽超时或把基础设施错误当成答错。
 
 去污染PASS只对冻结基准清单成立。增加MMLU/MMLU-Pro等评测任务后，先回查全部已选训练/验证/测试候选和teacher消息；完整问题命中即新建curation并重审，不能把旧packing PASS继承为数据可训练。目录级语言标签不等于所选config比例，先全量盘点行标签，再算assistant目标token。
+
+MinHash/LSH只负责近邻候选检索，碰撞后复核完整shingle的Jaccard，仍须独立语义判断。数学题的数字/运算符改动和NFKC兼容表示可能改变题意，即使相似度1也不自动证明同题。热门bucket预算触顶要追溯此前成员，未充分比较的关系保留unresolved；不把检索控制1000/1000当成真实改写或语义召回保证。只读review图与最终删除/合并/训练release解耦。

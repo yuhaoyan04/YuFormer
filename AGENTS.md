@@ -1,12 +1,12 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（2026-12-04 18:24UTC）
+## 当前事实与操作约束（2026-12-04 21:05UTC）
 
 正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核12:46UTC：152620步/640.135B labels、验证CE2.227047682，multilingual/QA小幅回升保持P018观察；公开下游能力缺口P019仍OPEN。下一完整复核2026-12-05T00:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
 
 **预训练保护：** 不改活跃源码、config、环境、驱动、数据和generation/租约，不重启或占用任一GPU；SFT/RL只能CPU/nice15/CUDA隐藏准备。正式GPU后训练必须等待真实4K WSD→16K→64K完整链路及能力门禁PASS，阶段间短暂空闲不算资源释放。391项受保护输入快照在data/repository_maintenance/20261123-protected-before-cleanup.json，发布前核验。
 
-**后训练当前状态：** 145项SFT/RL CPU测试55.25s通过(v12)，候选controller另6项真实子进程测试通过。原生双Gloo/DDP rank同步SFT恢复、在线lag0静止边界RL持久恢复与自有CPU子进程marker前后SIGKILL已验证；GPU/FSDP/NCCL/在途队列恢复尚未合格。P034一次代码校准review导致测试失败的证据保留，后续完整重测通过但根因仍OPEN。verl/SGLang旧依赖锁BLOCKED，不能混装到生产环境。
+**后训练当前状态：** 145项SFT/RL CPU测试55.25s通过(v12)，独立辅助工具22项通过（16项近重复、6项候选DAG，避免重复计数）。原生双Gloo/DDP rank同步SFT恢复、在线lag0静止边界RL持久恢复与自有CPU子进程marker前后SIGKILL已验证；GPU/FSDP/NCCL/在途队列恢复尚未合格。P034一次代码校准review导致测试失败的证据保留，后续完整重测通过但根因仍OPEN。verl/SGLang旧依赖锁BLOCKED，不能混装到生产环境。 新增只读文本近重复工具已做1000对固定基准局部扰动检索控制，1000/1000配对检回；新source代码与环境/计时绑定见[近重复方案](sft/docs/LEXICAL_NEAR_REVIEW_20261204.md)。全V2池图尚未运行，语义等价/真实改写召回和关系分量split准入仍未合格。
 
 HF官方OAuth已登录Yuhao04并获目标访问；凭据仅在隔离HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth（700/600），不读出或提交token，不再生成登录码。250/250唯一repo/revision/file资产已验证覆盖；逐attempt256/263含原401历史，缺失7片已由独立attempt补齐。0625完成659808行及654486条输出schema校验，但中文上游标签仅1.224%。新增Core/Gen原始1483097/1456927行，中文标签89233/306149；这是行标签，非assistant目标token比例。
 

@@ -19,3 +19,6 @@ P032：[短中文长度过滤回放](posttrain_short_prompt_length_fix_20261204_
 
 
 最新[145项SFT/RL CPU检查](posttrain_cpu_qualification_20261204_v12.json)与[候选DAG 6项CPU反例](candidate_controller_cpu_qualification_20261204_v1.json)分开计数。[新增MMLU/MMLU-Pro全池扫描](posttrain_additional_benchmark_audit_20261204_v1.json)发现11506条声明策略命中，保留[独立题目文本确认](expanded_benchmark_overlap_confirmation_20261204_v1.json)和[训练数据阻塞项](posttrain_expanded_heldout_blocker_20261204_v1.json)，不把每条规则命中都称为语义污染。[Core/Gen全量metadata](infinity_core_gen_metadata_inventory_20261204_v1.json)为上游行标签，不能替代实际监督token配比。
+
+
+[独立辅助工具22项CPU资格](posttrain_auxiliary_cpu_qualification_20261204_v1.json)含16项近重复审查和6项既有候选DAG反例，与145项SFT/RL分开统计。[固定参考文本1000对检索控制](posttrain_lexical_near_retrieval_control_20261204_v2.json)1000/1000配对检回，只是声明扰动/seed下的词面检索，不代表模型准确率或语义近重证明。全V2候选池图仍未运行。[v4缓存操作回执](posttrain_completed_cache_advice_20261204_v4.json)保留旧独立候选文件resident/字节/stat证据，v3仍为SKIPPED。

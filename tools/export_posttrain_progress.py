@@ -66,6 +66,8 @@ def main(args):
     expanded_curated=snapshot('curated-20261204-v2/curation_status.json')
     expanded_audit=snapshot('curated-20261204-v2.contract-audit.json')
     cache_advice_v2=snapshot('qualifications/completed-posttrain-cache-advice-20261204-v2.json')
+    lexical=snapshot('qualifications/lexical-near-retrieval-control-20261204-v2/qualification.json')
+    auxiliary=snapshot('qualifications/posttrain-auxiliary-cpu-tests-20261204-v1.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -84,6 +86,9 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
+    for receipt in (lexical,auxiliary):
+        if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
+            raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
         'code_gold_calibration':code,'taco_gold_calibration':taco,'global_merge':global_state,
         'question_reservation':roster,'cpu_preparation_pipeline':pipeline,
@@ -100,6 +105,7 @@ def main(args):
         'unique_upstream_asset_coverage':{'declared':len(declared_assets),'verified':len(declared_assets & verified_assets),
             'missing':len(declared_assets-verified_assets),'identity':'repo/revision/file; not unique rows or tokens'},
         'packed_full_accounting':packed,'online_rl_durable_cpu':durable,
+        'auxiliary_cpu_tests':auxiliary,'lexical_near_retrieval_cpu':lexical,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
@@ -147,6 +153,8 @@ def main(args):
     if expanded_global:lines += ['',f"当前global-20261204-v2：{expanded_global['status']}；当前输入{expanded_global.get('counts',{}).get('input_unique_records',0):,}条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。"]
     if expanded_curated:lines += ['',f"当前curated-20261204-v2：{expanded_curated['status']}；当前计数{json.dumps(expanded_curated.get('counts',{}),sort_keys=True)}。"]
     if expanded_audit:lines += ['',f"扩展V2独立契约审计：{expanded_audit['status']}。该审计不代替语义质量、token配方与GPU门禁。"]
+    if auxiliary:lines += ['',f"独立辅助工具{auxiliary['passed']}项CPU反例通过：{auxiliary['near_review_tests']}项近重复审查、{auxiliary['candidate_controller_tests']}项候选DAG；后者已包含在22中，不能再加此前6项。它们与145项SFT/RL检查分开统计。"]
+    if lexical:lines += ['',f"文本近重复可控检索：{lexical['paired_neighbors_retrieved']}/{lexical['eligible_pairs']}组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格{lexical['total_qualification_seconds']:.3f}秒，其中索引/检索{lexical['elapsed_seconds']:.3f}秒；不代表语义/真实改写召回或百万级性能。全V2池review图仍等待候选池和独立审计；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]

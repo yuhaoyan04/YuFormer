@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 35 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 36 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -41,6 +41,7 @@
 | P033 | rl_checkpoint | 静止边界在线RL恢复与原子完成marker故障注入 | CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING |
 | P034 | rl_verifier_test | 全套CPU测试中一次代码校准返回review，单项暂未复现 | OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED |
 | P035 | posttrain_benchmark_coverage | 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠 | BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED |
+| P036 | posttrain_near_review | 近重复哈希碰撞、数学表示归一化与预算截断的审查边界 | GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -620,3 +621,16 @@ P035完成扫描：49文件、1018347条已选记录全量对账，11506条保�
 P031运行边界跟进：16:52确实对已关闭、无打开fd且不在保护inode集合的旧posttrain pack和0625输出做逐文件fsync+DONTNEED；fincore目标页驻留降至0、stat不变，文件均保留。18:20再遇内存准入等待，额外helper在执行前发现consumer已经自然准入启动，立刻拒绝且未发信号/未做cache advice；[SKIPPED回执](../../report/metrics/posttrain_cache_advice_skipped_20261204_v3.json)与实际完成回执区分。不能沿用旧“没有consumer”的观察去处理正在消费的输入。
 
 来源计数跟进：Core原始1483097行、candidate判定1478651次，但规范对话去重285594条后仅1193058个唯一candidate。源内去重、跨源去重、候选筛选及最终assistant目标token分别记账，不把原始量写成可训练量。见[全源完成回执](../../report/metrics/infinity_core_gen_preparation_complete_20261204_v1.json)。
+
+
+## P036 近重复哈希碰撞、数学表示归一化与预算截断的审查边界
+
+**预防性反例：** 新增负对照：LSH签名碰撞不能证明相似；仅一个数字改变的题可有很高Jaccard，NFKC也能把x²与x2映射相同；热门bucket触顶后仅审当前记录会漏掉此前成员。是预防性资格反例，并非已发生GPU训练事故。
+
+**处置：** 独立只读review graph用32模素数仿射hash/8x4分带找候选，原始规范shingle集合精算Jaccard。所有边只review，保留源数据；热门bucket全部前后成员及长/短/候选预算异常输出unresolved，绑定完整语料SHA/行数/stat/源码和配置。
+
+**验证：** 16项near反例+6项候选DAG测试通过，和145SFT/RL主测试分开计数。固定MMLU/MMLU-Pro各500文本构造1字符扰动，独立Jaccard合格1000/1000均检回；全资格3.4059s，索引/检索1.1907s，Python3.12.16/NumPy2.5.4/SQLite3.53.1。只是该控制集经验召回，无语义/真实改写或百万级性能保证；全V2池图与语义/分量split门禁未完成。
+
+**迁移：** 候选哈希与最终文本度量分层，热门桶的历史成员也要追溯。保守review优先于自动去掉条件不同的题；评测检索效率与LLM下游能力分开。
+
+P031新增[实际v4缓存回执](../../report/metrics/posttrain_completed_cache_advice_20261204_v4.json)仅涉及与新consumer输入树完全分离的旧curated-v1文件；之前v3 SKIPPED保持无动作记录。文件保留、stat不变、fincore约9.11GB→0，不清当前归并或pretrain输入。
