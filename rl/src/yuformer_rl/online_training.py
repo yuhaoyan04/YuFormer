@@ -89,6 +89,8 @@ class AsyncReferenceGRPO:
     def __init__(self,model,optimizer,prompts,reward_function,*,group_size=8,workers=2,
                  capacity_groups=4,max_new_tokens=4,eos_token_id=0,seed=17,kl_beta=.001,groups_per_update=2):
         if any(p.device.type!='cpu' for p in model.parameters()):raise ValueError('reference online trainer qualifies CPU only; GPU adapter/throughput not qualified')
+        geometry=(group_size,workers,capacity_groups,max_new_tokens,groups_per_update)
+        if any(type(value) is not int or value<1 for value in geometry):raise ValueError('rollout geometry must contain positive integers')
         if workers<1 or not prompts or len({p['id'] for p in prompts})!=len(prompts):raise ValueError('invalid prompt/worker roster')
         if group_size<2 or max_new_tokens<1 or groups_per_update<1:raise ValueError('invalid rollout group geometry')
         self.model=model;self.optimizer=optimizer;self.reference=copy.deepcopy(model).eval().requires_grad_(False)

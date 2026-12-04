@@ -485,6 +485,8 @@
 
 证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_qualification_20261204_v3.json`, `report/metrics/posttrain_preparation_20261204.json`。
 
+P028跟进：队列capacity只计pending而非leased，不能据此推断batch容量死锁；真实capacity1、每更新2组完成3次更新。小数/布尔组数几何在启动前拒绝。静态怀疑经实测否定后撤销多余限制，不能记为已发生事故。
+
 ## 2026-12-04增量跟进
 
 - P001：后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。

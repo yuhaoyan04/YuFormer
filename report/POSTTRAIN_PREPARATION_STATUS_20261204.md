@@ -1,10 +1,10 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T11:04:04.124741+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-04T11:21:17.657281+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 已校验下载 **207/214** 个文件，约 **13.712 GB**。Infinity7个401文件仍使原attempt保持INCOMPLETE；替代中文源独立完成，不伪造原源成功。
 
-**88项CPU测试通过**（24.16秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
+**91项CPU测试通过**（24.72秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
 
 ## 数据处理快照
 
@@ -23,14 +23,14 @@
 
 代码奖励补充源实际处理5464行，局部gold/负对照通过候选701条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。
 
-全局归并：BUILDING_GLOBAL_CANDIDATE；已输入1868000条源内唯一记录。
+全局归并：BUILDING_GLOBAL_CANDIDATE；已输入2358000条源内唯一记录。
 基准参考题数：{"apps_eval": 5000, "arc_eval": 4417, "ceval_eval": 13688, "cmmlu_eval": 11917, "gsm8k_eval": 1319, "hellaswag_eval": 10042, "humaneval_eval": 164, "ifeval_eval": 541, "math500_eval": 500, "mbpp_eval": 500}。参考数据从不进入训练集。
 
 RL题目保留索引已完成：58282条源记录、52063道canonical题、6218个别名；1条无法可靠保留的题显式review，禁止进入RL训练。最终全SFT池匹配尚待执行。
 
 CPU流水线：WAITING_FOR_COMPLETE_GLOBAL_POOL。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker，内存余量低于32GiB暂停新任务。该流水线不签发训练release。
 
-TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理3400/25443行、460条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
+TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理3900/25443行、520条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
 
 真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异0.0；对独立串行目标差异4.66e-10。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。
 

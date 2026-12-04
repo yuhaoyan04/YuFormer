@@ -22,10 +22,11 @@ def fixture():
     return model,prompts
 
 
-def test_actual_async_native_rollout_grpo_and_all_worker_weight_acknowledgements():
+@pytest.mark.parametrize('capacity',[1,4])
+def test_actual_async_native_rollout_grpo_and_all_worker_weight_acknowledgements(capacity):
     model,prompts=fixture();before=weight_digest(model);optimizer=torch.optim.AdamW(model.parameters(),lr=.001)
     engine=AsyncReferenceGRPO(model,optimizer,prompts,lambda p,r,t:float(r[0]%4==p['gold']),
-        max_new_tokens=3,eos_token_id=63,workers=2)
+        max_new_tokens=3,eos_token_id=63,workers=2,capacity_groups=capacity)
     result=asyncio.run(engine.run(3))
     assert result['optimizer_updates']==3 and result['policy_version']==3
     assert result['all_worker_versions']==[3,3]
@@ -41,6 +42,16 @@ def test_failed_grader_wakes_waiting_learner_without_model_update():
     engine=AsyncReferenceGRPO(model,optimizer,prompts,lambda p,r,t:None,max_new_tokens=2,eos_token_id=63)
     with pytest.raises(ValueError,match='verification failure'):
         asyncio.run(asyncio.wait_for(engine.run(1),timeout=15))
+    assert weight_digest(model)==before
+
+
+@pytest.mark.parametrize('kwargs,message',[
+    ({'groups_per_update':1.5},'positive integers'),
+    ({'workers':True},'positive integers')])
+def test_fractional_geometry_rejected_before_sampling(kwargs,message):
+    model,prompts=fixture();before=weight_digest(model)
+    with pytest.raises(ValueError,match=message):
+        AsyncReferenceGRPO(model,torch.optim.AdamW(model.parameters()),prompts,lambda p,r,t:0.,**kwargs)
     assert weight_digest(model)==before
 
 

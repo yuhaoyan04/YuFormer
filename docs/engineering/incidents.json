@@ -922,6 +922,9 @@
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
         "report/metrics/posttrain_preparation_20261204.json"
+      ],
+      "follow_up_notes": [
+        "后续静态审阅一度误判队列capacity小于batch会死锁；实际capacity只计pending而非leased，因此移除多余限制。真实capacity1/groups_per_update2跑3次更新成功；小数/布尔几何在启动前拒绝。不要把未经复现的怀疑写成生产事故。"
       ]
     },
     {

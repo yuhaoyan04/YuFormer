@@ -219,13 +219,13 @@
         "status": "PENDING"
       }
     },
-    "updated_at": "2026-12-04T11:03:09.447484+00:00"
+    "updated_at": "2026-12-04T11:21:12.310767+00:00"
   },
   "cpu_tests": {
     "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q sft/tests rl/tests",
-    "duration_seconds": 24.16,
-    "passed": 88,
-    "qualification_sha256": "94b615e3f7a2cd7f339cd66d573d612e6bfcd28434898af8bb8661c0d4badbdc",
+    "duration_seconds": 24.72,
+    "passed": 91,
+    "qualification_sha256": "f5897cfdb07891abaa588209b74fc09b4f4b49919594c53882ff86d2f03da36d",
     "warnings": [
       "Known CPU Flex forward uses unfused implementation; CPU Flex backward unsupported; GPU backward/throughput not qualified."
     ]
@@ -829,11 +829,11 @@
     "config_sha256": "31dc73afc1d574f910e003754efcd1294019bbc0c0be9ab32350f4ad0fb429ad",
     "counts": {
       "cross_source_exact_dialogue_duplicates": 0,
-      "input_unique_records": 1868000
+      "input_unique_records": 2358000
     },
     "source_counts": {
       "alpaca_zh": 47427,
-      "belle_zh": 387609,
+      "belle_zh": 877609,
       "opencoder": 398871,
       "openr1_math": 64913,
       "openthoughts": 113895,
@@ -892,7 +892,7 @@
     "started_at": "2026-12-04T08:28:30.875808+00:00",
     "status": "BUILDING_GLOBAL_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T11:04:02.548434+00:00"
+    "updated_at": "2026-12-04T11:21:16.558768+00:00"
   },
   "native_distributed_sft_cpu": {
     "checked_at": "2026-12-04T11:02:51.214973+00:00",
@@ -3234,7 +3234,7 @@
     "online RL durable recovery, GPU transport/load qualification and capability evaluation",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-04T11:04:04.124741+00:00",
+  "sampled_at": "2026-12-04T11:21:17.657281+00:00",
   "source_workers": [
     {
       "attempt": "alpaca_zh",
@@ -3542,10 +3542,10 @@
   ],
   "taco_gold_calibration": {
     "counts": {
-      "decision_candidate": 460,
-      "decision_review": 2940,
-      "source_rows": 3400,
-      "source_taco_train": 3400
+      "decision_candidate": 520,
+      "decision_review": 3380,
+      "source_rows": 3900,
+      "source_taco_train": 3900
     },
     "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
     "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
@@ -3558,7 +3558,7 @@
     "started_at": "2026-12-04T08:58:54.490908+00:00",
     "status": "BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T11:04:01.887044+00:00",
+    "updated_at": "2026-12-04T11:21:11.789317+00:00",
     "workers": 2
   }
 }
