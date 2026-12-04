@@ -63,3 +63,5 @@ source cap选择键与最终shuffle键必须使用独立哈希域；重度下采
 严格online策略要给每版本可生成group数量发预算；仅限制队列长度仍可能在actor更新期间生成大量必丢弃的旧样本。credit归还、整batch领取、全部worker权重SHA ACK和线程取消等待组成同一个事务。将协议PASS、可学习正对照、多任务训练效果及heldout能力分别报告；吞吐提高不意味着能力提高。
 
 权重形状相同不代表可直接交接。RoPE base/比例、局部窗口与全局层分布、norm等非持久化语义及tokenizer身份必须绑定已完成训练链回执。恢复验证同时检查实际optimizer LR和scheduler、所有rank RNG/游标，与下一次真实参数更新对拍。CPU同步DCP不能替代GPU异步保存和强杀恢复。
+
+CPU数据后台任务的准入不能仅用cgroup limit−usage；近TB的file cache可让新任务一直等待。保留独立raw余量，只为部分clean inactive file提供有上限的信用，扣除shmem/dirty/writeback，不把active file或全部cache当空闲；OOM状态不明则暂停。此策略不保证所有候选cache都能低成本回收，必须保持每worker RSS约束并保留证据，不主动清除生产训练缓存。

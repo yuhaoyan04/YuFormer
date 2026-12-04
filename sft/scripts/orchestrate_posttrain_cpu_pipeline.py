@@ -22,14 +22,37 @@ def atomic(path,value):
     temp=path.with_name(path.name+'.tmp');temp.write_text(json.dumps(value,sort_keys=True,indent=2)+'\n');os.replace(temp,path)
 
 
-def headroom():
-    root=Path('/sys/fs/cgroup')
+def headroom(config,root=Path('/sys/fs/cgroup')):
     if (root/'memory.current').exists():
         limit=(root/'memory.max').read_text().strip()
-        if limit=='max':return None
-        return int(limit)-int((root/'memory.current').read_text())
-    usage=root/'memory/memory.usage_in_bytes';limit=root/'memory/memory.limit_in_bytes'
-    return int(limit.read_text())-int(usage.read_text()) if usage.exists() else None
+        if limit=='max':return {'admitted':False,'reason':'unbounded cgroup needs an explicit host/ancestor budget'}
+        limit=int(limit);usage=int((root/'memory.current').read_text());directory=root
+        stats=dict(line.split() for line in (directory/'memory.stat').read_text().splitlines())
+        inactive=int(stats.get('inactive_file',0));cache=int(stats.get('file',0));shmem=int(stats.get('shmem',0))
+        dirty=int(stats.get('file_dirty',0));writeback=int(stats.get('file_writeback',0));under_oom=False
+        version=2
+    else:
+        directory=root/'memory';usage_path=directory/'memory.usage_in_bytes';limit_path=directory/'memory.limit_in_bytes'
+        if not usage_path.exists():return {'admitted':False,'reason':'cgroup memory accounting unavailable'}
+        limit=int(limit_path.read_text());usage=int(usage_path.read_text())
+        stats=dict(line.split() for line in (directory/'memory.stat').read_text().splitlines())
+        def value(name):return int(stats.get('total_'+name,stats.get(name,0)))
+        inactive=value('inactive_file');cache=value('cache');shmem=value('shmem');dirty=value('dirty');writeback=value('writeback')
+        oom_path=directory/'memory.oom_control'
+        oom=dict(line.split() for line in oom_path.read_text().splitlines()) if oom_path.exists() else {}
+        under_oom=int(oom.get('under_oom',0))!=0;version=1
+    raw=limit-usage
+    # No active/mapped cache is discounted and no cache is forcibly evicted.
+    # Only a configured fraction of clean inactive file pages earns a bounded
+    # admission credit; a separate raw margin remains mandatory.
+    clean=max(0,min(inactive,max(0,cache-shmem))-dirty-writeback)
+    credit=min(config['maximum_reclaim_credit_bytes'],clean//config['inactive_file_credit_divisor'])
+    effective=raw+credit
+    return {'admitted':not under_oom and raw>=config['minimum_unreclaimed_headroom_bytes']
+                and effective>=config['minimum_cgroup_headroom_bytes'],
+        'version':version,'limit_bytes':limit,'usage_bytes':usage,'raw_headroom_bytes':raw,
+        'clean_inactive_file_bytes':clean,'conservative_reclaim_credit_bytes':credit,
+        'effective_headroom_bytes':effective,'under_oom':under_oom}
 
 
 def main(args):
@@ -57,10 +80,10 @@ def main(args):
             '--tokenizer',str(tokenizer),'--stage',spec['stage'],'--split',spec['split'],'--seq-len',str(spec['seq_len']),
             '--alignment-packs',str(spec['alignment_packs']),'--out',str(out)],
             'artifact':str(out/'manifest.json'),'expected':'PACKED_CANDIDATE_NOT_TRAINING_RELEASE'}
-    progress={name:{'status':'PENDING'} for name in tasks};children={};began=datetime.now(timezone.utc).isoformat()
+    progress={name:{'status':'PENDING'} for name in tasks};children={};began=datetime.now(timezone.utc).isoformat();memory=None
     def publish(status,error=None):
         atomic(args.state/'pipeline_status.json',{'status':status,'started_at':began,'updated_at':datetime.now(timezone.utc).isoformat(),
-            'pid':os.getpid(),'source_pins':pins,'tasks':progress,'error':error,'scope':config['scope']})
+            'pid':os.getpid(),'source_pins':pins,'tasks':progress,'error':error,'memory_admission':memory,'scope':config['scope']})
     def terminate(signum, frame):
         raise KeyboardInterrupt('CPU orchestrator received termination signal')
     signal.signal(signal.SIGTERM,terminate)
@@ -85,7 +108,7 @@ def main(args):
                 else:
                     progress[name].update(status='PASS_CANDIDATE_STAGE',artifact_sha256=sha(artifact))
             if failed:raise RuntimeError('CPU preparation stage failed: '+','.join(failed))
-            available=headroom();resource_ok=available is None or available>=config['minimum_cgroup_headroom_bytes']
+            memory=headroom(config);resource_ok=memory['admitted']
             for name,task in tasks.items():
                 if len(children)>=config['max_cpu_workers'] or not resource_ok:break
                 if progress[name]['status']!='PENDING' or not all(progress[d]['status']=='PASS_CANDIDATE_STAGE' for d in task['dependencies']):continue

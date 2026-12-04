@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-> 2026-12-04 11UTC增量：91项CPU测试通过（新增队列容量1/每更新2组真实运行与整数几何守卫）。52063 canonical RL题保留索引完成（58282源行，1条不可保留显式review），完整SFT池扫描待执行；原P026不能提前关闭。CPU流水线PID4174520等待global池完成后依次curation/audit/8K pack，全部sft/src及三个消费脚本被源SHA绑定，运行期间勿热改。global归并PID1045145、TACO gold PID1449670仍活跃。原生2个Gloo/DDP rank同步DCP恢复模型/AdamW/实际LR scheduler/游标/全部RNG后下一更新差异0；GPU/FSDP/NCCL资格未通过。真实2worker在线CPU GRPO60次更新、每更新2组、版本ACK60、过期组0；合成多任务仍近随机，正对照概率.24024→.63864只证明优化/协议。HF官方device码已过期，等待用户准备好刷新，尚无HF授权成功。新动态报告保留各项未完成门禁。
+> 2026-12-04 11UTC增量：96项CPU测试通过（含队列容量1/每更新2组真实运行、整数几何和内存准入反例）。52063 canonical RL题保留索引完成（58282源行，1条不可保留显式review），完整SFT池扫描待执行；原P026不能提前关闭。global池2464780条已完成，V1流水线因raw-only内存守卫等待而停止（无子任务）；V2 owner PID1000099使用raw16GiB+有界clean-inactive信用后启动curation/audit/8K pack，全部sft/src及三个消费脚本被源SHA绑定，运行期间勿热改。global归并PID1045145已完成退出；TACO gold PID1449670仍活跃。原生2个Gloo/DDP rank同步DCP恢复模型/AdamW/实际LR scheduler/游标/全部RNG后下一更新差异0；GPU/FSDP/NCCL资格未通过。真实2worker在线CPU GRPO60次更新、每更新2组、版本ACK60、过期组0；合成多任务仍近随机，正对照概率.24024→.63864只证明优化/协议。HF官方device码已过期，等待用户准备好刷新，尚无HF授权成功。新动态报告保留各项未完成门禁。
 
 > 2026-12-04增量：62项CPU测试已通过，独立TorchTitan SFT候选adapter与二进制pack/游标落地；Flex CPU仅前向，GPU反向/八卡恢复待资格。首批10源完成分源处理，global-20261204-v1进程1045145仍在归并/扫描基准；其merge/global_corpus/decontamination三份源码被运行SHA绑定，不热改。APPS/MBPP真实代码gold及负对照701/5464条局部候选，非模型成绩。P026记录DAPO包装题与SFT裸题哈希隔离缺口，最终curation补保留索引前禁止发release。SFT入口必须等完整4K/16K/64K链路结束，不能只凭GPU暂空闲抢占。最新report与机器快照见同名posttrain进度。
 

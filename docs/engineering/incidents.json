@@ -958,6 +958,22 @@
         "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
         "report/metrics/posttrain_preparation_20261204.json"
       ]
+    },
+    {
+      "id": "P031",
+      "stage": "posttrain_cpu_resources",
+      "title": "把全量page cache当成不可用内存导致新任务一直等待",
+      "status": "RAW_PLUS_BOUNDED_CLEAN_INACTIVE_CREDIT_TESTED_NEW_ATTEMPT_REQUIRED",
+      "symptom": "global归并完成后CPU pipeline v1从11:30等待至11:47，所有子任务PENDING，raw headroom低于32GiB。",
+      "root_cause": "cgroup v1 limit约1.95TB、usage约1.93TB包含约1.85TB cache；clean inactive file约244GB，单看limit-usage无法区分工作集和可回收缓存。并非实际OOM，oom_kill0，failcnt4延续旧值。",
+      "action": "先停止无子任务的owner并保存源码/配置/诊断；V2要求raw16GiB、effective32GiB，最多16GiB信用来自clean inactive file四分之一，扣除dirty/writeback/shmem；不计active file，不写drop_caches，不改变生产训练。",
+      "validation": "5项CPU边界测试通过：clean inactive信用、有cache但raw不足、dirty/active不抵扣、under_oom拒绝、v2 shmem及unbounded拒绝。真实诊断raw19859099648/effective37038968832字节可准入；新attempt执行情况见动态报告。",
+      "reusable_rule": "内存准入同时看raw margin、可回收边界、脏页和OOM计数；RSS不能简单相加，kernel缓存不能全当可用或全当不可用；限制信用并保留独立raw floor。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/tests/test_cpu_pipeline_resources.py",
+        "https://docs.kernel.org/admin-guide/cgroup-v1/memory.html"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

@@ -493,6 +493,18 @@ P028跟进：队列capacity只计pending而非leased，不能据此推断batch�
 - P020：官方HF device网页流程未成功：隔离auth子进程剔除SOCKS代理以绕过缺失SOCKSio，未改活跃环境；5分钟code过期，等待用户准备好刷新。下载器只向官方HF源发bearer，跨源重定向剥离授权；损坏partial隔离后重新下载，3项本地HTTP/缓存反例通过。
 - P021：最终curation对所有instruction/output来源再次规范thinking/CRLF并留转换记录；变更后重算token；reasoning-only、残留控制标记和未闭合Python fence进入review。88项CPU测试覆盖。
 
+## P031 全量page cache计入不可用内存使新任务一直等待
+
+**症状：** global池完成后CPU pipeline仍WAITING_FOR_MEMORY_HEADROOM，尚无子任务。
+
+**根因/证据：** cgroup v1 limit约1.95TB、usage约1.93TB，cache约1.85TB、clean inactive file约244GB。oom_kill0、failcnt4未变，并未实际OOM；raw-only 32GiB门槛使后续一直等待。
+
+**修复：** 保存并停止旧owner/配置/源码；新attempt保留raw16GiB与effective32GiB，只取clean inactive file的1/4、至多16GiB信用，扣除dirty/writeback/shmem，不计active file，不主动清缓存。
+
+**验证：** 5项边界测试通过，实际raw19.859GB、effective37.039GB。新attempt以动态报告为准，不把guard测试当全量数据完成。计数定义参考[Linux内核文档](https://docs.kernel.org/admin-guide/cgroup-v1/memory.html)；信用比例/上限为本项目保守策略，并非内核保证。
+
+**复用：** 同时约束raw margin、缓存边界和OOM状态；不要把所有cache当可用，也不要将其全部视为不可回收。
+
 ## 历史案例索引
 
 完整症状、根因和处置保留在 [原始工程经验记录](../research/工程经验记录.md) 与 JSON 的 `record` 字段；按原文行号查阅。

@@ -40,7 +40,7 @@ def main(args):
         path=base/relative
         return json.loads(path.read_text()) if path.is_file() else None
     roster=snapshot('question-reservations-20261204-v2/reservation_status.json')
-    pipeline=snapshot('cpu-pipeline-20261204-v1/pipeline_status.json')
+    pipeline=snapshot('cpu-pipeline-20261204-v2/pipeline_status.json') or snapshot('cpu-pipeline-20261204-v1/pipeline_status.json')
     taco=snapshot('taco-reward-prepared-20261204-v1/preparation_status.json')
     native=snapshot('qualifications/sft-native-distributed-cpu-20261204-v2/qualification.json')
     online=snapshot('qualifications/async-native-grpo-cpu-20261204-v2.json')
@@ -71,7 +71,7 @@ def main(args):
     if code:lines += ['',f"代码奖励补充源实际处理{code['counts']['source_rows']}行，局部gold/负对照通过候选{code['counts'].get('decision_candidate',0)}条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。"]
     if global_state:lines += ['',f"全局归并：{global_state['status']}；已输入{global_state.get('counts',{}).get('input_unique_records',0)}条源内唯一记录。",f"基准参考题数：{json.dumps(global_state.get('benchmark_counts',{}),sort_keys=True)}。参考数据从不进入训练集。"]
     if roster:lines += ['',f"RL题目保留索引已完成：{sum(roster['counts'].values())}条源记录、{roster['unique_canonical_tasks']}道canonical题、{roster['canonical_alias_count']}个别名；{sum(roster.get('unreservable_counts',{}).values())}条无法可靠保留的题显式review，禁止进入RL训练。最终全SFT池匹配尚待执行。"]
-    if pipeline:lines += ['',f"CPU流水线：{pipeline['status']}。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker，内存余量低于32GiB暂停新任务。该流水线不签发训练release。"]
+    if pipeline:lines += ['',f"CPU流水线：{pipeline['status']}。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker。V2内存守卫同时要求raw≥16GiB、effective≥32GiB；仅信用clean inactive file的1/4、上限16GiB，不主动回收缓存。旧V1因raw-only守卫等待被停止，未启动子任务，源码/配置/失败证据已保留。该流水线不签发训练release。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]
     if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]
