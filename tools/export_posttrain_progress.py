@@ -62,6 +62,9 @@ def main(args):
     metadata_inventory=snapshot('qualifications/infinity-core-gen-metadata-inventory-20261204-v1.json')
     additional_benchmarks=snapshot('additional-benchmark-audit-20261204-v1/audit_status.json')
     extension_pipeline=snapshot('extension-pipeline-20261204-v2/controller_status.json')
+    expanded_global=snapshot('global-20261204-v2/merge_status.json')
+    expanded_curated=snapshot('curated-20261204-v2/curation_status.json')
+    expanded_audit=snapshot('curated-20261204-v2.contract-audit.json')
     cache_advice_v2=snapshot('qualifications/completed-posttrain-cache-advice-20261204-v2.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
@@ -91,6 +94,8 @@ def main(args):
         'hf_account_access':hf_access,'infinity_source_preparation':infinity,
         'infinity_variant_preparation':variants,'infinity_variant_metadata_inventory':metadata_inventory,
         'additional_benchmark_audit':additional_benchmarks,'expanded_candidate_pipeline':extension_pipeline,
+        'expanded_global_merge':expanded_global,'expanded_curated_pool':expanded_curated,
+        'expanded_candidate_contract_audit':expanded_audit,
         'completed_posttrain_artifact_cache_advice':cache_advice_v2,
         'unique_upstream_asset_coverage':{'declared':len(declared_assets),'verified':len(declared_assets & verified_assets),
             'missing':len(declared_assets-verified_assets),'identity':'repo/revision/file; not unique rows or tokens'},
@@ -117,11 +122,11 @@ def main(args):
         '## 数据处理快照','', '| 来源尝试 | 状态 | 实际源行数 |','|---|---|---:|']
     lines += [f"| {s['attempt']} | {s['status']} | {s['source_rows']} |" for s in sources]
     if code:lines += ['',f"代码奖励补充源实际处理{code['counts']['source_rows']}行，局部gold/负对照通过候选{code['counts'].get('decision_candidate',0)}条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。"]
-    if global_state:lines += ['',f"全局归并：{global_state['status']}；已输入{global_state.get('counts',{}).get('input_unique_records',0)}条源内唯一记录。",f"基准参考题数：{json.dumps(global_state.get('benchmark_counts',{}),sort_keys=True)}。参考数据从不进入训练集。"]
+    if global_state:lines += ['',f"初始global-20261204-v1归并：{global_state['status']}；已输入{global_state.get('counts',{}).get('input_unique_records',0)}条源内唯一记录。",f"基准参考题数：{json.dumps(global_state.get('benchmark_counts',{}),sort_keys=True)}。参考数据从不进入训练集。"]
     if roster:lines += ['',f"RL题目保留索引已完成：{sum(roster['counts'].values())}条源记录、{roster['unique_canonical_tasks']}道canonical题、{roster['canonical_alias_count']}个别名；{sum(roster.get('unreservable_counts',{}).values())}条无法可靠保留的题显式review，禁止进入RL训练。基线全SFT池匹配和独立审计已完成；新增补充源仍需重新全局治理。"]
     if pipeline:lines += ['',f"CPU流水线：{pipeline['status']}。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker。V2内存守卫同时要求raw≥16GiB、effective≥32GiB；仅信用clean inactive file的1/4、上限16GiB，不主动回收生产训练缓存。旧V1因raw-only守卫等待被停止，未启动子任务，源码/配置/失败证据已保留。该流水线不签发训练release。"]
     if cache_advice:lines += ['',f"已正常退出的curator临时SQLite（{cache_advice['file_bytes']:,}字节）单独fsync并发送POSIX_FADV_DONTNEED，文件保留、stat几何不变；cgroup usage观测{cache_advice['cgroup_usage_before']:,}→{cache_advice['cgroup_usage_after']:,}，包含并发影响，不将全部差额归因本次操作。未写系统drop_caches、未触及pretrain数据；原门槛下审计随后启动。"]
-    if curated:lines += ['',f"最终curation：{curated['status']}；计数{json.dumps(curated.get('counts',{}),ensure_ascii=False,sort_keys=True)}。"]
+    if curated:lines += ['',f"初始curated-20261204-v1：{curated['status']}；计数{json.dumps(curated.get('counts',{}),ensure_ascii=False,sort_keys=True)}。P035扩展基准后不得继承为正式训练准入。"]
     if mixture:lines += ['',f"SFT训练候选共{mixture['all']['serialized_tokens']:,}个序列token、{mixture['all']['assistant_targets']:,}个assistant目标token；8K pack已全量重编码及独立二进制审计，32K尚未物化。两份主要中文来源仅占8K目标token的{mixture['8k']['two_source_target_share']:.2%}、全部候选的{mixture['all']['two_source_target_share']:.2%}；这不是精确中文token份额。中文token配比、32K短样本replay及实际质量消融未冻结，不能按99.5万条等同均衡混合。"]
     if packed:
         train=next(p for p in packed['packs'] if p['split']=='train')
@@ -139,6 +144,9 @@ def main(args):
         if variant:lines += ['',f"{name}结构处理：{variant['status']}，已处理{variant.get('counts',{}).get('source_rows',0):,}/{variant.get('expected_parquet_rows',0):,}行；独立source_id，不与0625混为一份来源配额。"]
     if additional_benchmarks:lines += ['',f"新增MMLU/MMLU-Pro全池扫描：{additional_benchmarks['status']}，当前计数{json.dumps(additional_benchmarks.get('counts',{}),sort_keys=True)}。已实证存在旧候选训练题与heldout完整正文重叠，P035保持BLOCKED并需新一轮curation；现有packing计数PASS不等于数据可训练。非终态计数只是已扫描前缀。"]
     if extension_pipeline:lines += ['',f"扩展候选流水线：{extension_pipeline['status']}；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。"]
+    if expanded_global:lines += ['',f"当前global-20261204-v2：{expanded_global['status']}；当前输入{expanded_global.get('counts',{}).get('input_unique_records',0):,}条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。"]
+    if expanded_curated:lines += ['',f"当前curated-20261204-v2：{expanded_curated['status']}；当前计数{json.dumps(expanded_curated.get('counts',{}),sort_keys=True)}。"]
+    if expanded_audit:lines += ['',f"扩展V2独立契约审计：{expanded_audit['status']}。该审计不代替语义质量、token配方与GPU门禁。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]

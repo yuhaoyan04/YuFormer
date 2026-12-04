@@ -2051,17 +2051,18 @@
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
     "updated_at": "2026-12-04T13:18:36.448494+00:00"
   },
+  "expanded_candidate_contract_audit": null,
   "expanded_candidate_pipeline": {
     "current_stage": "global_merge",
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 248383930368,
+      "clean_inactive_file_bytes": 244690731008,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 41542971392,
+      "effective_headroom_bytes": 34889551872,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 24363102208,
+      "raw_headroom_bytes": 17709682688,
       "under_oom": false,
-      "usage_bytes": 1925636894720,
+      "usage_bytes": 1932290314240,
       "version": 1
     },
     "pid": 3684945,
@@ -2092,10 +2093,684 @@
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192"
     },
-    "stages": {},
+    "stages": {
+      "global_merge": {
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/merge_posttrain_corpus.py",
+          "--config",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_global_merge_v2.json",
+          "--out",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/global-20261204-v2"
+        ],
+        "dependency_sha256": {
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-core-prepared-20261204-v1/preparation_status.json": "539fa02aa56b80145c7dca1d656c3e1997ca622d042127c326c56576b416d90c",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-gen-prepared-20261204-v1/preparation_status.json": "3f3c471ddffa265c1b732938cc6399ebe6d0305c784e09d4a2198e2b07dd1602",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-prepared-20261204-v1/preparation_status.json": "a031ff31b0c2fd7063d4db42537da685d863f44efb7bdc3fd715216c51fba841",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/longwriter-prepared-20261204-v2/preparation_status.json": "51de56115c7f5eb8783b42b4cbd78dfd201165b5c26759f1e6b8b138b8f5f0de",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/alpaca_zh/preparation_status.json": "731b7021af0497f6704c3a96643038491f636f1e528b6386166f9961bdaf3839",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/belle_zh/preparation_status.json": "64b55033abe325713c3096cd03019d8f27461b3221c73640467afd4efd1192d1",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/codeforces/preparation_status.json": "2e58682b2840949a6fd4df39601c4338c792d3afe7a2848db1f39f22c3548fda",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/coig-review/preparation_status.json": "ee8a325a5c66a3ae45c68cdecfe27f590ce435a7e8a2f0ae540f80d9a4adb23a",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/dapo_math/preparation_status.json": "a28310a6cd5939985a090687e7e23c0c684780013510193d69fbc7e9b212c7fc",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/opencoder/preparation_status.json": "2306c18da63388b2d7a6da7f7265cb2b673a87b62856c4d89bb143a78a4a2114",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/openr1_math/preparation_status.json": "2c7902d4c01968f08524eba01f0df18b9b2b4f1789fca70714bc1d7f76484752",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/openthoughts-v2/preparation_status.json": "6e6ec273826b2527b17ca3751bebfedddc67627665a5c3269f1061db3f82aa34",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/smoltalk/preparation_status.json": "43738b0f3051790a7d7d2c6962c334df33cfcf318b83907b5aaca9baad850392",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/ultrachat/preparation_status.json": "79e465481fbb4ded7735fb4622bab7ad014f1f9061f89f885bf8daf0fb31984b"
+        },
+        "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/global_merge.log",
+        "pid": 1053324,
+        "process_start_ticks": 1161827624,
+        "started_at": "2026-12-04T18:22:01.220094+00:00",
+        "status": "RUNNING"
+      }
+    },
     "started_at": "2026-12-04T17:08:40.685299+00:00",
-    "status": "WAITING_FOR_DEPENDENCIES",
-    "updated_at": "2026-12-04T17:15:42.670258+00:00"
+    "status": "RUNNING_CPU_CANDIDATE_STAGE",
+    "updated_at": "2026-12-04T18:27:02.552709+00:00"
+  },
+  "expanded_curated_pool": null,
+  "expanded_global_merge": {
+    "benchmark_assets": [
+      {
+        "file": "main/test-00000-of-00001.parquet",
+        "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+        "source": "gsm8k_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+        "source": "math500_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "908377f1daf28dcb36846db73a5662b2e05a9907407c2696c89ad9d3b0b04492",
+        "source": "humaneval_eval"
+      },
+      {
+        "file": "ifeval_input_data.jsonl",
+        "sha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+        "source": "ifeval_eval"
+      },
+      {
+        "file": "accountant/test-00000-of-00001.parquet",
+        "sha256": "37e61cdf5bf63420fe45dfe5a30a306cdd165a485f7dda38b6b4c617ca757eab",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "accountant/val-00000-of-00001.parquet",
+        "sha256": "f99296e281ce47302c8fe49d5d1b3dc870677a0d926a7bef8bcbbfcee16128bd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "advanced_mathematics/test-00000-of-00001.parquet",
+        "sha256": "a3758476b61647a8280b3b91b07f815d46258cd0a1e798db9d4b78f8237c0117",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "advanced_mathematics/val-00000-of-00001.parquet",
+        "sha256": "e05ed87c1ea558e378838ec9c33ec6aba139a65546001d61d8822cfd3df7c819",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "art_studies/test-00000-of-00001.parquet",
+        "sha256": "17e9479ec72400657424dbe732812655b14ab65989110280a377239dc2a26a89",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "art_studies/val-00000-of-00001.parquet",
+        "sha256": "8d7f0e954f19a586d05c47ef6a3fe1c5851090e3db834e3c8f693b6483b0f5aa",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "basic_medicine/test-00000-of-00001.parquet",
+        "sha256": "255dba5d3bfccf458fc4b8b9627bd81f5e274bc58e5df87db51dad7c0d6b0e6b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "basic_medicine/val-00000-of-00001.parquet",
+        "sha256": "41395a18f51c704a7233046aca1961a999f784f05576de180bea58a5b2abbec0",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "business_administration/test-00000-of-00001.parquet",
+        "sha256": "cb452864f24eb1aff0ea67286f1ccd9aa2e2fb15ca6a650479e1c5197f6e7d1e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "business_administration/val-00000-of-00001.parquet",
+        "sha256": "b897dc81b061d1468900b9b38f9d697e291bda5d7f5b33d5de2db12e59afc4bc",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "chinese_language_and_literature/test-00000-of-00001.parquet",
+        "sha256": "70d7d6f575a2c48d0b781502113d69fb748f86d7392cff28f8a25eb5c28a421c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "chinese_language_and_literature/val-00000-of-00001.parquet",
+        "sha256": "50f20440e7a7893303db46c7eb0ec3612e3ea85d0cf841cfbdd5e9898f861c9c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "civil_servant/test-00000-of-00001.parquet",
+        "sha256": "015630aa00e7e36494e82dc33df43afc0eb48c7d884a83536f80a0ac185d51ba",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "civil_servant/val-00000-of-00001.parquet",
+        "sha256": "7018958b189d8018836d990b139b5bc30d778ce572091f4f213ab0b7f9053e59",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "clinical_medicine/test-00000-of-00001.parquet",
+        "sha256": "546522335722adee9929b48bff62f880591caaa1b6ccec1689717d16ef4e9f4a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "clinical_medicine/val-00000-of-00001.parquet",
+        "sha256": "c8d691d83dc21f5e4de2356dcbef544dec7196c43af164e4d2b497c4eae15bb6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_chemistry/test-00000-of-00001.parquet",
+        "sha256": "14910c6d4de700e38c72f392aeddd43815faeda553e280ce8daf6c0124d70e1e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_chemistry/val-00000-of-00001.parquet",
+        "sha256": "7da3751d4784480a07b91bd9433440f109b04951884449a0fc4ab8b7a7f378d7",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_economics/test-00000-of-00001.parquet",
+        "sha256": "9e81cca6de049895a6b57936ef46c7f1de4d197022fb7182d2710601d8f4212b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_economics/val-00000-of-00001.parquet",
+        "sha256": "de20bf0e060430f0f1c98e0e0040735abeb2fbaaacd3f2d54a7b137ebf244079",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_physics/test-00000-of-00001.parquet",
+        "sha256": "17ebbf4776138eff0bbae90e5d213194d948df4749ad71a57bf856dfa8e16871",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_physics/val-00000-of-00001.parquet",
+        "sha256": "0e81a35b2dfa7e344d3eb666cd1308990c838c181f708030fd77f9dd81ef8a83",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_programming/test-00000-of-00001.parquet",
+        "sha256": "e5fc86f55e628ca58e9b2502d8d9016b702ea1d9fb5c98af9fa37741d8b9f3dd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_programming/val-00000-of-00001.parquet",
+        "sha256": "23705408d1e4733ce877217c64a5e6ba21b0a8f65347ff64f1f6c7654b446377",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_architecture/test-00000-of-00001.parquet",
+        "sha256": "4d786875f9a9b395fd38518dfd63cf62c98fd8dc9f65c7ec2d8887b760d5c0e4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_architecture/val-00000-of-00001.parquet",
+        "sha256": "c1c5fab4950b04a91e1f9e0f024eae1f414e33dc47a4c02ec52650d1d319ae06",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_network/test-00000-of-00001.parquet",
+        "sha256": "add0701bdef50f2bac363f2c807e91880f7814e71613f1aaf6a77c25ea999f47",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_network/val-00000-of-00001.parquet",
+        "sha256": "f7dd2a0760c9ef14e569d6bde56f283a701ad61934e900e0b72fd29e32fd0f02",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "discrete_mathematics/test-00000-of-00001.parquet",
+        "sha256": "af0a3fbd33a8aa99cd36b01c97aaee4eb899c5a23bf38abba66aa751175b117e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "discrete_mathematics/val-00000-of-00001.parquet",
+        "sha256": "7e04bdff838a745ff7118e47070ddca409fea61fe130672577945656dd9e2903",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "education_science/test-00000-of-00001.parquet",
+        "sha256": "94dbb1eccbef4cf3ca9d1da33e0dcdc68701b6c2747bfa29abaeb8480972d164",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "education_science/val-00000-of-00001.parquet",
+        "sha256": "6f3a48fc3b60c03e44b2f32b1fdb214967e5112de3ba3631c9e3df24d1e77fe6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "electrical_engineer/test-00000-of-00001.parquet",
+        "sha256": "460ed7b2595eeb6bcb33112091af7282b8a412daa5f433643cfefd615bd09c55",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "electrical_engineer/val-00000-of-00001.parquet",
+        "sha256": "cbcca6c3a508836b21ead049b8342a380a1480f768acc6e3139873d8bccb335c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "environmental_impact_assessment_engineer/test-00000-of-00001.parquet",
+        "sha256": "2f1ec9afd3c07affb5658c2800fe1003c4b2f892b96f9bb90432f8063e2f6925",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "environmental_impact_assessment_engineer/val-00000-of-00001.parquet",
+        "sha256": "73aac8698483ded8535dce22ab102081b8fa51f58442035edf46bf515518eed4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "fire_engineer/test-00000-of-00001.parquet",
+        "sha256": "9ade7267f7756c78ef088e4efa1e34d1a54415176c868a9dfd9e20d3943ef655",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "fire_engineer/val-00000-of-00001.parquet",
+        "sha256": "a9378038b664757a83bd14355773e9849edc1e4a8030246e3e8aeeaf62a3cc18",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_biology/test-00000-of-00001.parquet",
+        "sha256": "22503cbaff33834f967819f3805582ef6351e622bfd5ddc442745fa86ca334fb",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_biology/val-00000-of-00001.parquet",
+        "sha256": "2177aa275ad4a2f972ddfd6aa318323c15fb136608200daa237f17528a37ecdd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chemistry/test-00000-of-00001.parquet",
+        "sha256": "acb8c36898272d0cde99e0b938efcc6959db62880fd4f8a21f1f5b94fa1cf3a2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chemistry/val-00000-of-00001.parquet",
+        "sha256": "60d20961edd3318e1cb09df44e10e0101b6ec6c97332299f030b11fc48bb1953",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chinese/test-00000-of-00001.parquet",
+        "sha256": "208d6e28e6006a4111916912d08d960d6853fe99e464c54426f09db320d474e5",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chinese/val-00000-of-00001.parquet",
+        "sha256": "1b3cb0cbba7393c1a3f555dad8205899fb991bca7e4c3adb123423ae6d6069b1",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_geography/test-00000-of-00001.parquet",
+        "sha256": "bab45b5c483e2828a17405ba92344379a6de4dc6653ce4664e9eafe0504e6566",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_geography/val-00000-of-00001.parquet",
+        "sha256": "4bad8dbc69442c2e2c57cabfc0d87e9c9b68f1271d5826787af678a5eeeedd85",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_history/test-00000-of-00001.parquet",
+        "sha256": "97bf3996db04e92ce67679c47313d1f6ef9078705233d945a9762b925dc6ab53",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_history/val-00000-of-00001.parquet",
+        "sha256": "67691bf762376036c778b70963fae896cf72289efefa4d6d450e9366981a8aec",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_mathematics/test-00000-of-00001.parquet",
+        "sha256": "e87e6eb82977defc7fe98286a881ea5c0a41c08e25f78b11cbeb495572bc88e8",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_mathematics/val-00000-of-00001.parquet",
+        "sha256": "d0d33970cb39b68d63cbdcd708099825d04118562c8d940f46805b527907d9a3",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_physics/test-00000-of-00001.parquet",
+        "sha256": "20b10402b1a902700fa2e54cef7d7335426b2f60a2680a6b5e15a55d98b03afa",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_physics/val-00000-of-00001.parquet",
+        "sha256": "993415a68afbc7fe93e51027da272712c805fb95c6499c27cf5217041c559b43",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_politics/test-00000-of-00001.parquet",
+        "sha256": "8fa737389c8180469dd12604126a350879c49454fb3449836921d168cdf72cd3",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_politics/val-00000-of-00001.parquet",
+        "sha256": "ecac3d54c9fd1cae10e8b9d834da29753755013c52bdafdbe5e366631b21234e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "ideological_and_moral_cultivation/test-00000-of-00001.parquet",
+        "sha256": "f8290d4c9851bf7b56bd5205144f273eaaa3ddd37b5a7466581769bbcd0caeae",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "ideological_and_moral_cultivation/val-00000-of-00001.parquet",
+        "sha256": "464ee51a7c011b424d0f28e58c11691c7a6a1bd3746e3118568ef8f7991d8aad",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "law/test-00000-of-00001.parquet",
+        "sha256": "91bf9df05a2bece3b89f2f8981d474b373c787a7795ceba5d59a9f8becc2cd94",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "law/val-00000-of-00001.parquet",
+        "sha256": "bc940e6ca738861c9204507f613feef75447d909c70996b94c8f61624c4b0d6d",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "legal_professional/test-00000-of-00001.parquet",
+        "sha256": "65ff9d1b476a67c348979ea46821a9810aa50437624cc9eb50b9f141ac962068",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "legal_professional/val-00000-of-00001.parquet",
+        "sha256": "07ed092ba4e5c3154bb8e54cce4dd20fcf4760f3d970704d4f4b82723bdce9c7",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "logic/test-00000-of-00001.parquet",
+        "sha256": "c8cbd6968a36eb3ab7e3f219fc0ff7d6536f3be38f5b11c554504cc19ab1669c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "logic/val-00000-of-00001.parquet",
+        "sha256": "e6729770934549cd4d038a6c7ae9a1448728237a262e30db87225c775aaddd05",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "mao_zedong_thought/test-00000-of-00001.parquet",
+        "sha256": "85d790a63f26d5d0f28d2a9cfc9e9c4b2a34136e4e5d6634a6067faec9f5fad2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "mao_zedong_thought/val-00000-of-00001.parquet",
+        "sha256": "a1540f6c8692375ae3b27238da805e5e45631edd7a1751af36d52dd796d1b767",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "marxism/test-00000-of-00001.parquet",
+        "sha256": "4b063bf7dba93c55ae6bb0db14f953ef627d9afca5356c8afc4191bbbf701442",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "marxism/val-00000-of-00001.parquet",
+        "sha256": "e1bedacb86e74700b60cd1016ba68574b543f27e503e6b131ac8e976a6519e06",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "metrology_engineer/test-00000-of-00001.parquet",
+        "sha256": "31940a5ecc45d92227f2857923f213be488eeea719c8380a9649728910875b19",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "metrology_engineer/val-00000-of-00001.parquet",
+        "sha256": "fa22568373b0394011b9984098bb4c818e2d687855ebb11722b8655f88a254d2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_biology/test-00000-of-00001.parquet",
+        "sha256": "9bf228ba9caf8fe5e34d8be029e129a751a1ed19c84b60b29eafbdebdf13d47b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_biology/val-00000-of-00001.parquet",
+        "sha256": "2d50c9b8702a2b5f71d6290dee07626c78895a3878c41a386560a8da6ccf3a89",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_chemistry/test-00000-of-00001.parquet",
+        "sha256": "a091b1b544d01025bce7e09f4bcff27486dbacd034352e37b489c9cb37237d1a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_chemistry/val-00000-of-00001.parquet",
+        "sha256": "a34a2b9312b8bcaf76cbf6d0fca49088bf2d001b8701d26912acb020eaf3f859",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_geography/test-00000-of-00001.parquet",
+        "sha256": "6e497cf4d274bca008b863b86a7fd97a9f2787b21b59e9d49c19249bc88f0cdf",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_geography/val-00000-of-00001.parquet",
+        "sha256": "655590d36e68787ee87ce4ddaa54f90ddb60f477acdbf6d6e18dd1f0e2eb0f63",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_history/test-00000-of-00001.parquet",
+        "sha256": "440ab4d70ece42e8fcc2348cb0778852f1ece6842762153f55f3b5ac3159b735",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_history/val-00000-of-00001.parquet",
+        "sha256": "83ba0d7e3d1e05286de0794ec0202e83e74af2b777681c7c30664e96dc7e250b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_mathematics/test-00000-of-00001.parquet",
+        "sha256": "34151a14afee794c3b17d616e4d287e604a94d4fc368dac2b3ac09083716dd75",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_mathematics/val-00000-of-00001.parquet",
+        "sha256": "ddd771e85a96c091f45e7ea6bb6522f74e03e93e91c48e9f3dac11b8c5db3790",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_physics/test-00000-of-00001.parquet",
+        "sha256": "f8eab15dde69db3eb2d032358e03860ec4a488fd196c6fd174b190c5994c9aa6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_physics/val-00000-of-00001.parquet",
+        "sha256": "bd9ee6cfb116711a57393c0d4cdf12fb2d0bda6c1faa13e7f364d401941e220c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_politics/test-00000-of-00001.parquet",
+        "sha256": "ee9c650bb167e5344c14d5c7734fc738e9e23fcb5d36806dfc9b0ddf384441f4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_politics/val-00000-of-00001.parquet",
+        "sha256": "db974bc6ed17192998d95f3bae187470606f42b0c7e0bf31a544fd0b69ede594",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "modern_chinese_history/test-00000-of-00001.parquet",
+        "sha256": "eb1cbdf6cbd1016f62025be5600b2594a976d0ec8d78575f2f8037f9fa665eb1",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "modern_chinese_history/val-00000-of-00001.parquet",
+        "sha256": "e929497b84918ec9860925167ad1ed13362ccc6d0575b8267235647c829c374a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "operating_system/test-00000-of-00001.parquet",
+        "sha256": "6eff3679a30a7eb110a505e137f334470cefba29dd990a63dcee8d70b4402f8f",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "operating_system/val-00000-of-00001.parquet",
+        "sha256": "e3b4d7b1d959c06cbca221535fb84ad697f9c8b88a1f91de6a2007b3bca78840",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "physician/test-00000-of-00001.parquet",
+        "sha256": "b3aefd17ddb4a8217ad9cb37b806b37052637565c5201a53203ddac8d5847c62",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "physician/val-00000-of-00001.parquet",
+        "sha256": "edc55a74f63c3c417da5a394ec0b1441f365946f3f226ec8959449d19e2c93ec",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "plant_protection/test-00000-of-00001.parquet",
+        "sha256": "9a6000a5d83b4f9d2159538d7d27af43e744bac006b117c483a899624c136b40",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "plant_protection/val-00000-of-00001.parquet",
+        "sha256": "7db8bdf498cf8049f5ba7c94b468ce2316ac647d1e0cd723d42b42d6bf973f04",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "probability_and_statistics/test-00000-of-00001.parquet",
+        "sha256": "269538a8921e14c7ccfaef577de6e3ad9492894b7a00d57ca0d59dca96b2eb12",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "probability_and_statistics/val-00000-of-00001.parquet",
+        "sha256": "f1dccb78d4f9184e7fbf5fe5c7f98fa59b49db817e0cd7cf40019d95a2cf5911",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "professional_tour_guide/test-00000-of-00001.parquet",
+        "sha256": "111d306190c3485d62a4158d21330a56887c99d627f089b5f13d6688ec00e012",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "professional_tour_guide/val-00000-of-00001.parquet",
+        "sha256": "20d71b037cee629549ac1f2d6b5c8522b693c91381ad6c15c3795cfccbc9d247",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "sports_science/test-00000-of-00001.parquet",
+        "sha256": "a830d825b9dd7909340780c488f20ca983cebb3b44b1e5d06659681bd322b144",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "sports_science/val-00000-of-00001.parquet",
+        "sha256": "0c7ef158b24787ce1e10465571c485869f4fbc3f700f7758ca3a4f403f204a4a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "tax_accountant/test-00000-of-00001.parquet",
+        "sha256": "b1b46763c190519a94704e592052a98e7abb9f62a71d1575bdbdd1f14af00f2e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "tax_accountant/val-00000-of-00001.parquet",
+        "sha256": "ddded210a4dd031794c47d27406b1079905ab1d6b11b7b3c116821dc0202b0f2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "teacher_qualification/test-00000-of-00001.parquet",
+        "sha256": "f5453c2ae95e4af8b6a47ba7d388de81b1fa27009d696a3c6f4bac8fefad9784",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "teacher_qualification/val-00000-of-00001.parquet",
+        "sha256": "d230bdc88779b5d9ea97f2967d196f7cf89f8e8838aafb64e7c157fdcfe293ee",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "urban_and_rural_planner/test-00000-of-00001.parquet",
+        "sha256": "bbc6981d82d53ae970b022ff826722667b0e9d84a1afe43b05dafa12cff9d296",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "urban_and_rural_planner/val-00000-of-00001.parquet",
+        "sha256": "085be7aa2a4e22cd68fec7979132cc1205d351a216d1cb4ecb6f0bc8883d29b6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "veterinary_medicine/test-00000-of-00001.parquet",
+        "sha256": "9ebcf8a3f566e6c1c90fb5f53a659374c0dc17b31c37c3f7e63e9f5833627c82",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "veterinary_medicine/val-00000-of-00001.parquet",
+        "sha256": "96c35c3e0dc9fc5ce4405323d56ebf3d6212eef608d224dc0a1ec53c4955555d",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "cmmlu_v1_0_1.zip",
+        "sha256": "22ecf70b28bef447ee7d8aa5fe144f56996762f901a8537b03b7693773c672a6",
+        "source": "cmmlu_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+        "source": "hellaswag_eval"
+      },
+      {
+        "file": "ARC-Challenge/test-00000-of-00001.parquet",
+        "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Challenge/validation-00000-of-00001.parquet",
+        "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Easy/test-00000-of-00001.parquet",
+        "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Easy/validation-00000-of-00001.parquet",
+        "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+        "source": "arc_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "5b003a65ac40feb47dd5eaec267a767a6fc435bdcfa68ff715fe869f948e760c",
+        "source": "apps_eval"
+      },
+      {
+        "file": "full/test-00000-of-00001.parquet",
+        "sha256": "566fd53060ffba5766dace1d1e2f4c38906781526de222b0dfbdbc325b696c77",
+        "source": "mbpp_eval"
+      },
+      {
+        "file": "all/dev-00000-of-00001.parquet",
+        "sha256": "2b19bde1ed8ca6b482fb283abc90e8e0d9d228947029c0b91795d64b28b3bc3f",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/test-00000-of-00001.parquet",
+        "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/validation-00000-of-00001.parquet",
+        "sha256": "66cdf0b090ccb657d18d13cd81e31fdc55c3467da9642ffb178653268a97c8ef",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+        "source": "mmlu_pro_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "sha256": "139423c23722e480c807ac4a191409a710cfce4eba744c1d641cf88e730e2078",
+        "source": "mmlu_pro_eval"
+      }
+    ],
+    "benchmark_counts": {
+      "apps_eval": 5000,
+      "arc_eval": 4417,
+      "ceval_eval": 13688,
+      "cmmlu_eval": 11917,
+      "gsm8k_eval": 1319,
+      "hellaswag_eval": 10042,
+      "humaneval_eval": 164,
+      "ifeval_eval": 541,
+      "math500_eval": 500,
+      "mbpp_eval": 500,
+      "mmlu_eval": 15858,
+      "mmlu_pro_eval": 12102
+    },
+    "config_sha256": "23694b148b85426e4098726e1930568b374dc2bdcda60375abb8da8dd62526dd",
+    "counts": {
+      "cross_source_exact_dialogue_duplicates": 0,
+      "input_unique_records": 38000
+    },
+    "source_counts": {
+      "smoltalk": 38000
+    },
+    "source_pins": {
+      "sft/scripts/merge_posttrain_corpus.py": "243d9cf6e3562925e9374c1e34b9388935ae888a4a2ad2f4402430c582b18497",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4"
+    },
+    "sources": [],
+    "started_at": "2026-12-04T18:22:17.595894+00:00",
+    "status": "BUILDING_GLOBAL_CANDIDATE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-04T18:27:03.703284+00:00"
   },
   "final_data_release_issued": false,
   "global_merge": {
@@ -17851,17 +18526,64 @@
   "infinity_variant_preparation": {
     "7M_core": {
       "counts": {
-        "decision_candidate": 763682,
-        "decision_drop": 2206,
-        "decision_review": 112,
-        "exact_dialogue_duplicate": 76943,
-        "indexed_candidate": 686739,
-        "indexed_review": 112,
-        "source_rows": 766000
+        "adapter_review": 1,
+        "decision_candidate": 1478651,
+        "decision_drop": 4242,
+        "decision_review": 203,
+        "exact_dialogue_duplicate": 285594,
+        "indexed_candidate": 1193058,
+        "indexed_review": 202,
+        "source_rows": 1483097
       },
-      "current_asset": "7M_core/train-00007-of-00015.parquet",
       "expected_parquet_rows": 1483097,
+      "full_output_schema_audited_rows": 1193260,
+      "license_scope": "CC-BY-SA-4.0 source attribution/share-alike cohort retained; no Apache relabeling",
+      "outputs": {
+        "sft.test.candidate": {
+          "file": "sft.test.candidate.jsonl",
+          "rows": 6061,
+          "sha256": "5f4b35d799b615894f30f0aeee095f115648ed2b885981aa7e4fb30aa4e47c04"
+        },
+        "sft.train.candidate": {
+          "file": "sft.train.candidate.jsonl",
+          "rows": 1181004,
+          "sha256": "5a50ac21f9caa90ec01c65b229dfad29eed32800f6214dc3b4f6bd49aecfbbbc"
+        },
+        "sft.train.review": {
+          "file": "sft.train.review.jsonl",
+          "rows": 201,
+          "sha256": "095cb9d5b4c3e8a1f2afc7e579d9eeba6fe0b03338df23dcb3b4203d0d1d61af"
+        },
+        "sft.validation.candidate": {
+          "file": "sft.validation.candidate.jsonl",
+          "rows": 5993,
+          "sha256": "610fd90038a4b55d81b52d3c261dfa566a478ce6ed0aa43a025c32a53b407a60"
+        },
+        "sft.validation.review": {
+          "file": "sft.validation.review.jsonl",
+          "rows": 1,
+          "sha256": "d86487a6b33a1ea17e5178a96620654747eb96257424858c9e323ede83efd4a6"
+        }
+      },
       "quality_policy": "sole_length_drop_to_review_no_automatic_promotion",
+      "reasons": {
+        "conversation must end with an assistant message": 20,
+        "empty_answer": 3174,
+        "extreme_character_repetition": 949,
+        "invalid_text_or_replacement_character": 103,
+        "over32k_no_truncation": 79,
+        "raw_control_token_injection": 2,
+        "short_prompt_requires_language_context_review": 124,
+        "source_adapter_or_record_error": 1
+      },
+      "remaining_gates": [
+        "cross-source global prompt split protection/dedup and SFT/RL separation",
+        "semantic answer correctness/local verifiers",
+        "public benchmark decontamination including near duplicates",
+        "independent content review and source/license scope",
+        "actual packed training and resume qualifications"
+      ],
+      "scope": "Full selected source assets processed; exact dialogue dedup and normalized prompt-group split protection. No claim of semantic quality, near dedup, certified contamination freedom or full production readiness.",
       "source_lock_sha256": "f219e813147a034a86183ee237bd07d0f845639a11833631f4042c9d7b8943db",
       "source_pins": {
         "sft/schemas/posttrain.schema.json": "b8f7dfa53d43fa24e9e7525326d705e058f4bb7d600a3ca8d9f6d6d1782f4626",
@@ -17872,28 +18594,80 @@
         "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
         "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab"
       },
+      "source_selection": "infinity_core",
       "source_subset": "7M_core",
       "sources": {
-        "infinity_core": 766000
+        "infinity_core": 1483097
       },
       "started_at": "2026-12-04T16:54:28.576527+00:00",
-      "status": "BUILDING_STRUCTURAL_CANDIDATE",
+      "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
       "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-      "updated_at": "2026-12-04T17:16:15.356864+00:00"
+      "updated_at": "2026-12-04T17:36:05.601012+00:00"
     },
     "Gen": {
       "counts": {
-        "adapter_review": 1,
-        "decision_candidate": 492654,
-        "decision_drop": 2673,
-        "decision_review": 672,
-        "indexed_candidate": 492654,
-        "indexed_review": 672,
-        "source_rows": 496000
+        "adapter_review": 2,
+        "decision_candidate": 1447128,
+        "decision_drop": 7744,
+        "decision_review": 2053,
+        "indexed_candidate": 1447128,
+        "indexed_review": 2053,
+        "source_rows": 1456927
       },
-      "current_asset": "Gen/train-00004-of-00015.parquet",
       "expected_parquet_rows": 1456927,
+      "full_output_schema_audited_rows": 1449181,
+      "license_scope": "CC-BY-SA-4.0 source attribution/share-alike cohort retained; no Apache relabeling",
+      "outputs": {
+        "sft.test.candidate": {
+          "file": "sft.test.candidate.jsonl",
+          "rows": 7202,
+          "sha256": "0bde6b50bbb75a1a74504a96e733d448d074bba272cc952787aa1b7fa064c981"
+        },
+        "sft.test.review": {
+          "file": "sft.test.review.jsonl",
+          "rows": 5,
+          "sha256": "3f425be95efaf6616808d8a760f751a56ed67fe612106fc1bdf65d84d50100fa"
+        },
+        "sft.train.candidate": {
+          "file": "sft.train.candidate.jsonl",
+          "rows": 1432530,
+          "sha256": "e899fd2db689dd181f4719a011a77ed1def93a23641626a3ec44321deb786f4f"
+        },
+        "sft.train.review": {
+          "file": "sft.train.review.jsonl",
+          "rows": 2036,
+          "sha256": "4d8e0d6e16e371a83ce885d3dfe24c99c0c1f05bc54bbd8055ea4c02ea5225d5"
+        },
+        "sft.validation.candidate": {
+          "file": "sft.validation.candidate.jsonl",
+          "rows": 7396,
+          "sha256": "dea2d503a07a5e77bafd4d71b04f2ecf239d57aa292b658aad5c35e3c884f729"
+        },
+        "sft.validation.review": {
+          "file": "sft.validation.review.jsonl",
+          "rows": 12,
+          "sha256": "d7ec473abef0bd24b02579fc578674affb0e13c0afbc3fad3ad8ab6b7bd24eb1"
+        }
+      },
       "quality_policy": "sole_length_drop_to_review_no_automatic_promotion",
+      "reasons": {
+        "empty_answer": 3950,
+        "extreme_character_repetition": 3612,
+        "invalid_text_or_replacement_character": 186,
+        "over32k_no_truncation": 52,
+        "raw_control_token_injection": 2,
+        "short_prompt_requires_language_context_review": 2001,
+        "source_adapter_or_record_error": 2,
+        "too_short_prompt": 1
+      },
+      "remaining_gates": [
+        "cross-source global prompt split protection/dedup and SFT/RL separation",
+        "semantic answer correctness/local verifiers",
+        "public benchmark decontamination including near duplicates",
+        "independent content review and source/license scope",
+        "actual packed training and resume qualifications"
+      ],
+      "scope": "Full selected source assets processed; exact dialogue dedup and normalized prompt-group split protection. No claim of semantic quality, near dedup, certified contamination freedom or full production readiness.",
       "source_lock_sha256": "f219e813147a034a86183ee237bd07d0f845639a11833631f4042c9d7b8943db",
       "source_pins": {
         "sft/schemas/posttrain.schema.json": "b8f7dfa53d43fa24e9e7525326d705e058f4bb7d600a3ca8d9f6d6d1782f4626",
@@ -17904,14 +18678,15 @@
         "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
         "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab"
       },
+      "source_selection": "infinity_gen",
       "source_subset": "Gen",
       "sources": {
-        "infinity_gen": 496000
+        "infinity_gen": 1456927
       },
       "started_at": "2026-12-04T16:54:30.115641+00:00",
-      "status": "BUILDING_STRUCTURAL_CANDIDATE",
+      "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
       "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-      "updated_at": "2026-12-04T17:16:15.137049+00:00"
+      "updated_at": "2026-12-04T18:07:56.268344+00:00"
     }
   },
   "longwriter_source_preparation": {
@@ -20909,7 +21684,7 @@
     "online RL GPU/native distributed transport/load/recovery and capability evaluation; in-flight queue replay not qualified",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-04T17:16:16.777534+00:00",
+  "sampled_at": "2026-12-04T18:27:05.210252+00:00",
   "short_prompt_review_recovery": {
     "assistant_targets": {
       "alpaca_zh": 142198,
@@ -21308,10 +22083,10 @@
   ],
   "taco_gold_calibration": {
     "counts": {
-      "decision_candidate": 1766,
-      "decision_review": 11594,
-      "source_rows": 13360,
-      "source_taco_train": 13360
+      "decision_candidate": 2025,
+      "decision_review": 13335,
+      "source_rows": 15360,
+      "source_taco_train": 15360
     },
     "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
     "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
@@ -21324,7 +22099,7 @@
     "started_at": "2026-12-04T08:58:54.490908+00:00",
     "status": "BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T17:15:43.915613+00:00",
+    "updated_at": "2026-12-04T18:26:32.083469+00:00",
     "workers": 2
   },
   "token_mixture_audit": {

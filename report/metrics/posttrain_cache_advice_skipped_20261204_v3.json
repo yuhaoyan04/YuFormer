@@ -1,0 +1,40 @@
+{
+  "status": "CACHE_ADVICE_SKIPPED_CPU_CONTROLLER_ALREADY_RUNNING_NO_SIGNALS_SENT",
+  "checked_at": "2026-12-04T18:22:56.563060+00:00",
+  "observed_controller_status": "RUNNING_CPU_CANDIDATE_STAGE",
+  "observed_stages": {
+    "global_merge": {
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/merge_posttrain_corpus.py",
+        "--config",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_global_merge_v2.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/global-20261204-v2"
+      ],
+      "dependency_sha256": {
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-core-prepared-20261204-v1/preparation_status.json": "539fa02aa56b80145c7dca1d656c3e1997ca622d042127c326c56576b416d90c",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-gen-prepared-20261204-v1/preparation_status.json": "3f3c471ddffa265c1b732938cc6399ebe6d0305c784e09d4a2198e2b07dd1602",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-prepared-20261204-v1/preparation_status.json": "a031ff31b0c2fd7063d4db42537da685d863f44efb7bdc3fd715216c51fba841",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/longwriter-prepared-20261204-v2/preparation_status.json": "51de56115c7f5eb8783b42b4cbd78dfd201165b5c26759f1e6b8b138b8f5f0de",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/alpaca_zh/preparation_status.json": "731b7021af0497f6704c3a96643038491f636f1e528b6386166f9961bdaf3839",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/belle_zh/preparation_status.json": "64b55033abe325713c3096cd03019d8f27461b3221c73640467afd4efd1192d1",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/codeforces/preparation_status.json": "2e58682b2840949a6fd4df39601c4338c792d3afe7a2848db1f39f22c3548fda",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/coig-review/preparation_status.json": "ee8a325a5c66a3ae45c68cdecfe27f590ce435a7e8a2f0ae540f80d9a4adb23a",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/dapo_math/preparation_status.json": "a28310a6cd5939985a090687e7e23c0c684780013510193d69fbc7e9b212c7fc",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/opencoder/preparation_status.json": "2306c18da63388b2d7a6da7f7265cb2b673a87b62856c4d89bb143a78a4a2114",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/openr1_math/preparation_status.json": "2c7902d4c01968f08524eba01f0df18b9b2b4f1789fca70714bc1d7f76484752",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/openthoughts-v2/preparation_status.json": "6e6ec273826b2527b17ca3751bebfedddc67627665a5c3269f1061db3f82aa34",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/smoltalk/preparation_status.json": "43738b0f3051790a7d7d2c6962c334df33cfcf318b83907b5aaca9baad850392",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/prepared-20261204-v1/ultrachat/preparation_status.json": "79e465481fbb4ded7735fb4622bab7ad014f1f9061f89f885bf8daf0fb31984b"
+      },
+      "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/global_merge.log",
+      "pid": 1053324,
+      "process_start_ticks": 1161827624,
+      "started_at": "2026-12-04T18:22:01.220094+00:00",
+      "status": "RUNNING"
+    }
+  },
+  "reason": "Idle admission boundary changed before cache advice; own helper rejected before SIGSTOP/fsync/fadvise. Memory naturally met original admission threshold, so no action retried.",
+  "scope": "No cache advice, source mutation, pause or pretrain interaction performed by rejected helper."
+}

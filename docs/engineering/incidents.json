@@ -991,7 +991,8 @@
         }
       ],
       "follow_up_notes": [
-        "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。"
+        "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。",
+        "18:20DAG曾因raw8.76GB等待；拟对已完成Core/Gen输出做额外cache advice，但18:22原门槛自然满足，global子进程已开始。helper在idle边界检查即拒绝，尚未发SIGSTOP或做fsync/fadvise；明确SKIPPED无动作、不重试。运行状态变化后不能继续沿用旧“已无consumer”的结论。"
       ]
     },
     {

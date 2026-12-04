@@ -615,3 +615,8 @@ P034：新增全套首次140通过/1失败，简单MBPP校准返回review；单�
 **复用规则：** 冻结训练release同时冻结完整heldout覆盖清单；新增评测任务必须回查全训练候选，已pack不等于可训练。扩展覆盖发现命中要新建候选并复审，不能仅更新参考清单后继承旧PASS。
 
 P035完成扫描：49文件、1018347条已选记录全量对账，11506条保守策略命中需隔离/复核，其中SFT train11411、RL train50、heldout45；并非全部已确认语义污染。V2治理和独立审计仍待执行，旧pack不得准入。详见[完整扫描回执](../../report/metrics/posttrain_additional_benchmark_audit_20261204_v1.json)。
+
+
+P031运行边界跟进：16:52确实对已关闭、无打开fd且不在保护inode集合的旧posttrain pack和0625输出做逐文件fsync+DONTNEED；fincore目标页驻留降至0、stat不变，文件均保留。18:20再遇内存准入等待，额外helper在执行前发现consumer已经自然准入启动，立刻拒绝且未发信号/未做cache advice；[SKIPPED回执](../../report/metrics/posttrain_cache_advice_skipped_20261204_v3.json)与实际完成回执区分。不能沿用旧“没有consumer”的观察去处理正在消费的输入。
+
+来源计数跟进：Core原始1483097行、candidate判定1478651次，但规范对话去重285594条后仅1193058个唯一candidate。源内去重、跨源去重、候选筛选及最终assistant目标token分别记账，不把原始量写成可训练量。见[全源完成回执](../../report/metrics/infinity_core_gen_preparation_complete_20261204_v1.json)。

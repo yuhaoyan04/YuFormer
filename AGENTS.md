@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（2026-12-04 17:15UTC）
+## 当前事实与操作约束（2026-12-04 18:24UTC）
 
 正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核12:46UTC：152620步/640.135B labels、验证CE2.227047682，multilingual/QA小幅回升保持P018观察；公开下游能力缺口P019仍OPEN。下一完整复核2026-12-05T00:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
 
@@ -10,7 +10,7 @@
 
 HF官方OAuth已登录Yuhao04并获目标访问；凭据仅在隔离HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth（700/600），不读出或提交token，不再生成登录码。250/250唯一repo/revision/file资产已验证覆盖；逐attempt256/263含原401历史，缺失7片已由独立attempt补齐。0625完成659808行及654486条输出schema校验，但中文上游标签仅1.224%。新增Core/Gen原始1483097/1456927行，中文标签89233/306149；这是行标签，非assistant目标token比例。
 
-**活跃CPU闭包，不热改：** Core3387673、Gen3387704使用prepare_infinity_addon.py（SHA1376970d...），TACO1449670继续gold校准。候选DAG owner3684945等待源完成→global-20261204-v2→curated-v2（等待TACO）→独立契约审计，状态data/posttrain/extension-pipeline-20261204-v2/controller_status.json。它绑定全部sft/src、merge/curate/audit三个consumer脚本、V2 config/schema、memory policy及工具本身；禁止热改。必要修改须先核实仅该CPU owner的子任务并显式停止/归档旧attempt，再开新attempt，绝不影响pretrain。该DAG不自动pack或签发GPU/data release。P032共享短提示规则迁移等这些依赖结束；新增wrapper已将sole-length drop保留review，历史1932条已重建review-only，不能自动promote。
+**活跃CPU闭包，不热改：** Core3387673、Gen3387704已完成并退出，保留唯一结构候选1193058/1447128，Core源内规范对话重复285594已去重；TACO1449670继续gold校准。候选DAG owner3684945于18:22按原内存门槛自然准入，global_merge子进程1053324（startticks1161827624）正处理预期5767685条源内保留记录→curated-v2（等待TACO）→独立契约审计，状态data/posttrain/extension-pipeline-20261204-v2/controller_status.json。它绑定全部sft/src、merge/curate/audit三个consumer脚本、V2 config/schema、memory policy及工具本身；禁止热改。必要修改须先核实仅该CPU owner的子任务并显式停止/归档旧attempt，再开新attempt，绝不影响pretrain。该DAG不自动pack或签发GPU/data release。P032共享短提示规则迁移等这些依赖结束；新增wrapper已将sole-length drop保留review，历史1932条已重建review-only，不能自动promote。
 
 **P035阻塞：** 对原1018347选中记录新增MMLU/MMLU-Pro全量扫描，11506条保守策略命中需隔离/复核（SFT train11411、RL train50、heldout45），不称全部确认语义污染。旧8K packs几何/计数PASS但严禁训练准入；V2纳入13类基准后须重审。语义/更宽近重复、中文assistant token配比、32K短replay和实际1.52B八卡训练/恢复门禁仍OPEN。所有进度和边界见[动态后训练报告](report/POSTTRAIN_PREPARATION_STATUS_20261204.md)，不能把CPU协议或候选行数写成能力提升/训练release。
 

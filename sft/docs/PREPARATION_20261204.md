@@ -89,3 +89,6 @@ V1 CPU owner因raw-only内存门槛持续等待，未启动子任务，已停止
 
 
 全0625七分片的上游metadata实际盘点共659808行：en641610，zh-cn7972+zh-tw105（中文标签8077行，仅1.224%），其余语言10121行；全部source=Subjective。目录级en/zh标签不能证明选中config中文丰富，0625不能被当成中文补充成功。上游标签也不是独立语言验证或assistant token比例；下一步按固定revision另盘点Gen/7M_core实际文件预算与语言/任务分布后再选补充，不修改正在跑的0625attempt。见[实际盘点](../../report/metrics/infinity_upstream_metadata_inventory_20261204_v1.json)。
+
+
+18:24UTC：Core/Gen全源结构处理及输出逐条schema校验均完成，唯一结构候选分别1193058/1447128。Core有285594条源内规范对话重复，不能把1478651条candidate判定事件当成唯一候选；全局跨来源去重仍另做。14源归并预期输入5767685条保留记录，18:22子进程1053324已在原内存门槛下自然启动；尚无最终新全局唯一/可训练计数。拟额外处理缓存的helper因consumer已启动而提前拒绝，未发任何信号或做cache advice。后续继续等待TACO并完成13基准curation/独立审计，token配方和训练release仍未签发。

@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T17:16:16.777534+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-04T18:27:05.210252+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **256/263** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -25,7 +25,7 @@
 
 代码奖励补充源实际处理5464行，局部gold/负对照通过候选701条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。
 
-全局归并：GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE；已输入2464780条源内唯一记录。
+初始global-20261204-v1归并：GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE；已输入2464780条源内唯一记录。
 基准参考题数：{"apps_eval": 5000, "arc_eval": 4417, "ceval_eval": 13688, "cmmlu_eval": 11917, "gsm8k_eval": 1319, "hellaswag_eval": 10042, "humaneval_eval": 164, "ifeval_eval": 541, "math500_eval": 500, "mbpp_eval": 500}。参考数据从不进入训练集。
 
 RL题目保留索引已完成：58282条源记录、52063道canonical题、6218个别名；1条无法可靠保留的题显式review，禁止进入RL训练。基线全SFT池匹配和独立审计已完成；新增补充源仍需重新全局治理。
@@ -34,7 +34,7 @@ CPU流水线：PASS_CPU_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE。依赖按�
 
 已正常退出的curator临时SQLite（18,463,838,208字节）单独fsync并发送POSIX_FADV_DONTNEED，文件保留、stat几何不变；cgroup usage观测1,937,853,763,584→1,918,987,018,240，包含并发影响，不将全部差额归因本次操作。未写系统drop_caches、未触及pretrain数据；原门槛下审计随后启动。
 
-最终curation：CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE；计数{"decision_candidate": 2370881, "decision_review": 99363, "family_risk_quarantined": 29, "heldout_bounded_subsample": 69570, "processed": 2470244, "same_canonical_question_variants": 64868, "selected_rl_test": 193, "selected_rl_train": 16940, "selected_rl_validation": 107, "selected_sft_test": 3057, "selected_sft_train": 995000, "selected_sft_validation": 3050, "unselected_by_source_cap": 1218067}。
+初始curated-20261204-v1：CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE；计数{"decision_candidate": 2370881, "decision_review": 99363, "family_risk_quarantined": 29, "heldout_bounded_subsample": 69570, "processed": 2470244, "same_canonical_question_variants": 64868, "selected_rl_test": 193, "selected_rl_train": 16940, "selected_rl_validation": 107, "selected_sft_test": 3057, "selected_sft_train": 995000, "selected_sft_validation": 3050, "unselected_by_source_cap": 1218067}。P035扩展基准后不得继承为正式训练准入。
 
 SFT训练候选共1,668,155,548个序列token、1,466,407,054个assistant目标token；8K pack已全量重编码及独立二进制审计，32K尚未物化。两份主要中文来源仅占8K目标token的1.41%、全部候选的0.95%；这不是精确中文token份额。中文token配比、32K短样本replay及实际质量消融未冻结，不能按99.5万条等同均衡混合。
 
@@ -54,17 +54,19 @@ Infinity补充源：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处�
 
 0625实际中文上游标签仅8077/659808（1.224%），不能把目录级中英标签当成中文补充已达标。7M_core原始子来源19个，保留逐记录来源元数据并待许可/质量复核；Gen原始source=Subjective。
 
-7M_core结构处理：BUILDING_STRUCTURAL_CANDIDATE，已处理766,000/1,483,097行；独立source_id，不与0625混为一份来源配额。
+7M_core结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理1,483,097/1,483,097行；独立source_id，不与0625混为一份来源配额。
 
-Gen结构处理：BUILDING_STRUCTURAL_CANDIDATE，已处理496,000/1,456,927行；独立source_id，不与0625混为一份来源配额。
+Gen结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理1,456,927/1,456,927行；独立source_id，不与0625混为一份来源配额。
 
 新增MMLU/MMLU-Pro全池扫描：ADDITIONAL_BENCHMARK_OVERLAPS_REQUIRE_RECURATION_NOT_TRAINING_RELEASE，当前计数{"files": 49, "records": 1018347, "review_required": 11506}。已实证存在旧候选训练题与heldout完整正文重叠，P035保持BLOCKED并需新一轮curation；现有packing计数PASS不等于数据可训练。非终态计数只是已扫描前缀。
 
-扩展候选流水线：WAITING_FOR_DEPENDENCIES；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。
+扩展候选流水线：RUNNING_CPU_CANDIDATE_STAGE；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。
+
+当前global-20261204-v2：BUILDING_GLOBAL_CANDIDATE；当前输入38,000条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。
 
 旧源length-only drop重建：SHORT_PROMPT_REVIEW_POOL_RECONSTRUCTED_NOT_TRAINING_RELEASE，计数{"alpaca_zh": 1374, "belle_zh": 555, "opencoder": 3}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。
 
-TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理13360/25443行、1766条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
+TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理15360/25443行、2025条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
 
 真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异0.0；对独立串行目标差异4.66e-10。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。
 
