@@ -47,6 +47,15 @@ def adapt_longwriter(raw,asset,row):
                 'classification':'SOURCE_OR_RULE_NOT_LEARNED_CLASSIFIER'}}}
 
 
+def source_quality(record):
+    decision,reasons=quality(record)
+    # Character length alone cannot judge Chinese instruction validity. Keep
+    # ambiguous short prompts for review without promoting them to candidates.
+    if decision=='drop' and set(reasons)=={'too_short_prompt'}:
+        return 'review',['short_prompt_requires_language_context_review']
+    return decision,reasons
+
+
 def main(args):
     from tokenizers import Tokenizer
     if args.out.exists():raise ValueError('immutable preparation attempt already exists')
@@ -77,7 +86,7 @@ def main(args):
         for index,raw in source_rows(path):
             stats['source_rows']+=1
             try:
-                r=adapt_longwriter(raw,{**asset,'actual_sha256':digest},index);m=r['metadata'];decision,why=quality(r)
+                r=adapt_longwriter(raw,{**asset,'actual_sha256':digest},index);m=r['metadata'];decision,why=source_quality(r)
                 encoded=encode_chat(r['messages'],tokenizer) if decision!='drop' else None
                 n=len(encoded.input_ids) if encoded else 0;count=sum(t!=-100 for t in encoded.labels[1:]) if encoded else 0
                 if decision!='drop' and not count:decision='drop';why.append('no_shifted_assistant_targets')

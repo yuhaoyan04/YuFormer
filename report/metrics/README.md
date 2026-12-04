@@ -11,3 +11,5 @@
 `data/` 路径指外部资产，Git 不包含语料、权重、DCP shard 或 TensorBoard 事件。当前快照并非远端服务，不随后台训练实时变化。冻结 JSON 的准备时点标记保留原样，当前运行状态看本目录的 `reviewed_at`。所有质量结论的范围遵循技术报告。
 
 新增[独立全选中候选契约审计](posttrain_candidate_contract_audit_20261204_v1.json)覆盖1018347条，仍非语义/任意改写无污染证明或训练release。
+
+P032：[短中文长度过滤回放](posttrain_short_prompt_length_fix_20261204_v1.json)、[历史1932条重建](posttrain_short_prompt_review_recovery_20261204_v1.json)。它们仅证明按证据恢复为待审，不是质量通过率或训练数据自动准入。

@@ -519,6 +519,20 @@ P031：curation完成后raw约12GB使audit等待。验证curator退出0后，仅
 
 独立有限内容抽检只完整看5条，另外2条长记录明确未审；物理题粗分类和小说连贯性需要复核，不把机械候选数当质量PASS。见[抽检记录](../../report/metrics/posttrain_limited_content_review_20261204_v1.json)。
 
+## P032 字符长度门槛误丢有效短中文指令
+
+**症状：** LongWriter6000行首轮有6条有效短中文请求仅因不足8字符被drop；旧7源另查到1932条length-only drop，其中是否有效仍待上下文复核。
+
+**根因：** 字符数量不能代替语言和语义有效性。
+
+**修复：** LongWriter独立adapter将sole-length drop变review，脏文本仍drop。旧attempt/源码保留，v2重做；1932条按原来源/revision/行号重建为review-only侧池，不自动加入训练。不改活跃pack/TACO引用的共享quality函数，待安全窗口迁移公共规则。
+
+**验证：** 101CPU测试通过；真实重做5971candidate/22drop/7review，6条转review，原candidate三份分片SHA完全一致。旧源opencoder3、Alpaca1374、BELLE555共1932条已完整回放、schema验证并写review-only侧池，所有请求数对账通过；不自动进入训练。公共quality函数仍等活跃依赖结束再迁移。
+
+**复用：** 对语言相关启发式做最小中文反例；保留原始drop证据和不可自动promote边界。
+
+证据：[真实回放](../../report/metrics/posttrain_short_prompt_length_fix_20261204_v1.json)、[旧源计数](../../report/metrics/posttrain_short_prompt_drop_census_20261204_v1.json)。
+
 ## 历史案例索引
 
 完整症状、根因和处置保留在 [原始工程经验记录](../research/工程经验记录.md) 与 JSON 的 `record` 字段；按原文行号查阅。

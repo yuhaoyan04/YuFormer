@@ -1,0 +1,11 @@
+{
+  "census":"data/posttrain/qualifications/short-prompt-drop-census-20261204-v1.json",
+  "tokenizer":"tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+  "schema":"sft/schemas/posttrain.schema.json",
+  "source_attempts":{
+    "opencoder":{"source_id":"opencoder","acquisition":"data/posttrain/preparation-20261204-v1"},
+    "alpaca_zh":{"source_id":"alpaca_zh","acquisition":"data/posttrain/chinese-addon-20261204-v1"},
+    "belle_zh":{"source_id":"belle_zh","acquisition":"data/posttrain/chinese-addon-20261204-v1"}
+  },
+  "scope":"Reconstruct only length-only dropped references as review; never promotes records into training. Original attempts remain unchanged."
+}

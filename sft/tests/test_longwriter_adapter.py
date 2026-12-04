@@ -64,3 +64,12 @@ def test_full_adapter_accounts_bad_rows_deduplicates_and_writes_schema_valid_can
     schema=Draft202012Validator(json.loads((ROOT/'sft/schemas/posttrain.schema.json').read_text()))
     db=sqlite3.connect(out/'candidate_index.sqlite');records=[json.loads(row[0]) for row in db.execute('SELECT record FROM records')];db.close()
     assert len(records)==1 and not list(schema.iter_errors(records[0]))
+
+
+def test_short_chinese_instruction_is_reviewed_instead_of_silently_dropped():
+    raw={'messages':[{'role':'user','content':'写一本玄幻小说'},{'role':'assistant','content':'从前有一个少年。'}]}
+    r=module.adapt_longwriter(raw,asset(),0)
+    decision,reasons=module.source_quality(r)
+    assert decision=='review' and reasons==['short_prompt_requires_language_context_review']
+    r['messages'][1]['content']='bad\x00text'
+    assert module.source_quality(r)[0]=='drop'

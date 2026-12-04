@@ -49,7 +49,8 @@ def main(args):
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
-    longwriter=snapshot('longwriter-prepared-20261204-v1/preparation_status.json')
+    longwriter=snapshot('longwriter-prepared-20261204-v2/preparation_status.json') or snapshot('longwriter-prepared-20261204-v1/preparation_status.json')
+    short_recovery=snapshot('short-prompt-review-recovery-20261204-v1/recovery_status.json')
     mixture={}
     if curated and curated['status']=='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':
         for stage in ('8k','32k','all'):
@@ -69,16 +70,19 @@ def main(args):
         'curated_pool':curated,'candidate_contract_audit':candidate_audit,'token_mixture_audit':mixture,
         'completed_posttrain_scratch_cache_advice':cache_advice,
         'longwriter_source_preparation':longwriter,
+        'short_prompt_review_recovery':short_recovery,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
         'production_sft_started':False,'production_rl_started':False,'final_data_release_issued':False,
         'remaining_gates':['independent selected-pool reservation/schema/hash audit; full-pool curation scans completed',
-            'final global dedup/benchmark quarantine and semantic/content review',
+            'broader near-duplicate/semantic/content review beyond completed declared canonical scans',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
             'online RL durable recovery, GPU transport/load qualification and capability evaluation',
             '32K SFT short-replay curriculum with frozen mixture and GPU qualification']}
+    if candidate_audit and candidate_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE':
+        public['remaining_gates']=public['remaining_gates'][1:]
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     passed=sum(a['completed'] for a in acquisitions);total=sum(a['total'] for a in acquisitions)
     lines=['# 后训练并行准备进度（2026-12-04）','',f"采样时间：{public['sampled_at']}。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。",'',
@@ -95,6 +99,7 @@ def main(args):
     if mixture:lines += ['',f"SFT训练候选共{mixture['all']['serialized_tokens']:,}个序列token、{mixture['all']['assistant_targets']:,}个assistant目标token；尚待pack阶段全量重编码复核。两份主要中文来源仅占8K目标token的{mixture['8k']['two_source_target_share']:.2%}、全部候选的{mixture['all']['two_source_target_share']:.2%}；这不是精确中文token份额。中文token配比、32K短样本replay及实际质量消融未冻结，不能按99.5万条等同均衡混合。"]
     if candidate_audit:lines += ['',f"独立候选契约审计：{candidate_audit['status']}。"]
     if longwriter:lines += ['',f"LongWriter独立源处理：{longwriter['status']}，已对账{longwriter.get('counts',{}).get('source_rows',0)}行；目的标签显式映射统一schema，超32K保留review且不截断，尚未全局治理/合入。"]
+    if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。共享quality规则等活跃依赖完成后再迁移。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]
     if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]

@@ -67,3 +67,5 @@ source cap选择键与最终shuffle键必须使用独立哈希域；重度下采
 CPU数据后台任务的准入不能仅用cgroup limit−usage；近TB的file cache可让新任务一直等待。保留独立raw余量，只为部分clean inactive file提供有上限的信用，扣除shmem/dirty/writeback，不把active file或全部cache当空闲；OOM状态不明则暂停。此策略不保证所有候选cache都能低成本回收，必须保持每worker RSS约束并保留证据，不主动清除生产训练缓存。
 
 长文本处理完成后，即使进程RSS释放，关闭的scratch文件仍可留下数十GB page cache。保留raw floor，先核实产物完成、writer退出和文件归属，再对不再使用的本机scratch逐文件fsync+POSIX_FADV_DONTNEED；不要系统drop_caches或触及活跃训练mmap。提示是best effort，usage差额包含并发影响，文件与失败证据仍保留。监督混合需同时报告序列token与assistant目标token；少量长英文推理可压过大量短中文样本，不能凭行数配额判断语言平衡。
+
+短中文请求可少于8个字符而语义完整，sole-length触发不能直接判劣质。先保留review再结合上下文判断；NUL/控制token等其它问题仍遵守原安全/格式规则。重建历史被丢记录要绑定原决策audit SHA、raw来源revision/字节SHA和行号，回放原判定、全量schema验证并对账请求/重建数；不能仅凭短长度批量自动加入训练。

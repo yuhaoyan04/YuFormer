@@ -988,6 +988,23 @@
           "evidence": "report/metrics/posttrain_preparation_20261204.json"
         }
       ]
+    },
+    {
+      "id": "P032",
+      "stage": "sft_source_quality",
+      "title": "统一字符长度阈值误丢有效短中文指令",
+      "status": "LENGTH_ONLY_DROPS_RECONSTRUCTED_FOR_REVIEW_COMMON_RULE_MIGRATION_PENDING",
+      "symptom": "LongWriter首轮6000行中6条只有长度不足8字符而drop，包括写一本玄幻小说/写一部英雄史诗等有效中文请求。旧7源决策中另有1932条sole-length drops（有效性未逐条判断）。",
+      "root_cause": "以字符数替代语言/上下文有效性，忽略中文短句可表达完整指令。",
+      "action": "未热改共享quality或活跃pack源码；LongWriter单独source_quality只将sole-length drop转review，其它脏文本仍drop。旧attempt/sourceSHA归档后v2重做；另从原始来源/revision/行号回放1932条为review-only side pool，不自动训练。共享函数修订等全部使用它的活跃worker结束，避免破坏source fence。",
+      "validation": "101CPU测试通过；LongWriter真实6000行5971candidate/22drop/7review，6条短中文保留review，旧三份candidate输出SHA相同。历史opencoder3/Alpaca1374/BELLE555共1932条已全部从原SHA/行号回放、schema验证、计数对账并写review-only池；未自动进入训练。公共quality代码尚未迁移，等待活跃依赖关闭。",
+      "reusable_rule": "长度启发式不等于质量；有语言语义但信息不足的短指令先review。只重建有行号和SHA证据的记录，不因修复筛选器而把全部短请求直接promote。",
+      "evidence": [
+        "report/metrics/posttrain_short_prompt_length_fix_20261204_v1.json",
+        "report/metrics/posttrain_short_prompt_drop_census_20261204_v1.json",
+        "report/metrics/posttrain_cpu_qualification_20261204_v7.json",
+        "report/metrics/posttrain_short_prompt_review_recovery_20261204_v1.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

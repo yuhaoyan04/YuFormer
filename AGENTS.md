@@ -1,5 +1,7 @@
 # YuFormer 开发指南 (AGENTS.md)
 
+> 2026-12-04 14:24UTC：101CPU测试/26.08s通过。P032实证有效短中文被旧<8字符规则误drop；LongWriter已保存v1源码/旧attempt，v2 worker3929167完成6000行5971candidate/22drop/7review，6条转review，既有candidate输出SHA不变。历史长度唯一drop1932条（OpenCoder3/Alpaca1374/BELLE555）由tools/recover_short_prompt_reviews.py从原SHA/行号全部重建、schema验证为review-only，未promote。公共governance.quality尚未迁移：TACO/pack等依赖活跃，禁止热改。LongWriter v2和recovery3963810均已完成；主8K train pack仍等待检查最终回执，TACO1449670继续校准。HF登录刷新问题仍待答，下一pretrain复核2026-12-05T00:46:12.619001UTC。
+
 > 2026-12-04 13:55UTC：全套100CPU测试/25.05s通过；候选1018347条独立契约审计PASS，P026具体包装正文缺口在声明策略下已修复，语义改写/更宽近重复仍OPEN。8K validation/test pack完成，train仍运行，owner1000099。LongWriter独立adapter prepare_longwriter_addon.py已测试并启动PID3629796，状态longwriter-prepared-20261204-v1；该脚本和全部sft/src运行SHA绑定，勿热改。新adapter只源内结构候选，仍需全局治理，不可直接训练。最新public full CPU receipt v6，历史v5 96项保留；pretrain下一12h复核不变00:46UTC。
 
 > 2026-12-04 13:40UTC：半日review152620步/640.135Blabels仍stable、预计剩11.6405天，下一2026-12-05T00:46:12.619001UTC。global/curation已完成2470244输入，995000SFT train+16940RL train候选，audit PID3142211由V2owner1000099管理，8K packs尚待audit。仍不改运行绑定的全部sft/src/三个消费脚本/config/schema。P031仅对已退出curator的本机18.46GBscratch DB做逐文件fsync+DONTNEED，保留文件、未触及pretrain；raw门槛不变后audit成功启动。实际两中文源14.5万条只占8K监督targets1.41%/全候选.95%，正式token混合/replay/语义近重门禁仍OPEN。LongWriter149.22MB独立下载2/2完成，尚未有source adapter/全局治理；不可直接作为训练release。HF刷新问题仍待回复，未登录。

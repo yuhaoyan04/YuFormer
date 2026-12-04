@@ -418,13 +418,13 @@
     "error": null,
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 250533593088,
+      "clean_inactive_file_bytes": 254731722752,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 45101219840,
+      "effective_headroom_bytes": 40198881280,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 27921350656,
+      "raw_headroom_bytes": 23019012096,
       "under_oom": false,
-      "usage_bytes": 1922078646272,
+      "usage_bytes": 1926980984832,
       "version": 1
     },
     "pid": 1000099,
@@ -684,13 +684,13 @@
         "status": "PASS_CANDIDATE_STAGE"
       }
     },
-    "updated_at": "2026-12-04T13:54:09.071684+00:00"
+    "updated_at": "2026-12-04T14:25:13.373741+00:00"
   },
   "cpu_tests": {
     "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q sft/tests rl/tests",
-    "duration_seconds": 25.05,
-    "passed": 100,
-    "qualification_sha256": "874e7dcc2287f668f241bd8d468ad5172d113677f1f620466e80e4db3947cf5a",
+    "duration_seconds": 26.08,
+    "passed": 101,
+    "qualification_sha256": "1ad17935472195991f94abfd07a010617131667778052e056898d04c81c3a0d5",
     "warnings": [
       "Known CPU Flex forward uses unfused implementation; CPU Flex backward unsupported; GPU backward/throughput not qualified."
     ]
@@ -2816,7 +2816,88 @@
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
     "updated_at": "2026-12-04T11:30:12.924012+00:00"
   },
-  "longwriter_source_preparation": null,
+  "longwriter_source_preparation": {
+    "assistant_targets": {
+      "candidate/en_or_other": 13225540,
+      "candidate/zh": 16257284,
+      "review/en_or_other": 30811,
+      "review/zh": 35992
+    },
+    "counts": {
+      "decision_candidate": 5971,
+      "decision_drop": 22,
+      "decision_review": 7,
+      "indexed_candidate": 5971,
+      "indexed_review": 7,
+      "source_rows": 6000
+    },
+    "outputs": {
+      "sft.test.candidate": {
+        "file": "sft.test.candidate.jsonl",
+        "rows": 36,
+        "sha256": "c5a4f53b43e1ff1947a16d58a408a3810be06998e0a586fb401a399e72d1df48"
+      },
+      "sft.test.review": {
+        "file": "sft.test.review.jsonl",
+        "rows": 1,
+        "sha256": "a6c27f2d7678cdbdf6ff54f3fabad8a061962ec767acdbbf1ff54b07f4e5b156"
+      },
+      "sft.train.candidate": {
+        "file": "sft.train.candidate.jsonl",
+        "rows": 5895,
+        "sha256": "a4fdc3712f87a5c5513243032bcb80561223b04116c7fcfdfae51a40e2155898"
+      },
+      "sft.train.review": {
+        "file": "sft.train.review.jsonl",
+        "rows": 6,
+        "sha256": "301ca1e11507fd0b46142d137b2adc2ae1a9cd4305130d62e521edad009b7965"
+      },
+      "sft.validation.candidate": {
+        "file": "sft.validation.candidate.jsonl",
+        "rows": 40,
+        "sha256": "4cfef6a0b2cb78062758af7f8a2d2e8aa1510fb2ba94896915054a5ffbf543e1"
+      }
+    },
+    "reasons": {
+      "extreme_character_repetition": 19,
+      "invalid_text_or_replacement_character": 3,
+      "over32k_no_truncation": 1,
+      "short_prompt_requires_language_context_review": 6
+    },
+    "remaining_gates": [
+      "global canonical split/benchmark/RL reservation",
+      "semantic/content and broader near duplicates",
+      "final tokenizer length and token-mixture/curriculum qualification",
+      "actual packed GPU SFT and recovery"
+    ],
+    "scope": "Independent source adapter; over32K remains review. No full-pool benchmark, semantic or training admission.",
+    "source_lock_sha256": "5c4e8b6531a42fbe945b63eb2fcb6c6aaca0223f102f069a221a6886a348507f",
+    "source_pins": {
+      "sft/scripts/prepare_longwriter_addon.py": "5790aa76672b62df387e2e68c9a0e783f6f5a8626cd5004f6b8e63d57396110b",
+      "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad",
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/decontamination.py": "e3a313900501cfafc09d3231d168776519e347813139165e2c1077c5dfa2b4c9",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5"
+    },
+    "sources": {
+      "longwriter": 6000
+    },
+    "started_at": "2026-12-04T14:10:41.463839+00:00",
+    "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-04T14:11:53.556128+00:00"
+  },
   "native_distributed_sft_cpu": {
     "checked_at": "2026-12-04T11:02:51.214973+00:00",
     "ranks": [
@@ -5150,14 +5231,104 @@
     }
   },
   "remaining_gates": [
-    "independent selected-pool reservation/schema/hash audit; full-pool curation scans completed",
-    "final global dedup/benchmark quarantine and semantic/content review",
+    "broader near-duplicate/semantic/content review beyond completed declared canonical scans",
     "curated source/task/language/length mixture and offline packed release",
     "GPU packed Flex backward/eightGPU throughput/native resume",
     "online RL durable recovery, GPU transport/load qualification and capability evaluation",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-04T13:54:57.876568+00:00",
+  "sampled_at": "2026-12-04T14:25:32.567855+00:00",
+  "short_prompt_review_recovery": {
+    "assistant_targets": {
+      "alpaca_zh": 142198,
+      "belle_zh": 28132,
+      "opencoder": 1871
+    },
+    "census_sha256": "2667fa2bacce8b3ea1e37de1467670de631b2faff9c3b137d2689f0402135e13",
+    "config_sha256": "155a13f5b15dee6e8355bc0a55392a4dcfe5b4bc8e611390868b37a81731ee32",
+    "counts": {
+      "alpaca_zh": 1374,
+      "belle_zh": 555,
+      "opencoder": 3
+    },
+    "inputs": [
+      {
+        "file": "alpaca_gpt4_data_zh.json",
+        "rows_recovered": 1374,
+        "rows_scanned": 48815,
+        "sha256": "6fcb98c6d79691d1f9a88ef513335da9124e7fdeef5103343f5d9f9a6e8f4903",
+        "source_attempt": "alpaca_zh",
+        "source_lock_sha256": "1471973099345d09fb5cd28805704e40b85fea179a0f4fb8105f0820f984dbf5"
+      },
+      {
+        "file": "Belle_open_source_1M.json",
+        "rows_recovered": 555,
+        "rows_scanned": 916895,
+        "sha256": "2db454b312b8032541977fff61a20f0e9801206cbb372fe3018b858270ab5c64",
+        "source_attempt": "belle_zh",
+        "source_lock_sha256": "1471973099345d09fb5cd28805704e40b85fea179a0f4fb8105f0820f984dbf5"
+      },
+      {
+        "file": "evol_instruct/train-00000-of-00001.parquet",
+        "rows_recovered": 1,
+        "rows_scanned": 104517,
+        "sha256": "e59784400ca4ba258a84c2bc04d88048cc7b6a26a6cd97692f287ba03a1a1fa7",
+        "source_attempt": "opencoder",
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11"
+      },
+      {
+        "file": "package_instruct/train-00000-of-00002.parquet",
+        "rows_recovered": 1,
+        "rows_scanned": 76491,
+        "sha256": "61a371eb5097af4ecba948e3610b8efda32cde3f67cf819dfdf0304f4f0879d8",
+        "source_attempt": "opencoder",
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11"
+      },
+      {
+        "file": "package_instruct/train-00001-of-00002.parquet",
+        "rows_recovered": 1,
+        "rows_scanned": 61252,
+        "sha256": "0ca80957524d41676243250d1dc6b42af470f20b51e2e0d93a813d61b6d44af4",
+        "source_attempt": "opencoder",
+        "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11"
+      }
+    ],
+    "output": {
+      "bytes": 3016142,
+      "file": "short-prompts.review-only.jsonl",
+      "rows": 1932,
+      "sha256": "bbee5d3ca83a74de8b3c11808f0877a4a23af65032a5d785b53664cf14b42a50"
+    },
+    "reference_sha256": "cc8e7a4e52fece8610204ca46aef6f880853dc643fc0d03697275369700acb9d",
+    "remaining_gates": [
+      "independent language/context/content review",
+      "global split/benchmark/RL reservation before any promotion"
+    ],
+    "schema_sha256": "b8f7dfa53d43fa24e9e7525326d705e058f4bb7d600a3ca8d9f6d6d1782f4626",
+    "scope": "Reconstruct only length-only dropped references as review; never promotes records into training. Original attempts remain unchanged.",
+    "source_pins": {
+      "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad",
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/decontamination.py": "e3a313900501cfafc09d3231d168776519e347813139165e2c1077c5dfa2b4c9",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "tools/recover_short_prompt_reviews.py": "182682054de8597f77f3b05e9de06fe2531fecef239b51e538561fe35779576e"
+    },
+    "started_at": "2026-12-04T14:12:19.337491+00:00",
+    "status": "SHORT_PROMPT_REVIEW_POOL_RECONSTRUCTED_NOT_TRAINING_RELEASE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-04T14:18:48.326742+00:00"
+  },
   "source_workers": [
     {
       "attempt": "alpaca_zh",
@@ -5465,10 +5636,10 @@
   ],
   "taco_gold_calibration": {
     "counts": {
-      "decision_candidate": 1054,
-      "decision_review": 7056,
-      "source_rows": 8110,
-      "source_taco_train": 8110
+      "decision_candidate": 1142,
+      "decision_review": 7648,
+      "source_rows": 8790,
+      "source_taco_train": 8790
     },
     "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
     "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
@@ -5481,7 +5652,7 @@
     "started_at": "2026-12-04T08:58:54.490908+00:00",
     "status": "BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T13:54:43.828054+00:00",
+    "updated_at": "2026-12-04T14:25:04.945971+00:00",
     "workers": 2
   },
   "token_mixture_audit": {
