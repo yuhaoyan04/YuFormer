@@ -14,7 +14,7 @@ def test_actual_code_calibration_checks_gold_negative_controls_and_upstream_hold
         'solutions':json.dumps(['a,b=map(int,input().split());print(a+b)']),
         'input_output':json.dumps({'inputs':['2 3','3 9','-2 9'],'outputs':['5','12','7']})}
     record,bundle=module.calibrate((asset,0,raw))
-    assert record['metadata']['quality']['decision']=='candidate'
+    assert record['metadata']['quality']['decision']=='candidate', record['metadata']
     assert record['metadata']['reward_contract']['calibration']['status']=='PASS_GOLD_AND_THREE_NEGATIVE_CONTROLS'
     assert 'print(a+b)' not in record['messages'][0]['content']
     asset['source_id']='taco_train'
@@ -26,5 +26,5 @@ def test_actual_code_calibration_checks_gold_negative_controls_and_upstream_hold
     raw={'text':'Add two Python integers.', 'code':'def add(a,b): return a+b',
         'test_list':['assert add(2,3)==5','assert add(3,9)==12','assert add(-2,9)==7']}
     record,_=module.calibrate((asset,0,raw))
-    assert record['metadata']['quality']['decision']=='candidate'
+    assert record['metadata']['quality']['decision']=='candidate', record['metadata']
     assert record['split']=='test'

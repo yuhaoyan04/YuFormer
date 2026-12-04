@@ -77,3 +77,12 @@ V1 CPU owner因raw-only内存门槛持续等待，未启动子任务，已停止
 13:55UTC：100项完整CPU测试通过。候选独立审计1018347条通过，声明的任务保留/题族切分契约下无训练交叉；语义改写近重复不在此证明范围。8K validation/test已物化，train持续重编码。LongWriter独立adapter新增4项反例测试，严格绑定源revision/license、映射用途标签，保留reasoning/extra来源信息，未知message字段进入review。端到端反例验证重复记录、非有限extra metadata和坏字段均完整计数，不能把raw行数或异常计两次。真实源worker PID3629796已启动，8GiB RSS上限、CVD空、nice15，不改活跃pipeline源码。
 
 14:24UTC：101CPU测试通过。实证6条短中文有效请求被旧通用<8字符门槛drop，LongWriter独立source_quality仅将sole-length判定转review，NUL等其它问题仍drop。v1源码/attempt保留，v2重做6000行5971candidate/22drop/7review，原candidate分片SHA保持完全相同。历史7源排查1932个sole-length drop引用（OpenCoder3/Alpaca1374/BELLE555），逐一绑定原audit/raw revision/字节SHA/行号，回放旧判定、重编码与schema验证，全部重建review-only侧池，未自动入训练。数据仍需语义/上下文复核；共享质量函数等TACO等活跃依赖结束后迁移，未热改生产或现行pack代码。
+
+
+## 16UTC实际完成与新增源
+
+8K train/validation/test全部完成，独立全文件SHA、实际标签、EOS/对话边界、全样本ID集合与token混合窗口扫描通过。训练956513条、171392 packs（9纯padding）、1185499659序列token、989018729监督targets；序列占用84.4244%、目标密度70.4408%。每批128 packs是一轮1339更新，默认warmup20步约1.49%；正式pilot需按各自预算另定。完整轻量回执见[pack审计](../../report/metrics/posttrain_packed_full_accounting_20261204_v1.json)。仅系统/计数契约候选，不是数据release或理想配比证明。
+
+用户官方HF OAuth与目标源访问已通过；Infinity独立补充attempt7分片及README共1235209015bytes全部验证，原401/INCOMPLETE保留。现有adapter已对真实parquet列核对，独立prepare_infinity_addon.py绑定实现闭包与源锁/tokenizer，全659808行CPU处理，sole-length drop改review且终态前全输出schema验证。保留CC-BY-SA-4.0来源和标签；未与LongWriter或基线池自动混合。活动wrapper与TACO仍依赖共享governance/packing/baseprepare，禁止热改。
+
+最新全套141CPU测试/53.82s通过；先前一轮MBPP校准偶发review导致140pass/1fail，保留失败回执并追加断言metadata，原因仍未知，不放宽grader门槛。语义质量/更宽近重复、中文目标token平衡、32K短replay与1.52B八卡训练/恢复资格仍待完成。

@@ -1,5 +1,7 @@
 # YuFormer 开发指南 (AGENTS.md)
 
+> 2026-12-04 16:24UTC 当前增量：141CPU测试/53.82s通过（v11）；首轮v10为140pass/1次MBPP校准review，失败日志SHA和P034保留，原因未确定，未放宽sandbox。RL静止边界持久恢复v2通过真实自有CPU子进程marker前后SIGKILL、全部状态/RNG/下一更新差0；仅固定LR/lag0/无在途CPU，GPU/native分片未合格。8K train/val/test已全部物化并独立全文件/标签/边界/ID/944混合窗口审计PASS，956513训练条/989018729targets/171392packs，占用84.42%；仍非release。HF已官方OAuth登录Yuhao04并验证访问，补充attempt7分片+README1235209015bytes全部完成，勿再生成登录码。Infinity新wrapper PID2398391处理659808行，绑定wrapper/baseprepare/init/governance/packing/data_contract/schema、raw锁和tokenizer，禁止热改这些文件；独立sole-length→review，公共quality等TACO1449670结束后再迁移。原pretrain保持运行，下一完整复核2026-12-05T00:46:12.619001UTC，勿频繁轮询或占GPU。
+
 > 2026-12-04 14:24UTC：101CPU测试/26.08s通过。P032实证有效短中文被旧<8字符规则误drop；LongWriter已保存v1源码/旧attempt，v2 worker3929167完成6000行5971candidate/22drop/7review，6条转review，既有candidate输出SHA不变。历史长度唯一drop1932条（OpenCoder3/Alpaca1374/BELLE555）由tools/recover_short_prompt_reviews.py从原SHA/行号全部重建、schema验证为review-only，未promote。公共governance.quality尚未迁移：TACO/pack等依赖活跃，禁止热改。LongWriter v2和recovery3963810均已完成；主8K train pack仍等待检查最终回执，TACO1449670继续校准。HF登录刷新问题仍待答，下一pretrain复核2026-12-05T00:46:12.619001UTC。
 
 > 2026-12-04 13:55UTC：全套100CPU测试/25.05s通过；候选1018347条独立契约审计PASS，P026具体包装正文缺口在声明策略下已修复，语义改写/更宽近重复仍OPEN。8K validation/test pack完成，train仍运行，owner1000099。LongWriter独立adapter prepare_longwriter_addon.py已测试并启动PID3629796，状态longwriter-prepared-20261204-v1；该脚本和全部sft/src运行SHA绑定，勿热改。新adapter只源内结构候选，仍需全局治理，不可直接训练。最新public full CPU receipt v6，历史v5 96项保留；pretrain下一12h复核不变00:46UTC。

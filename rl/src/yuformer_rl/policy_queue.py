@@ -72,6 +72,15 @@ class VersionedGroupQueue:
             raise
         return True
 
+    def reaffirm_quiescent(self,version,weight_sha256,acknowledgements):
+        if (self.updating_group is not None or self.accepted_groups or self.leased_groups
+                or not self.queue.empty() or self.outstanding_tokens):
+            raise ValueError('resume acknowledgement requires a quiescent queue')
+        if version!=self.version or weight_sha256!=self.weight_sha or self.history!={version:weight_sha256}:
+            raise ValueError('resume policy identity differs from the durable boundary')
+        if set(acknowledgements)!=self.workers or any(v!=(version,weight_sha256) for v in acknowledgements.values()):
+            raise ValueError('every worker must acknowledge the resumed exact policy')
+
     async def get(self):
         while True:
             group=await self.queue.get()

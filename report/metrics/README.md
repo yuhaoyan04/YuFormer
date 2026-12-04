@@ -13,3 +13,6 @@
 新增[独立全选中候选契约审计](posttrain_candidate_contract_audit_20261204_v1.json)覆盖1018347条，仍非语义/任意改写无污染证明或训练release。
 
 P032：[短中文长度过滤回放](posttrain_short_prompt_length_fix_20261204_v1.json)、[历史1932条重建](posttrain_short_prompt_review_recovery_20261204_v1.json)。它们仅证明按证据恢复为待审，不是质量通过率或训练数据自动准入。
+
+
+新增[141项CPU资格](posttrain_cpu_qualification_20261204_v11.json)、[全pack计数/边界/ID审计](posttrain_packed_full_accounting_20261204_v1.json)、[在线RL静止边界恢复/真实CPU子进程SIGKILL](online_rl_durable_cpu_20261204_v2.json)、[当前源码在线控制v4](online_grpo_cpu_20261204_v4.json)及[可学习正对照v4](online_grpo_positive_control_cpu_20261204_v4.json)。它们不覆盖正式GPU后训练或下游能力。前轮[140pass/1fail记录](posttrain_cpu_failure_20261204_v10.json)保留，重测通过不等于偶发校准根因已修复。

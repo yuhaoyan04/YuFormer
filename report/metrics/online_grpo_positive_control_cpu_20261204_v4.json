@@ -1,0 +1,1145 @@
+{
+  "all_worker_versions": [
+    60,
+    60
+  ],
+  "checked_at": "2026-12-04T16:11:56.475148+00:00",
+  "discarded_stale_groups": 0,
+  "elapsed_seconds": 13.976482877507806,
+  "final_reward_class_probability": 0.6489405035972595,
+  "groups_per_update": 2,
+  "initial_reward_class_probability": 0.24024277925491333,
+  "initial_weight_sha256": "e15f48967aef5d408cd907b2ff9fc70e323fb70e0aedb7f6cd35b2801450156a",
+  "optimizer_updates": 60,
+  "policy_version": 60,
+  "qualifier_sha256": "4669370ed9ce33db3e94de98311d1bb14df31f07ef9b54f782c4d732bb669e86",
+  "scope": "One fixed prompt, reward for first token modulo4=0, full64-token autoregressive sampling, actual two-worker cached online GRPO. A learnable optimizer/protocol control, not math reasoning or heldout capability; truncated synthetic responses allowed for this control only.",
+  "status": "PASS_CPU_ONLINE_LEARNING_POSITIVE_CONTROL",
+  "total_generated_response_tokens": 3039,
+  "total_optimizer_updates": 60,
+  "total_updated_response_tokens": 2851,
+  "total_zero_variance_groups": 8,
+  "trace": [
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 0,
+      "groups": 2,
+      "kl_estimate": 0.0,
+      "loss": 2.4835269396561444e-09,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 0,
+      "policy_version": 0,
+      "preclip_gradient_norm": 1.3645576238632202,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 1,
+      "groups": 2,
+      "kl_estimate": 0.0015012522344477475,
+      "loss": 1.459072052512056e-06,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 1,
+      "policy_version": 1,
+      "preclip_gradient_norm": 1.358135461807251,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 2,
+      "groups": 2,
+      "kl_estimate": 0.003900854514263894,
+      "loss": -0.025098323174065826,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 2,
+      "policy_version": 2,
+      "preclip_gradient_norm": 1.3066130876541138,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 3,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 3,
+      "groups": 2,
+      "kl_estimate": 0.005482355714775622,
+      "loss": 5.463758952828357e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 3,
+      "policy_version": 3,
+      "preclip_gradient_norm": 1.1838676929473877,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 4,
+      "groups": 2,
+      "kl_estimate": 0.008951775263994932,
+      "loss": -0.020758786238729954,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 4,
+      "policy_version": 4,
+      "preclip_gradient_norm": 1.1878843307495117,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 5,
+      "groups": 2,
+      "kl_estimate": 0.005380210699513555,
+      "loss": 5.401670932769775e-06,
+      "mean_importance_ratio": 0.9999999701976776,
+      "optimizer_update": 5,
+      "policy_version": 5,
+      "preclip_gradient_norm": 1.1633498668670654,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 6,
+      "groups": 2,
+      "kl_estimate": 0.007160387130731598,
+      "loss": 0.02128376787964334,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 6,
+      "policy_version": 6,
+      "preclip_gradient_norm": 1.2298800945281982,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 7,
+      "groups": 2,
+      "kl_estimate": 0.008287240751087666,
+      "loss": 8.302430160256336e-06,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 7,
+      "policy_version": 7,
+      "preclip_gradient_norm": 1.0544865131378174,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 8,
+      "groups": 2,
+      "kl_estimate": 0.013001191429793835,
+      "loss": 1.2964010693394812e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 8,
+      "policy_version": 8,
+      "preclip_gradient_norm": 1.2170543670654297,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 9,
+      "groups": 2,
+      "kl_estimate": 0.01368270069360733,
+      "loss": 1.3651947483594995e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 9,
+      "policy_version": 9,
+      "preclip_gradient_norm": 1.0880845785140991,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 10,
+      "groups": 2,
+      "kl_estimate": 0.011691668008764585,
+      "loss": -0.025185939545432724,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 10,
+      "policy_version": 10,
+      "preclip_gradient_norm": 1.4142026901245117,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 45,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 11,
+      "groups": 2,
+      "kl_estimate": 0.015943284146487713,
+      "loss": 1.5936791442072717e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 11,
+      "policy_version": 11,
+      "preclip_gradient_norm": 1.2174607515335083,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 12,
+      "groups": 2,
+      "kl_estimate": 0.019091874361038208,
+      "loss": 1.9125639937556116e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 12,
+      "policy_version": 12,
+      "preclip_gradient_norm": 1.2540701627731323,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 13,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 13,
+      "groups": 2,
+      "kl_estimate": 0.01822525728493929,
+      "loss": 1.8221636310045142e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 13,
+      "policy_version": 13,
+      "preclip_gradient_norm": 1.2309561967849731,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 14,
+      "groups": 2,
+      "kl_estimate": 0.012675461824983358,
+      "loss": 1.2683371551247546e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 14,
+      "policy_version": 14,
+      "preclip_gradient_norm": 1.1330472230911255,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 15,
+      "groups": 2,
+      "kl_estimate": 0.02075304925117804,
+      "loss": -0.04345747666546073,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 15,
+      "policy_version": 15,
+      "preclip_gradient_norm": 1.1936790943145752,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 16,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 16,
+      "groups": 2,
+      "kl_estimate": 0.022892351059809975,
+      "loss": -0.02507929908808918,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 16,
+      "policy_version": 16,
+      "preclip_gradient_norm": 1.4320636987686157,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 17,
+      "groups": 2,
+      "kl_estimate": 0.025321361608803272,
+      "loss": 2.5317072868347168e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 17,
+      "policy_version": 17,
+      "preclip_gradient_norm": 1.0757752656936646,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 18,
+      "groups": 2,
+      "kl_estimate": 0.014301096554845572,
+      "loss": 1.4297664165496826e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 18,
+      "policy_version": 18,
+      "preclip_gradient_norm": 1.2110929489135742,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 19,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "policy_version": 19,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 19,
+      "groups": 2,
+      "kl_estimate": 0.03218231536448002,
+      "loss": 3.217657376808347e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 19,
+      "policy_version": 19,
+      "preclip_gradient_norm": 1.2252036333084106,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 20,
+      "groups": 2,
+      "kl_estimate": 0.041003018050738,
+      "loss": -0.016392247184463173,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 20,
+      "policy_version": 20,
+      "preclip_gradient_norm": 1.1291757822036743,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 21,
+      "groups": 2,
+      "kl_estimate": 0.03890143055468798,
+      "loss": 3.890196512656985e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 21,
+      "policy_version": 21,
+      "preclip_gradient_norm": 1.208850383758545,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 22,
+      "groups": 2,
+      "kl_estimate": 0.028754408471286297,
+      "loss": 2.874558140320005e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 22,
+      "policy_version": 22,
+      "preclip_gradient_norm": 1.462334394454956,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 23,
+      "groups": 2,
+      "kl_estimate": 0.0383368656039238,
+      "loss": 3.829970955848694e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 23,
+      "policy_version": 23,
+      "preclip_gradient_norm": 1.0683026313781738,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 24,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 24,
+      "groups": 2,
+      "kl_estimate": 0.03640826605260372,
+      "loss": 3.641595321823843e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 24,
+      "policy_version": 24,
+      "preclip_gradient_norm": 1.2786434888839722,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 25,
+      "groups": 2,
+      "kl_estimate": 0.05575010204768699,
+      "loss": -0.04342249877948274,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 25,
+      "policy_version": 25,
+      "preclip_gradient_norm": 1.2869434356689453,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 26,
+      "groups": 2,
+      "kl_estimate": 0.0399374533444643,
+      "loss": 3.993759673903696e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 26,
+      "policy_version": 26,
+      "preclip_gradient_norm": 1.2868964672088623,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 27,
+      "groups": 2,
+      "kl_estimate": 0.07279877550899982,
+      "loss": 7.280210775206797e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 27,
+      "policy_version": 27,
+      "preclip_gradient_norm": 1.4277019500732422,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 28,
+      "groups": 2,
+      "kl_estimate": 0.05358422737806401,
+      "loss": 0.021330199026666146,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 28,
+      "policy_version": 28,
+      "preclip_gradient_norm": 1.2433582544326782,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 29,
+      "groups": 2,
+      "kl_estimate": 0.05798478408696803,
+      "loss": 0.016538784066413313,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 29,
+      "policy_version": 29,
+      "preclip_gradient_norm": 1.2009843587875366,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 30,
+      "groups": 2,
+      "kl_estimate": 0.06057707406580448,
+      "loss": 6.0537209719768725e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 30,
+      "policy_version": 30,
+      "preclip_gradient_norm": 1.5485010147094727,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 31,
+      "groups": 2,
+      "kl_estimate": 0.07218350097537041,
+      "loss": 7.222716885735281e-05,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 31,
+      "policy_version": 31,
+      "preclip_gradient_norm": 1.2067835330963135,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 32,
+      "groups": 2,
+      "kl_estimate": 0.06815790943801403,
+      "loss": 6.815666893089656e-05,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 32,
+      "policy_version": 32,
+      "preclip_gradient_norm": 1.4598417282104492,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 33,
+      "groups": 2,
+      "kl_estimate": 0.07792223165643976,
+      "loss": -0.01220615211988185,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 33,
+      "policy_version": 33,
+      "preclip_gradient_norm": 1.2276440858840942,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 34,
+      "groups": 2,
+      "kl_estimate": 0.059578122571110725,
+      "loss": 5.957608482276555e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 34,
+      "policy_version": 34,
+      "preclip_gradient_norm": 1.2908722162246704,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 35,
+      "groups": 2,
+      "kl_estimate": 0.07780245319008827,
+      "loss": 7.775674021104351e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 35,
+      "policy_version": 35,
+      "preclip_gradient_norm": 1.3226901292800903,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 36,
+      "groups": 2,
+      "kl_estimate": 0.08786317896335682,
+      "loss": 0.012371995348230679,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 36,
+      "policy_version": 36,
+      "preclip_gradient_norm": 1.3156559467315674,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 37,
+      "groups": 2,
+      "kl_estimate": 0.1078877536498982,
+      "loss": -0.024994334609642545,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 37,
+      "policy_version": 37,
+      "preclip_gradient_norm": 1.209316611289978,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 46,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 38,
+      "groups": 2,
+      "kl_estimate": 0.10422192141413689,
+      "loss": 0.00010424976426293142,
+      "mean_importance_ratio": 0.9999999701976776,
+      "optimizer_update": 38,
+      "policy_version": 38,
+      "preclip_gradient_norm": 1.4156699180603027,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 39,
+      "groups": 2,
+      "kl_estimate": 0.09891419671475887,
+      "loss": 9.891390800476074e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 39,
+      "policy_version": 39,
+      "preclip_gradient_norm": 1.5662147998809814,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 40,
+      "groups": 2,
+      "kl_estimate": 0.13309371693337216,
+      "loss": 0.01661387949741069,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 40,
+      "policy_version": 40,
+      "preclip_gradient_norm": 1.1048332452774048,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 2.384185791015625e-07,
+      "global_optimizer_update": 41,
+      "groups": 2,
+      "kl_estimate": 0.08462876081466675,
+      "loss": 8.460258322884329e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 41,
+      "policy_version": 41,
+      "preclip_gradient_norm": 1.2035009860992432,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 42,
+      "groups": 2,
+      "kl_estimate": 0.13665856793522835,
+      "loss": 0.00013662626224686392,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 42,
+      "policy_version": 42,
+      "preclip_gradient_norm": 0.9707396030426025,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 43,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 43,
+      "groups": 2,
+      "kl_estimate": 0.15104354172945023,
+      "loss": 0.0001510356887592934,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 43,
+      "policy_version": 43,
+      "preclip_gradient_norm": 1.3741542100906372,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.6875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 44,
+      "groups": 2,
+      "kl_estimate": 0.14331702142953873,
+      "loss": 0.00014332930004457012,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 44,
+      "policy_version": 44,
+      "preclip_gradient_norm": 1.3087800741195679,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 45,
+      "groups": 2,
+      "kl_estimate": 0.14443233236670494,
+      "loss": 0.00014442453903029673,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 45,
+      "policy_version": 45,
+      "preclip_gradient_norm": 2.13055157661438,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 46,
+      "groups": 2,
+      "kl_estimate": 0.19249704480171204,
+      "loss": 0.00019252424681326374,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 46,
+      "policy_version": 46,
+      "preclip_gradient_norm": 1.3415228128433228,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.6875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 47,
+      "reward": 1.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 47,
+      "groups": 2,
+      "kl_estimate": 0.1648131012916565,
+      "loss": 0.00016485154628753662,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 47,
+      "policy_version": 47,
+      "preclip_gradient_norm": 1.3866956233978271,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 2.384185791015625e-07,
+      "global_optimizer_update": 48,
+      "groups": 2,
+      "kl_estimate": 0.21820152550935745,
+      "loss": 0.00021820390975335613,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 48,
+      "policy_version": 48,
+      "preclip_gradient_norm": 2.337611198425293,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 49,
+      "groups": 2,
+      "kl_estimate": 0.1810794696211815,
+      "loss": 0.00018108511721948162,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 49,
+      "policy_version": 49,
+      "preclip_gradient_norm": 1.0059728622436523,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.6875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 50,
+      "groups": 2,
+      "kl_estimate": 0.26280257835033094,
+      "loss": 0.016743544087883956,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 50,
+      "policy_version": 50,
+      "preclip_gradient_norm": 1.181991457939148,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.6875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 51,
+      "groups": 2,
+      "kl_estimate": 0.23088441044092178,
+      "loss": 0.0002309096380486153,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 51,
+      "policy_version": 51,
+      "preclip_gradient_norm": 1.3706666231155396,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.6875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 52,
+      "groups": 2,
+      "kl_estimate": 0.19327778165990656,
+      "loss": -0.07022460753267461,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 52,
+      "policy_version": 52,
+      "preclip_gradient_norm": 4.055996417999268,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 44,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 53,
+      "groups": 2,
+      "kl_estimate": 0.2801390737295151,
+      "loss": 0.00028012321126880124,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 53,
+      "policy_version": 53,
+      "preclip_gradient_norm": 2.587636709213257,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 54,
+      "groups": 2,
+      "kl_estimate": 0.24828211218118668,
+      "loss": 0.00024830673646647483,
+      "mean_importance_ratio": 1.0000001192092896,
+      "optimizer_update": 54,
+      "policy_version": 54,
+      "preclip_gradient_norm": 1.2714123725891113,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 55,
+      "groups": 2,
+      "kl_estimate": 0.25499568721081345,
+      "loss": 0.012539031343197726,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 55,
+      "policy_version": 55,
+      "preclip_gradient_norm": 1.3441473245620728,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 47,
+      "reward": 0.8125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 56,
+      "groups": 2,
+      "kl_estimate": 0.20865672081708908,
+      "loss": 0.000208629913686309,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 56,
+      "policy_version": 56,
+      "preclip_gradient_norm": 1.1036320924758911,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 57,
+      "groups": 2,
+      "kl_estimate": 0.26508505642414093,
+      "loss": 0.0002650842070579529,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 57,
+      "policy_version": 57,
+      "preclip_gradient_norm": 1.0283207893371582,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.6875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 58,
+      "groups": 2,
+      "kl_estimate": 0.2930518388748169,
+      "loss": 0.00029307851946214214,
+      "mean_importance_ratio": 0.9999999105930328,
+      "optimizer_update": 58,
+      "policy_version": 58,
+      "preclip_gradient_norm": 1.7815115451812744,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "global_optimizer_update": 59,
+      "groups": 2,
+      "kl_estimate": 0.28964463621377945,
+      "loss": 0.0002896810547099449,
+      "mean_importance_ratio": 0.9999999701976776,
+      "optimizer_update": 59,
+      "policy_version": 59,
+      "preclip_gradient_norm": 3.5210318565368652,
+      "prompt_ids": [
+        "constant_reward_positive_control",
+        "constant_reward_positive_control"
+      ],
+      "response_tokens": 48,
+      "reward": 0.625,
+      "status": "OPTIMIZER_UPDATED"
+    }
+  ],
+  "weight_sha256": "ec1f8df4d95723cd5a1ebd25fe0a2fedcd36830bbafe6689f0d0bfbf23292dda"
+}

@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 27 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 34 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 | P017 | repository | 旧归档进入待提交集合和远端写权限不足 | RESOLVED_CLEANUP_AND_REMOTE_SNAPSHOT_VERIFIED |
 | P018 | validation | 多域短窗回升与比较基准不一致 | OPEN_OBSERVATION |
 | P019 | evaluation | 低验证PPL尚不能证明公开下游能力达标 | OPEN_EVALUATION_COVERAGE_GAP |
-| P020 | posttrain_download | 受限数据源401与候选下载完成量混淆 | GATED_SOURCE_BLOCKED_UNGATED_ALTERNATIVES_VERIFIED |
+| P020 | posttrain_download | 受限数据源401与候选下载完成量混淆 | AUTHORIZED_PINNED_SOURCE_DOWNLOADED_ORIGINAL_FAILURE_PRESERVED |
 | P021 | posttrain_schema | 上游system与thinking标记、逐回答正确性数组边界 | ADAPTER_FIXED_CPU_TESTED_SOURCE_REPROCESSING |
 | P022 | rl_backend | RL锁版本与真实上游依赖/CUDA不一致 | BLOCKED_PRODUCTION_BACKEND_UNQUALIFIED |
 | P023 | rl_verifier | 容器子挂载与代码grader基础设施状态伪造边界 | FIXED_WITH_LOCAL_ISOLATION_TESTS |
@@ -583,3 +583,12 @@ P031：curation完成后raw约12GB使audit等待。验证curator退出0后，仅
 | H042 | E-30 账本作者踩了账本里的规则：b_cache 扩容忘了乘并发数（2026-10-01，未爆发即回滚） | 239 |
 | H043 | E-31 code verify 的二次止损：预算估算必须用"最慢桶 × 总对数"而非平均（2026-10-01） | 243 |
 | H044 | E-33 监控者的第一课：处置动作必须有双判据 + 最小间隔（2026-10-04，watchdog 首跑误杀 S4） | 248 |
+
+
+## 2026-12-04在线恢复、HF授权与新增失败记录
+
+P020：用户完成官方HF OAuth，固定revision补充7分片及README共1,235,209,015bytes下载验证；原401/INCOMPLETE不改写。首次403与稍后显式token访问成功的因果尚未分离。凭据不入仓库。
+
+P033：CPU静止边界在线RL持久恢复通过；实际自有子进程SIGKILL验证不完整marker拒载、完整保存可恢复并继续，控制下一更新差0。只覆盖固定LR/lag0/无在途CPU协议，GPU/native分片/在途任务未合格。详见[实际恢复回执](../../report/metrics/online_rl_durable_cpu_20261204_v2.json)。
+
+P034：新增全套首次140通过/1失败，简单MBPP校准返回review；单项及五次直接重复通过，根因仍未知。补断言诊断并保留[失败回执](../../report/metrics/posttrain_cpu_failure_20261204_v10.json)，不降低sandbox门槛或冒称根因修复。完整重测结果另列CPU资格回执。

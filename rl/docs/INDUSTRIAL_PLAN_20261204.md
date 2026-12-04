@@ -70,7 +70,9 @@ SFT：模板/掩码/打包对拍，实际base权重身份，单卡/八卡梯度�
 
 恢复至少覆盖actor/optimizer/scheduler/AMP状态、所有rank RNG、prompt cursor、policy version、reference identity、grader版本、采样参数、队列中已接受/已消耗的rollout IDs。只恢复模型权重不是同一次RL续训。
 
-当前CPU参考checkpoint覆盖单进程模型/optimizer/Torch与Python RNG/游标及身份；它明确拒绝冒充GPU/分布式恢复。生产训练必须使用单独合格的native分片保存路径。
+当前在线CPU参考checkpoint已覆盖actor/Adam、冻结reference、Torch/Python/NumPy及各worker采样RNG、prompt游标、版本与生成/更新计数。周期保存只允许队列静止且generation credit为0、全部worker完成SHA ACK的边界。固定LR配置、模型/RoPE语义、reward函数代码/可序列化闭包、prompt全集和实现源码均冻结并校验，恢复失败后引擎禁止继续运行。它明确拒绝冒充GPU/分布式恢复；生产训练必须使用单独合格的native分片保存路径。
+
+持久恢复v2真实实验通过：actor/optimizer/reference/采样与所有RNG精确恢复，控制下一组样本和下一更新参数差0；周期保存于更新2/4。对自有CPU子进程实际两次SIGKILL：state已fsync但无完成marker时拒绝加载，完整marker后恢复并实际继续至版本6。该实验没有杀生产pretrain进程。只覆盖固定LR、严格lag0、无在途任务的CPU协议；异步调度整体不保证逐位相同，GPU/native分片和队列在途重放仍未合格。
 
 正式训练、GPU吞吐、完整代码grader、native到高效推理adapter和长任务评测尚未完成；新故障写入统一案例库，修复后用同一身份重测，不通过降低门槛签发PASS。
 
@@ -80,4 +82,4 @@ SFT：模板/掩码/打包对拍，实际base权重身份，单卡/八卡梯度�
 
 旧strict-lag0预取在60次更新中丢弃292组旧样本，修为每版本generation credit和原子batch事务后，60次更新过期组0、两个worker确认版本60、总时长3.029秒。该时间仅为21696参数CPU协议实验，不能外推1.52B GPU吞吐。16道合成训练题准确率25%→18.75%，仍近随机；另一个固定提示正对照奖励类别概率.240243→.638636，只证明可学习优化/同步机制，不能声称自然语言或数学能力提升。
 
-当前生成worker彼此并发，actor更新与版本切换有严格屏障；尚不具备跨GPU actor/rollout重叠、max_lag>0 IS/ESS资格、paged KV或生产持久恢复。RNG、queue去重、prompt cursor、所有optimizer/版本/参考策略必须纳入后续原生恢复，不能把SFT的CPU DCP合格外推为RL已可续训。TACO25443条训练题与1000条test均已下载，gold/负对照校准持续运行；test只作污染参考，校准未完不计入RL可训练release。
+当前生成worker彼此并发，actor更新与版本切换有严格屏障；尚不具备跨GPU actor/rollout重叠、max_lag>0 IS/ESS资格、paged KV或GPU生产持久恢复。上述CPU静止边界恢复不能替代原生分片与在途queue重放。当前源码v4重新运行60更新，过期组0，worker版本60；多任务准确率25%→25%，仍近随机；正对照奖励类别概率.240243→.648941。两实验与其他CPU任务并行时分别14.275/13.976秒，不能与历史版本3.029秒直接解释为吞吐回退。TACO25443条训练题与1000条test均已下载，gold/负对照校准持续运行；test只作污染参考，校准未完不计入RL可训练release。

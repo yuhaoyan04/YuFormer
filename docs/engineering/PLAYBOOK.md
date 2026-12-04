@@ -69,3 +69,7 @@ CPU数据后台任务的准入不能仅用cgroup limit−usage；近TB的file ca
 长文本处理完成后，即使进程RSS释放，关闭的scratch文件仍可留下数十GB page cache。保留raw floor，先核实产物完成、writer退出和文件归属，再对不再使用的本机scratch逐文件fsync+POSIX_FADV_DONTNEED；不要系统drop_caches或触及活跃训练mmap。提示是best effort，usage差额包含并发影响，文件与失败证据仍保留。监督混合需同时报告序列token与assistant目标token；少量长英文推理可压过大量短中文样本，不能凭行数配额判断语言平衡。
 
 短中文请求可少于8个字符而语义完整，sole-length触发不能直接判劣质。先保留review再结合上下文判断；NUL/控制token等其它问题仍遵守原安全/格式规则。重建历史被丢记录要绑定原决策audit SHA、raw来源revision/字节SHA和行号，回放原判定、全量schema验证并对账请求/重建数；不能仅凭短长度批量自动加入训练。
+
+在线RL定期保存先停止generation credit，排空lease/update并完成全部worker权重ACK，再把actor/optimizer/reference、全部RNG、prompt游标和策略身份一起保存。完成marker最后fsync发布，实际强杀验证其前后行为；加载部分失败必须fence引擎。reward函数默认参数/闭包和非持久化RoPE等语义也属于身份。静止CPU测试不覆盖GPU在途事务。
+
+整套测试出现一次grader review即保留失败，不以随后单项通过删除异常；断言输出gold/负对照的底层状态。并发负载不等于已证实根因，也不据此放宽超时或把基础设施错误当成答错。

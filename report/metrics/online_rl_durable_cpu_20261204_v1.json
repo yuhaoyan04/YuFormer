@@ -1,0 +1,58 @@
+{
+  "actor_optimizer_reference_sampler_cursors_restored": true,
+  "checked_at": "2026-12-04T15:08:53.690004+00:00",
+  "complete_sigkill": {
+    "boundary": "COMPLETE_DURABLE_BOUNDARY",
+    "complete_marker_exists": true,
+    "phase": "complete",
+    "pid": 1046423,
+    "returncode": -9,
+    "state_file_exists": true
+  },
+  "controlled_next_groups_exact": true,
+  "controlled_next_update_max_parameter_delta": 0.0,
+  "elapsed_seconds": 10.177224392071366,
+  "partial_checkpoint_rejected": true,
+  "partial_sigkill": {
+    "boundary": "STATE_FSYNCED_NO_COMPLETION_MARKER",
+    "complete_marker_exists": false,
+    "phase": "partial",
+    "pid": 1045395,
+    "returncode": -9,
+    "state_file_exists": true
+  },
+  "periodic_saved_update_numbers": [
+    2,
+    4
+  ],
+  "qualifier_sha256": "662d042b9dfbbb8f2bb5559d59c49cb1296bf4bd3c84b96b41c3fa9b5923c715",
+  "resumed_generated_response_tokens": 304,
+  "resumed_policy_version": 6,
+  "resumed_total_optimizer_updates": 6,
+  "resumed_total_prompt_groups": 13,
+  "resumed_updated_response_tokens": 282,
+  "resumed_worker_versions": [
+    6,
+    6
+  ],
+  "scope": "Actual own CPU child SIGKILL before/after durable completion marker; exact controlled next groups/update and state/RNG restoration, actual concurrent continuation. Fixed-LR tiny synthetic GRPO protocol only; concurrent scheduling is not promised bitwise identical. Not GPU, native DCP/FSDP, in-flight queue replay or downstream capability qualification.",
+  "source_pins": {
+    "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+    "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+    "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+    "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+    "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+    "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+    "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+    "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+    "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+    "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+    "rl/src/yuformer_rl/online_checkpoint.py": "006f8a927069d2390feee3eae12d562c81f4b85f0f55bf81c7ea9338dc0f3141",
+    "rl/src/yuformer_rl/online_training.py": "d00b463531d666821dfd31d38974add63daaf3f15d39b0145b0ea4362a4ff854",
+    "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+    "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711"
+  },
+  "status": "PASS_CPU_QUIESCENT_ONLINE_RL_RESTORE_AND_SIGKILL_PUBLICATION",
+  "torch_python_numpy_rng_exact": true
+}

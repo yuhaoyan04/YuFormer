@@ -779,7 +779,7 @@
       "id": "P020",
       "stage": "posttrain_download",
       "title": "受限数据源401与候选下载完成量混淆",
-      "status": "GATED_SOURCE_BLOCKED_UNGATED_ALTERNATIVES_VERIFIED",
+      "status": "AUTHORIZED_PINNED_SOURCE_DOWNLOADED_ORIGINAL_FAILURE_PRESERVED",
       "symptom": "首批67文件中Infinity的7个数据文件401；元数据/README可读不能证明数据文件可下载。",
       "root_cause": "源要求获授权的HuggingFace账号。",
       "action": "保留原attempt INCOMPLETE与7条错误，继续其他60文件并单独锁定中文替代4文件；未接受账号条款或索取聊天token。",
@@ -792,7 +792,8 @@
         "report/metrics/posttrain_preparation_20261204.json"
       ],
       "follow_up_notes": [
-        "官方HF device网页流程未成功：隔离auth子进程剔除SOCKS代理以绕过缺失SOCKSio，未改活跃环境；5分钟code过期，等待用户准备好刷新。下载器只向官方HF源发bearer，跨源重定向剥离授权；损坏partial隔离后重新下载，3项本地HTTP/缓存反例通过。"
+        "官方HF device网页流程未成功：隔离auth子进程剔除SOCKS代理以绕过缺失SOCKSio，未改活跃环境；5分钟code过期，等待用户准备好刷新。下载器只向官方HF源发bearer，跨源重定向剥离授权；损坏partial隔离后重新下载，3项本地HTTP/缓存反例通过。",
+        "2026-12-04用户官方网页授权成功，隔离OAuth账户Yuhao04；初次auth_check403，稍后显式token的同revision HEAD200，授权传播/隐式token原因未分离。新attempt补齐7parquet+README共1235209015bytes全部验证，原60/67 INCOMPLETE及401证据保留。凭据只在隔离HF_HOME，未入Git/聊天。"
       ]
     },
     {
@@ -1004,6 +1005,39 @@
         "report/metrics/posttrain_short_prompt_drop_census_20261204_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261204_v7.json",
         "report/metrics/posttrain_short_prompt_review_recovery_20261204_v1.json"
+      ]
+    },
+    {
+      "id": "P033",
+      "stage": "rl_checkpoint",
+      "title": "静止边界在线RL恢复与原子完成marker故障注入",
+      "status": "CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING",
+      "symptom": "新增CPU故障注入：保存state完成但marker未发布就SIGKILL，应拒绝当成完整checkpoint；恢复还必须保持sampler/prompt/策略身份，而非仅载actor。并非生产pretrain故障。",
+      "root_cause": "仅存在state文件或权重形状相同不足以证明事务完成与同一在线RL协议。",
+      "action": "固定LR CPU参考在全部worker SHA ACK、credit0、无在途队列边界保存actor/Adam/reference/全部RNG和游标。state及marker分步fsync/rename；运行源码、reward函数/闭包、不可变prompt/config均绑定，加载失败fence引擎。",
+      "validation": "真实自有CPU子进程在无marker/完整marker两边SIGKILL；前者拒载，后者恢复4并继续至版本6。控制下一groups一致、下一参数更新差0，周期保存2/4。当前源码v4两个60更新控制过期组0，多任务准确率仍25%，正对照概率.240243→.648941。",
+      "reusable_rule": "原子发布marker最后写；所有优化器、采样状态与协议身份一起验收。静止CPU恢复不能外推GPU分片、在途队列重放或自然语言能力。",
+      "evidence": [
+        "report/metrics/online_rl_durable_cpu_20261204_v2.json",
+        "report/metrics/online_grpo_cpu_20261204_v4.json",
+        "report/metrics/online_grpo_positive_control_cpu_20261204_v4.json",
+        "rl/src/yuformer_rl/online_checkpoint.py"
+      ]
+    },
+    {
+      "id": "P034",
+      "stage": "rl_verifier_test",
+      "title": "全套CPU测试中一次代码校准返回review，单项暂未复现",
+      "status": "OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED",
+      "symptom": "首轮新增141项CPU检查140通过，MBPP简单加法gold预期candidate却返回review；旧断言未输出底层原因。",
+      "root_cause": "未知；并发CPU负载仅是现场条件，未证实超时或资源竞争。",
+      "action": "保留完整失败日志SHA与轻量失败回执，断言补metadata诊断；不放宽sandbox timeout/资源/负对照，不热改活跃TACO闭包。单项及五次直接校准通过，完整套件再次运行。",
+      "validation": "失败attempt明确FAIL而非发布PASS；重测通过也不能称根因已修复，后续若复现读取具体gold/negative-control状态。 后续完整v11为141pass/53.82s；根因仍未知，保留OPEN。",
+      "reusable_rule": "grader基础设施或预算异常保留review并拒绝训练准入；测试必须保留底层诊断，偶发失败不能靠单项重跑掩盖。",
+      "evidence": [
+        "report/metrics/posttrain_cpu_failure_20261204_v10.json",
+        "rl/tests/test_code_reward_preparation.py",
+        "report/metrics/posttrain_cpu_qualification_20261204_v11.json"
       ]
     }
   ],
