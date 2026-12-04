@@ -2,7 +2,7 @@
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 
-**2026-12-04：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 148640 步，已消费 623.441B training labels，处于 stable 阶段；全链路预计 30.79 天，剩余约 12.19 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.229173，逐域回升观察为 `{"validation_metrics/domain/books/loss": 0.02360763048889769, "validation_metrics/domain/code/loss": 0.14333262583727802, "validation_metrics/domain/encyclopedia/loss": 0.030509510917742233}`。
+**2026-12-04：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 152620 步，已消费 640.135B training labels，处于 stable 阶段；全链路预计 30.74 天，剩余约 11.64 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.227048，逐域回升观察为 `{"validation_metrics/domain/multilingual/loss": 0.03044507209781777, "validation_metrics/domain/qa/loss": 0.0016029400680794836}`。
 
 | 入口 | 内容 |
 |---|---|

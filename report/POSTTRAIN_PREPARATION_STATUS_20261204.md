@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T11:51:50.644083+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-04T12:48:39.660779+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 已校验下载 **207/214** 个文件，约 **13.712 GB**。Infinity7个401文件仍使原attempt保持INCOMPLETE；替代中文源独立完成，不伪造原源成功。
 
@@ -28,9 +28,9 @@
 
 RL题目保留索引已完成：58282条源记录、52063道canonical题、6218个别名；1条无法可靠保留的题显式review，禁止进入RL训练。最终全SFT池匹配尚待执行。
 
-CPU流水线：CPU_PREPARATION_RUNNING。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker。V2内存守卫同时要求raw≥16GiB、effective≥32GiB；仅信用clean inactive file的1/4、上限16GiB，不主动回收缓存。旧V1因raw-only守卫等待被停止，未启动子任务，源码/配置/失败证据已保留。该流水线不签发训练release。
+CPU流水线：WAITING_FOR_MEMORY_HEADROOM。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker。V2内存守卫同时要求raw≥16GiB、effective≥32GiB；仅信用clean inactive file的1/4、上限16GiB，不主动回收缓存。旧V1因raw-only守卫等待被停止，未启动子任务，源码/配置/失败证据已保留。该流水线不签发训练release。
 
-TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理4750/25443行、621条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
+TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理6270/25443行、827条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
 
 真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异0.0；对独立串行目标差异4.66e-10。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。
 

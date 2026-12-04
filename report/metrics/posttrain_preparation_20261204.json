@@ -176,14 +176,14 @@
   "cpu_preparation_pipeline": {
     "error": null,
     "memory_admission": {
-      "admitted": true,
-      "clean_inactive_file_bytes": 244062347264,
+      "admitted": false,
+      "clean_inactive_file_bytes": 266829062144,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 37315231744,
+      "effective_headroom_bytes": 28834402304,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 20135362560,
+      "raw_headroom_bytes": 11654533120,
       "under_oom": false,
-      "usage_bytes": 1929864634368,
+      "usage_bytes": 1938345463808,
       "version": 1
     },
     "pid": 1000099,
@@ -212,7 +212,7 @@
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5"
     },
     "started_at": "2026-12-04T11:51:49.154410+00:00",
-    "status": "CPU_PREPARATION_RUNNING",
+    "status": "WAITING_FOR_MEMORY_HEADROOM",
     "tasks": {
       "audit": {
         "status": "PENDING"
@@ -265,7 +265,7 @@
         "status": "PENDING"
       }
     },
-    "updated_at": "2026-12-04T11:51:49.248062+00:00"
+    "updated_at": "2026-12-04T12:47:57.536463+00:00"
   },
   "cpu_tests": {
     "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q sft/tests rl/tests",
@@ -3551,7 +3551,7 @@
     "online RL durable recovery, GPU transport/load qualification and capability evaluation",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-04T11:51:50.644083+00:00",
+  "sampled_at": "2026-12-04T12:48:39.660779+00:00",
   "source_workers": [
     {
       "attempt": "alpaca_zh",
@@ -3859,10 +3859,10 @@
   ],
   "taco_gold_calibration": {
     "counts": {
-      "decision_candidate": 621,
-      "decision_review": 4129,
-      "source_rows": 4750,
-      "source_taco_train": 4750
+      "decision_candidate": 827,
+      "decision_review": 5443,
+      "source_rows": 6270,
+      "source_taco_train": 6270
     },
     "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
     "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
@@ -3875,7 +3875,7 @@
     "started_at": "2026-12-04T08:58:54.490908+00:00",
     "status": "BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T11:51:34.744691+00:00",
+    "updated_at": "2026-12-04T12:47:10.449360+00:00",
     "workers": 2
   }
 }
