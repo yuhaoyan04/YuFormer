@@ -4,7 +4,16 @@
 
 
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
-正式 tokenizer 与 base checkpoint 通过门禁后开放；当前先固定数据契约和审计器。
+正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
+segment-aware attention及独立TorchTitan model/loader/trainer/validator/config；正式八卡资格尚未完成。
+
+候选入口是 `scripts/launch_torchtitan_sft.py --config ... --preflight-only`，
+配置模板见 `configs/sft_torchtitan_candidate_v1.json`。外部依赖经
+`YUFORMER_SFT_SRC`、`YUFORMER_MODEL_SRC`、`YUFORMER_PRETRAIN_ADAPTER_ROOT`、
+`YUFORMER_SFT_ADAPTER_ROOT`显式声明；同名路径也纳入runtime source closure。
+模型配置、最终tokenizer、pack manifest、base DCP metadata和代码内容参与运行身份，
+完整4K/16K/64K链路结束前launcher拒绝GPU点火。来源与限制见
+[SOURCE_PROVENANCE.md](docs/SOURCE_PROVENANCE.md)。
 
 正式样本采用 JSONL，每行必须包含：
 

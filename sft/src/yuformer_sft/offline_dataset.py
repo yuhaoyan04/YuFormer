@@ -1,0 +1,140 @@
+"""Bounded offline packing and deterministic, topology-aware sample cursors."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+
+import numpy as np
+import torch
+
+from .packing import chat_contract_sha256, encode_chat, validate_tokenizer_contract
+
+
+def file_sha(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as handle:
+        while block:=handle.read(1<<20):h.update(block)
+    return h.hexdigest()
+
+
+def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
+                seq_len, alignment_packs, split='train'):
+    if seq_len<2 or alignment_packs<1 or split not in ('train','validation','test'):
+        raise ValueError('invalid packing geometry/split')
+    out=Path(out)
+    if out.exists():raise ValueError('immutable packed output already exists')
+    special=validate_tokenizer_contract(tokenizer);eos=special['<|endoftext|>']
+    out.mkdir(parents=True)
+    ids=sqlite3.connect(out/'sample_ids.sqlite');ids.execute('CREATE TABLE ids(id TEXT PRIMARY KEY)')
+    names={'tokens':'tokens.u32','targets':'targets.i32','boundaries':'boundaries.u32','offsets':'offsets.u64'}
+    handles={k:(out/v).open('xb') for k,v in names.items()}
+    counts={'real_packs':0,'padding_packs':0,'records':0,'overlength_records':0,'assistant_targets':0,'real_tokens':0}
+    offset=0;handles['offsets'].write(np.asarray([0],dtype='<u8').tobytes())
+    tokens=[];targets=[];boundaries=[0];sample_ids=[]
+    mapping=(out/'pack_records.jsonl').open('x');overflow=(out/'overlength.jsonl').open('x')
+    def flush(dummy=False):
+        nonlocal tokens,targets,boundaries,sample_ids,offset
+        if not tokens and not dummy:return
+        n=len(tokens);width=seq_len+1
+        if n<width:
+            if n and boundaries[-1]!=n:raise ValueError('invalid real pack boundaries')
+            tokens.extend([eos]*(width-n));targets.extend([-100]*(width-n));boundaries.append(width)
+        handles['tokens'].write(np.asarray(tokens,dtype='<u4').tobytes())
+        handles['targets'].write(np.asarray(targets,dtype='<i4').tobytes())
+        handles['boundaries'].write(np.asarray(boundaries,dtype='<u4').tobytes())
+        offset+=len(boundaries);handles['offsets'].write(np.asarray([offset],dtype='<u8').tobytes())
+        mapping.write(json.dumps({'pack':counts['real_packs']+counts['padding_packs'],'sample_ids':sample_ids,'padding_only':dummy},sort_keys=True)+'\n')
+        counts['padding_packs' if dummy else 'real_packs']+=1
+        counts['assistant_targets']+=sum(t!=-100 for t in targets[1:])
+        counts['real_tokens']+=n
+        tokens=[];targets=[];boundaries=[0];sample_ids=[]
+    for record in records:
+        try:ids.execute('INSERT INTO ids VALUES(?)',(record['sample_id'],))
+        except sqlite3.IntegrityError:raise ValueError('duplicate SFT sample ID') from None
+        meta=record['metadata']
+        if record['split']!=split or meta['quality']['decision']!='candidate' or meta['use'].startswith('rl_'):
+            raise ValueError('packing requires explicitly selected SFT candidates in one split')
+        encoded=encode_chat(record['messages'],tokenizer);length=len(encoded.input_ids)
+        if length>seq_len+1:
+            overflow.write(json.dumps({'sample_id':record['sample_id'],'tokens':length,'reason':'WHOLE_CONVERSATION_EXCEEDS_PACK_NO_TRUNCATION'},sort_keys=True)+'\n')
+            counts['overlength_records']+=1;continue
+        if length<2 or not any(t!=-100 for t in encoded.labels[1:]):raise ValueError('empty/no-target SFT sample')
+        if tokens and len(tokens)+length>seq_len+1:flush()
+        tokens.extend(encoded.input_ids);targets.extend(encoded.labels);boundaries.append(len(tokens));sample_ids.append(record['sample_id']);counts['records']+=1
+        if counts['records']%1000==0:ids.commit()
+    flush()
+    if not counts['real_packs']:raise ValueError('no real packs produced')
+    while (counts['real_packs']+counts['padding_packs'])%alignment_packs:flush(dummy=True)
+    for handle in [*handles.values(),mapping,overflow]:handle.flush();os.fsync(handle.fileno());handle.close()
+    ids.commit();ids.close()
+    manifest={'schema_version':'yuformer-sft-packs-v1','status':'PACKED_CANDIDATE_NOT_TRAINING_RELEASE',
+        'seq_len':seq_len,'stored_width':seq_len+1,'split':split,'alignment_packs':alignment_packs,
+        'num_packs':counts['real_packs']+counts['padding_packs'],'counts':counts,
+        'tokenizer_sha256':tokenizer_sha256,'chat_contract_sha256':chat_contract_sha256(),
+        'input_identity':input_identity,'padding_id':eos,'shift':'reader_once_S_plus_1',
+        'files':{k:{'path':v,'bytes':(out/v).stat().st_size,'sha256':file_sha(out/v)} for k,v in names.items()},
+        'audit_files':{v:{'bytes':(out/v).stat().st_size,'sha256':file_sha(out/v)} for v in ['pack_records.jsonl','overlength.jsonl','sample_ids.sqlite']},
+        'remaining_gates':['independent quality and release review','full-size GPU forward/backward/throughput','native distributed checkpoint and fault recovery']}
+    with (out/'manifest.json').open('x') as handle:
+        handle.write(json.dumps(manifest,ensure_ascii=False,sort_keys=True,indent=2)+'\n');handle.flush();os.fsync(handle.fileno())
+    return manifest
+
+
+class PackedDataset:
+    def __init__(self,manifest_path):
+        self.path=Path(manifest_path);raw=self.path.read_bytes();self.identity=hashlib.sha256(raw).hexdigest();self.manifest=json.loads(raw)
+        m=self.manifest
+        if m.get('schema_version')!='yuformer-sft-packs-v1' or m.get('shift')!='reader_once_S_plus_1':raise ValueError('unsupported packed data schema/shift')
+        if m['num_packs']<1 or m['seq_len']<2 or m['stored_width']!=m['seq_len']+1:raise ValueError('invalid packed metadata')
+        arrays={}
+        for name,dtype in [('tokens','<u4'),('targets','<i4'),('boundaries','<u4'),('offsets','<u8')]:
+            entry=m['files'][name];path=self.path.parent/entry['path']
+            if path.resolve().parent!=self.path.parent.resolve() or path.is_symlink():raise ValueError('packed file must be a direct regular asset')
+            if path.stat().st_size!=entry['bytes'] or file_sha(path)!=entry['sha256']:raise ValueError('packed asset identity mismatch')
+            arrays[name]=np.memmap(path,dtype=dtype,mode='r')
+        width=m['stored_width'];count=m['num_packs']
+        if len(arrays['tokens'])!=count*width or len(arrays['targets'])!=count*width or len(arrays['offsets'])!=count+1:raise ValueError('packed file geometry mismatch')
+        self.tokens=arrays['tokens'].reshape(count,width);self.targets=arrays['targets'].reshape(count,width)
+        self.boundaries=arrays['boundaries'];self.offsets=arrays['offsets']
+        if self.offsets[0]!=0 or self.offsets[-1]!=len(self.boundaries) or np.any(self.offsets[1:]<=self.offsets[:-1]):raise ValueError('invalid packed boundary index')
+
+    def __len__(self):return self.manifest['num_packs']
+
+    def item(self,index):
+        if not 0<=index<len(self):raise IndexError('packed sample out of range')
+        width=self.manifest['stored_width'];length=width-1
+        bounds=self.boundaries[int(self.offsets[index]):int(self.offsets[index+1])].astype(np.int64)
+        if len(bounds)<2 or bounds[0]!=0 or bounds[-1]!=width or np.any(bounds[1:]<=bounds[:-1]):raise ValueError('invalid packed conversation boundaries')
+        tokens=torch.from_numpy(self.tokens[index,:-1].astype(np.int64))
+        targets=torch.from_numpy(self.targets[index,1:].astype(np.int64))
+        segments=torch.empty(width,dtype=torch.int64);positions=torch.empty_like(segments)
+        for i,(a,b) in enumerate(zip(bounds[:-1],bounds[1:])):
+            segments[a:b]=i;positions[a:b]=torch.arange(b-a)
+        targets[segments[:-1]!=segments[1:]]=-100
+        return {'input':tokens,'segment_ids':segments[:length],'position_ids':positions[:length]},targets
+
+
+class PackedCursor:
+    def __init__(self,dataset,*,rank,world_size,local_batch_size):
+        if world_size<1 or not 0<=rank<world_size or local_batch_size<1:raise ValueError('invalid DP geometry')
+        if len(dataset)%(world_size*local_batch_size):raise ValueError('dataset tail would be silently omitted under this topology')
+        self.dataset=dataset;self.rank=rank;self.world=world_size;self.batch=local_batch_size;self.consumed=0
+
+    def __iter__(self):return self
+
+    def __next__(self):
+        if self.consumed+self.world*self.batch>len(self.dataset):raise StopIteration
+        start=self.consumed+self.rank*self.batch
+        values=[self.dataset.item(i) for i in range(start,start+self.batch)]
+        self.consumed+=self.world*self.batch
+        return {key:torch.stack([v[0][key] for v in values]) for key in values[0][0]},torch.stack([v[1] for v in values])
+
+    def state_dict(self):return {'manifest_sha256':self.dataset.identity,'consumed_global_packs':self.consumed,'world_size':self.world,'local_batch_size':self.batch}
+
+    def load_state_dict(self,state,*,allow_reshard=False):
+        if state['manifest_sha256']!=self.dataset.identity:raise ValueError('resume dataset identity mismatch')
+        if not allow_reshard and (state['world_size'],state['local_batch_size'])!=(self.world,self.batch):raise ValueError('topology changed without recorded reshard qualification')
+        cursor=state['consumed_global_packs']
+        if type(cursor)is not int or cursor<0 or cursor>len(self.dataset) or cursor%(self.world*self.batch):raise ValueError('unaligned or invalid global pack cursor')
+        self.consumed=cursor

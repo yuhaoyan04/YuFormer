@@ -33,3 +33,23 @@ SmolTalk只取其README明确Apache2覆盖的四个新子集，不把混合仓�
 `download_posttrain_sources.py`处理下载；`prepare_posttrain_corpus.py --source-id ...`仅在该源全清单下载完成后处理；`orchestrate_posttrain_workers.py`管理本次4路队列，并记录源码SHA、PID与结果。活跃worker代码不热改；修复时保存旧源码/失败尝试，停止对应worker并用新attempt重做，不能把部分旧产物当成新结果。
 
 原始来源中的test用于保护，不直接做训练。最终mix配额和训练tokens待实际清洗/长度统计；百万级候选规模不意味着百万条都高质量合格。公开benchmark污染、近重复、答案正确性、敏感字段与人工样本复核仍需完成。参见[RL工业方案](../../rl/docs/INDUSTRIAL_PLAN_20261204.md)及动态[准备进度](../../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)。
+# 后续增量：全局治理、代码奖励与SFT候选框架
+
+最新动态状态以`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`为准；早期分源进度为历史快照。
+2026-12-04第二轮62项CPU测试通过。10个首批来源已全部完成分源处理，首个全局池正扫描
+GSM8K、MATH500、HumanEval+、IFEval、C-Eval、CMMLU、HellaSwag、ARC、APPS和MBPP参考题。
+参考切分只用于隔离；全规范化问题匹配及3/4分散anchor触发review，短问题整条匹配。
+这不覆盖任意语义改写，不能宣称无污染证明。
+
+APPS5000行和MBPP train/validation464行实做隔离gold及三类负对照，701条局部候选，4763条review。
+MBPP上游validation保持heldout。代码、tests和gold作为单独content-addressed verifier asset；
+训练prompt不含teacher code/隐藏期望输出。TACO train与test分别下载，test只用于后续污染参考。
+
+已发现DAPO问题前后包装使完整first-user哈希无法保护同题SFT裸问题，列为P026。
+首个全局池仍非release；最终curation须补已知包装规范化与RL完整题目保留索引并重扫。
+OpenThoughts源system要求旧thinking标记的文本在全局层迁移为一致的普通system，
+原system完整留metadata，并重新计算token数。
+
+SFT实现与实际资格见`SOURCE_PROVENANCE.md`。八卡SFT/RL不能在预训练阶段间短暂空闲时抢占资源；
+必须等完整4K WSD→16K→64K链路及能力门禁结束。
+

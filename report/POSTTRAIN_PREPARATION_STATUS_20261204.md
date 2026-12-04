@@ -1,36 +1,37 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T07:59:03.300450+00:00。正式pretrain继续运行；本次没有启动正式SFT/RL或占用GPU。
+采样时间：2026-12-04T08:53:05.061526+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
-## 已落地
+已校验下载 **207/214** 个文件，约 **13.712 GB**。Infinity7个401文件仍使原attempt保持INCOMPLETE；替代中文源独立完成，不伪造原源成功。
 
-- 首批67个文件中60个通过下载校验；Infinity7文件401失败保留，原attempt仍INCOMPLETE。中文替代源4文件另行完整校验。
-- 统一metadata schema、来源适配、thinking/answer规范化、逐回答验证标记、流式读取、磁盘exact去重/源内题族split已实现；4路source worker执行中。
-- 44项CPU测试通过，含真实YuFormer packed/full-prefix对拍、监督token归一化、精确CPU恢复、GRPO梯度方向、策略版本与缓存边界、代码grader隔离。
-- 两条真实候选+最终tokenizer的tiny YuFormer SFT跑20次更新，训练样本loss11.0926→8.7501；保存恢复后的下一次更新逐参数差0。
-- tiny YuFormer GRPO跑80次更新，受控16题/4动作任务的训练诊断25%→100%，正确动作平均概率0.2497→0.9752。这是小任务闭环/拟合检查，不能称为自然语言或heldout能力。
-- 原生KVcache实现并对拍分块prefill、GQA/QKnorm/部分RoPE/门控SWA；采样behavior logprob对拍teacher forcing。正式GPU吞吐未测。
-- 修正旧RL锁中Torch/SGLang/CUDA组合不一致，当前明确BLOCKED；不升级正在训练的驱动或环境。
+**62项CPU测试通过**（14.39秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
 
 ## 数据处理快照
 
-| 来源 | 状态 | 实际处理行数 |
+| 来源尝试 | 状态 | 实际源行数 |
 |---|---|---:|
-| smoltalk | BUILDING_STRUCTURAL_CANDIDATE | 340000 |
-| openthoughts | BUILDING_STRUCTURAL_CANDIDATE | 94000 |
-| openr1_math | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 93733 |
+| alpaca_zh | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 48818 |
+| belle_zh | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 917424 |
+| codeforces | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 10024 |
+| coig-review | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 44694 |
+| dapo_math | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 1791700 |
 | opencoder | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 400404 |
-| ultrachat | BUILDING_STRUCTURAL_CANDIDATE | 180000 |
-| alpaca_zh | BUILDING_STRUCTURAL_CANDIDATE | 47000 |
-| belle_zh | PENDING | 0 |
-| dapo_math | PENDING | 0 |
-| codeforces | PENDING | 0 |
-| coig | PENDING | 0 |
+| openr1_math | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 93733 |
+| openthoughts-v2 | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 113957 |
+| smoltalk | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 624906 |
+| ultrachat | STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE | 230975 |
 
-以上行数只覆盖各源当前已处理部分，源内完成仍不等于全局合格。OpenR1所选data子集实际93733源行，不能按仓库名220k认定数量。
+代码奖励补充源实际处理5464行，局部gold/负对照通过候选701条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。
 
-## 未完成与继续工作
+全局归并：BUILDING_GLOBAL_CANDIDATE；已输入309000条源内唯一记录。
+基准参考题数：{"apps_eval": 5000, "arc_eval": 4417, "ceval_eval": 13688, "cmmlu_eval": 11917, "gsm8k_eval": 1319, "hellaswag_eval": 10042, "humaneval_eval": 164, "ifeval_eval": 541, "math500_eval": 500, "mbpp_eval": 500}。参考数据从不进入训练集。
 
-跨源全局去重/split、benchmark去污染、局部代码/数学验证和质量抽检仍在推进；最终mix、token预算、GPU后端与分布式恢复待资格。代码grader目前仅验证Python stdlib和受控隔离自测，未对下载题目宣称成绩。
+## 已实现与实际边界
 
-[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。大数据/权重在外部data/posttrain，不入Git。
+- SFT使用独立TorchTitan候选adapter，保持原生参数名/权重绑定，支持segment block-causal、位置重置、assistant token归一化、分块CE和有身份的pack游标。CPU前向/SDPA梯度/分块loss对拍通过；Flex CPU只测前向，GPU反向、编译和性能未测。
+- 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。
+- 首个全局池仍是结构候选。已发现DAPO包装提示与SFT裸问题的题族哈希可能不同；最终curation必须增加已知包装剥离和RL问题全文保留索引，完成前不能签发训练release。
+- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。TACO补充下载/验证继续推进。
+- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。
+
+[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。

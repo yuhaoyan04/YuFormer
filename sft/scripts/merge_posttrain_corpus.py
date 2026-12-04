@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Immutable global structural pool; all selected sources must be complete first."""
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'sft/src'))
+from yuformer_sft.decontamination import BenchmarkIndex, benchmark_rows, question
+from yuformer_sft.global_corpus import initialize, ingest, inspect_record, emit
+from yuformer_sft.packing import encode_chat
+
+
+def sha(path):
+    h=hashlib.sha256()
+    with path.open('rb') as handle:
+        while piece:=handle.read(1<<20):h.update(piece)
+    return h.hexdigest()
+
+
+def atomic(path,value):
+    temp=path.with_name(path.name+'.tmp')
+    temp.write_text(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n');os.replace(temp,path)
+
+
+def main(args):
+    if args.out.exists():raise ValueError('immutable output already exists; use a new attempt')
+    config=json.loads(args.config.read_text())
+    from tokenizers import Tokenizer
+    tokenizer_path=Path(os.environ['YUFORMER_ROOT'])/config['tokenizer']
+    tokenizer=Tokenizer.from_file(str(tokenizer_path));tokenizer_sha=sha(tokenizer_path)
+    sources=[]
+    for entry in config['sources']:
+        directory=Path(os.environ['YUFORMER_ROOT'])/entry['directory']
+        status=json.loads((directory/'preparation_status.json').read_text())
+        if status['status']!='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':
+            raise ValueError('selected source not complete: '+entry['id'])
+        if status['tokenizer_sha256']!=tokenizer_sha:raise ValueError('source tokenizer differs from final tokenizer')
+        sources.append((entry,directory,status))
+    references=[];benchmarks=[]
+    for relative in config['benchmark_acquisitions']:
+        directory=Path(os.environ['YUFORMER_ROOT'])/relative
+        if json.loads((directory/'download_status.json').read_text())['status']!='VERIFIED_ALL_DOWNLOADS':
+            raise ValueError('benchmark download incomplete')
+        lock=json.loads((directory/'source_assets.lock.json').read_text())
+        for asset in lock['assets']:
+            if asset['kind']!='data':continue
+            path=directory/'raw'/asset['source_id']/asset['revision']/asset['file']
+            receipt=json.loads(path.with_name(path.name+'.receipt.json').read_text())
+            if sha(path)!=receipt['actual_sha256']:raise ValueError('benchmark asset changed')
+            benchmarks.append({'source':asset['source_id'],'file':asset['file'],'sha256':receipt['actual_sha256']})
+            for row_id,row in benchmark_rows(asset['source_id'],path):
+                references.append((f"{asset['source_id']}:{asset['file']}:{row_id}",asset['source_id'],question(asset['source_id'],row)))
+    index=BenchmarkIndex(references)
+    args.out.mkdir(parents=True)
+    db=sqlite3.connect(args.out/'global_index.sqlite');initialize(db)
+    started=datetime.now(timezone.utc).isoformat();counts=Counter();source_counts=Counter()
+    pins={str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__).resolve(),ROOT/'sft/src/yuformer_sft/global_corpus.py',ROOT/'sft/src/yuformer_sft/decontamination.py']}
+    status={'status':'BUILDING_GLOBAL_CANDIDATE','started_at':started,'config_sha256':sha(args.config),
+        'source_pins':pins,'tokenizer_sha256':tokenizer_sha,'benchmark_counts':dict(index.counts),'benchmark_assets':benchmarks,'sources':[]}
+    for entry,directory,source_status in sources:
+        source_db=directory/'candidate_index.sqlite';before=source_db.stat()
+        source_db_sha=sha(source_db)
+        src=sqlite3.connect('file:'+str((directory/'candidate_index.sqlite').resolve())+'?mode=ro',uri=True)
+        for group,holdout,rl in src.execute('SELECT id,holdout,rl FROM groups'):
+            db.execute('INSERT INTO groups VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET holdout=max(holdout,excluded.holdout),rl=max(rl,excluded.rl)',(group,holdout,rl))
+        query='SELECT r.record,g.holdout,g.rl FROM records r JOIN groups g ON r.group_id=g.id ORDER BY r.id'
+        for serialized,holdout,rl in src.execute(query):
+            record=inspect_record(json.loads(serialized),index)
+            if record['metadata']['global_governance']['transformations']:
+                encoded=encode_chat(record['messages'],tokenizer);n=len(encoded.input_ids)
+                record['metadata'].update(token_count=n,assistant_target_tokens=sum(v!=-100 for v in encoded.labels[1:]),
+                    length_bucket='le8k' if n<=8192 else ('8k_32k' if n<=32768 else 'over32k'))
+            # External verifier paths are resolved relative to this immutable source attempt.
+            record['metadata']['prepared_source_directory']=str(directory.relative_to(Path(os.environ['YUFORMER_ROOT'])))
+            duplicate=ingest(db,record,holdout=bool(holdout),reserved_rl=bool(rl))
+            counts['input_unique_records']+=1;counts['cross_source_exact_dialogue_duplicates']+=int(duplicate);source_counts[entry['id']]+=1
+            if counts['input_unique_records']%1000==0:
+                db.commit()
+                atomic(args.out/'merge_status.json',{**status,'updated_at':datetime.now(timezone.utc).isoformat(),'counts':dict(counts),'source_counts':dict(source_counts)})
+                for line in Path('/proc/self/status').read_text().splitlines():
+                    if line.startswith('VmRSS:') and int(line.split()[1])>8*1024**2:raise MemoryError('global merge exceeds8GiB RSS')
+        src.close();db.commit()
+        after=source_db.stat()
+        if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):raise ValueError('source database changed while merging')
+        status['sources'].append({'id':entry['id'],'status_sha256':sha(directory/'preparation_status.json'),
+            'source_lock_sha256':source_status['source_lock_sha256'],'candidate_database_sha256':source_db_sha,
+            'rows':source_status['counts']['source_rows']})
+    outputs={};output_counts=Counter();reasons=Counter();cohorts=Counter();tokens=Counter()
+    for record in emit(db):
+        meta=record['metadata'];branch='rl' if meta['use'].startswith('rl_') else 'sft'
+        key=f"{branch}.{record['split']}.{meta['quality']['decision']}"
+        if key not in outputs:outputs[key]=(args.out/(key+'.jsonl')).open('x')
+        outputs[key].write(json.dumps(record,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n')
+        output_counts[key]+=1;tokens[key]+=meta.get('token_count',0);reasons.update(meta['quality']['reasons'])
+        cohorts[f"{key}/{meta['source_id']}/{meta['task']}/{meta['language']}/{meta.get('length_bucket','unknown')}"]+=1
+    for handle in outputs.values():handle.close()
+    db.close()
+    if any(sha(ROOT/p)!=digest for p,digest in pins.items()):raise ValueError('merge code changed during run; no final status')
+    status.update(status='GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE',updated_at=datetime.now(timezone.utc).isoformat(),
+        counts=dict(counts),source_counts=dict(source_counts),cohorts=dict(cohorts),reasons=dict(reasons),
+        outputs={key:{'file':key+'.jsonl','rows':output_counts[key],'serialized_chat_tokens':tokens[key],
+            'sha256':sha(args.out/(key+'.jsonl'))} for key in outputs},
+        remaining_gates=['independent semantic quality/content review and mixture selection',
+            'near duplicates beyond NFKC whitespace variants and three-of-four benchmark anchors',
+            'local code reward gold calibration and adversarial grader tests',
+            'final packed release identity and full-size GPU/distributed training qualification'])
+    atomic(args.out/'merge_status.json',status)
+    print(json.dumps({'status':status['status'],'counts':dict(counts),'outputs':status['outputs']}),flush=True)
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--config',type=Path,required=True);p.add_argument('--out',type=Path,required=True);main(p.parse_args())

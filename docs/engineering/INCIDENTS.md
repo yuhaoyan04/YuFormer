@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 24 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 27 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -30,6 +30,10 @@
 | P022 | rl_backend | RL锁版本与真实上游依赖/CUDA不一致 | BLOCKED_PRODUCTION_BACKEND_UNQUALIFIED |
 | P023 | rl_verifier | 容器子挂载与代码grader基础设施状态伪造边界 | FIXED_WITH_LOCAL_ISOLATION_TESTS |
 | P024 | rl_rollout | 非方形decode因果对齐与旧策略KVcache边界 | CPU_PARITY_BOUNDARIES_QUALIFIED_GPU_PENDING |
+| P025 | sft_attention | Flex CPU反向不支持与SFT候选资格边界 | CPU_FORWARD_AND_SDPA_GRADIENT_PARITY_GPU_BACKWARD_PENDING |
+| P026 | posttrain_split | RL包装问题与SFT裸问题的哈希隔离缺口 | OPEN_WRAPPED_QUESTION_RESERVATION_REQUIRED_BEFORE_RELEASE |
+| P027 | rl_verifier | 下载的代码测试覆盖不足与gold校准失败边界 | FILTERED_LOCAL_GOLD_CALIBRATED_POOL_GLOBAL_GATES_PENDING |
+
 
 ## P001 校准样本与筛选哈希相关
 
@@ -396,6 +400,48 @@
 **可复用规则：** 同权重逐token概率对拍先于性能优化；异步计算不等于严格online，必须定义滞后与旧group处理。
 
 证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `sft/docs/PREPARATION_20261204.md`, `rl/docs/INDUSTRIAL_PLAN_20261204.md`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P025 Flex CPU反向不支持与SFT候选资格边界
+
+**症状：** 对packed Flex做CPU梯度对拍时报NotImplementedError；不能把CPU前向PASS当成GPU训练合格。
+
+**根因/未知项：** 所锁PyTorch明确不支持Flex CPU backward。另一个测试fixture初始使用untied模型却用embedding作lm_head，已改为按实际权重绑定选择。
+
+**处置：** CPU对拍真实SDPA梯度和分块CE；Flex只做CPU前向。GPU路径显式compile，八卡反向/吞吐/恢复保留独立门禁。
+
+**验证与范围：** 62项CPU测试通过，含真实TorchTitan候选model/loader/config和分块CE对拍；GPU未运行。
+
+**可复用规则：** 分别证明设备/精度/前向/反向/编译/吞吐；测试头部权重必须对应实际tied/untied配置。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_tests_20261204_v2.json`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P026 RL包装问题与SFT裸问题的哈希隔离缺口
+
+**症状：** DAPO在问题前后添加Solve.../Answer...指令，整个first-user哈希与同题SFT裸问题不同。
+
+**根因/未知项：** 第一用户题族哈希只防system和答案变体，不能覆盖已知提示包装或完整问题嵌入。
+
+**处置：** 全局v1保持结构候选；最终curation强制增加已知包装规范化与RL完整题目保留索引，完成前不发训练release。
+
+**验证与范围：** 已核对真实DAPO源前后缀；待新guard反例测试与全池扫描。
+
+**可复用规则：** 跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_tests_20261204_v2.json`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P027 下载的代码测试覆盖不足与gold校准失败边界
+
+**症状：** Codeforces official_tests_complete常为false，generated_tests可能只是整数；APPS大量题仅一个样例或不受当前stdio适配支持。
+
+**根因/未知项：** 来源名称和测试字段存在不能证明测试完备/可评分；特殊checker、交互、函数调用和stdlib约束各不相同。
+
+**处置：** 要求3..256实际独立输入与至少两类输出，完整gold通过并拒绝三类负对照；Python命名空间隔离，期望答案留父进程，基础设施错误不给负奖励。
+
+**验证与范围：** APPS5000+MBPP464共5464行，701条局部候选、4763条review；这不是模型成绩，仍待全局污染/题族扫描。TACO补充已启动。
+
+**可复用规则：** reward可用性须实跑gold和攻击/负对照；例子数/生成测试计数不能冒充完整测试。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_tests_20261204_v2.json`, `report/metrics/posttrain_preparation_20261204.json`。
 
 ## 历史案例索引
 

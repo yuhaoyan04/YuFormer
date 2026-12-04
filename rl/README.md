@@ -28,3 +28,11 @@ PYTHONPATH=rl/src python rl/scripts/audit_rollouts.py \
 训练还必须满足：训练 verifier 与 held-out eval verifier 隔离；verifier 有对抗与变形测试；
 prompt、reference answer、grader 和执行镜像全部内容寻址；定期人工复核 reward hacking；报告
 held-out pass@1/pass@k、长度归一化结果和 base/SFT 能力回归。
+# 2026-12-04增量资格
+
+新增`verifiers.py`区分严格整数final answer、Python stdio和受限literal callable奖励。
+基础设施失败返回不可评分，不当作策略错误；函数测试的期望答案保留父进程，不能靠
+`sys.exit(0)`跳过末尾assert得到奖励。`scripts/prepare_code_rewards.py`已对真实APPS/MBPP执行
+gold与三类负对照，701/5464条局部候选，仍待全局隔离。62项SFT/RL CPU测试通过。
+正式GPU采样、分布式online权重传输与恢复尚未合格，旧backend锁仍BLOCKED。
+

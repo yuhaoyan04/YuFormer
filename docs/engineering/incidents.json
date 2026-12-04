@@ -850,6 +850,54 @@
         "rl/docs/INDUSTRIAL_PLAN_20261204.md",
         "report/metrics/posttrain_preparation_20261204.json"
       ]
+    },
+    {
+      "id": "P025",
+      "stage": "sft_attention",
+      "title": "Flex CPU反向不支持与SFT候选资格边界",
+      "status": "CPU_FORWARD_AND_SDPA_GRADIENT_PARITY_GPU_BACKWARD_PENDING",
+      "symptom": "对packed Flex做CPU梯度对拍时报NotImplementedError；不能把CPU前向PASS当成GPU训练合格。",
+      "root_cause": "所锁PyTorch明确不支持Flex CPU backward。另一个测试fixture初始使用untied模型却用embedding作lm_head，已改为按实际权重绑定选择。",
+      "action": "CPU对拍真实SDPA梯度和分块CE；Flex只做CPU前向。GPU路径显式compile，八卡反向/吞吐/恢复保留独立门禁。",
+      "validation": "62项CPU测试通过，含真实TorchTitan候选model/loader/config和分块CE对拍；GPU未运行。",
+      "reusable_rule": "分别证明设备/精度/前向/反向/编译/吞吐；测试头部权重必须对应实际tied/untied配置。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_tests_20261204_v2.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P026",
+      "stage": "posttrain_split",
+      "title": "RL包装问题与SFT裸问题的哈希隔离缺口",
+      "status": "OPEN_WRAPPED_QUESTION_RESERVATION_REQUIRED_BEFORE_RELEASE",
+      "symptom": "DAPO在问题前后添加Solve.../Answer...指令，整个first-user哈希与同题SFT裸问题不同。",
+      "root_cause": "第一用户题族哈希只防system和答案变体，不能覆盖已知提示包装或完整问题嵌入。",
+      "action": "全局v1保持结构候选；最终curation强制增加已知包装规范化与RL完整题目保留索引，完成前不发训练release。",
+      "validation": "已核对真实DAPO源前后缀；待新guard反例测试与全池扫描。",
+      "reusable_rule": "跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_tests_20261204_v2.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P027",
+      "stage": "rl_verifier",
+      "title": "下载的代码测试覆盖不足与gold校准失败边界",
+      "status": "FILTERED_LOCAL_GOLD_CALIBRATED_POOL_GLOBAL_GATES_PENDING",
+      "symptom": "Codeforces official_tests_complete常为false，generated_tests可能只是整数；APPS大量题仅一个样例或不受当前stdio适配支持。",
+      "root_cause": "来源名称和测试字段存在不能证明测试完备/可评分；特殊checker、交互、函数调用和stdlib约束各不相同。",
+      "action": "要求3..256实际独立输入与至少两类输出，完整gold通过并拒绝三类负对照；Python命名空间隔离，期望答案留父进程，基础设施错误不给负奖励。",
+      "validation": "APPS5000+MBPP464共5464行，701条局部候选、4763条review；这不是模型成绩，仍待全局污染/题族扫描。TACO补充已启动。",
+      "reusable_rule": "reward可用性须实跑gold和攻击/负对照；例子数/生成测试计数不能冒充完整测试。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_tests_20261204_v2.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
     }
   ],
   "future_scope": "SFT/RL checks in PLAYBOOK are contracts and planned qualification, not completed training results."

@@ -1,5 +1,7 @@
 # YuFormer 开发指南 (AGENTS.md)
 
+> 2026-12-04增量：62项CPU测试已通过，独立TorchTitan SFT候选adapter与二进制pack/游标落地；Flex CPU仅前向，GPU反向/八卡恢复待资格。首批10源完成分源处理，global-20261204-v1进程1045145仍在归并/扫描基准；其merge/global_corpus/decontamination三份源码被运行SHA绑定，不热改。APPS/MBPP真实代码gold及负对照701/5464条局部候选，非模型成绩。P026记录DAPO包装题与SFT裸题哈希隔离缺口，最终curation补保留索引前禁止发release。SFT入口必须等完整4K/16K/64K链路结束，不能只凭GPU暂空闲抢占。最新report与机器快照见同名posttrain进度。
+
 > 2026-12-04 后训练并行准备已获用户授权：继续pretrain/12小时复核，同时下载治理SFT/RL数据、搭建SFT并设计/验证RL。当前新增44项CPU测试、真实候选tiny SFT20步/精确CPU恢复及tiny GRPO80步通过；正式1.52B后训练/八卡资格尚未完成。数据源worker限并发4、nice15、CUDA隐藏，状态见data/posttrain/prepared-20261204-v1/orchestrator_status.json。Infinity7文件401保留原INCOMPLETE，已用独立中文替代清单继续；新源在全清单下载后才处理。活跃后训练worker也绑定源码SHA，修复时保存旧尝试并重新启动对应源，不热改worker代码。RL旧锁经源码复核标BLOCKED，不能安装或修改活跃环境/驱动。新工作见report/POSTTRAIN_PREPARATION_STATUS_20261204.md、sft/docs/PREPARATION_20261204.md及rl/docs/INDUSTRIAL_PLAN_20261204.md。
 
 > 2026-11-23 当前事实：1.516600064B 正式八卡 pretrain 已于 11 月 15 日启动，4K stable 运行中；总预算 966254395392 labels 包含 WSD、16K 与 64K，上限 33 天。当前状态见 `report/metrics/latest_pretrain_status.json`、`report/TECHNICAL_REPORT.md` 和半日复核。下文早期的“未启动”、四卡和0.5B条目属于历史范围，不能覆盖当前生产事实。
