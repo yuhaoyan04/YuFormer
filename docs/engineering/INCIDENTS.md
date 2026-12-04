@@ -511,6 +511,14 @@ P018：148000→150000→152000聚合loss为2.229172707→2.229192019→2.227047
 
 证据：[2026-12-04 12:46复核](../../report/PRETRAIN_HALF_DAY_REVIEW_20261204T1246.md)。
 
+## 2026-12-04后训练真实混合与缓存跟进
+
+P001：995000条SFT train的两主要中文源有145000条，但目标tokens13987317，仅8K监督量1.4143%、全候选0.95385%。行数不能替代assistant token配比；中文5%/10%为待pilot情景，并未冻结或宣称实测退化。
+
+P031：curation完成后raw约12GB使audit等待。验证curator退出0后，仅对其本机18.46GB临时SQLite fsync+POSIX_FADV_DONTNEED，文件保留且stat不变，usage观测约1937.85→1918.99GB，包含并发影响；failcnt4/oom_kill0未变，audit随后按原门槛启动。没有系统清缓存或pretrain mmap处理。[Linux手册](https://man7.org/linux/man-pages/man2/posix_fadvise.2.html)说明该提示为best effort，未写回的脏页不能保证释放。
+
+独立有限内容抽检只完整看5条，另外2条长记录明确未审；物理题粗分类和小说连贯性需要复核，不把机械候选数当质量PASS。见[抽检记录](../../report/metrics/posttrain_limited_content_review_20261204_v1.json)。
+
 ## 历史案例索引
 
 完整症状、根因和处置保留在 [原始工程经验记录](../research/工程经验记录.md) 与 JSON 的 `record` 字段；按原文行号查阅。

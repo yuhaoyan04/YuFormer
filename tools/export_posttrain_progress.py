@@ -15,7 +15,8 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main(args):
     base=ROOT/'data/posttrain';acquisitions=[];sources=[]
     for name in ['preparation-20261204-v1','chinese-addon-20261204-v1','benchmark-references-20261204-v1',
-        'code-reward-addon-20261204-v1','code-benchmark-addon-20261204-v1','taco-addon-20261204-v1','taco-benchmark-20261204-v1']:
+        'code-reward-addon-20261204-v1','code-benchmark-addon-20261204-v1','taco-addon-20261204-v1','taco-benchmark-20261204-v1',
+        'longwriter-addon-20261204-v1']:
         p=base/name/'download_status.json'
         if not p.exists():continue
         state=json.loads(p.read_text());lock=json.loads((p.parent/'source_assets.lock.json').read_text())
@@ -45,17 +46,32 @@ def main(args):
     native=snapshot('qualifications/sft-native-distributed-cpu-20261204-v2/qualification.json')
     online=snapshot('qualifications/async-native-grpo-cpu-20261204-v2.json')
     positive=snapshot('qualifications/online-grpo-positive-control-cpu-20261204-v2.json')
+    curated=snapshot('curated-20261204-v1/curation_status.json')
+    candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
+    cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
+    mixture={}
+    if curated and curated['status']=='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':
+        for stage in ('8k','32k','all'):
+            def selected(key):return key.startswith('sft/') and '/train/' in key and (stage=='all' or key.startswith('sft/'+stage+'/'))
+            total=sum(v for k,v in curated['assistant_targets'].items() if selected(k))
+            zh=sum(v for k,v in curated['assistant_targets'].items() if selected(k) and k.rsplit('/',1)[-1] in ('alpaca_zh','belle_zh'))
+            mixture[stage]={'serialized_tokens':sum(v for k,v in curated['serialized_tokens'].items() if selected(k)),
+                'assistant_targets':total,'two_main_chinese_source_targets':zh,'two_source_target_share':zh/total if total else None,
+                'scope':'Source-based proxy, not exact Chinese token identification. Mixture not frozen for production.',
+                'hypothetical_chinese_source_weights':{str(p):p*(total-zh)/((1-p)*zh) for p in (.05,.1)} if zh else {}}
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
         'code_gold_calibration':code,'taco_gold_calibration':taco,'global_merge':global_state,
         'question_reservation':roster,'cpu_preparation_pipeline':pipeline,
+        'curated_pool':curated,'candidate_contract_audit':candidate_audit,'token_mixture_audit':mixture,
+        'completed_posttrain_scratch_cache_advice':cache_advice,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
         'production_sft_started':False,'production_rl_started':False,'final_data_release_issued':False,
-        'remaining_gates':['execute full-pool canonical RL reservation and all benchmark scans; roster already complete',
+        'remaining_gates':['independent selected-pool reservation/schema/hash audit; full-pool curation scans completed',
             'final global dedup/benchmark quarantine and semantic/content review',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
@@ -71,7 +87,11 @@ def main(args):
     if code:lines += ['',f"代码奖励补充源实际处理{code['counts']['source_rows']}行，局部gold/负对照通过候选{code['counts'].get('decision_candidate',0)}条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。"]
     if global_state:lines += ['',f"全局归并：{global_state['status']}；已输入{global_state.get('counts',{}).get('input_unique_records',0)}条源内唯一记录。",f"基准参考题数：{json.dumps(global_state.get('benchmark_counts',{}),sort_keys=True)}。参考数据从不进入训练集。"]
     if roster:lines += ['',f"RL题目保留索引已完成：{sum(roster['counts'].values())}条源记录、{roster['unique_canonical_tasks']}道canonical题、{roster['canonical_alias_count']}个别名；{sum(roster.get('unreservable_counts',{}).values())}条无法可靠保留的题显式review，禁止进入RL训练。最终全SFT池匹配尚待执行。"]
-    if pipeline:lines += ['',f"CPU流水线：{pipeline['status']}。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker。V2内存守卫同时要求raw≥16GiB、effective≥32GiB；仅信用clean inactive file的1/4、上限16GiB，不主动回收缓存。旧V1因raw-only守卫等待被停止，未启动子任务，源码/配置/失败证据已保留。该流水线不签发训练release。"]
+    if pipeline:lines += ['',f"CPU流水线：{pipeline['status']}。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker。V2内存守卫同时要求raw≥16GiB、effective≥32GiB；仅信用clean inactive file的1/4、上限16GiB，不主动回收生产训练缓存。旧V1因raw-only守卫等待被停止，未启动子任务，源码/配置/失败证据已保留。该流水线不签发训练release。"]
+    if cache_advice:lines += ['',f"已正常退出的curator临时SQLite（{cache_advice['file_bytes']:,}字节）单独fsync并发送POSIX_FADV_DONTNEED，文件保留、stat几何不变；cgroup usage观测{cache_advice['cgroup_usage_before']:,}→{cache_advice['cgroup_usage_after']:,}，包含并发影响，不将全部差额归因本次操作。未写系统drop_caches、未触及pretrain数据；原门槛下审计随后启动。"]
+    if curated:lines += ['',f"最终curation：{curated['status']}；计数{json.dumps(curated.get('counts',{}),ensure_ascii=False,sort_keys=True)}。"]
+    if mixture:lines += ['',f"SFT训练候选共{mixture['all']['serialized_tokens']:,}个序列token、{mixture['all']['assistant_targets']:,}个assistant目标token；尚待pack阶段全量重编码复核。两份主要中文来源仅占8K目标token的{mixture['8k']['two_source_target_share']:.2%}、全部候选的{mixture['all']['two_source_target_share']:.2%}；这不是精确中文token份额。中文token配比、32K短样本replay及实际质量消融未冻结，不能按99.5万条等同均衡混合。"]
+    if candidate_audit:lines += ['',f"独立候选契约审计：{candidate_audit['status']}。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]
     if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]
@@ -81,7 +101,7 @@ def main(args):
         '- 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。',
         '- 首个全局池仍是结构候选。已实现包装剥离、保留问题全文核验与短中文基准匹配；全量curation执行和独立审计未完成前不能签发release。低频64字符anchor仅加速检索，命中后仍核验完整题目，避免只凭boilerplate误杀。',
         '- V2 metadata保留逐源许可与转换记录，重新计算变更消息的token；source cap的选择哈希与最终全局shuffle哈希独立，K路归并避免按源拼接和早期配比偏移。整数final匹配/Python AST仅是局部检查，不证明推理正确或代码可执行。',
-        '- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。Infinity官方网页device授权码已过期，等待用户准备好后刷新；未登录成功、未绕过访问授权。',
+        '- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。Infinity官方网页device授权码已过期，等待用户准备好后刷新；未登录成功、未绕过访问授权。LongWriter-6k另列公开长回答候选下载，尚未治理合入；LongAlign数据card许可不明，未从代码仓Apache推断数据可直接训练。',
         '- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。','',
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

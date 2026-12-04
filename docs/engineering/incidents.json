@@ -416,7 +416,8 @@
         "report/E133_E134_DATA_ORDER_REMEDIATION_20261114.md"
       ],
       "follow_up_notes": [
-        "后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。"
+        "后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。",
+        "真实后训练curation995000条SFT train中，Alpaca/BELLE合计145000条，但目标token仅13987317；8K份额1.4143%、加入32K后0.95385%。行数配额不是有效监督token配额；5%/10%只作待测目标情景，不自动重复低质量数据或宣称中文退化已经发生。"
       ]
     },
     {
@@ -978,6 +979,13 @@
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/tests/test_cpu_pipeline_resources.py",
         "https://docs.kernel.org/admin-guide/cgroup-v1/memory.html"
+      ],
+      "followups": [
+        {
+          "checked_at": "2026-12-04T13:44:05.426385+00:00",
+          "observation": "curation完成后其18,463,838,208字节本机scratch SQLite缓存使raw余量仅12.15GB，继续保持原门槛。验证worker退出0后仅对该文件fsync+POSIX_FADV_DONTNEED，文件stat不变；cgroup usage1937853763584→1918987018240（含并发影响），failcnt4/oom_kill0不变。独立audit随后启动。不写drop_caches、不触及生产训练mmap。",
+          "evidence": "report/metrics/posttrain_preparation_20261204.json"
+        }
       ]
     }
   ],

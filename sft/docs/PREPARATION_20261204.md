@@ -65,3 +65,11 @@ CPU准备流水线配置`posttrain_cpu_pipeline_v2.json`：等待全局归并后
 实际两个Gloo/DDP rank以不等监督mask对拍全局token目标，参数更新与独立串行参考最大差4.6566e-10；原生同步DCP恢复model、AdamW、真实TorchTitan LR scheduler、控制状态、pack游标及逐rank Torch/Python/NumPy RNG后，下一步参数差0。仅覆盖CPU同步路径，不覆盖GPU异步写/FSDP2/NCCL或SIGKILL。正式base admission额外校验RoPE等非持久化模型语义、最终完整pretrain链回执、tokenizer和checkpoint .metadata SHA，避免同形权重被错误解释。
 
 V1 CPU owner因raw-only内存门槛持续等待，未启动子任务，已停止并保留证据。V2仍最多2worker，raw floor16GiB、effective floor32GiB，clean inactive file仅计1/4且最多16GiB，不计active/shmem/dirty，不写内核清缓存接口。原V1配置从当前树移除，旧Git版本及outside-Git SHA快照可追溯。
+
+## 首次真实curation完成与新增长回答来源
+
+全2470244输入完成curation，995000条SFT训练候选、16940条RL训练候选；不是训练release。SFT共1668155548序列token、1466407054监督targets，打包仍要逐条重编码复核。8K部分1185499659序列token/989018729targets；32K部分482655889/477388325。两主要中文来源145000条却只占8K targets1.4143%、全量0.95385%，这是source proxy，不能称精确中文token比例。中文5%/10%的重加权情景需pilot对照；不能未经实测采纳。短pilot应按其完整预算另定warmup，不把全量候选固定20步照搬为大部分训练都在warmup。
+
+[LongWriter-6k原始card](https://huggingface.co/datasets/zai-org/LongWriter-6k)明确Apache2及中英长输出，新增独立下载longwriter-addon-20261204-v1，revision0db15c0624f19d63e2efe1021595af933cc5b6cc、149217838总字节。尚未治理/合入，本机最终tokenizer需重新确认长度，不能用论文word计数作token预算。采集清单的sft_long_bilingual为用途标签，后续adapter必须显式映射统一schema的sft_bilingual并保留来源标签，不直接复制为canonical use。LongAlign数据card未声明license，代码仓Apache不证明全部底层文本授权，因此暂未纳入训练候选。
+
+首次有限人工内容抽检只完整检查5条，2条长记录未审，不提供全池通过率。Astro样例task=reasoning粗分类漏science；小说连贯性存在待复核疑点。完整语义/近重复、中文token配比和32K replay仍未合格。

@@ -1,0 +1,79 @@
+{
+  "checked_at": "2026-12-04T13:44:05.009116+00:00",
+  "curation_status_sha256": "38078587309da4ffb44a379480dfac757df7184ff7c6f833104f3ca3a6407c4f",
+  "independent_numeric_references": {
+    "radius_km_conditional_on_supplied_formula": 29.540422116155778,
+    "softmax_2_1_0p1": [
+      0.6590011388859679,
+      0.24243297070471392,
+      0.09856589040931818
+    ]
+  },
+  "reviews": [
+    {
+      "note": "Complete inspected short sample broadly follows a general explanatory instruction; broad statements about computer precision/reliability are not factual gold.",
+      "record_serialized_sha256": "4ac1f06efff67fef0a2ce969ec1688c2e37fe2a2d8c686b6d94ed3bb46ce3ccf",
+      "sample_id": "ef8deabbda28108dd773afc2795d27fe06fd39cd1987aa2e84043b170dd10ffa",
+      "shard": "sft/8k/train/alpaca_zh/part-00000.jsonl",
+      "shard_sha256": "b5883d57938bea07598a5415852a4ef86453bdaf70f44ec38f29e01a643f4717",
+      "source_id": "alpaca_zh",
+      "status": "QUALITATIVE_REVIEW_NOTE_NOT_GOLD"
+    },
+    {
+      "note": "Complete inspected fiction sample follows the requested surprise-ending format; subjective writing quality not certified.",
+      "record_serialized_sha256": "95dd07b42398c7ae083dcdf9a89ca307c330f4b2983fe947fdc45adfbf41e1f6",
+      "sample_id": "2f0a007a78324ebe6111d7e06c57d20bbdc07aa54b60200329061ffda91ab238",
+      "shard": "sft/8k/train/belle_zh/part-00000.jsonl",
+      "shard_sha256": "850683b385e93ef13e695ad64a0ee91345c9740eb95526228517b673a20a3272",
+      "source_id": "belle_zh",
+      "status": "QUALITATIVE_REVIEW_NOTE_NOT_GOLD"
+    },
+    {
+      "note": "Complete inspected softmax response is syntactically coherent and row-wise transpose/max normalization is manually consistent. Independent numeric example only; dataset program not executed and no hidden tests.",
+      "record_serialized_sha256": "ffc1f3e9045ebc1e291424620ea2a7c22a922bb0adab8c4af7a031b7ab6dba60",
+      "sample_id": "9cb5b171f8d711a4a3d4bdfc19984739c4f7437ba6f65dce50bad4a652fecb3b",
+      "shard": "sft/8k/train/opencoder/part-00000.jsonl",
+      "shard_sha256": "24b8f27ee45a1bbd97d25bdcb7226e21f14cfdb265b294e0a0b598cb6d345e94",
+      "source_id": "opencoder",
+      "status": "QUALITATIVE_REVIEW_NOTE_NOT_GOLD"
+    },
+    {
+      "note": "Selected record exceeds this read budget and was not reviewed.",
+      "record_serialized_sha256": "5cb253ac65eef35b74257834ccefbac67b83d43511e3a006995ad82f997e3b3e",
+      "sample_id": "8e2eb393602483f9688459a3ee85d688244fda8e3ac49d2be7c25edc76ab98a9",
+      "shard": "sft/8k/train/openr1_math/part-00000.jsonl",
+      "shard_sha256": "7558b8e035a980a233df20da8ae7d5e48c66c179688d23dd9e5b1f1dc7d3c920",
+      "source_id": "openr1_math",
+      "status": "NOT_REVIEWED_LONG_SAMPLE"
+    },
+    {
+      "note": "Complete inspected black-hole radius example: arithmetic conditional on supplied formula/constants gives about29.5km. Metadata task=reasoning is coarse and misses the physics/science subtype.",
+      "record_serialized_sha256": "77e613bc6f8484110d476c0e5f50edea2bc35e8b31e615ec4a45e538142f9467",
+      "sample_id": "de0d15208aaef5ec32fd533333cfa8bfde8a9c8113c7b7f3c901f69ebe5fd2a8",
+      "shard": "sft/8k/train/openthoughts/part-00000.jsonl",
+      "shard_sha256": "48c45b5d9d688f0d722541c8dfa5987fc637067ac5135dcc410564fcb4fbba92",
+      "source_id": "openthoughts",
+      "status": "QUALITATIVE_REVIEW_NOTE_NOT_GOLD"
+    },
+    {
+      "note": "Selected record exceeds this read budget and was not reviewed.",
+      "record_serialized_sha256": "4fa16e287bb1aeea9d2d117a7aa953b6af79f7f4b184e58fd0be904a04e71b58",
+      "sample_id": "9c37ad9cf1d6e79a2fa564910e6bb2edfb2ebf80c23c06948e7b848dc2786909",
+      "shard": "sft/8k/train/smoltalk/part-00000.jsonl",
+      "shard_sha256": "ffd1bd7d37e3c03561a1f52a6defc51155b25cf0cfbb8a1caad441c6af881abb",
+      "source_id": "smoltalk",
+      "status": "NOT_REVIEWED_LONG_SAMPLE"
+    },
+    {
+      "note": "Complete inspected multi-turn thriller contains a note attributed to a deceased friend without explaining the mechanism. Could be a fictional device; requires qualitative coherence review, no automatic exclusion.",
+      "record_serialized_sha256": "1be90fbcf5c891d741dab44758b5d331c95a40d22c98e82820b44ecd528a8574",
+      "sample_id": "acd1e1f31d17af360d1211842e5f75db7b70b59ebc644fdc3754d8aa4046bdde",
+      "shard": "sft/8k/train/ultrachat/part-00000.jsonl",
+      "shard_sha256": "64e128b14da4b67f71b0b643c11679487fab77f3d8fe810a400057a3fed3e52a",
+      "source_id": "ultrachat",
+      "status": "QUALITATIVE_REVIEW_NOTE_NOT_GOLD"
+    }
+  ],
+  "selection": "First globally-shuffled record in each of seven8K training source cohorts; five inspected complete and two explicitly not reviewed. Not a quality pass rate, confidence interval or semantic dedup audit.",
+  "status": "LIMITED_CONTENT_REVIEW_NOT_DATA_RELEASE"
+}
