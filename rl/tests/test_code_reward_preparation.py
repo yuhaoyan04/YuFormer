@@ -17,6 +17,9 @@ def test_actual_code_calibration_checks_gold_negative_controls_and_upstream_hold
     assert record['metadata']['quality']['decision']=='candidate'
     assert record['metadata']['reward_contract']['calibration']['status']=='PASS_GOLD_AND_THREE_NEGATIVE_CONTROLS'
     assert 'print(a+b)' not in record['messages'][0]['content']
+    asset['source_id']='taco_train'
+    assert module.calibrate((asset,0,raw))[0]['metadata']['quality']['decision']=='candidate'
+    asset['source_id']='apps_train'
     raw['solutions']=json.dumps(['print(5)'])
     assert module.calibrate((asset,1,raw))[0]['metadata']['quality']['decision']=='review'
     asset.update(source_id='mbpp_train',file='full/validation-000.parquet')

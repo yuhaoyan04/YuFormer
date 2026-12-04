@@ -423,7 +423,7 @@
 
 **处置：** 全局v1保持结构候选；最终curation强制增加已知包装规范化与RL完整题目保留索引，完成前不发训练release。
 
-**验证与范围：** 已核对真实DAPO源前后缀；待新guard反例测试与全池扫描。
+**验证与范围：** 88项CPU测试包含包装、短题和teacher内嵌反例；真实58282源行形成52063题及6218别名，1条不可保留review。完整真实SFT池扫描未完成，P026保持开放。
 
 **可复用规则：** 跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。
 
@@ -442,6 +442,54 @@
 **可复用规则：** reward可用性须实跑gold和攻击/负对照；例子数/生成测试计数不能冒充完整测试。
 
 证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_tests_20261204_v2.json`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P028 零滞后预取产生大量必弃旧组
+
+**症状：** 旧60更新在线CPU实验丢弃292组旧版本rollout。
+
+**根因/未知项：** strict lag0下actor更新期间无版本预算的异步生产无法被下一版本消费，仅队列容量不能限制累计浪费。
+
+**处置：** 每版本generation credits、整batch原子领取/完成、全部worker实际权重SHA ACK及线程取消等待；最终版本预算0。
+
+**验证与范围：** 60更新2worker/G8/2组每更新，过期组0、ACK60；合成多任务准确率25%→18.75%近随机，正对照类别概率.240243→.638636，仅协议/优化机制合格。
+
+**可复用规则：** 按版本发生产预算并计过期组与实际端到端耗时；吞吐与能力分别证明。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_qualification_20261204_v3.json`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P029 同形权重的RoPE语义交接风险
+
+**症状：** 只核对张量形状和runtime hash，仍可能以错误RoPE base解释预训练权重。
+
+**根因/未知项：** RoPE/窗口/层分布等配置未必持久化在权重张量里；同形模型可有不同语义。
+
+**处置：** 生产准入比较完整模型语义、容量、tokenizer、checkpoint metadata与最终训练链回执SHA。
+
+**验证与范围：** 错误RoPE同形模型负对照被拒绝，88CPU测试通过；没有在生产发生错误加载。
+
+**可复用规则：** 权重交接绑定已训练配置及产物链，不能仅凭state_dict shape。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_qualification_20261204_v3.json`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P030 保留索引的短题解析失败与有界全文匹配
+
+**症状：** 首轮task roster在Codeforces一个过短description失败，未签发成功回执。
+
+**根因/未知项：** 去除adapter包装后该题正文少于8字符，无法可靠作为全文保留键。
+
+**处置：** 保存失败attempt和源码，v2显式review不可保留题；所有其它源行逐条对账。低频64字符anchor定位后验证完整题，限制规范文本总量512MiB。
+
+**验证与范围：** 58282行=52063 canonical题+6218别名+1不可保留review；该题不得进入RL训练。未实际发生OOM，不把内存预防写成故障恢复。
+
+**可复用规则：** 索引失败必须计入完整源行守恒；无法安全隔离的题不进入训练，不能忽略后宣称全量成功。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `report/metrics/posttrain_cpu_qualification_20261204_v3.json`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## 2026-12-04增量跟进
+
+- P001：后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。
+- P020：官方HF device网页流程未成功：隔离auth子进程剔除SOCKS代理以绕过缺失SOCKSio，未改活跃环境；5分钟code过期，等待用户准备好刷新。下载器只向官方HF源发bearer，跨源重定向剥离授权；损坏partial隔离后重新下载，3项本地HTTP/缓存反例通过。
+- P021：最终curation对所有instruction/output来源再次规范thinking/CRLF并留转换记录；变更后重算token；reasoning-only、残留控制标记和未闭合Python fence进入review。88项CPU测试覆盖。
 
 ## 历史案例索引
 

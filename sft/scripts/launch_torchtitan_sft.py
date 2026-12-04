@@ -17,12 +17,17 @@ def load_contract(path):
 
 def main(args):
     c=load_contract(args.config)
+    original_visibility=os.environ.get('CUDA_VISIBLE_DEVICES')
+    if not args.worker:os.environ['CUDA_VISIBLE_DEVICES']=''
     # Dependencies are explicitly declared external sources. Neither the active
     # pretrain adapter nor its environment is modified by this launcher.
     sys.path[:0]=[os.environ['YUFORMER_SFT_SRC'],os.environ['YUFORMER_MODEL_SRC'],
         os.environ['YUFORMER_PRETRAIN_ADAPTER_ROOT'],os.environ['YUFORMER_SFT_ADAPTER_ROOT']]
     from yuformer_sft_ext.config import build_config
     config=build_config(c)
+    if not args.worker:
+        import torch
+        if torch.cuda.is_initialized():raise RuntimeError('CPU launch preflight unexpectedly initialized CUDA')
     if int(os.environ.get('WORLD_SIZE',c['parallel']['world_size']))!=c['parallel']['world_size']:
         raise ValueError('SFT runtime world differs from contract')
     if args.preflight_only:
@@ -43,7 +48,10 @@ def main(args):
         lock=(out/'launch.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         command=[sys.executable,'-m','torch.distributed.run','--standalone',
             '--nproc_per_node',str(c['parallel']['world_size']),str(Path(__file__).resolve()),'--config',str(args.config.resolve()),'--worker']
-        result=subprocess.run(command,env={**os.environ,'YUFORMER_SFT_LAUNCH_IDENTITY':config.sft_identity})
+        worker_env={**os.environ,'YUFORMER_SFT_LAUNCH_IDENTITY':config.sft_identity}
+        if original_visibility is None:worker_env.pop('CUDA_VISIBLE_DEVICES',None)
+        else:worker_env['CUDA_VISIBLE_DEVICES']=original_visibility
+        result=subprocess.run(command,env=worker_env)
         if result.returncode:raise RuntimeError('SFT workers failed; inspect original logs')
         return
     if os.environ.get('YUFORMER_SFT_LAUNCH_IDENTITY')!=config.sft_identity:raise ValueError('worker identity differs from launcher preflight')

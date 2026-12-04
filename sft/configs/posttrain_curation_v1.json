@@ -1,0 +1,15 @@
+{
+  "schema_version":1,"seed":20261204,
+  "global_pool":"data/posttrain/global-20261204-v1",
+  "reservation_roster":"data/posttrain/question-reservations-20261204-v2",
+  "code_reward_sources":["data/posttrain/code-reward-prepared-20261204-v1"],
+  "all_benchmarks":["data/posttrain/benchmark-references-20261204-v1","data/posttrain/code-benchmark-addon-20261204-v1","data/posttrain/taco-benchmark-20261204-v1"],
+  "additional_global_benchmarks":["taco_eval"],
+  "tokenizer":"tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+  "sft_train_source_caps":{"smoltalk":350000,"ultrachat":150000,"opencoder":200000,"openr1_math":60000,"openthoughts":90000,"alpaca_zh":45000,"belle_zh":100000},
+  "source_priority":{"openr1_math":10,"openthoughts":20,"opencoder":30,"smoltalk":40,"alpaca_zh":40,"ultrachat":50,"belle_zh":60},
+  "max_sft_context_tokens":32768,"short_sft_context_tokens":8192,"rl_prompt_token_cap":4096,
+  "heldout_max_per_source_stage_split":512,"rows_per_shard":50000,
+  "license_policy":"PRESERVE_EACH_SOURCE_LICENSE_AND_SEPARATE_COHORTS_NO_RELABELING",
+  "scope":"Candidate selection; independent semantic/near-duplicate review and training release still required. TACO full calibration is an additional later RL pool, not silently counted here."
+}

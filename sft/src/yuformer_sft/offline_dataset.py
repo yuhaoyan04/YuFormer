@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from collections import Counter
 
 import numpy as np
 import torch
@@ -30,9 +31,18 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
     names={'tokens':'tokens.u32','targets':'targets.i32','boundaries':'boundaries.u32','offsets':'offsets.u64'}
     handles={k:(out/v).open('xb') for k,v in names.items()}
     counts={'real_packs':0,'padding_packs':0,'records':0,'overlength_records':0,'assistant_targets':0,'real_tokens':0}
+    maximum_token=eos
     offset=0;handles['offsets'].write(np.asarray([0],dtype='<u8').tobytes())
     tokens=[];targets=[];boundaries=[0];sample_ids=[]
     mapping=(out/'pack_records.jsonl').open('x');overflow=(out/'overlength.jsonl').open('x')
+    mixture=(out/'assistant_target_mix_windows.jsonl').open('x')
+    source_tokens=Counter();source_targets=Counter();window_sources=Counter();window_used=0;window_index=0;window_size=1048576
+    def finish_window(partial=False):
+        nonlocal window_sources,window_used,window_index
+        if not window_used:return
+        mixture.write(json.dumps({'window':window_index,'assistant_targets':window_used,
+            'source_targets':dict(window_sources),'partial':partial},sort_keys=True)+'\n')
+        window_index+=1;window_sources=Counter();window_used=0
     def flush(dummy=False):
         nonlocal tokens,targets,boundaries,sample_ids,offset
         if not tokens and not dummy:return
@@ -56,25 +66,39 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         if record['split']!=split or meta['quality']['decision']!='candidate' or meta['use'].startswith('rl_'):
             raise ValueError('packing requires explicitly selected SFT candidates in one split')
         encoded=encode_chat(record['messages'],tokenizer);length=len(encoded.input_ids)
+        maximum_token=max(maximum_token,max(encoded.input_ids))
+        target_count=sum(t!=-100 for t in encoded.labels[1:])
+        if 'token_count' in meta and meta['token_count']!=length:raise ValueError('curated token count differs from actual final tokenizer encoding')
+        if 'assistant_target_tokens' in meta and meta['assistant_target_tokens']!=target_count:raise ValueError('curated assistant target count differs from actual encoding')
         if length>seq_len+1:
             overflow.write(json.dumps({'sample_id':record['sample_id'],'tokens':length,'reason':'WHOLE_CONVERSATION_EXCEEDS_PACK_NO_TRUNCATION'},sort_keys=True)+'\n')
             counts['overlength_records']+=1;continue
         if length<2 or not any(t!=-100 for t in encoded.labels[1:]):raise ValueError('empty/no-target SFT sample')
         if tokens and len(tokens)+length>seq_len+1:flush()
+        source=meta.get('source_id','fixture_unknown');source_tokens[source]+=length;source_targets[source]+=target_count
+        remaining=target_count
+        while remaining:
+            take=min(remaining,window_size-window_used);window_sources[source]+=take;window_used+=take;remaining-=take
+            if window_used==window_size:finish_window()
         tokens.extend(encoded.input_ids);targets.extend(encoded.labels);boundaries.append(len(tokens));sample_ids.append(record['sample_id']);counts['records']+=1
         if counts['records']%1000==0:ids.commit()
     flush()
+    finish_window(partial=True)
     if not counts['real_packs']:raise ValueError('no real packs produced')
     while (counts['real_packs']+counts['padding_packs'])%alignment_packs:flush(dummy=True)
-    for handle in [*handles.values(),mapping,overflow]:handle.flush();os.fsync(handle.fileno());handle.close()
+    for handle in [*handles.values(),mapping,overflow,mixture]:handle.flush();os.fsync(handle.fileno());handle.close()
+    if sum(source_targets.values())!=counts['assistant_targets']:raise ValueError('packed source target accounting differs from actual loss targets')
     ids.commit();ids.close()
     manifest={'schema_version':'yuformer-sft-packs-v1','status':'PACKED_CANDIDATE_NOT_TRAINING_RELEASE',
         'seq_len':seq_len,'stored_width':seq_len+1,'split':split,'alignment_packs':alignment_packs,
         'num_packs':counts['real_packs']+counts['padding_packs'],'counts':counts,
+        'max_token_id':maximum_token,
+        'source_serialized_tokens':dict(source_tokens),'source_assistant_targets':dict(source_targets),
+        'source_mix_window_assistant_targets':window_size,'source_mix_windows':window_index,
         'tokenizer_sha256':tokenizer_sha256,'chat_contract_sha256':chat_contract_sha256(),
         'input_identity':input_identity,'padding_id':eos,'shift':'reader_once_S_plus_1',
         'files':{k:{'path':v,'bytes':(out/v).stat().st_size,'sha256':file_sha(out/v)} for k,v in names.items()},
-        'audit_files':{v:{'bytes':(out/v).stat().st_size,'sha256':file_sha(out/v)} for v in ['pack_records.jsonl','overlength.jsonl','sample_ids.sqlite']},
+        'audit_files':{v:{'bytes':(out/v).stat().st_size,'sha256':file_sha(out/v)} for v in ['pack_records.jsonl','overlength.jsonl','sample_ids.sqlite','assistant_target_mix_windows.jsonl']},
         'remaining_gates':['independent quality and release review','full-size GPU forward/backward/throughput','native distributed checkpoint and fault recovery']}
     with (out/'manifest.json').open('x') as handle:
         handle.write(json.dumps(manifest,ensure_ascii=False,sort_keys=True,indent=2)+'\n');handle.flush();os.fsync(handle.fileno())

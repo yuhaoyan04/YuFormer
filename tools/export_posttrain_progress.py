@@ -36,19 +36,31 @@ def main(args):
     p=base/'code-reward-prepared-20261204-v1/preparation_status.json'
     code=json.loads(p.read_text()) if p.exists() else None
     p=base/'global-20261204-v1/merge_status.json';global_state=json.loads(p.read_text()) if p.exists() else None
+    def snapshot(relative):
+        path=base/relative
+        return json.loads(path.read_text()) if path.is_file() else None
+    roster=snapshot('question-reservations-20261204-v2/reservation_status.json')
+    pipeline=snapshot('cpu-pipeline-20261204-v1/pipeline_status.json')
+    taco=snapshot('taco-reward-prepared-20261204-v1/preparation_status.json')
+    native=snapshot('qualifications/sft-native-distributed-cpu-20261204-v2/qualification.json')
+    online=snapshot('qualifications/async-native-grpo-cpu-20261204-v2.json')
+    positive=snapshot('qualifications/online-grpo-positive-control-cpu-20261204-v2.json')
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
-        'code_gold_calibration':code,'global_merge':global_state,
+        'code_gold_calibration':code,'taco_gold_calibration':taco,'global_merge':global_state,
+        'question_reservation':roster,'cpu_preparation_pipeline':pipeline,
+        'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
         'production_sft_started':False,'production_rl_started':False,'final_data_release_issued':False,
-        'remaining_gates':['known-wrapper canonicalization and cross-source RL question reservation beyond whole first-user hashes',
+        'remaining_gates':['execute full-pool canonical RL reservation and all benchmark scans; roster already complete',
             'final global dedup/benchmark quarantine and semantic/content review',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
-            'real online rollout weight synchronization, durable recovery and GPU load qualification']}
+            'online RL durable recovery, GPU transport/load qualification and capability evaluation',
+            '32K SFT short-replay curriculum with frozen mixture and GPU qualification']}
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     passed=sum(a['completed'] for a in acquisitions);total=sum(a['total'] for a in acquisitions)
     lines=['# 后训练并行准备进度（2026-12-04）','',f"采样时间：{public['sampled_at']}。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。",'',
@@ -58,11 +70,18 @@ def main(args):
     lines += [f"| {s['attempt']} | {s['status']} | {s['source_rows']} |" for s in sources]
     if code:lines += ['',f"代码奖励补充源实际处理{code['counts']['source_rows']}行，局部gold/负对照通过候选{code['counts'].get('decision_candidate',0)}条，其余review。这是代码执行校准，尚未完成全局污染与题族切分；不是模型代码能力成绩。"]
     if global_state:lines += ['',f"全局归并：{global_state['status']}；已输入{global_state.get('counts',{}).get('input_unique_records',0)}条源内唯一记录。",f"基准参考题数：{json.dumps(global_state.get('benchmark_counts',{}),sort_keys=True)}。参考数据从不进入训练集。"]
+    if roster:lines += ['',f"RL题目保留索引已完成：{sum(roster['counts'].values())}条源记录、{roster['unique_canonical_tasks']}道canonical题、{roster['canonical_alias_count']}个别名；{sum(roster.get('unreservable_counts',{}).values())}条无法可靠保留的题显式review，禁止进入RL训练。最终全SFT池匹配尚待执行。"]
+    if pipeline:lines += ['',f"CPU流水线：{pipeline['status']}。依赖按顺序为完整global池→curation→独立契约审计→8K train/validation/test打包；最多2个CPU worker，内存余量低于32GiB暂停新任务。该流水线不签发训练release。"]
+    if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
+    if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]
+    if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]
+    if positive:lines += ['',f"独立可学习正对照：固定提示的奖励类别概率{positive['initial_reward_class_probability']:.6f}→{positive['final_reward_class_probability']:.6f}，{positive['optimizer_updates']}次更新、{positive['discarded_stale_groups']}过期组。只证明优化/同步机制可学习，不是数学、自然语言或held-out成绩。"]
     lines += ['','## 已实现与实际边界','',
         '- SFT使用独立TorchTitan候选adapter，保持原生参数名/权重绑定，支持segment block-causal、位置重置、assistant token归一化、分块CE和有身份的pack游标。CPU前向/SDPA梯度/分块loss对拍通过；Flex CPU只测前向，GPU反向、编译和性能未测。',
         '- 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。',
-        '- 首个全局池仍是结构候选。已发现DAPO包装提示与SFT裸问题的题族哈希可能不同；最终curation必须增加已知包装剥离和RL问题全文保留索引，完成前不能签发训练release。',
-        '- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。TACO补充下载/验证继续推进。',
+        '- 首个全局池仍是结构候选。已实现包装剥离、保留问题全文核验与短中文基准匹配；全量curation执行和独立审计未完成前不能签发release。低频64字符anchor仅加速检索，命中后仍核验完整题目，避免只凭boilerplate误杀。',
+        '- V2 metadata保留逐源许可与转换记录，重新计算变更消息的token；source cap的选择哈希与最终全局shuffle哈希独立，K路归并避免按源拼接和早期配比偏移。整数final匹配/Python AST仅是局部检查，不证明推理正确或代码可执行。',
+        '- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。Infinity官方网页device授权码已过期，等待用户准备好后刷新；未登录成功、未绕过访问授权。',
         '- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。','',
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

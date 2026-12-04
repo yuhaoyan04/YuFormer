@@ -25,3 +25,5 @@ CUDA分支显式compile Flex而不是依赖eager调用；GPU kernel/AC/FSDP组�
 官方接口依据：[TorchTitan](https://github.com/pytorch/torchtitan)、
 [PyTorch FlexAttention](https://docs.pytorch.org/docs/stable/nn.attention.flex_attention.html)、
 [pyahocorasick](https://pyahocorasick.readthedocs.io/en/latest/)。
+
+2026-12-04 11UTC：新增V2curation/任务保留索引/全局shuffle reader/真实二进制物化及独立审计，运行来源见动态后训练机器快照。2CPU rank原生DCP资格包括实际TorchTitan LRSchedulersContainer，逐rank RNG/游标及下一更新精确恢复；不是GPU异步资格。初始8K候选流水线对源码与配置冻结；隔离依赖仅安装到`/opt/yuformer-posttrain-data-deps`，wheel SHA见data环境锁，活跃pretrain环境未变。HF官方device flow尝试遇到SOCKS依赖和授权码过期，未成功登录，凭据不入仓库。

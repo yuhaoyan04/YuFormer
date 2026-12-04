@@ -29,6 +29,9 @@ def test_binary_packs_shift_eos_boundaries_and_dummy_alignment(tmp_path):
     torch.testing.assert_close(x['input'],xx[0]);torch.testing.assert_close(y,yy[0]);torch.testing.assert_close(x['position_ids'],positions[0])
     assert not bool((dataset.item(3)[1]!=-100).any())
     assert sum(int((dataset.item(i)[1]!=-100).sum()) for i in range(4))==manifest['counts']['assistant_targets']
+    assert sum(manifest['source_assistant_targets'].values())==manifest['counts']['assistant_targets']
+    mix=[json.loads(line) for line in (path/'assistant_target_mix_windows.jsonl').read_text().splitlines()]
+    assert sum(row['assistant_targets'] for row in mix)==manifest['counts']['assistant_targets']
 
 
 def test_rank_cursor_union_exact_resume_and_identity_tamper(tmp_path):
@@ -57,3 +60,9 @@ def test_overlength_is_recorded_without_truncation_and_bad_selection_rejected(tm
     assert json.loads((tmp_path/'ok/overlength.jsonl').read_text())['reason'].endswith('NO_TRUNCATION')
     bad=records(1);bad[0]['metadata']['use']='rl_math'
     with pytest.raises(ValueError,match='SFT candidates'):build_packs(bad,tmp_path/'bad',tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,input_identity={},seq_len=49,alignment_packs=1)
+
+
+def test_final_tokenizer_counts_are_checked_during_full_materialization(tmp_path):
+    values=records(1);values[0]['metadata']['token_count']=1
+    with pytest.raises(ValueError,match='token count differs'):
+        build_packs(values,tmp_path/'bad-count',tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,input_identity={},seq_len=49,alignment_packs=1)

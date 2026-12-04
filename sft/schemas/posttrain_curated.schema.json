@@ -1,0 +1,229 @@
+{
+  "$id": "urn:yuformer:posttrain:v2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "license": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "messages": {
+      "items": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "reasoning_content": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "system",
+              "user",
+              "assistant",
+              "tool"
+            ]
+          },
+          "tool_call_id": {
+            "type": "string"
+          },
+          "tool_calls": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "metadata": {
+      "properties": {
+        "assistant_target_tokens": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "curation": {
+          "properties": {
+            "canonical_question_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "selection_priority_kind": {
+              "const": "SOURCE_AND_RULE_NOT_LEARNED_JUDGE"
+            },
+            "shuffle_key": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "source_record_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "version": {
+              "const": "final-candidate-v1"
+            }
+          },
+          "required": [
+            "version",
+            "source_record_sha256",
+            "canonical_question_sha256",
+            "reservation",
+            "license_cohort",
+            "selection_priority_kind",
+            "shuffle_key"
+          ],
+          "type": "object"
+        },
+        "language": {
+          "enum": [
+            "zh",
+            "en_or_other"
+          ]
+        },
+        "length_bucket": {
+          "enum": [
+            "le8k",
+            "8k_32k",
+            "over32k"
+          ]
+        },
+        "prompt_group_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "quality": {
+          "properties": {
+            "answer_verification": {
+              "enum": [
+                "NOT_LOCALLY_VERIFIED",
+                "FINAL_INTEGER_MATCH_ONLY"
+              ]
+            },
+            "classification": {
+              "const": "SOURCE_OR_RULE_NOT_LEARNED_CLASSIFIER"
+            },
+            "decision": {
+              "enum": [
+                "candidate",
+                "review",
+                "drop"
+              ]
+            },
+            "reasons": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "decision",
+            "reasons",
+            "answer_verification",
+            "classification"
+          ],
+          "type": "object"
+        },
+        "source_asset_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_file": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_row": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "task": {
+          "enum": [
+            "instruction",
+            "reasoning",
+            "math",
+            "code",
+            "science"
+          ]
+        },
+        "token_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "upstream_metadata": {
+          "type": "object"
+        },
+        "upstream_split": {
+          "enum": [
+            "train",
+            "test"
+          ]
+        },
+        "use": {
+          "enum": [
+            "sft",
+            "sft_math",
+            "sft_code",
+            "sft_bilingual",
+            "rl_math",
+            "rl_code",
+            "review_only"
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "source_file",
+        "source_row",
+        "source_asset_sha256",
+        "upstream_split",
+        "prompt_group_id",
+        "task",
+        "language",
+        "use",
+        "upstream_metadata",
+        "quality",
+        "curation"
+      ],
+      "type": "object"
+    },
+    "sample_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "yuformer-posttrain-v2"
+    },
+    "source": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "source_revision": {
+      "pattern": "^[0-9a-f]{40,64}$",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "sample_id",
+    "source",
+    "source_revision",
+    "license",
+    "split",
+    "messages",
+    "metadata"
+  ],
+  "title": "YuFormer curated SFT/RL candidate; full semantic quality and training release remain separate",
+  "type": "object"
+}

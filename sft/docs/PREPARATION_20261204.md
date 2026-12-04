@@ -53,3 +53,13 @@ OpenThoughts源system要求旧thinking标记的文本在全局层迁移为一致
 SFT实现与实际资格见`SOURCE_PROVENANCE.md`。八卡SFT/RL不能在预训练阶段间短暂空闲时抢占资源；
 必须等完整4K WSD→16K→64K链路及能力门禁结束。
 
+
+## 11UTC增量：V2候选、任务保留与实际CPU资格
+
+当前88项CPU测试通过。统一候选使用`posttrain_curated.schema.json` V2，保留V1原始来源契约；所有消息规范化和thinking分离有转换记录，变更后重算最终tokenizer的序列/监督token数。reasoning-only、遗留控制标记、隐私、teacher身份声明等进入review。整数final一致和Python AST仅是局部规则，不证明整条答案质量。
+
+全58282条RL源行完成对账，52063 canonical题及6218别名建立全文保留索引；1条Codeforces正文太短无法可靠保留，明确review并禁止RL训练。DAPO17398道唯一题已核对实际包装；低频64字符anchor只定位候选，最终仍匹配完整正文。扫描包括SFT用户题与teacher回答内嵌题；新增短中文基准及数学分隔符匹配。任意语义改写仍需独立复核，P026待真实全池扫描结束后关闭。严格SFT/RL训练题互斥是本次实验选择，不是产业界所有方案的必要条件；如保留量不足，在冻结前重新做canonical任务分区，不能泄漏heldout。
+
+CPU准备流水线配置`posttrain_cpu_pipeline_v1.json`：等待全局归并后，使用本机scratch做curation/独立契约审计，再物化8K train/validation/test pack。源caps选择与全局shuffle使用独立哈希，所有cohort通过K路归并消费；禁止按源拼接，或以选择哈希作为最终顺序。每个pack阶段完整重编码并核对元数据token数，记录逐1048576个assistant目标token窗口的真实来源混合；32K短样本replay与生产课程仍待冻结/实测。
+
+实际两个Gloo/DDP rank以不等监督mask对拍全局token目标，参数更新与独立串行参考最大差4.6566e-10；原生同步DCP恢复model、AdamW、真实TorchTitan LR scheduler、控制状态、pack游标及逐rank Torch/Python/NumPy RNG后，下一步参数差0。仅覆盖CPU同步路径，不覆盖GPU异步写/FSDP2/NCCL或SIGKILL。正式base admission额外校验RoPE等非持久化模型语义、最终完整pretrain链回执、tokenizer和checkpoint .metadata SHA，避免同形权重被错误解释。

@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'model/src'),str(ROOT/'pretrain/backends/torchtitan'),str(ROOT/'sft/backends/torchtitan')]
 from yuformer_sft.packing import REQUIRED_SPECIAL_TOKENS
 from yuformer_sft.offline_dataset import build_packs, file_sha
-from yuformer_sft_ext.config import build_config
+from yuformer_sft_ext.config import build_config, runtime_identity
 from yuformer_sft_ext.data import PackedSFTDataLoader
 
 
@@ -69,3 +69,31 @@ def test_actual_titan_sft_model_chunked_loss_and_gradients_match_full_logits(tmp
     loss,_=loss_fn(hidden,labels,denominator);loss.backward()
     torch.testing.assert_close(loss,expected_loss,rtol=1e-5,atol=1e-6)
     for a,b in zip(model.parameters(),reference.parameters()):torch.testing.assert_close(a.grad,b.grad,rtol=5e-4,atol=3e-6)
+
+
+def test_two_real_cpu_ranks_native_dcp_optimizer_rng_and_pack_cursor_resume(tmp_path):
+    import os
+    import subprocess
+    c=fixture_contract(tmp_path);path=tmp_path/'contract.json';path.write_text(json.dumps(c))
+    result=subprocess.run([sys.executable,'-m','torch.distributed.run','--standalone','--nproc_per_node=2',
+        str(ROOT/'sft/scripts/qualify_distributed_sft_cpu.py'),'--contract',str(path),'--out',str(tmp_path/'qualification')],
+        env={**os.environ,'CUDA_VISIBLE_DEVICES':'','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'},capture_output=True,text=True,timeout=100)
+    assert result.returncode==0,result.stdout[-3000:]+result.stderr[-4000:]
+    report=json.loads((tmp_path/'qualification/qualification.json').read_text())
+    assert report['status']=='PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME'
+    assert all(r['native_resume_next_update_max_parameter_delta']==0 for r in report['ranks'])
+
+
+def test_formal_base_handoff_rejects_same_weight_shapes_with_wrong_rope(tmp_path):
+    from yuformer_model.config import ModelConfig
+    c=fixture_contract(tmp_path);c['mode']='production';checkpoint=tmp_path/'fake-base-negative-fixture';checkpoint.mkdir()
+    (checkpoint/'.metadata').write_bytes(b'NEGATIVE_TEST_ONLY_NEVER_LOAD')
+    c['model']['base_checkpoint']=str(checkpoint);c['production_gate']=str(tmp_path/'fake-gate-negative-fixture.json')
+    c['resource_release_receipt']=str(tmp_path/'fake-chain-negative-fixture.json')
+    Path(c['resource_release_receipt']).write_text(json.dumps({'status':'PASS_COMPLETE_4K_WSD_16K_64K_TRAINING_AND_ACTUAL_CAPABILITY_GATES'}))
+    contract=ModelConfig.from_preset(c['model']['preset'],c['model']['configs']).to_dict();contract['rope_base']*=2
+    checks={name:{'status':'PASS'} for name in ['gpu_forward_backward_parity','eight_gpu_throughput','native_sigkill_resume',
+        'base_checkpoint_admission','data_quality_release','downstream_baseline_protocol']}
+    checks['base_checkpoint_admission']['model_contract']=contract
+    Path(c['production_gate']).write_text(json.dumps({'status':'PASS','checks':checks,'runtime_identity':runtime_identity(c)}))
+    with pytest.raises(ValueError,match='semantics/RoPE'):build_config(c)

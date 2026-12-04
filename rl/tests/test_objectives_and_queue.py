@@ -38,6 +38,15 @@ class ObjectiveTests(unittest.TestCase):
 
 
 class QueueTests(unittest.IsolatedAsyncioTestCase):
+    async def test_batch_transaction_fences_every_group_until_one_atomic_finish(self):
+        q=VersionedGroupQueue(group_size=2,capacity_groups=2,workers=['a']);q.activate(0,'a'*64,{'a':(0,'a'*64)})
+        await q.put(self.group(0,'a'*64,'first'));await q.put(self.group(0,'a'*64,'second'))
+        groups=[await q.get(),await q.get()];q.begin_batch_update(groups)
+        with self.assertRaises(ValueError):q.acknowledge(groups[1])
+        with self.assertRaises(ValueError):q.finish_update(groups[0])
+        with self.assertRaises(ValueError):q.activate(1,'b'*64,{'a':(1,'b'*64)})
+        q.finish_batch_update(groups);self.assertEqual(q.outstanding_tokens,0)
+
     async def test_dequeued_group_revalidated_before_update_and_publication_fenced(self):
         q=VersionedGroupQueue(group_size=2,capacity_groups=2,workers=['a'])
         q.activate(0,'a'*64,{'a':(0,'a'*64)})

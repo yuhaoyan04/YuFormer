@@ -25,7 +25,7 @@ class VersionedGroupQueue:
         self.version=-1;self.weight_sha=None;self.seen={};self.history={};self.discarded_stale=0
         self.max_response_tokens=max_response_tokens;self.max_outstanding_tokens=max_outstanding_tokens;self.outstanding_tokens=0
         self.accepted_groups={}
-        self.leased_groups=set();self.updating_group=None
+        self.leased_groups=set();self.updating_group=None;self._updating_keys=set()
 
     def activate(self,version,weight_sha256,acknowledgements):
         if self.updating_group is not None:raise ValueError('cannot publish policy while an optimizer transaction is active')
@@ -82,23 +82,40 @@ class VersionedGroupQueue:
 
     def acknowledge(self,group):
         key=tuple(sorted(r.rollout_id for r in group))
-        if key not in self.leased_groups or self.updating_group==key:
+        if key not in self.leased_groups or key in self._updating_keys:
             raise ValueError('group is not delivered, already acknowledged or has an active update')
         self.leased_groups.remove(key)
         self.outstanding_tokens-=self.accepted_groups.pop(key);self.queue.task_done()
 
     def begin_update(self,group):
-        key=tuple(sorted(r.rollout_id for r in group))
-        if key not in self.leased_groups or self.updating_group is not None:
-            raise ValueError('optimizer transaction requires one delivered group')
-        if self.version-group[0].policy_version>self.max_policy_lag:
+        self.begin_batch_update([group])
+
+    def begin_batch_update(self,groups):
+        keys=[tuple(sorted(r.rollout_id for r in group)) for group in groups]
+        if not groups or len(set(keys))!=len(keys) or self.updating_group is not None or not set(keys)<=self.leased_groups:
+            raise ValueError('optimizer transaction requires distinct delivered groups')
+        if any(self.version-group[0].policy_version>self.max_policy_lag for group in groups):
             raise ValueError('group became stale after dequeue')
-        self.updating_group=key
+        self._updating_keys=set(keys);self.updating_group=keys[0] if len(keys)==1 else ('BATCH',tuple(keys))
+
+    def discard_pending(self):
+        if self.updating_group is not None or self.leased_groups:
+            raise ValueError('finish or resolve delivered groups before draining pending work')
+        discarded=0
+        while not self.queue.empty():
+            group=self.queue.get_nowait()
+            key=tuple(sorted(r.rollout_id for r in group))
+            self.leased_groups.add(key);self.acknowledge(group);discarded+=1
+        return discarded
 
     def finish_update(self,group):
-        key=tuple(sorted(r.rollout_id for r in group))
-        if key!=self.updating_group:raise ValueError('optimizer transaction identity mismatch')
-        self.updating_group=None;self.acknowledge(group)
+        self.finish_batch_update([group])
+
+    def finish_batch_update(self,groups):
+        keys={tuple(sorted(r.rollout_id for r in group)) for group in groups}
+        if not keys or len(keys)!=len(groups) or keys!=self._updating_keys:raise ValueError('optimizer transaction identity mismatch')
+        self.updating_group=None;self._updating_keys.clear()
+        for group in groups:self.acknowledge(group)
 
     def state(self):
         return {'policy_version':self.version,'weight_sha256':self.weight_sha,

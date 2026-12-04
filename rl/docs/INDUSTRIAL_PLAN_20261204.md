@@ -73,3 +73,11 @@ SFT：模板/掩码/打包对拍，实际base权重身份，单卡/八卡梯度�
 当前CPU参考checkpoint覆盖单进程模型/optimizer/Torch与Python RNG/游标及身份；它明确拒绝冒充GPU/分布式恢复。生产训练必须使用单独合格的native分片保存路径。
 
 正式训练、GPU吞吐、完整代码grader、native到高效推理adapter和长任务评测尚未完成；新故障写入统一案例库，修复后用同一身份重测，不通过降低门槛签发PASS。
+
+## 实际在线CPU闭环与吞吐反例（11UTC）
+
+`online_training.py`已真正连接两个独立native-KV rollout worker、完整64-token分布自回归、每题G8、每次更新2组、行为logprob对拍、frozen reference KL与实际AdamW。每个worker独立采样generator；加载新权重等候其线程采样结束，核对完整权重SHA并ACK，全部完成后激活新版本。更新事务一次领取完整batch，梯度按全部回答目标token统一归一化；verifier失败不产生optimizer step。
+
+旧strict-lag0预取在60次更新中丢弃292组旧样本，修为每版本generation credit和原子batch事务后，60次更新过期组0、两个worker确认版本60、总时长3.029秒。该时间仅为21696参数CPU协议实验，不能外推1.52B GPU吞吐。16道合成训练题准确率25%→18.75%，仍近随机；另一个固定提示正对照奖励类别概率.240243→.638636，只证明可学习优化/同步机制，不能声称自然语言或数学能力提升。
+
+当前生成worker彼此并发，actor更新与版本切换有严格屏障；尚不具备跨GPU actor/rollout重叠、max_lag>0 IS/ESS资格、paged KV或生产持久恢复。RNG、queue去重、prompt cursor、所有optimizer/版本/参考策略必须纳入后续原生恢复，不能把SFT的CPU DCP合格外推为RL已可续训。TACO25443条训练题与1000条test均已下载，gold/负对照校准持续运行；test只作污染参考，校准未完不计入RL可训练release。

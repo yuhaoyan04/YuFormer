@@ -1,0 +1,1124 @@
+{
+  "all_worker_versions": [
+    60,
+    60
+  ],
+  "checked_at": "2026-12-04T10:21:28.978247+00:00",
+  "discarded_stale_groups": 0,
+  "elapsed_seconds": 3.0285600442439318,
+  "final_diagnostic": {
+    "training_task_correct_class_probability": 0.250244677066803,
+    "training_task_mod4_class_accuracy": 0.1875
+  },
+  "groups_per_update": 2,
+  "initial_diagnostic": {
+    "training_task_correct_class_probability": 0.24991917610168457,
+    "training_task_mod4_class_accuracy": 0.25
+  },
+  "initial_weight_sha256": "e15f48967aef5d408cd907b2ff9fc70e323fb70e0aedb7f6cd35b2801450156a",
+  "optimizer_updates": 60,
+  "parameters": 21696,
+  "policy_version": 60,
+  "scope": "Two real concurrent CPU native-KV rollout workers; unrestricted64token categorical autoregression, G8, up to3tokens, exact model-weight ACK, strict lag0, actual GRPO backward/AdamW. Synthetic first-token mod4 reward accepts length-capped responses for this protocol diagnostic only. Same training-task measurements; not natural-language math, heldout accuracy, GPU throughput or durable distributed resume.",
+  "source_pins": {
+    "rl/scripts/run_cpu_async_grpo_smoke.py": "0e297ec3cbabc15459f383ad152545a0bdbf71fe4ff4b1808f298019a6b344f3",
+    "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+    "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+    "rl/src/yuformer_rl/online_training.py": "e83d9806f9ac74b30f33c69c7b34b589c1ecda9263c022e7b1a8bcecd555e1b6",
+    "rl/src/yuformer_rl/policy_queue.py": "d9aee04dce4a89bcf83100cb8e91600fcfdab911d653a912153dca33b7aa9251"
+  },
+  "status": "PASS_CPU_ONLINE_GRPO_PROTOCOL",
+  "trace": [
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0,
+      "loss": -6.2088170160734535e-09,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 0,
+      "policy_version": 0,
+      "preclip_gradient_norm": 1.2604354619979858,
+      "prompt_ids": [
+        "0+1",
+        "0+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0007391745748464018,
+      "loss": 6.978710587191017e-07,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 1,
+      "policy_version": 1,
+      "preclip_gradient_norm": 1.2376502752304077,
+      "prompt_ids": [
+        "0+3",
+        "0+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 2,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0009544466738589108,
+      "loss": 9.561578622196976e-07,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 2,
+      "policy_version": 2,
+      "preclip_gradient_norm": 1.2464762926101685,
+      "prompt_ids": [
+        "1+1",
+        "1+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0020336327143013477,
+      "loss": 0.11503471822843296,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 3,
+      "policy_version": 3,
+      "preclip_gradient_norm": 1.0425314903259277,
+      "prompt_ids": [
+        "1+2",
+        "2+1"
+      ],
+      "response_tokens": 46,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.00410113122779876,
+      "loss": -0.02938603889197111,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 4,
+      "policy_version": 4,
+      "preclip_gradient_norm": 1.2355444431304932,
+      "prompt_ids": [
+        "2+0",
+        "2+3"
+      ],
+      "response_tokens": 46,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 2.384185791015625e-07,
+      "groups": 2,
+      "kl_estimate": 0.0032493496546521783,
+      "loss": 3.253420231885684e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 5,
+      "policy_version": 5,
+      "preclip_gradient_norm": 1.1712098121643066,
+      "prompt_ids": [
+        "2+2",
+        "3+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.006235840433138482,
+      "loss": -0.01647455062954984,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 6,
+      "policy_version": 6,
+      "preclip_gradient_norm": 1.1761952638626099,
+      "prompt_ids": [
+        "3+0",
+        "3+3"
+      ],
+      "response_tokens": 47,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.006827441276982427,
+      "loss": 6.797413107051398e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 7,
+      "policy_version": 7,
+      "preclip_gradient_norm": 1.0951625108718872,
+      "prompt_ids": [
+        "3+2",
+        "0+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.004361890139989555,
+      "loss": 4.3461719769766205e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 8,
+      "policy_version": 8,
+      "preclip_gradient_norm": 1.1048283576965332,
+      "prompt_ids": [
+        "0+0",
+        "0+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0069712079130113125,
+      "loss": 6.929039727765485e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 9,
+      "policy_version": 9,
+      "preclip_gradient_norm": 1.2312469482421875,
+      "prompt_ids": [
+        "0+2",
+        "1+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.009853278079794513,
+      "loss": 0.00042467431889639876,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 10,
+      "policy_version": 10,
+      "preclip_gradient_norm": 1.1792478561401367,
+      "prompt_ids": [
+        "1+0",
+        "1+3"
+      ],
+      "response_tokens": 45,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.007556120632216334,
+      "loss": 7.559855703220819e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 11,
+      "policy_version": 11,
+      "preclip_gradient_norm": 1.3598912954330444,
+      "prompt_ids": [
+        "1+2",
+        "2+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.009545703884214163,
+      "loss": 9.487072475167224e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 12,
+      "policy_version": 12,
+      "preclip_gradient_norm": 1.1470273733139038,
+      "prompt_ids": [
+        "2+0",
+        "2+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 13,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.011156434658914804,
+      "loss": 1.1101365089416504e-05,
+      "mean_importance_ratio": 0.9999999701976776,
+      "optimizer_update": 13,
+      "policy_version": 13,
+      "preclip_gradient_norm": 1.2924468517303467,
+      "prompt_ids": [
+        "2+2",
+        "3+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.007809693459421396,
+      "loss": 7.857878927097772e-06,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 14,
+      "policy_version": 14,
+      "preclip_gradient_norm": 1.2549095153808594,
+      "prompt_ids": [
+        "3+3",
+        "3+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.009103997691493967,
+      "loss": -0.03366902341021279,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 15,
+      "policy_version": 15,
+      "preclip_gradient_norm": 1.2022528648376465,
+      "prompt_ids": [
+        "0+0",
+        "0+1"
+      ],
+      "response_tokens": 46,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.006162575952222814,
+      "loss": 0.056136344437934735,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 16,
+      "policy_version": 16,
+      "preclip_gradient_norm": 1.1116307973861694,
+      "prompt_ids": [
+        "0+2",
+        "0+3"
+      ],
+      "response_tokens": 46,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.017593806143850088,
+      "loss": 1.76355242729187e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 17,
+      "policy_version": 17,
+      "preclip_gradient_norm": 1.1121402978897095,
+      "prompt_ids": [
+        "1+0",
+        "1+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.014259296469390392,
+      "loss": 1.4290213584899902e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 18,
+      "policy_version": 18,
+      "preclip_gradient_norm": 1.2176902294158936,
+      "prompt_ids": [
+        "1+3",
+        "1+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.014488168060779572,
+      "loss": 1.4486412055703113e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 19,
+      "policy_version": 19,
+      "preclip_gradient_norm": 1.2904975414276123,
+      "prompt_ids": [
+        "2+0",
+        "2+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 20,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "policy_version": 20,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.01209459611741097,
+      "loss": 0.07531863062262266,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 20,
+      "policy_version": 20,
+      "preclip_gradient_norm": 1.1422808170318604,
+      "prompt_ids": [
+        "3+0",
+        "3+1"
+      ],
+      "response_tokens": 46,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 21,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.010982543230056763,
+      "loss": 1.097843050956726e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 21,
+      "policy_version": 21,
+      "preclip_gradient_norm": 1.3609037399291992,
+      "prompt_ids": [
+        "3+2",
+        "0+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.01012130081653595,
+      "loss": 1.0125339031219482e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 22,
+      "policy_version": 22,
+      "preclip_gradient_norm": 1.1784099340438843,
+      "prompt_ids": [
+        "0+1",
+        "0+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.012279155565069077,
+      "loss": -0.008029531806390336,
+      "mean_importance_ratio": 0.9999999708317695,
+      "optimizer_update": 23,
+      "policy_version": 23,
+      "preclip_gradient_norm": 1.2488502264022827,
+      "prompt_ids": [
+        "1+0",
+        "0+3"
+      ],
+      "response_tokens": 47,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.012433566588987695,
+      "loss": -0.008029382517517971,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 24,
+      "policy_version": 24,
+      "preclip_gradient_norm": 1.1442790031433105,
+      "prompt_ids": [
+        "1+2",
+        "1+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 25,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.013512079927908337,
+      "loss": -0.016419712616049725,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 25,
+      "policy_version": 25,
+      "preclip_gradient_norm": 1.297425389289856,
+      "prompt_ids": [
+        "2+0",
+        "2+2"
+      ],
+      "response_tokens": 46,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 0.0,
+      "groups": 2,
+      "kl_estimate": 0.013801599852740765,
+      "loss": 1.3789783224638086e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 26,
+      "policy_version": 26,
+      "preclip_gradient_norm": 1.4153773784637451,
+      "prompt_ids": [
+        "3+0",
+        "2+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.010549589991569519,
+      "loss": 1.054753874996095e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 27,
+      "policy_version": 27,
+      "preclip_gradient_norm": 1.3383467197418213,
+      "prompt_ids": [
+        "3+2",
+        "2+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.01837508435896102,
+      "loss": 0.03687052920174616,
+      "mean_importance_ratio": 1.0000000608728286,
+      "optimizer_update": 28,
+      "policy_version": 28,
+      "preclip_gradient_norm": 1.2738447189331055,
+      "prompt_ids": [
+        "0+0",
+        "3+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.013202789094712997,
+      "loss": -0.05283042813340823,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 29,
+      "policy_version": 29,
+      "preclip_gradient_norm": 1.2671130895614624,
+      "prompt_ids": [
+        "0+2",
+        "3+3"
+      ],
+      "response_tokens": 45,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.019824783317744732,
+      "loss": 1.979370881599607e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 30,
+      "policy_version": 30,
+      "preclip_gradient_norm": 1.242375373840332,
+      "prompt_ids": [
+        "1+0",
+        "0+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.01437079394236207,
+      "loss": 1.4369686141435523e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 31,
+      "policy_version": 31,
+      "preclip_gradient_norm": 1.4513816833496094,
+      "prompt_ids": [
+        "1+2",
+        "0+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.014963946770876646,
+      "loss": 1.4965732589189429e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 32,
+      "policy_version": 32,
+      "preclip_gradient_norm": 1.1269540786743164,
+      "prompt_ids": [
+        "2+0",
+        "1+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.01683542924001813,
+      "loss": 1.681596086200443e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 33,
+      "policy_version": 33,
+      "preclip_gradient_norm": 1.2389558553695679,
+      "prompt_ids": [
+        "2+2",
+        "1+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.015647850197521927,
+      "loss": -0.012268434536266833,
+      "mean_importance_ratio": 1.0000000583364608,
+      "optimizer_update": 34,
+      "policy_version": 34,
+      "preclip_gradient_norm": 1.4622374773025513,
+      "prompt_ids": [
+        "3+0",
+        "2+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 35,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.017838796600699425,
+      "loss": 0.015531839802861214,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 35,
+      "policy_version": 35,
+      "preclip_gradient_norm": 1.3262722492218018,
+      "prompt_ids": [
+        "3+2",
+        "0+0"
+      ],
+      "response_tokens": 46,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.014829494524747133,
+      "loss": 1.4786919109610608e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 36,
+      "policy_version": 36,
+      "preclip_gradient_norm": 1.2633990049362183,
+      "prompt_ids": [
+        "0+2",
+        "3+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 37,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.015648026950657368,
+      "loss": 1.5680988781241467e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 37,
+      "policy_version": 37,
+      "preclip_gradient_norm": 1.2200570106506348,
+      "prompt_ids": [
+        "3+3",
+        "1+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.5625,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.018063081190624136,
+      "loss": 0.056310631334472026,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 38,
+      "policy_version": 38,
+      "preclip_gradient_norm": 1.0506559610366821,
+      "prompt_ids": [
+        "2+0",
+        "0+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.017796649411320687,
+      "loss": 0.005755554284163129,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 39,
+      "policy_version": 39,
+      "preclip_gradient_norm": 1.2729705572128296,
+      "prompt_ids": [
+        "2+2",
+        "0+3"
+      ],
+      "response_tokens": 45,
+      "reward": 0.4375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 40,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.018015146255493164,
+      "loss": 1.794596528270631e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 40,
+      "policy_version": 40,
+      "preclip_gradient_norm": 1.253793478012085,
+      "prompt_ids": [
+        "3+0",
+        "3+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.012025987907768564,
+      "loss": -0.012272063682370996,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 41,
+      "policy_version": 41,
+      "preclip_gradient_norm": 1.26934015750885,
+      "prompt_ids": [
+        "0+0",
+        "1+3"
+      ],
+      "response_tokens": 47,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.015313426498323679,
+      "loss": 1.5327086202887585e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 42,
+      "policy_version": 42,
+      "preclip_gradient_norm": 1.2576203346252441,
+      "prompt_ids": [
+        "0+2",
+        "2+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.019691516645252705,
+      "loss": 1.96571145352209e-05,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 43,
+      "policy_version": 43,
+      "preclip_gradient_norm": 1.2088254690170288,
+      "prompt_ids": [
+        "2+3",
+        "1+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 44,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "policy_version": 44,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.026615520007908344,
+      "loss": 2.6596088900987525e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 44,
+      "policy_version": 44,
+      "preclip_gradient_norm": 1.2544851303100586,
+      "prompt_ids": [
+        "3+3",
+        "2+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.02523301313928467,
+      "loss": -0.012258851504389276,
+      "mean_importance_ratio": 0.9999999708317695,
+      "optimizer_update": 45,
+      "policy_version": 45,
+      "preclip_gradient_norm": 1.2828246355056763,
+      "prompt_ids": [
+        "0+1",
+        "2+2"
+      ],
+      "response_tokens": 47,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 46,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 2.384185791015625e-07,
+      "groups": 2,
+      "kl_estimate": 0.027584503607257553,
+      "loss": -0.025074632271476414,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 46,
+      "policy_version": 46,
+      "preclip_gradient_norm": 1.287953495979309,
+      "prompt_ids": [
+        "0+3",
+        "1+1"
+      ],
+      "response_tokens": 46,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.022316201166673138,
+      "loss": -0.05246410112522426,
+      "mean_importance_ratio": 0.9999999674883755,
+      "optimizer_update": 47,
+      "policy_version": 47,
+      "preclip_gradient_norm": 1.1161874532699585,
+      "prompt_ids": [
+        "3+2",
+        "1+3"
+      ],
+      "response_tokens": 44,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.03415298834443092,
+      "loss": 3.416339495743159e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 48,
+      "policy_version": 48,
+      "preclip_gradient_norm": 1.210108757019043,
+      "prompt_ids": [
+        "2+1",
+        "0+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 49,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.02559385495260358,
+      "loss": 2.5613855086703552e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 49,
+      "policy_version": 49,
+      "preclip_gradient_norm": 1.397839069366455,
+      "prompt_ids": [
+        "0+2",
+        "3+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.019689818378537893,
+      "loss": 1.971671963474364e-05,
+      "mean_importance_ratio": 1.0000000596046448,
+      "optimizer_update": 50,
+      "policy_version": 50,
+      "preclip_gradient_norm": 1.1320908069610596,
+      "prompt_ids": [
+        "3+3",
+        "1+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.02036464400589466,
+      "loss": 2.035747002082644e-05,
+      "mean_importance_ratio": 0.9999999701976776,
+      "optimizer_update": 51,
+      "policy_version": 51,
+      "preclip_gradient_norm": 1.1160743236541748,
+      "prompt_ids": [
+        "1+2",
+        "0+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "policy_version": 52,
+      "reward": 0.0,
+      "status": "ZERO_VARIANCE_NO_OPTIMIZER_STEP"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.04310182109475136,
+      "loss": 4.3095400542370044e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 52,
+      "policy_version": 52,
+      "preclip_gradient_norm": 1.112440586090088,
+      "prompt_ids": [
+        "2+0",
+        "1+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.375,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.03192733973264694,
+      "loss": 3.19257369483239e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 53,
+      "policy_version": 53,
+      "preclip_gradient_norm": 1.1682902574539185,
+      "prompt_ids": [
+        "2+2",
+        "1+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.029543793760240078,
+      "loss": 2.9566387638624292e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 54,
+      "policy_version": 54,
+      "preclip_gradient_norm": 1.2092516422271729,
+      "prompt_ids": [
+        "2+1",
+        "3+0"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.033244503661990166,
+      "loss": 3.3232072382816114e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 55,
+      "policy_version": 55,
+      "preclip_gradient_norm": 1.1022794246673584,
+      "prompt_ids": [
+        "3+2",
+        "2+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.04015667736530304,
+      "loss": 4.014869591628667e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 56,
+      "policy_version": 56,
+      "preclip_gradient_norm": 1.124402642250061,
+      "prompt_ids": [
+        "0+0",
+        "3+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0344307841733098,
+      "loss": 3.4419198527757544e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 57,
+      "policy_version": 57,
+      "preclip_gradient_norm": 1.3985545635223389,
+      "prompt_ids": [
+        "3+3",
+        "0+2"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.025363884271776424,
+      "loss": -0.012258696904841888,
+      "mean_importance_ratio": 1.0000000583364608,
+      "optimizer_update": 58,
+      "policy_version": 58,
+      "preclip_gradient_norm": 1.1806710958480835,
+      "prompt_ids": [
+        "1+0",
+        "0+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.25,
+      "status": "OPTIMIZER_UPDATED"
+    },
+    {
+      "fresh_behavior_logprob_max_delta": 2.384185791015625e-07,
+      "groups": 2,
+      "kl_estimate": 0.02442268840968609,
+      "loss": 2.440810203552246e-05,
+      "mean_importance_ratio": 1.0,
+      "optimizer_update": 59,
+      "policy_version": 59,
+      "preclip_gradient_norm": 1.111598253250122,
+      "prompt_ids": [
+        "1+2",
+        "0+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "status": "OPTIMIZER_UPDATED"
+    }
+  ],
+  "weight_sha256": "b95c99fef1a81c77dce65c4befbadc5ac9f085bb7daabc34410f4944c93b86bd"
+}

@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import fnmatch
+import fcntl
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ from pathlib import Path
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 
 
 def atomic(path, value):
@@ -20,9 +22,41 @@ def atomic(path, value):
     os.replace(temp, path)
 
 
+def origin(url):
+    value=urllib.parse.urlsplit(url)
+    return value.scheme,value.hostname,value.port or (443 if value.scheme=='https' else 80)
+
+
+class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        if urllib.parse.urlsplit(newurl).scheme!='https':raise ValueError('download redirect must remain HTTPS')
+        redirected=super().redirect_request(req,fp,code,msg,headers,newurl)
+        if redirected is not None and origin(req.full_url)!=origin(newurl):redirected.remove_header('Authorization')
+        return redirected
+
+
+def access_token():
+    # Use only explicitly configured credentials. The optional Hub getter also
+    # refreshes device-login OAuth tokens; no credentials are printed or saved
+    # in dataset receipts, URLs, command arguments or the Git credential helper.
+    if not any(os.environ.get(k) for k in ['HF_TOKEN','HF_HOME','HF_TOKEN_PATH']):return None
+    try:
+        from huggingface_hub import get_token
+        return get_token()
+    except ImportError:
+        if os.environ.get('HF_TOKEN'):return os.environ['HF_TOKEN']
+        raise RuntimeError('configured HF login requires huggingface_hub; use the isolated qualified Python') from None
+
+
 def request(url, **kwargs):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={
-        'User-Agent':'YuFormer-posttrain-reproducible-download', **kwargs}), timeout=90)
+    if urllib.parse.urlsplit(url).scheme!='https':raise ValueError('download endpoint must use HTTPS')
+    if any(k.lower()=='authorization' for k in kwargs):raise ValueError('authorization is managed by the source downloader')
+    headers={'User-Agent':'YuFormer-posttrain-reproducible-download',**kwargs}
+    if origin(url)==('https','huggingface.co',443):
+        token=access_token()
+        if token:headers['Authorization']='Bearer '+token
+    opener=urllib.request.build_opener(SafeRedirectHandler())
+    return opener.open(urllib.request.Request(url,headers=headers),timeout=90)
 
 
 def digest(path):
@@ -30,6 +64,17 @@ def digest(path):
     with path.open('rb') as handle:
         while data := handle.read(1 << 20): h.update(data)
     return h.hexdigest()
+
+
+class PartialIntegrityError(ValueError):pass
+
+
+def quarantine_partial(path,reason):
+    if not path.exists():return
+    sha=digest(path);target=path.with_name(path.name+'.rejected-'+sha)
+    size=path.stat().st_size;os.replace(path,target)
+    atomic(target.with_name(target.name+'.receipt.json'),{'status':'REJECTED_PARTIAL_NEVER_PROMOTED',
+        'bytes':size,'actual_sha256':sha,'reason':str(reason),'checked_at':datetime.now(timezone.utc).isoformat()})
 
 
 def acquire(root, entry):
@@ -40,13 +85,18 @@ def acquire(root, entry):
     if target.exists():
         sha = digest(target)
         if target.stat().st_size == entry['bytes'] and (not entry['sha256'] or sha == entry['sha256']):
-            if receipt.exists(): return json.loads(receipt.read_text())
+            if receipt.exists():
+                saved=json.loads(receipt.read_text())
+                if (saved.get('status')!='VERIFIED_DOWNLOAD' or saved.get('revision')!=entry['revision']
+                    or saved.get('source_id')!=entry['source_id'] or saved.get('actual_sha256')!=sha):
+                    raise ValueError('existing asset/receipt identity mismatch')
+                return saved
         else: raise ValueError('existing final asset does not match pinned source: '+str(target))
     partial = target.with_name(target.name+'.partial')
     for attempt in range(6):
         try:
             start = partial.stat().st_size if partial.exists() else 0
-            if start > entry['bytes']: raise ValueError('partial asset exceeds source size')
+            if start > entry['bytes']: raise PartialIntegrityError('partial asset exceeds source size')
             if start < entry['bytes']:
                 url = f"https://huggingface.co/datasets/{entry['repo']}/resolve/{entry['revision']}/{entry['file']}?download=true"
                 with request(url, **({'Range':f'bytes={start}-'} if start else {})) as response:
@@ -57,23 +107,24 @@ def acquire(root, entry):
                         began, transferred = time.monotonic(), 0
                         while block := response.read(1 << 20):
                             handle.write(block); transferred += len(block)
-                            if handle.tell() > entry['bytes']: raise ValueError('response exceeds declared source bytes')
+                            if handle.tell() > entry['bytes']: raise PartialIntegrityError('response exceeds declared source bytes')
                             delay = transferred/(8 << 20)-(time.monotonic()-began)
                             if delay > 0: time.sleep(delay)
             if partial.stat().st_size != entry['bytes']: raise ValueError('incomplete source asset')
             sha = digest(partial)
-            if entry['sha256'] and sha != entry['sha256']: raise ValueError('LFS SHA256 mismatch')
+            if entry['sha256'] and sha != entry['sha256']: raise PartialIntegrityError('LFS SHA256 mismatch')
             if not entry['sha256']:
                 h = hashlib.sha1(f"blob {entry['bytes']}\0".encode())
                 with partial.open('rb') as handle:
                     while block := handle.read(1 << 20): h.update(block)
-                if h.hexdigest() != entry['blob_id']: raise ValueError('Git source blob SHA1 mismatch')
+                if h.hexdigest() != entry['blob_id']: raise PartialIntegrityError('Git source blob SHA1 mismatch')
             os.replace(partial, target)
             result = {**entry, 'status':'VERIFIED_DOWNLOAD', 'actual_sha256':sha,
                 'path':str(target), 'checked_at':datetime.now(timezone.utc).isoformat()}
             atomic(receipt, result)
             return result
         except (OSError, ValueError) as exc:
+            if isinstance(exc,PartialIntegrityError):quarantine_partial(partial,exc)
             if attempt == 5: raise RuntimeError(f"{entry['source_id']}/{entry['file']}: {exc}") from exc
             time.sleep(min(30, 2**attempt))
 
@@ -81,6 +132,7 @@ def acquire(root, entry):
 def main(args):
     config = json.loads(args.config.read_text())
     args.out.mkdir(parents=True, exist_ok=True)
+    ownership=(args.out/'download.lock').open('a');fcntl.flock(ownership,fcntl.LOCK_EX|fcntl.LOCK_NB)
     lock = args.out/'source_assets.lock.json'
     if lock.exists():
         manifest = json.loads(lock.read_text())

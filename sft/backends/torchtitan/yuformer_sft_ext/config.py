@@ -1,7 +1,9 @@
 """Explicit typed SFT config; formal GPU release remains separately gated."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
+import sys
 import torch
 
 from torchtitan.components.loss import ChunkedLossWrapper, CrossEntropyLoss
@@ -35,7 +37,11 @@ def runtime_identity(contract):
         found=list(root.rglob('*.py'))
         if not found:raise ValueError('empty runtime source closure')
         sources.update({str(p):file_sha(p) for p in found})
+    titan_spec=importlib.util.find_spec('torchtitan')
+    if titan_spec is None or titan_spec.origin is None:raise ValueError('pinned TorchTitan implementation cannot be located')
+    sources.update({str(p):file_sha(p) for p in Path(titan_spec.origin).parent.rglob('*.py')})
     payload={'contract':c,'artifact_sha256':artifacts,'source_sha256':sources,'torch_version':torch.__version__,
+        'torch_git_version':torch.version.git_version,'torch_cuda_build':torch.version.cuda,'python_version':list(sys.version_info[:3]),
         'chat_contract_sha256':chat_contract_sha256()}
     return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
@@ -54,7 +60,9 @@ def build_config(contract):
     if steps<1 or not 0<=optim['warmup_steps']<steps:raise ValueError('invalid SFT step/warmup budget')
     if file_sha(data['tokenizer'])!=manifest['tokenizer_sha256']:raise ValueError('SFT tokenizer mismatch')
     model_config=ModelConfig.from_preset(c['model']['preset'],c['model']['configs'])
-    if model_config.vocab_size!=c['model']['vocab_size'] or model_config.max_seq_len<manifest['seq_len']:raise ValueError('SFT model/packed data geometry mismatch')
+    if (model_config.vocab_size!=c['model']['vocab_size'] or model_config.max_seq_len<manifest['seq_len']
+        or model_config.vocab_size<=manifest.get('max_token_id',model_config.vocab_size)):
+        raise ValueError('SFT model/packed data geometry or token vocabulary mismatch')
     if parallel['replicate_degree']*parallel['shard_degree']!=world:raise ValueError('SFT FSDP topology product differs from world')
     if not data['validation_manifests'] or len(data['validation_manifests'])!=len(data['validation_cohorts']):raise ValueError('invalid SFT validation roster')
     for path in data['validation_manifests']:
@@ -72,6 +80,19 @@ def build_config(contract):
             any(gate['checks'][k].get('status')!='PASS' for k in required) or
             gate.get('runtime_identity')!=identity):
             raise ValueError('formal SFT gates incomplete or bound to a different contract')
+        base=gate['checks']['base_checkpoint_admission'];declared=base.get('model_contract',{})
+        semantic=['vocab_size','hidden_size','intermediate_size','num_layers','num_heads','num_kv_heads',
+            'window_size','attention_every','rope_every','rope_base','rope_percent','qk_norm',
+            'attention_output_gate','norm_eps','tie_word_embeddings','bf16_hygiene','eos_token_id','pad_token_id','bos_token_id']
+        if any(declared.get(name)!=getattr(model_config,name) for name in semantic) or declared.get('max_seq_len',0)>model_config.max_seq_len:
+            raise ValueError('SFT model semantics/RoPE/capacity differ from the admitted base checkpoint')
+        chain_path=Path(c['resource_release_receipt']);chain=json.loads(chain_path.read_text())
+        if (chain.get('status')!='PASS_COMPLETE_4K_WSD_16K_64K_TRAINING_AND_ACTUAL_CAPABILITY_GATES'
+            or base.get('source_chain_health_sha256')!=file_sha(chain_path)
+            or base.get('tokenizer_sha256')!=manifest['tokenizer_sha256']
+            or base.get('checkpoint_path')!=str(Path(c['model']['base_checkpoint']).resolve())
+            or base.get('checkpoint_metadata_sha256')!=file_sha(Path(c['model']['base_checkpoint'])/'.metadata')):
+            raise ValueError('SFT base handoff does not match the completed context chain/checkpoint/tokenizer')
     model=ModelSpec(name='yuformer_sft',flavor=c['model']['preset'],
         model=SFTTitanModel.Config(preset=c['model']['preset'],config_path=c['model']['configs'],packed_backend=c['attention']['backend']),
         parallelize_fn=parallelize_yuformer,pipelining_fn=None,post_optimizer_build_fn=None,state_dict_adapter=None)

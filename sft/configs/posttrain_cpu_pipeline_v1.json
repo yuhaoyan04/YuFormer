@@ -1,0 +1,18 @@
+{
+  "global_status":"data/posttrain/global-20261204-v1/merge_status.json",
+  "global_process":"data/posttrain/global-20261204-v1.process.json",
+  "curation_config":"sft/configs/posttrain_curation_v1.json",
+  "curated_output":"data/posttrain/curated-20261204-v1",
+  "reservation_roster":"data/posttrain/question-reservations-20261204-v2",
+  "candidate_audit":"data/posttrain/curated-20261204-v1.contract-audit.json",
+  "tokenizer":"tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+  "schema":"sft/schemas/posttrain_curated.schema.json",
+  "packed_output":"data/posttrain/packed-20261204-v1",
+  "max_cpu_workers":2,"minimum_cgroup_headroom_bytes":34359738368,
+  "pack_tasks":[
+    {"stage":"8k","split":"train","seq_len":8192,"alignment_packs":128},
+    {"stage":"8k","split":"validation","seq_len":8192,"alignment_packs":8},
+    {"stage":"8k","split":"test","seq_len":8192,"alignment_packs":8}
+  ],
+  "scope":"CPU preparation only, initial8K SFT packs. 32K corpus remains classified; production curriculum/replay and all GPU gates are separate."
+}

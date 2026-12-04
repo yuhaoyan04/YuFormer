@@ -37,14 +37,15 @@ def calibrate(job):
         raw_prompt=row.get('question',row.get('text',''))
         if not isinstance(raw_prompt,str) or len(raw_prompt.encode())>1<<20 or not raw_prompt.strip():raise ValueError('invalid/overbudget code prompt')
         if any(t in raw_prompt for t in REQUIRED_SPECIAL_TOKENS) or '\x00' in raw_prompt or '\ufffd' in raw_prompt:raise ValueError('control token or invalid text in raw prompt')
-        if source=='apps_train':
+        if source in ('apps_train','taco_train'):
             prompt=row['question']+'\n\n'+row.get('starter_code','')
             data=json.loads(row['input_output']);golds=json.loads(row['solutions'])
             if data.get('fn_name'):raise ValueError('APPS function-call task needs a separate adapter')
             inputs,outputs=data['inputs'],data['outputs']
             if len(inputs)!=len(outputs):raise ValueError('test input/output length mismatch')
             tests=[{'input':a,'output':b} for a,b in zip(inputs,outputs)];validate_stdio_tests(tests)
-            kind='isolated_python_stdio_whitespace_v1';bundle={'kind':kind,'tests':tests,'reference_solutions':golds}
+            kind='isolated_python_stdio_whitespace_v1';bundle={'kind':kind,'tests':tests,
+                'reference_solutions':golds[:3],'upstream_reference_solution_count':len(golds)}
             grade=lambda code:grade_stdio(code,tests,wall_seconds=3,total_wall_seconds=120)
             controls=["raise SystemExit(0)","print('')",'print('+repr(tests[0]['output'])+')']
             prompt+='\n\nWrite a Python program that reads standard input and writes standard output.'
@@ -138,6 +139,8 @@ def main(args):
             if key not in outputs:outputs[key]=(args.out/(key+'.jsonl')).open('x')
             outputs[key].write(serialized+'\n');out_counts[key]+=1
             if stats['source_rows']%10==0:
+                for line in Path('/proc/self/status').read_text().splitlines():
+                    if line.startswith('VmRSS:') and int(line.split()[1])>8*1024**2:raise MemoryError('code preparation exceeds8GiB RSS; no release issued')
                 db.commit();atomic(args.out/'preparation_status.json',{**status,'updated_at':datetime.now(timezone.utc).isoformat(),'counts':dict(stats)})
             try:pending.append(pool.submit(calibrate,next(stream)))
             except StopIteration:pass

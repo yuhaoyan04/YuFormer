@@ -414,6 +414,9 @@
       "reusable_rule": "校准抽样与训练排序使用独立随机化，估算和实际消费分别对账。",
       "evidence": [
         "report/E133_E134_DATA_ORDER_REMEDIATION_20261114.md"
+      ],
+      "follow_up_notes": [
+        "后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。"
       ]
     },
     {
@@ -781,6 +784,9 @@
         "sft/docs/PREPARATION_20261204.md",
         "rl/docs/INDUSTRIAL_PLAN_20261204.md",
         "report/metrics/posttrain_preparation_20261204.json"
+      ],
+      "follow_up_notes": [
+        "官方HF device网页流程未成功：隔离auth子进程剔除SOCKS代理以绕过缺失SOCKSio，未改活跃环境；5分钟code过期，等待用户准备好刷新。下载器只向官方HF源发bearer，跨源重定向剥离授权；损坏partial隔离后重新下载，3项本地HTTP/缓存反例通过。"
       ]
     },
     {
@@ -798,6 +804,9 @@
         "sft/docs/PREPARATION_20261204.md",
         "rl/docs/INDUSTRIAL_PLAN_20261204.md",
         "report/metrics/posttrain_preparation_20261204.json"
+      ],
+      "follow_up_notes": [
+        "最终curation对所有instruction/output来源再次规范thinking/CRLF并留转换记录；变更后重算token；reasoning-only、残留控制标记和未闭合Python fence进入review。88项CPU测试覆盖。"
       ]
     },
     {
@@ -871,11 +880,11 @@
       "id": "P026",
       "stage": "posttrain_split",
       "title": "RL包装问题与SFT裸问题的哈希隔离缺口",
-      "status": "OPEN_WRAPPED_QUESTION_RESERVATION_REQUIRED_BEFORE_RELEASE",
+      "status": "ROSTER_AND_GUARDS_IMPLEMENTED_FULL_POOL_SCAN_PENDING",
       "symptom": "DAPO在问题前后添加Solve.../Answer...指令，整个first-user哈希与同题SFT裸问题不同。",
       "root_cause": "第一用户题族哈希只防system和答案变体，不能覆盖已知提示包装或完整问题嵌入。",
       "action": "全局v1保持结构候选；最终curation强制增加已知包装规范化与RL完整题目保留索引，完成前不发训练release。",
-      "validation": "已核对真实DAPO源前后缀；待新guard反例测试与全池扫描。",
+      "validation": "88项CPU测试包括包装/短题/teacher嵌入与全池synthetic反例。真实58282源行形成52063题/6218别名，1条不可保留review；完整真实SFT池curation/独立扫描未完成，仍非release。",
       "reusable_rule": "跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
@@ -898,7 +907,55 @@
         "report/metrics/posttrain_cpu_tests_20261204_v2.json",
         "report/metrics/posttrain_preparation_20261204.json"
       ]
+    },
+    {
+      "id": "P028",
+      "stage": "online_rl",
+      "title": "零滞后预取产生大量必弃旧组",
+      "status": "FIXED_CPU_PROTOCOL_GPU_QUALIFICATION_PENDING",
+      "symptom": "旧60更新在线CPU实验丢弃292组旧版本rollout。",
+      "root_cause": "strict lag0下actor更新期间无版本预算的异步生产无法被下一版本消费，仅队列容量不能限制累计浪费。",
+      "action": "每版本generation credits、整batch原子领取/完成、全部worker实际权重SHA ACK及线程取消等待；最终版本预算0。",
+      "validation": "60更新2worker/G8/2组每更新，过期组0、ACK60；合成多任务准确率25%→18.75%近随机，正对照类别概率.240243→.638636，仅协议/优化机制合格。",
+      "reusable_rule": "按版本发生产预算并计过期组与实际端到端耗时；吞吐与能力分别证明。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P029",
+      "stage": "sft_base_handoff",
+      "title": "同形权重的RoPE语义交接风险",
+      "status": "GUARDED_NEGATIVE_FIXTURE_NOT_ACTUAL_PRODUCTION_INCIDENT",
+      "symptom": "只核对张量形状和runtime hash，仍可能以错误RoPE base解释预训练权重。",
+      "root_cause": "RoPE/窗口/层分布等配置未必持久化在权重张量里；同形模型可有不同语义。",
+      "action": "生产准入比较完整模型语义、容量、tokenizer、checkpoint metadata与最终训练链回执SHA。",
+      "validation": "错误RoPE同形模型负对照被拒绝，88CPU测试通过；没有在生产发生错误加载。",
+      "reusable_rule": "权重交接绑定已训练配置及产物链，不能仅凭state_dict shape。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P030",
+      "stage": "rl_task_reservation",
+      "title": "保留索引的短题解析失败与有界全文匹配",
+      "status": "ROSTER_COMPLETE_ONE_UNRESERVABLE_REVIEW_FULL_SCAN_PENDING",
+      "symptom": "首轮task roster在Codeforces一个过短description失败，未签发成功回执。",
+      "root_cause": "去除adapter包装后该题正文少于8字符，无法可靠作为全文保留键。",
+      "action": "保存失败attempt和源码，v2显式review不可保留题；所有其它源行逐条对账。低频64字符anchor定位后验证完整题，限制规范文本总量512MiB。",
+      "validation": "58282行=52063 canonical题+6218别名+1不可保留review；该题不得进入RL训练。未实际发生OOM，不把内存预防写成故障恢复。",
+      "reusable_rule": "索引失败必须计入完整源行守恒；无法安全隔离的题不进入训练，不能忽略后宣称全量成功。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
     }
   ],
-  "future_scope": "SFT/RL checks in PLAYBOOK are contracts and planned qualification, not completed training results."
+  "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."
 }
