@@ -73,3 +73,5 @@ V1 CPU owner因raw-only内存门槛持续等待，未启动子任务，已停止
 [LongWriter-6k原始card](https://huggingface.co/datasets/zai-org/LongWriter-6k)明确Apache2及中英长输出，新增独立下载longwriter-addon-20261204-v1，revision0db15c0624f19d63e2efe1021595af933cc5b6cc、149217838总字节。尚未治理/合入，本机最终tokenizer需重新确认长度，不能用论文word计数作token预算。采集清单的sft_long_bilingual为用途标签，后续adapter必须显式映射统一schema的sft_bilingual并保留来源标签，不直接复制为canonical use。LongAlign数据card未声明license，代码仓Apache不证明全部底层文本授权，因此暂未纳入训练候选。
 
 首次有限人工内容抽检只完整检查5条，2条长记录未审，不提供全池通过率。Astro样例task=reasoning粗分类漏science；小说连贯性存在待复核疑点。完整语义/近重复、中文token配比和32K replay仍未合格。
+
+13:55UTC：100项完整CPU测试通过。候选独立审计1018347条通过，声明的任务保留/题族切分契约下无训练交叉；语义改写近重复不在此证明范围。8K validation/test已物化，train持续重编码。LongWriter独立adapter新增4项反例测试，严格绑定源revision/license、映射用途标签，保留reasoning/extra来源信息，未知message字段进入review。端到端反例验证重复记录、非有限extra metadata和坏字段均完整计数，不能把raw行数或异常计两次。真实源worker PID3629796已启动，8GiB RSS上限、CVD空、nice15，不改活跃pipeline源码。

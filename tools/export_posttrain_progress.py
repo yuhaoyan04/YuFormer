@@ -49,6 +49,7 @@ def main(args):
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
+    longwriter=snapshot('longwriter-prepared-20261204-v1/preparation_status.json')
     mixture={}
     if curated and curated['status']=='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':
         for stage in ('8k','32k','all'):
@@ -67,6 +68,7 @@ def main(args):
         'question_reservation':roster,'cpu_preparation_pipeline':pipeline,
         'curated_pool':curated,'candidate_contract_audit':candidate_audit,'token_mixture_audit':mixture,
         'completed_posttrain_scratch_cache_advice':cache_advice,
+        'longwriter_source_preparation':longwriter,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
@@ -92,6 +94,7 @@ def main(args):
     if curated:lines += ['',f"最终curation：{curated['status']}；计数{json.dumps(curated.get('counts',{}),ensure_ascii=False,sort_keys=True)}。"]
     if mixture:lines += ['',f"SFT训练候选共{mixture['all']['serialized_tokens']:,}个序列token、{mixture['all']['assistant_targets']:,}个assistant目标token；尚待pack阶段全量重编码复核。两份主要中文来源仅占8K目标token的{mixture['8k']['two_source_target_share']:.2%}、全部候选的{mixture['all']['two_source_target_share']:.2%}；这不是精确中文token份额。中文token配比、32K短样本replay及实际质量消融未冻结，不能按99.5万条等同均衡混合。"]
     if candidate_audit:lines += ['',f"独立候选契约审计：{candidate_audit['status']}。"]
+    if longwriter:lines += ['',f"LongWriter独立源处理：{longwriter['status']}，已对账{longwriter.get('counts',{}).get('source_rows',0)}行；目的标签显式映射统一schema，超32K保留review且不截断，尚未全局治理/合入。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]
     if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]

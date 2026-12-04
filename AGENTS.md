@@ -1,5 +1,7 @@
 # YuFormer 开发指南 (AGENTS.md)
 
+> 2026-12-04 13:55UTC：全套100CPU测试/25.05s通过；候选1018347条独立契约审计PASS，P026具体包装正文缺口在声明策略下已修复，语义改写/更宽近重复仍OPEN。8K validation/test pack完成，train仍运行，owner1000099。LongWriter独立adapter prepare_longwriter_addon.py已测试并启动PID3629796，状态longwriter-prepared-20261204-v1；该脚本和全部sft/src运行SHA绑定，勿热改。新adapter只源内结构候选，仍需全局治理，不可直接训练。最新public full CPU receipt v6，历史v5 96项保留；pretrain下一12h复核不变00:46UTC。
+
 > 2026-12-04 13:40UTC：半日review152620步/640.135Blabels仍stable、预计剩11.6405天，下一2026-12-05T00:46:12.619001UTC。global/curation已完成2470244输入，995000SFT train+16940RL train候选，audit PID3142211由V2owner1000099管理，8K packs尚待audit。仍不改运行绑定的全部sft/src/三个消费脚本/config/schema。P031仅对已退出curator的本机18.46GBscratch DB做逐文件fsync+DONTNEED，保留文件、未触及pretrain；raw门槛不变后audit成功启动。实际两中文源14.5万条只占8K监督targets1.41%/全候选.95%，正式token混合/replay/语义近重门禁仍OPEN。LongWriter149.22MB独立下载2/2完成，尚未有source adapter/全局治理；不可直接作为训练release。HF刷新问题仍待回复，未登录。
 
 > 2026-12-04 11UTC增量：96项CPU测试通过（含队列容量1/每更新2组真实运行、整数几何和内存准入反例）。52063 canonical RL题保留索引完成（58282源行，1条不可保留显式review），完整SFT池扫描待执行；原P026不能提前关闭。global池2464780条已完成，V1流水线因raw-only内存守卫等待而停止（无子任务）；V2 owner PID1000099使用raw16GiB+有界clean-inactive信用后启动curation/audit/8K pack，全部sft/src及三个消费脚本被源SHA绑定，运行期间勿热改。global归并PID1045145已完成退出；TACO gold PID1449670仍活跃。原生2个Gloo/DDP rank同步DCP恢复模型/AdamW/实际LR scheduler/游标/全部RNG后下一更新差异0；GPU/FSDP/NCCL资格未通过。真实2worker在线CPU GRPO60次更新、每更新2组、版本ACK60、过期组0；合成多任务仍近随机，正对照概率.24024→.63864只证明优化/协议。HF官方device码已过期，等待用户准备好刷新，尚无HF授权成功。新动态报告保留各项未完成门禁。

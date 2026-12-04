@@ -1,10 +1,10 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-04T13:44:07.961275+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-04T13:54:57.876568+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 已校验下载 **209/216** 个文件，约 **13.861 GB**。Infinity7个401文件仍使原attempt保持INCOMPLETE；替代中文源独立完成，不伪造原源成功。
 
-**96项CPU测试通过**（24.48秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
+**100项CPU测试通过**（25.05秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
 
 ## 数据处理快照
 
@@ -36,7 +36,9 @@ CPU流水线：CPU_PREPARATION_RUNNING。依赖按顺序为完整global池→cur
 
 SFT训练候选共1,668,155,548个序列token、1,466,407,054个assistant目标token；尚待pack阶段全量重编码复核。两份主要中文来源仅占8K目标token的1.41%、全部候选的0.95%；这不是精确中文token份额。中文token配比、32K短样本replay及实际质量消融未冻结，不能按99.5万条等同均衡混合。
 
-TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理7790/25443行、1014条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
+独立候选契约审计：PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE。
+
+TACO gold校准：BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE，已处理8110/25443行、1054条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。
 
 真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异0.0；对独立串行目标差异4.66e-10。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。
 

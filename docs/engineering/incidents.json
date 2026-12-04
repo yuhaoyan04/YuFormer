@@ -886,16 +886,17 @@
       "id": "P026",
       "stage": "posttrain_split",
       "title": "RL包装问题与SFT裸问题的哈希隔离缺口",
-      "status": "ROSTER_AND_GUARDS_IMPLEMENTED_FULL_POOL_SCAN_PENDING",
+      "status": "FIXED_DECLARED_WRAPPER_FULL_BODY_POLICY_SEMANTIC_PARAPHRASE_REVIEW_OPEN",
       "symptom": "DAPO在问题前后添加Solve.../Answer...指令，整个first-user哈希与同题SFT裸问题不同。",
       "root_cause": "第一用户题族哈希只防system和答案变体，不能覆盖已知提示包装或完整问题嵌入。",
       "action": "全局v1保持结构候选；最终curation强制增加已知包装规范化与RL完整题目保留索引，完成前不发训练release。",
-      "validation": "88项CPU测试包括包装/短题/teacher嵌入与全池synthetic反例。真实58282源行形成52063题/6218别名，1条不可保留review；完整真实SFT池curation/独立扫描未完成，仍非release。",
+      "validation": "真实2470244输入完成curation；已对1018347条最终选中记录独立做schema/hash/message/split/保留索引审计，通过。995000条SFT train在声明的完整正文/包装匹配策略下不命中保留题；curation累计21332条SFT回答内命中进入review。任意语义改写/更宽近重复仍未证明无污染，保留独立门禁。",
       "reusable_rule": "跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_tests_20261204_v2.json",
-        "report/metrics/posttrain_preparation_20261204.json"
+        "report/metrics/posttrain_preparation_20261204.json",
+        "report/metrics/posttrain_candidate_contract_audit_20261204_v1.json"
       ]
     },
     {
