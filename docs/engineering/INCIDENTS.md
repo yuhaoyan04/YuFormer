@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 19 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 24 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -25,6 +25,11 @@
 | P017 | repository | 旧归档进入待提交集合和远端写权限不足 | RESOLVED_CLEANUP_AND_REMOTE_SNAPSHOT_VERIFIED |
 | P018 | validation | 多域短窗回升与比较基准不一致 | OPEN_OBSERVATION |
 | P019 | evaluation | 低验证PPL尚不能证明公开下游能力达标 | OPEN_EVALUATION_COVERAGE_GAP |
+| P020 | posttrain_download | 受限数据源401与候选下载完成量混淆 | GATED_SOURCE_BLOCKED_UNGATED_ALTERNATIVES_VERIFIED |
+| P021 | posttrain_schema | 上游system与thinking标记、逐回答正确性数组边界 | ADAPTER_FIXED_CPU_TESTED_SOURCE_REPROCESSING |
+| P022 | rl_backend | RL锁版本与真实上游依赖/CUDA不一致 | BLOCKED_PRODUCTION_BACKEND_UNQUALIFIED |
+| P023 | rl_verifier | 容器子挂载与代码grader基础设施状态伪造边界 | FIXED_WITH_LOCAL_ISOLATION_TESTS |
+| P024 | rl_rollout | 非方形decode因果对齐与旧策略KVcache边界 | CPU_PARITY_BOUNDARIES_QUALIFIED_GPU_PENDING |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -321,6 +326,76 @@
 **可复用规则：** 分别核对优化、语言建模、下游任务和系统可靠性；PPL是exp自然对数CE，跨tokenizer不可直接排名；使用真实文本bytes计算BPB。记录空缺，不用loss替代准确率或代码通过率。
 
 证据：`report/INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md`, `report/metrics/industry_quality_comparison_20261130.json`, `report/metrics/downstream_diagnostic_plan_20261130.json`。
+
+## P020 受限数据源401与候选下载完成量混淆
+
+**症状：** 首批67文件中Infinity的7个数据文件401；元数据/README可读不能证明数据文件可下载。
+
+**根因/未知项：** 源要求获授权的HuggingFace账号。
+
+**处置：** 保留原attempt INCOMPLETE与7条错误，继续其他60文件并单独锁定中文替代4文件；未接受账号条款或索取聊天token。
+
+**验证与范围：** 其余60文件与替代4文件完整校验尺寸及源hash；原缺失7文件不计入完成数。
+
+**可复用规则：** 同时核对清单/字节/hash和授权；替代源使用新版本清单，不通过删失败行制造原始成功。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `sft/docs/PREPARATION_20261204.md`, `rl/docs/INDUSTRIAL_PLAN_20261204.md`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P021 上游system与thinking标记、逐回答正确性数组边界
+
+**症状：** OpenThoughts独立system和四个思考/解答标记不等同常见think标签；OpenR1正确性是generation数组，数据源名称220k不等于当前子集行数。
+
+**根因/未知项：** 不同数据源的元信息和回答选择语义不同。
+
+**处置：** 保留system，严格拆分思考/答案；逐字匹配选中generation并绑定对应完整/正确性；归档旧adapter，停止仅OpenThoughts旧worker并以v2重做。
+
+**验证与范围：** 新增反例测试通过；所选OpenR1数据子集全93733行处理完成，64913结构候选，28619明确drop，201adapter review。不称为本地已验证正确。
+
+**可复用规则：** 先查看真实schema/行，再实现适配；数组验证标记必须绑定实际回答，旧source worker/源码快照保留。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `sft/docs/PREPARATION_20261204.md`, `rl/docs/INDUSTRIAL_PLAN_20261204.md`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P022 RL锁版本与真实上游依赖/CUDA不一致
+
+**症状：** 旧记录Torch2.13/SGLang0.5.20，实际锁定verl commit pyproject规定Torch2.11/cu130/SGLang0.5.12；README还存在CUDA12.6说法。
+
+**根因/未知项：** 手工锁未按同一上游源码闭包核对，latest异步文档也不自动适用旧V0。
+
+**处置：** 锁标BLOCKED，保存旧记录及实际pyproject SHA；独立设计原生CPU验证与后续GPU环境，不改活跃驱动/训练环境。
+
+**验证与范围：** 已读取锁定commit pyproject并存证；当前没有签发正式RL GPU兼容PASS。
+
+**可复用规则：** 锁定版本名称不是资格，环境/框架/推理engine/driver要实际统一验证。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `sft/docs/PREPARATION_20261204.md`, `rl/docs/INDUSTRIAL_PLAN_20261204.md`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P023 容器子挂载与代码grader基础设施状态伪造边界
+
+**症状：** 普通bind /usr失败，随后setpriv因受限root缺少proc信息失败；仅检查stderr/退出99会被待测程序伪造infra_error。
+
+**根因/未知项：** 源目录含锁定子挂载，capability工具依赖运行环境；不可信输出不能充当trusted readiness。
+
+**处置：** 递归bind并逐子挂载只读；bootstrap直接清空并核对caps、设no_new_privs及seccomp；通过独立就绪pipe判定setup，进入用户代码前关闭该FD。
+
+**验证与范围：** 正常stdin、宿主文件/环境隔离、禁网/禁fork、只读runtime、超时/输出上限与stderr/退出码spoof测试通过。只测试本地Python stdlib隔离，不声称正式安全认证或下载题目正确率。
+
+**可复用规则：** grader infra与答案错误分开，可靠状态不能来自待测代码的输出；先测环境本身再跑候选代码。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `sft/docs/PREPARATION_20261204.md`, `rl/docs/INDUSTRIAL_PLAN_20261204.md`, `report/metrics/posttrain_preparation_20261204.json`。
+
+## P024 非方形decode因果对齐与旧策略KVcache边界
+
+**症状：** 增量decode的query长度1、key为历史长度，直接复用is_causal可能对齐到首key；权重更新后复用旧cache会混合策略。
+
+**根因/未知项：** prefill与decode几何、全局/SWA缓存和策略版本语义不同。
+
+**处置：** 原生cached policy使用绝对位置mask、分块prefill、SWA有限历史及参数version守卫；group queue要求所有worker确认权重SHA/version。
+
+**验证与范围：** 真实tiny YuFormer full-prefix对逐次decode、window1、GQA/QKnorm/部分RoPE/门控SWA与采样behavior logprob均通过CPU对拍；更新权重后cache拒绝。正式H800速度/worker权重传输未测。
+
+**可复用规则：** 同权重逐token概率对拍先于性能优化；异步计算不等于严格online，必须定义滞后与旧group处理。
+
+证据：`report/POSTTRAIN_PREPARATION_STATUS_20261204.md`, `sft/docs/PREPARATION_20261204.md`, `rl/docs/INDUSTRIAL_PLAN_20261204.md`, `report/metrics/posttrain_preparation_20261204.json`。
 
 ## 历史案例索引
 

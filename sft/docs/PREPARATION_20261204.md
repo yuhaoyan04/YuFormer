@@ -1,0 +1,35 @@
+# SFT/RL 数据与框架准备
+
+本阶段与八卡pretrain并行，只使用限资源CPU/I/O。大型原始数据、SQLite索引、token产物、测试权重和运行日志留在外部`data/posttrain/`；Git保存代码、源版本清单、轻量指标和报告。当前候选准备不等于正式后训练release。
+
+## 数据来源与可重现下载
+
+入口`configs/posttrain_sources_v1.json`绑定9个公开源及immutable revision，选择67个文件/10.611GB。Infinity-Instruct的7个受限文件返回401，原下载状态保持INCOMPLETE，其余60个文件全部校验；不降低原清单计数制造PASS。中文替代清单`posttrain_chinese_addon_v1.json`的4文件/约0.493GB已完成。没有接受外部账号条款或提交个人信息。
+
+SmolTalk只取其README明确Apache2覆盖的四个新子集，不把混合仓库内全部第三方数据都标Apache。OpenThoughts、OpenR1数学、OpenCoder、UltraChat、DAPO数学和Codeforces分别保留原来源；中文Alpaca与BELLE使用各自许可。COIG-CQIA缺少统一明确许可，进入review，不直接进入可训练集合。保留逐源授权与原始card，不重新给混合数据贴统一开源标签。
+
+下载器固定源revision与文件名单、尺寸、LFS SHA256或Git blob SHA；断点续传校验Range与最终hash，最终文件和receipt只有通过后才发布。两个连接，每连接8MiB/s上限。失败文件和缺分片保留错误；所有完成状态须同时核对文件数量和字节身份。
+
+## Schema与治理
+
+[统一schema](../schemas/posttrain.schema.json)覆盖SFT与RL候选：稳定sample_id、来源/revision/license/split、规范messages、reasoning_content，以及metadata中的源文件/行/字节SHA、first-user题族、任务/语言/长度、上游验证和三态质量决定。SFT保留完整system/user/assistant/tool状态机；RL仅输出prompt，答案/测试留在metadata或外部grader资产，不能拼进模型输入。
+
+当前分类是来源+规则，语言为zh/en_or_other粗分类，不称为已训练质量分类器。后续需细分多语种与题目难度。原始代码/数学空白不被规范化改写；规范化只用于去重/split键。来自同一个first-user问题、不同system或teacher答案的变体共用split。
+
+已修复并测试的边界：OpenThoughts独立system字段和四个thinking/solution标记；OpenR1逐generation的完整/正确性数组必须绑定实际选择的回答；代码题面要保留输入/输出/例子，测试与editorial分离。未知格式明确review，不能把未解析的列静默丢掉。
+
+数据流采用Parquet小批/增量JSON读取、SQLite磁盘索引；source worker的RSS预算8GiB，最多4个并发，nice15、CUDA隐藏、OMP2。每源完整文件清单存在且验证后才开始该源；之后仍必须跨源合并、题族split保护、exact/near去重、benchmark去污染和SFT/RL隔离。源内处理成功不自动给全局release发PASS。
+
+超32K样本review，禁止静默截断推理。控制token注入、空监督、错误/不完整上游选中回答等明确drop或review，并记录源行与原因。上游判对仍标NOT_LOCALLY_VERIFIED，需本地grader/内容质量复核。
+
+## 当前训练实现范围
+
+原有packing仍是模板真源，按完整对话打包。新增`yuformer_sft.training`实现明确一次causal shift、跨对话attention隔离和position reset、全局有效监督token归一化，含DDP平均梯度补偿。参考checkpoint覆盖CPU模型/optimizer/RNG/cursor/identity，明确拒绝冒充GPU或分布式保存。
+
+真实tiny YuFormer在两条实际下载的候选记录上完成20次SFT更新，并做保存/恢复后的下一步逐参数对拍。这是同样本拟合与CPU机制测试，不是正式1.52B SFT或heldout效果。真实父checkpoint加载、TorchTitan/八卡高效packed attention、全规模保存与SIGKILL恢复、长短能力回归仍要单独资格；不能直接把dense测试mask推广到64K生产训练。
+
+## 运行与后续
+
+`download_posttrain_sources.py`处理下载；`prepare_posttrain_corpus.py --source-id ...`仅在该源全清单下载完成后处理；`orchestrate_posttrain_workers.py`管理本次4路队列，并记录源码SHA、PID与结果。活跃worker代码不热改；修复时保存旧源码/失败尝试，停止对应worker并用新attempt重做，不能把部分旧产物当成新结果。
+
+原始来源中的test用于保护，不直接做训练。最终mix配额和训练tokens待实际清洗/长度统计；百万级候选规模不意味着百万条都高质量合格。公开benchmark污染、近重复、答案正确性、敏感字段与人工样本复核仍需完成。参见[RL工业方案](../../rl/docs/INDUSTRIAL_PLAN_20261204.md)及动态[准备进度](../../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)。

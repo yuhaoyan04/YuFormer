@@ -1,5 +1,8 @@
 # YuFormer RLVR
 
+> 2026-12-04：旧verl/SGLang环境组合未通过核对，当前锁标为BLOCKED，不能按下文历史版本直接安装或启动。已实现原生目标/版本队列/KV-cache和tiny YuFormer CPU GRPO闭环；正式1.52B GPU训练、吞吐及分布式恢复仍待资格。当前方案见 [INDUSTRIAL_PLAN_20261204.md](docs/INDUSTRIAL_PLAN_20261204.md)。以下为早期设计范围。
+
+
 正式 RL 主线是锁定版本的 **verl v0.9.1 + SGLang v0.5.20**，先做数学 exact-answer
 GRPO/DAPO，再扩展到
 隔离执行的代码测试奖励。版本见 [`backend.lock.json`](backend.lock.json)，来源与升级边界见

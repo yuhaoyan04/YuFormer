@@ -1,15 +1,31 @@
 {
-  "python": "3.12",
-  "schema_version": 1,
   "environment": {
+    "constraint": "No host driver or live pretrain environment modifications",
+    "current_pretrain_host_driver": "R535",
+    "isolation": "separate-from-pretrain",
+    "status": "NOT_RESOLVED_NOT_INSTALLED_NOT_GPU_QUALIFIED"
+  },
+  "previous_unqualified_environment": {
     "cuda": "13.0",
     "isolation": "separate-from-pretrain",
     "torch": "2.13.0"
   },
+  "python": "3.12",
+  "schema_version": 2,
   "sglang": {
     "commit": "94602c9c2b7cbdb8efd5c52802dac6a1c180089e",
     "repository": "https://github.com/sgl-project/sglang.git",
     "tag": "v0.5.20"
+  },
+  "status": "BLOCKED_UNQUALIFIED_INCONSISTENT_BACKEND_PAIR_AND_HOST_CUDA_REQUIREMENTS",
+  "upstream_source_observation": {
+    "cuda": "13.0",
+    "current_recorded_sglang_tag": "v0.5.20",
+    "note": "Recorded SGLang selection differs from upstream pinned extra; neither pair has a qualified installation on this host. Do not install this manifest as if constraints were resolved.",
+    "sglang_extra": "0.5.12",
+    "sha256": "3c107d544c23314389bdcb7a1bf5cde8787ec4dc2fc35f54113faa8f62484ecf",
+    "torch": "2.11.0",
+    "verl_pyproject_url": "https://raw.githubusercontent.com/verl-project/verl/1876b06d0a3e4e71e06230be10af14492ca8a75b/pyproject.toml"
   },
   "verl": {
     "commit": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
@@ -18,8 +34,8 @@
   },
   "verl_recipe": {
     "commit": "ba2464188fb3e5afc36f9ec4b0da8046881a075f",
-    "required_verl_commit": "bcb638649a50e58494a8ddd92085ad1174f674b8",
     "dapo_reproduction_verl_commit": "4f80e465ea7d549f24473c74bd0a15aa9a467da4",
-    "repository": "https://github.com/verl-project/verl-recipe.git"
+    "repository": "https://github.com/verl-project/verl-recipe.git",
+    "required_verl_commit": "bcb638649a50e58494a8ddd92085ad1174f674b8"
   }
 }

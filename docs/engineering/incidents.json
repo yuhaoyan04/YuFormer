@@ -765,6 +765,91 @@
         "report/metrics/industry_quality_comparison_20261130.json",
         "report/metrics/downstream_diagnostic_plan_20261130.json"
       ]
+    },
+    {
+      "id": "P020",
+      "stage": "posttrain_download",
+      "title": "受限数据源401与候选下载完成量混淆",
+      "status": "GATED_SOURCE_BLOCKED_UNGATED_ALTERNATIVES_VERIFIED",
+      "symptom": "首批67文件中Infinity的7个数据文件401；元数据/README可读不能证明数据文件可下载。",
+      "root_cause": "源要求获授权的HuggingFace账号。",
+      "action": "保留原attempt INCOMPLETE与7条错误，继续其他60文件并单独锁定中文替代4文件；未接受账号条款或索取聊天token。",
+      "validation": "其余60文件与替代4文件完整校验尺寸及源hash；原缺失7文件不计入完成数。",
+      "reusable_rule": "同时核对清单/字节/hash和授权；替代源使用新版本清单，不通过删失败行制造原始成功。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/docs/PREPARATION_20261204.md",
+        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P021",
+      "stage": "posttrain_schema",
+      "title": "上游system与thinking标记、逐回答正确性数组边界",
+      "status": "ADAPTER_FIXED_CPU_TESTED_SOURCE_REPROCESSING",
+      "symptom": "OpenThoughts独立system和四个思考/解答标记不等同常见think标签；OpenR1正确性是generation数组，数据源名称220k不等于当前子集行数。",
+      "root_cause": "不同数据源的元信息和回答选择语义不同。",
+      "action": "保留system，严格拆分思考/答案；逐字匹配选中generation并绑定对应完整/正确性；归档旧adapter，停止仅OpenThoughts旧worker并以v2重做。",
+      "validation": "新增反例测试通过；所选OpenR1数据子集全93733行处理完成，64913结构候选，28619明确drop，201adapter review。不称为本地已验证正确。",
+      "reusable_rule": "先查看真实schema/行，再实现适配；数组验证标记必须绑定实际回答，旧source worker/源码快照保留。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/docs/PREPARATION_20261204.md",
+        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P022",
+      "stage": "rl_backend",
+      "title": "RL锁版本与真实上游依赖/CUDA不一致",
+      "status": "BLOCKED_PRODUCTION_BACKEND_UNQUALIFIED",
+      "symptom": "旧记录Torch2.13/SGLang0.5.20，实际锁定verl commit pyproject规定Torch2.11/cu130/SGLang0.5.12；README还存在CUDA12.6说法。",
+      "root_cause": "手工锁未按同一上游源码闭包核对，latest异步文档也不自动适用旧V0。",
+      "action": "锁标BLOCKED，保存旧记录及实际pyproject SHA；独立设计原生CPU验证与后续GPU环境，不改活跃驱动/训练环境。",
+      "validation": "已读取锁定commit pyproject并存证；当前没有签发正式RL GPU兼容PASS。",
+      "reusable_rule": "锁定版本名称不是资格，环境/框架/推理engine/driver要实际统一验证。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/docs/PREPARATION_20261204.md",
+        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P023",
+      "stage": "rl_verifier",
+      "title": "容器子挂载与代码grader基础设施状态伪造边界",
+      "status": "FIXED_WITH_LOCAL_ISOLATION_TESTS",
+      "symptom": "普通bind /usr失败，随后setpriv因受限root缺少proc信息失败；仅检查stderr/退出99会被待测程序伪造infra_error。",
+      "root_cause": "源目录含锁定子挂载，capability工具依赖运行环境；不可信输出不能充当trusted readiness。",
+      "action": "递归bind并逐子挂载只读；bootstrap直接清空并核对caps、设no_new_privs及seccomp；通过独立就绪pipe判定setup，进入用户代码前关闭该FD。",
+      "validation": "正常stdin、宿主文件/环境隔离、禁网/禁fork、只读runtime、超时/输出上限与stderr/退出码spoof测试通过。只测试本地Python stdlib隔离，不声称正式安全认证或下载题目正确率。",
+      "reusable_rule": "grader infra与答案错误分开，可靠状态不能来自待测代码的输出；先测环境本身再跑候选代码。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/docs/PREPARATION_20261204.md",
+        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
+    },
+    {
+      "id": "P024",
+      "stage": "rl_rollout",
+      "title": "非方形decode因果对齐与旧策略KVcache边界",
+      "status": "CPU_PARITY_BOUNDARIES_QUALIFIED_GPU_PENDING",
+      "symptom": "增量decode的query长度1、key为历史长度，直接复用is_causal可能对齐到首key；权重更新后复用旧cache会混合策略。",
+      "root_cause": "prefill与decode几何、全局/SWA缓存和策略版本语义不同。",
+      "action": "原生cached policy使用绝对位置mask、分块prefill、SWA有限历史及参数version守卫；group queue要求所有worker确认权重SHA/version。",
+      "validation": "真实tiny YuFormer full-prefix对逐次decode、window1、GQA/QKnorm/部分RoPE/门控SWA与采样behavior logprob均通过CPU对拍；更新权重后cache拒绝。正式H800速度/worker权重传输未测。",
+      "reusable_rule": "同权重逐token概率对拍先于性能优化；异步计算不等于严格online，必须定义滞后与旧group处理。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/docs/PREPARATION_20261204.md",
+        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ]
     }
   ],
   "future_scope": "SFT/RL checks in PLAYBOOK are contracts and planned qualification, not completed training results."

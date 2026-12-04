@@ -1,5 +1,7 @@
 # YuFormer 开发指南 (AGENTS.md)
 
+> 2026-12-04 后训练并行准备已获用户授权：继续pretrain/12小时复核，同时下载治理SFT/RL数据、搭建SFT并设计/验证RL。当前新增44项CPU测试、真实候选tiny SFT20步/精确CPU恢复及tiny GRPO80步通过；正式1.52B后训练/八卡资格尚未完成。数据源worker限并发4、nice15、CUDA隐藏，状态见data/posttrain/prepared-20261204-v1/orchestrator_status.json。Infinity7文件401保留原INCOMPLETE，已用独立中文替代清单继续；新源在全清单下载后才处理。活跃后训练worker也绑定源码SHA，修复时保存旧尝试并重新启动对应源，不热改worker代码。RL旧锁经源码复核标BLOCKED，不能安装或修改活跃环境/驱动。新工作见report/POSTTRAIN_PREPARATION_STATUS_20261204.md、sft/docs/PREPARATION_20261204.md及rl/docs/INDUSTRIAL_PLAN_20261204.md。
+
 > 2026-11-23 当前事实：1.516600064B 正式八卡 pretrain 已于 11 月 15 日启动，4K stable 运行中；总预算 966254395392 labels 包含 WSD、16K 与 64K，上限 33 天。当前状态见 `report/metrics/latest_pretrain_status.json`、`report/TECHNICAL_REPORT.md` 和半日复核。下文早期的“未启动”、四卡和0.5B条目属于历史范围，不能覆盖当前生产事实。
 >
 > 用户于 2026-11-23 明确授权维护并更新 `git@github.com:yuhaoyan04/YuFormer.git`，包括提交/推送最新源码、轻量实验数据、动态技术报告，以及清理确认过期的本地文件；这项授权覆盖旧交接记录中“不提交/不推送”的限制。已通过本机隔离 GitHub CLI 以 `yuhaoyan04` 登录，首次完整快照 `b41084f` 已推送并核验远端 main；后续每次发布仍须核对实际远端 SHA。聊天连接器未切换，本仓库推送使用独立 HTTPS 凭据。不强推覆盖未知远端变更。

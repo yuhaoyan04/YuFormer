@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "purpose": "SFT_AND_RL_CANDIDATE_ACQUISITION_NOT_A_TRAINING_RELEASE",
+  "max_total_bytes": 100000000000,
+  "sources": [
+    {"id":"smoltalk","repo":"HuggingFaceTB/smoltalk","revision":"5feaf2fd3ffca7c237fc38d1861bc30365d48ffa","patterns":["data/smol-magpie-ultra/*.parquet","data/smol-constraints/*.parquet","data/smol-rewrite/*.parquet","data/smol-summarize/*.parquet"],"license":"apache-2.0","license_scope":"Only four newly generated subsets explicitly covered by upstream README","use":"sft"},
+    {"id":"ultrachat","repo":"HuggingFaceH4/ultrachat_200k","revision":"8049631c405ae6576f93f445c6b8166f76f5505a","patterns":["data/train_sft-*.parquet","data/test_sft-*.parquet"],"license":"mit","use":"sft"},
+    {"id":"openthoughts","repo":"open-thoughts/OpenThoughts-114k","revision":"bd093c3994fd54d2390985b66988ddf282a55eb6","patterns":["data/*.parquet"],"license":"apache-2.0","use":"sft"},
+    {"id":"openr1_math","repo":"open-r1/OpenR1-Math-220k","revision":"e4e141ec9dea9f8326f4d347be56105859b2bd68","patterns":["data/*.parquet"],"license":"apache-2.0","use":"sft_math"},
+    {"id":"opencoder","repo":"OpenCoder-LLM/opc-sft-stage2","revision":"7d28f40d579edd7c24402d17d0c7639f991e6f8d","patterns":["educational_instruct/*.parquet","evol_instruct/*.parquet","package_instruct/*.parquet"],"license":"mit","use":"sft_code","excluded":"mceval_instruct reserved from training to avoid evaluation-like contamination"},
+    {"id":"infinity","repo":"BAAI/Infinity-Instruct","revision":"bddc39a8feadbd679c30623197f4e736b7e75b48","patterns":["0625/*.parquet"],"license":"cc-by-sa-4.0","use":"sft_bilingual","license_scope":"Keep attributable share-alike provenance; do not relabel mixed output Apache"},
+    {"id":"coig","repo":"m-a-p/COIG-CQIA","revision":"8b55868c6168adf86c30e7ca0f782cca1c514297","patterns":["COIG-CQIA-full.jsonl"],"license":"UNKNOWN_PER_RECORD_REVIEW_REQUIRED","use":"review_only"},
+    {"id":"dapo_math","repo":"BytedTsinghua-SIA/DAPO-Math-17k","revision":"65877096c24ffa7abc4e4fa5edb95cf3413a5674","patterns":["data/*.parquet"],"license":"apache-2.0","use":"rl_math"},
+    {"id":"codeforces","repo":"open-r1/codeforces","revision":"fbe3f6e903ee854eec2e69e9d96d0306cde59baf","patterns":["data/*.parquet"],"license":"cc-by-4.0","use":"rl_code"}
+  ]
+}

@@ -1,5 +1,8 @@
 # YuFormer SFT
 
+> 2026-12-04：公开数据下载与限资源CPU治理正在推进，已新增统一metadata、源适配、磁盘去重/分组、参考SFT训练与CPU恢复对拍；真实1.52B/八卡SFT仍待资格。当前实现与限制见 [PREPARATION_20261204.md](docs/PREPARATION_20261204.md)。以下训练契约继续有效。
+
+
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放；当前先固定数据契约和审计器。
 

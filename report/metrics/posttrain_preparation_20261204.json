@@ -1,0 +1,326 @@
+{
+  "acquisition": [
+    {
+      "attempt": "preparation-20261204-v1",
+      "completed": 60,
+      "declared_total_bytes": 10611016574,
+      "errors": [
+        {
+          "error": "infinity/0625/train-00000-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00000-of-00007.parquet",
+          "source": "infinity"
+        },
+        {
+          "error": "infinity/0625/train-00001-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00001-of-00007.parquet",
+          "source": "infinity"
+        },
+        {
+          "error": "infinity/0625/train-00002-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00002-of-00007.parquet",
+          "source": "infinity"
+        },
+        {
+          "error": "infinity/0625/train-00003-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00003-of-00007.parquet",
+          "source": "infinity"
+        },
+        {
+          "error": "infinity/0625/train-00004-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00004-of-00007.parquet",
+          "source": "infinity"
+        },
+        {
+          "error": "infinity/0625/train-00005-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00005-of-00007.parquet",
+          "source": "infinity"
+        },
+        {
+          "error": "infinity/0625/train-00006-of-00007.parquet: HTTP Error 401: Unauthorized",
+          "file": "0625/train-00006-of-00007.parquet",
+          "source": "infinity"
+        }
+      ],
+      "manifest_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
+      "sources": [
+        {
+          "id": "smoltalk",
+          "license": "apache-2.0",
+          "license_scope": "Only four newly generated subsets explicitly covered by upstream README",
+          "patterns": [
+            "data/smol-magpie-ultra/*.parquet",
+            "data/smol-constraints/*.parquet",
+            "data/smol-rewrite/*.parquet",
+            "data/smol-summarize/*.parquet"
+          ],
+          "repo": "HuggingFaceTB/smoltalk",
+          "revision": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+          "use": "sft"
+        },
+        {
+          "id": "ultrachat",
+          "license": "mit",
+          "patterns": [
+            "data/train_sft-*.parquet",
+            "data/test_sft-*.parquet"
+          ],
+          "repo": "HuggingFaceH4/ultrachat_200k",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+          "use": "sft"
+        },
+        {
+          "id": "openthoughts",
+          "license": "apache-2.0",
+          "patterns": [
+            "data/*.parquet"
+          ],
+          "repo": "open-thoughts/OpenThoughts-114k",
+          "revision": "bd093c3994fd54d2390985b66988ddf282a55eb6",
+          "use": "sft"
+        },
+        {
+          "id": "openr1_math",
+          "license": "apache-2.0",
+          "patterns": [
+            "data/*.parquet"
+          ],
+          "repo": "open-r1/OpenR1-Math-220k",
+          "revision": "e4e141ec9dea9f8326f4d347be56105859b2bd68",
+          "use": "sft_math"
+        },
+        {
+          "excluded": "mceval_instruct reserved from training to avoid evaluation-like contamination",
+          "id": "opencoder",
+          "license": "mit",
+          "patterns": [
+            "educational_instruct/*.parquet",
+            "evol_instruct/*.parquet",
+            "package_instruct/*.parquet"
+          ],
+          "repo": "OpenCoder-LLM/opc-sft-stage2",
+          "revision": "7d28f40d579edd7c24402d17d0c7639f991e6f8d",
+          "use": "sft_code"
+        },
+        {
+          "id": "infinity",
+          "license": "cc-by-sa-4.0",
+          "license_scope": "Keep attributable share-alike provenance; do not relabel mixed output Apache",
+          "patterns": [
+            "0625/*.parquet"
+          ],
+          "repo": "BAAI/Infinity-Instruct",
+          "revision": "bddc39a8feadbd679c30623197f4e736b7e75b48",
+          "use": "sft_bilingual"
+        },
+        {
+          "id": "coig",
+          "license": "UNKNOWN_PER_RECORD_REVIEW_REQUIRED",
+          "patterns": [
+            "COIG-CQIA-full.jsonl"
+          ],
+          "repo": "m-a-p/COIG-CQIA",
+          "revision": "8b55868c6168adf86c30e7ca0f782cca1c514297",
+          "use": "review_only"
+        },
+        {
+          "id": "dapo_math",
+          "license": "apache-2.0",
+          "patterns": [
+            "data/*.parquet"
+          ],
+          "repo": "BytedTsinghua-SIA/DAPO-Math-17k",
+          "revision": "65877096c24ffa7abc4e4fa5edb95cf3413a5674",
+          "use": "rl_math"
+        },
+        {
+          "id": "codeforces",
+          "license": "cc-by-4.0",
+          "patterns": [
+            "data/*.parquet"
+          ],
+          "repo": "open-r1/codeforces",
+          "revision": "fbe3f6e903ee854eec2e69e9d96d0306cde59baf",
+          "use": "rl_code"
+        }
+      ],
+      "status": "DOWNLOAD_INCOMPLETE",
+      "total": 67
+    },
+    {
+      "attempt": "chinese-addon-20261204-v1",
+      "completed": 4,
+      "declared_total_bytes": 492771101,
+      "errors": [],
+      "manifest_sha256": "1471973099345d09fb5cd28805704e40b85fea179a0f4fb8105f0820f984dbf5",
+      "sources": [
+        {
+          "id": "alpaca_zh",
+          "license": "cc-by-4.0",
+          "patterns": [
+            "alpaca_gpt4_data_zh.json"
+          ],
+          "repo": "shibing624/alpaca-zh",
+          "revision": "f39db019a94f8dbea48ab30d2bdc090703284559",
+          "use": "sft_bilingual"
+        },
+        {
+          "id": "belle_zh",
+          "license": "gpl-3.0",
+          "license_scope": "Keep in an attributable separate cohort; no automatic relicensing of source files",
+          "patterns": [
+            "Belle_open_source_1M.json"
+          ],
+          "repo": "BelleGroup/train_1M_CN",
+          "revision": "a8b4ee0a0a828c8568f74b1c0e09b1367af2d8d6",
+          "use": "sft_bilingual"
+        }
+      ],
+      "status": "VERIFIED_ALL_DOWNLOADS",
+      "total": 4
+    }
+  ],
+  "checked_at": "2026-12-04T07:59:03.300450+00:00",
+  "cpu_tests": {
+    "command": "CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 PYTHONPATH=sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q sft/tests rl/tests",
+    "passed": 44,
+    "scope": "CPU implementation/boundary tests only; no1.52B production SFT/RL or GPU performance claim"
+  },
+  "formal_rl_started": false,
+  "formal_sft_started": false,
+  "global_candidate_release_completed": false,
+  "remaining": [
+    "Finish all selected accessible source workers",
+    "Global exact/near dedup, split/decontamination, SFT/RL problem separation",
+    "Locally verify mathematical/code answers and review source/license scope",
+    "Finalize mixture/length/token budgets from actual census",
+    "Qualified1.52B native checkpoint import, distributed SFT/RL and efficient rollout/GPU recovery tests"
+  ],
+  "resource_policy": {
+    "cuda_visible_devices": "",
+    "max_preprocessing_workers": 4,
+    "network_connections_per_acquisition": 2,
+    "network_mibps_per_connection": 8,
+    "rss_limit_gib_per_worker": 8,
+    "threads_per_worker": 2
+  },
+  "scope": "Snapshot of candidate data and implemented CPU mechanisms; original gated download stays incomplete, alternatives separately verified. Counts are actual source rows, not dataset names.",
+  "source_preparation": {
+    "alpaca_zh": {
+      "counts": {
+        "decision_candidate": 45663,
+        "decision_drop": 1337,
+        "indexed_candidate": 45663,
+        "source_rows": 47000
+      },
+      "outputs": {},
+      "status": "BUILDING_STRUCTURAL_CANDIDATE",
+      "updated_at": "2026-12-04T07:59:02.477205+00:00"
+    },
+    "belle_zh": {
+      "status": "PENDING"
+    },
+    "codeforces": {
+      "status": "PENDING"
+    },
+    "coig": {
+      "status": "PENDING"
+    },
+    "dapo_math": {
+      "status": "PENDING"
+    },
+    "opencoder": {
+      "counts": {
+        "decision_candidate": 400080,
+        "decision_drop": 324,
+        "exact_dialogue_duplicate": 1209,
+        "indexed_candidate": 398871,
+        "source_rows": 400404
+      },
+      "outputs": {
+        "sft.test.candidate": {
+          "file": "sft.test.candidate.jsonl",
+          "rows": 2049,
+          "sha256": "550af2c98b845035d60e240188ec421068208c27858453c46ba5ff687f96dac4"
+        },
+        "sft.train.candidate": {
+          "file": "sft.train.candidate.jsonl",
+          "rows": 394806,
+          "sha256": "d8c69bf05d280aec29b5f94c63c71ceaed80ca72127b1cdc11e5a5b9c3886f09"
+        },
+        "sft.validation.candidate": {
+          "file": "sft.validation.candidate.jsonl",
+          "rows": 2016,
+          "sha256": "3104a30346c2d1668d7455d95e02ba6f06b8fb737a0748d9a8b2422cd886aa54"
+        }
+      },
+      "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+      "updated_at": "2026-12-04T07:57:14.093049+00:00"
+    },
+    "openr1_math": {
+      "counts": {
+        "adapter_review": 201,
+        "decision_candidate": 64913,
+        "decision_drop": 28619,
+        "indexed_candidate": 64913,
+        "source_rows": 93733
+      },
+      "outputs": {
+        "sft.test.candidate": {
+          "file": "sft.test.candidate.jsonl",
+          "rows": 324,
+          "sha256": "596ec235b756fe410f84695337966c007338ddd629b35f6e18e2e0cdcf06e8eb"
+        },
+        "sft.train.candidate": {
+          "file": "sft.train.candidate.jsonl",
+          "rows": 64272,
+          "sha256": "60019a4bd6ffe02a9ffa74de6f1eeeac3ff229a4c8a368e6a43e6d773a1e694f"
+        },
+        "sft.validation.candidate": {
+          "file": "sft.validation.candidate.jsonl",
+          "rows": 317,
+          "sha256": "0b342e3208bb32c09b871fab50f388de0ca0bff4156ffd0bf9598f2eebfc288b"
+        }
+      },
+      "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+      "updated_at": "2026-12-04T07:47:37.972005+00:00"
+    },
+    "openthoughts": {
+      "counts": {
+        "decision_candidate": 93934,
+        "decision_drop": 36,
+        "decision_review": 30,
+        "indexed_candidate": 93934,
+        "indexed_review": 30,
+        "source_rows": 94000
+      },
+      "outputs": {},
+      "status": "BUILDING_STRUCTURAL_CANDIDATE",
+      "updated_at": "2026-12-04T07:59:00.237111+00:00"
+    },
+    "smoltalk": {
+      "counts": {
+        "decision_candidate": 339951,
+        "decision_drop": 49,
+        "exact_dialogue_duplicate": 126,
+        "indexed_candidate": 339825,
+        "source_rows": 340000
+      },
+      "outputs": {},
+      "status": "BUILDING_STRUCTURAL_CANDIDATE",
+      "updated_at": "2026-12-04T07:59:03.295934+00:00"
+    },
+    "ultrachat": {
+      "counts": {
+        "decision_candidate": 179701,
+        "decision_drop": 299,
+        "indexed_candidate": 179701,
+        "source_rows": 180000
+      },
+      "outputs": {},
+      "status": "BUILDING_STRUCTURAL_CANDIDATE",
+      "updated_at": "2026-12-04T07:59:00.623949+00:00"
+    }
+  },
+  "status": "POSTTRAIN_PREPARATION_IN_PROGRESS_NOT_PRODUCTION_QUALIFIED",
+  "upstream_backend_lock_status": "BLOCKED_UNQUALIFIED_INCONSISTENT_BACKEND_PAIR_AND_HOST_CUDA_REQUIREMENTS"
+}

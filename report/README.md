@@ -9,3 +9,7 @@
 ## 训练效果专项审计（2026-11-30）
 
 [工业实践与训练效果对照](INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md)：实际CE/PPL、日志尖峰与缺失的公开下游证据；包括独立曲线、指标CSV和待执行补测规范。
+
+## 后训练并行准备（2026-12-04）
+
+[动态准备状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)、[SFT数据/框架](../sft/docs/PREPARATION_20261204.md)、[工业RL方案与限制](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。CPU闭环与候选数据治理已有实际证据，正式GPU后训练仍待资格。

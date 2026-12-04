@@ -270,6 +270,9 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 公开轻量数据见 [metrics](metrics/README.md)：CSV、当前机器快照和来源 SHA。原始语料、权重、事件前缀和完整运行证据属于外部资产，未随 Git 打包。报告以实际测量为依据，未把预测工期、未执行的后训练或准备标记写成已完成结果。
 '''
     (root/'report/TECHNICAL_REPORT.md').write_text(technical, encoding='utf-8')
+    if (root/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').exists():
+        with (root/'report/TECHNICAL_REPORT.md').open('a',encoding='utf-8') as handle:
+            handle.write('\n## 并行后训练准备\n\n公开后训练数据治理、SFT/RL CPU实现及待完成资格见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。CPU机制通过不等于正式1.52B后训练或GPU吞吐通过；正式训练完成标记继续保留为false。\n')
     (root/'report/metrics/README.md').write_text('''# 轻量实验数据
 
 - [当前运行快照](latest_pretrain_status.json)：最近完整半日复核的观测，保留逐域回升和未完成项。

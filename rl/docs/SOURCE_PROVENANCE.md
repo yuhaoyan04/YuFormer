@@ -1,3 +1,5 @@
+> 2026-12-04 源码复核纠正：锁定verl commit的pyproject实际规定Torch2.11/cu130与SGLang0.5.12，不是早期记录的Torch2.13/SGLang0.5.20。backend.lock.json现为BLOCKED；旧说明不能覆盖实际源证据，也不能授权修改活跃环境/驱动。V1 latest文档不自动适用于v0.9.1/V0。
+
 # RL source provenance
 
 YuFormer 的 RL 正式主线固定为 **verl + SGLang**。确切版本写在
