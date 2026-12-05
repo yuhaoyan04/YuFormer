@@ -66,6 +66,45 @@ def test_periodic_native_cpu_state_restores_all_rng_cursors_reference_and_next_u
             else:assert p[name]==q[name]
 
 
+def journal_binding(version):
+    value={'run_sha256':'a'*64,'policy_version_before':version-1,'weight_sha256_before':'b'*64,
+        'policy_version_after':version,'tasks':{'c'*64:'d'*64}}
+    value['update_id']=hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    return value
+
+
+def test_checkpoint_binds_journal_transaction_in_payload_and_requires_explicit_resume(saved,tmp_path):
+    learner,_=saved;binding=journal_binding(learner.version);path=tmp_path/'journal-bound'
+    manifest=save_quiescent(learner,path,**KW,rollout_journal=binding)
+    assert manifest['rollout_journal']==binding
+    payload=torch.load(path/'state.pt',weights_only=True)
+    assert payload['rollout_journal']==binding
+    with pytest.raises(ValueError,match='journal binding mismatch'):
+        load_quiescent(engine(),path,**KW)
+    resumed=engine();load_quiescent(resumed,path,**KW,rollout_journal=binding)
+    assert weight_digest(resumed.model)==weight_digest(learner.model)
+
+
+def test_marker_cannot_relabel_checkpoint_to_different_rollout_transaction(saved,tmp_path):
+    learner,_=saved;binding=journal_binding(learner.version);path=tmp_path/'bound'
+    save_quiescent(learner,path,**KW,rollout_journal=binding)
+    binding['run_sha256']='e'*64
+    binding['update_id']=hashlib.sha256(json.dumps({k:v for k,v in binding.items() if k!='update_id'},
+        sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    marker=json.loads((path/'checkpoint.json').read_text());marker['rollout_journal']=binding
+    (path/'checkpoint.json').write_text(json.dumps(marker))
+    with pytest.raises(ValueError,match='payload rollout journal binding mismatch'):
+        load_quiescent(engine(),path,**KW,rollout_journal=binding)
+
+
+def test_invalid_rollout_binding_is_rejected_before_checkpoint_creation(saved,tmp_path):
+    learner,_=saved;binding=journal_binding(learner.version);binding['tasks']['c'*64]='f'*64
+    path=tmp_path/'invalid'
+    with pytest.raises(ValueError,match='checksum mismatch'):
+        save_quiescent(learner,path,**KW,rollout_journal=binding)
+    assert not path.exists()
+
+
 def test_real_concurrent_resume_preserves_policy_update_number_and_durable_accounting(saved,tmp_path):
     original,path=saved;resumed=engine();load_quiescent(resumed,path,**KW)
     result=asyncio.run(resumed.run(2))

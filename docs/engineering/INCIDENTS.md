@@ -672,8 +672,18 @@ P031新增[实际v4缓存回执](../../report/metrics/posttrain_completed_cache_
 
 **实际验证及失败保留：** 163项SFT/RL v15通过，内含14项source/selected/cross-source门禁；14项独立重建工具控制另计，不再加旧9/10/12或subtests。源TACO构建旧09a971源码及12控制在Git b316383；当前共享helper保留相同stdio指纹并支持MBPP。早期本地影响v1错误地按file-local row联接，超过组数上界后作废，v2补全file/asset得到正确93条。首次worker在输出前拒绝空WAL，旧源码/日志保留；空WAL现在stat绑定并复核完整源DB SHA，非空WAL仍拒绝。随后v3在171条处误将8MiB行限制用于32.4MB外部asset而失败；全源发现43个asset超8MiB、最大49033960字节，新版本分开64MiB外部asset与8MiB记录预算，RSS2GiB/原raw-effective准入/执行限制不变。APPS首重建漏MBPP assertions/setup而KeyError退出，原始数据及失败输出均保留，格式修复后新源已完成。
 
-**当前门禁：** 新V3 owner758333/curation758335于04:56启动全量筛选及独立审计；原V2审计PASS不覆盖P038，最终候选release继续阻塞。之后还有全池词面/语义/组件split、监督配方与GPU门禁。
+**当前门禁：** 新V3于07:43完成筛选、08:03完成独立13类声明基准契约审计，共1558716条选中记录；全部19519条RL另行重读，原93条受影响ID及blocked代码族剩余命中0。P035/P038这两个具体问题仅对新V3候选契约关闭，旧V1/V2与旧pack仍未获准入。全池词面/语义/组件split、监督配方、最终pack与GPU门禁继续OPEN。见[修复复核](../../report/metrics/repaired_v3_code_reward_resolution_20261205_v1.json)。
 
 **复用：** raw事件/唯一记录/最终选中记录分开核对；RL去重维护prompt与奖励定义/判定/来源。跨分片以完整file/revision/row联接并核验组数上界。外部测试包与JSONL行分开预算，不能以重跑抹去异常。
 
 证据：[真实影响](../../report/metrics/taco_duplicate_reward_variants_20261205_v2.json)、[当前工具控制](../../report/metrics/code_reward_variant_cpu_20261205_v4.json)、[TACO重建](../../report/metrics/taco_reward_variant_reconciliation_20261205_v4.json)、[APPS/MBPP重建](../../report/metrics/code_reward_variant_reconciliation_20261205_v3.json)、[完整题族索引](../../report/metrics/reconciled_code_source_family_index_20261205_v1.json)、[外部asset盘点](../../report/metrics/taco_external_asset_byte_inventory_20261205_v1.json)、[说明](../../rl/docs/CODE_REWARD_VARIANTS_20261205.md)。
+
+## P039 真实故障诊断脚本重复消费resume确认被框架拒绝
+
+**症状及根因：** 首次持久任务强杀诊断v1的restore helper已经完成权重ACK，更新helper又调用resume，被框架保护拒绝。不是正式RL或pretrain故障。保留失败目录及旧源码SHA dd97013d9e96a5aef26ec627f96e060bb3bf7cd9548a49e5ef8b9d80e09a1f22，仅修正诊断调用，不放宽恢复API。
+
+**实际验证：** v2两种actor故障边界，共6次真实自有CPU子进程SIGKILL；每种含worker提交前/后及actor故障。实际native旧checkpoint恢复后重放一次更新，新checkpoint已完成时只补记消费。对不中断控制参数差0、Adam状态精确一致，最终版本2。耗时28.8156秒，tiny控制并非能力/生产吞吐。主CPU184项59.37秒通过，目标52项是其子集。见[说明](../../rl/docs/DURABLE_DELIVERY_20261205.md)和[实测](../../report/metrics/rl_durable_delivery_cpu_20261205_v2.json)。
+
+**边界及复用：** SQLite WAL要求本机文件系统及已验证版本，当前3.53.1，拒绝NFS。任务持久化、actor checkpoint与消费日志必须绑定；恢复/ACK由唯一调用者消费。长期online producer、GPU/native DCP、非零lag、多节点和断电恢复尚未合格。
+
+P031补记：实际v6只对已关闭旧V2选中JSONL逐文件advice，驻留11506757632→0、文件/stat不变；[回执](../../report/metrics/posttrain_completed_cache_advice_20261205_v6.json)。v7 helper错误引用旧V2 controller，在SHA断言即拒绝，未fsync/fadvise或发信号；自然余量随后满足原16/32GiB门槛，不把此失败记成完成缓存回收。

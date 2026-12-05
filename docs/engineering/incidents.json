@@ -644,19 +644,19 @@
       ],
       "followups": [
         {
-          "reviewed_at": "2026-11-23T12:51:56.040119+00:00",
+          "evidence": "report/PRETRAIN_DOMAIN_VALIDATION_FOLLOWUP_20261123T1246.md",
           "observation": "62000/64000 books loss为2.613039732/2.610648870，均低于56000的2.617864370；原回升事实保留，根因未定，不称为代码修复。",
-          "evidence": "report/PRETRAIN_DOMAIN_VALIDATION_FOLLOWUP_20261123T1246.md"
+          "reviewed_at": "2026-11-23T12:51:56.040119+00:00"
         },
         {
-          "reviewed_at": "2026-11-24T00:46:27.565310+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261124T0046.md",
           "observation": "68000 books loss为2.604212284，低于64000的2.610648870及56000的2.617864370；66000曾小幅回升。只记录后续测量，原事故与未知根因保留。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261124T0046.md"
+          "reviewed_at": "2026-11-24T00:46:27.565310+00:00"
         },
         {
-          "reviewed_at": "2026-11-26T00:46:28.827005+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261126T0046.md",
           "observation": "80000→82000→84000 books loss为2.586742878→2.588207722→2.588283300，累计+0.059551%；小幅连续回升保留观察，未改配方或确定根因。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261126T0046.md"
+          "reviewed_at": "2026-11-26T00:46:28.827005+00:00"
         }
       ]
     },
@@ -694,69 +694,69 @@
       ],
       "followups": [
         {
-          "reviewed_at": "2026-11-24T00:46:27.565310+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261124T0046.md",
           "observation": "68000九域和聚合均低于64000/66000；相对64000聚合-0.565465%，code/math/multilingual分别-1.048489%/-0.585728%/-1.379715%。本次半日运行复核PASS，原attention不改写；未进行配方干预，不宣称因果修复。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261124T0046.md"
+          "reviewed_at": "2026-11-24T00:46:27.565310+00:00"
         },
         {
-          "reviewed_at": "2026-11-25T12:46:37.393748+00:00",
+          "evidence": "report/PRETRAIN_MULTILINGUAL_VALIDATION_FOLLOWUP_20261125T1246.md",
           "observation": "76000→78000→80000 multilingual loss为2.502657413→2.508134604→2.524358034，累计+0.867103%；相邻四窗实际输入份额1.986%–2.000%，未见粗域供给大幅下降。323份控制记录/8078个LR标量通过；域内组成与质量变化根因仍未知，原attention保留。",
-          "evidence": "report/PRETRAIN_MULTILINGUAL_VALIDATION_FOLLOWUP_20261125T1246.md"
+          "reviewed_at": "2026-11-25T12:46:37.393748+00:00"
         },
         {
-          "reviewed_at": "2026-11-26T00:46:28.827005+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261126T0046.md",
           "observation": "84000 multilingual loss2.497805357，较80000下降1.051859%；code较80000回升0.362229%，聚合下降0.234692%。339份控制记录/8478个实际LR标量通过。原multilingual回升事实保留，未宣称因果修复；本次books/code仍为开放观察。之前72000..80000的只读粗域计数不外推为新窗口的实测。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261126T0046.md"
+          "reviewed_at": "2026-11-26T00:46:28.827005+00:00"
         },
         {
-          "reviewed_at": "2026-11-27T00:46:29.572923+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261127T0046.md",
           "observation": "88000→90000→92000 code loss为1.080573082→1.087672710→1.082257390，multilingual为2.479354143→2.484278679→2.479458809。最新均低于90000，但相对88000分别+0.155872%/+0.004221%；聚合相对88000下降0.100136%。370份断点控制记录、9276个实际LR标量、稳定阶段游标及固定验证前缀通过，未找到配置/恢复错误；固定64样本不提供此处置信区间，原因仍未知。保持原attention，继续冻结训练并在下一12小时复核，不变更最终质量门禁；旧窗口语料计数不外推为新窗口实测。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261127T0046.md"
+          "reviewed_at": "2026-11-27T00:46:29.572923+00:00"
         },
         {
-          "reviewed_at": "2026-11-29T00:46:27.907831+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261129T0046.md",
           "observation": "104000→106000→108000 code loss为1.073017836→1.070905805→1.073350906，最新相对104000回升0.031041%；聚合持续下降到2.250511646，相对104000下降0.095308%。434份原生控制记录、10872个实际LR标量和stable游标/固定验证前缀通过，未发现对应配置/恢复错误。固定64样本未给出此处置信区间，不宣称只是噪声；原因仍未知，保持attention、冻结配方和后续最终能力门禁，下一半日复核继续跟进。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261129T0046.md"
+          "reviewed_at": "2026-11-29T00:46:27.907831+00:00"
         },
         {
-          "reviewed_at": "2026-11-29T12:46:34.080447+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261129T1246.md",
           "observation": "108000→110000→112000 multilingual loss为2.452869892→2.451836109→2.466279507，最新相对108000回升0.546691%。聚合相对108000下降0.067325%，相对110000上升0.010846%；两个参照分别保留。450份原生控制记录、11272个实际LR标量、stable游标和固定验证前缀通过，未发现对应配置/恢复错误；旧72000..80000输入计数不能证明新窗口域内组成。固定64样本无此处置信区间，根因仍未知，保持attention及冻结配方，下一半日复核继续跟进，最终质量门禁不变。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261129T1246.md"
+          "reviewed_at": "2026-11-29T12:46:34.080447+00:00"
         },
         {
-          "reviewed_at": "2026-11-30T12:46:27.623783+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261130T1246.md",
           "observation": "120000相对116000，academic/code/multilingual分别回升0.043167%/0.014047%/0.215487%；code和multilingual最新均低于118000。聚合2.243932009→2.244335890→2.242680550，最新相对窗口起点下降0.055771%。482份断点控制记录、12070个实际LR标量、stable游标及固定验证前缀通过；未发现对应配置/恢复错误，根因仍未知。固定64样本不提供此处置信区间，保持attention和冻结配方，不把旧域计数当作新窗口实测，下一半日复核跟进；最终质量门禁不变。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261130T1246.md"
+          "reviewed_at": "2026-11-30T12:46:27.623783+00:00"
         },
         {
-          "reviewed_at": "2026-12-01T00:47:22.110502+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261201T0046.md",
           "observation": "124000相对120000，code/math/qa回升0.046285%/0.358989%/0.060931%；math120000→122000→124000 loss为1.816120386→1.818130374→1.822640061，连续两次回升。聚合2.242680550→2.241503716→2.241186857持续下降。498份断点控制记录、12470个实际LR标量、stable游标与固定验证前缀核验通过，未找到对应配置/恢复错误。质量变化根因未知，固定64窗口没有此处置信区间；保持attention、冻结配方和最终门禁，下一半日继续跟进。P019公开下游评测缺口仍未补齐，不用低PPL代替任务成绩。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261201T0046.md"
+          "reviewed_at": "2026-12-01T00:47:22.110502+00:00"
         },
         {
-          "reviewed_at": "2026-12-01T12:46:31.094903+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261201T1246.md",
           "observation": "128000相对124000，books/chinese/code分别回升0.153755%/0.136560%/0.014362%。books2.550963163→2.551352978→2.554885387连续两次回升；math1.822640061→1.818475723→1.816257954连续改善，原math回升事实保留。聚合2.241186857→2.238706589→2.240053654，相对窗口起点改善但相对前一次回升。514份断点控制记录、12868个实际LR标量及stable游标/source/固定验证前缀通过；未识别配置/恢复错误，根因未知，不归为噪声，不用原窗口计数推断新窗口混合；保持attention、冻结配方和最终能力门禁，下一半日继续观察。P019下游成绩/逐文档CI缺口仍在。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261201T1246.md"
+          "reviewed_at": "2026-12-01T12:46:31.094903+00:00"
         },
         {
-          "reviewed_at": "2026-12-02T12:46:40.588249+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261202T1246.md",
           "observation": "132000→134000→136000 encyclopedia loss为2.291595459→2.292120457→2.292372704，连续两次回升、累计0.033917%。聚合2.235051632→2.234683514→2.233671427持续下降，其余八域最新低于132000。546份断点控制记录、13668个实际LR标量及stable游标/source/固定验证前缀通过；未识别配置/恢复错误，质量变化原因未知。保留attention，不归因噪声；64窗口点估计无逐文档CI，公开下游仍未测，继续冻结配方和最终门禁，下一半日跟进。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261202T1246.md"
+          "reviewed_at": "2026-12-02T12:46:40.588249+00:00"
         },
         {
-          "reviewed_at": "2026-12-03T12:46:41.519398+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261203T1246.md",
           "observation": "140000→142000→144000聚合loss为2.230554104→2.231183052→2.230868816，最新低于前一次但相对窗口起点回升0.014109%，不能写聚合持续改善。books/code/encyclopedia/multilingual分别相对起点回升0.044787%/0.027171%/0.049355%/0.365009%；multilingual2.422598600→2.426549435→2.431441307连续回升。578份断点控制记录、14466个实际LR标量与stable游标/source/固定验证前缀通过，未识别配置/恢复错误；根因未知。保留attention，不把固定64窗口的点估计归因噪声；下一半日跟进，配方和最终门禁保持冻结。P019公开下游和逐文档CI仍未补齐。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261203T1246.md"
+          "reviewed_at": "2026-12-03T12:46:41.519398+00:00"
         },
         {
-          "reviewed_at": "2026-12-04T00:46:39.544154+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261204T0046.md",
           "observation": "144000→146000→148000聚合loss为2.230868816→2.229171038→2.229172707，最新相对起点改善0.076029%，相对前一次略高，不写逐次单调改善。multilingual2.431441307→2.418074131→2.421377897，最新低于144000，旧回升事实保留；code1.059831262→1.059846878→1.061350346连续回升，累计0.143333%；books/encyclopedia相对起点回升0.023608%/0.030510%。594份断点控制记录、14866个LR标量及stable游标/source/固定验证前缀通过，未识别配置/恢复错误，根因未知。保留attention、固定64窗口点估计限制和P019下游缺口，继续冻结配方及最终门禁，下一半日跟进。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261204T0046.md"
+          "reviewed_at": "2026-12-04T00:46:39.544154+00:00"
         },
         {
-          "reviewed_at": "2026-12-04T12:46:41.290133+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261204T1246.md",
           "observation": "148000→150000→152000聚合loss为2.229172707→2.229192019→2.227047682，最新相对窗口起点下降0.095328%，相对前一次亦下降；不是此前窗口的单调趋势证明。multilingual2.421377897→2.435774326→2.422115088，最新低于150000但较148000回升0.030445%；qa2.245948315→2.245728970→2.245984316，较148000回升0.001603%。此前code连续回升后，152000降至1.057604551，保留历史事实，不宣称原因已修复。610份原生控制记录、15264个实际LR标量及stable游标/source/固定验证前缀通过；未识别配置/恢复错误，根因未知。固定64窗口无逐文档CI，P019公开下游缺口保留；保持attention、冻结配方与最终能力门禁，下一半日继续跟进。",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261204T1246.md"
+          "reviewed_at": "2026-12-04T12:46:41.290133+00:00"
         }
       ],
       "follow_up_notes": [
@@ -979,18 +979,19 @@
       "symptom": "global归并完成后CPU pipeline v1从11:30等待至11:47，所有子任务PENDING，raw headroom低于32GiB。",
       "root_cause": "cgroup v1 limit约1.95TB、usage约1.93TB包含约1.85TB cache；clean inactive file约244GB，单看limit-usage无法区分工作集和可回收缓存。并非实际OOM，oom_kill0，failcnt4延续旧值。",
       "action": "先停止无子任务的owner并保存源码/配置/诊断；V2要求raw16GiB、effective32GiB，最多16GiB信用来自clean inactive file四分之一，扣除dirty/writeback/shmem；不计active file，不写drop_caches，不改变生产训练。",
-      "validation": "5项CPU边界测试通过：clean inactive信用、有cache但raw不足、dirty/active不抵扣、under_oom拒绝、v2 shmem及unbounded拒绝。真实诊断raw19859099648/effective37038968832字节可准入；新attempt执行情况见动态报告。",
+      "validation": "5项CPU边界测试通过：clean inactive信用、有cache但raw不足、dirty/active不抵扣、under_oom拒绝、v2 shmem及unbounded拒绝。真实诊断raw19859099648/effective37038968832字节可准入；新attempt执行情况见动态报告。 2026-12-05 v6仅已完成且无fd/maps/非保护inode的旧V2选中JSONL，fincore11506757632→0、文件/stat保留。v7辅助脚本误引用旧V2 controller，在SHA断言处拒绝，未fsync/fadvise或发信号；失败保留，不假称回收。随后自然余量在原门槛下准入。",
       "reusable_rule": "内存准入同时看raw margin、可回收边界、脏页和OOM计数；RSS不能简单相加，kernel缓存不能全当可用或全当不可用；限制信用并保留独立raw floor。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/tests/test_cpu_pipeline_resources.py",
-        "https://docs.kernel.org/admin-guide/cgroup-v1/memory.html"
+        "https://docs.kernel.org/admin-guide/cgroup-v1/memory.html",
+        "report/metrics/posttrain_completed_cache_advice_20261205_v6.json"
       ],
       "followups": [
         {
           "checked_at": "2026-12-04T13:44:05.426385+00:00",
-          "observation": "curation完成后其18,463,838,208字节本机scratch SQLite缓存使raw余量仅12.15GB，继续保持原门槛。验证worker退出0后仅对该文件fsync+POSIX_FADV_DONTNEED，文件stat不变；cgroup usage1937853763584→1918987018240（含并发影响），failcnt4/oom_kill0不变。独立audit随后启动。不写drop_caches、不触及生产训练mmap。",
-          "evidence": "report/metrics/posttrain_preparation_20261204.json"
+          "evidence": "report/metrics/posttrain_preparation_20261204.json",
+          "observation": "curation完成后其18,463,838,208字节本机scratch SQLite缓存使raw余量仅12.15GB，继续保持原门槛。验证worker退出0后仅对该文件fsync+POSIX_FADV_DONTNEED，文件stat不变；cgroup usage1937853763584→1918987018240（含并发影响），failcnt4/oom_kill0不变。独立audit随后启动。不写drop_caches、不触及生产训练mmap。"
         }
       ],
       "follow_up_notes": [
@@ -1053,11 +1054,11 @@
       "id": "P035",
       "stage": "posttrain_benchmark_coverage",
       "title": "原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠",
-      "status": "BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED",
+      "status": "RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY",
       "symptom": "新增27960条MMLU/MMLU-Pro含dev/validation/test参考；旧候选池前2万记录已发现52条重叠（50RL训练DAPO、2SFT训练OpenR1），之后全池扫描继续。",
       "root_cause": "去污染只覆盖清单内基准；原11类清单未含MMLU/MMLU-Pro，契约计数和packing PASS不能证明更宽评测无泄漏。",
       "action": "下载固定revision7文件，仅benchmark_reference；新增question adapter与负对照测试。全1018347选中记录独立只读扫描，保存命中来源/样本ID/参考ID，禁止旧pack准入。V2源归并/curation配置纳入两基准及TACO，再做独立完整审计；原candidate产物不回写伪造旧门禁。",
-      "validation": "5条跨RL/SFT的命中逐一从原parquet行与curated JSONL重读，所有参考完整规范问题都出现在实际消息内，不只anchor误判。145SFT/RL CPU测试55.25s通过，新增两参考question反例；全49文件1018347选中记录扫描已完成，11506条策略命中需复核/隔离：11411SFT train、50RL train、45heldout；不能将全部保守规则命中称作已确认语义污染。新V2治理/独立审计尚未完成，不称修复通过。独立CPU候选controller6项实际子进程/错误门禁测试通过。",
+      "validation": "5条跨RL/SFT的命中逐一从原parquet行与curated JSONL重读，所有参考完整规范问题都出现在实际消息内，不只anchor误判。145SFT/RL CPU测试55.25s通过，新增两参考question反例；全49文件1018347选中记录扫描已完成，11506条策略命中需复核/隔离：11411SFT train、50RL train、45heldout；不能将全部保守规则命中称作已确认语义污染。新V2治理/独立审计尚未完成，不称修复通过。独立CPU候选controller6项实际子进程/错误门禁测试通过。 2026-12-05T08:03:20 V3全量筛选及独立13类声明基准契约审计实际完成；1558716条选中记录，SFT train1529958、RL train19150。全部19519条RL再查原93条ID和blocked代码族，剩余0。旧V1/V2与旧pack仍不准入；完整语义/关系组件/配方/pack/GPU release单独OPEN。",
       "reusable_rule": "冻结训练release同时冻结完整heldout覆盖清单；新增评测任务必须回查全训练候选，已pack不等于可训练。扩展覆盖发现命中要新建候选并复审，不能仅更新参考清单后继承旧PASS。",
       "evidence": [
         "report/metrics/expanded_benchmark_overlap_confirmation_20261204_v1.json",
@@ -1065,11 +1066,13 @@
         "report/metrics/posttrain_cpu_qualification_20261204_v12.json",
         "sft/configs/posttrain_benchmark_expansion_v1.json",
         "sft/configs/posttrain_extension_pipeline_v2.json",
-        "report/metrics/posttrain_additional_benchmark_audit_20261204_v1.json"
+        "report/metrics/posttrain_additional_benchmark_audit_20261204_v1.json",
+        "report/metrics/repaired_v3_code_reward_resolution_20261205_v1.json"
       ],
       "follow_up_notes": [
         "全池扫描完成17:05:59，命中11506；原11类PASS与新13类范围区分。V2候选controller3684945按完成依赖/内存门槛自动排队，禁止自动pack/GPU/release。"
-      ]
+      ],
+      "historical_status": "BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED"
     },
     {
       "id": "P036",
@@ -1108,11 +1111,11 @@
       "id": "P038",
       "stage": "rl_reward_source_variants",
       "title": "代码奖励源按prompt去重遗漏测试及判定变体",
-      "status": "SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING",
+      "status": "RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY",
       "symptom": "TACO25443原始处理事件对应SQLite24835唯一对话，相差608。534个重复prompt组中440组有效测试序列化不同，44组candidate/review判定不同。V2已选涉及90条RL train、3条validation，其中19/1条来自混合判定组；尚无正式RL训练。",
       "root_cause": "prepare_code_rewards.py对完整messages设UNIQUE并INSERT OR IGNORE，但逐行输出保留所有原始事件；下游只消费SQLite首条，未携带其它重复记录的reward asset、判定与来源。相同prompt不足以证明奖励测试等价；不同测试也不自动证明语义矛盾。",
       "action": "源重建保留全部变体；TACO24835唯一中440组review，99原candidate降review，最终3122candidate/21713review；APPS/MBPP5464唯一，701candidate不变。consumer强制重建marker/DB和输出SHA/计数；有效contract包含stdio tests或MBPP assertions+setup。跨源canonical不同奖励和已有冲突族也隔离，审计独立从全部来源重建索引及复核选中asset。V3新curation+audit已启动，不自动release。",
-      "validation": "12项CPU反例通过，包括测试冲突、判定冲突、仅reference不同不误当测试冲突、完整来源保留、旧SQLite与原始输出身份/计数、文件/path/预算及WAL检查。真实重建PID749097/startticks1165404764于04:18启动，结果待核验。早期影响诊断错误地仅按file-local source_row联接，发现mixed计数超过组上限后作废v1；v2以source_file+row及asset核验得到93条。第一次worker在输出前保守拒绝0字节WAL，旧源码及失败日志保留；非空WAL仍拒绝，空WAL也绑定stat并重核源数据库SHA。 v3在171条处误把8MiB行限制用于外部asset而失败；盘点43个asset超8MiB，最大49033960字节，新v4分开64MiB外部asset与8MiB记录预算，RSS2GiB/原内存门槛/代码执行限制不变。 当前最终163项SFT/RL v15通过，含14项源/选中/跨源门禁；14项独立重建工具控制另计，旧9/10/12不累计。TACO真实源04:31完成，旧源码Git b316383绑定09a971；APPS首attempt因漏MBPP assertions/setup格式失败，保留后新v3于04:48完成。新共享helper绑定两类contract，独立全源25517canonical族/452隔离。V3 owner758333、curation758335于04:56启动，终态审计待完成。",
+      "validation": "12项CPU反例通过，包括测试冲突、判定冲突、仅reference不同不误当测试冲突、完整来源保留、旧SQLite与原始输出身份/计数、文件/path/预算及WAL检查。真实重建PID749097/startticks1165404764于04:18启动，结果待核验。早期影响诊断错误地仅按file-local source_row联接，发现mixed计数超过组上限后作废v1；v2以source_file+row及asset核验得到93条。第一次worker在输出前保守拒绝0字节WAL，旧源码及失败日志保留；非空WAL仍拒绝，空WAL也绑定stat并重核源数据库SHA。 v3在171条处误把8MiB行限制用于外部asset而失败；盘点43个asset超8MiB，最大49033960字节，新v4分开64MiB外部asset与8MiB记录预算，RSS2GiB/原内存门槛/代码执行限制不变。 当前最终163项SFT/RL v15通过，含14项源/选中/跨源门禁；14项独立重建工具控制另计，旧9/10/12不累计。TACO真实源04:31完成，旧源码Git b316383绑定09a971；APPS首attempt因漏MBPP assertions/setup格式失败，保留后新v3于04:48完成。新共享helper绑定两类contract，独立全源25517canonical族/452隔离。V3 owner758333、curation758335于04:56启动，终态审计待完成。 2026-12-05T08:03:20 V3全量筛选及独立13类声明基准契约审计实际完成；1558716条选中记录，SFT train1529958、RL train19150。全部19519条RL再查原93条ID和blocked代码族，剩余0。旧V1/V2与旧pack仍不准入；完整语义/关系组件/配方/pack/GPU release单独OPEN。",
       "reusable_rule": "分别对账raw事件、唯一记录和最终选中记录。RL同prompt去重要显式保留reward定义、判定及来源变体；冲突先隔离。行号必须与source file/revision组合，禁止仅凭局部row id跨分片联接。",
       "evidence": [
         "report/metrics/taco_duplicate_reward_variants_20261205_v2.json",
@@ -1122,8 +1125,28 @@
         "report/metrics/taco_reward_variant_reconciliation_20261205_v4.json",
         "report/metrics/code_reward_variant_reconciliation_20261205_v3.json",
         "report/metrics/reconciled_code_source_family_index_20261205_v1.json",
-        "sft/src/yuformer_sft/reward_sources.py"
-      ]
+        "sft/src/yuformer_sft/reward_sources.py",
+        "report/metrics/repaired_v3_code_reward_resolution_20261205_v1.json"
+      ],
+      "historical_status": "SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING"
+    },
+    {
+      "action": "保留失败目录及旧源码SHA dd97013d9e96a5aef26ec627f96e060bb3bf7cd9548a49e5ef8b9d80e09a1f22，仅修正资格调用以显式复用已确认静止状态，不放宽核心API。",
+      "evidence": [
+        "rl/docs/DURABLE_DELIVERY_20261205.md",
+        "rl/src/yuformer_rl/durable_rollouts.py",
+        "tools/qualify_rl_durable_delivery.py",
+        "report/metrics/rl_durable_delivery_cpu_20261205_v2.json",
+        "report/metrics/posttrain_cpu_qualification_20261205_v16.json"
+      ],
+      "id": "P039",
+      "reusable_rule": "恢复和权重ACK只能由一个明确所有者消费；actor更新与任务消费以checkpoint绑定连接，旧checkpoint恢复后才允许重放，完整新checkpoint只补记消费。存储幂等不自动证明optimizer只执行一次。",
+      "root_cause": "资格脚本restore helper已经完成恢复权重ACK，更新helper又重复执行resume；框架正确拒绝二次消费。",
+      "stage": "rl_durable_delivery_qualification",
+      "status": "QUALIFIER_FIXED_REAL_CPU_CRASH_CONTROLS_PASS_PRODUCTION_INTEGRATION_PENDING",
+      "symptom": "首次真实持久投递强杀控制v1在恢复native checkpoint后重复publish(resume=True)，触发已消费恢复状态保护。没有正式RL/pretrain受影响。",
+      "title": "真实故障诊断脚本重复消费resume确认被框架拒绝",
+      "validation": "真实v2两种actor边界各包含worker提交前/后及actor故障，共6次自有CPU子进程SIGKILL；参数差0、Adam状态精确一致。主CPU184项59.37s通过；目标52项是其子集。持久单机SQLite WAL需本机FS和>=3.51.3，实际3.53.1。不是生产长期online服务/GPU/native DCP/断电/非零lag资格。"
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

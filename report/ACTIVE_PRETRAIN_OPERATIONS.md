@@ -340,3 +340,12 @@ NEW ACTIVE OWNER: tools/run_posttrain_candidate_stages.py PID758333/startticks11
 ALLsft/src/**/*.py, merge/curate/audit scripts, V3configs/schema/memorypolicy/controller NOWFROZEN untilnewDAGend. Do NOTfix moreinsidewhileit runs. Docs/exporters/independentnewtools maychange. Originalpretrain source/env/data/generation and391protectedinputs neverchanged, noGPU queriedthisround. Nextpretraincompletecheckunchanged2026-12-05T12:46:12.619001UTC. AfterV3audit actualPASS, standalone supervisionprofile andfulllexicalgraph docsnowpointV3, thensemantic/component-split/actualtargetrecipe32Kshortreplay/finalpack/GPU/basehandoffgates. Ifauditwaitsmemoryaftercuration, onlyclosedownselectionSQLite cacheadvice afterverifiedchild0/nofd/maps/nonprotectedinodes, no selected/liveinput/pretrain cache. Keep sessionopen/lowtokenwait; nofinalafterpublication.
 
 Publication stillpending newmainchanges/docs/metrics beyondlocalb316383; remote verified0d513a7. Needcurrentrepositoryaudit/linkcheck,391protectedcheck, stage onlycode+smallreceipts (no corpora/SQLite/assets/credentials), commit/pushallthen verifyactualremoteSHA andcleanworktree. Maintainhelper cannotrepublishsame00:46reviewwithnewWIP; usemanualfollowup asbefore. NextCPUstagecheck canwaitseveralhours (~09UTC), nohighfrequencypoll; originalPT fullcheck12:46 only.
+
+
+### 2026-12-05 08:30UTC 后训练实测接力（不触发pretrain轮询）
+
+V3新筛选及独立13类声明基准契约审计于08:03完成，1558716选中；SFT训练1529958、RL训练19150。全部19519条RL再次核查原93个受影响ID与受阻题族，0残留。P035/P038仅对新V3候选契约关闭，旧产物仍未获准入。全池监督盘点08:19完成，8K/32K中文标签记录目标份额6.82%/0.97%，非精确中文token；最终配方尚未冻结。
+
+RL持久投递实测v2通过，6次自有CPU子进程SIGKILL，真实恢复后参数差0/Adam精确相同；主CPU184项59.37s通过，52目标为子集。首次脚本重复resume失败保留P039。长期journaled online producer和GPU/native DCP仍未合格，不触碰pretrain资源。
+
+全池词面near-review PID766897/startticks1166838705于08:17开始；状态data/posttrain/near-review-20261205-v1/near_review_status.json，SFT全部src/tool/config/input仍冻结。profile766896已终态，无需重复启动。下一pretrain完整复核仍12:46:12.619001UTC，不因CPU里程碑高频检查GPU。发布SHA以data/health/repository-publication-20261123.json实际远端核验为准。

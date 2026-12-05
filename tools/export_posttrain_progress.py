@@ -79,6 +79,10 @@ def main(args):
     repair_pipeline=snapshot('extension-pipeline-20261205-v3/controller_status.json')
     repaired_curated=snapshot('curated-20261205-v3/curation_status.json')
     repaired_audit=snapshot('curated-20261205-v3.contract-audit.json')
+    repaired_resolution=snapshot('qualifications/repaired-v3-code-reward-resolution-20261205-v1.json')
+    delivery=snapshot('qualifications/rl-durable-delivery-20261205-v2.json')
+    full_supervision=snapshot('supervision-profile-20261205-v1/supervision_profile_status.json')
+    full_near=snapshot('near-review-20261205-v1/near_review_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -126,20 +130,19 @@ def main(args):
         'reconciled_code_family_index':({k:v for k,v in reward_family_index.items() if k!='blocked_family_ids'} if reward_family_index else None),
         'reward_repair_candidate_pipeline':repair_pipeline,
         'reward_repaired_curated_pool':repaired_curated,'reward_repaired_candidate_audit':repaired_audit,
+        'repaired_v3_reward_resolution':repaired_resolution,'rl_durable_delivery_cpu':delivery,
+        'full_pool_supervision_profile':full_supervision,'full_pool_lexical_near_review':full_near,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
         'production_sft_started':False,'production_rl_started':False,'final_data_release_issued':False,
-        'remaining_gates':['independent selected-pool reservation/schema/hash audit; full-pool curation scans completed',
-            'expanded MMLU/MMLU-Pro overlap recuration and whole-pool independent audit; baseline candidate packs not approved',
-            'reward-test/decision duplicate variants quarantined and fresh curation/audit; P038 baseline V2 selected RL not approved',
-            'broader near-duplicate/semantic/content review beyond completed declared canonical scans',
+        'remaining_gates':['broader near-duplicate/semantic/content and component-split review beyond completed V3 declared canonical scans',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
-            'online RL GPU/native distributed transport/load/recovery and capability evaluation; in-flight queue replay not qualified',
+            'long-running journaled online producer integration; GPU/native distributed transport/load/recovery and capability evaluation',
             '32K SFT short-replay curriculum with frozen mixture and GPU qualification']}
-    if candidate_audit and candidate_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE':
-        public['remaining_gates']=public['remaining_gates'][1:]
+    if not (repaired_audit and repaired_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE' and repaired_resolution and repaired_resolution['remaining_old_or_blocked_matches']==0):
+        public['remaining_gates'].insert(0,'repaired V3 complete curation/independent contract audit and reward-conflict exclusion')
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     passed=sum(a['completed'] for a in acquisitions);total=sum(a['total'] for a in acquisitions)
     lines=['# 后训练并行准备进度（2026-12-04）','',f"采样时间：{public['sampled_at']}。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。",'',
@@ -169,34 +172,38 @@ def main(args):
         lines += ['', '0625实际中文上游标签仅8077/659808（1.224%），不能把目录级中英标签当成中文补充已达标。7M_core原始子来源19个，保留逐记录来源元数据并待许可/质量复核；Gen原始source=Subjective。']
     for name,variant in variants.items():
         if variant:lines += ['',f"{name}结构处理：{variant['status']}，已处理{variant.get('counts',{}).get('source_rows',0):,}/{variant.get('expected_parquet_rows',0):,}行；独立source_id，不与0625混为一份来源配额。"]
-    if additional_benchmarks:lines += ['',f"新增MMLU/MMLU-Pro全池扫描：{additional_benchmarks['status']}，当前计数{json.dumps(additional_benchmarks.get('counts',{}),sort_keys=True)}。已实证存在旧候选训练题与heldout完整正文重叠，P035保持BLOCKED并需新一轮curation；现有packing计数PASS不等于数据可训练。非终态计数只是已扫描前缀。"]
+    if additional_benchmarks:lines += ['',f"新增MMLU/MMLU-Pro全池扫描：{additional_benchmarks['status']}，当前计数{json.dumps(additional_benchmarks.get('counts',{}),sort_keys=True)}。已实证存在旧候选训练题与heldout完整正文重叠，旧候选被阻塞；新V3修复状态见后文，旧packing计数PASS不等于数据可训练。非终态计数只是已扫描前缀。"]
     if extension_pipeline:lines += ['',f"扩展候选流水线：{extension_pipeline['status']}；依次等待全部补充源→全局归并→加入TACO及13类基准的curation→独立契约审计。全部源码/config按SHA冻结、父进程start ticks核验、raw/effective内存准入守卫；不会自动pack或启动GPU/签发release。新增行数caps只是候选筛选上限，正式目标token配方仍未冻结。"]
     if expanded_global:lines += ['',f"当前global-20261204-v2：{expanded_global['status']}；当前输入{expanded_global.get('counts',{}).get('input_unique_records',0):,}条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。"]
     if expanded_curated:lines += ['',f"当前curated-20261204-v2：{expanded_curated['status']}；当前计数{json.dumps(expanded_curated.get('counts',{}),sort_keys=True)}。"]
     if expanded_audit:lines += ['',f"扩展V2独立契约审计：{expanded_audit['status']}。该审计不代替语义质量、token配方与GPU门禁。"]
     if auxiliary:lines += ['',f"独立辅助工具{auxiliary['passed']}项CPU反例通过：{auxiliary['near_review_tests']}项近重复审查、{auxiliary['candidate_controller_tests']}项候选DAG；后者已包含在22中，不能再加此前6项。它们与{q['passed']}项SFT/RL检查分开统计。"]
-    if supervision:lines += ['',f"监督权重盘点工具：{supervision['passed']}项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池盘点仍待新候选及独立审计后执行；它们与{q['passed']}项SFT/RL及22项既有辅助检查分别统计。"]
-    if reward_variant_impact:lines += ['',f"**P038额外阻塞：** TACO raw25443→SQLite唯一24835，608条差额；440组有效测试不同、44组candidate/review判定不同。V2选中影响RL train {reward_variant_impact['counts']['selected_conflict_train']}条、validation {reward_variant_impact['counts']['selected_conflict_validation']}条，未正式训练。不同测试不等于已证实语义矛盾，仍需保留来源并先隔离；原V2契约审计不能代替此门禁。"]
+    if supervision:lines += ['',f"监督权重盘点工具：{supervision['passed']}项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池结果见后文；它们与{q['passed']}项SFT/RL及22项既有辅助检查分别统计。"]
+    if reward_variant_impact:lines += ['',f"**P038历史阻塞：** TACO raw25443→SQLite唯一24835，608条差额；440组有效测试不同、44组candidate/review判定不同。V2选中影响RL train {reward_variant_impact['counts']['selected_conflict_train']}条、validation {reward_variant_impact['counts']['selected_conflict_validation']}条，未正式训练。不同测试不等于已证实语义矛盾，仍需保留来源并先隔离；原V2契约审计不能代替此门禁。"]
     if reward_variant_cpu:lines += ['',f"奖励变体工具{reward_variant_cpu['passed']}项CPU控制通过；对应的14项SFT source/selected/cross-source反例已计入{q['passed']}，不能再加一次。同prompt的有效测试/判定/split不同则review，完整保留来源；stdio和MBPP assertions/setup分别定义有效契约，不拼接未校准tests或自动promote。最终准入须真实重建及新curation的完整终态证据。"]
     if reconciled_taco:lines += ['',f"TACO奖励变体重建：{reconciled_taco['status']}；计数{json.dumps(reconciled_taco.get('counts',{}),sort_keys=True)}。旧source及失败attempt保留。"]
     if reconciled_apps_mbpp:lines += ['',f"APPS/MBPP奖励源重建：{reconciled_apps_mbpp['status']}；计数{json.dumps(reconciled_apps_mbpp.get('counts',{}),sort_keys=True)}。原raw结构完成状态本身不能绕过新consumer的变体门禁。"]
     if reward_family_index:lines += ['',f"完整修复源canonical代码题族{reward_family_index['canonical_code_families']}个，{reward_family_index['blocked_reward_families']}个在源内或跨源契约规则下需隔离；不将不同tests都称为语义矛盾。curation和独立审计均使用冻结raw任务正文映射，避免starter code差异改变比较键。"]
-    if repair_pipeline:lines += ['',f"修复版V3候选流水线：{repair_pipeline['status']}；全量新筛选→独立审计，绑定163项当前CPU资格及两份重建源，source/config继续冻结。不会自动pack或启动GPU。"]
+    if repair_pipeline:lines += ['',f"修复版V3候选流水线：{repair_pipeline['status']}；全量新筛选→独立审计，绑定启动时163项CPU资格及两份重建源；该执行身份不回写为后续184项。不会自动pack或启动GPU。"]
     if repaired_curated:lines += ['',f"修复版curated-20261205-v3：{repaired_curated['status']}；当前计数{json.dumps(repaired_curated.get('counts',{}),sort_keys=True)}。"]
     if repaired_audit:lines += ['',f"修复版V3独立审计：{repaired_audit['status']}；仍需全池词面/语义/关系组件、监督配方及GPU门禁。"]
-    if lexical:lines += ['',f"文本近重复可控检索：{lexical['paired_neighbors_retrieved']}/{lexical['eligible_pairs']}组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格{lexical['total_qualification_seconds']:.3f}秒，其中索引/检索{lexical['elapsed_seconds']:.3f}秒；不代表语义/真实改写召回或百万级性能。全修复版池review图仍等待新候选池和独立审计；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。"]
+    if repaired_resolution:lines += ['',f"P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计已完成；全部{repaired_resolution['selected_rl_scanned']}条选中RL重读，原93条受影响ID及受阻代码族剩余命中{repaired_resolution['remaining_old_or_blocked_matches']}。只对新V3候选契约关闭这两个具体阻塞；旧V1/V2和旧pack始终未获准入，更广语义质量与最终release仍OPEN。"]
+    if full_supervision:lines += ['',f"真实全池监督盘点：{full_supervision['status']}，已扫描{full_supervision['rows_scanned']:,}条并与完整curation/独立审计对账。8K训练1,490,432条、1,262,794,705个assistant目标；中文标签记录目标约6.82%，显式reasoning记录约34.01%。32K训练39,526条、487,412,175个目标；相应约0.97%/98.35%。只是记录条件的目标权重，非精确中文/thinking token；正式配方与短replay仍待冻结。"]
+    if full_near:lines += ['',f"真实全V3池词面关系审查快照：{full_near['status']}；计数{json.dumps(full_near.get('counts',{}),sort_keys=True)}，时间{full_near.get('updated_at')}。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。"]
+    if lexical:lines += ['',f"文本近重复可控检索：{lexical['paired_neighbors_retrieved']}/{lexical['eligible_pairs']}组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格{lexical['total_qualification_seconds']:.3f}秒，其中索引/检索{lexical['elapsed_seconds']:.3f}秒；不代表语义/真实改写召回或百万级性能。全修复版池review图实际进度见上方快照；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。V2 owner确认退出后共享quality已迁移sole-length→review，未知许可理由保留，其它无效文本/空回答等仍drop；完整CPU回归覆盖。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
     if native:lines += ['',f"真实2个CPU进程通过Gloo/DDP全局assistant-token目标对拍及原生同步DCP恢复。模型+AdamW+实际TorchTitan LR scheduler+游标+逐rank Torch/Python/NumPy RNG恢复后，下一次更新参数最大差异{max(r['native_resume_next_update_max_parameter_delta'] for r in native['ranks'])}；对独立串行目标差异{max(r['serial_objective_max_parameter_delta'] for r in native['ranks']):.3g}。这不覆盖FSDP/NCCL、GPU异步保存或SIGKILL。"]
     if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]
     if positive:lines += ['',f"独立可学习正对照：固定提示的奖励类别概率{positive['initial_reward_class_probability']:.6f}→{positive['final_reward_class_probability']:.6f}，{positive['optimizer_updates']}次更新、{positive['discarded_stale_groups']}过期组。只证明优化/同步机制可学习，不是数学、自然语言或held-out成绩。"]
     if durable:lines += ['',f"在线RL静止边界CPU恢复：{durable['status']}。actor/Adam/冻结reference/采样器与prompt游标/全部Torch-Python-NumPy RNG精确恢复；控制下一批及下一更新最大差异{durable['controlled_next_update_max_parameter_delta']}。两次真实自有CPU子进程SIGKILL验证：未发布完成marker的保存被拒绝，完整checkpoint恢复后实际继续至版本{durable['resumed_policy_version']}。仅固定LR/lag0/无在途队列的CPU协议资格，GPU/native分片与跨设备传输仍未测。"]
+    if delivery:lines += ['',f"新增持久投递/actor事务CPU实测：{delivery['status']}，用时{delivery['elapsed_seconds']:.3f}秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；当前184项主检查包含18项journal与3项checkpoint新增，52项目标测试是子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。"]
     lines += ['','## 已实现与实际边界','',
         '- SFT使用独立TorchTitan候选adapter，保持原生参数名/权重绑定，支持segment block-causal、位置重置、assistant token归一化、分块CE和有身份的pack游标。CPU前向/SDPA梯度/分块loss对拍通过；Flex CPU只测前向，GPU反向、编译和性能未测。',
         '- 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。',
         '- 首个全局池仍是结构候选。包装剥离、保留问题全文核验与短中文基准匹配已在全量curation和独立契约审计执行；宽泛语义/改写近重与内容质量仍OPEN。低频64字符anchor仅加速检索，命中后仍核验完整题目，避免只凭boilerplate误杀。',
         '- V2 metadata保留逐源许可与转换记录，重新计算变更消息的token；source cap的选择哈希与最终全局shuffle哈希独立，K路归并避免按源拼接和早期配比偏移。整数final匹配/Python AST仅是局部检查，不证明推理正确或代码可执行。',
-        '- [监督权重盘点工具](../sft/docs/SUPERVISION_PROFILE_20261205.md)按任务/语言标签/显式reasoning字段/回答基本汉字band汇总实际记录目标数。尚待修复版候选及独立审计后执行真实全池扫描；记录标签与字符占比不能替代精确中文或thinking token份额。',
+        '- [监督权重盘点工具](../sft/docs/SUPERVISION_PROFILE_20261205.md)按任务/语言标签/显式reasoning字段/回答基本汉字band汇总实际记录目标数。真实全池扫描已完成；记录标签与字符占比不能替代精确中文或thinking token份额。',
         '- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。Infinity已由用户官方网页授权并完成固定revision补充下载；新attempt独立保留原401历史。LongWriter已独立处理但尚未全局治理合入；LongAlign数据card许可不明，未从代码仓Apache推断数据可直接训练。',
         '- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。','',
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']

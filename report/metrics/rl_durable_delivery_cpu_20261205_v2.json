@@ -1,0 +1,249 @@
+{
+  "cases": [
+    {
+      "actual_own_child_sigkills": [
+        {
+          "boundary": "LEASED_BEFORE_GENERATION",
+          "lease": {
+            "attempt": 1,
+            "deadline_ns": 11667368044048728,
+            "epoch": 1,
+            "spec": {
+              "max_new_tokens": 3,
+              "policy_version": 1,
+              "prompt_id": "0+0",
+              "prompt_sha256": "2d703772f808220231a6c82fe28fec347f4d2f2f30837876ea3a6e36a41bb9e7",
+              "seed": 20261204,
+              "task_id": "af641a4aba483b93f113d986a2aa6e3b32aa947bff498459d6ccc893f6968a85",
+              "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+            },
+            "task_id": "af641a4aba483b93f113d986a2aa6e3b32aa947bff498459d6ccc893f6968a85",
+            "token": "0a15483db75344e5859c44d158609ae4",
+            "worker": "worker0"
+          },
+          "pid": 763774,
+          "process_start_ticks": 1166736441,
+          "returncode": -9
+        },
+        {
+          "boundary": "RESULT_COMMITTED_BEFORE_ACK",
+          "lease": {
+            "attempt": 1,
+            "deadline_ns": 11667403960808312,
+            "epoch": 1,
+            "spec": {
+              "max_new_tokens": 3,
+              "policy_version": 1,
+              "prompt_id": "0+0",
+              "prompt_sha256": "2d703772f808220231a6c82fe28fec347f4d2f2f30837876ea3a6e36a41bb9e7",
+              "seed": 20261205,
+              "task_id": "f594d9d4c6723fa8c8bae4a0aefd13474a7718c462035fd9f389da4356251d25",
+              "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+            },
+            "task_id": "f594d9d4c6723fa8c8bae4a0aefd13474a7718c462035fd9f389da4356251d25",
+            "token": "5da0348a1d1d4d49abab0b213b30bbf3",
+            "worker": "worker0"
+          },
+          "pid": 763785,
+          "process_start_ticks": 1166737127,
+          "returncode": -9
+        },
+        {
+          "binding": {
+            "policy_version_after": 2,
+            "policy_version_before": 1,
+            "run_sha256": "0ac90b4b4a1c84fe5d6115abe4bc7ebe690fc711b0835c169f2369d566f05c22",
+            "tasks": {
+              "af641a4aba483b93f113d986a2aa6e3b32aa947bff498459d6ccc893f6968a85": "fe81680e3d0128c616afd77a1ee5205ac4898209d6734683c8d08853fb8f8f64",
+              "f594d9d4c6723fa8c8bae4a0aefd13474a7718c462035fd9f389da4356251d25": "c77dbccf40024f0d105b24f59204c3ec06c5af99381c2c52cc64ec17b5927aac"
+            },
+            "update_id": "f6b2970d5711cd8861556fa381975f10f33746e1df2b4c7d48524f3d5416e4c8",
+            "weight_sha256_before": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "boundary": "OPTIMIZER_UPDATED_NO_CHECKPOINT",
+          "metrics": {
+            "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+            "groups": 2,
+            "kl_estimate": 0.0007189586758613586,
+            "loss": 7.115304470062256e-07,
+            "mean_importance_ratio": 1.0,
+            "preclip_gradient_norm": 1.3557155132293701,
+            "prompt_ids": [
+              "0+0",
+              "0+0"
+            ],
+            "response_tokens": 48,
+            "reward": 0.25,
+            "status": "OPTIMIZER_UPDATED"
+          },
+          "pid": 763792,
+          "process_start_ticks": 1166737438,
+          "returncode": -9
+        }
+      ],
+      "case": "actor_before_checkpoint",
+      "checkpoint_sha256": "4122748a69c054efcc28f370ad9d6921e96d1166427d06489aff252b42b6fbda",
+      "control_parameter_max_delta": 0.0,
+      "deterministic_cached_rollouts_match": true,
+      "final_optimizer_updates": 2,
+      "ledger_state": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 2,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 2
+        },
+        "updates": {
+          "COMMITTED": 1
+        },
+        "weight_sha256": "5e9d54fd5f6cf43ee7065869c3255f1d84f252b2dde05709c2abb80231f74ac4"
+      },
+      "optimizer_state_exact_match": true,
+      "optimizer_updates_replayed_after_restore": 1,
+      "response_tokens_in_update": 48
+    },
+    {
+      "actual_own_child_sigkills": [
+        {
+          "boundary": "LEASED_BEFORE_GENERATION",
+          "lease": {
+            "attempt": 1,
+            "deadline_ns": 11667382027669793,
+            "epoch": 1,
+            "spec": {
+              "max_new_tokens": 3,
+              "policy_version": 1,
+              "prompt_id": "0+0",
+              "prompt_sha256": "2d703772f808220231a6c82fe28fec347f4d2f2f30837876ea3a6e36a41bb9e7",
+              "seed": 20261205,
+              "task_id": "c54e37b803285aa942c5ac92f6c165d2e4a2a0ec583c2d70f8b856b779a573e5",
+              "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+            },
+            "task_id": "c54e37b803285aa942c5ac92f6c165d2e4a2a0ec583c2d70f8b856b779a573e5",
+            "token": "5a55920a561f4377b8fb70b00b514685",
+            "worker": "worker0"
+          },
+          "pid": 763810,
+          "process_start_ticks": 1166737826,
+          "returncode": -9
+        },
+        {
+          "boundary": "RESULT_COMMITTED_BEFORE_ACK",
+          "lease": {
+            "attempt": 1,
+            "deadline_ns": 11667418171894807,
+            "epoch": 1,
+            "spec": {
+              "max_new_tokens": 3,
+              "policy_version": 1,
+              "prompt_id": "0+0",
+              "prompt_sha256": "2d703772f808220231a6c82fe28fec347f4d2f2f30837876ea3a6e36a41bb9e7",
+              "seed": 20261204,
+              "task_id": "d16a9b8d896f43b8bd8c1066ba162f884de08f40e21ab4f5647c38e44f10bb77",
+              "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+            },
+            "task_id": "d16a9b8d896f43b8bd8c1066ba162f884de08f40e21ab4f5647c38e44f10bb77",
+            "token": "5ac70f170fde47c7b200f6b891e91825",
+            "worker": "worker0"
+          },
+          "pid": 763818,
+          "process_start_ticks": 1166738535,
+          "returncode": -9
+        },
+        {
+          "binding": {
+            "policy_version_after": 2,
+            "policy_version_before": 1,
+            "run_sha256": "db1ac26f4bdd660ca1c64a7324123a700e4bacb1cd3c385fd128e82a9b4b7be1",
+            "tasks": {
+              "c54e37b803285aa942c5ac92f6c165d2e4a2a0ec583c2d70f8b856b779a573e5": "918462fbe17d6a6481117fd7bbdec5d06080deda46c30f5c0dc3700e9292a0fc",
+              "d16a9b8d896f43b8bd8c1066ba162f884de08f40e21ab4f5647c38e44f10bb77": "2063d7b99e24a94c7f98d9fed6190cef4b1dc17502b5fad08f39ffee640bb741"
+            },
+            "update_id": "55e789f801be976c5fb5eaf727cef82da406084367e06e94884ff1dc7b2bc6dc",
+            "weight_sha256_before": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "boundary": "CHECKPOINT_FSYNCED_JOURNAL_STILL_PREPARED",
+          "metrics": {
+            "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+            "groups": 2,
+            "kl_estimate": 0.0007189586758613586,
+            "loss": 7.115304470062256e-07,
+            "mean_importance_ratio": 1.0,
+            "preclip_gradient_norm": 1.3557155132293701,
+            "prompt_ids": [
+              "0+0",
+              "0+0"
+            ],
+            "response_tokens": 48,
+            "reward": 0.25,
+            "status": "OPTIMIZER_UPDATED"
+          },
+          "pid": 763826,
+          "process_start_ticks": 1166738855,
+          "returncode": -9
+        }
+      ],
+      "case": "actor_after_checkpoint",
+      "checkpoint_sha256": "6420306986192c3186e552e16cc0589cbf9eae7742146d0b3992bf45d2d76353",
+      "control_parameter_max_delta": 0.0,
+      "deterministic_cached_rollouts_match": true,
+      "final_optimizer_updates": 2,
+      "ledger_state": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 2,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 2
+        },
+        "updates": {
+          "COMMITTED": 1
+        },
+        "weight_sha256": "5e9d54fd5f6cf43ee7065869c3255f1d84f252b2dde05709c2abb80231f74ac4"
+      },
+      "optimizer_state_exact_match": true,
+      "optimizer_updates_replayed_after_restore": 0,
+      "response_tokens_in_update": 48
+    }
+  ],
+  "checked_at": "2026-12-05T08:00:36.849708+00:00",
+  "elapsed_seconds": 28.815588057041168,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 298530910208,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 36606009344,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 19426140160,
+    "under_oom": false,
+    "usage_bytes": 1930573856768,
+    "version": 1
+  },
+  "scope": "Tiny actual native cached CPU rollout groups plus GRPO/Adam and full native CPU checkpoint controls. Eligibility-screened frozen prompts, not capability measurement. Worker killed before result and after commit; actor killed before checkpoint and after completion marker. Not full online journaled producer integration, GPU/FSDP/DCP, multi-node transport, nonzero policy lag or power-loss qualification.",
+  "source_pins": {
+    "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+    "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+    "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+    "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+    "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+    "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+    "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+    "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+    "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+    "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+    "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+    "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+    "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+    "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+    "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+    "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+    "tools/qualify_rl_durable_delivery.py": "39b6fb276ff1d0f8ca6ed032661b232eb11c041d917b37a91666f4a9e3a149d9"
+  },
+  "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
+}

@@ -70,6 +70,23 @@ def check_idle(engine):
     return sha
 
 
+def rollout_binding(value, version):
+    if value is None:
+        return None
+    keys={'run_sha256','policy_version_before','weight_sha256_before','policy_version_after','tasks','update_id'}
+    if (not isinstance(value,dict) or set(value)!=keys or type(value['policy_version_before']) is not int
+            or type(value['policy_version_after']) is not int or value['policy_version_after']!=version
+            or value['policy_version_before']!=version-1 or not isinstance(value['tasks'],dict)
+            or not 1<=len(value['tasks'])<=4096):
+        raise ValueError('invalid rollout journal transaction binding')
+    for name in ['run_sha256','weight_sha256_before','update_id']:identity(value[name])
+    for task,digest in value['tasks'].items():identity(task);identity(digest)
+    content={k:v for k,v in value.items() if k!='update_id'}
+    digest=hashlib.sha256(json.dumps(content,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    if digest!=value['update_id']:raise ValueError('rollout journal transaction checksum mismatch')
+    return json.loads(json.dumps(value,sort_keys=True,allow_nan=False))
+
+
 def tensors(value):
     if isinstance(value,torch.Tensor):yield value
     elif isinstance(value,dict):
@@ -78,8 +95,9 @@ def tensors(value):
         for item in value:yield from tensors(item)
 
 
-def save_quiescent(engine,out,*,reward_identity,reference_identity,maximum_bytes=256<<20):
+def save_quiescent(engine,out,*,reward_identity,reference_identity,maximum_bytes=256<<20,rollout_journal=None):
     actor_sha=check_idle(engine);out=Path(out)
+    journal_binding=rollout_binding(rollout_journal,engine.version)
     if out.exists():raise ValueError('immutable checkpoint attempt already exists')
     bound=contract(engine,reward_identity,reference_identity);numpy=np.random.get_state()
     payload={'actor':engine.model.state_dict(),'actor_training':engine.model.training,'optimizer':engine.optimizer.state_dict(),
@@ -89,7 +107,7 @@ def save_quiescent(engine,out,*,reward_identity,reference_identity,maximum_bytes
         'numpy_rng':[numpy[0],numpy[1].tolist(),int(numpy[2]),int(numpy[3]),float(numpy[4])],
         'samplers':[{'name':w.name,'cursor':w.cursor,'generated_tokens':w.generated_tokens,
             'terminated_responses':w.terminated_responses,'generator_state':w.generator.get_state()} for w in engine.workers],
-        'discarded_stale_groups':engine.queue.discarded_stale}
+        'discarded_stale_groups':engine.queue.discarded_stale,'rollout_journal':journal_binding}
     arrays=list(tensors(payload))
     if sum(t.numel()*t.element_size() for t in arrays)>maximum_bytes:raise ValueError('CPU reference checkpoint exceeds explicit byte budget')
     if any(t.device.type!='cpu' for t in arrays):raise ValueError('this checkpoint path qualifies CPU tensors only')
@@ -103,6 +121,7 @@ def save_quiescent(engine,out,*,reward_identity,reference_identity,maximum_bytes
         if temp.stat().st_size>maximum_bytes:raise ValueError('serialized checkpoint exceeds explicit byte budget')
         os.replace(temp,path)
         manifest={'status':STATUS,'checked_at':datetime.now(timezone.utc).isoformat(),'contract':bound,
+            'rollout_journal':journal_binding,
             'actor_sha256':actor_sha,'reference_sha256':weight_digest(engine.reference),
             'policy_version':engine.version,'total_optimizer_updates':engine.total_optimizer_updates,
             'total_updated_response_tokens':engine.total_updated_response_tokens,
@@ -124,17 +143,20 @@ def save_quiescent(engine,out,*,reward_identity,reference_identity,maximum_bytes
     return manifest
 
 
-def load_quiescent(engine,directory,*,reward_identity,reference_identity,maximum_bytes=256<<20):
+def load_quiescent(engine,directory,*,reward_identity,reference_identity,maximum_bytes=256<<20,rollout_journal=None):
     directory=Path(directory)
     if engine._ran or engine.version!=-1:raise ValueError('restore requires a fresh reference engine')
     if not (directory/'checkpoint.json').is_file() or (directory/'incomplete.json').exists():raise ValueError('checkpoint is not complete')
     manifest=json.loads((directory/'checkpoint.json').read_text())
+    journal_binding=rollout_binding(rollout_journal,manifest['policy_version'])
+    if manifest.get('rollout_journal')!=journal_binding:raise ValueError('checkpoint rollout journal binding mismatch')
     if manifest.get('status')!=STATUS or manifest['contract']!=contract(engine,reward_identity,reference_identity):
         raise ValueError('checkpoint model/prompt/reward/reference/source/optimizer contract mismatch')
     entry=manifest['state'];path=directory/'state.pt'
     if (entry['file']!='state.pt' or path.is_symlink() or not 0<entry['bytes']<=maximum_bytes
             or path.stat().st_size!=entry['bytes'] or file_sha(path)!=entry['sha256']):raise ValueError('checkpoint state integrity mismatch')
     payload=torch.load(path,map_location='cpu',weights_only=True)
+    if payload.get('rollout_journal')!=journal_binding:raise ValueError('checkpoint payload rollout journal binding mismatch')
     version=payload['policy_version'];updates=payload['total_optimizer_updates']
     if (type(version) is not int or type(updates) is not int or version<1 or version!=updates
             or version!=manifest['policy_version'] or updates!=manifest['total_optimizer_updates']):
