@@ -727,3 +727,13 @@ P042完成：旧源码/反例在Git c417c62。显式sampling_seed20261205与逻�
 同prompt参考分歧全族review；同对话判定差异也review，但不同teacher的普通质量差异不误杀另一个好回答。独立content-review配置绑定raw行SHA，实际前缀中一条teacher解释自述另一个可行选项先review，不判断科学真伪。最终reference匹配只是上游答案一致，不代表推理/科学正确。
 
 47项source反例0.40秒及完整231主CPU59.84秒通过（47已包含），真实8行tokenizer/schema/ledger校准通过。完整1600812行处理已启动，未完成/未全局合并/未签发训练release。见[当前source控制](../../report/metrics/science_adapter_cpu_controls_20261205_v4.json)、[真实前缀](../../report/metrics/science_real_prefix_controls_20261205_v3.json)。
+
+## P044 原生RL actor的移位target别名与全局目标资格
+
+**状态：RESOLVED_CANDIDATE_CPU_SCOPE；GPU与在线整合仍OPEN。** 新增候选actor v2反例中，原地给移位target填`-100`会改坏input，词表校验正确拒绝（20pass/1fail），未发生生产训练。根因是`tokens[:,:-1]`与`tokens[:,1:]`为重叠view；target改为独立存储并加输入不变反例。首轮fixture词表48被模型64倍数约束拒绝（11pass/10fail），修正为64；新资格脚本basetemp缺父目录另导致主v20的150pass/103setup errors，修正建目录。全部失败回执和原源码快照保留，不用随后PASS覆盖。
+
+当前专项v3 **22项9.41s**、主v21 **253项66.98s**通过；22已包含，3subtests不重复累计。真实双CPU Gloo/DDP原生actor按整个累积窗口有效动作token归一化，一rank无有效样本仍参与全参数图，全局零不执行weight-decay step。DDP mean与现有FSDP sum必须显式区分。串行目标最大参数差3.725290298e-9，microbatch划分差4.603061825e-7，低于事先2e-6门槛；同步原生DCP恢复后下一步参数差0且Adam精确一致。未验证GPU/FSDP重算collective、rollout/journal整合或完整RNG/游标事务。
+
+见[实现与范围](../../rl/docs/NATIVE_ACTOR_20261205.md)、[当前主回执](../../report/metrics/posttrain_cpu_qualification_20261205_v21.json)、[真实两rank证据](../../report/metrics/rl_native_actor_two_rank_cpu_20261205_v1.json)。复用规则：移位labels不得共享可变输入存储；分块projection须实测重算和梯度；局部零与全局零、token总和与梯度归约分别处理。
+
+P031资源跟进：11:07原始余量15313444864 bytes/effective32493314048 bytes，原raw16/effective32GiB门槛拒绝actor测试，未启动torch worker。确认V3 curation/audit/near/component终态、无fd/maps且非391保护inode后，仅对71个已关闭SFT JSONL做逐文件fsync+DONTNEED。驻留12244885504→0 bytes，文件stat和全部内容保留；原守卫重新准入。未触及科学源活文件、pretrain缓存或系统drop_caches。见[缓存建议v9](../../report/metrics/posttrain_completed_cache_advice_20261205_v9.json)；cgroup差额包含并发影响。

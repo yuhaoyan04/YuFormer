@@ -929,12 +929,14 @@
       "-q",
       "--tb=short",
       "sft/tests",
-      "rl/tests"
+      "rl/tests",
+      "--basetemp",
+      "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261205-v21/pytest"
     ],
-    "duration_seconds": 59.84,
-    "passed": 231,
-    "qualification_sha256": "22c4d55802dbbd755c62b15c416910f26ea7dec19a663bd11fda938e6c833cd4",
-    "warnings": "Known CPU Flex forward warning; actual full log retained"
+    "duration_seconds": 66.98,
+    "passed": 253,
+    "qualification_sha256": "f37eff4d6dd154b956f8647ea0fe014d7d21ea9455475db5f9661a1de4f7dc12",
+    "warnings": "Known CPU Flex forward without torch.compile; full log retained"
   },
   "curated_pool": {
     "assistant_targets": {
@@ -28283,6 +28285,72 @@
     "scope": "Two real CPU processes, actual SFTTitanModel/packed loader, unequal assistant masks, DDP global-token normalization, durable synchronous native DCP with AdamW/actual TorchTitan LR scheduler/control/data/per-rank RNG and exact next update. Not FSDP2/NCCL, GPU async save or SIGKILL qualification.",
     "status": "PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME"
   },
+  "native_rl_actor_two_rank_cpu": {
+    "checked_at": "2026-12-05T11:12:54.111687+00:00",
+    "gradient_reduction": "DDP_MEAN",
+    "qualification_report_origin": "/tmp/pytest-of-root/pytest-342/test_two_actual_cpu_ranks_acti0/qualification/qualification.json",
+    "qualifying_targeted_suite": "report/metrics/rl_native_actor_cpu_20261205_v3.json",
+    "ranks": [
+      {
+        "accumulation_max_parameter_delta": 4.6030618250370026e-07,
+        "adam_exact": true,
+        "all_zero_did_not_step": true,
+        "dcp_next_update_parameter_delta": 0.0,
+        "rank": 0,
+        "restored_updated_action_tokens": 11,
+        "restored_updates": 2,
+        "serial_max_parameter_delta": 3.725290298461914e-09
+      },
+      {
+        "accumulation_max_parameter_delta": 4.6030618250370026e-07,
+        "adam_exact": true,
+        "all_zero_did_not_step": true,
+        "dcp_next_update_parameter_delta": 0.0,
+        "rank": 1,
+        "restored_updated_action_tokens": 11,
+        "restored_updates": 2,
+        "serial_max_parameter_delta": 3.725290298461914e-09
+      }
+    ],
+    "scope": "Actual native actor FP32 two-rank Gloo/DDP, unequal response lengths, one dummy-only rank, global action-token normalization, accumulation parity and synchronous native DCP model/Adam/counters with exact next update. No production admission, RNG/rollout cursor integration, FSDP2/NCCL/GPU, asynchronous DCP, SIGKILL, full-size throughput or capability claim.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/__init__.py": "3aec1c582c2472f6f28a25f2653e8c114d905ca653c9ce189c7469fcce9ae8e1",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/block_permutation.py": "e7dc1b5a52d886bea0d45f89bcb60f0a6d25a84b9ad7770d8c4880ee38a27389",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/checkpoint.py": "f2bba2765b97015a1f971588915b9aca0ccba275bffcd23b74e4fb8f92d18101",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/config_registry.py": "28a21c4ae8c8cac7c4455122d47969369b8c48e7934023cf4db995389aefd6e5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/data.py": "10c0b052b7010eab808c8a351e9e09a24589fc8456ee39cc891e79b6eb92cfb0",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/metrics.py": "fec8133f078cfc6b823db5423d7208ae8e8738bb8e1151ecfc38e52cb8fbd3df",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/model.py": "89ff67e34fc5bd9f89568ec2ea23bbd748d493cd82b6920b14e051cf9a22d83d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/optim.py": "8ce0fb51f3238683ac5a4f57c70c67c6d0b194abf9084d3efdcb9027c10f98d0",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/parallelize.py": "00f29ab04bb880db76d8b2e340bf0189176d9226be07718335f3eacd23727d1d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/runtime.py": "40b3ff8d6c5d7914fa261694955f684e17ec4fc636e309a5fbf236f5d1ef8073",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/stream_math.py": "920b23d7d6b9788e084c90a0058d89369dc9e3737cc574c3dfeb04c444842cf5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/validation.py": "837b3134dc34e11407ec103b077289717f2fdfa2f90b66d13de22d8d638ab495",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/__init__.py": "c951e5773349900c03ae4a0e7c6ed5525298c28af4fe793fde54c47fbd1a729d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/actor.py": "76139d9db8cae714568fd1374513ba51d3f69ef78be73fad4c7133256e9d66b7",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/qualify_torchtitan_actor_cpu.py": "0a5befe801b6602d25fa21f31166e830885ea43c22dae8016f6983c81dee1192",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+      "/tmp/pytest-of-root/pytest-342/test_two_actual_cpu_ranks_acti0/model.yaml": "9314e40e0bfb673a5581c1a09c2ab9b53029c30f6988cc3fce2fbe53a805b2f2"
+    },
+    "status": "PASS_NATIVE_RL_ACTOR_TWO_RANK_CPU_ONLY",
+    "torch_version": "2.14.0+cu126",
+    "world_size": 2
+  },
   "online_grpo_cpu": {
     "all_worker_versions": [
       60,
@@ -33588,7 +33656,7 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-05T10:30:26.972470+00:00",
+  "sampled_at": "2026-12-05T11:27:15.149854+00:00",
   "science_adapter_cpu_controls": {
     "checked_at": "2026-12-05T10:13:28.615311+00:00",
     "command": [
@@ -33808,11 +33876,11 @@
       "sha256": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d"
     },
     "counts": {
-      "decision_candidate": 57359,
-      "decision_drop": 88,
-      "decision_review": 553,
+      "decision_candidate": 358989,
+      "decision_drop": 682,
+      "decision_review": 3329,
       "exact_dialogue_duplicate": 0,
-      "source_rows": 58000
+      "source_rows": 363000
     },
     "expected_parquet_rows": 1600812,
     "memory_admission": {
@@ -33830,12 +33898,13 @@
     "pyarrow_version": "26.0.1",
     "quality_policy": "strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger",
     "reasons": {
-      "choice_reference_not_bound_to_prompt_options": 292,
-      "extreme_character_repetition": 10,
-      "invalid_text_or_replacement_character": 82,
-      "over32k_no_truncation": 259,
+      "choice_reference_not_bound_to_prompt_options": 1771,
+      "extreme_character_repetition": 102,
+      "invalid_text_or_replacement_character": 627,
+      "over32k_no_truncation": 1550,
+      "raw_control_token_injection": 2,
       "teacher_explanation_reports_another_viable_choice_requires_semantic_review": 1,
-      "upstream_final_agreement_unresolved_requires_review": 1
+      "upstream_final_agreement_unresolved_requires_review": 8
     },
     "scope": "Single fixed-revision science source; reference-final agreement is not scientific/semantic correctness. All raw variants retained; expected-reference prompt-family conflicts reviewed. No global mixing or training release.",
     "scratch_filesystem": "overlay",
@@ -33868,13 +33937,13 @@
     },
     "source_selection": "open_science_reasoning_2",
     "sources": {
-      "open_science_reasoning_2": 58000
+      "open_science_reasoning_2": 363000
     },
     "sqlite_version": "3.53.1",
     "started_at": "2026-12-05T10:19:40.056449+00:00",
     "status": "BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-05T10:30:21.665793+00:00"
+    "updated_at": "2026-12-05T11:27:10.494154+00:00"
   },
   "short_prompt_review_recovery": {
     "assistant_targets": {

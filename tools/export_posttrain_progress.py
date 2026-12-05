@@ -57,6 +57,7 @@ def main(args):
     online=snapshot('qualifications/async-native-grpo-cpu-20261204-v4.json')
     positive=snapshot('qualifications/online-grpo-positive-control-cpu-20261204-v4.json')
     durable=snapshot('qualifications/online-rl-durable-cpu-20261204-v2/qualification.json')
+    native_actor=snapshot('qualifications/native-rl-actor-two-rank-20261205-v1.json')
     packed=snapshot('qualifications/packed-full-accounting-20261204-v1.json')
     hf_access=snapshot('hf-account-access-20261204.json')
     infinity=snapshot('infinity-prepared-20261204-v1/preparation_status.json')
@@ -145,6 +146,7 @@ def main(args):
         'repaired_v3_reward_resolution':repaired_resolution,'rl_durable_delivery_cpu':delivery,
         'full_pool_supervision_profile':full_supervision,'full_pool_lexical_near_review':full_near,
         'component_review_cpu_controls':component_controls,'full_pool_component_review':components,
+        'native_rl_actor_two_rank_cpu':native_actor,
         'journaled_online_multistep_cpu':online_stream,
         'journaled_online_zero_variance_and_infra_cpu':zero_infra,
         'journaled_online_unit_cpu':stream_unit,'experimental_group_prefill_reuse_cpu':group_prefill,
@@ -238,6 +240,8 @@ def main(args):
         '- Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。Infinity已由用户官方网页授权并完成固定revision补充下载；新attempt独立保留原401历史。LongWriter已独立处理但尚未全局治理合入；LongAlign数据card许可不明，未从代码仓Apache推断数据可直接训练。',
         '- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。','',
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
+    if native_actor:
+        lines += ['', f"原生RL actor双CPU rank候选：{native_actor['status']}。全局动作token目标与串行最大参数差{max(r['serial_max_parameter_delta'] for r in native_actor['ranks']):.6g}，梯度累积划分差{max(r['accumulation_max_parameter_delta'] for r in native_actor['ranks']):.6g}；同步原生DCP恢复后下一步参数差{max(r['dcp_next_update_parameter_delta'] for r in native_actor['ranks'])}、Adam精确一致。22项专项已计入主套件；target别名、DDP mean/FSDP sum及全局零不step边界见[原生actor说明](../rl/docs/NATIVE_ACTOR_20261205.md)。尚未整合GPU或持久在线rollout服务。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')
     index=ROOT/'report/metrics/README.md'
     if index.exists():

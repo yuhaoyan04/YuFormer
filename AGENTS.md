@@ -6,14 +6,16 @@
 
 **预训练保护：** 不改活跃源码、config、环境、驱动、数据和generation/租约，不重启或占用任一GPU；SFT/RL只能CPU/nice15/CUDA隐藏准备。正式GPU后训练必须等待真实4K WSD→16K→64K完整链路及能力门禁PASS，阶段间短暂空闲不算资源释放。391项受保护输入快照在data/repository_maintenance/20261123-protected-before-cleanup.json，发布前核验。
 
-**后训练当前状态：** 231项SFT/RL CPU测试59.84s通过(v19)，含47项新科学源控制，含新增18项持久journal与3项checkpoint事务绑定；52项目标测试为历史主套件子集，不重复累计3个subtests。另22项辅助（16近重/6DAG）、21项监督盘点、14项奖励重建工具控制分别统计。真实RL持久投递v2通过：两种actor故障边界共6次自有CPU子进程SIGKILL，真实native恢复/重放或补提交后参数差0、Adam状态精确一致；首次资格脚本重复resume被框架拒绝，修正脚本后重测，P039保留失败。长期journaled producer尚未集成，GPU/FSDP/NCCL/native DCP/非零lag/断电未合格。P034一次grader review根因仍OPEN；verl/SGLang依赖锁BLOCKED，不混装生产环境。
+**后训练当前状态：** 253项SFT/RL CPU测试66.98s通过(v21)，含47项科学源与22项新原生RL actor控制，含18项持久journal及3项checkpoint事务绑定；52项目标测试为历史主套件子集，3个subtests亦已包含。另22项辅助（16近重/6DAG）、21项监督盘点、14项奖励重建工具控制分别统计。真实RL持久投递v2通过：两种actor故障边界共6次自有CPU子进程SIGKILL，真实native恢复/重放或补提交后参数差0、Adam状态精确一致；首次资格脚本重复resume被拒绝，修正脚本后重测，P039保留失败。持续CPU runner已集成journal，GPU/FSDP/NCCL/非零lag/断电未合格；独立原生actor同步CPU DCP通过，不代表GPU异步DCP。P034一次grader review根因仍OPEN；verl/SGLang依赖锁BLOCKED，不混装生产环境。
 HF官方OAuth已登录Yuhao04并获目标访问；凭据仅在隔离HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth（700/600），不读出或提交token，不再生成登录码。250/250唯一repo/revision/file资产已验证覆盖；逐attempt256/263含原401历史，缺失7片已由独立attempt补齐。0625完成659808行及654486条输出schema校验，但中文上游标签仅1.224%。新增Core/Gen原始1483097/1456927行，中文标签89233/306149；这是行标签，非assistant目标token比例。
 
 **当前数据闭包与源码冻结：** V3 DAG758333于08:03实际完成新筛选及独立契约审计：1558716条选中，SFT train1529958、RL train19150；全部19519条RL再扫，原93条受影响ID和blocked代码族0命中。P035/P038仅对新V3候选契约关闭，旧V1/V2与旧pack未准入。源TACO24835唯一/3122candidate/21713review、APPS/MBPP5464/701/4763；25517个canonical代码题族中452隔离。历史standalone TACO源码09a971在Git b316383。P032共享quality已迁移sole-length→review，旧1932条恢复仍review-only。
 
 全池profile08:19完成；按记录标签计8K中文目标6.82%、显式reasoning记录34.01%，32K为0.97%/98.35%，不是精确中文/thinking token比例。全池near-review766897实际终态1558716条、48310条词面边，其中1440跨split/470跨branch；这不证明语义相同或污染。新组件工具22项CPU反例0.36s通过（独立于184主测试和既有22辅助）。组件controller已实际终态，source tool/test/policy及当时全部sft/src/input SHA保留在回执中；没有仍在消费V3语料的组件writer。新SFT变更须新attempt资格，不能回写原候选或继承旧source PASS。
 
-当前持续RL runner v3：显式sampling_seed20261205独立于容器身份，driver/seed/可选prefill开关/source绑定run/native checkpoint且冻结；换seed/开关恢复拒绝。21项专项7.02s通过，与231主套件/14项prefill policy独立。开启复用8更新、正常重启、不同无关Python/NumPy RNG容器fresh对照及4次真实CPU自有子进程SIGKILL精确一致（30.5078s），实际2个零方差/18任务DONE。关闭路径定向4更新实际11零方差、2次强杀及预算/verifier预期不step通过（14.0026s）。P042反例旧源码在本地Git c417c62，修复已重测；当前v3替代旧v1/v2作当前证明，不累加。prefill的820480参数FP32/CPU耗时改善不外推GPU。见rl/docs/DURABLE_ONLINE_20261205.md。
+当前持续RL runner v3：显式sampling_seed20261205独立于容器身份，driver/seed/可选prefill开关/source绑定run/native checkpoint且冻结；换seed/开关恢复拒绝。21项专项7.02s通过，与253主套件/14项prefill policy独立。开启复用8更新、正常重启、不同无关Python/NumPy RNG容器fresh对照及4次真实CPU自有子进程SIGKILL精确一致（30.5078s），实际2个零方差/18任务DONE。关闭路径定向4更新实际11零方差、2次强杀及预算/verifier预期不step通过（14.0026s）。P042反例旧源码在本地Git c417c62，修复已重测；当前v3替代旧v1/v2作当前证明，不累加。prefill的820480参数FP32/CPU耗时改善不外推GPU。见rl/docs/DURABLE_ONLINE_20261205.md。
+
+原生RL actor候选位于rl/backends/torchtitan，未改rl/src旧checkpoint闭包或冻结SFT依赖。22项专项9.41s已包含主253项；真实双CPU rank全局动作token目标与串行最大差3.7253e-9，累积划分差4.6031e-7，同步DCP恢复后下一步参数差0/Adam精确一致。显式区分DDP mean与现有FSDP sum，dummy局部零仍连全参数、全局零不step。S+1 target别名原地填sentinel会改坏input，已独立存储并回归；tiny vocab48和新测试basetemp父目录失败均保留(P044)。概率契约full-softmax/temp1；GPU、FSDP重算collective、rollout/journal整合及完整状态恢复仍OPEN。见rl/docs/NATIVE_ACTOR_20261205.md。
 
 科学源已完整2/2资产验证，扩展唯一覆盖252/252。actual8行tokenizer/schema/ledger已校准，row1 teacher自述其它可行选项先review，配置sft/configs/posttrain_science_content_review_v1.json绑定原始行SHA；不推断科学真伪。新47项source控制已包含231主套件，零记录Counter缺键合成失败保留后补明确0；所有raw参考在teacher格式/大小检查前进入ledger，同题参考差异或同对话判定差异先review，完整variant/source-failure两账对齐。
 

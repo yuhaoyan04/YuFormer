@@ -15,7 +15,7 @@
 [动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v19.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v21.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261204_v1.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
@@ -37,6 +37,8 @@
 - [实验性prefill复用CPU耗时（非GPU）](group_prefill_reuse_benchmark_cpu_20261205_v1.json)。
 - [P042采样seed容器耦合的真实反例（历史问题）](rl_task_seed_container_counterexample_20261205_v1.json)。
 - [P042显式seed/fresh容器轨迹修复证据](rl_task_seed_container_resolution_20261205_v1.json)。
+- [原生RL actor概率/梯度/边界CPU控制（计入主套件）](rl_native_actor_cpu_20261205_v3.json)。
+- [原生RL actor双CPU rank全局目标与同步DCP恢复](rl_native_actor_two_rank_cpu_20261205_v1.json)。
 - [科学源适配/完整参考ledger控制（已计入主套件）](science_adapter_cpu_controls_20261205_v4.json)。
 - [真实科学源前缀tokenizer/schema校准（非整源质量）](science_real_prefix_controls_20261205_v3.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。

@@ -9,6 +9,7 @@
 - `src/yuformer_rl/objectives.py`：GRPO分组优势、非对称裁剪、token/sequence归一化与reference KL。
 - `online_training.py`、`cached_policy.py`：原生KV rollout、真实AdamW更新和完整权重ACK；严格同策略组。
 - `scripts/durable_cpu_online.py`：实际持久在线CPU runner及默认关闭的组内prefill计算复用，配置/source/checkpoint身份与恢复绑定。
+- `backends/torchtitan/yuformer_rl_ext/actor.py`：原生动作logprob分块重算、显式DP归约与dummy rank边界；[22项专项及真实双CPU rank/DCP候选验证](docs/NATIVE_ACTOR_20261205.md)，尚未接入GPU或在线服务。
 - `durable_rollouts.py`、`online_checkpoint.py`：有界租约、整组持久结果、actor checkpoint绑定与恢复消费；仅已验证的单机本地文件系统/CPU路径。
 - `verifiers.py`、`python_sandbox.py`：严格整数答案及隔离Python stdio/literal-call校验，基础设施失败不写reward=0。
 - `scripts/run_cpu_async_grpo_smoke.py`、`scripts/qualify_cpu_online_recovery.py`及[`tools/qualify_rl_durable_delivery.py`](../tools/qualify_rl_durable_delivery.py)：真实CPU诊断，不是GPU launcher。

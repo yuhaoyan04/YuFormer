@@ -1223,6 +1223,27 @@
         "report/metrics/science_real_prefix_controls_20261205_v3.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v19.json"
       ]
+    },
+    {
+      "id": "P044",
+      "stage": "native_rl_actor_cpu_qualification",
+      "status": "RESOLVED_CANDIDATE_CPU_SCOPE_GPU_AND_ONLINE_INTEGRATION_OPEN",
+      "symptom": "新actor v2反例原地给移位target填-100后input词表校验报错（20pass/1fail）；v1 tiny词表48不满足64倍数模型约束（11pass/10fail）。非生产训练事故。",
+      "root_cause": "S+1 input与target来自同一token tensor的重叠view，修改target会覆盖input。v1是新增fixture配置错误。另主套件v20新basetemp未创建父目录导致150pass/103setup errors，是资格脚本错误。",
+      "action": "target clone独立存储并新增输入不变反例；fixture改为64；测试脚本显式先创建新本地临时目录父级。显式DP mean/sum除数、整个累积窗口的动作token计数、dummy全参数图和全局零不step。",
+      "validation": "专项v3 22项9.41s及主v21 253项66.98s通过，22已包含且3subtests不额外累计。真实双CPU Gloo/DDP与串行目标最大参数差3.725290298e-9、累积划分差4.603061825e-7，低于事先2e-6门槛；同步原生DCP恢复后下一步差0且Adam精确一致。保留所有失败回执、源码快照及日志。 新资格脚本漏warnings字段使报告导出拒绝；仅补实际已观察的1条Flex警告元数据，保留原回执字节及SHA，未重写测试测量或伪刷新checked_at。",
+      "reusable_rule": "移位labels与input不得共享可变存储；token全局归一化显式绑定实际梯度归约语义。局部零保留collective，全局零不执行weight-decay更新。分块projection检查重算及梯度，GPU显存/通信/吞吐须另测。",
+      "evidence": [
+        "rl/backends/torchtitan/yuformer_rl_ext/actor.py",
+        "rl/tests/test_torchtitan_actor_candidate.py",
+        "rl/docs/NATIVE_ACTOR_20261205.md",
+        "report/metrics/rl_native_actor_cpu_20261205_v1.json",
+        "report/metrics/rl_native_actor_cpu_20261205_v2.json",
+        "report/metrics/rl_native_actor_cpu_20261205_v3.json",
+        "report/metrics/rl_native_actor_two_rank_cpu_20261205_v1.json",
+        "report/metrics/posttrain_cpu_qualification_20261205_v20.json",
+        "report/metrics/posttrain_cpu_qualification_20261205_v21.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."
