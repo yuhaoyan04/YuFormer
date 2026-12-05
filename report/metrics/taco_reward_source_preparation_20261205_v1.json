@@ -1,0 +1,67 @@
+{
+  "counts": {
+    "decision_candidate": 3316,
+    "decision_review": 22127,
+    "source_rows": 25443,
+    "source_taco_train": 25443
+  },
+  "outputs": {
+    "rl.test.candidate": {
+      "file": "rl.test.candidate.jsonl",
+      "rows": 12,
+      "sha256": "0373e0d2bb72af768d84315d3dc5de0a119efd474a19da85aa7453e897d5b4eb"
+    },
+    "rl.test.review": {
+      "file": "rl.test.review.jsonl",
+      "rows": 115,
+      "sha256": "5b11f360ff22e21af5aa3e3280cb6a541759d349c12422dfdb91d2350f5bedcb"
+    },
+    "rl.train.candidate": {
+      "file": "rl.train.candidate.jsonl",
+      "rows": 3283,
+      "sha256": "ccd70a462301a74b3f6349759516735056dca92e34e4756447253c880f5a6f22"
+    },
+    "rl.train.review": {
+      "file": "rl.train.review.jsonl",
+      "rows": 21903,
+      "sha256": "ee34ea1075867d9ec3af6e4f44e7e22b345601ab067a8022a82d3f78bf0ffcf3"
+    },
+    "rl.validation.candidate": {
+      "file": "rl.validation.candidate.jsonl",
+      "rows": 21,
+      "sha256": "f9cf7eb3c8fb77688dac15ae409275b35aa4a1376a872dbd08f9beb9520866ec"
+    },
+    "rl.validation.review": {
+      "file": "rl.validation.review.jsonl",
+      "rows": 109,
+      "sha256": "5e1ead9ec8eda7af7ca40a95b1b7dfb690a3f89efce1c49366bfa266fa5a16ed"
+    }
+  },
+  "reasons": {
+    "APPS function-call task needs a separate adapter": 3243,
+    "Exceeds the limit (4300 digits) for integer string conversion: value has 9131 digits; use sys.set_int_max_str_digits() to increase the limit": 1,
+    "constant-output test suite requires review": 37,
+    "duplicate test inputs": 4040,
+    "negative-control infrastructure failure": 3,
+    "no gold solutions": 4278,
+    "none of first three gold solutions passes every declared test": 1871,
+    "nontext stdio test": 114,
+    "require3..256 actual code tests, not examples/counts": 8363,
+    "sandbox infrastructure/budget failure; do not label wrong": 41,
+    "source must fit128KiB budget": 1,
+    "test input/output exceeds sandbox budget": 135
+  },
+  "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
+  "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
+  "source_pins": {
+    "rl/scripts/prepare_code_rewards.py": "8692867d388d00d7fb5004fb0d54a85439390ef69308b776a2cc2642264c0fbb",
+    "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+    "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad"
+  },
+  "started_at": "2026-12-04T08:58:54.490908+00:00",
+  "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+  "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+  "updated_at": "2026-12-05T00:43:57.417476+00:00",
+  "workers": 2
+}

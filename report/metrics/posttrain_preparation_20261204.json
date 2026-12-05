@@ -2071,16 +2071,16 @@
   },
   "expanded_candidate_contract_audit": null,
   "expanded_candidate_pipeline": {
-    "current_stage": "global_merge",
+    "current_stage": "curation",
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 244690731008,
+      "clean_inactive_file_bytes": 359316815872,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 34889551872,
+      "effective_headroom_bytes": 38078246912,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 17709682688,
+      "raw_headroom_bytes": 20898377728,
       "under_oom": false,
-      "usage_bytes": 1932290314240,
+      "usage_bytes": 1929101619200,
       "version": 1
     },
     "pid": 3684945,
@@ -2112,7 +2112,29 @@
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192"
     },
     "stages": {
+      "curation": {
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/curate_posttrain_dataset.py",
+          "--config",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_curation_v2.json",
+          "--out",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261204-v2",
+          "--scratch",
+          "/opt/yuformer-posttrain-scratch/extension-20261204-v2/selection"
+        ],
+        "dependency_sha256": {
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/global-20261204-v2/merge_status.json": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reward-prepared-20261204-v1/preparation_status.json": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9"
+        },
+        "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/curation.log",
+        "pid": 741634,
+        "process_start_ticks": 1164123134,
+        "started_at": "2026-12-05T00:44:36.324137+00:00",
+        "status": "RUNNING"
+      },
       "global_merge": {
+        "artifact_sha256": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
         "command": [
           "/opt/yuformer-torchtitan/bin/python",
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/merge_posttrain_corpus.py",
@@ -2121,6 +2143,7 @@
           "--out",
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/global-20261204-v2"
         ],
+        "completed_at": "2026-12-05T00:19:31.259782+00:00",
         "dependency_sha256": {
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-core-prepared-20261204-v1/preparation_status.json": "539fa02aa56b80145c7dca1d656c3e1997ca622d042127c326c56576b416d90c",
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/infinity-gen-prepared-20261204-v1/preparation_status.json": "3f3c471ddffa265c1b732938cc6399ebe6d0305c784e09d4a2198e2b07dd1602",
@@ -2140,15 +2163,666 @@
         "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/global_merge.log",
         "pid": 1053324,
         "process_start_ticks": 1161827624,
+        "returncode": 0,
         "started_at": "2026-12-04T18:22:01.220094+00:00",
-        "status": "RUNNING"
+        "status": "PASS_CANDIDATE_STAGE"
       }
     },
     "started_at": "2026-12-04T17:08:40.685299+00:00",
     "status": "RUNNING_CPU_CANDIDATE_STAGE",
-    "updated_at": "2026-12-04T21:08:40.752666+00:00"
+    "updated_at": "2026-12-05T00:56:38.416538+00:00"
   },
-  "expanded_curated_pool": null,
+  "expanded_curated_pool": {
+    "benchmark_counts": {
+      "apps_eval": 5000,
+      "arc_eval": 4417,
+      "ceval_eval": 13688,
+      "cmmlu_eval": 11917,
+      "gsm8k_eval": 1319,
+      "hellaswag_eval": 10042,
+      "humaneval_eval": 164,
+      "ifeval_eval": 541,
+      "math500_eval": 500,
+      "mbpp_eval": 500,
+      "mmlu_eval": 15858,
+      "mmlu_pro_eval": 12102,
+      "taco_eval": 1000
+    },
+    "benchmark_inputs": [
+      {
+        "file": "main/test-00000-of-00001.parquet",
+        "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+        "source": "gsm8k_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+        "source": "math500_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "908377f1daf28dcb36846db73a5662b2e05a9907407c2696c89ad9d3b0b04492",
+        "source": "humaneval_eval"
+      },
+      {
+        "file": "ifeval_input_data.jsonl",
+        "sha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+        "source": "ifeval_eval"
+      },
+      {
+        "file": "accountant/test-00000-of-00001.parquet",
+        "sha256": "37e61cdf5bf63420fe45dfe5a30a306cdd165a485f7dda38b6b4c617ca757eab",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "accountant/val-00000-of-00001.parquet",
+        "sha256": "f99296e281ce47302c8fe49d5d1b3dc870677a0d926a7bef8bcbbfcee16128bd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "advanced_mathematics/test-00000-of-00001.parquet",
+        "sha256": "a3758476b61647a8280b3b91b07f815d46258cd0a1e798db9d4b78f8237c0117",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "advanced_mathematics/val-00000-of-00001.parquet",
+        "sha256": "e05ed87c1ea558e378838ec9c33ec6aba139a65546001d61d8822cfd3df7c819",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "art_studies/test-00000-of-00001.parquet",
+        "sha256": "17e9479ec72400657424dbe732812655b14ab65989110280a377239dc2a26a89",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "art_studies/val-00000-of-00001.parquet",
+        "sha256": "8d7f0e954f19a586d05c47ef6a3fe1c5851090e3db834e3c8f693b6483b0f5aa",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "basic_medicine/test-00000-of-00001.parquet",
+        "sha256": "255dba5d3bfccf458fc4b8b9627bd81f5e274bc58e5df87db51dad7c0d6b0e6b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "basic_medicine/val-00000-of-00001.parquet",
+        "sha256": "41395a18f51c704a7233046aca1961a999f784f05576de180bea58a5b2abbec0",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "business_administration/test-00000-of-00001.parquet",
+        "sha256": "cb452864f24eb1aff0ea67286f1ccd9aa2e2fb15ca6a650479e1c5197f6e7d1e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "business_administration/val-00000-of-00001.parquet",
+        "sha256": "b897dc81b061d1468900b9b38f9d697e291bda5d7f5b33d5de2db12e59afc4bc",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "chinese_language_and_literature/test-00000-of-00001.parquet",
+        "sha256": "70d7d6f575a2c48d0b781502113d69fb748f86d7392cff28f8a25eb5c28a421c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "chinese_language_and_literature/val-00000-of-00001.parquet",
+        "sha256": "50f20440e7a7893303db46c7eb0ec3612e3ea85d0cf841cfbdd5e9898f861c9c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "civil_servant/test-00000-of-00001.parquet",
+        "sha256": "015630aa00e7e36494e82dc33df43afc0eb48c7d884a83536f80a0ac185d51ba",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "civil_servant/val-00000-of-00001.parquet",
+        "sha256": "7018958b189d8018836d990b139b5bc30d778ce572091f4f213ab0b7f9053e59",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "clinical_medicine/test-00000-of-00001.parquet",
+        "sha256": "546522335722adee9929b48bff62f880591caaa1b6ccec1689717d16ef4e9f4a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "clinical_medicine/val-00000-of-00001.parquet",
+        "sha256": "c8d691d83dc21f5e4de2356dcbef544dec7196c43af164e4d2b497c4eae15bb6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_chemistry/test-00000-of-00001.parquet",
+        "sha256": "14910c6d4de700e38c72f392aeddd43815faeda553e280ce8daf6c0124d70e1e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_chemistry/val-00000-of-00001.parquet",
+        "sha256": "7da3751d4784480a07b91bd9433440f109b04951884449a0fc4ab8b7a7f378d7",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_economics/test-00000-of-00001.parquet",
+        "sha256": "9e81cca6de049895a6b57936ef46c7f1de4d197022fb7182d2710601d8f4212b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_economics/val-00000-of-00001.parquet",
+        "sha256": "de20bf0e060430f0f1c98e0e0040735abeb2fbaaacd3f2d54a7b137ebf244079",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_physics/test-00000-of-00001.parquet",
+        "sha256": "17ebbf4776138eff0bbae90e5d213194d948df4749ad71a57bf856dfa8e16871",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_physics/val-00000-of-00001.parquet",
+        "sha256": "0e81a35b2dfa7e344d3eb666cd1308990c838c181f708030fd77f9dd81ef8a83",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_programming/test-00000-of-00001.parquet",
+        "sha256": "e5fc86f55e628ca58e9b2502d8d9016b702ea1d9fb5c98af9fa37741d8b9f3dd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_programming/val-00000-of-00001.parquet",
+        "sha256": "23705408d1e4733ce877217c64a5e6ba21b0a8f65347ff64f1f6c7654b446377",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_architecture/test-00000-of-00001.parquet",
+        "sha256": "4d786875f9a9b395fd38518dfd63cf62c98fd8dc9f65c7ec2d8887b760d5c0e4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_architecture/val-00000-of-00001.parquet",
+        "sha256": "c1c5fab4950b04a91e1f9e0f024eae1f414e33dc47a4c02ec52650d1d319ae06",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_network/test-00000-of-00001.parquet",
+        "sha256": "add0701bdef50f2bac363f2c807e91880f7814e71613f1aaf6a77c25ea999f47",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_network/val-00000-of-00001.parquet",
+        "sha256": "f7dd2a0760c9ef14e569d6bde56f283a701ad61934e900e0b72fd29e32fd0f02",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "discrete_mathematics/test-00000-of-00001.parquet",
+        "sha256": "af0a3fbd33a8aa99cd36b01c97aaee4eb899c5a23bf38abba66aa751175b117e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "discrete_mathematics/val-00000-of-00001.parquet",
+        "sha256": "7e04bdff838a745ff7118e47070ddca409fea61fe130672577945656dd9e2903",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "education_science/test-00000-of-00001.parquet",
+        "sha256": "94dbb1eccbef4cf3ca9d1da33e0dcdc68701b6c2747bfa29abaeb8480972d164",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "education_science/val-00000-of-00001.parquet",
+        "sha256": "6f3a48fc3b60c03e44b2f32b1fdb214967e5112de3ba3631c9e3df24d1e77fe6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "electrical_engineer/test-00000-of-00001.parquet",
+        "sha256": "460ed7b2595eeb6bcb33112091af7282b8a412daa5f433643cfefd615bd09c55",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "electrical_engineer/val-00000-of-00001.parquet",
+        "sha256": "cbcca6c3a508836b21ead049b8342a380a1480f768acc6e3139873d8bccb335c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "environmental_impact_assessment_engineer/test-00000-of-00001.parquet",
+        "sha256": "2f1ec9afd3c07affb5658c2800fe1003c4b2f892b96f9bb90432f8063e2f6925",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "environmental_impact_assessment_engineer/val-00000-of-00001.parquet",
+        "sha256": "73aac8698483ded8535dce22ab102081b8fa51f58442035edf46bf515518eed4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "fire_engineer/test-00000-of-00001.parquet",
+        "sha256": "9ade7267f7756c78ef088e4efa1e34d1a54415176c868a9dfd9e20d3943ef655",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "fire_engineer/val-00000-of-00001.parquet",
+        "sha256": "a9378038b664757a83bd14355773e9849edc1e4a8030246e3e8aeeaf62a3cc18",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_biology/test-00000-of-00001.parquet",
+        "sha256": "22503cbaff33834f967819f3805582ef6351e622bfd5ddc442745fa86ca334fb",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_biology/val-00000-of-00001.parquet",
+        "sha256": "2177aa275ad4a2f972ddfd6aa318323c15fb136608200daa237f17528a37ecdd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chemistry/test-00000-of-00001.parquet",
+        "sha256": "acb8c36898272d0cde99e0b938efcc6959db62880fd4f8a21f1f5b94fa1cf3a2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chemistry/val-00000-of-00001.parquet",
+        "sha256": "60d20961edd3318e1cb09df44e10e0101b6ec6c97332299f030b11fc48bb1953",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chinese/test-00000-of-00001.parquet",
+        "sha256": "208d6e28e6006a4111916912d08d960d6853fe99e464c54426f09db320d474e5",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chinese/val-00000-of-00001.parquet",
+        "sha256": "1b3cb0cbba7393c1a3f555dad8205899fb991bca7e4c3adb123423ae6d6069b1",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_geography/test-00000-of-00001.parquet",
+        "sha256": "bab45b5c483e2828a17405ba92344379a6de4dc6653ce4664e9eafe0504e6566",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_geography/val-00000-of-00001.parquet",
+        "sha256": "4bad8dbc69442c2e2c57cabfc0d87e9c9b68f1271d5826787af678a5eeeedd85",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_history/test-00000-of-00001.parquet",
+        "sha256": "97bf3996db04e92ce67679c47313d1f6ef9078705233d945a9762b925dc6ab53",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_history/val-00000-of-00001.parquet",
+        "sha256": "67691bf762376036c778b70963fae896cf72289efefa4d6d450e9366981a8aec",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_mathematics/test-00000-of-00001.parquet",
+        "sha256": "e87e6eb82977defc7fe98286a881ea5c0a41c08e25f78b11cbeb495572bc88e8",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_mathematics/val-00000-of-00001.parquet",
+        "sha256": "d0d33970cb39b68d63cbdcd708099825d04118562c8d940f46805b527907d9a3",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_physics/test-00000-of-00001.parquet",
+        "sha256": "20b10402b1a902700fa2e54cef7d7335426b2f60a2680a6b5e15a55d98b03afa",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_physics/val-00000-of-00001.parquet",
+        "sha256": "993415a68afbc7fe93e51027da272712c805fb95c6499c27cf5217041c559b43",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_politics/test-00000-of-00001.parquet",
+        "sha256": "8fa737389c8180469dd12604126a350879c49454fb3449836921d168cdf72cd3",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_politics/val-00000-of-00001.parquet",
+        "sha256": "ecac3d54c9fd1cae10e8b9d834da29753755013c52bdafdbe5e366631b21234e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "ideological_and_moral_cultivation/test-00000-of-00001.parquet",
+        "sha256": "f8290d4c9851bf7b56bd5205144f273eaaa3ddd37b5a7466581769bbcd0caeae",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "ideological_and_moral_cultivation/val-00000-of-00001.parquet",
+        "sha256": "464ee51a7c011b424d0f28e58c11691c7a6a1bd3746e3118568ef8f7991d8aad",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "law/test-00000-of-00001.parquet",
+        "sha256": "91bf9df05a2bece3b89f2f8981d474b373c787a7795ceba5d59a9f8becc2cd94",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "law/val-00000-of-00001.parquet",
+        "sha256": "bc940e6ca738861c9204507f613feef75447d909c70996b94c8f61624c4b0d6d",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "legal_professional/test-00000-of-00001.parquet",
+        "sha256": "65ff9d1b476a67c348979ea46821a9810aa50437624cc9eb50b9f141ac962068",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "legal_professional/val-00000-of-00001.parquet",
+        "sha256": "07ed092ba4e5c3154bb8e54cce4dd20fcf4760f3d970704d4f4b82723bdce9c7",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "logic/test-00000-of-00001.parquet",
+        "sha256": "c8cbd6968a36eb3ab7e3f219fc0ff7d6536f3be38f5b11c554504cc19ab1669c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "logic/val-00000-of-00001.parquet",
+        "sha256": "e6729770934549cd4d038a6c7ae9a1448728237a262e30db87225c775aaddd05",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "mao_zedong_thought/test-00000-of-00001.parquet",
+        "sha256": "85d790a63f26d5d0f28d2a9cfc9e9c4b2a34136e4e5d6634a6067faec9f5fad2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "mao_zedong_thought/val-00000-of-00001.parquet",
+        "sha256": "a1540f6c8692375ae3b27238da805e5e45631edd7a1751af36d52dd796d1b767",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "marxism/test-00000-of-00001.parquet",
+        "sha256": "4b063bf7dba93c55ae6bb0db14f953ef627d9afca5356c8afc4191bbbf701442",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "marxism/val-00000-of-00001.parquet",
+        "sha256": "e1bedacb86e74700b60cd1016ba68574b543f27e503e6b131ac8e976a6519e06",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "metrology_engineer/test-00000-of-00001.parquet",
+        "sha256": "31940a5ecc45d92227f2857923f213be488eeea719c8380a9649728910875b19",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "metrology_engineer/val-00000-of-00001.parquet",
+        "sha256": "fa22568373b0394011b9984098bb4c818e2d687855ebb11722b8655f88a254d2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_biology/test-00000-of-00001.parquet",
+        "sha256": "9bf228ba9caf8fe5e34d8be029e129a751a1ed19c84b60b29eafbdebdf13d47b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_biology/val-00000-of-00001.parquet",
+        "sha256": "2d50c9b8702a2b5f71d6290dee07626c78895a3878c41a386560a8da6ccf3a89",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_chemistry/test-00000-of-00001.parquet",
+        "sha256": "a091b1b544d01025bce7e09f4bcff27486dbacd034352e37b489c9cb37237d1a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_chemistry/val-00000-of-00001.parquet",
+        "sha256": "a34a2b9312b8bcaf76cbf6d0fca49088bf2d001b8701d26912acb020eaf3f859",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_geography/test-00000-of-00001.parquet",
+        "sha256": "6e497cf4d274bca008b863b86a7fd97a9f2787b21b59e9d49c19249bc88f0cdf",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_geography/val-00000-of-00001.parquet",
+        "sha256": "655590d36e68787ee87ce4ddaa54f90ddb60f477acdbf6d6e18dd1f0e2eb0f63",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_history/test-00000-of-00001.parquet",
+        "sha256": "440ab4d70ece42e8fcc2348cb0778852f1ece6842762153f55f3b5ac3159b735",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_history/val-00000-of-00001.parquet",
+        "sha256": "83ba0d7e3d1e05286de0794ec0202e83e74af2b777681c7c30664e96dc7e250b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_mathematics/test-00000-of-00001.parquet",
+        "sha256": "34151a14afee794c3b17d616e4d287e604a94d4fc368dac2b3ac09083716dd75",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_mathematics/val-00000-of-00001.parquet",
+        "sha256": "ddd771e85a96c091f45e7ea6bb6522f74e03e93e91c48e9f3dac11b8c5db3790",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_physics/test-00000-of-00001.parquet",
+        "sha256": "f8eab15dde69db3eb2d032358e03860ec4a488fd196c6fd174b190c5994c9aa6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_physics/val-00000-of-00001.parquet",
+        "sha256": "bd9ee6cfb116711a57393c0d4cdf12fb2d0bda6c1faa13e7f364d401941e220c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_politics/test-00000-of-00001.parquet",
+        "sha256": "ee9c650bb167e5344c14d5c7734fc738e9e23fcb5d36806dfc9b0ddf384441f4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_politics/val-00000-of-00001.parquet",
+        "sha256": "db974bc6ed17192998d95f3bae187470606f42b0c7e0bf31a544fd0b69ede594",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "modern_chinese_history/test-00000-of-00001.parquet",
+        "sha256": "eb1cbdf6cbd1016f62025be5600b2594a976d0ec8d78575f2f8037f9fa665eb1",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "modern_chinese_history/val-00000-of-00001.parquet",
+        "sha256": "e929497b84918ec9860925167ad1ed13362ccc6d0575b8267235647c829c374a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "operating_system/test-00000-of-00001.parquet",
+        "sha256": "6eff3679a30a7eb110a505e137f334470cefba29dd990a63dcee8d70b4402f8f",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "operating_system/val-00000-of-00001.parquet",
+        "sha256": "e3b4d7b1d959c06cbca221535fb84ad697f9c8b88a1f91de6a2007b3bca78840",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "physician/test-00000-of-00001.parquet",
+        "sha256": "b3aefd17ddb4a8217ad9cb37b806b37052637565c5201a53203ddac8d5847c62",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "physician/val-00000-of-00001.parquet",
+        "sha256": "edc55a74f63c3c417da5a394ec0b1441f365946f3f226ec8959449d19e2c93ec",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "plant_protection/test-00000-of-00001.parquet",
+        "sha256": "9a6000a5d83b4f9d2159538d7d27af43e744bac006b117c483a899624c136b40",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "plant_protection/val-00000-of-00001.parquet",
+        "sha256": "7db8bdf498cf8049f5ba7c94b468ce2316ac647d1e0cd723d42b42d6bf973f04",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "probability_and_statistics/test-00000-of-00001.parquet",
+        "sha256": "269538a8921e14c7ccfaef577de6e3ad9492894b7a00d57ca0d59dca96b2eb12",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "probability_and_statistics/val-00000-of-00001.parquet",
+        "sha256": "f1dccb78d4f9184e7fbf5fe5c7f98fa59b49db817e0cd7cf40019d95a2cf5911",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "professional_tour_guide/test-00000-of-00001.parquet",
+        "sha256": "111d306190c3485d62a4158d21330a56887c99d627f089b5f13d6688ec00e012",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "professional_tour_guide/val-00000-of-00001.parquet",
+        "sha256": "20d71b037cee629549ac1f2d6b5c8522b693c91381ad6c15c3795cfccbc9d247",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "sports_science/test-00000-of-00001.parquet",
+        "sha256": "a830d825b9dd7909340780c488f20ca983cebb3b44b1e5d06659681bd322b144",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "sports_science/val-00000-of-00001.parquet",
+        "sha256": "0c7ef158b24787ce1e10465571c485869f4fbc3f700f7758ca3a4f403f204a4a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "tax_accountant/test-00000-of-00001.parquet",
+        "sha256": "b1b46763c190519a94704e592052a98e7abb9f62a71d1575bdbdd1f14af00f2e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "tax_accountant/val-00000-of-00001.parquet",
+        "sha256": "ddded210a4dd031794c47d27406b1079905ab1d6b11b7b3c116821dc0202b0f2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "teacher_qualification/test-00000-of-00001.parquet",
+        "sha256": "f5453c2ae95e4af8b6a47ba7d388de81b1fa27009d696a3c6f4bac8fefad9784",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "teacher_qualification/val-00000-of-00001.parquet",
+        "sha256": "d230bdc88779b5d9ea97f2967d196f7cf89f8e8838aafb64e7c157fdcfe293ee",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "urban_and_rural_planner/test-00000-of-00001.parquet",
+        "sha256": "bbc6981d82d53ae970b022ff826722667b0e9d84a1afe43b05dafa12cff9d296",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "urban_and_rural_planner/val-00000-of-00001.parquet",
+        "sha256": "085be7aa2a4e22cd68fec7979132cc1205d351a216d1cb4ecb6f0bc8883d29b6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "veterinary_medicine/test-00000-of-00001.parquet",
+        "sha256": "9ebcf8a3f566e6c1c90fb5f53a659374c0dc17b31c37c3f7e63e9f5833627c82",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "veterinary_medicine/val-00000-of-00001.parquet",
+        "sha256": "96c35c3e0dc9fc5ce4405323d56ebf3d6212eef608d224dc0a1ec53c4955555d",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "cmmlu_v1_0_1.zip",
+        "sha256": "22ecf70b28bef447ee7d8aa5fe144f56996762f901a8537b03b7693773c672a6",
+        "source": "cmmlu_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+        "source": "hellaswag_eval"
+      },
+      {
+        "file": "ARC-Challenge/test-00000-of-00001.parquet",
+        "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Challenge/validation-00000-of-00001.parquet",
+        "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Easy/test-00000-of-00001.parquet",
+        "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Easy/validation-00000-of-00001.parquet",
+        "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+        "source": "arc_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "5b003a65ac40feb47dd5eaec267a767a6fc435bdcfa68ff715fe869f948e760c",
+        "source": "apps_eval"
+      },
+      {
+        "file": "full/test-00000-of-00001.parquet",
+        "sha256": "566fd53060ffba5766dace1d1e2f4c38906781526de222b0dfbdbc325b696c77",
+        "source": "mbpp_eval"
+      },
+      {
+        "file": "ALL/test-00000-of-00001.parquet",
+        "sha256": "5d99adc603500c05751aff9f61bed7bbd54a9ad5ea569d108b645346655aae44",
+        "source": "taco_eval"
+      },
+      {
+        "file": "all/dev-00000-of-00001.parquet",
+        "sha256": "2b19bde1ed8ca6b482fb283abc90e8e0d9d228947029c0b91795d64b28b3bc3f",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/test-00000-of-00001.parquet",
+        "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/validation-00000-of-00001.parquet",
+        "sha256": "66cdf0b090ccb657d18d13cd81e31fdc55c3467da9642ffb178653268a97c8ef",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+        "source": "mmlu_pro_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "sha256": "139423c23722e480c807ac4a191409a710cfce4eba744c1d641cf88e730e2078",
+        "source": "mmlu_pro_eval"
+      }
+    ],
+    "config_sha256": "38c7deecfcc83b2cfd93b78586ea68283d8348e07aff8a253c8cf0938177972f",
+    "counts": {
+      "decision_candidate": 346859,
+      "decision_review": 17141,
+      "processed": 364000,
+      "same_canonical_question_variants": 15635
+    },
+    "global_pool_status_sha256": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
+    "reservation_roster_status_sha256": "31fd8945bb840973fad54223229a649c2f272c7ae983153698cc0cc9904a8817",
+    "source_pins": {
+      "sft/scripts/curate_posttrain_dataset.py": "d8ee4f195ef60f485fba48917a14d1a002d4d23ffb01c50f3a8c76bf210c17b7",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda"
+    },
+    "started_at": "2026-12-05T00:45:00.265404+00:00",
+    "status": "CURATING_FINAL_CANDIDATE_NOT_RELEASED",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-05T00:56:51.894538+00:00"
+  },
   "expanded_global_merge": {
     "benchmark_assets": [
       {
@@ -2771,18 +3445,435 @@
       "mmlu_eval": 15858,
       "mmlu_pro_eval": 12102
     },
+    "cohorts": {
+      "rl.test.candidate/dapo_math/math/en_or_other/le8k": 75,
+      "rl.test.candidate/dapo_math/math/zh/le8k": 14,
+      "rl.test.review/codeforces/code/en_or_other/le8k": 510,
+      "rl.train.candidate/dapo_math/math/en_or_other/le8k": 14573,
+      "rl.train.candidate/dapo_math/math/zh/le8k": 2567,
+      "rl.train.review/codeforces/code/en_or_other/le8k": 9426,
+      "rl.train.review/dapo_math/math/en_or_other/le8k": 72,
+      "rl.train.review/dapo_math/math/zh/le8k": 1,
+      "rl.validation.candidate/dapo_math/math/en_or_other/le8k": 78,
+      "rl.validation.candidate/dapo_math/math/zh/le8k": 18,
+      "rl.validation.review/codeforces/code/en_or_other/le8k": 41,
+      "sft.test.candidate/alpaca_zh/code/en_or_other/le8k": 1,
+      "sft.test.candidate/alpaca_zh/instruction/en_or_other/le8k": 14,
+      "sft.test.candidate/alpaca_zh/instruction/zh/le8k": 221,
+      "sft.test.candidate/alpaca_zh/math/zh/le8k": 2,
+      "sft.test.candidate/belle_zh/code/zh/le8k": 6,
+      "sft.test.candidate/belle_zh/instruction/en_or_other/le8k": 205,
+      "sft.test.candidate/belle_zh/instruction/zh/le8k": 4343,
+      "sft.test.candidate/belle_zh/math/en_or_other/le8k": 4,
+      "sft.test.candidate/belle_zh/math/zh/le8k": 20,
+      "sft.test.candidate/infinity/code/en_or_other/le8k": 131,
+      "sft.test.candidate/infinity/code/zh/le8k": 1,
+      "sft.test.candidate/infinity/instruction/en_or_other/8k_32k": 1,
+      "sft.test.candidate/infinity/instruction/en_or_other/le8k": 2900,
+      "sft.test.candidate/infinity/instruction/zh/le8k": 71,
+      "sft.test.candidate/infinity/math/en_or_other/le8k": 123,
+      "sft.test.candidate/infinity_core/code/en_or_other/8k_32k": 1,
+      "sft.test.candidate/infinity_core/code/en_or_other/le8k": 729,
+      "sft.test.candidate/infinity_core/code/zh/le8k": 7,
+      "sft.test.candidate/infinity_core/instruction/en_or_other/8k_32k": 2,
+      "sft.test.candidate/infinity_core/instruction/en_or_other/le8k": 4534,
+      "sft.test.candidate/infinity_core/instruction/zh/le8k": 382,
+      "sft.test.candidate/infinity_core/math/en_or_other/le8k": 257,
+      "sft.test.candidate/infinity_core/math/zh/le8k": 6,
+      "sft.test.candidate/infinity_gen/code/en_or_other/8k_32k": 2,
+      "sft.test.candidate/infinity_gen/code/en_or_other/le8k": 126,
+      "sft.test.candidate/infinity_gen/code/zh/le8k": 9,
+      "sft.test.candidate/infinity_gen/instruction/en_or_other/8k_32k": 2,
+      "sft.test.candidate/infinity_gen/instruction/en_or_other/le8k": 2395,
+      "sft.test.candidate/infinity_gen/instruction/zh/le8k": 1542,
+      "sft.test.candidate/infinity_gen/math/en_or_other/le8k": 96,
+      "sft.test.candidate/infinity_gen/math/zh/le8k": 18,
+      "sft.test.candidate/longwriter/instruction/en_or_other/le8k": 14,
+      "sft.test.candidate/longwriter/instruction/zh/8k_32k": 1,
+      "sft.test.candidate/longwriter/instruction/zh/le8k": 22,
+      "sft.test.candidate/opencoder/code/en_or_other/le8k": 2041,
+      "sft.test.candidate/opencoder/code/zh/le8k": 4,
+      "sft.test.candidate/openr1_math/math/en_or_other/8k_32k": 70,
+      "sft.test.candidate/openr1_math/math/en_or_other/le8k": 252,
+      "sft.test.candidate/openr1_math/math/zh/8k_32k": 1,
+      "sft.test.candidate/openr1_math/math/zh/le8k": 1,
+      "sft.test.candidate/openthoughts/reasoning/en_or_other/8k_32k": 149,
+      "sft.test.candidate/openthoughts/reasoning/en_or_other/le8k": 391,
+      "sft.test.candidate/smoltalk/code/en_or_other/le8k": 3865,
+      "sft.test.candidate/smoltalk/instruction/en_or_other/le8k": 26744,
+      "sft.test.candidate/smoltalk/instruction/zh/le8k": 3,
+      "sft.test.candidate/smoltalk/math/en_or_other/le8k": 4090,
+      "sft.test.candidate/smoltalk/reasoning/en_or_other/le8k": 10214,
+      "sft.test.candidate/ultrachat/code/en_or_other/le8k": 317,
+      "sft.test.candidate/ultrachat/instruction/en_or_other/le8k": 23230,
+      "sft.test.candidate/ultrachat/instruction/zh/le8k": 5,
+      "sft.test.candidate/ultrachat/math/en_or_other/le8k": 288,
+      "sft.test.review/belle_zh/instruction/en_or_other/le8k": 1,
+      "sft.test.review/belle_zh/instruction/zh/le8k": 12,
+      "sft.test.review/coig/code/zh/le8k": 2,
+      "sft.test.review/coig/instruction/zh/le8k": 209,
+      "sft.test.review/infinity/code/en_or_other/le8k": 2,
+      "sft.test.review/infinity/instruction/en_or_other/le8k": 17,
+      "sft.test.review/infinity/instruction/zh/le8k": 1,
+      "sft.test.review/infinity/math/en_or_other/le8k": 2,
+      "sft.test.review/infinity_core/code/en_or_other/le8k": 16,
+      "sft.test.review/infinity_core/instruction/en_or_other/8k_32k": 2,
+      "sft.test.review/infinity_core/instruction/en_or_other/le8k": 23,
+      "sft.test.review/infinity_core/math/en_or_other/le8k": 2,
+      "sft.test.review/infinity_gen/instruction/en_or_other/le8k": 15,
+      "sft.test.review/infinity_gen/instruction/zh/le8k": 6,
+      "sft.test.review/longwriter/instruction/zh/8k_32k": 1,
+      "sft.test.review/opencoder/code/en_or_other/le8k": 7,
+      "sft.test.review/openr1_math/math/en_or_other/le8k": 1,
+      "sft.test.review/openthoughts/reasoning/en_or_other/8k_32k": 7,
+      "sft.test.review/openthoughts/reasoning/en_or_other/le8k": 9,
+      "sft.test.review/smoltalk/code/en_or_other/le8k": 76,
+      "sft.test.review/smoltalk/instruction/en_or_other/le8k": 8,
+      "sft.test.review/smoltalk/math/en_or_other/le8k": 2,
+      "sft.test.review/smoltalk/reasoning/en_or_other/le8k": 6,
+      "sft.test.review/ultrachat/code/en_or_other/le8k": 14,
+      "sft.test.review/ultrachat/instruction/en_or_other/le8k": 207,
+      "sft.train.candidate/alpaca_zh/code/en_or_other/le8k": 14,
+      "sft.train.candidate/alpaca_zh/code/zh/le8k": 43,
+      "sft.train.candidate/alpaca_zh/instruction/en_or_other/le8k": 2245,
+      "sft.train.candidate/alpaca_zh/instruction/zh/le8k": 44242,
+      "sft.train.candidate/alpaca_zh/math/en_or_other/le8k": 20,
+      "sft.train.candidate/alpaca_zh/math/zh/le8k": 344,
+      "sft.train.candidate/belle_zh/code/en_or_other/le8k": 85,
+      "sft.train.candidate/belle_zh/code/zh/le8k": 1941,
+      "sft.train.candidate/belle_zh/instruction/en_or_other/le8k": 39985,
+      "sft.train.candidate/belle_zh/instruction/zh/le8k": 854626,
+      "sft.train.candidate/belle_zh/math/en_or_other/le8k": 1205,
+      "sft.train.candidate/belle_zh/math/zh/le8k": 4623,
+      "sft.train.candidate/infinity/code/en_or_other/8k_32k": 59,
+      "sft.train.candidate/infinity/code/en_or_other/le8k": 24802,
+      "sft.train.candidate/infinity/code/zh/8k_32k": 1,
+      "sft.train.candidate/infinity/code/zh/le8k": 197,
+      "sft.train.candidate/infinity/instruction/en_or_other/8k_32k": 164,
+      "sft.train.candidate/infinity/instruction/en_or_other/le8k": 578519,
+      "sft.train.candidate/infinity/instruction/zh/8k_32k": 7,
+      "sft.train.candidate/infinity/instruction/zh/le8k": 12829,
+      "sft.train.candidate/infinity/math/en_or_other/8k_32k": 27,
+      "sft.train.candidate/infinity/math/en_or_other/le8k": 25473,
+      "sft.train.candidate/infinity/math/zh/8k_32k": 1,
+      "sft.train.candidate/infinity/math/zh/le8k": 161,
+      "sft.train.candidate/infinity_core/code/en_or_other/8k_32k": 201,
+      "sft.train.candidate/infinity_core/code/en_or_other/le8k": 144411,
+      "sft.train.candidate/infinity_core/code/zh/8k_32k": 20,
+      "sft.train.candidate/infinity_core/code/zh/le8k": 1174,
+      "sft.train.candidate/infinity_core/instruction/en_or_other/8k_32k": 625,
+      "sft.train.candidate/infinity_core/instruction/en_or_other/le8k": 837126,
+      "sft.train.candidate/infinity_core/instruction/zh/8k_32k": 52,
+      "sft.train.candidate/infinity_core/instruction/zh/le8k": 78788,
+      "sft.train.candidate/infinity_core/math/en_or_other/8k_32k": 79,
+      "sft.train.candidate/infinity_core/math/en_or_other/le8k": 50212,
+      "sft.train.candidate/infinity_core/math/zh/8k_32k": 7,
+      "sft.train.candidate/infinity_core/math/zh/le8k": 1866,
+      "sft.train.candidate/infinity_gen/code/en_or_other/8k_32k": 199,
+      "sft.train.candidate/infinity_gen/code/en_or_other/le8k": 22244,
+      "sft.train.candidate/infinity_gen/code/zh/8k_32k": 7,
+      "sft.train.candidate/infinity_gen/code/zh/le8k": 2055,
+      "sft.train.candidate/infinity_gen/instruction/en_or_other/8k_32k": 272,
+      "sft.train.candidate/infinity_gen/instruction/en_or_other/le8k": 439684,
+      "sft.train.candidate/infinity_gen/instruction/zh/8k_32k": 9,
+      "sft.train.candidate/infinity_gen/instruction/zh/le8k": 301362,
+      "sft.train.candidate/infinity_gen/math/en_or_other/8k_32k": 47,
+      "sft.train.candidate/infinity_gen/math/en_or_other/le8k": 17903,
+      "sft.train.candidate/infinity_gen/math/zh/8k_32k": 5,
+      "sft.train.candidate/infinity_gen/math/zh/le8k": 2237,
+      "sft.train.candidate/longwriter/code/en_or_other/8k_32k": 22,
+      "sft.train.candidate/longwriter/code/en_or_other/le8k": 29,
+      "sft.train.candidate/longwriter/code/zh/8k_32k": 2,
+      "sft.train.candidate/longwriter/code/zh/le8k": 1,
+      "sft.train.candidate/longwriter/instruction/en_or_other/8k_32k": 336,
+      "sft.train.candidate/longwriter/instruction/en_or_other/le8k": 1879,
+      "sft.train.candidate/longwriter/instruction/zh/8k_32k": 321,
+      "sft.train.candidate/longwriter/instruction/zh/le8k": 3224,
+      "sft.train.candidate/longwriter/math/en_or_other/8k_32k": 10,
+      "sft.train.candidate/longwriter/math/en_or_other/le8k": 11,
+      "sft.train.candidate/longwriter/math/zh/8k_32k": 13,
+      "sft.train.candidate/longwriter/math/zh/le8k": 28,
+      "sft.train.candidate/opencoder/code/en_or_other/le8k": 391711,
+      "sft.train.candidate/opencoder/code/zh/le8k": 922,
+      "sft.train.candidate/openr1_math/math/en_or_other/8k_32k": 14063,
+      "sft.train.candidate/openr1_math/math/en_or_other/le8k": 49734,
+      "sft.train.candidate/openr1_math/math/zh/8k_32k": 100,
+      "sft.train.candidate/openr1_math/math/zh/le8k": 330,
+      "sft.train.candidate/openthoughts/reasoning/en_or_other/8k_32k": 32325,
+      "sft.train.candidate/openthoughts/reasoning/en_or_other/le8k": 76286,
+      "sft.train.candidate/openthoughts/reasoning/zh/8k_32k": 13,
+      "sft.train.candidate/openthoughts/reasoning/zh/le8k": 13,
+      "sft.train.candidate/smoltalk/code/en_or_other/le8k": 66425,
+      "sft.train.candidate/smoltalk/code/zh/le8k": 4,
+      "sft.train.candidate/smoltalk/instruction/en_or_other/le8k": 418957,
+      "sft.train.candidate/smoltalk/instruction/zh/le8k": 20,
+      "sft.train.candidate/smoltalk/math/en_or_other/le8k": 60682,
+      "sft.train.candidate/smoltalk/math/zh/le8k": 1,
+      "sft.train.candidate/smoltalk/reasoning/en_or_other/le8k": 29321,
+      "sft.train.candidate/ultrachat/code/en_or_other/le8k": 2866,
+      "sft.train.candidate/ultrachat/code/zh/le8k": 3,
+      "sft.train.candidate/ultrachat/instruction/en_or_other/le8k": 197925,
+      "sft.train.candidate/ultrachat/instruction/zh/le8k": 89,
+      "sft.train.candidate/ultrachat/math/en_or_other/le8k": 2651,
+      "sft.train.candidate/ultrachat/math/zh/le8k": 1,
+      "sft.train.review/alpaca_zh/instruction/en_or_other/le8k": 3,
+      "sft.train.review/alpaca_zh/instruction/zh/le8k": 49,
+      "sft.train.review/belle_zh/code/zh/le8k": 17,
+      "sft.train.review/belle_zh/instruction/en_or_other/le8k": 32,
+      "sft.train.review/belle_zh/instruction/zh/le8k": 2317,
+      "sft.train.review/belle_zh/math/zh/le8k": 1,
+      "sft.train.review/coig/code/zh/le8k": 258,
+      "sft.train.review/coig/instruction/en_or_other/le8k": 75,
+      "sft.train.review/coig/instruction/zh/8k_32k": 6,
+      "sft.train.review/coig/instruction/zh/le8k": 40302,
+      "sft.train.review/coig/math/en_or_other/le8k": 8,
+      "sft.train.review/coig/math/zh/8k_32k": 2,
+      "sft.train.review/coig/math/zh/le8k": 231,
+      "sft.train.review/coig/science/zh/le8k": 313,
+      "sft.train.review/infinity/code/en_or_other/8k_32k": 1,
+      "sft.train.review/infinity/code/en_or_other/le8k": 278,
+      "sft.train.review/infinity/code/en_or_other/over32k": 4,
+      "sft.train.review/infinity/instruction/en_or_other/8k_32k": 7,
+      "sft.train.review/infinity/instruction/en_or_other/le8k": 3274,
+      "sft.train.review/infinity/instruction/en_or_other/over32k": 5,
+      "sft.train.review/infinity/instruction/zh/le8k": 170,
+      "sft.train.review/infinity/math/en_or_other/8k_32k": 2,
+      "sft.train.review/infinity/math/en_or_other/le8k": 58,
+      "sft.train.review/infinity/math/en_or_other/over32k": 4,
+      "sft.train.review/infinity/math/zh/le8k": 3,
+      "sft.train.review/infinity_core/code/en_or_other/8k_32k": 20,
+      "sft.train.review/infinity_core/code/en_or_other/le8k": 2480,
+      "sft.train.review/infinity_core/code/en_or_other/over32k": 22,
+      "sft.train.review/infinity_core/code/zh/le8k": 14,
+      "sft.train.review/infinity_core/code/zh/over32k": 3,
+      "sft.train.review/infinity_core/instruction/en_or_other/8k_32k": 26,
+      "sft.train.review/infinity_core/instruction/en_or_other/le8k": 4085,
+      "sft.train.review/infinity_core/instruction/en_or_other/over32k": 36,
+      "sft.train.review/infinity_core/instruction/zh/8k_32k": 4,
+      "sft.train.review/infinity_core/instruction/zh/le8k": 152,
+      "sft.train.review/infinity_core/instruction/zh/over32k": 2,
+      "sft.train.review/infinity_core/math/en_or_other/8k_32k": 3,
+      "sft.train.review/infinity_core/math/en_or_other/le8k": 272,
+      "sft.train.review/infinity_core/math/en_or_other/over32k": 11,
+      "sft.train.review/infinity_gen/code/en_or_other/8k_32k": 2,
+      "sft.train.review/infinity_gen/code/en_or_other/le8k": 264,
+      "sft.train.review/infinity_gen/code/en_or_other/over32k": 14,
+      "sft.train.review/infinity_gen/code/zh/le8k": 14,
+      "sft.train.review/infinity_gen/instruction/en_or_other/8k_32k": 3,
+      "sft.train.review/infinity_gen/instruction/en_or_other/le8k": 2430,
+      "sft.train.review/infinity_gen/instruction/en_or_other/over32k": 15,
+      "sft.train.review/infinity_gen/instruction/zh/le8k": 2179,
+      "sft.train.review/infinity_gen/instruction/zh/over32k": 1,
+      "sft.train.review/infinity_gen/math/en_or_other/8k_32k": 4,
+      "sft.train.review/infinity_gen/math/en_or_other/le8k": 36,
+      "sft.train.review/infinity_gen/math/en_or_other/over32k": 9,
+      "sft.train.review/infinity_gen/math/zh/le8k": 4,
+      "sft.train.review/longwriter/instruction/en_or_other/8k_32k": 4,
+      "sft.train.review/longwriter/instruction/en_or_other/le8k": 2,
+      "sft.train.review/longwriter/instruction/en_or_other/over32k": 1,
+      "sft.train.review/longwriter/instruction/zh/8k_32k": 1,
+      "sft.train.review/longwriter/instruction/zh/le8k": 14,
+      "sft.train.review/longwriter/math/en_or_other/8k_32k": 1,
+      "sft.train.review/opencoder/code/en_or_other/le8k": 2167,
+      "sft.train.review/opencoder/code/zh/le8k": 3,
+      "sft.train.review/openr1_math/math/en_or_other/8k_32k": 4,
+      "sft.train.review/openr1_math/math/en_or_other/le8k": 40,
+      "sft.train.review/openthoughts/reasoning/en_or_other/8k_32k": 2029,
+      "sft.train.review/openthoughts/reasoning/en_or_other/le8k": 2088,
+      "sft.train.review/openthoughts/reasoning/en_or_other/over32k": 32,
+      "sft.train.review/smoltalk/code/en_or_other/le8k": 1172,
+      "sft.train.review/smoltalk/instruction/en_or_other/le8k": 136,
+      "sft.train.review/smoltalk/math/en_or_other/le8k": 54,
+      "sft.train.review/smoltalk/reasoning/en_or_other/le8k": 17,
+      "sft.train.review/ultrachat/code/en_or_other/le8k": 90,
+      "sft.train.review/ultrachat/instruction/en_or_other/le8k": 1813,
+      "sft.train.review/ultrachat/math/en_or_other/le8k": 13,
+      "sft.validation.candidate/alpaca_zh/instruction/en_or_other/le8k": 13,
+      "sft.validation.candidate/alpaca_zh/instruction/zh/le8k": 212,
+      "sft.validation.candidate/alpaca_zh/math/zh/le8k": 3,
+      "sft.validation.candidate/belle_zh/code/en_or_other/le8k": 1,
+      "sft.validation.candidate/belle_zh/code/zh/le8k": 10,
+      "sft.validation.candidate/belle_zh/instruction/en_or_other/le8k": 243,
+      "sft.validation.candidate/belle_zh/instruction/zh/le8k": 4293,
+      "sft.validation.candidate/belle_zh/math/en_or_other/le8k": 6,
+      "sft.validation.candidate/belle_zh/math/zh/le8k": 28,
+      "sft.validation.candidate/infinity/code/en_or_other/le8k": 143,
+      "sft.validation.candidate/infinity/code/zh/le8k": 1,
+      "sft.validation.candidate/infinity/instruction/en_or_other/8k_32k": 1,
+      "sft.validation.candidate/infinity/instruction/en_or_other/le8k": 2962,
+      "sft.validation.candidate/infinity/instruction/zh/le8k": 65,
+      "sft.validation.candidate/infinity/math/en_or_other/le8k": 141,
+      "sft.validation.candidate/infinity/math/zh/le8k": 1,
+      "sft.validation.candidate/infinity_core/code/en_or_other/8k_32k": 1,
+      "sft.validation.candidate/infinity_core/code/en_or_other/le8k": 725,
+      "sft.validation.candidate/infinity_core/code/zh/le8k": 3,
+      "sft.validation.candidate/infinity_core/instruction/en_or_other/8k_32k": 5,
+      "sft.validation.candidate/infinity_core/instruction/en_or_other/le8k": 4241,
+      "sft.validation.candidate/infinity_core/instruction/zh/8k_32k": 1,
+      "sft.validation.candidate/infinity_core/instruction/zh/le8k": 391,
+      "sft.validation.candidate/infinity_core/math/en_or_other/le8k": 267,
+      "sft.validation.candidate/infinity_core/math/zh/le8k": 6,
+      "sft.validation.candidate/infinity_gen/code/en_or_other/8k_32k": 1,
+      "sft.validation.candidate/infinity_gen/code/en_or_other/le8k": 123,
+      "sft.validation.candidate/infinity_gen/code/zh/le8k": 19,
+      "sft.validation.candidate/infinity_gen/instruction/en_or_other/8k_32k": 2,
+      "sft.validation.candidate/infinity_gen/instruction/en_or_other/le8k": 2187,
+      "sft.validation.candidate/infinity_gen/instruction/zh/le8k": 1609,
+      "sft.validation.candidate/infinity_gen/math/en_or_other/le8k": 91,
+      "sft.validation.candidate/infinity_gen/math/zh/le8k": 16,
+      "sft.validation.candidate/longwriter/instruction/en_or_other/8k_32k": 1,
+      "sft.validation.candidate/longwriter/instruction/en_or_other/le8k": 12,
+      "sft.validation.candidate/longwriter/instruction/zh/8k_32k": 1,
+      "sft.validation.candidate/longwriter/instruction/zh/le8k": 26,
+      "sft.validation.candidate/opencoder/code/en_or_other/le8k": 2004,
+      "sft.validation.candidate/opencoder/code/zh/le8k": 5,
+      "sft.validation.candidate/openr1_math/math/en_or_other/8k_32k": 63,
+      "sft.validation.candidate/openr1_math/math/en_or_other/le8k": 252,
+      "sft.validation.candidate/openr1_math/math/zh/8k_32k": 1,
+      "sft.validation.candidate/openr1_math/math/zh/le8k": 1,
+      "sft.validation.candidate/openthoughts/reasoning/en_or_other/8k_32k": 142,
+      "sft.validation.candidate/openthoughts/reasoning/en_or_other/le8k": 396,
+      "sft.validation.candidate/smoltalk/code/en_or_other/le8k": 320,
+      "sft.validation.candidate/smoltalk/code/zh/le8k": 2,
+      "sft.validation.candidate/smoltalk/instruction/en_or_other/le8k": 2094,
+      "sft.validation.candidate/smoltalk/math/en_or_other/le8k": 303,
+      "sft.validation.candidate/smoltalk/reasoning/en_or_other/le8k": 172,
+      "sft.validation.candidate/ultrachat/code/en_or_other/le8k": 17,
+      "sft.validation.candidate/ultrachat/instruction/en_or_other/le8k": 1038,
+      "sft.validation.candidate/ultrachat/math/en_or_other/le8k": 13,
+      "sft.validation.review/alpaca_zh/instruction/zh/le8k": 1,
+      "sft.validation.review/belle_zh/instruction/zh/le8k": 13,
+      "sft.validation.review/coig/code/zh/le8k": 2,
+      "sft.validation.review/coig/instruction/zh/8k_32k": 1,
+      "sft.validation.review/coig/instruction/zh/le8k": 175,
+      "sft.validation.review/coig/science/zh/le8k": 1,
+      "sft.validation.review/infinity/code/en_or_other/le8k": 2,
+      "sft.validation.review/infinity/instruction/en_or_other/le8k": 19,
+      "sft.validation.review/infinity/instruction/zh/le8k": 1,
+      "sft.validation.review/infinity_core/code/en_or_other/le8k": 16,
+      "sft.validation.review/infinity_core/instruction/en_or_other/le8k": 21,
+      "sft.validation.review/infinity_core/math/en_or_other/le8k": 8,
+      "sft.validation.review/infinity_gen/code/en_or_other/le8k": 1,
+      "sft.validation.review/infinity_gen/code/en_or_other/over32k": 1,
+      "sft.validation.review/infinity_gen/instruction/en_or_other/le8k": 15,
+      "sft.validation.review/infinity_gen/instruction/zh/le8k": 13,
+      "sft.validation.review/infinity_gen/math/en_or_other/le8k": 1,
+      "sft.validation.review/opencoder/code/en_or_other/le8k": 7,
+      "sft.validation.review/openthoughts/reasoning/en_or_other/8k_32k": 5,
+      "sft.validation.review/openthoughts/reasoning/en_or_other/le8k": 10,
+      "sft.validation.review/smoltalk/code/en_or_other/le8k": 8,
+      "sft.validation.review/ultrachat/code/en_or_other/le8k": 1,
+      "sft.validation.review/ultrachat/instruction/en_or_other/le8k": 8
+    },
     "config_sha256": "23694b148b85426e4098726e1930568b374dc2bdcda60375abb8da8dd62526dd",
     "counts": {
-      "cross_source_exact_dialogue_duplicates": 11,
-      "input_unique_records": 2469000
+      "cross_source_exact_dialogue_duplicates": 713083,
+      "input_unique_records": 5767685
     },
+    "outputs": {
+      "rl.test.candidate": {
+        "file": "rl.test.candidate.jsonl",
+        "rows": 89,
+        "serialized_chat_tokens": 12635,
+        "sha256": "8d989ac0ff09bc0c02c932ccbbac332afd6fd9ef430288ba04b15dba1ee54a80"
+      },
+      "rl.test.review": {
+        "file": "rl.test.review.jsonl",
+        "rows": 510,
+        "serialized_chat_tokens": 418902,
+        "sha256": "8c68794588ea6e50a34569341120d05cc7b58231e63389254c75b63a8a4f6d9b"
+      },
+      "rl.train.candidate": {
+        "file": "rl.train.candidate.jsonl",
+        "rows": 17140,
+        "serialized_chat_tokens": 2500623,
+        "sha256": "ed1058aa9c0f236c598454b1ce6467f042da96fa4af513d5f5cc91f0bf2407ee"
+      },
+      "rl.train.review": {
+        "file": "rl.train.review.jsonl",
+        "rows": 9499,
+        "serialized_chat_tokens": 6200611,
+        "sha256": "64e739729d2e44527fa7adf851dacde7570d38cf36ebf709320952a8a69ee1ed"
+      },
+      "rl.validation.candidate": {
+        "file": "rl.validation.candidate.jsonl",
+        "rows": 96,
+        "serialized_chat_tokens": 13961,
+        "sha256": "ec3b477a9991d630fbaefe59cee43f88606adb88740f299aa11cff98370afee9"
+      },
+      "rl.validation.review": {
+        "file": "rl.validation.review.jsonl",
+        "rows": 41,
+        "serialized_chat_tokens": 24652,
+        "sha256": "0ca96ca3b9f20095173de89dec34a71e615fc8606157943eb5ae0721e45e3a23"
+      },
+      "sft.test.candidate": {
+        "file": "sft.test.candidate.jsonl",
+        "rows": 89853,
+        "serialized_chat_tokens": 93143469,
+        "sha256": "93fd0e9646372094b52113267c77cc8ff8f4d53e508da26d1181d3f46d9c7e37"
+      },
+      "sft.test.review": {
+        "file": "sft.test.review.jsonl",
+        "rows": 648,
+        "serialized_chat_tokens": 886688,
+        "sha256": "f181b59107b8df8fb19c30c81d5c86dfb6f5978e07d943b02dc2bf6726b2281c"
+      },
+      "sft.train.candidate": {
+        "file": "sft.train.candidate.jsonl",
+        "rows": 4842516,
+        "serialized_chat_tokens": 4009458828,
+        "sha256": "946b300713e752c555b20dd6a9600dad7cf9d0d25b2850a75980068798ce3afb"
+      },
+      "sft.train.review": {
+        "file": "sft.train.review.jsonl",
+        "rows": 69206,
+        "serialized_chat_tokens": 100434028,
+        "sha256": "37d41d8b9239f74727f7aedd8538dfcc55a50a0833c8311767c049dce288b9fc"
+      },
+      "sft.validation.candidate": {
+        "file": "sft.validation.candidate.jsonl",
+        "rows": 24674,
+        "serialized_chat_tokens": 20140245,
+        "sha256": "4618cac770752622656937d5d6bd7c49ed6ac9bd867d854169fa2f808a80ad60"
+      },
+      "sft.validation.review": {
+        "file": "sft.validation.review.jsonl",
+        "rows": 330,
+        "serialized_chat_tokens": 421360,
+        "sha256": "720f7899f9fe7f1d38396a5622d0cc59b3baa53fecc3bd4e19f51b1a5648dbf2"
+      }
+    },
+    "reasons": {
+      "benchmark_overlap_quarantine": 9161,
+      "code_reward_gold_calibration_pending": 9977,
+      "custom_checker_requires_separate_qualification": 1775,
+      "email_requires_privacy_context_review": 18726,
+      "incomplete_official_code_tests": 8123,
+      "integer_grader_cannot_verify_ground_truth": 11,
+      "license_scope_unresolved": 41585,
+      "over32k_no_truncation": 162,
+      "possible_secret_material_quarantine": 44,
+      "same_prompt_family_benchmark_quarantine": 29,
+      "short_prompt_requires_language_context_review": 2139,
+      "unsupported_or_interactive_code_problem": 247
+    },
+    "remaining_gates": [
+      "independent semantic quality/content review and mixture selection",
+      "near duplicates beyond NFKC whitespace variants and three-of-four benchmark anchors",
+      "local code reward gold calibration and adversarial grader tests",
+      "final packed release identity and full-size GPU/distributed training qualification"
+    ],
     "source_counts": {
       "alpaca_zh": 47427,
       "belle_zh": 914017,
       "codeforces": 9977,
       "coig": 42997,
       "dapo_math": 17398,
-      "infinity": 4220,
+      "infinity": 654486,
+      "infinity_core": 1193260,
+      "infinity_gen": 1449181,
+      "longwriter": 5978,
       "opencoder": 398871,
       "openr1_math": 64913,
       "openthoughts": 113895,
@@ -2864,12 +3955,40 @@
         "rows": 44694,
         "source_lock_sha256": "1263e3dc2d908b01e2affdf065039ab9ab3dfff5b029c3fae979a9ae8a3aed11",
         "status_sha256": "ee8a325a5c66a3ae45c68cdecfe27f590ce435a7e8a2f0ae540f80d9a4adb23a"
+      },
+      {
+        "candidate_database_sha256": "3dad7841ff901d6ec26e2a9affb69bed05a7a036eb01872fe451d2b953247efd",
+        "id": "infinity",
+        "rows": 659808,
+        "source_lock_sha256": "c8668f616fb7a08d585d6ddd4eddb622fca1e1df78fbc5b764dff019c10bc18d",
+        "status_sha256": "a031ff31b0c2fd7063d4db42537da685d863f44efb7bdc3fd715216c51fba841"
+      },
+      {
+        "candidate_database_sha256": "cb8f62d302a5c4d582c855e5ee586308ad43d1c4f4ffc0bf79d29f8ef0842837",
+        "id": "infinity_core",
+        "rows": 1483097,
+        "source_lock_sha256": "f219e813147a034a86183ee237bd07d0f845639a11833631f4042c9d7b8943db",
+        "status_sha256": "539fa02aa56b80145c7dca1d656c3e1997ca622d042127c326c56576b416d90c"
+      },
+      {
+        "candidate_database_sha256": "ff52e1c489bf04813a2ea95610174b89091f384a8ea53d45b009ce063c92fc4f",
+        "id": "infinity_gen",
+        "rows": 1456927,
+        "source_lock_sha256": "f219e813147a034a86183ee237bd07d0f845639a11833631f4042c9d7b8943db",
+        "status_sha256": "3f3c471ddffa265c1b732938cc6399ebe6d0305c784e09d4a2198e2b07dd1602"
+      },
+      {
+        "candidate_database_sha256": "bfe7343dbc0ef228177777e95ae03cd0d9ae0fa833f2d2fb50a2e0e86639fc22",
+        "id": "longwriter",
+        "rows": 6000,
+        "source_lock_sha256": "5c4e8b6531a42fbe945b63eb2fcb6c6aaca0223f102f069a221a6886a348507f",
+        "status_sha256": "51de56115c7f5eb8783b42b4cbd78dfd201165b5c26759f1e6b8b138b8f5f0de"
       }
     ],
     "started_at": "2026-12-04T18:22:17.595894+00:00",
-    "status": "BUILDING_GLOBAL_CANDIDATE",
+    "status": "GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T21:08:56.907090+00:00"
+    "updated_at": "2026-12-05T00:17:15.758441+00:00"
   },
   "final_data_release_issued": false,
   "global_merge": {
@@ -21887,7 +23006,7 @@
     "online RL GPU/native distributed transport/load/recovery and capability evaluation; in-flight queue replay not qualified",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-04T21:09:03.670911+00:00",
+  "sampled_at": "2026-12-05T00:56:52.499330+00:00",
   "short_prompt_review_recovery": {
     "assistant_targets": {
       "alpaca_zh": 142198,
@@ -22286,10 +23405,56 @@
   ],
   "taco_gold_calibration": {
     "counts": {
-      "decision_candidate": 2589,
-      "decision_review": 17131,
-      "source_rows": 19720,
-      "source_taco_train": 19720
+      "decision_candidate": 3316,
+      "decision_review": 22127,
+      "source_rows": 25443,
+      "source_taco_train": 25443
+    },
+    "outputs": {
+      "rl.test.candidate": {
+        "file": "rl.test.candidate.jsonl",
+        "rows": 12,
+        "sha256": "0373e0d2bb72af768d84315d3dc5de0a119efd474a19da85aa7453e897d5b4eb"
+      },
+      "rl.test.review": {
+        "file": "rl.test.review.jsonl",
+        "rows": 115,
+        "sha256": "5b11f360ff22e21af5aa3e3280cb6a541759d349c12422dfdb91d2350f5bedcb"
+      },
+      "rl.train.candidate": {
+        "file": "rl.train.candidate.jsonl",
+        "rows": 3283,
+        "sha256": "ccd70a462301a74b3f6349759516735056dca92e34e4756447253c880f5a6f22"
+      },
+      "rl.train.review": {
+        "file": "rl.train.review.jsonl",
+        "rows": 21903,
+        "sha256": "ee34ea1075867d9ec3af6e4f44e7e22b345601ab067a8022a82d3f78bf0ffcf3"
+      },
+      "rl.validation.candidate": {
+        "file": "rl.validation.candidate.jsonl",
+        "rows": 21,
+        "sha256": "f9cf7eb3c8fb77688dac15ae409275b35aa4a1376a872dbd08f9beb9520866ec"
+      },
+      "rl.validation.review": {
+        "file": "rl.validation.review.jsonl",
+        "rows": 109,
+        "sha256": "5e1ead9ec8eda7af7ca40a95b1b7dfb690a3f89efce1c49366bfa266fa5a16ed"
+      }
+    },
+    "reasons": {
+      "APPS function-call task needs a separate adapter": 3243,
+      "Exceeds the limit (4300 digits) for integer string conversion: value has 9131 digits; use sys.set_int_max_str_digits() to increase the limit": 1,
+      "constant-output test suite requires review": 37,
+      "duplicate test inputs": 4040,
+      "negative-control infrastructure failure": 3,
+      "no gold solutions": 4278,
+      "none of first three gold solutions passes every declared test": 1871,
+      "nontext stdio test": 114,
+      "require3..256 actual code tests, not examples/counts": 8363,
+      "sandbox infrastructure/budget failure; do not label wrong": 41,
+      "source must fit128KiB budget": 1,
+      "test input/output exceeds sandbox budget": 135
     },
     "scope": "CPU gold calibration; global benchmark/split fencing and final training release still required",
     "source_lock_sha256": "d105bb61430803634c3c3614339a4c354f6fca9f6b0e09dbcbb44ee193436996",
@@ -22300,9 +23465,9 @@
       "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad"
     },
     "started_at": "2026-12-04T08:58:54.490908+00:00",
-    "status": "BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE",
+    "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-04T21:09:00.318316+00:00",
+    "updated_at": "2026-12-05T00:43:57.417476+00:00",
     "workers": 2
   },
   "token_mixture_audit": {

@@ -758,6 +758,9 @@
           "observation": "148000→150000→152000聚合loss为2.229172707→2.229192019→2.227047682，最新相对窗口起点下降0.095328%，相对前一次亦下降；不是此前窗口的单调趋势证明。multilingual2.421377897→2.435774326→2.422115088，最新低于150000但较148000回升0.030445%；qa2.245948315→2.245728970→2.245984316，较148000回升0.001603%。此前code连续回升后，152000降至1.057604551，保留历史事实，不宣称原因已修复。610份原生控制记录、15264个实际LR标量及stable游标/source/固定验证前缀通过；未识别配置/恢复错误，根因未知。固定64窗口无逐文档CI，P019公开下游缺口保留；保持attention、冻结配方与最终能力门禁，下一半日继续跟进。",
           "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261204T1246.md"
         }
+      ],
+      "follow_up_notes": [
+        "2026-12-05T00:46:29.871053+00:00 review: aggregate152000/154000/156000=2.227047682/2.223893166/2.223504543 (-0.159096%window), math1.805971622/1.808230042/1.806513667 (+0.030014%vs152000, below154000); causeunknown, noCI/no causalrepairclaim. Code/multilingual/QA endsbelow152000; historicalrisesretained.626nativecontrols/15664LRsourcecursorchecksPASS;fixedrecipe unchanged. Forecast30.6803days/remain11.0817days. Next2026-12-05T12:46:12.619001UTC."
       ]
     },
     {
