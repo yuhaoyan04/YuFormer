@@ -58,6 +58,7 @@ def main(args):
     positive=snapshot('qualifications/online-grpo-positive-control-cpu-20261204-v4.json')
     durable=snapshot('qualifications/online-rl-durable-cpu-20261204-v2/qualification.json')
     native_actor=snapshot('qualifications/native-rl-actor-two-rank-20261205-v1.json')
+    native_online=snapshot('qualifications/native-rl-online-20261205-v2.json') or snapshot('qualifications/native-rl-online-20261205-v1.json')
     science_cross=snapshot('qualifications/science-cross-source-controls-20261205-v3.json')
     science_cross_prefix=snapshot('qualifications/science-cross-real-prefix-20261205-v2.json')
     science_cross_pipeline=snapshot('science-cross-review-pipeline-20261205-v2/controller_status.json')
@@ -158,7 +159,7 @@ def main(args):
         'repaired_v3_reward_resolution':repaired_resolution,'rl_durable_delivery_cpu':delivery,
         'full_pool_supervision_profile':full_supervision,'full_pool_lexical_near_review':full_near,
         'component_review_cpu_controls':component_controls,'full_pool_component_review':components,
-        'native_rl_actor_two_rank_cpu':native_actor,
+        'native_rl_actor_two_rank_cpu':native_actor,'native_rl_journaled_online_cpu':native_online,
         'science_cross_source_cpu_controls':science_cross,
         'science_cross_source_real_prefix':science_cross_prefix,
         'science_cross_source_review_pipeline':science_cross_pipeline,
@@ -277,6 +278,7 @@ def main(args):
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
     if native_actor:
         lines += ['', f"原生RL actor双CPU rank候选：{native_actor['status']}。全局动作token目标与串行最大参数差{max(r['serial_max_parameter_delta'] for r in native_actor['ranks']):.6g}，梯度累积划分差{max(r['accumulation_max_parameter_delta'] for r in native_actor['ranks']):.6g}；同步原生DCP恢复后下一步参数差{max(r['dcp_next_update_parameter_delta'] for r in native_actor['ranks'])}、Adam精确一致。22项专项已计入主套件；target别名、DDP mean/FSDP sum及全局零不step边界见[原生actor说明](../rl/docs/NATIVE_ACTOR_20261205.md)。尚未整合GPU或持久在线rollout服务。"]
+    if native_online:lines += ['',f"原生core.* actor已接入cached rollout及strict-lag0持久journal：{native_online['status']}，实际{native_online['durable_optimizer_updates_per_case']}次连续durable更新、{native_online['actual_sigkills']}次自有CPU子进程SIGKILL，{native_online['elapsed_seconds']:.3f}秒；正常/fresh-RNG/强杀场景参数差0、Adam和采样计数精确一致。CPU reference torch.save保存原生权重键，不是DCP/GPU/FSDP或长期RPC资格。见[原生在线接口](../rl/docs/NATIVE_ONLINE_20261205.md)。"]
     if science_cross:
         lines += ['', f"科学源跨来源review工具：{science_cross['passed']}项合成CPU控制（{science_cross['pytest_seconds']}秒）独立于{q['passed']}主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，当前活跃科学DB未读，真实全池尚未执行，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。"]
     if science_cross_pipeline:

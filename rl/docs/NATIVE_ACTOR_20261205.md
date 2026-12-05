@@ -1,6 +1,6 @@
 # 原生 TorchTitan RL actor：CPU候选资格
 
-新增 `rl/backends/torchtitan/yuformer_rl_ext/actor.py` 继承既有 YuFormerTitanModel，保留 `core.*` 权重键、tied embedding、QK norm、部分RoPE及门控滑窗语义。不转换成标准Llama，也不修改活跃pretrain或科学源处理依赖。该模块尚未接入生产GPU或持久在线rollout服务。
+新增 `rl/backends/torchtitan/yuformer_rl_ext/actor.py` 继承既有 YuFormerTitanModel，保留 `core.*` 权重键、tied embedding、QK norm、部分RoPE及门控滑窗语义。不转换成标准Llama，也不修改活跃pretrain或科学源处理依赖。该模块尚未接入生产GPU；新增[独立CPU在线接口](NATIVE_ONLINE_20261205.md)已接cached rollout及持久journal，分布式在线另行资格。
 
 ## 动作概率与内存边界
 
@@ -20,7 +20,7 @@
 
 [专项v3](../../report/metrics/rl_native_actor_cpu_20261205_v3.json) **22项/9.41秒**通过；这些测试会计入下一版SFT/RL主套件，不能额外累加。覆盖tied/untied、chunk1/3/128、全logits概率和全部参数梯度对拍、EOS与prompt/pad mask、非法几何/target、dummy及projection重算。
 
-[当前主套件v21](../../report/metrics/posttrain_cpu_qualification_20261205_v21.json) **253项/66.98秒**通过，22项actor控制已包含；3个subtests亦已包含，仅既有CPU Flex未编译forward警告。v20测试脚本新basetemp缺少父目录导致150pass/103setup errors，保留失败记录并修正脚本建目录，未修改算法或放宽门槛。新资格回执漏warnings字段曾使报告导出拒绝，已补实际1条Flex警告；原回执字节/SHA保留，测试时间及计数未改。
+[历史主套件v21](../../report/metrics/posttrain_cpu_qualification_20261205_v21.json) **253项/66.98秒**通过，22项actor控制已包含；3个subtests亦已包含，仅既有CPU Flex未编译forward警告。v20测试脚本新basetemp缺少父目录导致150pass/103setup errors，保留失败记录并修正脚本建目录，未修改算法或放宽门槛。新资格回执漏warnings字段曾使报告导出拒绝，已补实际1条Flex警告；原回执字节/SHA保留，测试时间及计数未改。
 
 [实际两rank回执](../../report/metrics/rl_native_actor_two_rank_cpu_20261205_v1.json)为两个真实CPU/Gloo进程、FP32、原生actor及AdamW：一rank无有效样本、不同回答长度、microbatch2与microbatch1累积、全局全零不step。DDP与串行全局目标最大参数差 **3.725290298e-9**；累积划分最大差 **4.603061825e-7**，均低于事先固定2e-6门槛。同步原生DCP恢复模型、Adam及2更新/11动作token计数后，下一次更新参数差 **0**、Adam状态精确一致。
 

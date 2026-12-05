@@ -109,3 +109,5 @@ JSONL记录与外部verifier测试包分开设置字节预算。真实TACO存在
 显式sampling_seed应控制随机流，run/source/字节身份负责隔离任务；不要将无关checkpoint容器元数据混入采样seed。用实际fresh-run对照改变未使用的Python/NumPy RNG，保持actor/prompt/采样上下文一致，验证模型/Adam轨迹，而不仅比较恢复后的一个seed数值。
 
 source适配先为每个raw行保留最小prompt/reference契约，再检查teacher格式/大小；失败行也可能揭示同题gold冲突。不能只把成功teacher放入风险索引。变体/失败/原始行分账，exact内容的review传播到重复项；不同回答的一般质量差异分开处置。空集合显式返回0，避免处理完才发现汇总缺键。人工或启发式内容review绑定完整源SHA/row，最小参考匹配不冒充领域真理。
+
+新后端接旧rollout框架时，可用只读属性暴露native core供decoder使用，避免重复注册module/改变权重键。动作评分继续原native forward内分块，先与完整head的概率/梯度及实际Adam更新对拍；版本/SHA/整组和reference/source配置同时绑定。构造时CPU隔离检查不够，运行边界也须验证actor/reference/所有sampler设备、CUDA可见性与process group。既有研究模型强杀PASS不能继承到新adapter，须用新actor重新完成journal→参数更新→checkpoint→恢复实测。

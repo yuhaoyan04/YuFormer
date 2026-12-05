@@ -769,3 +769,9 @@ P014/P017仓库操作跟进：12:08:19观察自有git-add PID787183处于D/rpc_w
 首次只读prefix qualifier在审计待审事件时`WHERE source_row=?`，原variant表只有id主键和dialogue/expected索引；实际EXPLAIN为SCAN source_variants。17:00附近进程rchar已超1TB，而read_bytes约21.24GB，主要是重复读缓存，不能把rchar说成实际磁盘流量或宣称生产训练受损。自有只读进程798076与尚无source child的等待controller798418被停止，状态/未完成输出/精确源码保留；未修改原失败SQLite或生产任务。
 
 先完整验证每条variant的稳定id，再按该主键核对decision；实际EXPLAIN为SEARCH USING INDEX。新增query-plan回归控制，避免小fixture逻辑正确掩盖百万行重复全扫。新23项resume控制包含在当前292主项中；新恢复资格独立attempt，不用旧中止回执宣称PASS。见[源码](../../sft/scripts/science_resume_prefix.py)及[恢复控制](../../sft/tests/test_science_resume_prefix.py)。
+
+P018补充只读诊断（2026-12-05 17:26，原12:46复核状态不改）：新实测156000–158000及158000–160000，各8388608000训练labels，完整矩阵/实际permutation SHA及source offset/游标几何绑定通过。相对全stable参考，各域最大绝对差0.046284个百分点；books实际0.375936%→0.404018%，相对参考分别−5.694954%/+1.349497%，中文3.485629%→3.486889%，code12.053617%→11.992058%，multilingual1.996632%→1.991437%。不能用很小的绝对百分点掩盖小域相对变化；没有事后设混合PASS，也没有验证域内语言/文档/质量或因果关系。新计数不只是旧72000..80000窗口，但仍不解释P018/P019，冻结配方和原半日节奏不变。见[实际计数](../../report/metrics/live_domain_window_census_20261205T1246.json)。
+
+## P047 报告新增段落未跨函数传递导致导出失败
+
+新增已消费域计数段落时，census_text仅定义在export内，write_docs中引用但未传参；现有6项报告测试4通过/2个NameError，后续实际导出也在同处失败。失败源码及回执保留，未修改训练输入或远端。修复为显式keyword参数，9项报告/仓库维护检查0.035秒通过；之后必须顺序检查退出码再重新生成、审计和发布。不能让同一shell后续命令在前序验证失败后继续依赖它，局部报告写出也不是整套导出成功。

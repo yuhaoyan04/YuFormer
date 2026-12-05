@@ -796,6 +796,29 @@
           "inputs_or_thresholds_changed": false,
           "scope": "Fixed64 samples/domain; no CI or public capability conclusion. Controls/LR/cursor passed, not a causal repair."
         }
+      ],
+      "additional_read_only_diagnostics": [
+        {
+          "evidence": "report/metrics/live_domain_window_census_20261205T1246.json",
+          "bound_review_at": "2026-12-05T12:46:45.960533+00:00",
+          "steps": [
+            156000,
+            158000,
+            160000
+          ],
+          "labels_per_window": 8388608000,
+          "maximum_absolute_difference_percentage_points": 0.046283542550040746,
+          "books_weights_percent": [
+            0.3759363770484925,
+            0.4040182828903198
+          ],
+          "books_relative_to_stage_percent": [
+            -5.694954,
+            1.349497
+          ],
+          "status": "COUNTED_NO_POSTHOC_MIXING_PASS_CAUSE_STILL_UNKNOWN",
+          "scope": "Rehashed cached count matrix/runtime permutation, not repeated raw token scan, within-domain quality or new PT/GPU review. Original half-day receipt unchanged."
+        }
       ]
     },
     {
@@ -1316,6 +1339,22 @@
         "sft/scripts/science_resume_prefix.py",
         "sft/tests/test_science_resume_prefix.py",
         "sft/docs/SCIENCE_READER_RECOVERY_20261205.md"
+      ]
+    },
+    {
+      "id": "P047",
+      "stage": "technical_report_generation",
+      "title": "跨函数漏传新增census_text使报告导出NameError",
+      "status": "FIXED_EXPLICIT_ARGUMENT_NINE_REPORT_MAINTENANCE_CHECKS_PASS",
+      "symptom": "现有6测试4通过/2errors，实际export同处NameError；局部报表已生成但整体导出失败，尚未发布。",
+      "root_cause": "变量定义在export，write_docs使用时未通过参数传递。",
+      "action": "保存失败源/回执，显式keyword参数；依赖步骤用退出码串行检查。",
+      "validation": "9项报告/仓库维护0.035秒通过，随后重新实际导出及staged审计才能发布；生产输入未改。",
+      "reusable_rule": "跨函数传值显式；整体导出成功与部分文件写出区分，前序测试失败不继续依赖或发布。",
+      "evidence": [
+        "tools/export_pretrain_report.py",
+        "tools/tests/test_report_export.py",
+        "tools/tests/test_repository_maintenance.py"
       ]
     }
   ],

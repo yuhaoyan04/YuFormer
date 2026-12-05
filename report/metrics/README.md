@@ -15,7 +15,7 @@
 [动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v23.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v25.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261205_v2.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
@@ -53,6 +53,9 @@
 - [持久提交前缀恢复CPU控制（包含主套件）](science_durable_prefix_resume_cpu_controls_20261205_v2.json)。
 - [真实160万行读取及失败内存诊断](science_reader_memory_resolution_20261205_v1.json)。
 - [实际已提交80万行恢复资格与新attempt](science_durable_prefix_recovery_20261205_v2.json)。
+- [科学源实际恢复前缀进展（非整源完成）](science_resumed_source_progress_20261205_v1.json)。
+- [原生actor与在线rollout接口CPU控制（包含新主套件）](rl_native_online_bridge_cpu_20261205_v2.json)。
+- [原生权重键在线journal实际8更新/4次强杀](rl_native_journaled_online_cpu_20261205_v2.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。

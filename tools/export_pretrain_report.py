@@ -63,6 +63,9 @@ def posttrain_metric_links(root: Path) -> str:
         ('science_durable_prefix_resume_cpu_controls_*.json', '持久提交前缀恢复CPU控制（包含主套件）'),
         ('science_reader_memory_resolution_*.json', '真实160万行读取及失败内存诊断'),
         ('science_durable_prefix_recovery_*.json', '实际已提交80万行恢复资格与新attempt'),
+        ('science_resumed_source_progress_*.json', '科学源实际恢复前缀进展（非整源完成）'),
+        ('rl_native_online_bridge_cpu_*.json', '原生actor与在线rollout接口CPU控制（包含新主套件）'),
+        ('rl_native_journaled_online_cpu_*.json', '原生权重键在线journal实际8更新/4次强杀'),
         ('posttrain_lexical_near_retrieval_control_*.json', '词面近邻检索控制（非语义或下游能力）'),
         ('posttrain_supervision_profile_cpu_*.json', '监督权重盘点工具CPU控制（非全池结果）'),
         ('taco_duplicate_reward_variants_*.json', 'TACO重复奖励定义与真实选中影响（准入阻塞）'),
@@ -140,6 +143,19 @@ def export(root: Path) -> dict:
     attempt = load('data/runs/pretrain-final-1t-8gpu/current_attempt.json')
     if review['attempt_id'] != attempt['attempt_id'] or attempt['identity_sha256'] != identity['identity_sha256']:
         raise ValueError('report review is from another training attempt')
+    census_text = ''
+    censuses = sorted(dest.glob('live_domain_window_census_*.json'))
+    if censuses:
+        census_path = censuses[-1]
+        census = load(census_path)
+        if census['status'] == 'EXACT_READ_ONLY_CONSUMED_DOMAIN_CENSUS' and census['attempt_id'] == attempt['attempt_id']:
+            intervals = ', '.join(f"{w['after_step']}–{w['through_step']}" for w in census['windows'])
+            maximum = max(abs(x) for w in census['windows'] for x in w['difference_from_stage_reference_percentage_points'].values())
+            books = [100*w['domain_weights']['books'] for w in census['windows']]
+            census_text = (f"额外只读[已消费域计数](metrics/{census_path.name})绑定复核时点{census['reviewed_at']}，"
+                f"覆盖{intervals}步；重哈希计数矩阵和实际runtime permutation，未重扫raw tokens或模型权重。"
+                f"各域相对全stable参考最大绝对差{maximum:.6f}个百分点；books实际份额依次{books}%。"
+                "绝对差小不等于小域相对供给变化可忽略；不设置事后PASS阈值，不解释域内语言/质量或验证回升根因，P018保持OPEN。")
     rows = []
     history = health/'all-production-nine-domain-validation-receipts-20261115'
     for path in history.glob(f'4096-{attempt["attempt_id"]}-step-*.json'):
@@ -202,13 +218,13 @@ def export(root: Path) -> dict:
         'external_assets': 'Paths under data/ refer to local external assets; not bundled or publicly downloadable by this export.',
         'receipt_verification': 'Domain roster, finite values, step and macro checked here. Original observer independently verified immutable TensorBoard prefixes; full native/finite proof remains external.'}
     (dest/'provenance.json').write_text(json.dumps(provenance, ensure_ascii=False, sort_keys=True, indent=2)+'\n', encoding='utf-8')
-    write_docs(root, review, snapshot, rows, budget, scaling, canary)
+    write_docs(root, review, snapshot, rows, budget, scaling, canary, census_text=census_text)
     return {'status': 'EXPORTED_LOCAL_RECEIPTS_NO_TRAINING_MUTATION',
             'reviewed_at': review['reviewed_at'], 'step': review['training_metrics']['step'],
             'validation_rows': len(rows), 'screen_rows': len(scaling), 'output': str(dest)}
 
 
-def write_docs(root, review, snapshot, rows, budget, scaling, canary):
+def write_docs(root, review, snapshot, rows, budget, scaling, canary, *, census_text=''):
     m = review['training_metrics']
     date = review['reviewed_at'][:10]
     regression = json.dumps(review['regressed_domains'], ensure_ascii=False)
@@ -327,11 +343,13 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 {recent_table}
 
+{census_text}
+
 ## 长阶段与后训练边界
 
 4K 完成后控制器必须核对真实 terminal、完整计数和 native checkpoint，再运行 16K。实际 baseline/candidate 的 RULER、长文 BPB、固定短能力与 RepoQA 四组规则重新计算通过后，才准入64K。系统 smoke 和 gold 自测不能充当最终质量；RepoQA 公共代码有污染风险，报告 no-context control，不能称为无污染公开成绩。
 
-长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。正式GPU后训练、长负载与能力验收仍未完成。
+长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，新增[原生actor与journaled rollout CPU整合](../rl/docs/NATIVE_ONLINE_20261205.md)已实际8更新/4次自有子进程强杀，仍是CPU reference容器、非GPU/DCP。持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。正式GPU后训练、长负载与能力验收仍未完成。
 
 ## 复用经验与证据
 

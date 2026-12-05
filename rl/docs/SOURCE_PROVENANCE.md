@@ -14,3 +14,5 @@ YuFormer的QK norm、部分RoPE、门控SWA/全局层、QGKV布局与tied embedd
 - [已锁定verl-recipe](https://github.com/verl-project/verl-recipe/tree/ba2464188fb3e5afc36f9ec4b0da8046881a075f)
 - [verl V1异步设计](https://verl.readthedocs.io/en/latest/advance/v1_async_trainer.html)
 - [SQLite WAL约束](https://www.sqlite.org/wal.html)
+
+原生候选新增独立online_cpu适配文件，复用RLTitanActor和既有cached decoder/queue/journal，未改旧rl/src/driver或生产pretrain后端。原生配置、core.*权重及sampling/概率契约绑定完整CPU checkpoint，实际多步与自有子进程强杀资格见[原生在线说明](NATIVE_ONLINE_20261205.md)。诊断harness以隔离module实例复用，wrapper和原harness字节均绑定；原进程命名空间不变。CPU reference torch.save包含native keys不等于原生DCP/GPU资格。

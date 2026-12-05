@@ -91,7 +91,7 @@ def main(args):
         f"{review['projected_total_days']:.3f}days, remaining{review['whole_chain_remaining_days']:.3f}days. "
         f"See {report} and report/metrics/latest_pretrain_status.json for losses and reference steps. "
         "P016/P018 histories and unknown causes stay preserved; later lower points are not causal repairs. "
-        "Prior domain census covers72000..80000 only. Fixed64samples/domain are point estimates; "
+        "Domain census has explicit step coverage; see report/metrics/live_domain_window_census_*.json. It does not explain within-domain quality or validation changes. Fixed64samples/domain are point estimates; "
         "final capability remains unmeasured.\n\n")
     text = text[:first]+summary+text[last:]
     text = re.sub(r'Next review \S+\. CPU-only source', f"Next review {review['next_review_at']}. CPU-only source", text, count=1)
