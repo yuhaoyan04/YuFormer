@@ -79,3 +79,5 @@ CPU数据后台任务的准入不能仅用cgroup limit−usage；近TB的file ca
 MinHash/LSH只负责近邻候选检索，碰撞后复核完整shingle的Jaccard，仍须独立语义判断。数学题的数字/运算符改动和NFKC兼容表示可能改变题意，即使相似度1也不自动证明同题。热门bucket预算触顶要追溯此前成员，未充分比较的关系保留unresolved；不把检索控制1000/1000当成真实改写或语义召回保证。只读review图与最终删除/合并/训练release解耦。
 
 自动生成报告/索引不手工追加长期内容；把新增模块入口纳入唯一生成函数，让不同导出入口复用。版本链接按实际回执时间选，避免v9按字典序排到v12之后；连续执行两类导出检查入口保留、无重复与源快照时间未伪刷新。
+
+双语/推理混合需区分行标签、回答字符占比和实际loss目标。中文prompt可对应长英文推理；有reasoning字段的记录全部目标也包含final与控制token。按记录标签加总assistant目标只能称record-conditioned权重，不能当精确中文或thinking token占比。先绑定完整curation和独立审计，扫描时再对账stage/source两种聚合及文件SHA；basic-CJK字符band明确排除扩展字和工具参数，最终pack另行全量重编码。新工具见[监督盘点](../../sft/docs/SUPERVISION_PROFILE_20261205.md)。

@@ -25,6 +25,7 @@
 - [双CPU rank原生SFT恢复](sft_native_distributed_cpu_20261204_v2.json)。
 - [在线RL静止边界CPU持久恢复](online_rl_durable_cpu_20261204_v2.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261204_v2.json)。
+- [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [历史短提示重建（review-only）](posttrain_short_prompt_review_recovery_20261204_v1.json)。
 
 本索引由生成器维护，新增模块入口需修改生成规则，不向生成文件手工追加。

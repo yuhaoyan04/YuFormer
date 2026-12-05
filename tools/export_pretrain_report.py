@@ -35,6 +35,7 @@ def posttrain_metric_links(root: Path) -> str:
         ('sft_native_distributed_cpu_*.json', '双CPU rank原生SFT恢复'),
         ('online_rl_durable_cpu_*.json', '在线RL静止边界CPU持久恢复'),
         ('posttrain_lexical_near_retrieval_control_*.json', '词面近邻检索控制（非语义或下游能力）'),
+        ('posttrain_supervision_profile_cpu_*.json', '监督权重盘点工具CPU控制（非全池结果）'),
         ('posttrain_short_prompt_review_recovery_*.json', '历史短提示重建（review-only）'),
     ]
     def timestamp(path):

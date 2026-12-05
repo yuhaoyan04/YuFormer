@@ -297,3 +297,14 @@ Newnearreviewcode/16tests+6DAG(aux22) andactual1000pairedcontrolv2 alreadypublis
 ## 2026-12-05T01UTC — generated index ownership fix
 
 Halfdayreview156620publishedandremoteverified8db350cc1643334dc5cff9d4dda5b190e64b8840,nextreview2026-12-05T12:46:12.619001UTC. Itsautomaticpretrainexport exposedP037: manuallyappendedposttrainmetricslinks erasedfromgeneratedREADME; experimentfilesintact. Uncommittedsmallfix nowtools/export_pretrain_report.py posttrain_metric_links auto-selectsexistingreceiptsbytimestamp, tools/export_posttrain_progress.py reusesfunctionandupdatesonlysameuniquegeneratedmoduleblockwithoutreadingnewtrainingstate. Realpretrainexport+realposttrainexport checkedcorrectv12notv9,nearcontrolv2present,pretrainlinkkept,andoneblockonly;functiondeterministic. Main145SFT/RL/aux22/codequalifications untouched; thisisdocument-onlylogic, no fulltrainingtestsneeded. P037recordeddocsledger/PLAYBOOK. Needmanualauditcommit/pushverifythissmallpost-reviewfix; maintainhelpercannotrepublishthealreadyrecordedreviewwithnewWIP. Currentcuration741634andDAG3684945 live/sourcepinned, no source editsallowed. Latestpostexportreadcurrentcurationprogressonly, notGPUs/pretrain. ContinuewaitingforV2curation+contractauditthenlexicalgraphandactualtokenmix/replay/semanticgates. Nextpretrainfullcheck12:46, keepturnopen.
+
+
+## 2026-12-05T01:27UTC — supervision accounting tool qualified, real pool still pending
+
+新增 tools/profile_curated_supervision.py 和 tools/tests/test_posttrain_supervision_profile.py，21项CPU合成反例通过。独立于145项SFT/RL及既有22项辅助检查。资格回执 data/posttrain/qualifications/supervision-profile-cpu-20261205-v1.json / public report/metrics/posttrain_supervision_profile_cpu_20261205_v1.json，源码SHA绑定。没有对真实V2池扫描、没有GPU或模型训练。使用说明 sft/docs/SUPERVISION_PROFILE_20261205.md。
+
+按branch/stage/split/source/task/metadata language/显式reasoning字段/assistant基本汉字character band/license分组，精确加总已审计metadata目标数并分别对账curation和独立审计。中文prompt可能配英文teacher推理，字段非空的记录也包含final目标；这些record-conditioned权重绝非精确中文或thinking token比例。basic-CJK范围排除扩展字、tool-call JSON和chat控制token，最终pack仍须重编码。
+
+实际使用等待V2候选DAG和独立契约审计完成，保留原raw16/effective32GiB准入，RSS1GiB/单行8MiB/最多2M记录和20K分组；只读文件全SHA/stat/计数/路径守卫。不要现在启动全扫描，也不要热改仍被DAG绑定的sft/src、consumer/config或memory policy。下一实际工作：V2完成后全池profile与lexical review，再完成语义/组件split/目标配方和32K短replay，最后pack及GPU门禁。
+
+当前已核验远端1b5ae7994b70a97820e63eb9afc656fb56daba59包含生成索引修复P037；这次新增代码/21项回执/文档待单独审计提交。下一pretrain复核仍2026-12-05T12:46:12.619001UTC，本轮没有新增预训练/GPU查询。保持会话，等待期间不重复跑145项或高频轮询。

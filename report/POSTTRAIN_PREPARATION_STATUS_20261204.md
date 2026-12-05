@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T01:06:31.674275+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-05T01:27:18.014855+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **256/263** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -64,9 +64,11 @@ Gen结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 
 当前global-20261204-v2：GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE；当前输入5,767,685条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。
 
-当前curated-20261204-v2：CURATING_FINAL_CANDIDATE_NOT_RELEASED；当前计数{"decision_candidate": 660042, "decision_review": 22958, "processed": 683000, "same_canonical_question_variants": 21931}。
+当前curated-20261204-v2：CURATING_FINAL_CANDIDATE_NOT_RELEASED；当前计数{"decision_candidate": 1329489, "decision_review": 35511, "processed": 1365000, "same_canonical_question_variants": 42038}。
 
 独立辅助工具22项CPU反例通过：16项近重复审查、6项候选DAG；后者已包含在22中，不能再加此前6项。它们与145项SFT/RL检查分开统计。
+
+监督权重盘点工具：21项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实V2全池盘点仍待候选及独立审计后执行；它们与145项SFT/RL及22项既有辅助检查分别统计。
 
 文本近重复可控检索：1000/1000组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格3.406秒，其中索引/检索1.191秒；不代表语义/真实改写召回或百万级性能。全V2池review图仍等待候选池和独立审计；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。
 
@@ -88,6 +90,7 @@ TACO gold校准：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 - 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。
 - 首个全局池仍是结构候选。包装剥离、保留问题全文核验与短中文基准匹配已在全量curation和独立契约审计执行；宽泛语义/改写近重与内容质量仍OPEN。低频64字符anchor仅加速检索，命中后仍核验完整题目，避免只凭boilerplate误杀。
 - V2 metadata保留逐源许可与转换记录，重新计算变更消息的token；source cap的选择哈希与最终全局shuffle哈希独立，K路归并避免按源拼接和早期配比偏移。整数final匹配/Python AST仅是局部检查，不证明推理正确或代码可执行。
+- [监督权重盘点工具](../sft/docs/SUPERVISION_PROFILE_20261205.md)按任务/语言标签/显式reasoning字段/回答基本汉字band汇总实际记录目标数。尚待V2候选及独立审计后执行真实全池扫描；记录标签与字符占比不能替代精确中文或thinking token份额。
 - Codeforces不完整official tests、只有样例的APPS题、未知许可、疑似污染与隐私信息均需review。Infinity已由用户官方网页授权并完成固定revision补充下载；新attempt独立保留原401历史。LongWriter已独立处理但尚未全局治理合入；LongAlign数据card许可不明，未从代码仓Apache推断数据可直接训练。
 - 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。
 

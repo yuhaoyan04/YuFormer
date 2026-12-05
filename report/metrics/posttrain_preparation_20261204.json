@@ -2170,7 +2170,7 @@
     },
     "started_at": "2026-12-04T17:08:40.685299+00:00",
     "status": "RUNNING_CPU_CANDIDATE_STAGE",
-    "updated_at": "2026-12-05T01:05:39.737460+00:00"
+    "updated_at": "2026-12-05T01:26:43.229345+00:00"
   },
   "expanded_curated_pool": {
     "benchmark_counts": {
@@ -2802,10 +2802,10 @@
     ],
     "config_sha256": "38c7deecfcc83b2cfd93b78586ea68283d8348e07aff8a253c8cf0938177972f",
     "counts": {
-      "decision_candidate": 660042,
-      "decision_review": 22958,
-      "processed": 683000,
-      "same_canonical_question_variants": 21931
+      "decision_candidate": 1329489,
+      "decision_review": 35511,
+      "processed": 1365000,
+      "same_canonical_question_variants": 42038
     },
     "global_pool_status_sha256": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
     "reservation_roster_status_sha256": "31fd8945bb840973fad54223229a649c2f272c7ae983153698cc0cc9904a8817",
@@ -2821,7 +2821,7 @@
     "started_at": "2026-12-05T00:45:00.265404+00:00",
     "status": "CURATING_FINAL_CANDIDATE_NOT_RELEASED",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-05T01:06:30.936661+00:00"
+    "updated_at": "2026-12-05T01:27:16.852579+00:00"
   },
   "expanded_global_merge": {
     "benchmark_assets": [
@@ -23006,7 +23006,7 @@
     "online RL GPU/native distributed transport/load/recovery and capability evaluation; in-flight queue replay not qualified",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-05T01:06:31.674275+00:00",
+  "sampled_at": "2026-12-05T01:27:18.014855+00:00",
   "short_prompt_review_recovery": {
     "assistant_targets": {
       "alpaca_zh": 142198,
@@ -23403,6 +23403,28 @@
       "status_sha256": "79e465481fbb4ded7735fb4622bab7ad014f1f9061f89f885bf8daf0fb31984b"
     }
   ],
+  "supervision_profile_cpu_controls": {
+    "checked_at": "2026-12-05T01:26:37.705691+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tools/tests/test_posttrain_supervision_profile.py"
+    ],
+    "duration_seconds": 0.5239390470087528,
+    "passed": 21,
+    "python_version": "3.12.16",
+    "scope": "Synthetic independent aggregate and identity/resource/character-scope controls only. Actual V2 full selected corpus remains pending curation and independent contract audit. Separate from145 SFT/RL and22 auxiliary tests; no model training or GPU checks.",
+    "source_pins": {
+      "tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+      "tools/tests/test_posttrain_supervision_profile.py": "d79093a4977d2466678ba187397b6323e1b298d14ca488ac9149e39c4f1f6e86"
+    },
+    "status": "PASS_SUPERVISION_PROFILE_CPU_CONTROLS_NOT_FULL_CORPUS_OR_RELEASE",
+    "stdout": ".....................                                                                                                                                                    [100%]\n21 passed in 0.22s"
+  },
   "taco_gold_calibration": {
     "counts": {
       "decision_candidate": 3316,
