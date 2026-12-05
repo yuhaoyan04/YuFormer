@@ -5289,6 +5289,354 @@
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
     "updated_at": "2026-12-05T00:17:15.758441+00:00"
   },
+  "experimental_group_prefill_reuse_cpu": {
+    "cases": [
+      {
+        "actual_baseline_prefill_forwarded_tokens": 256,
+        "actual_reused_prefill_forwarded_tokens": 32,
+        "generated_response_tokens": 256,
+        "group_size": 8,
+        "max_behavior_logprob_delta": 4.76837158203125e-07,
+        "max_new_tokens": 32,
+        "max_prefill_or_decode_logit_delta": 5.960464477539062e-07,
+        "prefill": {
+          "baseline": {
+            "max_seconds": 0.007658500224351883,
+            "median_seconds": 0.007506858557462692,
+            "min_seconds": 0.007394608110189438,
+            "seconds": [
+              0.007506858557462692,
+              0.007438603788614273,
+              0.007607081905007362,
+              0.007394608110189438,
+              0.007658500224351883
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.0027723759412765503,
+            "median_seconds": 0.002660861238837242,
+            "min_seconds": 0.0026084501296281815,
+            "seconds": [
+              0.0027723759412765503,
+              0.002638094127178192,
+              0.002660861238837242,
+              0.0026084501296281815,
+              0.002761855721473694
+            ]
+          }
+        },
+        "prefill_speed_ratio_baseline_over_reuse": 2.8212138415542034,
+        "prompt_length": 32,
+        "seeded_response_tokens_equal": true,
+        "whole_generation": {
+          "baseline": {
+            "max_seconds": 0.0674678310751915,
+            "median_seconds": 0.06742950528860092,
+            "min_seconds": 0.06726287119090557,
+            "seconds": [
+              0.06726287119090557,
+              0.06742950528860092,
+              0.0674678310751915
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.0626934003084898,
+            "median_seconds": 0.06266681477427483,
+            "min_seconds": 0.06246593035757542,
+            "seconds": [
+              0.0626934003084898,
+              0.06246593035757542,
+              0.06266681477427483
+            ]
+          }
+        },
+        "whole_generation_speed_ratio_baseline_over_reuse": 1.0760002009274168
+      },
+      {
+        "actual_baseline_prefill_forwarded_tokens": 1024,
+        "actual_reused_prefill_forwarded_tokens": 128,
+        "generated_response_tokens": 256,
+        "group_size": 8,
+        "max_behavior_logprob_delta": 4.76837158203125e-07,
+        "max_new_tokens": 32,
+        "max_prefill_or_decode_logit_delta": 2.384185791015625e-07,
+        "prefill": {
+          "baseline": {
+            "max_seconds": 0.0361008383333683,
+            "median_seconds": 0.035266054794192314,
+            "min_seconds": 0.03178740479052067,
+            "seconds": [
+              0.034620748832821846,
+              0.0361008383333683,
+              0.03178740479052067,
+              0.035266054794192314,
+              0.03564132936298847
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.005728485062718391,
+            "median_seconds": 0.0053392089903354645,
+            "min_seconds": 0.005238957703113556,
+            "seconds": [
+              0.005728485062718391,
+              0.005265703424811363,
+              0.005648795515298843,
+              0.005238957703113556,
+              0.0053392089903354645
+            ]
+          }
+        },
+        "prefill_speed_ratio_baseline_over_reuse": 6.605108520387125,
+        "prompt_length": 128,
+        "seeded_response_tokens_equal": true,
+        "whole_generation": {
+          "baseline": {
+            "max_seconds": 0.10025832802057266,
+            "median_seconds": 0.09856382757425308,
+            "min_seconds": 0.09763298742473125,
+            "seconds": [
+              0.09763298742473125,
+              0.09856382757425308,
+              0.10025832802057266
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.06770594045519829,
+            "median_seconds": 0.06762475334107876,
+            "min_seconds": 0.06715166755020618,
+            "seconds": [
+              0.06762475334107876,
+              0.06715166755020618,
+              0.06770594045519829
+            ]
+          }
+        },
+        "whole_generation_speed_ratio_baseline_over_reuse": 1.4575110843972623
+      },
+      {
+        "actual_baseline_prefill_forwarded_tokens": 4096,
+        "actual_reused_prefill_forwarded_tokens": 512,
+        "generated_response_tokens": 256,
+        "group_size": 8,
+        "max_behavior_logprob_delta": 4.76837158203125e-07,
+        "max_new_tokens": 32,
+        "max_prefill_or_decode_logit_delta": 2.980232238769531e-07,
+        "prefill": {
+          "baseline": {
+            "max_seconds": 0.16601293347775936,
+            "median_seconds": 0.1633336916565895,
+            "min_seconds": 0.1296857949346304,
+            "seconds": [
+              0.16292248107492924,
+              0.1633336916565895,
+              0.1296857949346304,
+              0.16601293347775936,
+              0.1640219110995531
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.024649465456604958,
+            "median_seconds": 0.02411498874425888,
+            "min_seconds": 0.023854756727814674,
+            "seconds": [
+              0.023854756727814674,
+              0.02411498874425888,
+              0.024649465456604958,
+              0.023978259414434433,
+              0.02445770986378193
+            ]
+          }
+        },
+        "prefill_speed_ratio_baseline_over_reuse": 6.773119133031932,
+        "prompt_length": 512,
+        "seeded_response_tokens_equal": true,
+        "whole_generation": {
+          "baseline": {
+            "max_seconds": 0.23993106745183468,
+            "median_seconds": 0.23934626765549183,
+            "min_seconds": 0.23672082088887691,
+            "seconds": [
+              0.23672082088887691,
+              0.23934626765549183,
+              0.23993106745183468
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.09989050775766373,
+            "median_seconds": 0.0971909649670124,
+            "min_seconds": 0.09598950296640396,
+            "seconds": [
+              0.09989050775766373,
+              0.09598950296640396,
+              0.0971909649670124
+            ]
+          }
+        },
+        "whole_generation_speed_ratio_baseline_over_reuse": 2.4626390707894337
+      },
+      {
+        "actual_baseline_prefill_forwarded_tokens": 2048,
+        "actual_reused_prefill_forwarded_tokens": 128,
+        "generated_response_tokens": 497,
+        "group_size": 16,
+        "max_behavior_logprob_delta": 4.76837158203125e-07,
+        "max_new_tokens": 32,
+        "max_prefill_or_decode_logit_delta": 2.384185791015625e-07,
+        "prefill": {
+          "baseline": {
+            "max_seconds": 0.07395139895379543,
+            "median_seconds": 0.07038705982267857,
+            "min_seconds": 0.05433550104498863,
+            "seconds": [
+              0.07038705982267857,
+              0.07395139895379543,
+              0.059364886954426765,
+              0.07289994694292545,
+              0.05433550104498863
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.00745048001408577,
+            "median_seconds": 0.006225802004337311,
+            "min_seconds": 0.005422729998826981,
+            "seconds": [
+              0.006225802004337311,
+              0.006025172770023346,
+              0.00745048001408577,
+              0.005422729998826981,
+              0.007375974208116531
+            ]
+          }
+        },
+        "prefill_speed_ratio_baseline_over_reuse": 11.305701622641102,
+        "prompt_length": 128,
+        "seeded_response_tokens_equal": true,
+        "whole_generation": {
+          "baseline": {
+            "max_seconds": 0.15427890792489052,
+            "median_seconds": 0.1540077794343233,
+            "min_seconds": 0.1404783371835947,
+            "seconds": [
+              0.1540077794343233,
+              0.15427890792489052,
+              0.1404783371835947
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.08954798057675362,
+            "median_seconds": 0.08775214478373528,
+            "min_seconds": 0.08679050579667091,
+            "seconds": [
+              0.08775214478373528,
+              0.08679050579667091,
+              0.08954798057675362
+            ]
+          }
+        },
+        "whole_generation_speed_ratio_baseline_over_reuse": 1.7550315130630108
+      },
+      {
+        "actual_baseline_prefill_forwarded_tokens": 8192,
+        "actual_reused_prefill_forwarded_tokens": 512,
+        "generated_response_tokens": 497,
+        "group_size": 16,
+        "max_behavior_logprob_delta": 4.76837158203125e-07,
+        "max_new_tokens": 32,
+        "max_prefill_or_decode_logit_delta": 2.980232238769531e-07,
+        "prefill": {
+          "baseline": {
+            "max_seconds": 0.3230340164154768,
+            "median_seconds": 0.319933719933033,
+            "min_seconds": 0.31838914193212986,
+            "seconds": [
+              0.31838914193212986,
+              0.319933719933033,
+              0.32099108397960663,
+              0.3186830561608076,
+              0.3230340164154768
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.02689180336892605,
+            "median_seconds": 0.02560562640428543,
+            "min_seconds": 0.024285105988383293,
+            "seconds": [
+              0.026789860799908638,
+              0.024299483746290207,
+              0.02560562640428543,
+              0.024285105988383293,
+              0.02689180336892605
+            ]
+          }
+        },
+        "prefill_speed_ratio_baseline_over_reuse": 12.494664839735691,
+        "prompt_length": 512,
+        "seeded_response_tokens_equal": true,
+        "whole_generation": {
+          "baseline": {
+            "max_seconds": 0.4293163511902094,
+            "median_seconds": 0.4289364907890558,
+            "min_seconds": 0.42834457755088806,
+            "seconds": [
+              0.4293163511902094,
+              0.4289364907890558,
+              0.42834457755088806
+            ]
+          },
+          "reuse": {
+            "max_seconds": 0.12848751433193684,
+            "median_seconds": 0.12762862630188465,
+            "min_seconds": 0.12699540331959724,
+            "seconds": [
+              0.12699540331959724,
+              0.12848751433193684,
+              0.12762862630188465
+            ]
+          }
+        },
+        "whole_generation_speed_ratio_baseline_over_reuse": 3.3608172650426926
+      }
+    ],
+    "checked_at": "2026-12-05T09:11:31.287901+00:00",
+    "dtype": "float32",
+    "elapsed_seconds": 10.996787767857313,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 293968744448,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 51951259648,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 34771390464,
+      "under_oom": false,
+      "usage_bytes": 1915228606464,
+      "version": 1
+    },
+    "parameter_count": 820480,
+    "scope": "Paired single-thread CPU experimental identical-group prefill compute reuse including private KV promotion/copy. No paged or shared KV memory, cross-request prefix cache, runtime integration, GPU throughput, full-size scaling or capability qualification.",
+    "source_pins": {
+      "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+      "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+      "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+      "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+      "rl/experiments/group_prefill_reuse_v1.py": "6d1c403047cd1b148becadf1018e70fbba2447f2b047fb0884517099d5b75fd4",
+      "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+      "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+      "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+      "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+      "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+      "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+      "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+      "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+      "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+      "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+      "tools/benchmark_group_prefill_reuse.py": "547dfe1c8157a51f260a66c311d56ac3fcc496377e4cf6406b8467b7bd93865a"
+    },
+    "started_at": "2026-12-05T09:11:20.291131+00:00",
+    "status": "MEASURED_CPU_GROUP_PREFILL_REUSE_NOT_GPU_OR_RUNTIME_RELEASE",
+    "torch_threads": 1
+  },
   "final_data_release_issued": false,
   "full_pool_component_review": {
     "counts": {
@@ -26942,26 +27290,26 @@
           "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
           "sqlite_version": "3.53.1",
           "tasks": {
-            "DONE": 16
+            "DONE": 17
           },
           "updates": {
             "COMMITTED": 8
           },
-          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+          "weight_sha256": "86223a576facc77beeb57f01d68e973535d8605018495cb5ef687c3c9f932ca4"
         },
         "optimizer_state_exact_match": true,
         "parameter_max_delta": 0.0,
         "policy_version": 9,
         "sampler_and_update_counters_exact_match": true,
         "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
-        "zero_variance_groups_including_bootstrap": 0
+        "zero_variance_groups_including_bootstrap": 1
       },
       {
         "actual_own_child_sigkill": {
           "boundary": "RESULT_COMMITTED",
           "checkpoint_pointer": {
             "checkpoint": "checkpoints/base",
-            "checkpoint_marker_sha256": "85dc425fd4a267a59eb3d749b23be974d52789a2c5cd8471c09bcb1dfa2525ba",
+            "checkpoint_marker_sha256": "3087a2a6b44be3c753849ce2e284590e871a0ca2e43b83fa0e0a7c65e61afaac",
             "rollout_binding": null
           },
           "journal": {
@@ -26978,9 +27326,9 @@
             "updates": {},
             "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
           },
-          "pid": 769209,
+          "pid": 770185,
           "policy_version_in_memory": 1,
-          "process_start_ticks": 1167087685,
+          "process_start_ticks": 1167193195,
           "returncode": -9
         },
         "case": "RESULT_COMMITTED",
@@ -26992,12 +27340,12 @@
           "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
           "sqlite_version": "3.53.1",
           "tasks": {
-            "DONE": 16
+            "DONE": 17
           },
           "updates": {
             "COMMITTED": 8
           },
-          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+          "weight_sha256": "86223a576facc77beeb57f01d68e973535d8605018495cb5ef687c3c9f932ca4"
         },
         "optimizer_state_exact_match": true,
         "parameter_max_delta": 0.0,
@@ -27005,14 +27353,14 @@
         "resume_updates_executed": 8,
         "sampler_and_update_counters_exact_match": true,
         "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
-        "zero_variance_groups_including_bootstrap": 0
+        "zero_variance_groups_including_bootstrap": 1
       },
       {
         "actual_own_child_sigkill": {
           "boundary": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
           "checkpoint_pointer": {
             "checkpoint": "checkpoints/base",
-            "checkpoint_marker_sha256": "85dc425fd4a267a59eb3d749b23be974d52789a2c5cd8471c09bcb1dfa2525ba",
+            "checkpoint_marker_sha256": "3087a2a6b44be3c753849ce2e284590e871a0ca2e43b83fa0e0a7c65e61afaac",
             "rollout_binding": null
           },
           "journal": {
@@ -27030,9 +27378,9 @@
             },
             "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
           },
-          "pid": 769217,
+          "pid": 770193,
           "policy_version_in_memory": 2,
-          "process_start_ticks": 1167088209,
+          "process_start_ticks": 1167193718,
           "returncode": -9
         },
         "case": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
@@ -27044,12 +27392,12 @@
           "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
           "sqlite_version": "3.53.1",
           "tasks": {
-            "DONE": 16
+            "DONE": 17
           },
           "updates": {
             "COMMITTED": 8
           },
-          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+          "weight_sha256": "86223a576facc77beeb57f01d68e973535d8605018495cb5ef687c3c9f932ca4"
         },
         "optimizer_state_exact_match": true,
         "parameter_max_delta": 0.0,
@@ -27057,14 +27405,14 @@
         "resume_updates_executed": 8,
         "sampler_and_update_counters_exact_match": true,
         "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
-        "zero_variance_groups_including_bootstrap": 0
+        "zero_variance_groups_including_bootstrap": 1
       },
       {
         "actual_own_child_sigkill": {
           "boundary": "COMPLETE_CHECKPOINT_BEFORE_POINTER",
           "checkpoint_pointer": {
             "checkpoint": "checkpoints/base",
-            "checkpoint_marker_sha256": "85dc425fd4a267a59eb3d749b23be974d52789a2c5cd8471c09bcb1dfa2525ba",
+            "checkpoint_marker_sha256": "3087a2a6b44be3c753849ce2e284590e871a0ca2e43b83fa0e0a7c65e61afaac",
             "rollout_binding": null
           },
           "journal": {
@@ -27082,9 +27430,9 @@
             },
             "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
           },
-          "pid": 769231,
+          "pid": 770202,
           "policy_version_in_memory": 2,
-          "process_start_ticks": 1167088844,
+          "process_start_ticks": 1167194281,
           "returncode": -9
         },
         "case": "COMPLETE_CHECKPOINT_BEFORE_POINTER",
@@ -27096,12 +27444,12 @@
           "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
           "sqlite_version": "3.53.1",
           "tasks": {
-            "DONE": 16
+            "DONE": 17
           },
           "updates": {
             "COMMITTED": 8
           },
-          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+          "weight_sha256": "86223a576facc77beeb57f01d68e973535d8605018495cb5ef687c3c9f932ca4"
         },
         "optimizer_state_exact_match": true,
         "parameter_max_delta": 0.0,
@@ -27109,23 +27457,23 @@
         "resume_updates_executed": 8,
         "sampler_and_update_counters_exact_match": true,
         "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
-        "zero_variance_groups_including_bootstrap": 0
+        "zero_variance_groups_including_bootstrap": 1
       },
       {
         "actual_own_child_sigkill": {
           "boundary": "POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT",
           "checkpoint_pointer": {
-            "checkpoint": "checkpoints/update-2-1cba1dd5316246c498a91ecaa9e6237c",
-            "checkpoint_marker_sha256": "839621172ca5bfc3b6b65936c23d9317af5e0692c84bb6937bcb030a50708694",
+            "checkpoint": "checkpoints/update-2-74d66ccafd9f4ceca3e9ef2c19d9a313",
+            "checkpoint_marker_sha256": "1d9d06e2e3f42264c974c341041131912012ec4dbf4567360f408e34481f7c71",
             "rollout_binding": {
               "policy_version_after": 2,
               "policy_version_before": 1,
-              "run_sha256": "33cde765c82b40a46f0b926a06ef984479d3df04529d79d28632504db84ade5f",
+              "run_sha256": "2feb5f42ee3435365da70d481af235f246400725d25f08952a4ac031449d9a42",
               "tasks": {
-                "475f793574f5ded46d36ec0f4adc2e11467607e43104d2817441ab283f35eaf3": "6a28bb2a4d1ef0b94b12c606b89e9cff3da4177cefae6fbd991ab90848b20b16",
-                "d54b86d82bb5c6a23b71d5df077b62e4400390ada1667011185f5f019b027425": "458a4da060e560d18c09125379523d62308466511a437655beb46bc0cf307291"
+                "6bb8e14cc999adb1db22fd7a26e24ca5880e9e3e30c744e367d30dbbc3146e2c": "3d09d9399da5c487d3c9c371f5bb8b1f1f41291007c17ed9247cb8c9c118ea39",
+                "e00f545de79a4c244e0aa6910369bbbf90626b2b8d8a3ea72b5df49ae5e45443": "fea7adad6ad2308ed5718c3af66fbe880d7e05a1e7ae69d49fec23844db81023"
               },
-              "update_id": "1720f2e409c42bebe97745612c32fa7bd36df7696e2bdd6dcf2e4d73413db43a",
+              "update_id": "225903ea9405a22fc146299ee35786bc94d55100f6ee1b32d80c8f184b0bdd77",
               "weight_sha256_before": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
             }
           },
@@ -27144,9 +27492,9 @@
             },
             "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
           },
-          "pid": 769246,
+          "pid": 770214,
           "policy_version_in_memory": 2,
-          "process_start_ticks": 1167089371,
+          "process_start_ticks": 1167194865,
           "returncode": -9
         },
         "case": "POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT",
@@ -27158,12 +27506,12 @@
           "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
           "sqlite_version": "3.53.1",
           "tasks": {
-            "DONE": 16
+            "DONE": 17
           },
           "updates": {
             "COMMITTED": 8
           },
-          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+          "weight_sha256": "86223a576facc77beeb57f01d68e973535d8605018495cb5ef687c3c9f932ca4"
         },
         "optimizer_state_exact_match": true,
         "parameter_max_delta": 0.0,
@@ -27171,178 +27519,179 @@
         "resume_updates_executed": 7,
         "sampler_and_update_counters_exact_match": true,
         "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
-        "zero_variance_groups_including_bootstrap": 0
+        "zero_variance_groups_including_bootstrap": 1
       }
     ],
-    "checked_at": "2026-12-05T08:59:03.836060+00:00",
+    "checked_at": "2026-12-05T09:16:38.925459+00:00",
     "control_trace": [
       {
-        "checkpoint": "checkpoints/update-2-f1852f1b5a0241ccbfac8612a35b9041",
+        "checkpoint": "checkpoints/update-2-03f05e1a5cab4283a1cdf0f98dc0c575",
         "durable_tasks_consumed": 2,
         "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
         "groups": 2,
-        "kl_estimate": 0.001415640115737915,
-        "loss": 1.4031926980351273e-06,
+        "kl_estimate": 0.0011369784479029477,
+        "loss": 1.1324882223107124e-06,
         "mean_importance_ratio": 1.0000000596046448,
         "policy_version": 2,
-        "preclip_gradient_norm": 1.3452833890914917,
+        "preclip_gradient_norm": 1.2875795364379883,
         "prompt_ids": [
           "0+2",
           "0+3"
         ],
         "response_tokens": 48,
-        "reward": 0.3125,
+        "reward": 0.1875,
         "status": "OPTIMIZER_UPDATED",
         "zero_variance_groups": 0
       },
       {
-        "checkpoint": "checkpoints/update-3-c0f1bca2580548b09d18287e0aa88058",
+        "checkpoint": "checkpoints/update-3-4b1d4862cdac4b2a9f1b7da2dd1fca90",
         "durable_tasks_consumed": 2,
         "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
         "groups": 2,
-        "kl_estimate": 0.002201029664262178,
-        "loss": -0.016478611671582835,
+        "kl_estimate": 0.003991182695360893,
+        "loss": -0.01647677367675877,
         "mean_importance_ratio": 1.0,
         "policy_version": 3,
-        "preclip_gradient_norm": 1.2795650959014893,
+        "preclip_gradient_norm": 1.3695836067199707,
         "prompt_ids": [
           "1+0",
           "1+1"
         ],
         "response_tokens": 47,
-        "reward": 0.3125,
-        "status": "OPTIMIZER_UPDATED",
-        "zero_variance_groups": 0
-      },
-      {
-        "checkpoint": "checkpoints/update-4-2364aa523b7c4985a893de68790e21ba",
-        "durable_tasks_consumed": 2,
-        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
-        "groups": 2,
-        "kl_estimate": 0.005849747533869484,
-        "loss": 0.11503851219363834,
-        "mean_importance_ratio": 1.0,
-        "policy_version": 4,
-        "preclip_gradient_norm": 1.2654446363449097,
-        "prompt_ids": [
-          "1+2",
-          "1+3"
-        ],
-        "response_tokens": 46,
-        "reward": 0.125,
-        "status": "OPTIMIZER_UPDATED",
-        "zero_variance_groups": 0
-      },
-      {
-        "checkpoint": "checkpoints/update-5-6fcf8216e58e477799d6bcd5053a9d04",
-        "durable_tasks_consumed": 2,
-        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
-        "groups": 2,
-        "kl_estimate": 0.003702889137128566,
-        "loss": -0.00803814657991368,
-        "mean_importance_ratio": 1.0,
-        "policy_version": 5,
-        "preclip_gradient_norm": 1.2265260219573975,
-        "prompt_ids": [
-          "2+0",
-          "2+1"
-        ],
-        "response_tokens": 47,
-        "reward": 0.1875,
-        "status": "OPTIMIZER_UPDATED",
-        "zero_variance_groups": 0
-      },
-      {
-        "checkpoint": "checkpoints/update-6-0f24eec3953b4ad78e49357f48ae7f05",
-        "durable_tasks_consumed": 2,
-        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
-        "groups": 2,
-        "kl_estimate": 0.006928622489795089,
-        "loss": 6.907929900989984e-06,
-        "mean_importance_ratio": 1.0,
-        "policy_version": 6,
-        "preclip_gradient_norm": 1.344454050064087,
-        "prompt_ids": [
-          "2+2",
-          "2+3"
-        ],
-        "response_tokens": 48,
         "reward": 0.375,
         "status": "OPTIMIZER_UPDATED",
         "zero_variance_groups": 0
       },
       {
-        "checkpoint": "checkpoints/update-7-cc9bbd6ced864648be5c68046cb8c6b2",
+        "checkpoint": "checkpoints/update-4-a577792d473c430fb1374f490ecd74b2",
         "durable_tasks_consumed": 2,
         "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
         "groups": 2,
-        "kl_estimate": 0.00782001530751586,
-        "loss": 7.78337334850221e-06,
+        "kl_estimate": 0.003600575146265328,
+        "loss": 3.6284326370150666e-06,
         "mean_importance_ratio": 1.0,
-        "policy_version": 7,
-        "preclip_gradient_norm": 1.3524930477142334,
+        "policy_version": 4,
+        "preclip_gradient_norm": 1.4174519777297974,
         "prompt_ids": [
-          "3+0",
-          "3+1"
+          "1+2",
+          "1+3"
         ],
         "response_tokens": 48,
-        "reward": 0.1875,
+        "reward": 0.5,
         "status": "OPTIMIZER_UPDATED",
         "zero_variance_groups": 0
       },
       {
-        "checkpoint": "checkpoints/update-8-2139421574a74ba7baca63816a322514",
+        "checkpoint": "checkpoints/update-5-3c678b8631b441e8bdf7bd53d78e5f06",
         "durable_tasks_consumed": 2,
         "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
         "groups": 2,
-        "kl_estimate": 0.011790882926001105,
-        "loss": -0.09005762082216638,
+        "kl_estimate": 0.003972888044599029,
+        "loss": 0.10567276138398382,
         "mean_importance_ratio": 1.0,
-        "policy_version": 8,
-        "preclip_gradient_norm": 1.2696807384490967,
+        "policy_version": 5,
+        "preclip_gradient_norm": 1.221566915512085,
+        "prompt_ids": [
+          "2+0",
+          "2+1"
+        ],
+        "response_tokens": 45,
+        "reward": 0.3125,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-6-312714fbf13243e8a04a78a26d7031fb",
+        "durable_tasks_consumed": 3,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.0050907309632748365,
+        "loss": 5.083779569758917e-06,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 6,
+        "preclip_gradient_norm": 1.309542179107666,
+        "prompt_ids": [
+          "2+2",
+          "3+0"
+        ],
+        "response_tokens": 48,
+        "reward": 0.125,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 1
+      },
+      {
+        "checkpoint": "checkpoints/update-7-78c6ab0cd29548ebb6a93744229a5616",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.00840913965790109,
+        "loss": -0.0343520153652538,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 7,
+        "preclip_gradient_norm": 1.4840201139450073,
         "prompt_ids": [
           "3+2",
-          "3+3"
+          "3+1"
         ],
-        "response_tokens": 43,
-        "reward": 0.25,
+        "response_tokens": 44,
+        "reward": 0.125,
         "status": "OPTIMIZER_UPDATED",
         "zero_variance_groups": 0
       },
       {
-        "checkpoint": "checkpoints/update-9-741bed2ff0e74740b50df4b019ed2012",
+        "checkpoint": "checkpoints/update-8-7ef6a77507b245f0a5b197a08750d647",
         "durable_tasks_consumed": 2,
         "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
         "groups": 2,
-        "kl_estimate": 0.013195552942442132,
-        "loss": 0.056305782908934135,
+        "kl_estimate": 0.017636509612202644,
+        "loss": 1.765415072441101e-05,
         "mean_importance_ratio": 1.0,
-        "policy_version": 9,
-        "preclip_gradient_norm": 1.1376307010650635,
+        "policy_version": 8,
+        "preclip_gradient_norm": 1.2998476028442383,
         "prompt_ids": [
           "0+0",
+          "3+3"
+        ],
+        "response_tokens": 48,
+        "reward": 0.4375,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-9-982b17acf8a84bc59a84b0c58b04d0da",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.011172911496428043,
+        "loss": -0.03366696964155341,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 9,
+        "preclip_gradient_norm": 1.2720916271209717,
+        "prompt_ids": [
+          "0+2",
           "0+1"
         ],
-        "response_tokens": 47,
-        "reward": 0.1875,
+        "response_tokens": 46,
+        "reward": 0.3125,
         "status": "OPTIMIZER_UPDATED",
         "zero_variance_groups": 0
       }
     ],
     "durable_optimizer_updates_per_case": 8,
-    "elapsed_seconds": 28.257025545462966,
+    "elapsed_seconds": 28.359270367771387,
     "final_policy_version": 9,
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 289751089152,
+      "clean_inactive_file_bytes": 295523889152,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 55934119936,
+      "effective_headroom_bytes": 49664782336,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 38754250752,
+      "raw_headroom_bytes": 32484913152,
       "under_oom": false,
-      "usage_bytes": 1911245746176,
+      "usage_bytes": 1917515083776,
       "version": 1
     },
+    "prefill_compute_reuse": true,
     "scope": "Real tiny native cached CPU online groups, bounded dynamic resampling, actual GRPO/Adam and checkpoint-coupled consumption over eight consecutive updates. Deterministic task seeds, single-host local SQLite and strict lag0 waves. Not GPU/FSDP/DCP/RPC/multi-node/power-loss, nonzero lag, long-duration load or capability qualification.",
     "source_pins": {
       "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
@@ -27351,7 +27700,8 @@
       "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
       "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
       "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
-      "rl/scripts/durable_cpu_online.py": "5ce53d52b9981ed034a8b397922bad6d20f9216f37266bbe799371e59c94f2ab",
+      "rl/experiments/group_prefill_reuse_v1.py": "6d1c403047cd1b148becadf1018e70fbba2447f2b047fb0884517099d5b75fd4",
+      "rl/scripts/durable_cpu_online.py": "51571938de4e711c5e34e6de216547e711e68ff5eaca68638a0921795ff8ac53",
       "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
       "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
       "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
@@ -27363,9 +27713,323 @@
       "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
       "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
       "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
-      "tools/qualify_rl_durable_online.py": "cb0a13de66b8c3fdcabb730bd01aea7968c1fd2e9ec667e6e51a2bb9a11c4a82"
+      "tools/qualify_rl_durable_online.py": "a3d47a0647b8a4290883af4828b72f1192c98fe8ad8578b0ad297e3e32285c77"
     },
     "status": "PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE"
+  },
+  "journaled_online_unit_cpu": {
+    "checked_at": "2026-12-05T09:16:08.925324+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "--tb=short",
+      "tools/tests/test_durable_cpu_online.py"
+    ],
+    "log_sha256": "b61b5ad8408fa6b475703d9c178b9db99aca4868c03bf9882d5cd8c1f44595c2",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 295499927552,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 50535202816,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 33355333632,
+      "under_oom": false,
+      "usage_bytes": 1916644663296,
+      "version": 1
+    },
+    "passed": 15,
+    "pytest_seconds": 6.03,
+    "returncode": 0,
+    "scope": "New persistent CPU driver API/task-seed/pointer/config and actual update controls only; separate from 184 main tests and component controls. Not production GPU qualification.",
+    "source_pins": {
+      "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+      "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+      "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+      "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+      "rl/experiments/group_prefill_reuse_v1.py": "6d1c403047cd1b148becadf1018e70fbba2447f2b047fb0884517099d5b75fd4",
+      "rl/scripts/durable_cpu_online.py": "51571938de4e711c5e34e6de216547e711e68ff5eaca68638a0921795ff8ac53",
+      "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+      "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+      "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+      "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+      "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+      "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+      "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+      "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+      "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+      "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+      "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+      "tools/tests/test_durable_cpu_online.py": "a8beef3417e8d16f0a673fc9d776baf98608309f638fb32e1d8071727b97af71"
+    },
+    "status": "PASS_DURABLE_CPU_ONLINE_UNIT_CONTROLS",
+    "wall_seconds": 7.03694093041122
+  },
+  "journaled_online_zero_variance_and_infra_cpu": {
+    "actual_sigkills": 2,
+    "actual_zero_variance_groups_after_bootstrap": 10,
+    "cases": [
+      {
+        "actual_own_child_sigkill": {
+          "boundary": "RESULT_COMMITTED",
+          "journal": {
+            "ack_epoch": 2,
+            "epoch": 2,
+            "filesystem": "overlay",
+            "policy_version": 1,
+            "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+            "sqlite_version": "3.53.1",
+            "tasks": {
+              "LEASED": 1,
+              "READY": 1
+            },
+            "updates": {},
+            "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "pid": 770239,
+          "policy_version_in_memory": 1,
+          "process_start_ticks": 1167195936,
+          "returncode": -9
+        },
+        "actual_zero_variance_groups_after_bootstrap": 10,
+        "case": "RESULT_COMMITTED",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 5,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 18
+          },
+          "updates": {
+            "COMMITTED": 4
+          },
+          "weight_sha256": "3c1959c361b913d813d68bf2cf2bbf6e35d431d33b980ec03c3ff4922d3b47a5"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 5,
+        "replayed_online_updates": 4,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 10
+      },
+      {
+        "actual_own_child_sigkill": {
+          "boundary": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
+          "journal": {
+            "ack_epoch": 2,
+            "epoch": 2,
+            "filesystem": "overlay",
+            "policy_version": 1,
+            "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+            "sqlite_version": "3.53.1",
+            "tasks": {
+              "UPDATING": 4
+            },
+            "updates": {
+              "PREPARED": 1
+            },
+            "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "pid": 770247,
+          "policy_version_in_memory": 2,
+          "process_start_ticks": 1167196353,
+          "returncode": -9
+        },
+        "actual_zero_variance_groups_after_bootstrap": 10,
+        "case": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 5,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 18
+          },
+          "updates": {
+            "COMMITTED": 4
+          },
+          "weight_sha256": "3c1959c361b913d813d68bf2cf2bbf6e35d431d33b980ec03c3ff4922d3b47a5"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 5,
+        "replayed_online_updates": 4,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 10
+      }
+    ],
+    "checked_at": "2026-12-05T09:16:54.042097+00:00",
+    "control_trace": [
+      {
+        "checkpoint": "checkpoints/update-2-64e1b041f2994ee1899e19de50c3b08e",
+        "durable_tasks_consumed": 4,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.0015801521206393518,
+        "loss": 0.027469561217293766,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 2,
+        "preclip_gradient_norm": 1.2891778945922852,
+        "prompt_ids": [
+          "0+0",
+          "0+1"
+        ],
+        "response_tokens": 47,
+        "reward": 0.375,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 2
+      },
+      {
+        "checkpoint": "checkpoints/update-3-943aa82070af45adb288c4e7b9d3572d",
+        "durable_tasks_consumed": 7,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.004674295661970973,
+        "loss": 4.641711825570383e-06,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 3,
+        "preclip_gradient_norm": 1.1873489618301392,
+        "prompt_ids": [
+          "0+1",
+          "0+0"
+        ],
+        "response_tokens": 48,
+        "reward": 0.1875,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 5
+      },
+      {
+        "checkpoint": "checkpoints/update-4-59d942ec2fea430bb3d8184146ae1a6a",
+        "durable_tasks_consumed": 3,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.008967190748080611,
+        "loss": 8.995334383143927e-06,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 4,
+        "preclip_gradient_norm": 1.2186120748519897,
+        "prompt_ids": [
+          "0+1",
+          "0+0"
+        ],
+        "response_tokens": 48,
+        "reward": 0.375,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 1
+      },
+      {
+        "checkpoint": "checkpoints/update-5-d881ae93026c4bdfad98fdfa935ce370",
+        "durable_tasks_consumed": 4,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.006436966359615326,
+        "loss": 6.407499313354492e-06,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 5,
+        "preclip_gradient_norm": 1.1520639657974243,
+        "prompt_ids": [
+          "0+0",
+          "0+1"
+        ],
+        "response_tokens": 48,
+        "reward": 0.1875,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 2
+      }
+    ],
+    "durable_optimizer_updates_per_positive_case": 4,
+    "elapsed_seconds": 12.910787303000689,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 295682052096,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 50015895552,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 32836026368,
+      "under_oom": false,
+      "usage_bytes": 1917163970560,
+      "version": 1
+    },
+    "negative_controls": [
+      {
+        "case": "zero",
+        "journal": {
+          "ack_epoch": 1,
+          "epoch": 1,
+          "filesystem": "overlay",
+          "policy_version": 1,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "READY": 2
+          },
+          "updates": {},
+          "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+        },
+        "max_zero_groups": 1,
+        "model_optimizer_and_sampler_counters_unchanged": true,
+        "policy_version": 1,
+        "scope": "Deliberately untrainable/verifier-unscorable fixture; expected rejection is not a production failure.",
+        "status": "EXPECTED_BOUNDED_STOP_NO_OPTIMIZER_STEP"
+      },
+      {
+        "case": "infra",
+        "journal": {
+          "ack_epoch": 1,
+          "epoch": 1,
+          "filesystem": "overlay",
+          "policy_version": 1,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "FAILED": 2
+          },
+          "updates": {},
+          "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+        },
+        "max_zero_groups": 64,
+        "model_optimizer_and_sampler_counters_unchanged": true,
+        "policy_version": 1,
+        "scope": "Deliberately untrainable/verifier-unscorable fixture; expected rejection is not a production failure.",
+        "status": "EXPECTED_BOUNDED_STOP_NO_OPTIMIZER_STEP"
+      }
+    ],
+    "scope": "Directed actual tiny native CPU synthetic zero/infra fixtures, GRPO/Adam and persistent task replay. Two owned-process SIGKILLs; zero-variance budget and three-attempt verifier rejection leave Adam unchanged. Separate from standard eight-update controls/main tests; not natural-language capability, GPU, RPC or long-load qualification.",
+    "source_pins": {
+      "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+      "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+      "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+      "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+      "rl/scripts/durable_cpu_online.py": "51571938de4e711c5e34e6de216547e711e68ff5eaca68638a0921795ff8ac53",
+      "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+      "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+      "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+      "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+      "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+      "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+      "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+      "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+      "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+      "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+      "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+      "tools/qualify_rl_durable_online.py": "a3d47a0647b8a4290883af4828b72f1192c98fe8ad8578b0ad297e3e32285c77",
+      "tools/qualify_rl_durable_zero_and_infra.py": "14bfbfa1bab7613d98b8b78a1dcfa5a23b2943832b7d2966dfa71016101d5e87"
+    },
+    "status": "PASS_CPU_DIRECTED_ZERO_VARIANCE_RECOVERY_AND_VERIFIER_INFRA_CONTROLS_NOT_GPU_RELEASE"
   },
   "lexical_near_retrieval_cpu": {
     "benchmark_assets": [
@@ -32887,7 +33551,7 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-05T09:03:02.039645+00:00",
+  "sampled_at": "2026-12-05T09:29:25.726347+00:00",
   "science_source_adapter_qualified": false,
   "science_source_candidate_acquisition": {
     "completed": 1,

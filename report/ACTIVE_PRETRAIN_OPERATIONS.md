@@ -358,3 +358,10 @@ RL持久投递实测v2通过，6次自有CPU子进程SIGKILL，真实恢复后�
 科学源download768179仍限速；受限64KiB页脚显示input/output/expected_answer三列、声明1600812行，只是元数据，完整资产未完成。原HF Hub SDK遇ALL_PROXY SOCKS缺socksio、viewer501保留，未安装/修改依赖；已有urllib HTTPS元信息与有界Range检查成功，候选不合入V3。
 
 仍按12:46:12.619001UTC做下一pretrain完整复核，此前不新增GPU/训练轮询。最新已核验远端基线f7348d8，后续实际发布值见data/health/repository-publication-20261123.json。
+
+
+### 2026-12-05 09:30UTC 当前RL实现与来源资格
+
+可选prefill_compute_reuse默认false，policy/source/布尔选项与driver参数绑定run/native checkpoint且冻结。当前15专项CPU检查6.03s、独立14 policy控制2.50s通过；820480参数FP32单CPU的5设置prefill旧/新耗时2.82–12.49，含32token生成1.08–3.36，不外推GPU。当前源码开启后8更新/正常重启+4次自有CPU SIGKILL通过（28.3593s），模型/Adam/采样计数精确一致，实际1个零方差、17任务DONE。关闭路径定向4更新/10零方差/2次强杀及预算/verifier预期不step边界再次通过（12.9108s）。当前回执v2替代v1作当前证明，不累加旧次数；main184源不变，各专项独立统计。
+
+科学源下载限速仍运行，prefix-inspection watcher770362/startticks1167209804在完整资产/真实writer退出/原内存守卫后才读取完整SHA及前8行，不是源质量release。未改pretrain source/config/env/data/generation，也未读新训练/GPU状态；下一完整半日复核仍12:46:12.619001UTC。

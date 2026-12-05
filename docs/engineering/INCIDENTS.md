@@ -698,3 +698,21 @@ P031补记：实际v6只对已关闭旧V2选中JSONL逐文件advice，驻留1150
 P031新增实际v8：新组件测试被原16/32GiB守卫拒绝后，正确核对新V3 controller终态、curator退出与scratch参数，确认本地SQLite无任何fd/maps且非保护inode，再逐文件advice；驻留28589981696→0、文件/stat保留。与v7在错误controller SHA处拒绝且未动作的失败严格分开。未清当前JSONL/近邻索引或pretrain缓存，未放宽门槛。
 
 P031回执命名纠正：v8 helper沿用旧public `_v7` 文件名，private v8及实际动作身份正确；发布前将同字节公开回执移为[实际v8](../../report/metrics/posttrain_completed_cache_advice_20261205_v8.json)，保留原helper SHA和单独更名回执。真实v7在动作前失败，没有被覆盖或改写成成功。后续工具应从同一attempt ID生成私有/公开路径，避免手工复制版本号漂移。
+
+P039持续runner补测：普通8更新轨迹没有零方差，额外定向夹具在4更新实际触发10组；结果提交后及optimizer更新后2次真实自有CPU SIGKILL恢复参数差0、Adam/采样计数相同。预算1耗尽保留READY、verifier三次失败保留FAILED，均无step及模型/Adam/采样计数变化；见[定向回执](../../report/metrics/rl_durable_zero_infra_cpu_20261205_v1.json)。不能以随机控制没触发分支代替定向覆盖，也不把预期拒绝算生产故障。
+
+
+## P041 重复prefill优化必须保护每个回答的可写KV与运行身份
+
+这是预防性工程边界，未发生GPU生产事故。原生全局KV会原地写未来token，直接把单份cache expand为G条回答会别名/重叠写；候选只复用prompt计算，再复制有效prefix到私有KV，SWA单独clone。不同decode token、窗口1与多分块、权重变更均反例验证。
+
+14项policy CPU控制2.50秒、当前15项driver专项6.03秒通过；820480参数FP32单CPU实测5设置prefill耗时比旧/复用2.82–12.49、32token生成1.08–3.36，回答token一致、最大logit差5.96e-7/logprob差4.77e-7。开关与source纳入run/native checkpoint、参数冻结，换开关恢复拒绝；开启复用8更新/普通重启/4次真实自有CPU强杀精确恢复。关闭路径另做4更新/10零方差/2次强杀及两类预期不step反例。旧版本不累加，非1.52B/GPU/BF16/长期负载资格。
+
+详见[实现和实测边界](../../rl/docs/GROUP_PREFILL_REUSE_20261205.md)。
+
+
+## P042 任务seed受未参与采样的checkpoint容器身份影响
+
+**实际反例：** 同一原生actor SHA、prompt SHA、worker seeds20261204/20261205和游标[1,1]，仅Python/NumPy基线RNG从11变22，两份完整checkpoint/run身份不同，下一task seed变为8355170976747533463与1618985308436149221。未影响正式RL或pretrain。原因是task seed派生混入完整run SHA，而run SHA包含完整base marker/tensor容器身份。
+
+**当前状态：** 反例保留，先提交当时合格的CPU实现与证据以保留精确源码，再改用显式sampling_seed派生采样随机性；task ID继续绑定run。需新增不同无关RNG容器的实际fresh-run对照、错误seed恢复拒绝及全部当前恢复资格后才关闭此项。见[反例](../../report/metrics/rl_task_seed_container_counterexample_20261205_v1.json)。

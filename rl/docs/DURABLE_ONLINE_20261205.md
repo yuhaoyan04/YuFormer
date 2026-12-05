@@ -4,7 +4,7 @@
 
 初始化先完成一次既有CPU更新形成Adam基线，之后每次真正更新都由journal事务绑定。任务ID绑定run、版本、prompt、逻辑worker、游标和ordinal；采样使用显式不可变task seed，本轮runner的原native worker Generator保持未使用，其状态仍由native checkpoint保存。并发wave最多填满所需非零方差组；不无限生成旧策略样本。
 
-零方差任务的完整结果与采样计数保留，和实际参与优化的组一起绑定下一份checkpoint，避免在补采样后故障丢游标或重复算更新。基础设施错误按分类有限重试，不能写成reward=0。该分支的定向资格仍待补齐：当前实际八更新控制中零方差组为0，不能声称已验证全部重采样故障路径。
+零方差任务的完整结果与采样计数保留，和实际参与优化的组一起绑定下一份checkpoint，避免在补采样后故障丢游标或重复算更新。基础设施错误按分类有限重试，不能写成reward=0。普通八更新控制中零方差为0；随后[定向实测](../../report/metrics/rl_durable_zero_infra_cpu_20261205_v1.json)实际4更新触发10个零方差组，并在结果提交后/optimizer更新后两次真实强杀恢复，最终参数差0、Adam及全部采样计数一致。预算1耗尽保留READY、verifier连续3次失败保留FAILED，两种负对照均无optimizer step，模型/Adam/采样计数不变；未把基础设施失败评分为0。耗时13.4385秒，使用特设合成夹具，不是自然任务能力。
 
 ## 文件和恢复顺序
 
@@ -22,3 +22,14 @@
 [13项专项CPU检查](../../report/metrics/rl_durable_online_unit_cpu_20261205_v1.json)4.54秒通过，验证任务seed/版本/游标、非法预算、CUDA显式隐藏、路径保护、配置身份及真实更新中原native sampler RNG不被使用。它们独立于184项主检查和组件工具控制，不重复累计。
 
 模型仅21696参数，合成reward只用于协议；没有自然语言/STEM能力、GPU吞吐或长期负载结论。GPU/FSDP/native DCP、非零lag/逐token概率校正、RPC/跨设备权重传输、多节点和断电恢复仍未合格；需要完整pretrain能力链及资源交接后另行验证。
+
+
+## 当前源码v2与可选计算复用
+
+显式prefill_compute_reuse默认false；true时加载固定源码[组内prefill policy](GROUP_PREFILL_REUSE_20261205.md)，仅对完全相同的prompt计算一次prefill，KV后续写入仍完全私有。driver参数、kwargs、policy类/路径/SHA和开关在构造时冻结；initialize/resume/update检查变更，run与native checkpoint绑定该选择，不能换开关或源码后沿用旧checkpoint。
+
+实现变更后新15项专项6.03秒通过；开启复用的新v2实际8更新/普通重启及4次自有CPU SIGKILL通过（28.3593秒），参数差0/Adam及采样计数精确相同。关闭复用路径的定向v2再做4更新、实际10个零方差、2次强杀及两种预期不step边界（12.9108秒），同样通过。见[复用开启的持续实测](../../report/metrics/rl_durable_online_cpu_20261205_v2.json)与[关闭路径定向实测](../../report/metrics/rl_durable_zero_infra_cpu_20261205_v2.json)。旧v1回执保留并对应Git历史，计数不累加为新覆盖项。
+
+CPU实验表明可减少重复prefill工作；GPU/BF16/1.52B吞吐和能力仍未合格，当前没有GPU训练启动。
+
+当前v2开启复用的8更新轨迹另实际触发1个零方差组，最终17任务DONE/8更新COMMITTED；不要把旧v1的0组/16任务计数套到新结果。定向v2关闭路径仍实际10组/18任务DONE/4更新COMMITTED。

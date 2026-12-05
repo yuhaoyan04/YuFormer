@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "actor_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d",
+      "native_worker_seeds": [
+        20261204,
+        20261205
+      ],
+      "prompt_sha256": "24838fef3404f7e3a5722f86c96d47eb434e06acbb107b4c787607b1ebc47c77",
+      "run_sha256": "e92b305e4a1909ef8fa1f0131c8b24aa2d23d0f1a0b5ffeac21fba61d6045125",
+      "sampler_cursors": [
+        1,
+        1
+      ],
+      "task_seed": 8355170976747533463,
+      "unrelated_python_numpy_seed": 11
+    },
+    {
+      "actor_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d",
+      "native_worker_seeds": [
+        20261204,
+        20261205
+      ],
+      "prompt_sha256": "24838fef3404f7e3a5722f86c96d47eb434e06acbb107b4c787607b1ebc47c77",
+      "run_sha256": "0618b91aefe596e29fe1da5fa60d5c883a690831434a6a8bbb879372f6aae2bf",
+      "sampler_cursors": [
+        1,
+        1
+      ],
+      "task_seed": 1618985308436149221,
+      "unrelated_python_numpy_seed": 22
+    }
+  ],
+  "checked_at": "2026-12-05T09:33:11.953098+00:00",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 300384948224,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 45476069376,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 28296200192,
+    "under_oom": false,
+    "usage_bytes": 1921703796736,
+    "version": 1
+  },
+  "scope": "Controlled CPU fresh-run counterexample; no formal RL/pretrain affected. Full run/byte identity differs, while actual base actor/prompt/native sampler seeds and cursors are equal.",
+  "source_pins": {
+    "rl/scripts/durable_cpu_online.py": "51571938de4e711c5e34e6de216547e711e68ff5eaca68638a0921795ff8ac53",
+    "tools/qualify_rl_durable_online.py": "a3d47a0647b8a4290883af4828b72f1192c98fe8ad8578b0ad297e3e32285c77"
+  },
+  "status": "CONFIRMED_TASK_SEED_DEPENDS_ON_UNRELATED_BASE_CONTAINER_RNG"
+}

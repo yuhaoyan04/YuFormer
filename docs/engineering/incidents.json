@@ -1137,7 +1137,8 @@
         "rl/src/yuformer_rl/durable_rollouts.py",
         "tools/qualify_rl_durable_delivery.py",
         "report/metrics/rl_durable_delivery_cpu_20261205_v2.json",
-        "report/metrics/posttrain_cpu_qualification_20261205_v16.json"
+        "report/metrics/posttrain_cpu_qualification_20261205_v16.json",
+        "report/metrics/rl_durable_zero_infra_cpu_20261205_v1.json"
       ],
       "id": "P039",
       "reusable_rule": "恢复和权重ACK只能由一个明确所有者消费；actor更新与任务消费以checkpoint绑定连接，旧checkpoint恢复后才允许重放，完整新checkpoint只补记消费。存储幂等不自动证明optimizer只执行一次。",
@@ -1146,7 +1147,7 @@
       "status": "QUALIFIER_FIXED_REAL_CPU_CRASH_CONTROLS_PASS_PRODUCTION_INTEGRATION_PENDING",
       "symptom": "首次真实持久投递强杀控制v1在恢复native checkpoint后重复publish(resume=True)，触发已消费恢复状态保护。没有正式RL/pretrain受影响。",
       "title": "真实故障诊断脚本重复消费resume确认被框架拒绝",
-      "validation": "真实v2两种actor边界各包含worker提交前/后及actor故障，共6次自有CPU子进程SIGKILL；参数差0、Adam状态精确一致。主CPU184项59.37s通过；目标52项是其子集。持久单机SQLite WAL需本机FS和>=3.51.3，实际3.53.1。不是生产长期online服务/GPU/native DCP/断电/非零lag资格。 新持续CPU runner另有8更新普通重启及4次自有子进程强杀，参数/Adam/采样计数精确相同；13项专项反例独立通过。此轨迹零方差0，定向分支仍待验证；不是长期RPC/GPU资格。"
+      "validation": "真实v2两种actor边界各包含worker提交前/后及actor故障，共6次自有CPU子进程SIGKILL；参数差0、Adam状态精确一致。主CPU184项59.37s通过；目标52项是其子集。持久单机SQLite WAL需本机FS和>=3.51.3，实际3.53.1。不是生产长期online服务/GPU/native DCP/断电/非零lag资格。 新持续CPU runner另有8更新普通重启及4次自有子进程强杀，参数/Adam/采样计数精确相同；13项专项反例独立通过。此轨迹零方差0，定向分支仍待验证；不是长期RPC/GPU资格。 后续额外定向4更新实测10个零方差组，2次真实自有CPU SIGKILL恢复模型/Adam/采样计数精确一致。预算1耗尽和verifier三次失败实际不step，分别保留READY/FAILED，无模型/Adam/采样计数变化，不把infra错当reward0。"
     },
     {
       "id": "P040",
@@ -1164,6 +1165,40 @@
         "sft/docs/COMPONENT_REVIEW_20261205.md",
         "tools/review_posttrain_components.py",
         "report/metrics/posttrain_component_review_full_20261205_v1.json"
+      ]
+    },
+    {
+      "id": "P041",
+      "stage": "rl_group_prefill_compute_reuse",
+      "title": "重复prefill优化必须保护每个回答的可写KV与运行身份",
+      "status": "PREVENTIVE_CPU_PARITY_PRIVATE_CACHE_AND_RECOVERY_CONTROLS_PASS_GPU_PENDING",
+      "symptom": "原生全局KV预分配并在decode原地写入，直接将单份KV expand到G条回答会产生别名/重叠写风险；这是预防性反例，不是已发生生产训练故障。",
+      "root_cause": "只读prefix计算可共享，不代表后续KV可写buffer也能共享；prefill耗时改善也不等同整个rollout倍数。",
+      "action": "相同prompt只计算一次prefill，再复制已初始化prefix到每回答私有全局KV，SWA历史独立clone；异prompt回退。显式默认关闭的开关、policy源码和driver参数绑定run/native checkpoint并冻结，恢复切换拒绝。",
+      "validation": "14项policy CPU控制2.50s；当前15项driver专项6.03s；820480参数FP32单CPU实测5设置prefill耗时比旧/复用2.82–12.49、32token整段1.08–3.36，固定seed回答一致，max logit差5.96e-7/logprob差4.77e-7。开启复用8更新/普通重启及4次真实自有CPU SIGKILL后参数差0/Adam/采样计数一致；当前关闭路径另4更新/10零方差/2次强杀及预期不step控制通过。非GPU/BF16/1.52B或长期服务资格，旧版不累加。",
+      "reusable_rule": "区分计算复用、内存共享与可写cache所有权；验证独立decode及身份，再用真实生成总时延作选择，GPU另测。",
+      "evidence": [
+        "rl/docs/GROUP_PREFILL_REUSE_20261205.md",
+        "report/metrics/group_prefill_reuse_benchmark_cpu_20261205_v1.json",
+        "report/metrics/group_prefill_reuse_unit_cpu_20261205_v1.json",
+        "report/metrics/rl_durable_online_cpu_20261205_v2.json",
+        "report/metrics/rl_durable_online_unit_cpu_20261205_v2.json",
+        "report/metrics/rl_durable_zero_infra_cpu_20261205_v2.json"
+      ]
+    },
+    {
+      "id": "P042",
+      "stage": "rl_sampling_reproducibility",
+      "title": "任务seed受未参与采样的checkpoint容器身份影响",
+      "status": "CONFIRMED_CPU_COUNTEREXAMPLE_EXPLICIT_SAMPLING_SEED_FIX_PENDING",
+      "symptom": "同actor/prompt/native worker seeds与游标，Python/NumPy基线RNG11或22改变完整checkpoint/run SHA，下一task seed分别8355170976747533463/1618985308436149221。未正式训练。",
+      "root_cause": "任务seed派生混入run SHA，run SHA含完整base marker/tensor身份，包括未参与当前task-seeded采样的Python/NumPy RNG。",
+      "action": "保留当前源码及反例；改用显式sampling_seed和逻辑任务上下文派生采样，task ID仍绑定run与版本；修复与当前恢复资格待执行。",
+      "validation": "两份真实native CPU初始化actor SHA完全相同6ea81f6d...，prompt相同24838fef...，worker seeds与游标相同，task seed确实不同。",
+      "reusable_rule": "随机性显式控制，内容/运行身份用于隔离任务，非采样容器字节变化不应改变预定随机流。",
+      "evidence": [
+        "report/metrics/rl_task_seed_container_counterexample_20261205_v1.json",
+        "rl/scripts/durable_cpu_online.py"
       ]
     }
   ],

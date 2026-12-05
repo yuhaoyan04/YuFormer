@@ -29,9 +29,9 @@ driver = module('durable_online_driver', ROOT/'rl/scripts/durable_cpu_online.py'
 recipe = module('durable_online_recipe', ROOT/'rl/scripts/qualify_cpu_online_recovery.py')
 
 
-def service(path, hook=None):
+def service(path, hook=None, prefill_compute_reuse=False):
     engine, kwargs = recipe.build()
-    return driver.DurableCPUOnline(engine, kwargs, path, boundary_hook=hook)
+    return driver.DurableCPUOnline(engine, kwargs, path, boundary_hook=hook, prefill_compute_reuse=prefill_compute_reuse)
 
 
 def write(path, value):
@@ -41,8 +41,8 @@ def write(path, value):
         os.fsync(f.fileno())
 
 
-async def exercise(path, target, hook=None):
-    runner = service(path, hook)
+async def exercise(path, target, hook=None, prefill_compute_reuse=False):
+    runner = service(path, hook, prefill_compute_reuse)
     try:
         await runner.resume()
         missing = target-runner.engine.version
@@ -61,15 +61,17 @@ def child(args):
                 'checkpoint_pointer': json.loads((args.out/'latest.json').read_text()),
                 'journal': runner.journal.state()})
             signal.pause()
-    runner, trace = asyncio.run(exercise(args.out, args.target, stop))
+    runner, trace = asyncio.run(exercise(args.out, args.target, stop, args.prefill_compute_reuse))
     runner.close()
     raise RuntimeError('diagnostic child did not reach requested crash boundary')
 
 
-def kill_child(path, boundary, target):
+def kill_child(path, boundary, target, prefill_compute_reuse=False):
     ready = path.with_name(path.name+'.ready.json')
     command = [sys.executable, str(Path(__file__).resolve()), '--out', str(path), '--child',
         '--boundary', boundary, '--target', str(target)]
+    if prefill_compute_reuse:
+        command.append('--prefill-compute-reuse')
     with path.with_name(path.name+'.log').open('x') as log:
         p = subprocess.Popen(command, cwd=ROOT, env={**os.environ, 'CUDA_VISIBLE_DEVICES': '',
             'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}, stdout=log, stderr=subprocess.STDOUT,
@@ -124,20 +126,21 @@ async def qualification(args, admission):
     started = time.monotonic()
     pins = {str(p.relative_to(ROOT)): driver.file_sha(p) for p in (
         Path(__file__).resolve(), ROOT/'rl/scripts/durable_cpu_online.py',
+        ROOT/'rl/experiments/group_prefill_reuse_v1.py',
         ROOT/'rl/scripts/qualify_cpu_online_recovery.py',
         *sorted((ROOT/'rl/src').rglob('*.py')), *sorted((ROOT/'model/src').rglob('*.py')))}
-    base = service(args.out/'seed')
+    base = service(args.out/'seed', prefill_compute_reuse=args.prefill_compute_reuse)
     await base.initialize()
     base.close()
     target = 9  # one bootstrap plus eight durable online updates
     shutil.copytree(args.out/'seed', args.out/'control')
-    control, control_trace = await exercise(args.out/'control', target)
+    control, control_trace = await exercise(args.out/'control', target, prefill_compute_reuse=args.prefill_compute_reuse)
     records = []
     try:
         shutil.copytree(args.out/'seed', args.out/'graceful')
-        first, _ = await exercise(args.out/'graceful', 4)
+        first, _ = await exercise(args.out/'graceful', 4, prefill_compute_reuse=args.prefill_compute_reuse)
         first.close()
-        graceful, _ = await exercise(args.out/'graceful', target)
+        graceful, _ = await exercise(args.out/'graceful', target, prefill_compute_reuse=args.prefill_compute_reuse)
         try:
             records.append({'case': 'GRACEFUL_RESTART_AFTER_THREE_DURABLE_UPDATES', **comparison(control, graceful)})
         finally:
@@ -146,8 +149,8 @@ async def qualification(args, admission):
                 'COMPLETE_CHECKPOINT_BEFORE_POINTER', 'POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT'):
             path = args.out/boundary.lower()
             shutil.copytree(args.out/'seed', path)
-            killed = await asyncio.to_thread(kill_child, path, boundary, target)
-            resumed, trace = await exercise(path, target)
+            killed = await asyncio.to_thread(kill_child, path, boundary, target, args.prefill_compute_reuse)
+            resumed, trace = await exercise(path, target, prefill_compute_reuse=args.prefill_compute_reuse)
             try:
                 records.append({'case': boundary, 'actual_own_child_sigkill': killed,
                     'resume_updates_executed': len(trace), **comparison(control, resumed)})
@@ -159,6 +162,7 @@ async def qualification(args, admission):
             'checked_at': datetime.now(timezone.utc).isoformat(), 'source_pins': pins,
             'memory_admission': admission, 'elapsed_seconds': time.monotonic()-started,
             'durable_optimizer_updates_per_case': 8, 'final_policy_version': target,
+            'prefill_compute_reuse': args.prefill_compute_reuse,
             'actual_sigkills': 4, 'cases': records, 'control_trace': control_trace,
             'scope': 'Real tiny native cached CPU online groups, bounded dynamic resampling, actual GRPO/Adam '
                 'and checkpoint-coupled consumption over eight consecutive updates. Deterministic task seeds, '
@@ -176,6 +180,7 @@ def main():
     p.add_argument('--child', action='store_true')
     p.add_argument('--boundary')
     p.add_argument('--target', type=int, default=9)
+    p.add_argument('--prefill-compute-reuse', action='store_true')
     args = p.parse_args()
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         raise ValueError('explicit hidden CUDA required')

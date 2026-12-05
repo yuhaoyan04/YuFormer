@@ -86,8 +86,11 @@ def main(args):
     full_near=snapshot('near-review-20261205-v1/near_review_status.json')
     component_controls=snapshot('qualifications/posttrain-component-controls-20261205-v1.json')
     components=snapshot('components-review-20261205-v1/component_review_status.json')
-    online_stream=snapshot('qualifications/rl-durable-online-20261205-v1.json')
+    online_stream=snapshot('qualifications/rl-durable-online-20261205-v2.json') or snapshot('qualifications/rl-durable-online-20261205-v1.json')
+    stream_unit=snapshot('qualifications/rl-durable-online-unit-controls-20261205-v2.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v1.json')
     science=snapshot('science-reasoning-addon-20261205-v1/download_status.json')
+    zero_infra=snapshot('qualifications/rl-durable-zero-infra-20261205-v2.json') or snapshot('qualifications/rl-durable-zero-infra-20261205-v1.json')
+    group_prefill=snapshot('qualifications/group-prefill-reuse-benchmark-20261205-v1.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -106,7 +109,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -139,6 +142,8 @@ def main(args):
         'full_pool_supervision_profile':full_supervision,'full_pool_lexical_near_review':full_near,
         'component_review_cpu_controls':component_controls,'full_pool_component_review':components,
         'journaled_online_multistep_cpu':online_stream,
+        'journaled_online_zero_variance_and_infra_cpu':zero_infra,
+        'journaled_online_unit_cpu':stream_unit,'experimental_group_prefill_reuse_cpu':group_prefill,
         'science_source_candidate_acquisition':science,'science_source_adapter_qualified':False,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -209,7 +214,10 @@ def main(args):
     if positive:lines += ['',f"独立可学习正对照：固定提示的奖励类别概率{positive['initial_reward_class_probability']:.6f}→{positive['final_reward_class_probability']:.6f}，{positive['optimizer_updates']}次更新、{positive['discarded_stale_groups']}过期组。只证明优化/同步机制可学习，不是数学、自然语言或held-out成绩。"]
     if durable:lines += ['',f"在线RL静止边界CPU恢复：{durable['status']}。actor/Adam/冻结reference/采样器与prompt游标/全部Torch-Python-NumPy RNG精确恢复；控制下一批及下一更新最大差异{durable['controlled_next_update_max_parameter_delta']}。两次真实自有CPU子进程SIGKILL验证：未发布完成marker的保存被拒绝，完整checkpoint恢复后实际继续至版本{durable['resumed_policy_version']}。仅固定LR/lag0/无在途队列的CPU协议资格，GPU/native分片与跨设备传输仍未测。"]
     if delivery:lines += ['',f"新增持久投递/actor事务CPU实测：{delivery['status']}，用时{delivery['elapsed_seconds']:.3f}秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；当前184项主检查包含18项journal与3项checkpoint新增，52项目标测试是子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。"]
-    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次新自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。此项与前述单事务6次控制分开报告，不是GPU/长期负载/能力资格。"]
+    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。本次prefill_compute_reuse={online_stream.get('prefill_compute_reuse',False)}；开关和policy源码纳入run/checkpoint，切换后恢复拒绝。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。使用当前源码重新跑的v2替代v1作当前证明，旧4次不重复累加；非GPU/长期负载/能力资格。"]
+    if stream_unit:lines += ['',f"持续runner专项{stream_unit['passed']}项CPU检查通过（{stream_unit['pytest_seconds']}秒），包含可选prefill真实前向工作量、配置冻结及切换后恢复拒绝；与184主检查、14项独立prefill policy控制分别统计。"]
+    if group_prefill:lines += ['',f"重复prompt prefill计算复用实测：{group_prefill['parameter_count']}参数FP32/单CPU线程，5组G8/16、prompt32/128/512，prefill中位耗时比旧/复用约2.82–12.49，含32输出token生成约1.08–3.36。真实hook核对prompt前向token从G×S降为S，KV保持每回答私有；没有paged KV或跨请求缓存。CPU数值不外推1.52B/H800。见[实验与接入边界](../rl/docs/GROUP_PREFILL_REUSE_20261205.md)。"]
+    if zero_infra:lines += ['',f"定向零方差/verifier基础设施边界：{zero_infra['status']}，实际4次持久更新中补采样{zero_infra['actual_zero_variance_groups_after_bootstrap']}组零方差；另{zero_infra['actual_sigkills']}次自有CPU子进程强杀恢复后模型/Adam/采样计数与不中断控制精确相同。补采样预算1耗尽、verifier连续3次失败两个真实负对照均停止且不step，任务分别保留READY或FAILED，未将基础设施失败写reward=0。旧v1普通8更新轨迹零方差为0；当前普通轨迹实际触发{sum(r.get('zero_variance_groups',0) for r in (online_stream or {}).get('control_trace',[]))}组，定向控制另外覆盖密集补采样和预期失败边界。仍非GPU/RPC/长期负载或能力资格。"]
     lines += ['','## 已实现与实际边界','',
         '- SFT使用独立TorchTitan候选adapter，保持原生参数名/权重绑定，支持segment block-causal、位置重置、assistant token归一化、分块CE和有身份的pack游标。CPU前向/SDPA梯度/分块loss对拍通过；Flex CPU只测前向，GPU反向、编译和性能未测。',
         '- 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。',

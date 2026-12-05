@@ -3,6 +3,7 @@
 import asyncio
 from dataclasses import asdict
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -47,11 +48,13 @@ class DurableCPUOnline:
     Native worker generators remain dormant; their original state is retained
     in the native checkpoint. Durable task seeds are the active sampling RNG.
     """
-    def __init__(self, engine, checkpoint_kwargs, directory, *, max_zero_groups=64, boundary_hook=None):
+    def __init__(self, engine, checkpoint_kwargs, directory, *, max_zero_groups=64, boundary_hook=None,
+            prefill_compute_reuse=False):
         if (os.environ.get('CUDA_VISIBLE_DEVICES') != ''
                 or any(p.device.type != 'cpu' for p in engine.model.parameters())
                 or type(max_zero_groups) is not int or not 1 <= max_zero_groups <= 512
                 or engine.queue.max_policy_lag != 0
+                or type(prefill_compute_reuse) is not bool
                 or engine.groups_per_update < len(engine.workers)):
             raise ValueError('CPU-only strict-lag0 runner requires bounded resampling and enough groups per wave')
         self.engine, self.directory = engine, Path(directory)
@@ -60,9 +63,21 @@ class DurableCPUOnline:
             raise ValueError('run directory cannot be a symlink')
         self.max_zero_groups, self.boundary_hook = max_zero_groups, boundary_hook
         self.driver_sha = file_sha(Path(__file__))
+        self.prefill_compute_reuse = prefill_compute_reuse
+        self.policy_class, self.policy_path = CachedYuFormerPolicy, ROOT/'rl/src/yuformer_rl/cached_policy.py'
+        if prefill_compute_reuse:
+            self.policy_path = ROOT/'rl/experiments/group_prefill_reuse_v1.py'
+            spec = importlib.util.spec_from_file_location('durable_group_prefill_policy', self.policy_path)
+            policy_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(policy_module)
+            self.policy_class = policy_module.GroupPrefillReusePolicy
+        self.policy_sha = file_sha(self.policy_path)
         self.kwargs = {**checkpoint_kwargs, 'reward_identity': digest({
             'grader_release': checkpoint_kwargs['reward_identity'], 'driver_sha256': self.driver_sha,
-            'rng_mode': 'STATELESS_TASK_SEED_V1', 'max_zero_groups': max_zero_groups})}
+            'rng_mode': 'STATELESS_TASK_SEED_V1', 'max_zero_groups': max_zero_groups,
+            'prefill_compute_reuse': prefill_compute_reuse, 'policy_source_sha256': self.policy_sha})}
+        self._driver_configuration = (self.max_zero_groups, self.prefill_compute_reuse,
+            self.policy_class, self.policy_path, self.policy_sha, self.driver_sha, digest(self.kwargs))
         self.journal, self.current_checkpoint = None, None
 
     def hook(self, boundary):
@@ -73,7 +88,10 @@ class DurableCPUOnline:
         return {w.name: (w.version, w.sha) for w in self.engine.workers}
 
     def check_driver(self):
-        if file_sha(Path(__file__)) != self.driver_sha:
+        if (self.max_zero_groups, self.prefill_compute_reuse, self.policy_class,
+                self.policy_path, self.policy_sha, self.driver_sha, digest(self.kwargs)) != self._driver_configuration:
+            raise ValueError('durable online driver configuration changed')
+        if file_sha(Path(__file__)) != self.driver_sha or file_sha(self.policy_path) != self.policy_sha:
             raise ValueError('durable online driver source changed')
         self.engine.check_runtime('durable online boundary')
 
@@ -101,12 +119,14 @@ class DurableCPUOnline:
         return checkpoint, pointer['rollout_binding']
 
     async def initialize(self):
+        self.check_driver()
         if self.directory.exists():
             raise ValueError('immutable initialization attempt exists; use resume for a complete run')
         self.directory.mkdir(parents=True)
         # One ordinary qualified CPU update establishes Adam state and a
         # nonzero native checkpoint. Initialization failures are not resumes.
         await self.engine.run(1)
+        self.check_driver()
         base = self.directory/'checkpoints/base'
         save_quiescent(self.engine, base, **self.kwargs)
         marker = json.loads((base/'checkpoint.json').read_text())
@@ -117,6 +137,7 @@ class DurableCPUOnline:
             max_live_groups=live,
             max_live_tokens=live*self.engine.queue.group_size*self.engine.queue.max_response_tokens)
         configuration = {'driver_sha256': self.driver_sha, 'rng_mode': 'STATELESS_TASK_SEED_V1',
+            'prefill_compute_reuse': self.prefill_compute_reuse, 'policy_source_sha256': self.policy_sha,
             'max_zero_groups': self.max_zero_groups, 'base_checkpoint_sha256': file_sha(base/'checkpoint.json'),
             'journal': {'run_sha256': digest({'driver_sha256': self.driver_sha,
                 'base_marker_sha256': file_sha(base/'checkpoint.json'), 'limits': asdict(limits)}),
@@ -131,8 +152,11 @@ class DurableCPUOnline:
         return configuration
 
     async def resume(self):
+        self.check_driver()
         manifest = json.loads((self.directory/'run.json').read_text())
         if (manifest['driver_sha256'] != self.driver_sha or manifest['max_zero_groups'] != self.max_zero_groups
+                or manifest.get('prefill_compute_reuse') != self.prefill_compute_reuse
+                or manifest.get('policy_source_sha256') != self.policy_sha
                 or manifest['rng_mode'] != 'STATELESS_TASK_SEED_V1'):
             raise ValueError('durable online driver/configuration mismatch')
         self.open_journal(manifest)
@@ -178,7 +202,7 @@ class DurableCPUOnline:
                 or physical_worker.version != e.version or physical_worker.sha != weight_digest(physical_worker.model)):
             raise ValueError('task or native rollout replica identity changed')
         generator = torch.Generator(device='cpu').manual_seed(plan['seed'])
-        policy = CachedYuFormerPolicy(physical_worker.model, policy_version=e.version)
+        policy = self.policy_class(physical_worker.model, policy_version=e.version)
         tokens = torch.tensor(plan['prompt']['input_ids'], dtype=torch.long)[None].expand(e.queue.group_size, -1).contiguous()
         replies = policy.generate(tokens, max_new_tokens=physical_worker.max_new_tokens,
             eos_token_id=physical_worker.eos, generator=generator)

@@ -9,3 +9,5 @@
 另调查[OpenCSG Fineweb-Edu-Chinese-V3数据卡](https://huggingface.co/datasets/opencsg/Fineweb-Edu-Chinese-V3)：其许可标other，三种导出格式描述为同一批QA视图。尚未下载；必须先固定revision、核验具体许可及文档来源，不累加视图充作独立量。
 
 环境异常也保留：元信息调查直接使用当前Hub SDK时，既有ALL_PROXY的SOCKS配置触发缺socksio；未安装依赖或修改pretrain环境，改用已有urllib HTTPS路径成功获得固定revision/尺寸/LFS SHA。HF viewer first-rows接口返回501，未拿到行样例；等待实际完整parquet后才设计/验证adapter，不猜列名或把失败写成解析成功。
+
+受限Range页脚检查成功：只取64KiB并构造本地稀疏元信息文件（实际分配73728字节），声明三列input/output/expected_answer、1600812行/9 row groups。此信息未验证完整parquet SHA或实际行内容，不作为下载完成/源适配通过；完整下载仍独立运行。

@@ -86,3 +86,38 @@ def test_resume_different_resampling_contract_refused_before_update(tmp_path):
             await incompatible.resume()
         assert incompatible.engine.total_optimizer_updates == 0
     asyncio.run(check())
+
+
+def test_optional_prefill_reuse_is_real_and_bound_to_native_resume(tmp_path):
+    async def check():
+        r = runner(tmp_path/'run', prefill_compute_reuse=True)
+        try:
+            await r.initialize()
+            work = []
+            hooks = [w.model.embed_tokens.register_forward_pre_hook(
+                lambda module, args: work.append(args[0].numel()) if args[0].shape[1] > 1 else None)
+                for w in r.engine.workers]
+            rows = await r.run_updates(1)
+            for hook in hooks:hook.remove()
+            assert sum(work) == rows[0]['durable_tasks_consumed']*3
+        finally:
+            r.close()
+        wrong = runner(tmp_path/'run', prefill_compute_reuse=False)
+        with pytest.raises(ValueError, match='driver/configuration mismatch'):
+            await wrong.resume()
+        restored = runner(tmp_path/'run', prefill_compute_reuse=True)
+        try:
+            await restored.resume()
+            assert restored.engine.version == 2
+            assert (await restored.run_updates(1))[0]['policy_version'] == 3
+        finally:
+            restored.close()
+    asyncio.run(check())
+
+
+def test_driver_options_cannot_change_before_initialization(tmp_path):
+    r = runner(tmp_path/'run')
+    r.prefill_compute_reuse = True
+    with pytest.raises(ValueError, match='driver configuration changed'):
+        asyncio.run(r.initialize())
+    assert not r.directory.exists()

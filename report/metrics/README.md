@@ -30,8 +30,11 @@
 - [真实全池词面近邻审查（非语义准入）](posttrain_lexical_near_full_20261205_v1.json)。
 - [近邻组件隔离工具CPU反例（独立计数）](posttrain_component_review_cpu_20261205_v1.json)。
 - [真实全池词面组件审查清单（review-only）](posttrain_component_review_full_20261205_v1.json)。
-- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261205_v1.json)。
-- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261205_v1.json)。
+- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261205_v2.json)。
+- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261205_v2.json)。
+- [真实零方差补采样恢复及verifier失败边界](rl_durable_zero_infra_cpu_20261205_v2.json)。
+- [实验性重复prompt prefill计算复用CPU控制](group_prefill_reuse_unit_cpu_20261205_v1.json)。
+- [实验性prefill复用CPU耗时（非GPU）](group_prefill_reuse_benchmark_cpu_20261205_v1.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。
