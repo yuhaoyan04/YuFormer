@@ -58,6 +58,9 @@ def main(args):
     positive=snapshot('qualifications/online-grpo-positive-control-cpu-20261204-v4.json')
     durable=snapshot('qualifications/online-rl-durable-cpu-20261204-v2/qualification.json')
     native_actor=snapshot('qualifications/native-rl-actor-two-rank-20261205-v1.json')
+    science_cross=snapshot('qualifications/science-cross-source-controls-20261205-v3.json')
+    science_cross_prefix=snapshot('qualifications/science-cross-real-prefix-20261205-v2.json')
+    science_cross_pipeline=snapshot('science-cross-review-pipeline-20261205-v1/controller_status.json')
     packed=snapshot('qualifications/packed-full-accounting-20261204-v1.json')
     hf_access=snapshot('hf-account-access-20261204.json')
     infinity=snapshot('infinity-prepared-20261204-v1/preparation_status.json')
@@ -71,7 +74,7 @@ def main(args):
     expanded_audit=snapshot('curated-20261204-v2.contract-audit.json')
     cache_advice_v2=snapshot('qualifications/completed-posttrain-cache-advice-20261204-v2.json')
     lexical=snapshot('qualifications/lexical-near-retrieval-control-20261205-v3/qualification.json')
-    auxiliary=snapshot('qualifications/posttrain-auxiliary-cpu-tests-20261204-v1.json')
+    auxiliary=snapshot('qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json')
     supervision=snapshot('qualifications/supervision-profile-cpu-20261205-v1.json')
     reward_variant_cpu=snapshot('qualifications/code-reward-variant-cpu-20261205-v4.json')
     reward_variant_impact=snapshot('qualifications/taco-duplicate-selected-impact-20261205-v2.json')
@@ -147,6 +150,9 @@ def main(args):
         'full_pool_supervision_profile':full_supervision,'full_pool_lexical_near_review':full_near,
         'component_review_cpu_controls':component_controls,'full_pool_component_review':components,
         'native_rl_actor_two_rank_cpu':native_actor,
+        'science_cross_source_cpu_controls':science_cross,
+        'science_cross_source_real_prefix':science_cross_prefix,
+        'science_cross_source_review_pipeline':science_cross_pipeline,
         'journaled_online_multistep_cpu':online_stream,
         'journaled_online_zero_variance_and_infra_cpu':zero_infra,
         'journaled_online_unit_cpu':stream_unit,'experimental_group_prefill_reuse_cpu':group_prefill,
@@ -198,7 +204,7 @@ def main(args):
     if expanded_global:lines += ['',f"当前global-20261204-v2：{expanded_global['status']}；当前输入{expanded_global.get('counts',{}).get('input_unique_records',0):,}条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。"]
     if expanded_curated:lines += ['',f"当前curated-20261204-v2：{expanded_curated['status']}；当前计数{json.dumps(expanded_curated.get('counts',{}),sort_keys=True)}。"]
     if expanded_audit:lines += ['',f"扩展V2独立契约审计：{expanded_audit['status']}。该审计不代替语义质量、token配方与GPU门禁。"]
-    if auxiliary:lines += ['',f"独立辅助工具{auxiliary['passed']}项CPU反例通过：{auxiliary['near_review_tests']}项近重复审查、{auxiliary['candidate_controller_tests']}项候选DAG；后者已包含在22中，不能再加此前6项。它们与{q['passed']}项SFT/RL检查分开统计。"]
+    if auxiliary:lines += ['',f"独立辅助工具{auxiliary['passed']}项CPU反例通过：{auxiliary['near_review_tests']}项近重复审查、{auxiliary['candidate_controller_tests']}项候选DAG；后者已包含在{auxiliary['passed']}中；历史6/22不重复累计。它们与{q['passed']}项SFT/RL检查分开统计。"]
     if supervision:lines += ['',f"监督权重盘点工具：{supervision['passed']}项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池结果见后文；它们与{q['passed']}项SFT/RL及22项既有辅助检查分别统计。"]
     if reward_variant_impact:lines += ['',f"**P038历史阻塞：** TACO raw25443→SQLite唯一24835，608条差额；440组有效测试不同、44组candidate/review判定不同。V2选中影响RL train {reward_variant_impact['counts']['selected_conflict_train']}条、validation {reward_variant_impact['counts']['selected_conflict_validation']}条，未正式训练。不同测试不等于已证实语义矛盾，仍需保留来源并先隔离；原V2契约审计不能代替此门禁。"]
     if reward_variant_cpu:lines += ['',f"奖励变体工具{reward_variant_cpu['passed']}项CPU控制通过；对应的14项SFT source/selected/cross-source反例已计入{q['passed']}，不能再加一次。同prompt的有效测试/判定/split不同则review，完整保留来源；stdio和MBPP assertions/setup分别定义有效契约，不拼接未校准tests或自动promote。最终准入须真实重建及新curation的完整终态证据。"]
@@ -242,6 +248,10 @@ def main(args):
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
     if native_actor:
         lines += ['', f"原生RL actor双CPU rank候选：{native_actor['status']}。全局动作token目标与串行最大参数差{max(r['serial_max_parameter_delta'] for r in native_actor['ranks']):.6g}，梯度累积划分差{max(r['accumulation_max_parameter_delta'] for r in native_actor['ranks']):.6g}；同步原生DCP恢复后下一步参数差{max(r['dcp_next_update_parameter_delta'] for r in native_actor['ranks'])}、Adam精确一致。22项专项已计入主套件；target别名、DDP mean/FSDP sum及全局零不step边界见[原生actor说明](../rl/docs/NATIVE_ACTOR_20261205.md)。尚未整合GPU或持久在线rollout服务。"]
+    if science_cross:
+        lines += ['', f"科学源跨来源review工具：{science_cross['passed']}项合成CPU控制（{science_cross['pytest_seconds']}秒）独立于{q['passed']}主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，当前活跃科学DB未读，真实全池尚未执行，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。"]
+    if science_cross_pipeline:
+        lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')
     index=ROOT/'report/metrics/README.md'
     if index.exists():

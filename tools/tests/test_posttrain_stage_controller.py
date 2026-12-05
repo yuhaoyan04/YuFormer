@@ -22,14 +22,16 @@ def test_completed_dependency_and_dead_owner_before_completion(tmp_path):
 
 
 @pytest.mark.parametrize('fault', ['none', 'nonzero', 'wrong_status', 'changed_source', 'changed_dependency'])
-def test_real_cpu_child_is_admitted_only_after_artifact_and_source_checks(tmp_path, monkeypatch, fault):
+@pytest.mark.parametrize('consumer', ['merge_posttrain_corpus.py', 'review_science_cross_source.py'])
+def test_real_cpu_child_is_admitted_only_after_artifact_and_source_checks(tmp_path, monkeypatch, fault, consumer):
     scripts = tmp_path/'sft/scripts'
     scripts.mkdir(parents=True)
     (scripts/'orchestrate_posttrain_cpu_pipeline.py').write_text('# pinned memory policy fixture\n')
     (tmp_path/'memory.json').write_text('{}')
     (tmp_path/'guard.json').write_text('{}')
     (tmp_path/'dependency.json').write_text(json.dumps({'status': 'READY'}))
-    script = scripts/'merge_posttrain_corpus.py'
+    (tmp_path/'tools').mkdir()
+    script = (tmp_path/'tools' if consumer == 'review_science_cross_source.py' else scripts)/consumer
     body = "import json,os\nfrom pathlib import Path\nassert os.environ['CUDA_VISIBLE_DEVICES']==''\n"
     body += "Path('artifact.json').write_text(json.dumps({'status': '"+('WRONG' if fault == 'wrong_status' else 'CANDIDATE')+"'}))\n"
     if fault == 'changed_source':

@@ -998,6 +998,10 @@
         "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。",
         "18:20DAG曾因raw8.76GB等待；拟对已完成Core/Gen输出做额外cache advice，但18:22原门槛自然满足，global子进程已开始。helper在idle边界检查即拒绝，尚未发SIGSTOP或做fsync/fadvise；明确SKIPPED无动作、不重试。运行状态变化后不能继续沿用旧“已无consumer”的结论。",
         "21UTC微型近重复复核仍遵守原floor，先被raw16.52GB(低于16GiB)守卫暂缓。核实旧curated-v1全部49JSONL已完成、无fd/保护inode，且与所有global-v2当前与后续curation-v2输入目录不相交，才逐文件fsync+DONTNEED。fincore resident9108709376→0，stat不变、文件保留，无信号/暂停、未触及当前输入。usage1935242125312→1926117801984含并发影响；随后原准入raw23799357440/effective40979226624自然通过，CPU控制实验v2完成。"
+      ],
+      "additional_evidence": [
+        "report/metrics/posttrain_completed_cache_advice_20261205_v9.json",
+        "report/metrics/posttrain_completed_cache_advice_20261205_v10.json"
       ]
     },
     {
@@ -1222,7 +1226,8 @@
         "report/metrics/science_adapter_cpu_controls_20261205_v4.json",
         "report/metrics/science_real_prefix_controls_20261205_v3.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v19.json"
-      ]
+      ],
+      "cross_source_followup": "跨来源工具25项CPU合成控制1.08s及真实已关闭8行prefix SHA/题族/system变换接口通过；源候选/参考冲突及内部决策不一致拒绝。已用完成依赖+原内存门槛排队审查，27辅助含16近重/11阶段（0.90s）。活跃整源DB未读，真实全池传播/curation/pack/release仍OPEN。"
     },
     {
       "id": "P044",

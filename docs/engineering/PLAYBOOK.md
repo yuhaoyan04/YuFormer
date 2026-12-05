@@ -48,6 +48,8 @@ RL 使用独立环境验证模型/推理 adapter。更新前对账每题 G 个 r
 
 ## 事故结束条件
 
+参考冲突传播不能只读成功teacher：先对账全部raw参考、变体和失败行，从完整ledger重算冲突族，再校验源内部candidate/review一致。跨来源的system变换与已知wrapper不能绕回同一个待审teacher；按完整prompt及reasoning/final pair匹配，普通不同回答不连坐。源仍BUILDING时不读取活跃SQLite做“最终审计”；终态、闭合writer、无sidecar、全量SHA及独立curation/audit计数共同绑定。工具/真实前缀控制通过不等于全池执行，更不证明科学正确或未命中部分可训练。
+
 移位target与input可能是同一token tensor的重叠view；loss侧原地填ignore sentinel前必须独立存储并测试输入未变。RL多rank按整个累积更新的动作token总数归一化，显式区分DDP均值与关闭梯度除法的FSDP求和。零局部token要保持全参数图与collective，全局零token则不做含weight decay的optimizer step。分块projection只控制每次logits宽度；需验证重算、梯度、所有rank的调用几何及GPU实际峰值，不能只循环分块却保留全部计算图后宣称节省显存。
 
 记录“症状 → 证据 → 根因或未知项 → 最小修复 → 实际验证 → 复用规则”。保留失败与范围，添加能阻止同族回归的测试或审计。清理重型产物时保留来源清单，避免后续项目重复猜测。

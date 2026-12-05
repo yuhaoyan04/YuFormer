@@ -51,6 +51,8 @@ def posttrain_metric_links(root: Path) -> str:
         ('rl_native_actor_two_rank_cpu_*.json', '原生RL actor双CPU rank全局目标与同步DCP恢复'),
         ('science_adapter_cpu_controls_*.json', '科学源适配/完整参考ledger控制（已计入主套件）'),
         ('science_real_prefix_controls_*.json', '真实科学源前缀tokenizer/schema校准（非整源质量）'),
+        ('science_cross_source_cpu_controls_*.json', '跨来源参考/teacher审查工具控制（独立于主套件）'),
+        ('science_cross_source_real_prefix_*.json', '真实8行跨来源匹配接口（非全池质量）'),
         ('posttrain_lexical_near_retrieval_control_*.json', '词面近邻检索控制（非语义或下游能力）'),
         ('posttrain_supervision_profile_cpu_*.json', '监督权重盘点工具CPU控制（非全池结果）'),
         ('taco_duplicate_reward_variants_*.json', 'TACO重复奖励定义与真实选中影响（准入阻塞）'),

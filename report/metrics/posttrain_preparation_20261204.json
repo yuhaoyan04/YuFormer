@@ -248,22 +248,66 @@
     "updated_at": "2026-12-04T17:05:59.080982+00:00"
   },
   "auxiliary_cpu_tests": {
-    "candidate_controller_tests": 6,
-    "checked_at": "2026-12-04T21:07:33.312969+00:00",
-    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q tools/tests/test_posttrain_near_review.py tools/tests/test_posttrain_stage_controller.py",
-    "duration_seconds": 0.81,
-    "near_review_tests": 16,
-    "passed": 22,
-    "scope": "16 lexical review mechanism tests plus6 previously separate candidate-controller tests, not another22 on top of prior6. Main145 SFT/RL tests separate and unchanged; actual1000paired retrieval control separate. Qualifier telemetry source covered by actual permanent experiment, not unit line coverage.",
-    "source_pins": {
-      "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
-      "tools/qualify_posttrain_lexical_review.py": "a71cb8ff28fcc54a1a38e2fd7a631abc492785d36204781fe27846a9a6f82df5",
-      "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823",
-      "tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192",
-      "tools/tests/test_posttrain_near_review.py": "ee27ff2f84fbd595aaaaf4f0fe47bf5080cbcb8bba88b6c008b97403764ea7b3",
-      "tools/tests/test_posttrain_stage_controller.py": "56461681abb4ab2d6b05913b7c0e2dda3b31a054ba91573132187c997e0cda3c"
+    "candidate_controller_tests": 11,
+    "checked_at": "2026-12-05T12:03:09.417136+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "--tb=short",
+      "tools/tests/test_posttrain_near_review.py",
+      "tools/tests/test_posttrain_stage_controller.py"
+    ],
+    "duration_seconds": 0.9,
+    "log_sha256": "3845ed40026fc0e0a61e3d630fe6fcd272672572f79939970057298627ec498d",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 300070461440,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 35447599104,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 18267729920,
+      "under_oom": false,
+      "usage_bytes": 1931732267008,
+      "version": 1
     },
-    "status": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE"
+    "near_review_tests": 16,
+    "passed": 27,
+    "pytest_seconds": 0.9,
+    "returncode": 0,
+    "scope": "16 lexical review plus11 real tiny candidate-stage child controls. Replaces historical22; old6/22 are included, not additional. Separate from main253 and science25. No full-pool/GPU release.",
+    "source_pins": {
+      "sft/configs/posttrain_near_review_v1.json": "b7e4594352f53af318f3b0d822e44a5c2d017fb07e27222b19c7d9a16cfdfc4b",
+      "sft/configs/posttrain_science_cross_review_pipeline_v1.json": "6c9eb5fe99650f4624643929d2c8049c6ad6e05deef3d1b26b06feeae0bc1743",
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823",
+      "tools/review_science_cross_source.py": "5e16bab5ed106d260e197ca9b19d93b544030c3bbb1659979030b03f1c51581e",
+      "tools/run_posttrain_candidate_stages.py": "c30b8a8d1aef9ec29a38bc3917ccfe4508b58257b91d054ac7c075a3a148a3af",
+      "tools/tests/test_posttrain_near_review.py": "ee27ff2f84fbd595aaaaf4f0fe47bf5080cbcb8bba88b6c008b97403764ea7b3",
+      "tools/tests/test_posttrain_stage_controller.py": "c3d1c7cf4f47eaaeaee1f27e75fb59a0f349711812a0556c317df866eff42579",
+      "tools/tests/test_science_cross_source_review.py": "1585e18f6c8555236c691272a01dd6f1ead05450bc418090e4133c2e9fbbda2b"
+    },
+    "source_unchanged": true,
+    "status": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE",
+    "wall_seconds": 1.2583638951182365
   },
   "candidate_contract_audit": {
     "assistant_targets": {
@@ -33656,7 +33700,7 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-05T11:27:15.149854+00:00",
+  "sampled_at": "2026-12-05T12:05:21.081610+00:00",
   "science_adapter_cpu_controls": {
     "checked_at": "2026-12-05T10:13:28.615311+00:00",
     "command": [
@@ -33727,6 +33771,212 @@
         "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29"
       }
     ]
+  },
+  "science_cross_source_cpu_controls": {
+    "checked_at": "2026-12-05T11:55:14.492208+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "--tb=short",
+      "tools/tests/test_science_cross_source_review.py"
+    ],
+    "log_sha256": "aaef81daebe13e217bc87c36a4cd4272354d3cc9bf1494a762b73f7a6195c41a",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 298911268864,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34677309440,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17497440256,
+      "under_oom": false,
+      "usage_bytes": 1932502556672,
+      "version": 1
+    },
+    "passed": 25,
+    "pytest_seconds": 1.08,
+    "returncode": 0,
+    "scope": "Synthetic CPU fixtures only; separate tools/tests controls, not in SFT/RL main253. No active science DB reads, no actual full-pool review, no scientific correctness, merge/pack/release or GPU claim.",
+    "source_pins": {
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "tools/review_science_cross_source.py": "5e16bab5ed106d260e197ca9b19d93b544030c3bbb1659979030b03f1c51581e",
+      "tools/tests/test_science_cross_source_review.py": "1585e18f6c8555236c691272a01dd6f1ead05450bc418090e4133c2e9fbbda2b"
+    },
+    "source_unchanged": true,
+    "status": "PASS_SCIENCE_CROSS_SOURCE_SYNTHETIC_CPU_CONTROLS",
+    "wall_seconds": 1.4251732435077429
+  },
+  "science_cross_source_real_prefix": {
+    "checked_at": "2026-12-05T11:55:33.227716+00:00",
+    "error_type": null,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 298978340864,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34621743104,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17441873920,
+      "under_oom": false,
+      "usage_bytes": 1932558123008,
+      "version": 1
+    },
+    "rows": [
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "cf152b8a8893fa63759b7d4234a2128107d6be07448a37fac21eaaf735593b67",
+        "source_row": 0,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "review",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "ee10e823391563d37cb40500fd292565fdb1897bc8f1fb69bcae41146457f0d7",
+        "source_row": 1,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "a10910fbc3fc59bb62fe0e4dd3f0436e61e967df1b5d96b72ffaf8402119bc1c",
+        "source_row": 2,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "84ca5ffbfd50f176023d4a7fdea9ed458912835f900b7530603cd322ba630d69",
+        "source_row": 3,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "02a183175f9011a3ad5af7065eab2c9f7dd8f95288b85a57f96a39fc5a764005",
+        "source_row": 4,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "e3a72669e2885db6bd7f6d5e07828b71e08428df387d78d596e33914f188e76c",
+        "source_row": 5,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "7c39df9bc9703f31b4c0e4ab5370cdd4144e9070a00e2495fabfa95e26f999f1",
+        "source_row": 6,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      },
+      {
+        "decision": "candidate",
+        "different_answer_control_not_matched": true,
+        "source_raw_sha256": "a78439a84e1cc63f3fbb25df01f896f98960f3f7796e1e1723d8116c07c1fdf2",
+        "source_row": 7,
+        "system_changed_teacher_match": true,
+        "whole_prompt_family_bound": true
+      }
+    ],
+    "scope": "Actual previously verified first8 source rows and closed prefix DB only. Bind raw SHA, original pre-ledger record SHA, source decisions and prompt families; verify system-change match and changed-answer control. No live science DB, representative sampling, scientific correctness, full-pool review, merge/pack/release or GPU claim.",
+    "source_and_input_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-real-prefix-controls-20261205-v3.json": "54d035b42ee191ad1709c6e11683296855acd0963c523e9786db5e0249185171",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-source-inspection-20261205-v1/inspection_status.json": "99cd6eeeb64303efbd206edc7a71a15ea6d81338870a8f3e6ea8cb96965e8bcb",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-source-inspection-20261205-v1/prefix_rows.sample-only.jsonl": "28a3477dd41a70eef51488b138b4ab8d65303c9bb1bf09b82ce9993e33b7e782",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_science_cross_source.py": "5e16bab5ed106d260e197ca9b19d93b544030c3bbb1659979030b03f1c51581e",
+      "/opt/yuformer-posttrain-scratch/science-actual-prefix-controls-20261205-v3/candidate_index.sqlite": "3b4af1eb354a0b0316d8d1f44718282cbb1173d7bc69891addaeb85ae179c147"
+    },
+    "status": "PASS_REAL_SCIENCE_PREFIX_MATCHING_KEYS_NOT_FULL_POOL"
+  },
+  "science_cross_source_review_pipeline": {
+    "current_stage": "science_cross_source_review",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 300296396800,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 35150581760,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17970712576,
+      "under_oom": false,
+      "usage_bytes": 1932029284352,
+      "version": 1
+    },
+    "pid": 787074,
+    "scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json": "2cfe0a4fcf6b6d5b3bae60f565d8f3301ed976429ab615136736877e96df991c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-cross-real-prefix-20261205-v2.json": "e9675ac20ca0d9c4659b2bc9452cf0afde3a6fb1a016cbe2ece1b49a6492c8c6",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-cross-source-controls-20261205-v3.json": "1415f504a48a3243fb6368471409cb32e3abee101a989f46a706fdd665efe44c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_cross_review_pipeline_v1.json": "6c9eb5fe99650f4624643929d2c8049c6ad6e05deef3d1b26b06feeae0bc1743",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_science_cross_source.py": "5e16bab5ed106d260e197ca9b19d93b544030c3bbb1659979030b03f1c51581e",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "c30b8a8d1aef9ec29a38bc3917ccfe4508b58257b91d054ac7c075a3a148a3af",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_posttrain_stage_controller.py": "c3d1c7cf4f47eaaeaee1f27e75fb59a0f349711812a0556c317df866eff42579",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_cross_source_review.py": "1585e18f6c8555236c691272a01dd6f1ead05450bc418090e4133c2e9fbbda2b"
+    },
+    "stages": {},
+    "started_at": "2026-12-05T12:04:28.345237+00:00",
+    "status": "WAITING_FOR_DEPENDENCIES",
+    "updated_at": "2026-12-05T12:04:28.409757+00:00"
   },
   "science_real_prefix_controls": {
     "checked_at": "2026-12-05T10:15:52.443677+00:00",
@@ -33876,11 +34126,11 @@
       "sha256": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d"
     },
     "counts": {
-      "decision_candidate": 358989,
-      "decision_drop": 682,
-      "decision_review": 3329,
+      "decision_candidate": 529639,
+      "decision_drop": 1021,
+      "decision_review": 7340,
       "exact_dialogue_duplicate": 0,
-      "source_rows": 363000
+      "source_rows": 538000
     },
     "expected_parquet_rows": 1600812,
     "memory_admission": {
@@ -33898,13 +34148,13 @@
     "pyarrow_version": "26.0.1",
     "quality_policy": "strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger",
     "reasons": {
-      "choice_reference_not_bound_to_prompt_options": 1771,
-      "extreme_character_repetition": 102,
-      "invalid_text_or_replacement_character": 627,
-      "over32k_no_truncation": 1550,
+      "choice_reference_not_bound_to_prompt_options": 2874,
+      "extreme_character_repetition": 151,
+      "invalid_text_or_replacement_character": 931,
+      "over32k_no_truncation": 1914,
       "raw_control_token_injection": 2,
       "teacher_explanation_reports_another_viable_choice_requires_semantic_review": 1,
-      "upstream_final_agreement_unresolved_requires_review": 8
+      "upstream_final_agreement_unresolved_requires_review": 2552
     },
     "scope": "Single fixed-revision science source; reference-final agreement is not scientific/semantic correctness. All raw variants retained; expected-reference prompt-family conflicts reviewed. No global mixing or training release.",
     "scratch_filesystem": "overlay",
@@ -33937,13 +34187,13 @@
     },
     "source_selection": "open_science_reasoning_2",
     "sources": {
-      "open_science_reasoning_2": 363000
+      "open_science_reasoning_2": 538000
     },
     "sqlite_version": "3.53.1",
     "started_at": "2026-12-05T10:19:40.056449+00:00",
     "status": "BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-05T11:27:10.494154+00:00"
+    "updated_at": "2026-12-05T12:05:16.263562+00:00"
   },
   "short_prompt_review_recovery": {
     "assistant_targets": {

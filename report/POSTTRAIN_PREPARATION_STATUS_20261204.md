@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T11:27:15.149854+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-05T12:05:21.081610+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **258/265** 个资产，约 **34.962 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -68,7 +68,7 @@ Gen结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 
 扩展V2独立契约审计：PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE。该审计不代替语义质量、token配方与GPU门禁。
 
-独立辅助工具22项CPU反例通过：16项近重复审查、6项候选DAG；后者已包含在22中，不能再加此前6项。它们与253项SFT/RL检查分开统计。
+独立辅助工具27项CPU反例通过：16项近重复审查、11项候选DAG；后者已包含在27中；历史6/22不重复累计。它们与253项SFT/RL检查分开统计。
 
 监督权重盘点工具：21项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池结果见后文；它们与253项SFT/RL及22项既有辅助检查分别统计。
 
@@ -104,7 +104,7 @@ P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计�
 
 真实已验证科学源前8行已完成正式tokenizer/shifted targets/schema及ledger校准，非全量质量证明。独立内容review ledger已绑定一个观察到teacher自述其它可能选项的记录，raw行SHA不符即拒绝，未判断科学选项真伪。
 
-全科学源处理：BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE，阶段raw_rows，时间2026-12-05T11:27:10.494154+00:00，当前计数{"decision_candidate": 358989, "decision_drop": 682, "decision_review": 3329, "exact_dialogue_duplicate": 0, "source_rows": 363000}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。
+全科学源处理：BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE，阶段raw_rows，时间2026-12-05T12:05:16.263562+00:00，当前计数{"decision_candidate": 529639, "decision_drop": 1021, "decision_review": 7340, "exact_dialogue_duplicate": 0, "source_rows": 538000}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。
 
 GPQA/HLE固定官方revision参考的现有账号访问实际均403，已请求用户本人接受两库各自访问条件；未代为提交信息/接受条款，未下载或训练这些参考题。其余科学数据继续处理，后续完整污染审计不能提前称覆盖这两库。
 
@@ -147,3 +147,7 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 [完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。
 
 原生RL actor双CPU rank候选：PASS_NATIVE_RL_ACTOR_TWO_RANK_CPU_ONLY。全局动作token目标与串行最大参数差3.72529e-09，梯度累积划分差4.60306e-07；同步原生DCP恢复后下一步参数差0.0、Adam精确一致。22项专项已计入主套件；target别名、DDP mean/FSDP sum及全局零不step边界见[原生actor说明](../rl/docs/NATIVE_ACTOR_20261205.md)。尚未整合GPU或持久在线rollout服务。
+
+科学源跨来源review工具：25项合成CPU控制（1.08秒）独立于253主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，当前活跃科学DB未读，真实全池尚未执行，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。
+
+跨来源全池review控制器：WAITING_FOR_DEPENDENCIES，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。

@@ -18,6 +18,7 @@ spec = importlib.util.spec_from_file_location('posttrain_memory_policy', ROOT/'s
 memory_policy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(memory_policy)
 ALLOWED = {'merge_posttrain_corpus.py', 'curate_posttrain_dataset.py', 'audit_curated_candidates.py'}
+TOOLS_ALLOWED = {'review_science_cross_source.py'}
 
 
 def sha(path):
@@ -61,8 +62,11 @@ def run(args, root=ROOT):
     if (config['status_scope'] != 'CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE' or not config['stages']
             or not config['bound_files'] or any(not s['dependencies'] for s in config['stages'])):
         raise ValueError('candidate-only scope required')
-    scripts = [root/'sft/scripts'/stage['script'] for stage in config['stages']]
-    if any(p.name not in ALLOWED or p.parent != root/'sft/scripts' or p.is_symlink() for p in scripts):
+    scripts = [root/('tools' if stage['script'] in TOOLS_ALLOWED else 'sft/scripts')/stage['script']
+               for stage in config['stages']]
+    if any(p.name not in ALLOWED | TOOLS_ALLOWED
+           or p.parent != root/('tools' if p.name in TOOLS_ALLOWED else 'sft/scripts')
+           or p.is_symlink() for p in scripts):
         raise ValueError('unqualified CPU consumer script')
     if args.state.exists():
         raise ValueError('immutable controller attempt exists')

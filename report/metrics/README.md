@@ -16,7 +16,7 @@
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
 - [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v21.json)。
-- [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261204_v1.json)。
+- [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261205_v2.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
 - [新增基准全池匹配审计（规则命中需复核）](posttrain_additional_benchmark_audit_20261204_v1.json)。
@@ -41,6 +41,8 @@
 - [原生RL actor双CPU rank全局目标与同步DCP恢复](rl_native_actor_two_rank_cpu_20261205_v1.json)。
 - [科学源适配/完整参考ledger控制（已计入主套件）](science_adapter_cpu_controls_20261205_v4.json)。
 - [真实科学源前缀tokenizer/schema校准（非整源质量）](science_real_prefix_controls_20261205_v3.json)。
+- [跨来源参考/teacher审查工具控制（独立于主套件）](science_cross_source_cpu_controls_20261205_v3.json)。
+- [真实8行跨来源匹配接口（非全池质量）](science_cross_source_real_prefix_20261205_v2.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。
