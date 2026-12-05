@@ -1286,7 +1286,8 @@
         "report/metrics/posttrain_cpu_qualification_20261205_v19.json"
       ],
       "cross_source_followup": "跨来源工具25项CPU合成控制1.08s及真实已关闭8行prefix SHA/题族/system变换接口通过；源候选/参考冲突及内部决策不一致拒绝。已用完成依赖+原内存门槛排队审查，27辅助含16近重/11阶段（0.90s）。活跃整源DB未读，真实全池传播/curation/pack/release仍OPEN。",
-      "source_recovery_followup": "原整源13:01触发8GiB失败，旧cross依赖拒绝；P045/P046独立修复与恢复，未完成全池。"
+      "source_recovery_followup": "原整源13:01触发8GiB失败，旧cross依赖拒绝；P045/P046独立修复与恢复，未完成全池。",
+      "full_source_followup": "原v1失败/P045/P046保留。source v3已实际完整通过，cross v2全池0 overlay；新增基准与新全局curation/final release仍独立。"
     },
     {
       "id": "P044",
@@ -1313,7 +1314,7 @@
       "id": "P045",
       "stage": "science_parquet_memory_and_durable_resume",
       "title": "小输出batch未约束Parquet预缓冲，失败遥测不是提交游标",
-      "status": "REAL_FULL_READER_FIX_PASS_FULL_RESUMED_SOURCE_AND_RELEASE_PENDING",
+      "status": "REAL_FULL_RESUMED_SOURCE_SCHEMA_PUBLICATION_AND_CROSS_REVIEW_PASS_GLOBAL_RELEASE_PENDING",
       "symptom": "science v1 13:01在观测800400行触发8GiB RSS；15:58才发现，旧快照误报继续已更正。SQLite实际durable800000，需重放400。",
       "root_cause": "原生IO实际复现跨row-group Arrow live分配累积，输出batch4不约束列块/默认pre_buffer；遥测在commit之前增加。",
       "action": "显式关闭pre_buffer、1MiB缓冲、逐组reader生命周期；仅闭合源全量绑定后复制新scratch续处理，原故障不回写。保持原内存守卫。",
@@ -1323,13 +1324,14 @@
         "sft/docs/SCIENCE_READER_RECOVERY_20261205.md",
         "report/metrics/science_reader_memory_resolution_20261205_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v23.json"
-      ]
+      ],
+      "full_source_resolution": "22:10 source v3真实1600812 raw/refs/variants、1599056保留输出全schema及SHA；最终candidate1585753/review13303，92冲突族185原candidate转review。400尾行已重放，原失败证据保留。22:20 cross V3全1558716条overlay0，仅声明策略。"
     },
     {
       "id": "P046",
       "stage": "science_resume_audit_query_plan",
       "title": "恢复审计按无索引source_row重复扫描全variant表",
-      "status": "INDEXED_PRIMARY_KEY_FIX_MAIN_CPU_PASS_ACTUAL_RECOVERY_PENDING",
+      "status": "FIXED_INDEXED_QUERY_ACTUAL_DURABLE_PREFIX_AND_FULL_SOURCE_RECOVERY_COMPLETE",
       "symptom": "首次只读审计rchar超1TB而read_bytes约21.24GB，反复缓存扫描；不是实际同量磁盘流量。",
       "root_cause": "每decision按source_row查询，实际EXPLAIN SCAN；百万行variant表没有该索引。",
       "action": "停止自有只读审计和无child等待controller并保留失败源码；先验证稳定id，再走已有主键SEARCH。旧SQLite不加索引不修改。",
@@ -1339,7 +1341,8 @@
         "sft/scripts/science_resume_prefix.py",
         "sft/tests/test_science_resume_prefix.py",
         "sft/docs/SCIENCE_READER_RECOVERY_20261205.md"
-      ]
+      ],
+      "actual_resolution": "新prefix v2实际800000 contiguous通过，重放400后source v3完整1600812行及1599056 schema输出通过；无旧DB修改。"
     },
     {
       "id": "P047",
@@ -1356,6 +1359,23 @@
         "tools/tests/test_report_export.py",
         "tools/tests/test_repository_maintenance.py"
       ]
+    },
+    {
+      "id": "P048",
+      "stage": "science_new_benchmark_admission",
+      "title": "新增科学源12个回答版本匹配同一个HLE规范题面",
+      "status": "BLOCK_NEW_SCIENCE_MERGE_UNTIL_FAMILY_QUARANTINE_AND_INDEPENDENT_REAUDIT",
+      "symptom": "实际1599056条/6文件全源扫描12条train命中，原candidate4/review8，均同一HLE引用；budget0。未开始相应后训练。",
+      "root_cause": "新增来源与基准覆盖扩展，旧V3零匹配和源格式/参考检查不覆盖新增数据的HLE题面重叠。只声明文本匹配，不推断复制/语义/科学正确或PT污染。",
+      "action": "保留原源和12个sample IDs/引用SHA overlay，不回写candidate；新curation隔离整个受影响canonical族，并独立审查实际选中数据及全部原13类+GPQA/HLE参考。",
+      "validation": "新完整扫描真实终态；新curation/独立重审尚未完成，不发布新science训练或pack准入。",
+      "reusable_rule": "同一参考多个回答/变体按题族隔离；工具PASS/旧池零命中不继承到新增来源，schema不替代评测隔离。",
+      "evidence": [
+        "report/metrics/science_benchmark_audit_source_full_20261205_v2.json",
+        "report/metrics/science_benchmark_source_admission_blocker_20261205_v2.json",
+        "sft/docs/SCIENCE_BENCHMARKS_20261205.md"
+      ],
+      "image_scope": "唯一HLE引用contains_image=true；只匹配文本stem，不证明同图同题/复制或图像污染，先保守隔离文本题族。"
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

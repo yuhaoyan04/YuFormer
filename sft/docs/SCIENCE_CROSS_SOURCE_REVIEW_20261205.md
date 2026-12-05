@@ -27,12 +27,12 @@ CUDA_VISIBLE_DEVICES='' /path/to/qualified-python tools/review_science_cross_sou
 
 ## 已验证的范围
 
-[v3合成控制](../../report/metrics/science_cross_source_cpu_controls_20261205_v3.json)：**25项/1.08秒**，独立于253项SFT/RL主套件。v1的20项/v2的23项历史控制已包含在25中，不累计。覆盖坏teacher的冲突gold、system和已知包装、好teacher不因另一回答被review而误杀、完整账目/内部状态、篡改文件/审计、重复ID、预算和网络scratch拒绝。
+[v3合成控制](../../report/metrics/science_cross_source_cpu_controls_20261205_v3.json)：**25项/1.08秒**，独立于当前308项SFT/RL主套件。v1的20项/v2的23项历史控制已包含在25中，不累计。覆盖坏teacher的冲突gold、system和已知包装、好teacher不因另一回答被review而误杀、完整账目/内部状态、篡改文件/审计、重复ID、预算和网络scratch拒绝。
 
 [真实前缀接口](../../report/metrics/science_cross_source_real_prefix_20261205_v2.json)：此前真实完整字节下载的首8行及已关闭prefix DB，重新绑定原始行SHA、原pre-ledger记录SHA、源决策和题族；system变换匹配，改变回答的控制不匹配。8行不是代表性抽样、整源扫描或新增8项单测，也不证明teacher科学正确。
 
-当前1600812行整源worker仍在处理，**尚未运行本工具的真实全池扫描**。完成后须单独启动新attempt，检查实际终态，并把review overlay纳入新的跨源curation/独立审计；不能直接继承旧V3或旧pack的PASS。GPQA/HLE授权/基准去污染、语义组件、配方/pack及实际GPU后训练门禁继续独立。
+2026-12-05新source v3实际22:10完整1600812行；新cross v2实际22:20完成[全池审查](../../report/metrics/science_cross_source_full_review_20261205_v2.json)：全部1600812原始参考、92冲突族、13303待审teacher，扫描独立审计绑定的V3全1558716条/六类branch-split，新增review overlay0。零匹配仅限声明的完整prompt/参考族/exact teacher策略；不证明语义改写或科学正确，也不发布补集可训练。
 
-跨来源阶段已用既有CPU控制器排队，配置为 `sft/configs/posttrain_science_cross_review_pipeline_v1.json`，状态在 `data/posttrain/science-cross-review-pipeline-20261205-v1/controller_status.json`。仅在源及其控制器真实终态、独立curation审计、25项控制/真实8行前缀及当前辅助资格均对齐后，在原内存门槛下启动。新增11项阶段控制已包含于当前27项辅助（16近重+11阶段，0.90秒），不再加历史6/22。控制器PASS只代表该review阶段实际完成，不代表新curation/pack或训练release。
+旧cross v1因source v1内存失败而依赖拒绝，原attempt/源码和日志保留。新配置`posttrain_science_cross_review_pipeline_v2.json`依赖恢复后的science v3真实终态及原内存门槛；控制器已PASS。27辅助（16近重/11阶段）与25跨源控制独立于主308项，历史6/22等子集不累计。新curation仍须显式消费本review overlay并独立审计；GPQA/HLE科学源扫描、内容/语义组件、监督token配方/final pack及真实GPU后训练继续独立。
 
 工具每300秒或阶段切换发布进度，正常SIGTERM转为失败标记；SIGKILL后仍需外部控制器退出与文件状态核对。25项包含中断及扫描期输入变化控制。排队及运行期间冻结其绑定的代码/config/资格，直到实际终态。

@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（2026-12-05 12:46UTC）
+## 当前事实与操作约束（PT复核12:46；后训练更新23:50UTC）
 
 正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核2026-12-05 12:46UTC：160600步/673.605B labels（69.7130%）、验证CE2.224107265；156k→158k→160k总体2.223505→2.222704→2.224107，较156k +0.027107%、较158k +0.063115%，最近7域回升/相对窗口起点6域回退，P018未知根因保持OPEN。642 native控制回执、16062实际LR标量通过，八卡100%/ECC0/failcnt历史4未增；不代表新全浮点扫描或最终能力。P019公开下游/CI仍OPEN。90%duty预测总30.628天、剩余10.529天、ETA2026-12-16T01:28:05.988599UTC。下一完整复核2026-12-06T00:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
 
@@ -23,15 +23,19 @@ HF官方OAuth已登录Yuhao04并获目标访问；凭据仅在隔离HF_HOME=/opt
 
 科学源已完整2/2资产验证，科学源加入时覆盖252/252（新增基准后为259/259）。actual8行tokenizer/schema/ledger已校准，row1 teacher自述其它可行选项先review，配置sft/configs/posttrain_science_content_review_v1.json绑定原始行SHA；不推断科学真伪。47项source控制已在当前308主套件重新通过，零记录Counter缺键合成失败保留后补明确0；所有raw参考在teacher格式/大小检查前进入ledger，同题参考差异或同对话判定差异先review，完整variant/source-failure两账对齐。
 
-**科学源失败与受控恢复：** 原controller777641/child777642于13:01观测800400行时触发8GiB RSS守卫失败；实际SQLite提交800000行，400行须重放，旧attempt/DB/source/log保留。15:58才发现，沿用旧12:46快照称仍运行不准确，已更正。独立native reader定位默认pre_buffer/跨row-group分配：400200行峰值6.20GB；关闭pre_buffer、1MiB buffer、逐row-group关闭reader后，实际全1600812行210.357秒、峰值241987584 bytes，800000 raw SHA逐条匹配，完整raw SHA复核。不是完整编码/质量终态。旧source变换与逐记录AST不变；原RSS/raw/effective门槛未放松。
+**科学源失败与已完成恢复：** 原v1于13:01观测800400行触发8GiB RSS守卫失败，SQLite仅提交800000，400行必须重放；15:58才发现，沿用12:46快照称仍运行不准确已更正。原attempt/DB/code/log保留。native reader定位pre_buffer/跨row-group分配；关闭pre_buffer、1MiB buffer、逐组关闭reader后，实际全1600812行210.357秒/峰值241987584 bytes，800000 raw SHA逐条匹配。首次prefix诊断按无索引source_row反复全扫，停止自有只读798076/无child等待798418，改为先验证稳定id再主键SEARCH；23恢复控制已包含308主项。新prefix v2真实PASS，克隆/400重放后source v3于22:10完整完成1600812行，1599056保留输出全部schema/字节/SHA核验；最终candidate1585753/review13303（raw counter在重整前，不作最终候选数），92参考冲突族185条原candidate转review。source controller801513/child801518均结束，不重启或回写。见sft/docs/SCIENCE_READER_RECOVERY_20261205.md及完整源回执science_source_full_reconciliation_20261205_v3.json。仍未全局合入/final pack/release。
 
-首次prefix审计按无索引source_row逐decision查询，实际EXPLAIN为SCAN；停止自有只读进程798076及无source child的等待controller798418，保留旧资格/source快照；已验证稳定id主键查询改为SEARCH，新query-plan反例纳入23项resume/292主项。新prefix controller状态data/posttrain/qualifications/science-resume-prefix-controller-20261205-v2.json，只有真实PASS后才准入新source v3（data/posttrain/science-prepared-20261205-v3与science-preparation-controller-20261205-v3.json）。17:08实际新worker已越过原失败位置，source_rows=805000、RSS=233701376 bytes、Arrow live=50412544 bytes；全部source pins重核一致。这仍为前缀进展，非完整源完成。 clone/hash阶段可能尚无worker marker。源码/sft/src、reader/resume helper、tokenizer/schema、源锁/策略/review/memory配置从资格至新worker实际终态均冻结；不热改。见[读取与恢复](sft/docs/SCIENCE_READER_RECOVERY_20261205.md)。
+科学源candidate train9015674239 assistant目标，按记录zh标签仅44433005（约0.49284%）；记录标签不等于精确中文token比例。新增源不能按条数直接压入原混合，需实际目标token配额/课程/reencoding与独立新审计。源分类及reference-final一致不是科学/推理正确性证明。
 
 GPQA/HLE访问阻塞已解除：用户本人接受条件后，15:18现有账号两个固定revision探测均206；7/7资产282987670 bytes验证，历史403保留，无重登/代接受。参考目录实际完成3692个源行、3614个题面/修订/canary引用及8622来源项；GPQA546 upstream IDs、HLE2500条（2158文本/342图像），experts.csv人员元数据不当题，不输出gold/人员/原题到Git或训练。text-only覆盖不冒充HLE多模态成绩或pretrain污染认证。新25目录/17审查/6 wrapper控制独立于308主、跨源25和辅助27。详见sft/docs/SCIENCE_BENCHMARKS_20261205.md。
 
-**新增基准/跨源实际状态：** V3新增GPQA/HLE文本全池审计于16:15完成1558716条/83文件，matched/budget/review均0，仅声明文本策略，不是语义/图像/pretrain无污染证明。旧benchmark整体controller793839及旧cross787074都因科学源v1失败而终态拒绝，不能继续称运行/等待；第一阶段实际有效结果保留。新benchmark配置v2只扫完成后的science v3输出，复用已完成V3审计；新cross配置v2也依赖source v3真实完成与原内存准入。17:06新source controller801513/child801518已进入合格前缀clone；cross801517、benchmark801519均WAITING_FOR_DEPENDENCIES、尚无审查child。实时状态分别见data/posttrain/science-cross-review-pipeline-20261205-v2/controller_status.json与science-benchmark-audit-pipeline-20261205-v2/controller_status.json，文件缺失不能称已启动。新controller启动后冻结tools/run_science_benchmark_stages.py、audit_science_benchmark_overlaps.py、prepare_science_benchmark_catalog.py、review_science_cross_source.py、review_posttrain_components.py、run_posttrain_candidate_stages.py、其tests/config/资格与全部sft/src直到终态。报告生成器/文档可改。
+**新增基准/跨源实际状态：** V3新增GPQA/HLE审计16:15实际全1558716条/83文件，matched/budget/review均0，仅声明文本策略。旧benchmark793839/cross787074因原source v1失败而终态拒绝，历史保留。新cross v2（801517）22:20实际终态：全部1600812原参考/92冲突族/13303待审teacher，扫描V3全1558716条，overlay0；不是任意改写/语义/科学真伪认证。工具25控制、真实8行接口与辅助27的旧子集不重复累计。
 
-跨来源工具25项合成CPU控制1.08s（独立主308）和真实已关闭8行prefix接口通过，只接受真正终态/闭合DB；完整raw参考含失败teacher参与冲突统计，system/已知wrapper不能绕过review teacher。实际跨源全池尚未运行，不自动合入curation/pack或发release。新25目录/17审查/6 wrapper与跨源25、辅助27分别统计。全局内容risk传播、语义/组件split、所有新增基准的独立新curation审计、最终监督配方/32K短replay/final pack及真实1.52B八卡后训练仍OPEN。
+source-only GPQA/HLE controller801519/child815816在原守卫恢复准入后22:24启动，23:43实际全1599056条/6文件完成。12条train规范题面匹配同一个HLE引用，原candidate4/review8，budget0；该HLE引用contains_image=true，匹配仅文本stem，不证明同图/语义同题/复制来源或pretrain污染。原源候选未回写。P048阻塞新science合入：新curation显式消费12 ID overlay并隔离整个canonical题族，再独立重审全部原13类+GPQA/HLE的实际选中输出。public blocker不含题面/gold。新的科学源与cross/benchmark整链均真实终态；其源/配置/资格作为历史闭包保留，新实现需要新attempt/source资格，不再热改旧attempt。
+
+此前基准worker被原守卫拒绝（raw约5GB）；仅对已退出source的本地44436283392-byte clone完整SHA匹配、无fd/maps/sidecar/保护inode后逐文件fsync+DONTNEED，驻留44436283392→0、stat/字节保留，published NFS是不同inode及后续输入。raw约50.6GB重新准入，原守卫不变。新25目录/17审查/6 wrapper、跨源25与辅助27分别独立于当前主308项。原生产PT保护持续，不因CPU数据controller结束解除。
+
+新global内容risk/参考传播与curation/独立所有参考审计、语义/近重组件split、实际监督token配方/32K短replay/final pack及真实1.52B八卡后训练仍OPEN。已完成的源/跨源工具PASS不把补集自动promote为训练release。
 
 **内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。自动报告/metrics索引的新增内容修改生成器；export_pretrain_report与export_posttrain_progress复用posttrain_metric_links，避免后一次导出覆盖手工追加内容。
 

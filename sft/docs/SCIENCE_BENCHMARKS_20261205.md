@@ -39,4 +39,12 @@ V3实际第一阶段于16:15:18.824013 UTC完整完成1558716条/83个文件，m
 - [审查17项/2.40s](../../report/metrics/science_benchmark_audit_cpu_controls_20261205_v1.json)：reasoning内修订题/canary、跨消息负对照、reference/variant绑定、重复ID、整池计数、闭合科学JSONL、活源拒绝、内存/网络scratch、输入变化/中断及预算触顶review。
 - [调度6项/0.80s](../../report/metrics/science_benchmark_stage_cpu_controls_20261205_v1.json)：真实tiny CPU子进程的状态/源码/依赖/非零退出及原module不变、训练入口拒绝。
 
-三组独立于当前292项SFT/RL主套件、既有跨来源25项及辅助27项，不重复累计。工具和真实目录准备通过不代替实际全池终态；P019公开能力测量、语义/组件、最终监督混合/pack与真实GPU后训练继续待完成。
+三组独立于当前308项SFT/RL主套件、既有跨来源25项及辅助27项，不重复累计。工具和真实目录准备通过不代替实际全池终态；P019公开能力测量、语义/组件、最终监督混合/pack与真实GPU后训练继续待完成。
+
+## 科学源实际全池结果（23:43）
+
+新v2实际完成1599056条/6文件，12条matched/review、budget0；均为train，原candidate4条/review8条，匹配的是同一个HLE规范题面引用，不能说成12个独立问题。见[实际全池回执](../../report/metrics/science_benchmark_audit_source_full_20261205_v2.json)与[准入阻塞及12个sample ID](../../report/metrics/science_benchmark_source_admission_blocker_20261205_v2.json)。匹配仍只限声明的文本规范策略，不推断科学真伪、复制来源或pretrain污染；原题/gold不公开。
+
+源原始candidate标记未回写；新global/curation必须显式消费该overlay、隔离整个受影响canonical题族，并重做全部原13类+GPQA/HLE参考的独立选中数据审计。现有V3零命中、source完整schema或该扫描控制器PASS均不能签发这批science数据训练准入。benchmark controller801519/child815816已实际终态；原始源码/输入/输出SHA继续保留，新实现必须新attempt资格。
+
+匹配的HLE引用包含图像标记（contains_image=true）；本次只比较文本stem，不验证图像、同图同题或多模态正确性。新curation先保守隔离受影响文本题族，不能把文本标记写成图像污染证明。

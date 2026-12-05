@@ -25,3 +25,5 @@
 17:04:52新前缀资格实际PASS，800000 durable/400重放，原SQLite完整SHA与stat不变。17:06 science v3 controller801513/child801518已启动前缀clone；cross v2 controller801517与source-only benchmark v2 controller801519等待完整源依赖。clone完成及后续实际进度必须读取新worker marker，不继承旧计数作已恢复证明。
 
 17:08实际新worker已越过原失败位置，source_rows=805000、RSS=233701376 bytes、Arrow live=50412544 bytes；全部source pins重核一致。这仍为前缀进展，非完整源完成。
+
+22:10新source v3实际完整完成1600812行：1599056条保留输出全部schema及文件SHA对账，candidate1585753/review13303，92参考冲突族185条转review。新cross v2于22:20完成V3全池，overlay0，仅声明匹配策略。内存/持久前缀恢复已完成整源验证，最终全局数据release仍待独立门禁。见[整源回执](../../report/metrics/science_source_full_reconciliation_20261205_v3.json)。

@@ -756,7 +756,7 @@ P014/P017仓库操作跟进：12:08:19观察自有git-add PID787183处于D/rpc_w
 
 ## P045 科学Parquet输出小批量仍累积GB内存，失败遥测不是提交游标
 
-**状态：真实完整读取修复通过；完整恢复source及下游release仍OPEN。** 原science v1于13:01在800400观测行触发自身8GiB RSS限制，未OOM-kill归因，也未发布训练数据。15:58状态检查发现；此前沿用12:46快照声称源仍运行不准确，已更正。旧cross/benchmark下游依赖失败正确拒绝，V3实际第一阶段新增基准扫描结果独立保留。
+**状态：真实整源恢复验证通过；全局数据release仍OPEN。** 原science v1于13:01在800400观测行触发自身8GiB RSS限制，未OOM-kill归因，也未发布训练数据。15:58状态检查发现；此前沿用12:46快照声称源仍运行不准确，已更正。旧cross/benchmark下游依赖失败正确拒绝，V3实际第一阶段新增基准扫描结果独立保留。
 
 独立PyArrow26.0.1只读native IO排除tokenizer/SQLite，400200行峰值6196719616 bytes；输出batch4未约束底层列块/预缓冲，跨row group Arrow live bytes累积。修复显式pre_buffer=False、buffer_size1MiB、memory_map=False、每row group关闭reader；真实1600812行/9组210.357秒，峰值241987584 bytes，全部800000 durable raw SHA匹配且完整原始文件SHA通过。原8GiB worker上限与raw16/effective32GiB守卫不变，未使用allocator强制释放或GPU。
 
@@ -775,3 +775,15 @@ P018补充只读诊断（2026-12-05 17:26，原12:46复核状态不改）：新�
 ## P047 报告新增段落未跨函数传递导致导出失败
 
 新增已消费域计数段落时，census_text仅定义在export内，write_docs中引用但未传参；现有6项报告测试4通过/2个NameError，后续实际导出也在同处失败。失败源码及回执保留，未修改训练输入或远端。修复为显式keyword参数，9项报告/仓库维护检查0.035秒通过；之后必须顺序检查退出码再重新生成、审计和发布。不能让同一shell后续命令在前序验证失败后继续依赖它，局部报告写出也不是整套导出成功。
+
+P045/P046整源恢复结束：22:10新v3实际1600812行/全部raw refs/variants，1599056保留输出全schema及文件SHA通过，400未提交尾行已重放。92参考冲突族185条原候选转review，最终candidate1585753/review13303。22:20跨来源V3全1558716条扫描overlay0，仅声明参考/teacher匹配范围；全局新数据release仍OPEN，故障原文件/源码/日志保留。
+
+P031资源跟进v12：新的科学源GPQA/HLE扫描被原守卫拒绝，raw约5.0GB/effective22.2GB。已确认source801518真实退出、本地44,436,283,392-byte clone闭合且无fd/maps/sidecar/保护inode，完整SHA匹配终态源；published NFS为不同inode，且是后续输入。仅对不再被下游使用的local clone做fsync+DONTNEED，驻留44,436,283,392→0 bytes，文件/stat保留。raw观测约50.6GB重新准入，22:24 benchmark child815816实际启动；未放宽门槛/触及生产缓存/系统drop_caches，cgroup差额含并发影响。见[缓存建议](../../report/metrics/posttrain_completed_science_clone_cache_advice_20261205_v12.json)。
+
+## P048 新科学源的HLE规范题面匹配不能继承旧V3零命中
+
+**状态：新science准入阻塞；尚无对应后训练。** 新GPQA/HLE实际全源扫描23:43完成1599056条/6文件，12条训练记录匹配同一个HLE题面引用，原candidate4条/review8条，budget0。是规范文本匹配证据，不推断语义/科学真伪、复制来源或pretrain污染，更不是12道独立题。源内teacher判定、格式schema、cross参考族检查及旧V3零命中覆盖不同范围，不能替代新增基准审查。
+
+保留原源与12条ID/引用SHA的review overlay，候选原标记不回写。新增global/curation须显式消费overlay并隔离整个受影响canonical族，再对全部原13类+GPQA/HLE的实际选中输出独立审计；未完成之前新science不得进入final pack或训练。公开证据不含题面/gold。见[完整结果](../../report/metrics/science_benchmark_audit_source_full_20261205_v2.json)、[阻塞及ID](../../report/metrics/science_benchmark_source_admission_blocker_20261205_v2.json)。
+
+P048边界补充：匹配的唯一HLE引用contains_image=true，扫描只比较文本stem；不证明同图、完整语义同题或复制/图像污染。先保守review受影响文本题族，HLE像素及完整多模态评测继续未覆盖。

@@ -1,0 +1,177 @@
+{
+  "arrow_allocated_bytes": 0,
+  "assistant_targets": {
+    "sft.test.candidate/en_or_other/code": 841786,
+    "sft.test.candidate/en_or_other/math": 6715937,
+    "sft.test.candidate/en_or_other/reasoning": 30738148,
+    "sft.test.candidate/en_or_other/science": 7942973,
+    "sft.test.candidate/zh/code": 7073,
+    "sft.test.candidate/zh/math": 28831,
+    "sft.test.candidate/zh/reasoning": 184900,
+    "sft.test.candidate/zh/science": 19419,
+    "sft.test.review/en_or_other/math": 377118,
+    "sft.test.review/en_or_other/reasoning": 377257,
+    "sft.test.review/en_or_other/science": 151170,
+    "sft.train.candidate/en_or_other/code": 134636162,
+    "sft.train.candidate/en_or_other/math": 1317011629,
+    "sft.train.candidate/en_or_other/reasoning": 5951005457,
+    "sft.train.candidate/en_or_other/science": 1568587986,
+    "sft.train.candidate/zh/code": 509927,
+    "sft.train.candidate/zh/math": 1528729,
+    "sft.train.candidate/zh/reasoning": 38196697,
+    "sft.train.candidate/zh/science": 4197652,
+    "sft.train.review/en_or_other/code": 1978311,
+    "sft.train.review/en_or_other/math": 49004982,
+    "sft.train.review/en_or_other/reasoning": 81156713,
+    "sft.train.review/en_or_other/science": 34897900,
+    "sft.train.review/zh/math": 62538,
+    "sft.train.review/zh/reasoning": 148212,
+    "sft.train.review/zh/science": 46855,
+    "sft.validation.candidate/en_or_other/code": 647237,
+    "sft.validation.candidate/en_or_other/math": 6332217,
+    "sft.validation.candidate/en_or_other/reasoning": 30538795,
+    "sft.validation.candidate/en_or_other/science": 8586105,
+    "sft.validation.candidate/zh/math": 21903,
+    "sft.validation.candidate/zh/reasoning": 162141,
+    "sft.validation.candidate/zh/science": 21373,
+    "sft.validation.review/en_or_other/code": 12336,
+    "sft.validation.review/en_or_other/math": 268592,
+    "sft.validation.review/en_or_other/reasoning": 569436,
+    "sft.validation.review/en_or_other/science": 208987
+  },
+  "content_review_ledger": {
+    "entries": 1,
+    "sha256": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d"
+  },
+  "counts": {
+    "adapter_review": 0,
+    "decision_candidate": 1585938,
+    "decision_drop": 1756,
+    "decision_review": 13118,
+    "exact_dialogue_duplicate": 0,
+    "source_rows": 1600812
+  },
+  "counts_scope": "raw decision counts precede source-family quarantine; final outputs below are authoritative for retained candidate/review counts",
+  "database": {
+    "file": "candidate_index.sqlite",
+    "sha256": "783166006722896404c55645ccdd9d324c47eef2dccad4dc29f6eb5421228626",
+    "writer_closed": true
+  },
+  "expected_parquet_rows": 1600812,
+  "full_output_schema_audited_rows": 1599056,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 283795681280,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 51841413120,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 34661543936,
+    "under_oom": false,
+    "usage_bytes": 1915338452992,
+    "version": 1
+  },
+  "outputs": {
+    "sft.test.candidate": {
+      "bytes": 198761262,
+      "file": "sft.test.candidate.jsonl",
+      "rows": 8056,
+      "sha256": "76961df8e8aa34bf6c05f14fb5ea7c0a528b61e3bb68a9d59f3ef1875e90d92d"
+    },
+    "sft.test.review": {
+      "bytes": 2995442,
+      "file": "sft.test.review.jsonl",
+      "rows": 64,
+      "sha256": "c4c9c26a34c39a1557e0dbe91c0110e25c2d9a32d81a8f442bcb25c19612ddbf"
+    },
+    "sft.train.candidate": {
+      "bytes": 38629296166,
+      "file": "sft.train.candidate.jsonl",
+      "rows": 1569633,
+      "sha256": "e44daf156b8f44e8cb59517cc60ec7d2367f263d64ffa552d13628b61bd78b30"
+    },
+    "sft.train.review": {
+      "bytes": 566317336,
+      "file": "sft.train.review.jsonl",
+      "rows": 13164,
+      "sha256": "0e0985a6e51ffa938e67dac9770c13e052b46a55e4b4bfc6aca3c43c8939e5a6"
+    },
+    "sft.validation.candidate": {
+      "bytes": 198207635,
+      "file": "sft.validation.candidate.jsonl",
+      "rows": 8064,
+      "sha256": "3ca79edd1f52ca9cac114530b63fdbcc2faa1d3fa264bfe14bb3b9809d4e4bc8"
+    },
+    "sft.validation.review": {
+      "bytes": 3559069,
+      "file": "sft.validation.review.jsonl",
+      "rows": 75,
+      "sha256": "ec048c92e06b32ad60d3881791ccb9cc811977cbf32c46ffe2bee72a5f9f82c8"
+    }
+  },
+  "phase": "complete",
+  "private_receipt_sha256": "32e88f33f8f64a1af3114c251d131f4708882b2bc5d1899425441c89153c1228",
+  "publication_bytes_written_not_verified": 2380130,
+  "published_record_rows": 1599000,
+  "pyarrow_version": "26.0.1",
+  "quality_policy": "strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger",
+  "reader_contract": {
+    "column_buffer_bytes": 1048576,
+    "pre_buffer": false,
+    "reader_lifetime": "one_row_group",
+    "resume_start_row": 800000
+  },
+  "reader_observation": {
+    "arrow_allocated_bytes": 0,
+    "consumed_rows": 20,
+    "emitted_rows": 800812,
+    "event": "row_group_closed",
+    "group": 8
+  },
+  "reasons": {
+    "choice_reference_not_bound_to_prompt_options": 3758,
+    "extreme_character_repetition": 229,
+    "invalid_text_or_replacement_character": 1418,
+    "over32k_no_truncation": 2124,
+    "raw_control_token_injection": 175,
+    "teacher_explanation_reports_another_viable_choice_requires_semantic_review": 1,
+    "upstream_final_agreement_unresolved_requires_review": 7237
+  },
+  "remaining_gates": [
+    "global SFT expected-reference family/cross-source reconciliation",
+    "frozen science benchmarks including authorized GPQA/HLE and existing references",
+    "semantic/content/near-component split and source/license review",
+    "supervision-token mixture/curriculum/final pack and full-size GPU posttrain qualification"
+  ],
+  "resume_prefix": {
+    "durable_rows": 800000,
+    "original_index_sha256": "b779084a776f46df104779752d0a2179da8fd693703f7e5b06762f2f889b0a23",
+    "receipt_sha256": "3e9ef0594f667e3a6c9d58c00437d9c1cc6b1e7e3d479f6517874979e5e90c51",
+    "uncommitted_observed_rows_to_replay": 400
+  },
+  "retained_output_decisions": {
+    "candidate": 1585753,
+    "review": 13303
+  },
+  "rss_bytes": 259395584,
+  "scope": "Single fixed-revision science source; reference-final agreement is not scientific/semantic correctness. All raw variants retained; expected-reference prompt-family conflicts reviewed. No global mixing or training release.",
+  "scratch_filesystem": "overlay",
+  "source_lock_sha256": "0378a1af0e67d68c8a67db9532eefc3b2fbddf3985c062e91d4932a744fb2394",
+  "source_selection": "open_science_reasoning_2",
+  "sources": {
+    "open_science_reasoning_2": 1600812
+  },
+  "sqlite_version": "3.53.1",
+  "started_at": "2026-12-05T17:07:39.591835+00:00",
+  "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+  "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+  "updated_at": "2026-12-05T22:10:00.585777+00:00",
+  "variant_reconciliation": {
+    "expected_conflict_prompt_groups": 92,
+    "marker": "science_source_variants_v1",
+    "quarantined_unique_records": 185,
+    "retained_reference_rows": 1600812,
+    "retained_variant_rows": 1600812,
+    "unique_records": 1599056,
+    "unreservable_reference_rows": 0
+  }
+}

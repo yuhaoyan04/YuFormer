@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T17:30:11.429667+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-05T23:51:01.238884+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -110,17 +110,17 @@ P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计�
 
 持久前缀资格：PASS_ACTUAL_DURABLE_PREFIX_QUALIFIED_NOT_TRAINING_RELEASE，时间2026-12-05T17:04:52.287241+00:00；durable=800000，须重放未提交行=400。
 
-新科学源v3控制器：RUNNING_RESUMED_FULL_SCIENCE_SOURCE_PREPARATION_NOT_RELEASED，时间2026-12-05T17:26:17.491057+00:00。克隆及哈希闭合前缀阶段可能尚未生成worker marker，不当成已重新处理或完成。
+新科学源v3控制器：PASS_FULL_STRUCTURAL_SCIENCE_SOURCE_PREPARATION_NOT_TRAINING_RELEASE，时间2026-12-05T22:10:00.710543+00:00。
 
-全科学源处理：BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE，阶段raw_rows，时间2026-12-05T17:30:08.190714+00:00，当前计数{"adapter_review": 0, "decision_candidate": 901023, "decision_drop": 1318, "decision_review": 11659, "exact_dialogue_duplicate": 0, "source_rows": 914000}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。
+整科学源实际完成：2026-12-05T22:10:00.585777+00:00，1600812 raw行，1599056条保留输出全部schema核验；最终输出判定{"candidate": 1585753, "review": 13303}，raw decision计数在题族重整前，不能混作最终候选数。全部1600812参考/variants保留，92参考冲突族的185条原候选转review；从durable800000克隆并重放400尾行后完成。独立跨源/基准及全局混合/内容/组件/final pack门禁仍另行执行，不自动合入V3或发训练release。
 
-GPQA/HLE现有账号实际访问已获授权，两个固定revision一字节探测均206；用户本人完成访问条件，历史403回执保留。7/7资产已校验，只作隔离参考/评测，原始题目/答案/专家信息不入Git或训练。完整候选和科学输出扫描尚需各自实际终态。
+GPQA/HLE现有账号实际访问已获授权，两个固定revision一字节探测均206；用户本人完成访问条件，历史403回执保留。7/7资产已校验，只作隔离参考/评测，原始题目/答案/专家信息不入Git或训练。候选与科学输出的覆盖分别由下方实际终态证明。
 
 新增参考目录：PREPARED_SCIENCE_BENCHMARK_REFERENCE_CATALOG_NEVER_TRAIN，3692个试题文件原始行（GPQA子集重叠不当成独立问题）、3614个题面/修订/canary文本引用、8622条文件/行/字段来源。GPQA546个upstream ID；HLE2500条中2158纯文本/342有图像，仅提供文本引用，不宣称完整多模态评测或像素去污染。独立25项catalog/17项audit/6项wrapper CPU控制与308主项、跨源25项和辅助27项分别统计。
 
 V3新增GPQA/HLE实际全池文本审计：SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE，2026-12-05T16:15:18.824013+00:00，计数{"budget_review_records": 0, "files": 83, "matched_records": 0, "records": 1558716, "review_required": 0}。零命中限于冻结的文本策略，非语义/图像/pretrain无污染证明。旧整体控制器因科学源失败而拒绝第二阶段，第一阶段有效结果保留。
 
-GPQA/HLE全池审查调度：WAITING_FOR_DEPENDENCIES，阶段science_source_gpqa_hle；新v2仅在科学源及跨来源review实际完成后扫描全部科学输出，复用已完成V3全池审计，不重复运行。只生成review overlay，不自动改数据/pack或发release。
+GPQA/HLE全池审查调度：PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE，阶段science_source_gpqa_hle；新v2仅在科学源及跨来源review实际完成后扫描全部科学输出，复用已完成V3全池审计，不重复运行。只生成review overlay，不自动改数据/pack或发release。
 
 文本近重复可控检索：1000/1000组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格3.401秒，其中索引/检索1.184秒；不代表语义/真实改写召回或百万级性能。全修复版池review图实际进度见上方快照；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。
 
@@ -164,6 +164,12 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 
 原生core.* actor已接入cached rollout及strict-lag0持久journal：PASS_NATIVE_KEY_CPU_JOURNALED_ONLINE_RESTART_NOT_GPU_RELEASE，实际8次连续durable更新、4次自有CPU子进程SIGKILL，38.376秒；正常/fresh-RNG/强杀场景参数差0、Adam和采样计数精确一致。CPU reference torch.save保存原生权重键，不是DCP/GPU/FSDP或长期RPC资格。见[原生在线接口](../rl/docs/NATIVE_ONLINE_20261205.md)。
 
-科学源跨来源review工具：25项合成CPU控制（1.08秒）独立于308主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，当前活跃科学DB未读，真实全池尚未执行，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。
+科学源跨来源review工具：25项合成CPU控制（1.08秒）独立于308主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，实际全池结果见下方；未完成的扫描不继承工具PASS，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。
 
-跨来源全池review控制器：WAITING_FOR_DEPENDENCIES，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。
+真实跨来源全池审查：SCIENCE_CROSS_SOURCE_REVIEW_COMPUTED_NOT_TRAINING_RELEASE，2026-12-05T22:20:15.277189+00:00，计数{"review_rows": 0, "rows_scanned": 1558716, "source_conflict_families": 92, "source_reference_rows": 1600812, "source_review_teachers": 13303, "source_unreservable_rows": 0}。覆盖原始1600812参考和13303待审teacher对，扫描冻结V3全1558716条，review overlay为0；仅声明完整prompt/参考族/exact teacher策略，不是改写/语义或科学真伪认证。
+
+科学源GPQA/HLE扫描当前状态：SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE，2026-12-05T23:43:29.088761+00:00，计数{"budget_review_records": 0, "files": 6, "matched_records": 12, "records": 1599056, "review_required": 12}；完整终态仅证明此扫描范围，matched项仍需新curation隔离及独立重审，未发release。
+
+新增基准worker曾被原内存守卫拒绝。已确认原source退出、local clone无fd/maps/sidecar且非保护inode，完整SHA匹配后仅对该本地副本发送缓存建议：44436283392→0驻留bytes，所有文件/stat保留；published NFS为不同inode且是审查输入。原门槛重新准入后实际启动扫描，未改生产缓存或放宽守卫。
+
+跨来源全池review控制器：PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。

@@ -49,11 +49,16 @@
 - [科学基准全池审查工具CPU控制（非实际全池）](science_benchmark_audit_cpu_controls_20261205_v1.json)。
 - [隔离科学基准阶段调度CPU控制](science_benchmark_stage_cpu_controls_20261205_v1.json)。
 - [V3完整GPQA/HLE文本策略审计（非最终release）](science_benchmark_audit_curated_full_20261205_v1.json)。
+- [科学源全部保留输出GPQA/HLE实际审计](science_benchmark_audit_source_full_20261205_v2.json)。
+- [科学源HLE匹配12记录准入阻塞（无题面/gold）](science_benchmark_source_admission_blocker_20261205_v2.json)。
 - [有界科学Parquet读取CPU控制（包含主套件）](science_parquet_reader_cpu_controls_20261205_v1.json)。
 - [持久提交前缀恢复CPU控制（包含主套件）](science_durable_prefix_resume_cpu_controls_20261205_v2.json)。
 - [真实160万行读取及失败内存诊断](science_reader_memory_resolution_20261205_v1.json)。
 - [实际已提交80万行恢复资格与新attempt](science_durable_prefix_recovery_20261205_v2.json)。
 - [科学源实际恢复前缀进展（非整源完成）](science_resumed_source_progress_20261205_v1.json)。
+- [科学源真实完整重整/schema与最终输出计数](science_source_full_reconciliation_20261205_v3.json)。
+- [真实V3全池跨来源参考/teacher审查](science_cross_source_full_review_20261205_v2.json)。
+- [已关闭本地科学副本缓存建议（非生产缓存）](posttrain_completed_science_clone_cache_advice_20261205_v12.json)。
 - [原生actor与在线rollout接口CPU控制（包含新主套件）](rl_native_online_bridge_cpu_20261205_v2.json)。
 - [原生权重键在线journal实际8更新/4次强杀](rl_native_journaled_online_cpu_20261205_v2.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
