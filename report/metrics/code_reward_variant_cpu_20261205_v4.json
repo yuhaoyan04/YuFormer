@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-05T04:48:05.689102+00:00",
+  "combined_run_passed": 28,
+  "combined_sft_module_tests": 14,
+  "command": "CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q --tb=short sft/tests/test_reward_sources.py tools/tests/test_code_reward_variant_reconciliation.py",
+  "passed": 14,
+  "pytest_duration_seconds": 0.64,
+  "scope": "14 tool controls, plus14 SFT source/selected/cross-source guards included in the main SFT/RL suite; do not count those14 twice. Actual TACO v4 used archived standalone source09a971 from Git b316383; same stdio fingerprint semantics. New shared helper additionally supports MBPP assertions/setup. New APPS/MBPP real attempt pending.",
+  "source_pins": {
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "tools/reconcile_code_reward_variants.py": "57954b1e2609f516094c897c2868dee128cfdb7cc06646927313fee9be66b50d",
+    "tools/tests/test_code_reward_variant_reconciliation.py": "c344cc01cbb4b432f2c294f398cb447dad3234dd3e3076ee15bdcf6c6a43fae6"
+  },
+  "status": "PASS_CODE_REWARD_VARIANT_RECONCILIATION_CPU_CONTROLS_NOT_RELEASE"
+}

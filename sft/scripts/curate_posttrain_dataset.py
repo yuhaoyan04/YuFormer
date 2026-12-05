@@ -60,11 +60,8 @@ def main(args):
     if sha(roster_path)!=roster_status['output']['sha256']:raise ValueError('RL question roster changed')
     with roster_path.open() as h:reservations=QuestionReservations(json.loads(line) for line in h)
     # Raw task text is a matching reference only. It never becomes a model example.
-    raw_lookup={}
-    with roster_path.open() as h:
-        for line in h:
-            r=json.loads(line)
-            if r['metadata']['source_id'] in ('apps_train','mbpp_train','taco_train'):raw_lookup[r['sample_id']]=r['messages'][0]['content']
+    from yuformer_sft.reward_sources import raw_task_reference_map
+    raw_lookup=raw_task_reference_map(roster_path)
     references=[];benchmark_inputs=[]
     for relative in c['all_benchmarks']:
         acquisition=root/relative
@@ -82,10 +79,13 @@ def main(args):
     full_index=CanonicalBenchmarkIndex(references)
     tokenizer_path=root/c['tokenizer'];tokenizer=Tokenizer.from_file(str(tokenizer_path));tokenizer_sha=sha(tokenizer_path)
     if tokenizer_sha!=parent_status['tokenizer_sha256']:raise ValueError('curation tokenizer differs from global pool')
+    from yuformer_sft.reward_sources import validate_reward_source, validate_candidate_reward_variants, RewardFamilyContracts
+    reward_families=RewardFamilyContracts()
     addons=[]
     for relative in c['code_reward_sources']:
         directory=root/relative;state=json.loads((directory/'preparation_status.json').read_text())
         if state['status']!='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':raise ValueError('code reward source incomplete')
+        validate_reward_source(directory,state)
         addons.append((relative,directory,state))
     args.out.mkdir(parents=True);args.scratch.mkdir(parents=True)
     db=sqlite3.connect(args.scratch/'candidate_selection.sqlite')
@@ -96,6 +96,7 @@ def main(args):
         CREATE TABLE selected(id TEXT PRIMARY KEY,shuffle_key TEXT,split INTEGER);
     ''')
     pins={str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__).resolve(),ROOT/'sft/src/yuformer_sft/curation.py',
+        ROOT/'sft/src/yuformer_sft/reward_sources.py',
         ROOT/'sft/src/yuformer_sft/question_reservation.py',ROOT/'sft/src/yuformer_sft/decontamination.py',
         ROOT/'sft/src/yuformer_sft/canonical_benchmarks.py',
         ROOT/'sft/src/yuformer_sft/generation.py',ROOT/'sft/src/yuformer_sft/packing.py']}
@@ -114,7 +115,8 @@ def main(args):
             if m['use']=='rl_code' and q['decision']=='candidate':
                 directory=root/m['prepared_source_directory'];asset=m['reward_contract']['asset'];path=directory/asset['path']
                 if not path.resolve().is_relative_to(directory.resolve()) or path.is_symlink():raise ValueError('unsafe verifier asset path')
-                if path.stat().st_size!=asset['bytes'] or sha(path)!=asset['sha256']:raise ValueError('calibrated verifier asset changed')
+                if not 0<asset['bytes']<=64<<20 or path.stat().st_size!=asset['bytes'] or sha(path)!=asset['sha256']:raise ValueError('calibrated verifier asset changed/over64MiB')
+                validate_candidate_reward_variants(r,json.loads(path.read_text()))
             stage='initial8k'
         else:
             if m['curation']['text_transformations']:
@@ -127,6 +129,8 @@ def main(args):
         family=m['curation']['canonical_question_sha256'];split={'train':0,'validation':1,'test':2}[r['split']]
         risk=int(any('benchmark' in reason for reason in q['reasons']))
         if branch=='sft' and any('rl_task_body_reserved' in reason or 'reservation_unresolved' in reason for reason in q['reasons']):risk|=2
+        if (family!='UNRESERVABLE' and m['use']=='rl_code' and m.get('reward_source_variants')
+                and reward_families.observe(family,raw)):risk|=4
         db.execute('INSERT INTO families VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET split=max(split,excluded.split),risk=risk|excluded.risk',(family,split,risk))
         stats['processed']+=1;stats['decision_'+q['decision']]+=1;reasons.update(q['reasons'])
         if q['decision']=='candidate':
@@ -160,7 +164,7 @@ def main(args):
     shards=Shards(args.out,c['rows_per_shard']);selected=Counter();cohorts=Counter();tokens=Counter();targets=Counter();heldout=Counter()
     query='''SELECT c.id,c.branch,c.source,c.stage,f.split,f.risk FROM candidates c JOIN families f ON c.family=f.id ORDER BY c.branch,c.source,c.selection_key'''
     for identity,branch,source,stage,split,risk in db.execute(query):
-        if risk&1 or (branch=='sft' and risk&2):stats['family_risk_quarantined']+=1;continue
+        if risk&1 or (branch=='sft' and risk&2) or (branch=='rl' and risk&4):stats['family_risk_quarantined']+=1;continue
         split_name=('train','validation','test')[split]
         if branch=='sft' and split==0:
             if selected['sft_train/'+source]>=c['sft_train_source_caps'].get(source,0):stats['unselected_by_source_cap']+=1;continue
@@ -182,6 +186,7 @@ def main(args):
         cohort=f'{branch}/{stage}/{r["split"]}/{source}';shards.write(cohort,r)
         cohorts[f'{cohort}/{m["task"]}/{m["language"]}']+=1;tokens[cohort]+=m.get('token_count',0);targets[cohort]+=m.get('assistant_target_tokens',0)
     outputs=shards.close();db.close()
+    stats['code_reward_conflict_families']=len(reward_families.blocked)
     if any(sha(ROOT/p)!=digest for p,digest in pins.items()):raise ValueError('curation source changed during run')
     status.update(status='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE',updated_at=datetime.now(timezone.utc).isoformat(),
         counts=dict(stats),reasons=dict(reasons),source_train_counts=dict(selected),cohorts=dict(cohorts),serialized_tokens=dict(tokens),
@@ -189,7 +194,7 @@ def main(args):
         decision_audit_sha256=sha(args.out/'curation_decisions.jsonl'),
         shuffle_policy='Independent SHA256 domain after source caps; each cohort stream sorted by shuffle_key; merge streams before packing',
         remaining_gates=['independent semantic/content and broader near-duplicate review','independent full selected-pool schema/hash/split/reservation audit',
-            'actual offline packed release and qualified GPU training','full TACO code reward calibration and alias refresh for later RL pool'],
+            'actual offline packed release and qualified GPU training','broader adversarial code verifier qualification beyond local gold/negative controls'],
         scope=c['scope'])
     atomic(args.out/'curation_status.json',status);print(json.dumps({'status':status['status'],'counts':dict(stats),'source_train_counts':dict(selected)}),flush=True)
 

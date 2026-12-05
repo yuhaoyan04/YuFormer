@@ -26,7 +26,7 @@ def fixture(tmp_path):
             'source_row': i//2, 'upstream_split': 'train', 'use': 'rl_code', 'token_count': 5,
             'assistant_target_tokens': 0}
         if test is not None:
-            bundle = {'kind': 'toy-only', 'tests': [test], 'reference_solutions': [reference]}
+            bundle = {'kind': 'isolated_python_stdio_whitespace_v1', 'tests': [test], 'reference_solutions': [reference]}
             data = json.dumps(bundle).encode()
             digest = __import__('hashlib').sha256(data).hexdigest()
             name = f'verifier_assets/{digest[:2]}/{digest}.json'
@@ -95,7 +95,7 @@ def test_corrupt_or_unbounded_source_is_fail_closed(tmp_path, monkeypatch, kind)
     elif kind == 'asset_sha':
         path = source/raw[0]['metadata']['reward_contract']['asset']['path']
         data = path.read_bytes()
-        path.write_bytes(data.replace(b'toy', b'TOY'))
+        path.write_bytes(data.replace(b'python', b'PYTHON'))
     elif kind == 'path_escape':
         status['outputs']['raw']['file'] = '../unsafe.jsonl'
     elif kind == 'duplicate_id':
@@ -134,7 +134,7 @@ def test_empty_wal_from_closed_readonly_consumer_is_not_uncheckpointed_data(tmp_
 
 def test_external_test_asset_budget_is_separate_from_jsonl_record_budget(tmp_path, monkeypatch):
     source, raw, status = fixture(tmp_path)
-    bundle = {'kind': 'toy-only', 'tests': [1], 'reference_solutions': ['x'*10000]}
+    bundle = {'kind': 'isolated_python_stdio_whitespace_v1', 'tests': [1], 'reference_solutions': ['x'*10000]}
     data = json.dumps(bundle).encode()
     digest = __import__('hashlib').sha256(data).hexdigest()
     name = f'verifier_assets/{digest[:2]}/{digest}.json'
@@ -154,3 +154,32 @@ def test_external_test_asset_budget_is_separate_from_jsonl_record_budget(tmp_pat
     assert len(data) > module.MAX_LINE
     result = module.reconcile(source, tmp_path/'out')
     assert result['counts']['unique_dialogues'] == 4 and result['counts']['conflict_groups'] == 2
+
+
+@pytest.mark.parametrize('setup_conflict', [False, True])
+def test_mbpp_literal_call_assertions_and_setup_are_reconciled(tmp_path, setup_conflict):
+    source, raw, status = fixture(tmp_path)
+    for i in (0, 1):
+        bundle = {'kind': 'isolated_python_literal_calls_v1', 'assertions': ['assert f(1)==2'],
+            'setup': 'OFFSET=2' if i and setup_conflict else 'OFFSET=1', 'reference_solutions': [str(i)]}
+        data = json.dumps(bundle).encode()
+        digest = __import__('hashlib').sha256(data).hexdigest()
+        name = f'verifier_assets/{digest[:2]}/{digest}.json'
+        asset = source/name
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        asset.write_bytes(data)
+        raw[i]['metadata']['reward_contract']['asset'] = {'path': name, 'sha256': digest, 'bytes': len(data)}
+    shard = source/'rl.train.raw.jsonl'
+    shard.write_text(''.join(json.dumps(r)+'\n' for r in raw))
+    status['outputs']['raw']['sha256'] = module.sha(shard)
+    (source/'preparation_status.json').write_text(json.dumps(status))
+    db = sqlite3.connect(source/'candidate_index.sqlite')
+    db.execute('UPDATE records SET record=? WHERE id=?', (json.dumps(raw[0]), raw[0]['sample_id']))
+    db.commit()
+    db.close()
+    result = module.reconcile(source, tmp_path/'out')
+    assert result['counts']['conflict_groups'] == (2 if setup_conflict else 1)
+    db = sqlite3.connect(tmp_path/'out/candidate_index.sqlite')
+    decision = db.execute('SELECT decision FROM records WHERE id=?', (raw[0]['sample_id'],)).fetchone()[0]
+    db.close()
+    assert decision == ('review' if setup_conflict else 'candidate')

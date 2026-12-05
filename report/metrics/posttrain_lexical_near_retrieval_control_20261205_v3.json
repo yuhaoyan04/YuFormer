@@ -1,0 +1,105 @@
+{
+  "benchmark_assets": [
+    {
+      "file": "all/dev-00000-of-00001.parquet",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "sha256": "2b19bde1ed8ca6b482fb283abc90e8e0d9d228947029c0b91795d64b28b3bc3f",
+      "source": "mmlu_eval"
+    },
+    {
+      "file": "all/test-00000-of-00001.parquet",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+      "source": "mmlu_eval"
+    },
+    {
+      "file": "all/validation-00000-of-00001.parquet",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "sha256": "66cdf0b090ccb657d18d13cd81e31fdc55c3467da9642ffb178653268a97c8ef",
+      "source": "mmlu_eval"
+    },
+    {
+      "file": "data/test-00000-of-00001.parquet",
+      "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+      "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+      "source": "mmlu_pro_eval"
+    },
+    {
+      "file": "data/validation-00000-of-00001.parquet",
+      "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+      "sha256": "139423c23722e480c807ac4a191409a710cfce4eba744c1d641cf88e730e2078",
+      "source": "mmlu_pro_eval"
+    }
+  ],
+  "checked_at": "2026-12-05T04:51:31.376911+00:00",
+  "config": {
+    "bands": 8,
+    "cache_bytes": 67108864,
+    "max_body_bytes": 65536,
+    "max_bucket": 128,
+    "max_candidates": 512,
+    "max_records": 2000000,
+    "permutations": 32,
+    "seed": 20261204,
+    "shingle_size": 5,
+    "threshold": 0.85
+  },
+  "elapsed_scope": "Index insertion and paired-neighbor verification; excludes source SHA verification and reference screening",
+  "elapsed_seconds": 1.1835285685956478,
+  "eligible_pairs": 1000,
+  "empirical_paired_recall": 1.0,
+  "environment": {
+    "numpy": "2.5.4",
+    "python": "3.12.16",
+    "sqlite": "3.53.1"
+  },
+  "index_counts": {
+    "candidate_pairs_checked": 3110,
+    "cross_branch_edges": 0,
+    "cross_split_edges": 1010,
+    "records": 2000,
+    "review_edges": 1019
+  },
+  "jaccard_min_median_max": [
+    0.8732394366197183,
+    0.9540816326530612,
+    0.9963689179375453
+  ],
+  "missed": [],
+  "paired_neighbors_retrieved": 1000,
+  "peak_rss_kib": 179844,
+  "reference_controls": 1000,
+  "reference_roster_sha256": "2e666124a6b7a3ce540acfe1c1dcad8f6764c18108d9844d3269d87a8a3f146f",
+  "reference_screening_counts": {
+    "local_edit_below_declared_jaccard_threshold": 2,
+    "outside_length_byte_budget": 9994,
+    "reference_rows": 27960
+  },
+  "scope": "500 distinct frozen reference questions per source plus one-character synthetic edits; simulated train/test labels only, no model training. Empirical retrieval control for this set/seed, not million-scale performance, semantic duplicates, complete/paraphrase recall or production data admission.",
+  "selected_per_source": {
+    "mmlu_eval": 500,
+    "mmlu_pro_eval": 500
+  },
+  "source_lock_sha256": "de90d7c6ac619b928007726e777edd952d976a0f343552581226132da2219477",
+  "source_pins": {
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+    "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "tools/qualify_posttrain_lexical_review.py": "a71cb8ff28fcc54a1a38e2fd7a631abc492785d36204781fe27846a9a6f82df5",
+    "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
+  },
+  "status": "PASS_BOUNDED_LEXICAL_RETRIEVAL_CONTROL_NOT_TRAINING_RELEASE",
+  "total_qualification_seconds": 3.4013862777501345
+}

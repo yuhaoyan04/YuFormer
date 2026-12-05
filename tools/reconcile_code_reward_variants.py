@@ -10,8 +10,11 @@ import os
 from pathlib import Path
 import signal
 import sqlite3
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'sft/src'))
+from yuformer_sft.reward_sources import effective_tests_sha256
 MAX_LINE = 8 << 20
 MAX_ASSET = 64 << 20
 MAX_ROWS = 100000
@@ -71,7 +74,9 @@ def reconcile(source, out, extra_pins=None, admission=None):
     if wal.exists() and wal.stat().st_size:
         raise ValueError('source database has a nonempty WAL')
     source_db_sha = sha(database)
-    pins = {str(Path(__file__).resolve()): sha(Path(__file__)), str(parent_path.resolve()): parent_sha}
+    dependencies = [Path(__file__), parent_path, ROOT/'sft/src/yuformer_sft/__init__.py',
+        ROOT/'sft/src/yuformer_sft/reward_sources.py', ROOT/'sft/src/yuformer_sft/question_reservation.py']
+    pins = {str(p.resolve()): sha(p) for p in dependencies}
     pins.update(extra_pins or {})
     out.mkdir(parents=True)
     groups, signatures, file_stamps = defaultdict(list), {}, {database: stamp(database)}
@@ -118,7 +123,7 @@ def reconcile(source, out, extra_pins=None, admission=None):
             if hashlib.sha256(raw).hexdigest() != digest or stamp(path) != before:
                 raise ValueError('reward asset identity changed')
             bundle = json.loads(raw)
-            signatures[path] = (digest, stable({'kind': bundle['kind'], 'tests': bundle['tests']}))
+            signatures[path] = (digest, effective_tests_sha256(bundle))
             file_stamps[path] = before
             dest = safe(out, asset['path'])
             dest.parent.mkdir(parents=True, exist_ok=True)

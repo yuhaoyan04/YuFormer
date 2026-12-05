@@ -16,6 +16,7 @@ from yuformer_sft.data_contract import validate_record
 from yuformer_sft.generation import generation_prompt
 from yuformer_sft.packing import encode_chat
 from yuformer_sft.question_reservation import QuestionReservations
+from yuformer_sft.reward_sources import validate_candidate_reward_variants, load_reward_families, raw_task_reference_map
 
 
 def sha(path):
@@ -34,6 +35,7 @@ def main(args):
     roster=json.loads((args.roster/'reservation_status.json').read_text());path=args.roster/roster['output']['file']
     if sha(path)!=roster['output']['sha256']:raise ValueError('task roster changed')
     with path.open() as handle:index=QuestionReservations(json.loads(line) for line in handle)
+    reward_families=load_reward_families(root,state['inputs'],raw_task_references=raw_task_reference_map(path))
     schema=json.loads(args.schema.read_text());jsonschema.Draft202012Validator.check_schema(schema)
     validator=jsonschema.Draft202012Validator(schema)
     tokenizer=Tokenizer.from_file(str(args.tokenizer));tokenizer_sha=sha(args.tokenizer)
@@ -43,7 +45,7 @@ def main(args):
         CREATE TABLE ids(sample TEXT PRIMARY KEY,family TEXT,split TEXT,branch TEXT);
         CREATE INDEX family_idx ON ids(family);''')
     counts=Counter();cohorts=Counter();token_samples=Counter();source_tokens=Counter();source_targets=Counter()
-    source_pins={str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__).resolve(),ROOT/'sft/src/yuformer_sft/question_reservation.py',ROOT/'sft/src/yuformer_sft/generation.py',ROOT/'sft/src/yuformer_sft/packing.py']}
+    source_pins={str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__).resolve(),ROOT/'sft/src/yuformer_sft/question_reservation.py',ROOT/'sft/src/yuformer_sft/generation.py',ROOT/'sft/src/yuformer_sft/packing.py',ROOT/'sft/src/yuformer_sft/reward_sources.py']}
     for relative,entry in sorted(state['outputs'].items()):
         path=args.corpus/relative
         if not path.resolve().is_relative_to(args.corpus.resolve()) or path.is_symlink():raise ValueError('unsafe selected candidate path')
@@ -90,7 +92,9 @@ def main(args):
                     if m['use']=='rl_code':
                         contract=m['reward_contract'];asset=contract['asset'];directory=root/m['prepared_source_directory'];verifier=directory/asset['path']
                         if contract['calibration']['status']!='PASS_GOLD_AND_THREE_NEGATIVE_CONTROLS':raise ValueError('uncalibrated RL code task selected')
-                        if not verifier.resolve().is_relative_to(directory.resolve()) or verifier.is_symlink() or sha(verifier)!=asset['sha256']:raise ValueError('code verifier asset identity mismatch')
+                        if not 0<asset['bytes']<=64<<20 or verifier.stat().st_size!=asset['bytes'] or not verifier.resolve().is_relative_to(directory.resolve()) or verifier.is_symlink() or sha(verifier)!=asset['sha256']:raise ValueError('code verifier asset identity mismatch/over64MiB')
+                        validate_candidate_reward_variants(record,json.loads(verifier.read_text()))
+                        if family in reward_families.blocked:raise ValueError('code reward conflict family entered selected output')
                 counts[f'{branch}.{record["split"]}']+=1;cohorts[f'{branch}/{m["source_id"]}/{m["task"]}/{m["language"]}/{record["split"]}']+=1
                 source_tokens[f'{branch}/{m["source_id"]}/{record["split"]}']+=m['token_count']
                 source_targets[f'{branch}/{m["source_id"]}/{record["split"]}']+=m.get('assistant_target_tokens',0)

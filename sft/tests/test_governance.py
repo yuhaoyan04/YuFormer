@@ -8,6 +8,33 @@ ASSET = {'source_id':'smoltalk','repo':'test/repo','revision':'a'*40,'file':'tra
 
 
 class GovernanceTests(unittest.TestCase):
+    def test_length_alone_keeps_short_chinese_and_english_for_review(self):
+        for prompt in ('你好','翻译一下','Explain'):
+            with self.subTest(prompt=prompt):
+                record=adapt({'messages':[{'role':'user','content':prompt},
+                    {'role':'assistant','content':'A complete response.'}]},ASSET,0)
+                self.assertEqual(quality(record),('review',['short_prompt_requires_language_context_review']))
+
+    def test_short_prompt_does_not_override_invalid_text_drop(self):
+        record=adapt({'messages':[{'role':'user','content':'你好\x00'},
+            {'role':'assistant','content':'A complete response.'}]},ASSET,0)
+        decision,reasons=quality(record)
+        self.assertEqual(decision,'drop')
+        self.assertIn('invalid_text_or_replacement_character',reasons)
+
+    def test_short_prompt_does_not_override_empty_answer_drop(self):
+        record=adapt({'messages':[{'role':'user','content':'你好'},
+            {'role':'assistant','content':''}]},ASSET,0)
+        decision,reasons=quality(record)
+        self.assertEqual(decision,'drop')
+        self.assertIn('empty_answer',reasons)
+
+    def test_short_prompt_retains_unknown_license_review_reason(self):
+        record=adapt({'messages':[{'role':'user','content':'你好'},
+            {'role':'assistant','content':'A complete response.'}]},{**ASSET,'license':'UNKNOWN_SCOPE'},0)
+        self.assertEqual(quality(record),('review',[
+            'short_prompt_requires_language_context_review','license_scope_unresolved']))
+
     def test_openthoughts_source_markers_convert_to_reasoning_and_solution(self):
         record=adapt({'conversations':[{'from':'user','value':'Explain two plus two.'},
             {'from':'assistant','value':'<|begin_of_thought|>Plan.<|end_of_thought|>\n<|begin_of_solution|>Four.<|end_of_solution|>'}]},

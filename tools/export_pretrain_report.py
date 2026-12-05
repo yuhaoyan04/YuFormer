@@ -36,6 +36,9 @@ def posttrain_metric_links(root: Path) -> str:
         ('online_rl_durable_cpu_*.json', '在线RL静止边界CPU持久恢复'),
         ('posttrain_lexical_near_retrieval_control_*.json', '词面近邻检索控制（非语义或下游能力）'),
         ('posttrain_supervision_profile_cpu_*.json', '监督权重盘点工具CPU控制（非全池结果）'),
+        ('taco_duplicate_reward_variants_*.json', 'TACO重复奖励定义与真实选中影响（准入阻塞）'),
+        ('code_reward_variant_cpu_*.json', '代码奖励变体保留/隔离CPU控制'),
+        ('reconciled_code_source_family_index_*.json', '完整代码源题族奖励定义隔离（非能力成绩）'),
         ('posttrain_short_prompt_review_recovery_*.json', '历史短提示重建（review-only）'),
     ]
     def timestamp(path):

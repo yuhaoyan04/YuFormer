@@ -81,3 +81,9 @@ MinHash/LSH只负责近邻候选检索，碰撞后复核完整shingle的Jaccard�
 自动生成报告/索引不手工追加长期内容；把新增模块入口纳入唯一生成函数，让不同导出入口复用。版本链接按实际回执时间选，避免v9按字典序排到v12之后；连续执行两类导出检查入口保留、无重复与源快照时间未伪刷新。
 
 双语/推理混合需区分行标签、回答字符占比和实际loss目标。中文prompt可对应长英文推理；有reasoning字段的记录全部目标也包含final与控制token。按记录标签加总assistant目标只能称record-conditioned权重，不能当精确中文或thinking token占比。先绑定完整curation和独立审计，扫描时再对账stage/source两种聚合及文件SHA；basic-CJK字符band明确排除扩展字和工具参数，最终pack另行全量重编码。新工具见[监督盘点](../../sft/docs/SUPERVISION_PROFILE_20261205.md)。
+
+代码RL去重时同prompt可绑定不同有效tests或candidate/review结果，首条INSERT OR IGNORE不足以治理奖励定义。保留所有原始变体的完整file/revision/row与record/asset SHA；测试/判定/split差异先review，不把未重新校准的测试拼接为新reward。独立核对raw事件、SQLite唯一记录、最终选中影响三个计数，跨分片row不是全局主键。见[P038](INCIDENTS.md#p038-代码奖励源按prompt去重遗漏测试及判定变体)。
+
+JSONL记录与外部verifier测试包分开设置字节预算。真实TACO存在49MB测试asset，8MiB行限制不能复用于外部资产；按实测最大值和解析放大核算RSS，保留原总内存门槛、源SHA及执行限制。空WAL不代表仍有未checkpoint数据，非空WAL仍要拒绝；允许空WAL必须核验关闭writer、stat与数据库完整SHA，不能删原WAL或修改原数据。
+
+有效代码奖励契约按grader区分：stdio绑定tests，literal-call绑定assertions与setup；参考解不影响实际测试指纹。跨源canonical题族也要保留/隔离冲突，不能在单源review后通过另一源重新选入。来源决策与后续privacy/benchmark决策分层使用：题族奖励风险依据原始来源证据，最终记录另受质量门禁；独立审计再从完整来源重建索引。canonical匹配共同绑定冻结raw任务正文，避免starter code或包装差异使两次检查比较不同的题。

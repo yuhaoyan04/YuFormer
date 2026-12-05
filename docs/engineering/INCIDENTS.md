@@ -37,12 +37,13 @@
 | P029 | sft_base_handoff | 同形权重的RoPE语义交接风险 | GUARDED_NEGATIVE_FIXTURE_NOT_ACTUAL_PRODUCTION_INCIDENT |
 | P030 | rl_task_reservation | 保留索引的短题解析失败与有界全文匹配 | ROSTER_COMPLETE_ONE_UNRESERVABLE_REVIEW_FULL_SCAN_PENDING |
 | P031 | posttrain_cpu_resources | 把全量page cache当成不可用内存导致新任务一直等待 | RAW_PLUS_BOUNDED_CLEAN_INACTIVE_CREDIT_TESTED_NEW_ATTEMPT_REQUIRED |
-| P032 | sft_source_quality | 统一字符长度阈值误丢有效短中文指令 | LENGTH_ONLY_DROPS_RECONSTRUCTED_FOR_REVIEW_COMMON_RULE_MIGRATION_PENDING |
+| P032 | sft_source_quality | 统一字符长度阈值误丢有效短中文指令 | FIXED_SHARED_LENGTH_ONLY_REVIEW_LEGACY_RECOVERY_REMAINS_REVIEW_ONLY |
 | P033 | rl_checkpoint | 静止边界在线RL恢复与原子完成marker故障注入 | CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING |
 | P034 | rl_verifier_test | 全套CPU测试中一次代码校准返回review，单项暂未复现 | OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED |
 | P035 | posttrain_benchmark_coverage | 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠 | BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED |
 | P036 | posttrain_near_review | 近重复哈希碰撞、数学表示归一化与预算截断的审查边界 | GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING |
 | P037 | repository_document_generation | 半日导出覆盖手工追加的后训练实验索引 | FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS |
+| P038 | rl_reward_source_variants | prompt唯一键遗漏测试与判定变体 | SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -529,19 +530,19 @@ P031：curation完成后raw约12GB使audit等待。验证curator退出0后，仅
 
 独立有限内容抽检只完整看5条，另外2条长记录明确未审；物理题粗分类和小说连贯性需要复核，不把机械候选数当质量PASS。见[抽检记录](../../report/metrics/posttrain_limited_content_review_20261204_v1.json)。
 
+P031实际v5仅对已完成curator本地35.077GB selection SQLite逐文件fsync+DONTNEED：fincore24.672GB→0，stat和父SHA不变，无fd/mapping/保护inode，全部文件保留。未碰selected JSONL/pretrain缓存；原门槛下独立审计04:03启动。[实际回执](../../report/metrics/posttrain_completed_cache_advice_20261205_v5.json)。
+
 ## P032 字符长度门槛误丢有效短中文指令
 
-**症状：** LongWriter6000行首轮有6条有效短中文请求仅因不足8字符被drop；旧7源另查到1932条length-only drop，其中是否有效仍待上下文复核。
+**症状与根因：** LongWriter6000行首轮有6条有效短中文请求仅因不足8字符被drop；旧7源发现1932条length-only drop。字符数量不能代替语言和语义有效性。
 
-**根因：** 字符数量不能代替语言和语义有效性。
+**修复：** 先在独立wrapper将sole-length drop改review并保留脏文本drop；V2 DAG实际退出0后迁移共享quality，未知许可理由保留，NUL/control/空回答等其它问题仍drop。不自动promote短请求或旧恢复记录。
 
-**修复：** LongWriter独立adapter将sole-length drop变review，脏文本仍drop。旧attempt/源码保留，v2重做；1932条按原来源/revision/行号重建为review-only侧池，不自动加入训练。不改活跃pack/TACO引用的共享quality函数，待安全窗口迁移公共规则。
+**验证：** LongWriter真实重做5971candidate/22drop/7review，6条转review，既有candidate三分片SHA完全一致；旧opencoder3/Alpaca1374/BELLE555共1932条完整来源/revision/行号回放并schema校验，仅保留review。最终163项CPU v15通过，包含新增4项共享规则反例及3个中英提示subtests（不另加数量）。
 
-**验证：** 101CPU测试通过；真实重做5971candidate/22drop/7review，6条转review，原candidate三份分片SHA完全一致。旧源opencoder3、Alpaca1374、BELLE555共1932条已完整回放、schema验证并写review-only侧池，所有请求数对账通过；不自动进入训练。公共quality函数仍等活跃依赖结束再迁移。
+**复用：** 语言相关启发式先做最小中文反例；保留原始drop与来源证据，以语义/上下文复核决定后续准入。
 
-**复用：** 对语言相关启发式做最小中文反例；保留原始drop证据和不可自动promote边界。
-
-证据：[真实回放](../../report/metrics/posttrain_short_prompt_length_fix_20261204_v1.json)、[旧源计数](../../report/metrics/posttrain_short_prompt_drop_census_20261204_v1.json)。
+证据：[真实回放](../../report/metrics/posttrain_short_prompt_length_fix_20261204_v1.json)、[旧源计数](../../report/metrics/posttrain_short_prompt_drop_census_20261204_v1.json)、[当前CPU资格](../../report/metrics/posttrain_cpu_qualification_20261205_v15.json)。
 
 ## 历史案例索引
 
@@ -657,3 +658,22 @@ P031新增[实际v4缓存回执](../../report/metrics/posttrain_completed_cache_
 **验证：** 真实预训练导出后包含CPUv12/近重复v2入口；模块索引重复生成结果相同。随后真实后训练导出后同一模块段只出现一次，保留预训练入口。仓库现有链接/体积/凭据形状审计验证全部目标。低影响文档修复，没有重跑训练或修改冻结输入。
 
 **复用规则：** 生成文件的新增内容应写入生成规则，模块共用文档明确唯一生成来源；链接版本按实际回执时间选择，避免v9/v12字典序陷阱。
+
+
+## P038 代码奖励源按prompt去重遗漏测试及判定变体
+
+**症状：** TACO25443条处理事件对应SQLite24835条唯一对话，相差608条/534组。440组有效kind/tests不同、44组candidate/review混合。以完整source_file+row及asset联接原V2，影响90条RL train/3条validation，其中19/1条混合判定。尚无正式RL训练，不同tests也不全等于已证实语义矛盾。
+
+**根因：** 原preparer按messages UNIQUE进行INSERT OR IGNORE，原始JSONL仍逐行输出；下游只读SQLite首条，未传递全部来源、reward及判定变体。原计划5085509输入混用raw事件；实际5084901=5054602global+5464APPS/MBPP+24835TACO唯一记录，独立对账闭合。
+
+**修复：** 重建源显式保留每个变体的record/asset SHA、file/revision/row和判定；有效测试或decision/split不同则review，不拼接未经重新校准的tests、不自动promote。TACO实际440组隔离、99原candidate降review，最终3122candidate/21713review；APPS/MBPP5464唯一、701candidate/4763review保持不变。新consumer强制marker、输出和DB SHA、raw/unique/decision计数；stdio绑定tests，MBPP literal-call绑定assertions与setup，reference solution不误计为实际测试。
+
+跨源同canonical题也不能隐去差异或让已隔离题族重新进入候选：curation依据原source判定构建奖励族风险，独立审计从完整冻结源重建索引、解码选中asset核验。两处共同绑定raw任务正文，避免starter code改变比较键。完整25517题族/452个按规则隔离，不宣称452个语义矛盾。
+
+**实际验证及失败保留：** 163项SFT/RL v15通过，内含14项source/selected/cross-source门禁；14项独立重建工具控制另计，不再加旧9/10/12或subtests。源TACO构建旧09a971源码及12控制在Git b316383；当前共享helper保留相同stdio指纹并支持MBPP。早期本地影响v1错误地按file-local row联接，超过组数上界后作废，v2补全file/asset得到正确93条。首次worker在输出前拒绝空WAL，旧源码/日志保留；空WAL现在stat绑定并复核完整源DB SHA，非空WAL仍拒绝。随后v3在171条处误将8MiB行限制用于32.4MB外部asset而失败；全源发现43个asset超8MiB、最大49033960字节，新版本分开64MiB外部asset与8MiB记录预算，RSS2GiB/原raw-effective准入/执行限制不变。APPS首重建漏MBPP assertions/setup而KeyError退出，原始数据及失败输出均保留，格式修复后新源已完成。
+
+**当前门禁：** 新V3 owner758333/curation758335于04:56启动全量筛选及独立审计；原V2审计PASS不覆盖P038，最终候选release继续阻塞。之后还有全池词面/语义/组件split、监督配方与GPU门禁。
+
+**复用：** raw事件/唯一记录/最终选中记录分开核对；RL去重维护prompt与奖励定义/判定/来源。跨分片以完整file/revision/row联接并核验组数上界。外部测试包与JSONL行分开预算，不能以重跑抹去异常。
+
+证据：[真实影响](../../report/metrics/taco_duplicate_reward_variants_20261205_v2.json)、[当前工具控制](../../report/metrics/code_reward_variant_cpu_20261205_v4.json)、[TACO重建](../../report/metrics/taco_reward_variant_reconciliation_20261205_v4.json)、[APPS/MBPP重建](../../report/metrics/code_reward_variant_reconciliation_20261205_v3.json)、[完整题族索引](../../report/metrics/reconciled_code_source_family_index_20261205_v1.json)、[外部asset盘点](../../report/metrics/taco_external_asset_byte_inventory_20261205_v1.json)、[说明](../../rl/docs/CODE_REWARD_VARIANTS_20261205.md)。

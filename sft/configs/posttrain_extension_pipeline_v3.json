@@ -1,0 +1,75 @@
+{
+  "bound_files": [
+    "sft/configs/posttrain_curation_v3.json",
+    "sft/schemas/posttrain_curated.schema.json"
+  ],
+  "memory_policy_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "schema_version": 1,
+  "stages": [
+    {
+      "args": [
+        "--config",
+        "{root}/sft/configs/posttrain_curation_v3.json",
+        "--out",
+        "{root}/data/posttrain/curated-20261205-v3",
+        "--scratch",
+        "{scratch}/extension-20261205-v3/selection"
+      ],
+      "artifact": "data/posttrain/curated-20261205-v3/curation_status.json",
+      "dependencies": [
+        {
+          "expected": "GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/global-20261204-v2/merge_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/taco-reconciled-20261205-v4.process.json",
+          "path": "data/posttrain/taco-reconciled-20261205-v4/preparation_status.json"
+        },
+        {
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/code-reward-reconciled-20261205-v3.process.json",
+          "path": "data/posttrain/code-reward-reconciled-20261205-v3/preparation_status.json"
+        },
+        {
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/extension-pipeline-20261204-v2/controller_status.json"
+        },
+        {
+          "expected": "PASS_CPU_TESTS",
+          "path": "data/posttrain/qualifications/posttrain-cpu-tests-20261205-v15.json"
+        }
+      ],
+      "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+      "name": "curation",
+      "script": "curate_posttrain_dataset.py"
+    },
+    {
+      "args": [
+        "--corpus",
+        "{root}/data/posttrain/curated-20261205-v3",
+        "--roster",
+        "{root}/data/posttrain/question-reservations-20261204-v2",
+        "--schema",
+        "{root}/sft/schemas/posttrain_curated.schema.json",
+        "--tokenizer",
+        "{root}/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--scratch",
+        "{scratch}/extension-20261205-v3/audit",
+        "--out",
+        "{root}/data/posttrain/curated-20261205-v3.contract-audit.json"
+      ],
+      "artifact": "data/posttrain/curated-20261205-v3.contract-audit.json",
+      "dependencies": [
+        {
+          "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/curated-20261205-v3/curation_status.json"
+        }
+      ],
+      "expected": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
+      "name": "contract_audit",
+      "script": "audit_curated_candidates.py"
+    }
+  ],
+  "status_scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE"
+}

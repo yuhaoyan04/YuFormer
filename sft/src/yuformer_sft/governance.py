@@ -150,6 +150,10 @@ def quality(record):
     if upstream.get('selected_is_reasoning_complete') is False: reasons.append('selected_reasoning_incomplete')
     if upstream.get('selected_correctness_math_verify') is False: reasons.append('selected_math_verifier_rejected')
     if any(len(re.findall(r'(.)\1{63,}',s)) for s in strings): reasons.append('extreme_character_repetition')
+    if set(reasons)=={'too_short_prompt'}:
+        review=['short_prompt_requires_language_context_review']
+        if record['license'].startswith('UNKNOWN'):review.append('license_scope_unresolved')
+        return 'review',review
     if reasons: return 'drop',reasons
     if record['license'].startswith('UNKNOWN'): return 'review',['license_scope_unresolved']
     return 'candidate',[]

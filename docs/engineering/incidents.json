@@ -1003,11 +1003,11 @@
       "id": "P032",
       "stage": "sft_source_quality",
       "title": "统一字符长度阈值误丢有效短中文指令",
-      "status": "LENGTH_ONLY_DROPS_RECONSTRUCTED_FOR_REVIEW_COMMON_RULE_MIGRATION_PENDING",
+      "status": "FIXED_SHARED_LENGTH_ONLY_REVIEW_LEGACY_RECOVERY_REMAINS_REVIEW_ONLY",
       "symptom": "LongWriter首轮6000行中6条只有长度不足8字符而drop，包括写一本玄幻小说/写一部英雄史诗等有效中文请求。旧7源决策中另有1932条sole-length drops（有效性未逐条判断）。",
       "root_cause": "以字符数替代语言/上下文有效性，忽略中文短句可表达完整指令。",
-      "action": "未热改共享quality或活跃pack源码；LongWriter单独source_quality只将sole-length drop转review，其它脏文本仍drop。旧attempt/sourceSHA归档后v2重做；另从原始来源/revision/行号回放1932条为review-only side pool，不自动训练。共享函数修订等全部使用它的活跃worker结束，避免破坏source fence。",
-      "validation": "101CPU测试通过；LongWriter真实6000行5971candidate/22drop/7review，6条短中文保留review，旧三份candidate输出SHA相同。历史opencoder3/Alpaca1374/BELLE555共1932条已全部从原SHA/行号回放、schema验证、计数对账并写review-only池；未自动进入训练。公共quality代码尚未迁移，等待活跃依赖关闭。",
+      "action": "V2 DAG退出0后共享quality将sole-length drop改review，保留未知许可理由；NUL/control/空回答等其它问题仍drop。旧1932条和LongWriter6条继续review，不自动promote；旧attempt/来源/Git证据保留。",
+      "validation": "163项完整CPU测试v15通过（54.96s），包含新增4项共享规则反例及3个中英短提示subtests（不另加计数）。原LongWriter实际5971candidate/22drop/7review及candidate分片SHA不变的历史验证保留。",
       "reusable_rule": "长度启发式不等于质量；有语言语义但信息不足的短指令先review。只重建有行号和SHA证据的记录，不因修复筛选器而把全部短请求直接promote。",
       "evidence": [
         "report/metrics/posttrain_short_prompt_length_fix_20261204_v1.json",
@@ -1102,6 +1102,27 @@
         "tools/export_pretrain_report.py",
         "tools/export_posttrain_progress.py",
         "report/metrics/README.md"
+      ]
+    },
+    {
+      "id": "P038",
+      "stage": "rl_reward_source_variants",
+      "title": "代码奖励源按prompt去重遗漏测试及判定变体",
+      "status": "SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING",
+      "symptom": "TACO25443原始处理事件对应SQLite24835唯一对话，相差608。534个重复prompt组中440组有效测试序列化不同，44组candidate/review判定不同。V2已选涉及90条RL train、3条validation，其中19/1条来自混合判定组；尚无正式RL训练。",
+      "root_cause": "prepare_code_rewards.py对完整messages设UNIQUE并INSERT OR IGNORE，但逐行输出保留所有原始事件；下游只消费SQLite首条，未携带其它重复记录的reward asset、判定与来源。相同prompt不足以证明奖励测试等价；不同测试也不自动证明语义矛盾。",
+      "action": "源重建保留全部变体；TACO24835唯一中440组review，99原candidate降review，最终3122candidate/21713review；APPS/MBPP5464唯一，701candidate不变。consumer强制重建marker/DB和输出SHA/计数；有效contract包含stdio tests或MBPP assertions+setup。跨源canonical不同奖励和已有冲突族也隔离，审计独立从全部来源重建索引及复核选中asset。V3新curation+audit已启动，不自动release。",
+      "validation": "12项CPU反例通过，包括测试冲突、判定冲突、仅reference不同不误当测试冲突、完整来源保留、旧SQLite与原始输出身份/计数、文件/path/预算及WAL检查。真实重建PID749097/startticks1165404764于04:18启动，结果待核验。早期影响诊断错误地仅按file-local source_row联接，发现mixed计数超过组上限后作废v1；v2以source_file+row及asset核验得到93条。第一次worker在输出前保守拒绝0字节WAL，旧源码及失败日志保留；非空WAL仍拒绝，空WAL也绑定stat并重核源数据库SHA。 v3在171条处误把8MiB行限制用于外部asset而失败；盘点43个asset超8MiB，最大49033960字节，新v4分开64MiB外部asset与8MiB记录预算，RSS2GiB/原内存门槛/代码执行限制不变。 当前最终163项SFT/RL v15通过，含14项源/选中/跨源门禁；14项独立重建工具控制另计，旧9/10/12不累计。TACO真实源04:31完成，旧源码Git b316383绑定09a971；APPS首attempt因漏MBPP assertions/setup格式失败，保留后新v3于04:48完成。新共享helper绑定两类contract，独立全源25517canonical族/452隔离。V3 owner758333、curation758335于04:56启动，终态审计待完成。",
+      "reusable_rule": "分别对账raw事件、唯一记录和最终选中记录。RL同prompt去重要显式保留reward定义、判定及来源变体；冲突先隔离。行号必须与source file/revision组合，禁止仅凭局部row id跨分片联接。",
+      "evidence": [
+        "report/metrics/taco_duplicate_reward_variants_20261205_v2.json",
+        "report/metrics/code_reward_variant_cpu_20261205_v4.json",
+        "tools/reconcile_code_reward_variants.py",
+        "data/posttrain/release_blockers/code-reward-variants-20261205-v1.json",
+        "report/metrics/taco_reward_variant_reconciliation_20261205_v4.json",
+        "report/metrics/code_reward_variant_reconciliation_20261205_v3.json",
+        "report/metrics/reconciled_code_source_family_index_20261205_v1.json",
+        "sft/src/yuformer_sft/reward_sources.py"
       ]
     }
   ],

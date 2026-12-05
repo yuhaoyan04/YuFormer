@@ -875,10 +875,10 @@
     "updated_at": "2026-12-04T15:50:28.660458+00:00"
   },
   "cpu_tests": {
-    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q sft/tests rl/tests",
-    "duration_seconds": 55.25,
-    "passed": 145,
-    "qualification_sha256": "958c19a8af24fa77bae26eccb299d5177769a6b6bb3f0eca59bc0da6892485b4",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q --tb=short sft/tests rl/tests",
+    "duration_seconds": 54.96,
+    "passed": 163,
+    "qualification_sha256": "43b773a70e17a716b2efbdc52a86530910f30cd74518511a33d10fe60d53913c",
     "warnings": [
       "Known CPU Flex unfused forward warning; GPU backward not qualified."
     ]
@@ -2069,18 +2069,345 @@
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
     "updated_at": "2026-12-04T13:18:36.448494+00:00"
   },
-  "expanded_candidate_contract_audit": null,
+  "expanded_candidate_contract_audit": {
+    "assistant_targets": {
+      "rl/apps_train/test": 0,
+      "rl/apps_train/train": 0,
+      "rl/apps_train/validation": 0,
+      "rl/dapo_math/test": 0,
+      "rl/dapo_math/train": 0,
+      "rl/dapo_math/validation": 0,
+      "rl/mbpp_train/test": 0,
+      "rl/mbpp_train/train": 0,
+      "rl/mbpp_train/validation": 0,
+      "rl/taco_train/test": 0,
+      "rl/taco_train/train": 0,
+      "rl/taco_train/validation": 0,
+      "sft/alpaca_zh/test": 31787,
+      "sft/alpaca_zh/train": 6489508,
+      "sft/alpaca_zh/validation": 32409,
+      "sft/belle_zh/test": 39277,
+      "sft/belle_zh/train": 7546176,
+      "sft/belle_zh/validation": 39838,
+      "sft/infinity/test": 316579,
+      "sft/infinity/train": 50148636,
+      "sft/infinity/validation": 312974,
+      "sft/infinity_core/test": 179007,
+      "sft/infinity_core/train": 57744819,
+      "sft/infinity_core/validation": 198185,
+      "sft/infinity_gen/test": 335159,
+      "sft/infinity_gen/train": 153431401,
+      "sft/infinity_gen/validation": 319337,
+      "sft/longwriter/test": 135421,
+      "sft/longwriter/train": 24007021,
+      "sft/longwriter/validation": 126609,
+      "sft/opencoder/test": 191689,
+      "sft/opencoder/train": 76238924,
+      "sft/opencoder/validation": 191439,
+      "sft/openr1_math/test": 1685623,
+      "sft/openr1_math/train": 334302705,
+      "sft/openr1_math/validation": 1656475,
+      "sft/openthoughts/test": 2864940,
+      "sft/openthoughts/train": 574509364,
+      "sft/openthoughts/validation": 2844815,
+      "sft/smoltalk/test": 480433,
+      "sft/smoltalk/train": 320268062,
+      "sft/smoltalk/validation": 427099,
+      "sft/ultrachat/test": 467714,
+      "sft/ultrachat/train": 145520264,
+      "sft/ultrachat/validation": 507591
+    },
+    "checked_at": "2026-12-05T04:22:56.481291+00:00",
+    "cohorts": {
+      "rl/apps_train/code/en_or_other/test": 1,
+      "rl/apps_train/code/en_or_other/train": 193,
+      "rl/apps_train/code/en_or_other/validation": 3,
+      "rl/dapo_math/math/en_or_other/test": 98,
+      "rl/dapo_math/math/en_or_other/train": 13910,
+      "rl/dapo_math/math/en_or_other/validation": 92,
+      "rl/dapo_math/math/zh/test": 13,
+      "rl/dapo_math/math/zh/train": 2405,
+      "rl/dapo_math/math/zh/validation": 17,
+      "rl/mbpp_train/code/en_or_other/test": 91,
+      "rl/mbpp_train/code/en_or_other/train": 352,
+      "rl/mbpp_train/code/en_or_other/validation": 5,
+      "rl/taco_train/code/en_or_other/test": 24,
+      "rl/taco_train/code/en_or_other/train": 2392,
+      "rl/taco_train/code/en_or_other/validation": 29,
+      "sft/alpaca_zh/code/en_or_other/test": 1,
+      "sft/alpaca_zh/code/en_or_other/train": 8,
+      "sft/alpaca_zh/code/zh/train": 41,
+      "sft/alpaca_zh/instruction/en_or_other/test": 14,
+      "sft/alpaca_zh/instruction/en_or_other/train": 2154,
+      "sft/alpaca_zh/instruction/en_or_other/validation": 11,
+      "sft/alpaca_zh/instruction/zh/test": 215,
+      "sft/alpaca_zh/instruction/zh/train": 42452,
+      "sft/alpaca_zh/instruction/zh/validation": 207,
+      "sft/alpaca_zh/math/en_or_other/train": 20,
+      "sft/alpaca_zh/math/zh/test": 2,
+      "sft/alpaca_zh/math/zh/train": 325,
+      "sft/alpaca_zh/math/zh/validation": 3,
+      "sft/belle_zh/code/en_or_other/train": 7,
+      "sft/belle_zh/code/zh/test": 1,
+      "sft/belle_zh/code/zh/train": 229,
+      "sft/belle_zh/instruction/en_or_other/test": 26,
+      "sft/belle_zh/instruction/en_or_other/train": 4311,
+      "sft/belle_zh/instruction/en_or_other/validation": 24,
+      "sft/belle_zh/instruction/zh/test": 482,
+      "sft/belle_zh/instruction/zh/train": 94770,
+      "sft/belle_zh/instruction/zh/validation": 486,
+      "sft/belle_zh/math/en_or_other/train": 144,
+      "sft/belle_zh/math/zh/test": 3,
+      "sft/belle_zh/math/zh/train": 539,
+      "sft/belle_zh/math/zh/validation": 2,
+      "sft/infinity/code/en_or_other/test": 33,
+      "sft/infinity/code/en_or_other/train": 3006,
+      "sft/infinity/code/en_or_other/validation": 22,
+      "sft/infinity/code/zh/train": 21,
+      "sft/infinity/instruction/en_or_other/test": 442,
+      "sft/infinity/instruction/en_or_other/train": 72312,
+      "sft/infinity/instruction/en_or_other/validation": 463,
+      "sft/infinity/instruction/zh/test": 17,
+      "sft/infinity/instruction/zh/train": 1496,
+      "sft/infinity/instruction/zh/validation": 9,
+      "sft/infinity/math/en_or_other/test": 20,
+      "sft/infinity/math/en_or_other/train": 3150,
+      "sft/infinity/math/en_or_other/validation": 19,
+      "sft/infinity/math/zh/train": 15,
+      "sft/infinity_core/code/en_or_other/test": 75,
+      "sft/infinity_core/code/en_or_other/train": 28919,
+      "sft/infinity_core/code/en_or_other/validation": 62,
+      "sft/infinity_core/code/zh/train": 251,
+      "sft/infinity_core/instruction/en_or_other/test": 379,
+      "sft/infinity_core/instruction/en_or_other/train": 148182,
+      "sft/infinity_core/instruction/en_or_other/validation": 391,
+      "sft/infinity_core/instruction/zh/test": 37,
+      "sft/infinity_core/instruction/zh/train": 16143,
+      "sft/infinity_core/instruction/zh/validation": 50,
+      "sft/infinity_core/math/en_or_other/test": 22,
+      "sft/infinity_core/math/en_or_other/train": 6086,
+      "sft/infinity_core/math/en_or_other/validation": 16,
+      "sft/infinity_core/math/zh/test": 1,
+      "sft/infinity_core/math/zh/train": 419,
+      "sft/infinity_gen/code/en_or_other/test": 14,
+      "sft/infinity_gen/code/en_or_other/train": 6706,
+      "sft/infinity_gen/code/en_or_other/validation": 13,
+      "sft/infinity_gen/code/zh/test": 2,
+      "sft/infinity_gen/code/zh/train": 599,
+      "sft/infinity_gen/code/zh/validation": 4,
+      "sft/infinity_gen/instruction/en_or_other/test": 287,
+      "sft/infinity_gen/instruction/en_or_other/train": 139493,
+      "sft/infinity_gen/instruction/en_or_other/validation": 280,
+      "sft/infinity_gen/instruction/zh/test": 198,
+      "sft/infinity_gen/instruction/zh/train": 96718,
+      "sft/infinity_gen/instruction/zh/validation": 207,
+      "sft/infinity_gen/math/en_or_other/test": 12,
+      "sft/infinity_gen/math/en_or_other/train": 5751,
+      "sft/infinity_gen/math/en_or_other/validation": 10,
+      "sft/infinity_gen/math/zh/test": 2,
+      "sft/infinity_gen/math/zh/train": 733,
+      "sft/infinity_gen/math/zh/validation": 1,
+      "sft/longwriter/code/en_or_other/train": 35,
+      "sft/longwriter/code/zh/train": 2,
+      "sft/longwriter/instruction/en_or_other/test": 12,
+      "sft/longwriter/instruction/en_or_other/train": 1521,
+      "sft/longwriter/instruction/en_or_other/validation": 6,
+      "sft/longwriter/instruction/zh/test": 20,
+      "sft/longwriter/instruction/zh/train": 3350,
+      "sft/longwriter/instruction/zh/validation": 25,
+      "sft/longwriter/math/en_or_other/train": 12,
+      "sft/longwriter/math/zh/train": 38,
+      "sft/opencoder/code/en_or_other/test": 510,
+      "sft/opencoder/code/en_or_other/train": 199523,
+      "sft/opencoder/code/en_or_other/validation": 510,
+      "sft/opencoder/code/zh/test": 2,
+      "sft/opencoder/code/zh/train": 477,
+      "sft/opencoder/code/zh/validation": 2,
+      "sft/openr1_math/math/en_or_other/test": 309,
+      "sft/openr1_math/math/en_or_other/train": 59593,
+      "sft/openr1_math/math/en_or_other/validation": 306,
+      "sft/openr1_math/math/zh/test": 2,
+      "sft/openr1_math/math/zh/train": 407,
+      "sft/openr1_math/math/zh/validation": 2,
+      "sft/openthoughts/code/en_or_other/test": 2,
+      "sft/openthoughts/code/en_or_other/train": 448,
+      "sft/openthoughts/math/en_or_other/test": 199,
+      "sft/openthoughts/math/en_or_other/train": 39728,
+      "sft/openthoughts/math/en_or_other/validation": 199,
+      "sft/openthoughts/math/zh/train": 8,
+      "sft/openthoughts/reasoning/en_or_other/test": 254,
+      "sft/openthoughts/reasoning/en_or_other/train": 49376,
+      "sft/openthoughts/reasoning/en_or_other/validation": 260,
+      "sft/openthoughts/reasoning/zh/train": 17,
+      "sft/openthoughts/science/en_or_other/test": 3,
+      "sft/openthoughts/science/en_or_other/train": 423,
+      "sft/openthoughts/science/en_or_other/validation": 3,
+      "sft/smoltalk/code/en_or_other/test": 64,
+      "sft/smoltalk/code/en_or_other/train": 40290,
+      "sft/smoltalk/code/en_or_other/validation": 60,
+      "sft/smoltalk/code/zh/train": 4,
+      "sft/smoltalk/code/zh/validation": 1,
+      "sft/smoltalk/instruction/en_or_other/test": 363,
+      "sft/smoltalk/instruction/en_or_other/train": 256608,
+      "sft/smoltalk/instruction/en_or_other/validation": 368,
+      "sft/smoltalk/instruction/zh/train": 10,
+      "sft/smoltalk/math/en_or_other/test": 58,
+      "sft/smoltalk/math/en_or_other/train": 36128,
+      "sft/smoltalk/math/en_or_other/validation": 54,
+      "sft/smoltalk/math/zh/train": 1,
+      "sft/smoltalk/reasoning/en_or_other/test": 27,
+      "sft/smoltalk/reasoning/en_or_other/train": 16959,
+      "sft/smoltalk/reasoning/en_or_other/validation": 29,
+      "sft/ultrachat/code/en_or_other/test": 10,
+      "sft/ultrachat/code/en_or_other/train": 2063,
+      "sft/ultrachat/code/en_or_other/validation": 10,
+      "sft/ultrachat/code/zh/train": 2,
+      "sft/ultrachat/instruction/en_or_other/test": 496,
+      "sft/ultrachat/instruction/en_or_other/train": 145988,
+      "sft/ultrachat/instruction/en_or_other/validation": 493,
+      "sft/ultrachat/instruction/zh/train": 64,
+      "sft/ultrachat/math/en_or_other/test": 6,
+      "sft/ultrachat/math/en_or_other/train": 1882,
+      "sft/ultrachat/math/en_or_other/validation": 9,
+      "sft/ultrachat/math/zh/train": 1
+    },
+    "counts": {
+      "rl.test": 227,
+      "rl.train": 19252,
+      "rl.validation": 146,
+      "rows": 1558822,
+      "sft.test": 4622,
+      "sft.train": 1529958,
+      "sft.validation": 4617
+    },
+    "curation_status_sha256": "bddf6e48519600624a06b0344d79ee067d93b224bdeb599ff3a4b441dd65a37f",
+    "remaining_gates": [
+      "semantic/content and broader near-duplicate review",
+      "packed stream qualification",
+      "full-size GPU parity/throughput/native SIGKILL resume"
+    ],
+    "reservation_roster_status_sha256": "31fd8945bb840973fad54223229a649c2f272c7ae983153698cc0cc9904a8817",
+    "schema_sha256": "eee8125e790d9109587c3f601d8dc2e5a36877aa7ed9af720941f28ca8a84cc2",
+    "scope": "Full selected schema/identity/count/message state/canonical split/reservation check, full RL prompt counts, stratified SFT count sample and integer metadata check. Full SFT token counts are recomputed during packing. Same declared task-matching policy, not independent semantic/paraphrase contamination proof.",
+    "serialized_tokens": {
+      "rl/apps_train/test": 422,
+      "rl/apps_train/train": 109374,
+      "rl/apps_train/validation": 1932,
+      "rl/dapo_math/test": 16587,
+      "rl/dapo_math/train": 2534576,
+      "rl/dapo_math/validation": 17126,
+      "rl/mbpp_train/test": 3372,
+      "rl/mbpp_train/train": 13163,
+      "rl/mbpp_train/validation": 193,
+      "rl/taco_train/test": 11351,
+      "rl/taco_train/train": 1225741,
+      "rl/taco_train/validation": 17313,
+      "sft/alpaca_zh/test": 37127,
+      "sft/alpaca_zh/train": 7502253,
+      "sft/alpaca_zh/validation": 37581,
+      "sft/belle_zh/test": 62098,
+      "sft/belle_zh/train": 11963795,
+      "sft/belle_zh/validation": 61985,
+      "sft/infinity/test": 378156,
+      "sft/infinity/train": 60470756,
+      "sft/infinity/validation": 386912,
+      "sft/infinity_core/test": 259304,
+      "sft/infinity_core/train": 86374155,
+      "sft/infinity_core/validation": 300492,
+      "sft/infinity_gen/test": 454944,
+      "sft/infinity_gen/train": 204171741,
+      "sft/infinity_gen/validation": 446255,
+      "sft/longwriter/test": 141978,
+      "sft/longwriter/train": 25373651,
+      "sft/longwriter/validation": 130762,
+      "sft/opencoder/test": 317583,
+      "sft/opencoder/train": 125780362,
+      "sft/opencoder/validation": 315500,
+      "sft/openr1_math/test": 1714120,
+      "sft/openr1_math/train": 339973604,
+      "sft/openr1_math/validation": 1685087,
+      "sft/openthoughts/test": 2919754,
+      "sft/openthoughts/train": 585760118,
+      "sft/openthoughts/validation": 2903723,
+      "sft/smoltalk/test": 614415,
+      "sft/smoltalk/train": 409092958,
+      "sft/smoltalk/validation": 557803,
+      "sft/ultrachat/test": 617442,
+      "sft/ultrachat/train": 186764940,
+      "sft/ultrachat/validation": 654272
+    },
+    "sft_token_count_samples": {
+      "alpaca_zh/8k/test": 8,
+      "alpaca_zh/8k/train": 55,
+      "alpaca_zh/8k/validation": 8,
+      "belle_zh/8k/test": 9,
+      "belle_zh/8k/train": 113,
+      "belle_zh/8k/validation": 8,
+      "infinity/32k/train": 8,
+      "infinity/32k/validation": 1,
+      "infinity/8k/test": 8,
+      "infinity/8k/train": 88,
+      "infinity/8k/validation": 8,
+      "infinity_core/32k/test": 2,
+      "infinity_core/32k/train": 8,
+      "infinity_core/32k/validation": 7,
+      "infinity_core/8k/test": 9,
+      "infinity_core/8k/train": 210,
+      "infinity_core/8k/validation": 8,
+      "infinity_gen/32k/test": 3,
+      "infinity_gen/32k/train": 8,
+      "infinity_gen/32k/validation": 3,
+      "infinity_gen/8k/test": 9,
+      "infinity_gen/8k/train": 256,
+      "infinity_gen/8k/validation": 9,
+      "longwriter/32k/test": 1,
+      "longwriter/32k/train": 8,
+      "longwriter/32k/validation": 1,
+      "longwriter/8k/test": 8,
+      "longwriter/8k/train": 11,
+      "longwriter/8k/validation": 8,
+      "opencoder/8k/test": 8,
+      "opencoder/8k/train": 217,
+      "opencoder/8k/validation": 8,
+      "openr1_math/32k/test": 8,
+      "openr1_math/32k/train": 24,
+      "openr1_math/32k/validation": 9,
+      "openr1_math/8k/test": 8,
+      "openr1_math/8k/train": 58,
+      "openr1_math/8k/validation": 8,
+      "openthoughts/32k/test": 8,
+      "openthoughts/32k/train": 28,
+      "openthoughts/32k/validation": 8,
+      "openthoughts/8k/test": 8,
+      "openthoughts/8k/train": 75,
+      "openthoughts/8k/validation": 8,
+      "smoltalk/8k/test": 9,
+      "smoltalk/8k/train": 355,
+      "smoltalk/8k/validation": 9,
+      "ultrachat/8k/test": 8,
+      "ultrachat/8k/train": 150,
+      "ultrachat/8k/validation": 8
+    },
+    "source_pins": {
+      "sft/scripts/audit_curated_candidates.py": "7d0d41d9fdc33956fab5d0d062f55f2fa3d6237068c35b92c98c186f7d077e2a",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda"
+    },
+    "status": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e"
+  },
   "expanded_candidate_pipeline": {
-    "current_stage": "curation",
+    "current_stage": "contract_audit",
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 359316815872,
+      "clean_inactive_file_bytes": 311699742720,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 38078246912,
+      "effective_headroom_bytes": 56421212160,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 20898377728,
+      "raw_headroom_bytes": 39241342976,
       "under_oom": false,
-      "usage_bytes": 1929101619200,
+      "usage_bytes": 1910758653952,
       "version": 1
     },
     "pid": 3684945,
@@ -2112,7 +2439,37 @@
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192"
     },
     "stages": {
+      "contract_audit": {
+        "artifact_sha256": "feaafa5203c2929a1b2eb35d2944fd210e01d7f4e46fea600a87da22d05df06c",
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/audit_curated_candidates.py",
+          "--corpus",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261204-v2",
+          "--roster",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/question-reservations-20261204-v2",
+          "--schema",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/schemas/posttrain_curated.schema.json",
+          "--tokenizer",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+          "--scratch",
+          "/opt/yuformer-posttrain-scratch/extension-20261204-v2/audit",
+          "--out",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261204-v2.contract-audit.json"
+        ],
+        "completed_at": "2026-12-05T04:22:56.834132+00:00",
+        "dependency_sha256": {
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261204-v2/curation_status.json": "bddf6e48519600624a06b0344d79ee067d93b224bdeb599ff3a4b441dd65a37f"
+        },
+        "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/contract_audit.log",
+        "pid": 748339,
+        "process_start_ticks": 1165314244,
+        "returncode": 0,
+        "started_at": "2026-12-05T04:03:07.429093+00:00",
+        "status": "PASS_CANDIDATE_STAGE"
+      },
       "curation": {
+        "artifact_sha256": "bddf6e48519600624a06b0344d79ee067d93b224bdeb599ff3a4b441dd65a37f",
         "command": [
           "/opt/yuformer-torchtitan/bin/python",
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/curate_posttrain_dataset.py",
@@ -2123,6 +2480,7 @@
           "--scratch",
           "/opt/yuformer-posttrain-scratch/extension-20261204-v2/selection"
         ],
+        "completed_at": "2026-12-05T03:34:02.570500+00:00",
         "dependency_sha256": {
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/global-20261204-v2/merge_status.json": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
           "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reward-prepared-20261204-v1/preparation_status.json": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9"
@@ -2130,8 +2488,9 @@
         "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/curation.log",
         "pid": 741634,
         "process_start_ticks": 1164123134,
+        "returncode": 0,
         "started_at": "2026-12-05T00:44:36.324137+00:00",
-        "status": "RUNNING"
+        "status": "PASS_CANDIDATE_STAGE"
       },
       "global_merge": {
         "artifact_sha256": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
@@ -2169,10 +2528,74 @@
       }
     },
     "started_at": "2026-12-04T17:08:40.685299+00:00",
-    "status": "RUNNING_CPU_CANDIDATE_STAGE",
-    "updated_at": "2026-12-05T01:26:43.229345+00:00"
+    "status": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+    "updated_at": "2026-12-05T04:22:56.834190+00:00"
   },
   "expanded_curated_pool": {
+    "assistant_targets": {
+      "rl/initial8k/test/apps_train": 0,
+      "rl/initial8k/test/dapo_math": 0,
+      "rl/initial8k/test/mbpp_train": 0,
+      "rl/initial8k/test/taco_train": 0,
+      "rl/initial8k/train/apps_train": 0,
+      "rl/initial8k/train/dapo_math": 0,
+      "rl/initial8k/train/mbpp_train": 0,
+      "rl/initial8k/train/taco_train": 0,
+      "rl/initial8k/validation/apps_train": 0,
+      "rl/initial8k/validation/dapo_math": 0,
+      "rl/initial8k/validation/mbpp_train": 0,
+      "rl/initial8k/validation/taco_train": 0,
+      "sft/32k/test/infinity_core": 17926,
+      "sft/32k/test/infinity_gen": 12346,
+      "sft/32k/test/longwriter": 11645,
+      "sft/32k/test/openr1_math": 738407,
+      "sft/32k/test/openthoughts": 1519407,
+      "sft/32k/train/infinity": 208629,
+      "sft/32k/train/infinity_core": 1474972,
+      "sft/32k/train/infinity_gen": 303186,
+      "sft/32k/train/longwriter": 6045635,
+      "sft/32k/train/openr1_math": 149420158,
+      "sft/32k/train/openthoughts": 329959595,
+      "sft/32k/validation/infinity": 889,
+      "sft/32k/validation/infinity_core": 46791,
+      "sft/32k/validation/infinity_gen": 7881,
+      "sft/32k/validation/longwriter": 9318,
+      "sft/32k/validation/openr1_math": 731200,
+      "sft/32k/validation/openthoughts": 1477076,
+      "sft/8k/test/alpaca_zh": 31787,
+      "sft/8k/test/belle_zh": 39277,
+      "sft/8k/test/infinity": 316579,
+      "sft/8k/test/infinity_core": 161081,
+      "sft/8k/test/infinity_gen": 322813,
+      "sft/8k/test/longwriter": 123776,
+      "sft/8k/test/opencoder": 191689,
+      "sft/8k/test/openr1_math": 947216,
+      "sft/8k/test/openthoughts": 1345533,
+      "sft/8k/test/smoltalk": 480433,
+      "sft/8k/test/ultrachat": 467714,
+      "sft/8k/train/alpaca_zh": 6489508,
+      "sft/8k/train/belle_zh": 7546176,
+      "sft/8k/train/infinity": 49940007,
+      "sft/8k/train/infinity_core": 56269847,
+      "sft/8k/train/infinity_gen": 153128215,
+      "sft/8k/train/longwriter": 17961386,
+      "sft/8k/train/opencoder": 76238924,
+      "sft/8k/train/openr1_math": 184882547,
+      "sft/8k/train/openthoughts": 244549769,
+      "sft/8k/train/smoltalk": 320268062,
+      "sft/8k/train/ultrachat": 145520264,
+      "sft/8k/validation/alpaca_zh": 32409,
+      "sft/8k/validation/belle_zh": 39838,
+      "sft/8k/validation/infinity": 312085,
+      "sft/8k/validation/infinity_core": 151394,
+      "sft/8k/validation/infinity_gen": 311456,
+      "sft/8k/validation/longwriter": 117291,
+      "sft/8k/validation/opencoder": 191439,
+      "sft/8k/validation/openr1_math": 925275,
+      "sft/8k/validation/openthoughts": 1367739,
+      "sft/8k/validation/smoltalk": 427099,
+      "sft/8k/validation/ultrachat": 507591
+    },
     "benchmark_counts": {
       "apps_eval": 5000,
       "arc_eval": 4417,
@@ -2800,15 +3223,833 @@
         "source": "mmlu_pro_eval"
       }
     ],
+    "cohorts": {
+      "rl/initial8k/test/apps_train/code/en_or_other": 1,
+      "rl/initial8k/test/dapo_math/math/en_or_other": 98,
+      "rl/initial8k/test/dapo_math/math/zh": 13,
+      "rl/initial8k/test/mbpp_train/code/en_or_other": 91,
+      "rl/initial8k/test/taco_train/code/en_or_other": 24,
+      "rl/initial8k/train/apps_train/code/en_or_other": 193,
+      "rl/initial8k/train/dapo_math/math/en_or_other": 13910,
+      "rl/initial8k/train/dapo_math/math/zh": 2405,
+      "rl/initial8k/train/mbpp_train/code/en_or_other": 352,
+      "rl/initial8k/train/taco_train/code/en_or_other": 2392,
+      "rl/initial8k/validation/apps_train/code/en_or_other": 3,
+      "rl/initial8k/validation/dapo_math/math/en_or_other": 92,
+      "rl/initial8k/validation/dapo_math/math/zh": 17,
+      "rl/initial8k/validation/mbpp_train/code/en_or_other": 5,
+      "rl/initial8k/validation/taco_train/code/en_or_other": 29,
+      "sft/32k/test/infinity_core/instruction/en_or_other": 2,
+      "sft/32k/test/infinity_gen/code/en_or_other": 1,
+      "sft/32k/test/infinity_gen/instruction/en_or_other": 2,
+      "sft/32k/test/longwriter/instruction/zh": 1,
+      "sft/32k/test/openr1_math/math/en_or_other": 67,
+      "sft/32k/test/openr1_math/math/zh": 1,
+      "sft/32k/test/openthoughts/math/en_or_other": 60,
+      "sft/32k/test/openthoughts/reasoning/en_or_other": 57,
+      "sft/32k/test/openthoughts/science/en_or_other": 2,
+      "sft/32k/train/infinity/code/en_or_other": 6,
+      "sft/32k/train/infinity/instruction/en_or_other": 15,
+      "sft/32k/train/infinity/instruction/zh": 1,
+      "sft/32k/train/infinity/math/en_or_other": 6,
+      "sft/32k/train/infinity_core/code/en_or_other": 29,
+      "sft/32k/train/infinity_core/code/zh": 2,
+      "sft/32k/train/infinity_core/instruction/en_or_other": 103,
+      "sft/32k/train/infinity_core/instruction/zh": 7,
+      "sft/32k/train/infinity_core/math/en_or_other": 19,
+      "sft/32k/train/infinity_core/math/zh": 1,
+      "sft/32k/train/infinity_gen/code/en_or_other": 55,
+      "sft/32k/train/infinity_gen/code/zh": 1,
+      "sft/32k/train/infinity_gen/instruction/en_or_other": 73,
+      "sft/32k/train/infinity_gen/instruction/zh": 1,
+      "sft/32k/train/infinity_gen/math/en_or_other": 14,
+      "sft/32k/train/infinity_gen/math/zh": 2,
+      "sft/32k/train/longwriter/code/en_or_other": 14,
+      "sft/32k/train/longwriter/code/zh": 1,
+      "sft/32k/train/longwriter/instruction/en_or_other": 222,
+      "sft/32k/train/longwriter/instruction/zh": 303,
+      "sft/32k/train/longwriter/math/en_or_other": 7,
+      "sft/32k/train/longwriter/math/zh": 12,
+      "sft/32k/train/openr1_math/math/en_or_other": 13003,
+      "sft/32k/train/openr1_math/math/zh": 94,
+      "sft/32k/train/openthoughts/code/en_or_other": 110,
+      "sft/32k/train/openthoughts/math/en_or_other": 13706,
+      "sft/32k/train/openthoughts/math/zh": 5,
+      "sft/32k/train/openthoughts/reasoning/en_or_other": 11664,
+      "sft/32k/train/openthoughts/reasoning/zh": 8,
+      "sft/32k/train/openthoughts/science/en_or_other": 42,
+      "sft/32k/validation/infinity/instruction/en_or_other": 1,
+      "sft/32k/validation/infinity_core/code/en_or_other": 1,
+      "sft/32k/validation/infinity_core/instruction/en_or_other": 5,
+      "sft/32k/validation/infinity_core/instruction/zh": 1,
+      "sft/32k/validation/infinity_gen/code/en_or_other": 1,
+      "sft/32k/validation/infinity_gen/instruction/en_or_other": 2,
+      "sft/32k/validation/longwriter/instruction/zh": 1,
+      "sft/32k/validation/openr1_math/math/en_or_other": 62,
+      "sft/32k/validation/openr1_math/math/zh": 1,
+      "sft/32k/validation/openthoughts/math/en_or_other": 51,
+      "sft/32k/validation/openthoughts/reasoning/en_or_other": 62,
+      "sft/8k/test/alpaca_zh/code/en_or_other": 1,
+      "sft/8k/test/alpaca_zh/instruction/en_or_other": 14,
+      "sft/8k/test/alpaca_zh/instruction/zh": 215,
+      "sft/8k/test/alpaca_zh/math/zh": 2,
+      "sft/8k/test/belle_zh/code/zh": 1,
+      "sft/8k/test/belle_zh/instruction/en_or_other": 26,
+      "sft/8k/test/belle_zh/instruction/zh": 482,
+      "sft/8k/test/belle_zh/math/zh": 3,
+      "sft/8k/test/infinity/code/en_or_other": 33,
+      "sft/8k/test/infinity/instruction/en_or_other": 442,
+      "sft/8k/test/infinity/instruction/zh": 17,
+      "sft/8k/test/infinity/math/en_or_other": 20,
+      "sft/8k/test/infinity_core/code/en_or_other": 75,
+      "sft/8k/test/infinity_core/instruction/en_or_other": 377,
+      "sft/8k/test/infinity_core/instruction/zh": 37,
+      "sft/8k/test/infinity_core/math/en_or_other": 22,
+      "sft/8k/test/infinity_core/math/zh": 1,
+      "sft/8k/test/infinity_gen/code/en_or_other": 13,
+      "sft/8k/test/infinity_gen/code/zh": 2,
+      "sft/8k/test/infinity_gen/instruction/en_or_other": 285,
+      "sft/8k/test/infinity_gen/instruction/zh": 198,
+      "sft/8k/test/infinity_gen/math/en_or_other": 12,
+      "sft/8k/test/infinity_gen/math/zh": 2,
+      "sft/8k/test/longwriter/instruction/en_or_other": 12,
+      "sft/8k/test/longwriter/instruction/zh": 19,
+      "sft/8k/test/opencoder/code/en_or_other": 510,
+      "sft/8k/test/opencoder/code/zh": 2,
+      "sft/8k/test/openr1_math/math/en_or_other": 242,
+      "sft/8k/test/openr1_math/math/zh": 1,
+      "sft/8k/test/openthoughts/code/en_or_other": 2,
+      "sft/8k/test/openthoughts/math/en_or_other": 139,
+      "sft/8k/test/openthoughts/reasoning/en_or_other": 197,
+      "sft/8k/test/openthoughts/science/en_or_other": 1,
+      "sft/8k/test/smoltalk/code/en_or_other": 64,
+      "sft/8k/test/smoltalk/instruction/en_or_other": 363,
+      "sft/8k/test/smoltalk/math/en_or_other": 58,
+      "sft/8k/test/smoltalk/reasoning/en_or_other": 27,
+      "sft/8k/test/ultrachat/code/en_or_other": 10,
+      "sft/8k/test/ultrachat/instruction/en_or_other": 496,
+      "sft/8k/test/ultrachat/math/en_or_other": 6,
+      "sft/8k/train/alpaca_zh/code/en_or_other": 8,
+      "sft/8k/train/alpaca_zh/code/zh": 41,
+      "sft/8k/train/alpaca_zh/instruction/en_or_other": 2154,
+      "sft/8k/train/alpaca_zh/instruction/zh": 42452,
+      "sft/8k/train/alpaca_zh/math/en_or_other": 20,
+      "sft/8k/train/alpaca_zh/math/zh": 325,
+      "sft/8k/train/belle_zh/code/en_or_other": 7,
+      "sft/8k/train/belle_zh/code/zh": 229,
+      "sft/8k/train/belle_zh/instruction/en_or_other": 4311,
+      "sft/8k/train/belle_zh/instruction/zh": 94770,
+      "sft/8k/train/belle_zh/math/en_or_other": 144,
+      "sft/8k/train/belle_zh/math/zh": 539,
+      "sft/8k/train/infinity/code/en_or_other": 3000,
+      "sft/8k/train/infinity/code/zh": 21,
+      "sft/8k/train/infinity/instruction/en_or_other": 72297,
+      "sft/8k/train/infinity/instruction/zh": 1495,
+      "sft/8k/train/infinity/math/en_or_other": 3144,
+      "sft/8k/train/infinity/math/zh": 15,
+      "sft/8k/train/infinity_core/code/en_or_other": 28890,
+      "sft/8k/train/infinity_core/code/zh": 249,
+      "sft/8k/train/infinity_core/instruction/en_or_other": 148079,
+      "sft/8k/train/infinity_core/instruction/zh": 16136,
+      "sft/8k/train/infinity_core/math/en_or_other": 6067,
+      "sft/8k/train/infinity_core/math/zh": 418,
+      "sft/8k/train/infinity_gen/code/en_or_other": 6651,
+      "sft/8k/train/infinity_gen/code/zh": 598,
+      "sft/8k/train/infinity_gen/instruction/en_or_other": 139420,
+      "sft/8k/train/infinity_gen/instruction/zh": 96717,
+      "sft/8k/train/infinity_gen/math/en_or_other": 5737,
+      "sft/8k/train/infinity_gen/math/zh": 731,
+      "sft/8k/train/longwriter/code/en_or_other": 21,
+      "sft/8k/train/longwriter/code/zh": 1,
+      "sft/8k/train/longwriter/instruction/en_or_other": 1299,
+      "sft/8k/train/longwriter/instruction/zh": 3047,
+      "sft/8k/train/longwriter/math/en_or_other": 5,
+      "sft/8k/train/longwriter/math/zh": 26,
+      "sft/8k/train/opencoder/code/en_or_other": 199523,
+      "sft/8k/train/opencoder/code/zh": 477,
+      "sft/8k/train/openr1_math/math/en_or_other": 46590,
+      "sft/8k/train/openr1_math/math/zh": 313,
+      "sft/8k/train/openthoughts/code/en_or_other": 338,
+      "sft/8k/train/openthoughts/math/en_or_other": 26022,
+      "sft/8k/train/openthoughts/math/zh": 3,
+      "sft/8k/train/openthoughts/reasoning/en_or_other": 37712,
+      "sft/8k/train/openthoughts/reasoning/zh": 9,
+      "sft/8k/train/openthoughts/science/en_or_other": 381,
+      "sft/8k/train/smoltalk/code/en_or_other": 40290,
+      "sft/8k/train/smoltalk/code/zh": 4,
+      "sft/8k/train/smoltalk/instruction/en_or_other": 256608,
+      "sft/8k/train/smoltalk/instruction/zh": 10,
+      "sft/8k/train/smoltalk/math/en_or_other": 36128,
+      "sft/8k/train/smoltalk/math/zh": 1,
+      "sft/8k/train/smoltalk/reasoning/en_or_other": 16959,
+      "sft/8k/train/ultrachat/code/en_or_other": 2063,
+      "sft/8k/train/ultrachat/code/zh": 2,
+      "sft/8k/train/ultrachat/instruction/en_or_other": 145988,
+      "sft/8k/train/ultrachat/instruction/zh": 64,
+      "sft/8k/train/ultrachat/math/en_or_other": 1882,
+      "sft/8k/train/ultrachat/math/zh": 1,
+      "sft/8k/validation/alpaca_zh/instruction/en_or_other": 11,
+      "sft/8k/validation/alpaca_zh/instruction/zh": 207,
+      "sft/8k/validation/alpaca_zh/math/zh": 3,
+      "sft/8k/validation/belle_zh/instruction/en_or_other": 24,
+      "sft/8k/validation/belle_zh/instruction/zh": 486,
+      "sft/8k/validation/belle_zh/math/zh": 2,
+      "sft/8k/validation/infinity/code/en_or_other": 22,
+      "sft/8k/validation/infinity/instruction/en_or_other": 462,
+      "sft/8k/validation/infinity/instruction/zh": 9,
+      "sft/8k/validation/infinity/math/en_or_other": 19,
+      "sft/8k/validation/infinity_core/code/en_or_other": 61,
+      "sft/8k/validation/infinity_core/instruction/en_or_other": 386,
+      "sft/8k/validation/infinity_core/instruction/zh": 49,
+      "sft/8k/validation/infinity_core/math/en_or_other": 16,
+      "sft/8k/validation/infinity_gen/code/en_or_other": 12,
+      "sft/8k/validation/infinity_gen/code/zh": 4,
+      "sft/8k/validation/infinity_gen/instruction/en_or_other": 278,
+      "sft/8k/validation/infinity_gen/instruction/zh": 207,
+      "sft/8k/validation/infinity_gen/math/en_or_other": 10,
+      "sft/8k/validation/infinity_gen/math/zh": 1,
+      "sft/8k/validation/longwriter/instruction/en_or_other": 6,
+      "sft/8k/validation/longwriter/instruction/zh": 24,
+      "sft/8k/validation/opencoder/code/en_or_other": 510,
+      "sft/8k/validation/opencoder/code/zh": 2,
+      "sft/8k/validation/openr1_math/math/en_or_other": 244,
+      "sft/8k/validation/openr1_math/math/zh": 1,
+      "sft/8k/validation/openthoughts/math/en_or_other": 148,
+      "sft/8k/validation/openthoughts/reasoning/en_or_other": 198,
+      "sft/8k/validation/openthoughts/science/en_or_other": 3,
+      "sft/8k/validation/smoltalk/code/en_or_other": 60,
+      "sft/8k/validation/smoltalk/code/zh": 1,
+      "sft/8k/validation/smoltalk/instruction/en_or_other": 368,
+      "sft/8k/validation/smoltalk/math/en_or_other": 54,
+      "sft/8k/validation/smoltalk/reasoning/en_or_other": 29,
+      "sft/8k/validation/ultrachat/code/en_or_other": 10,
+      "sft/8k/validation/ultrachat/instruction/en_or_other": 493,
+      "sft/8k/validation/ultrachat/math/en_or_other": 9
+    },
     "config_sha256": "38c7deecfcc83b2cfd93b78586ea68283d8348e07aff8a253c8cf0938177972f",
     "counts": {
-      "decision_candidate": 1329489,
-      "decision_review": 35511,
-      "processed": 1365000,
-      "same_canonical_question_variants": 42038
+      "decision_candidate": 4885954,
+      "decision_review": 198947,
+      "family_risk_quarantined": 419,
+      "heldout_bounded_subsample": 89092,
+      "processed": 5084901,
+      "same_canonical_question_variants": 223203,
+      "selected_rl_test": 227,
+      "selected_rl_train": 19252,
+      "selected_rl_validation": 146,
+      "selected_sft_test": 4622,
+      "selected_sft_train": 1529958,
+      "selected_sft_validation": 4617,
+      "unselected_by_source_cap": 3014418
     },
+    "decision_audit_sha256": "4c2c656decc5da47b0cacbe4e0859fb4f675bbd0e473b110e950ef32f90dda7c",
     "global_pool_status_sha256": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
+    "inputs": [
+      {
+        "file": "data/posttrain/global-20261204-v2/rl.test.candidate.jsonl",
+        "rows": 89,
+        "sha256": "8d989ac0ff09bc0c02c932ccbbac332afd6fd9ef430288ba04b15dba1ee54a80"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/rl.test.review.jsonl",
+        "rows": 510,
+        "sha256": "8c68794588ea6e50a34569341120d05cc7b58231e63389254c75b63a8a4f6d9b"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/rl.train.candidate.jsonl",
+        "rows": 17140,
+        "sha256": "ed1058aa9c0f236c598454b1ce6467f042da96fa4af513d5f5cc91f0bf2407ee"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/rl.train.review.jsonl",
+        "rows": 9499,
+        "sha256": "64e739729d2e44527fa7adf851dacde7570d38cf36ebf709320952a8a69ee1ed"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/rl.validation.candidate.jsonl",
+        "rows": 96,
+        "sha256": "ec3b477a9991d630fbaefe59cee43f88606adb88740f299aa11cff98370afee9"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/rl.validation.review.jsonl",
+        "rows": 41,
+        "sha256": "0ca96ca3b9f20095173de89dec34a71e615fc8606157943eb5ae0721e45e3a23"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/sft.test.candidate.jsonl",
+        "rows": 89853,
+        "sha256": "93fd0e9646372094b52113267c77cc8ff8f4d53e508da26d1181d3f46d9c7e37"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/sft.test.review.jsonl",
+        "rows": 648,
+        "sha256": "f181b59107b8df8fb19c30c81d5c86dfb6f5978e07d943b02dc2bf6726b2281c"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/sft.train.candidate.jsonl",
+        "rows": 4842516,
+        "sha256": "946b300713e752c555b20dd6a9600dad7cf9d0d25b2850a75980068798ce3afb"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/sft.train.review.jsonl",
+        "rows": 69206,
+        "sha256": "37d41d8b9239f74727f7aedd8538dfcc55a50a0833c8311767c049dce288b9fc"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/sft.validation.candidate.jsonl",
+        "rows": 24674,
+        "sha256": "4618cac770752622656937d5d6bd7c49ed6ac9bd867d854169fa2f808a80ad60"
+      },
+      {
+        "file": "data/posttrain/global-20261204-v2/sft.validation.review.jsonl",
+        "rows": 330,
+        "sha256": "720f7899f9fe7f1d38396a5622d0cc59b3baa53fecc3bd4e19f51b1a5648dbf2"
+      },
+      {
+        "database_sha256": "fc59e7eeb4da3d57813c3d8d0765975bb57d8c4f98c1c51502d8d504fe80790b",
+        "source": "data/posttrain/code-reward-prepared-20261204-v1",
+        "status_sha256": "8b32cf5130226dae57d5578b0541ba1c5f42de58250fd16ba85877645e948b7f"
+      },
+      {
+        "database_sha256": "06721809c02f13ee2e684ffa8895dc9b89f3f3ac20f3cc0f5c582a8c9a0182d4",
+        "source": "data/posttrain/taco-reward-prepared-20261204-v1",
+        "status_sha256": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9"
+      }
+    ],
+    "outputs": {
+      "rl/initial8k/test/apps_train/part-00000.jsonl": {
+        "bytes": 4380,
+        "rows": 1,
+        "sha256": "543d350d8a96da582f9f37950f463cfc497cf0b33363746309d418da4a15367d"
+      },
+      "rl/initial8k/test/dapo_math/part-00000.jsonl": {
+        "bytes": 361262,
+        "rows": 111,
+        "sha256": "ed9d745419d082b3cdb1cb68fb3673e482f6f1c15d6f40d7b3ad6b60b6f37cc7"
+      },
+      "rl/initial8k/test/mbpp_train/part-00000.jsonl": {
+        "bytes": 252559,
+        "rows": 91,
+        "sha256": "f1bff26d88e3e5f4df8ce9e3f63c2d4fac9d743879a536fbbd44b63f2d517679"
+      },
+      "rl/initial8k/test/taco_train/part-00000.jsonl": {
+        "bytes": 107798,
+        "rows": 24,
+        "sha256": "d7dce08a312d6828162ffb1fdce87145a000e9accd8c0ce97121db9861ae8f3d"
+      },
+      "rl/initial8k/train/apps_train/part-00000.jsonl": {
+        "bytes": 926031,
+        "rows": 193,
+        "sha256": "2434383a9b7e09850d46054a2da90de1b1b447dfb3760dac585cc4f55cd42824"
+      },
+      "rl/initial8k/train/dapo_math/part-00000.jsonl": {
+        "bytes": 53459273,
+        "rows": 16315,
+        "sha256": "611d71bbc4ce928233adaf99ca1bb8058fd4bc8bc66e69e5d7b64d90baa82d97"
+      },
+      "rl/initial8k/train/mbpp_train/part-00000.jsonl": {
+        "bytes": 976173,
+        "rows": 352,
+        "sha256": "8b8f7bde3d0b1a63f47832a508d36e62fe96a5a7b0ae796f08a6beee5e2921a3"
+      },
+      "rl/initial8k/train/taco_train/part-00000.jsonl": {
+        "bytes": 11107923,
+        "rows": 2392,
+        "sha256": "4919453f3f5172e3e6edb4468650df788ab0a3ea44833d9d8944806db4e4bca7"
+      },
+      "rl/initial8k/validation/apps_train/part-00000.jsonl": {
+        "bytes": 14961,
+        "rows": 3,
+        "sha256": "33bc2cc95e01132d5b06c24b25fc5640e6c3d8d5a36a80560d766931cec7412a"
+      },
+      "rl/initial8k/validation/dapo_math/part-00000.jsonl": {
+        "bytes": 358134,
+        "rows": 109,
+        "sha256": "02245580f261f9417244e8e56d9d257fe3d2fbc6ae1493ea18047df336ecccd5"
+      },
+      "rl/initial8k/validation/mbpp_train/part-00000.jsonl": {
+        "bytes": 13913,
+        "rows": 5,
+        "sha256": "e66e618cb8ac72ed07be15d2bae57213d04a62f8959e51d7eeb015eea6aa448d"
+      },
+      "rl/initial8k/validation/taco_train/part-00000.jsonl": {
+        "bytes": 143558,
+        "rows": 29,
+        "sha256": "afaebc67a1ad44e071cdab30529b2cb0ef518c0542b7e15a20e822cf528c3d41"
+      },
+      "sft/32k/test/infinity_core/part-00000.jsonl": {
+        "bytes": 99631,
+        "rows": 2,
+        "sha256": "3faa95f800e462b5fa9e638c85420e1da3060811a76635560124789d4f4649de"
+      },
+      "sft/32k/test/infinity_gen/part-00000.jsonl": {
+        "bytes": 82150,
+        "rows": 3,
+        "sha256": "8c84cd696a7ee1a320c281bc4272871279ced54f49decce32ad4ab5db3e3c9ec"
+      },
+      "sft/32k/test/longwriter/part-00000.jsonl": {
+        "bytes": 51775,
+        "rows": 1,
+        "sha256": "5440074b18b538400316e42d47f63f3a1bf00cb2ed353ed52dd89d93d7f182d3"
+      },
+      "sft/32k/test/openr1_math/part-00000.jsonl": {
+        "bytes": 2614943,
+        "rows": 68,
+        "sha256": "be6b0dc031a18115d57228da3015e496dd57031c0c4f1bd93f4f2b9e286431b4"
+      },
+      "sft/32k/test/openthoughts/part-00000.jsonl": {
+        "bytes": 5483771,
+        "rows": 119,
+        "sha256": "9a3b09b0ee2c78ae1751c9c2dfaa763ef8504c2f97e22ea8f08a7969ff741ab0"
+      },
+      "sft/32k/train/infinity/part-00000.jsonl": {
+        "bytes": 1627884,
+        "rows": 28,
+        "sha256": "e9f95ac32a334d6247d2809ab7fd4e1457419f03600495255b93204fac6f5cbe"
+      },
+      "sft/32k/train/infinity_core/part-00000.jsonl": {
+        "bytes": 9595668,
+        "rows": 161,
+        "sha256": "b7073e847c493866ffa3fc01cf13971a1bc5ef8a5f8d6ae818ac779f942c47a8"
+      },
+      "sft/32k/train/infinity_gen/part-00000.jsonl": {
+        "bytes": 7794812,
+        "rows": 146,
+        "sha256": "f8dd36b4c5ba682dd0365cacdb6b63469cf5e0147024fd81ee3aa83834d44e89"
+      },
+      "sft/32k/train/longwriter/part-00000.jsonl": {
+        "bytes": 30634012,
+        "rows": 559,
+        "sha256": "35203df32a228f89a554b224f263f3934b0815e24d3593d5b1dda888fc116f6b"
+      },
+      "sft/32k/train/openr1_math/part-00000.jsonl": {
+        "bytes": 522805765,
+        "rows": 13097,
+        "sha256": "eed8c1c2315741a0744718170f3f3206b296f19ef94572f93ff04a339b095fdd"
+      },
+      "sft/32k/train/openthoughts/part-00000.jsonl": {
+        "bytes": 1179590967,
+        "rows": 25535,
+        "sha256": "5ce7028904b77320b6681a94a4d02cb7d9ac089e7feb494a57129147f6b8a38a"
+      },
+      "sft/32k/validation/infinity/part-00000.jsonl": {
+        "bytes": 43394,
+        "rows": 1,
+        "sha256": "00511343f8db248e50f2cceab5f66a719771143ac926ae0404391b69544002ac"
+      },
+      "sft/32k/validation/infinity_core/part-00000.jsonl": {
+        "bytes": 363593,
+        "rows": 7,
+        "sha256": "6ac89b2354f37d95e96f78e94fb72b942c485a7071d4b71c153f05466ffd1e93"
+      },
+      "sft/32k/validation/infinity_gen/part-00000.jsonl": {
+        "bytes": 153648,
+        "rows": 3,
+        "sha256": "80959f4a0a55372d24ded2e35d7c130bc4131b7ff48ec2cc12fdb99b61f048af"
+      },
+      "sft/32k/validation/longwriter/part-00000.jsonl": {
+        "bytes": 49199,
+        "rows": 1,
+        "sha256": "d94dd3b91883cb6292cd97fbabe8ef3a4600109708a0bac7ec20ecf0fe8a7742"
+      },
+      "sft/32k/validation/openr1_math/part-00000.jsonl": {
+        "bytes": 2510595,
+        "rows": 63,
+        "sha256": "ab833f5d9ba28b4935581fd2460b4b95c6ec2e5705c470bdb671145cb9296e4c"
+      },
+      "sft/32k/validation/openthoughts/part-00000.jsonl": {
+        "bytes": 5300846,
+        "rows": 113,
+        "sha256": "29def83e64ae2c992e4056506bf63fa710e8ff79827fad656ec47b19694eb473"
+      },
+      "sft/8k/test/alpaca_zh/part-00000.jsonl": {
+        "bytes": 704921,
+        "rows": 232,
+        "sha256": "f862e7706de788f282c031a20740fb070f49ced82e8f0248ac242c160749edfe"
+      },
+      "sft/8k/test/belle_zh/part-00000.jsonl": {
+        "bytes": 1441311,
+        "rows": 512,
+        "sha256": "2086ae6e66adfb4643f78c23a15faf556678686e7b544be69da3448db0fb19f4"
+      },
+      "sft/8k/test/infinity/part-00000.jsonl": {
+        "bytes": 3236310,
+        "rows": 512,
+        "sha256": "9a71e33e111cc44d171f9f241df371d4266cf79b92de912aa590726cba682599"
+      },
+      "sft/8k/test/infinity_core/part-00000.jsonl": {
+        "bytes": 2514460,
+        "rows": 512,
+        "sha256": "9b827c9081a273dda06f3e225132fc36401123329a7173d007aefef06aac1b60"
+      },
+      "sft/8k/test/infinity_gen/part-00000.jsonl": {
+        "bytes": 3286086,
+        "rows": 512,
+        "sha256": "e34ee9493918201b024eb3483f8aefe037103f7c3419eacc058120485f56e421"
+      },
+      "sft/8k/test/longwriter/part-00000.jsonl": {
+        "bytes": 723423,
+        "rows": 31,
+        "sha256": "088758c30c86c2a21e29911ebef7b2a81c2e0b7c06addd29d72fe968f3db5033"
+      },
+      "sft/8k/test/opencoder/part-00000.jsonl": {
+        "bytes": 2563593,
+        "rows": 512,
+        "sha256": "f4eacd7e67ebca14cd9f76734b5c258d993bb9659d674ecd7c19bfd3d7e59c3f"
+      },
+      "sft/8k/test/openr1_math/part-00000.jsonl": {
+        "bytes": 3916076,
+        "rows": 243,
+        "sha256": "d7c58bc116f7a317b1efb2bb000a00179abbcf13f7f9b474e9dab62dae9a0da8"
+      },
+      "sft/8k/test/openthoughts/part-00000.jsonl": {
+        "bytes": 6153930,
+        "rows": 339,
+        "sha256": "6cc8fbf478691bcc96ea74c162e8cde211002e64886c953d929998928383d2b8"
+      },
+      "sft/8k/test/smoltalk/part-00000.jsonl": {
+        "bytes": 4079353,
+        "rows": 512,
+        "sha256": "b072ec9065a85efbcaa8fb8646c340c2cf5d8b7c065a757574a9eb03cd6bbaec"
+      },
+      "sft/8k/test/ultrachat/part-00000.jsonl": {
+        "bytes": 4152764,
+        "rows": 512,
+        "sha256": "adea0062ca398d05be1f9eaf43fd4ebc2cccca2baee782c81f40a17a8545f482"
+      },
+      "sft/8k/train/alpaca_zh/part-00000.jsonl": {
+        "bytes": 137496986,
+        "rows": 45000,
+        "sha256": "27e7ef00117aa31524d2b048060f2fc32f16b4c2a2ea095b00ec2d5ad1a98e55"
+      },
+      "sft/8k/train/belle_zh/part-00000.jsonl": {
+        "bytes": 140426370,
+        "rows": 50000,
+        "sha256": "ee5ec930568933f2a9c2d53af0bb070e132e689ff14a53a1c76187a60db1e0ee"
+      },
+      "sft/8k/train/belle_zh/part-00001.jsonl": {
+        "bytes": 140577502,
+        "rows": 50000,
+        "sha256": "40a638acc365be37b8c6f658ccae19f5517ff1ce5c0054a8d5360e9aa2f035fb"
+      },
+      "sft/8k/train/infinity/part-00000.jsonl": {
+        "bytes": 321427831,
+        "rows": 50000,
+        "sha256": "2d4761efe684105999a58a84127acdcc43e2108514baf176c0758325c7defc50"
+      },
+      "sft/8k/train/infinity/part-00001.jsonl": {
+        "bytes": 193520052,
+        "rows": 29972,
+        "sha256": "634f156949a89b711a16a4bc09c7d7a4b504b239981b5a73e6e30bb232d02a03"
+      },
+      "sft/8k/train/infinity_core/part-00000.jsonl": {
+        "bytes": 234000680,
+        "rows": 50000,
+        "sha256": "6c42c53bdd256465a066741fe73c7fd5a638e91f6f0ed375ff3bb2894ce76391"
+      },
+      "sft/8k/train/infinity_core/part-00001.jsonl": {
+        "bytes": 234072426,
+        "rows": 50000,
+        "sha256": "244f9a49a0e9d66ee7031bac60d2efe413bbf4c23ff29800cc38cf5a1cf39b99"
+      },
+      "sft/8k/train/infinity_core/part-00002.jsonl": {
+        "bytes": 234183046,
+        "rows": 50000,
+        "sha256": "cf72ce9f9e4c495e4e4621818aed71ff0b88832fd5fccabf24a28c308e9de296"
+      },
+      "sft/8k/train/infinity_core/part-00003.jsonl": {
+        "bytes": 233394797,
+        "rows": 49839,
+        "sha256": "6f46606f93a2d570bddc68e565aa7deae40b6552893496398565335d3592c645"
+      },
+      "sft/8k/train/infinity_gen/part-00000.jsonl": {
+        "bytes": 315999857,
+        "rows": 50000,
+        "sha256": "72a14e4acd1551de64a46e404001c584a9f54dae59488bffab8e75849c5ab969"
+      },
+      "sft/8k/train/infinity_gen/part-00001.jsonl": {
+        "bytes": 316246939,
+        "rows": 50000,
+        "sha256": "d8ba84e837b3e8bf0447440a21868b7e9d38eeb4aa86102bfc493b07f79076f7"
+      },
+      "sft/8k/train/infinity_gen/part-00002.jsonl": {
+        "bytes": 315081467,
+        "rows": 50000,
+        "sha256": "4943980c399e7c6b820794ff776cd99874d8ef8dccba7731f3463175b1d1f5f4"
+      },
+      "sft/8k/train/infinity_gen/part-00003.jsonl": {
+        "bytes": 316015299,
+        "rows": 50000,
+        "sha256": "e3b7053cf701f8245d44e1aee316036f25c26eb8c85729e66eb6ce921bf4f3ef"
+      },
+      "sft/8k/train/infinity_gen/part-00004.jsonl": {
+        "bytes": 314419491,
+        "rows": 49854,
+        "sha256": "66bdd925c689b31320d62b7320050e6792a055490979f0fa874f5f13814e5f0e"
+      },
+      "sft/8k/train/longwriter/part-00000.jsonl": {
+        "bytes": 100135297,
+        "rows": 4399,
+        "sha256": "f97737b8a4c139f0b8f71b73018f9de13e62970dca7ee2085d6ecb30eed0841c"
+      },
+      "sft/8k/train/opencoder/part-00000.jsonl": {
+        "bytes": 250709429,
+        "rows": 50000,
+        "sha256": "ca2d895a356b10cfec62b2f8d90262f94cdf2e6f6d2f27aa0e4c502bf4d237b2"
+      },
+      "sft/8k/train/opencoder/part-00001.jsonl": {
+        "bytes": 250925832,
+        "rows": 50000,
+        "sha256": "fc4781fef8ece4ce5e836b6d6bd74eb49d63e69cfe38188ba458b6b8220a39ed"
+      },
+      "sft/8k/train/opencoder/part-00002.jsonl": {
+        "bytes": 251438012,
+        "rows": 50000,
+        "sha256": "ddc2b27a2668a203e6e5b6774f6d38b5b478cb78a70a2b137f71a555fa7ab1c8"
+      },
+      "sft/8k/train/opencoder/part-00003.jsonl": {
+        "bytes": 251457406,
+        "rows": 50000,
+        "sha256": "b5c97be23a4396b13a600f8352df5e47da6c047f0e5ced8c3d89482f6728310f"
+      },
+      "sft/8k/train/openr1_math/part-00000.jsonl": {
+        "bytes": 760034363,
+        "rows": 46903,
+        "sha256": "18af2bf50bad3684530ba0ddfdb4c63280f21b1c2c364218072506f37607da79"
+      },
+      "sft/8k/train/openthoughts/part-00000.jsonl": {
+        "bytes": 889073902,
+        "rows": 50000,
+        "sha256": "e279509af149d074eb92650a0692488745eb801c0b65aa07711d921447c720d3"
+      },
+      "sft/8k/train/openthoughts/part-00001.jsonl": {
+        "bytes": 257645249,
+        "rows": 14465,
+        "sha256": "6fb7214cb410386914357c7590d7eaad6aaa516d53d86096fd3b6c64f7f58bb5"
+      },
+      "sft/8k/train/smoltalk/part-00000.jsonl": {
+        "bytes": 393648692,
+        "rows": 50000,
+        "sha256": "c26c41982f960a309a232348136d0d4ebf2a78d8730b047a0986be1ad6867e2c"
+      },
+      "sft/8k/train/smoltalk/part-00001.jsonl": {
+        "bytes": 392384771,
+        "rows": 50000,
+        "sha256": "7ef40e864a07e47e3a7caa224e4dddca8130e7ae30be3f7378f780c4b74b088b"
+      },
+      "sft/8k/train/smoltalk/part-00002.jsonl": {
+        "bytes": 392977570,
+        "rows": 50000,
+        "sha256": "a61d2b773edabbea010dd7940574a6720be13a543ee542a1463fd37a791ec920"
+      },
+      "sft/8k/train/smoltalk/part-00003.jsonl": {
+        "bytes": 393616467,
+        "rows": 50000,
+        "sha256": "2cff22aad99ab82bfa2261f4b1781e78f1c09236379f08ffeb94a9b3b1d8dab4"
+      },
+      "sft/8k/train/smoltalk/part-00004.jsonl": {
+        "bytes": 393100647,
+        "rows": 50000,
+        "sha256": "18ccf7c8d7bb166ffd891a94f3c5328f6fed4145ca87a1cff9cb7737f56ebb3d"
+      },
+      "sft/8k/train/smoltalk/part-00005.jsonl": {
+        "bytes": 393825787,
+        "rows": 50000,
+        "sha256": "0b886b827518876c19d07d0c64eff1371736b6cf43dd7fe2666404226bc15586"
+      },
+      "sft/8k/train/smoltalk/part-00006.jsonl": {
+        "bytes": 392756803,
+        "rows": 50000,
+        "sha256": "4b8febaba74b785966794b6a0de3923d6a60b469ba47a1161854e7ad6105aa61"
+      },
+      "sft/8k/train/ultrachat/part-00000.jsonl": {
+        "bytes": 414379974,
+        "rows": 50000,
+        "sha256": "ab4626a97fe5b63dc6fef4f1b1620c7ba63d85b4c7bb9ad8f33eb58d9698b552"
+      },
+      "sft/8k/train/ultrachat/part-00001.jsonl": {
+        "bytes": 414475293,
+        "rows": 50000,
+        "sha256": "7948d4e28c4c47e9ce84dcc70fd440dba8e00c18cd2c6834ed82f6796ce66407"
+      },
+      "sft/8k/train/ultrachat/part-00002.jsonl": {
+        "bytes": 415312720,
+        "rows": 50000,
+        "sha256": "03b71a0fe8988c34dca807153a5fd9814cf3f8dda073890568ac15701f92f18a"
+      },
+      "sft/8k/validation/alpaca_zh/part-00000.jsonl": {
+        "bytes": 676727,
+        "rows": 221,
+        "sha256": "1b55629659d8b4521a9f509863d089e17171e5e8b1e44c92b6f907875211d3b2"
+      },
+      "sft/8k/validation/belle_zh/part-00000.jsonl": {
+        "bytes": 1442626,
+        "rows": 512,
+        "sha256": "3c504fc7541fbeffaa263708d422cdfe6549ec731feec0557445912d0e72c467"
+      },
+      "sft/8k/validation/infinity/part-00000.jsonl": {
+        "bytes": 3263445,
+        "rows": 512,
+        "sha256": "48a609bd6ed98e1b811910a403ff13eb34c5df18024eee37295dade659d8218f"
+      },
+      "sft/8k/validation/infinity_core/part-00000.jsonl": {
+        "bytes": 2405557,
+        "rows": 512,
+        "sha256": "85e1ac6e3f9f27119336f2d203d537f2bd4d9b390d7cdefc10eed90f37a33492"
+      },
+      "sft/8k/validation/infinity_gen/part-00000.jsonl": {
+        "bytes": 3183397,
+        "rows": 512,
+        "sha256": "32fdd1e8b59944a5989891c4bdc84aa6ca345cc688e1d8f1cbfdbe5dfbabe471"
+      },
+      "sft/8k/validation/longwriter/part-00000.jsonl": {
+        "bytes": 645884,
+        "rows": 30,
+        "sha256": "b5f873d39789899582e0a1b13a658eaed2afb8d980dfbe046a035b25579d5bbb"
+      },
+      "sft/8k/validation/opencoder/part-00000.jsonl": {
+        "bytes": 2553185,
+        "rows": 512,
+        "sha256": "c6d550da915c439002afe10b415802e69967303a6c5d186e5f951a1b5f52bc93"
+      },
+      "sft/8k/validation/openr1_math/part-00000.jsonl": {
+        "bytes": 3836674,
+        "rows": 245,
+        "sha256": "0ca14d03848e47697cbeb8639143a007510751424e82cec1971fe5672b490ed9"
+      },
+      "sft/8k/validation/openthoughts/part-00000.jsonl": {
+        "bytes": 6373604,
+        "rows": 349,
+        "sha256": "72f54b4211f4a6a506ea03905391ce3b2ebfeeb3c7cf6e31c18141290d11694f"
+      },
+      "sft/8k/validation/smoltalk/part-00000.jsonl": {
+        "bytes": 3851539,
+        "rows": 512,
+        "sha256": "cb80b353000c2c3dbae3696f22f8ed0d960a731148caa9f53045f8ed53de5b78"
+      },
+      "sft/8k/validation/ultrachat/part-00000.jsonl": {
+        "bytes": 4324411,
+        "rows": 512,
+        "sha256": "150084ad6e695733e6b461752a0574ec45e2fab88c3a6c7f67b55dba64a66dfa"
+      }
+    },
+    "reasons": {
+      "APPS function-call task needs a separate adapter": 6305,
+      "Exceeds the limit (4300 digits) for integer string conversion: value has 9131 digits; use sys.set_int_max_str_digits() to increase the limit": 2,
+      "Expecting value: line 1 column 1 (char 0)": 195,
+      "additional_benchmark_overlap_quarantine": 60447,
+      "ambiguous_legacy_reasoning_format_requires_review": 3,
+      "benchmark_overlap_quarantine": 9161,
+      "code_reward_gold_calibration_pending": 9977,
+      "code_reward_not_locally_calibrated": 36354,
+      "constant-answer callable suite requires review": 4,
+      "constant-output test suite requires review": 33,
+      "custom_checker_requires_separate_qualification": 1775,
+      "duplicate callable test inputs": 2,
+      "duplicate test inputs": 4006,
+      "email_requires_privacy_context_review": 18750,
+      "incomplete_official_code_tests": 8123,
+      "integer_grader_cannot_verify_ground_truth": 11,
+      "license_scope_unresolved": 41585,
+      "math_reward_contract_not_supported": 11,
+      "missing_final_assistant_answer": 6,
+      "negative-control infrastructure failure": 3,
+      "no gold solutions": 3977,
+      "none of first three gold solutions passes every declared test": 1849,
+      "nonliteral call or answer": 5,
+      "nontext stdio test": 114,
+      "over32k_no_truncation": 162,
+      "possible_secret_material_quarantine": 183,
+      "python_fence_syntax_requires_review": 15767,
+      "require3..256 actual code tests, not examples/counts": 9704,
+      "residual_legacy_reasoning_marker_requires_review": 12,
+      "rl_prompt_exceeds_initial_context_budget": 5,
+      "rl_task_body_reserved_sft_answer_quarantine": 32999,
+      "rl_task_missing_canonical_reservation": 1,
+      "same_prompt_family_benchmark_quarantine": 29,
+      "sandbox infrastructure/budget failure; do not label wrong": 46,
+      "sft_context_over_budget_no_truncation": 160,
+      "short_prompt_requires_language_context_review": 2139,
+      "source must fit128KiB budget": 1,
+      "task_reservation_unresolved": 2973,
+      "test input/output exceeds sandbox budget": 131,
+      "unreservable_task_body": 2973,
+      "unsupported_or_interactive_code_problem": 247,
+      "upstream_teacher_identity_claim_requires_review": 2529
+    },
+    "remaining_gates": [
+      "independent semantic/content and broader near-duplicate review",
+      "independent full selected-pool schema/hash/split/reservation audit",
+      "actual offline packed release and qualified GPU training",
+      "full TACO code reward calibration and alias refresh for later RL pool"
+    ],
     "reservation_roster_status_sha256": "31fd8945bb840973fad54223229a649c2f272c7ae983153698cc0cc9904a8817",
+    "scope": "Expanded source candidate selection with MMLU/MMLU-Pro heldout fences and calibrated TACO. Row caps are screening caps, NOT a frozen assistant-target-token mixture or training release. Chinese token balance, long/short replay, broader semantic/near-duplicate review and actual GPU gates remain mandatory.",
+    "serialized_tokens": {
+      "rl/initial8k/test/apps_train": 422,
+      "rl/initial8k/test/dapo_math": 16587,
+      "rl/initial8k/test/mbpp_train": 3372,
+      "rl/initial8k/test/taco_train": 11351,
+      "rl/initial8k/train/apps_train": 109374,
+      "rl/initial8k/train/dapo_math": 2534576,
+      "rl/initial8k/train/mbpp_train": 13163,
+      "rl/initial8k/train/taco_train": 1225741,
+      "rl/initial8k/validation/apps_train": 1932,
+      "rl/initial8k/validation/dapo_math": 17126,
+      "rl/initial8k/validation/mbpp_train": 193,
+      "rl/initial8k/validation/taco_train": 17313,
+      "sft/32k/test/infinity_core": 19929,
+      "sft/32k/test/infinity_gen": 29845,
+      "sft/32k/test/longwriter": 11684,
+      "sft/32k/test/openr1_math": 745315,
+      "sft/32k/test/openthoughts": 1537025,
+      "sft/32k/train/infinity": 372313,
+      "sft/32k/train/infinity_core": 2100485,
+      "sft/32k/train/infinity_gen": 1923707,
+      "sft/32k/train/longwriter": 6616478,
+      "sft/32k/train/openr1_math": 150847721,
+      "sft/32k/train/openthoughts": 333819249,
+      "sft/32k/validation/infinity": 9177,
+      "sft/32k/validation/infinity_core": 78176,
+      "sft/32k/validation/infinity_gen": 39469,
+      "sft/32k/validation/longwriter": 9351,
+      "sft/32k/validation/openr1_math": 737437,
+      "sft/32k/validation/openthoughts": 1495710,
+      "sft/8k/test/alpaca_zh": 37127,
+      "sft/8k/test/belle_zh": 62098,
+      "sft/8k/test/infinity": 378156,
+      "sft/8k/test/infinity_core": 239375,
+      "sft/8k/test/infinity_gen": 425099,
+      "sft/8k/test/longwriter": 130294,
+      "sft/8k/test/opencoder": 317583,
+      "sft/8k/test/openr1_math": 968805,
+      "sft/8k/test/openthoughts": 1382729,
+      "sft/8k/test/smoltalk": 614415,
+      "sft/8k/test/ultrachat": 617442,
+      "sft/8k/train/alpaca_zh": 7502253,
+      "sft/8k/train/belle_zh": 11963795,
+      "sft/8k/train/infinity": 60098443,
+      "sft/8k/train/infinity_core": 84273670,
+      "sft/8k/train/infinity_gen": 202248034,
+      "sft/8k/train/longwriter": 18757173,
+      "sft/8k/train/opencoder": 125780362,
+      "sft/8k/train/openr1_math": 189125883,
+      "sft/8k/train/openthoughts": 251940869,
+      "sft/8k/train/smoltalk": 409092958,
+      "sft/8k/train/ultrachat": 186764940,
+      "sft/8k/validation/alpaca_zh": 37581,
+      "sft/8k/validation/belle_zh": 61985,
+      "sft/8k/validation/infinity": 377735,
+      "sft/8k/validation/infinity_core": 222316,
+      "sft/8k/validation/infinity_gen": 406786,
+      "sft/8k/validation/longwriter": 121411,
+      "sft/8k/validation/opencoder": 315500,
+      "sft/8k/validation/openr1_math": 947650,
+      "sft/8k/validation/openthoughts": 1408013,
+      "sft/8k/validation/smoltalk": 557803,
+      "sft/8k/validation/ultrachat": 654272
+    },
+    "shuffle_policy": "Independent SHA256 domain after source caps; each cohort stream sorted by shuffle_key; merge streams before packing",
     "source_pins": {
       "sft/scripts/curate_posttrain_dataset.py": "d8ee4f195ef60f485fba48917a14d1a002d4d23ffb01c50f3a8c76bf210c17b7",
       "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
@@ -2818,10 +4059,23 @@
       "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
       "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda"
     },
+    "source_train_counts": {
+      "sft_train/alpaca_zh": 45000,
+      "sft_train/belle_zh": 100000,
+      "sft_train/infinity": 80000,
+      "sft_train/infinity_core": 200000,
+      "sft_train/infinity_gen": 250000,
+      "sft_train/longwriter": 4958,
+      "sft_train/opencoder": 200000,
+      "sft_train/openr1_math": 60000,
+      "sft_train/openthoughts": 90000,
+      "sft_train/smoltalk": 350000,
+      "sft_train/ultrachat": 150000
+    },
     "started_at": "2026-12-05T00:45:00.265404+00:00",
-    "status": "CURATING_FINAL_CANDIDATE_NOT_RELEASED",
+    "status": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-05T01:27:16.852579+00:00"
+    "updated_at": "2026-12-05T03:33:53.211364+00:00"
   },
   "expanded_global_merge": {
     "benchmark_assets": [
@@ -19940,7 +21194,7 @@
         "source": "mmlu_pro_eval"
       }
     ],
-    "checked_at": "2026-12-04T21:03:43.602461+00:00",
+    "checked_at": "2026-12-05T04:51:31.376911+00:00",
     "config": {
       "bands": 8,
       "cache_bytes": 67108864,
@@ -19954,7 +21208,7 @@
       "threshold": 0.85
     },
     "elapsed_scope": "Index insertion and paired-neighbor verification; excludes source SHA verification and reference screening",
-    "elapsed_seconds": 1.1906816586852074,
+    "elapsed_seconds": 1.1835285685956478,
     "eligible_pairs": 1000,
     "empirical_paired_recall": 1.0,
     "environment": {
@@ -19976,7 +21230,7 @@
     ],
     "missed": [],
     "paired_neighbors_retrieved": 1000,
-    "peak_rss_kib": 170352,
+    "peak_rss_kib": 179844,
     "reference_controls": 1000,
     "reference_roster_sha256": "2e666124a6b7a3ce540acfe1c1dcad8f6764c18108d9844d3269d87a8a3f146f",
     "reference_screening_counts": {
@@ -19999,17 +21253,18 @@
       "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
       "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
       "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
-      "sft/src/yuformer_sft/governance.py": "ad087beaeffd5d774f3a3ac44f56364fb663eb7347c3eb717e3f6e8de25c41de",
+      "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
       "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
       "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
       "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
       "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
       "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
       "tools/qualify_posttrain_lexical_review.py": "a71cb8ff28fcc54a1a38e2fd7a631abc492785d36204781fe27846a9a6f82df5",
       "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
     },
     "status": "PASS_BOUNDED_LEXICAL_RETRIEVAL_CONTROL_NOT_TRAINING_RELEASE",
-    "total_qualification_seconds": 3.405856816098094
+    "total_qualification_seconds": 3.4013862777501345
   },
   "longwriter_source_preparation": {
     "assistant_targets": {
@@ -22998,15 +24253,921 @@
       "codeforces": 1
     }
   },
+  "reconciled_apps_mbpp_source": {
+    "counts": {
+      "conflict_groups": 0,
+      "duplicate_groups": 0,
+      "duplicate_rows": 0,
+      "emitted_candidate": 701,
+      "emitted_review": 4763,
+      "raw_input_rows": 5464,
+      "source_rows": 5464,
+      "unique_dialogues": 5464
+    },
+    "database_sha256": "736499c0ea32df36e9002c2a38962d8d1140f299feadd4217175dc8d6dc552a2",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 302790410240,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 50885554176,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 33705684992,
+      "under_oom": false,
+      "usage_bytes": 1916294311936,
+      "version": 1
+    },
+    "outputs": {
+      "rl.test.candidate": {
+        "file": "rl.test.candidate.jsonl",
+        "rows": 91,
+        "sha256": "7d8bc4c9923a74182604b219dd0703d46976f43832006b88c263551cf45229ee"
+      },
+      "rl.test.review": {
+        "file": "rl.test.review.jsonl",
+        "rows": 23,
+        "sha256": "4f697ce94d818734f6d9847cd620e6d6f48e4ea9f3810c6fe3c0be781de91c70"
+      },
+      "rl.train.candidate": {
+        "file": "rl.train.candidate.jsonl",
+        "rows": 606,
+        "sha256": "f47df57a64295625a5ff85d25276b3556071279edb151217ed9588a3c5df552a"
+      },
+      "rl.train.review": {
+        "file": "rl.train.review.jsonl",
+        "rows": 4712,
+        "sha256": "154fb4f9be154aa0409da222cda6beeca3ad8421aedcb62c1142fa538a89669e"
+      },
+      "rl.validation.candidate": {
+        "file": "rl.validation.candidate.jsonl",
+        "rows": 4,
+        "sha256": "6901419b4766d260cf302e16bcd0379628de4a5546bba798ca76def244cf310d"
+      },
+      "rl.validation.review": {
+        "file": "rl.validation.review.jsonl",
+        "rows": 28,
+        "sha256": "54ee303b5a32b8de3ce5a6335c56b4fe0c88d915b8f175304754b233281e5a82"
+      }
+    },
+    "scope": "Exact source dialogue groups only; all raw variants retained by frozen source references. Any differing serialized effective tests/kind, candidate-review decision or split is quarantined. Different tests need not be semantically contradictory. No calibration rerun, union of tests, quality promotion, semantic equivalence claim or training release.",
+    "source_database_sha256": "fc59e7eeb4da3d57813c3d8d0765975bb57d8c4f98c1c51502d8d504fe80790b",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/code-reward-prepared-20261204-v1/preparation_status.json": "8b32cf5130226dae57d5578b0541ba1c5f42de58250fd16ba85877645e948b7f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/reconcile_code_reward_variants.py": "57954b1e2609f516094c897c2868dee128cfdb7cc06646927313fee9be66b50d"
+    },
+    "source_preparation_sha256": "8b32cf5130226dae57d5578b0541ba1c5f42de58250fd16ba85877645e948b7f",
+    "started_at": "2026-12-05T04:48:05.752829+00:00",
+    "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-05T04:48:53.628874+00:00",
+    "variant_reconciliation_status": "PASS_VARIANT_ACCOUNTING_CONFLICTS_QUARANTINED_NOT_TRAINING_RELEASE"
+  },
+  "reconciled_code_family_index": {
+    "blocked_reward_families": 452,
+    "canonical_code_families": 25517,
+    "checked_at": "2026-12-05T04:50:17.532354+00:00",
+    "helper_source_sha256": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "roster_status_sha256": "31fd8945bb840973fad54223229a649c2f272c7ae983153698cc0cc9904a8817",
+    "scope": "All reconciled APPS/MBPP/TACO source records; canonical raw-task reference mapping as curation. Counts include original review records. Blocked includes source-conflict families and cross-source positive reward-definition differences. No new model or semantic claim.",
+    "source_inputs": [
+      {
+        "database_sha256": "a6b5010fe0df471dfe636a501e9c380853f1ed4f2575de08706c07b47bd57074",
+        "source": "data/posttrain/taco-reconciled-20261205-v4",
+        "status_sha256": "f3ce11a0a42b7b9b877fd48c2886049caee28439382af0a4897e4abdf6d12469"
+      },
+      {
+        "database_sha256": "736499c0ea32df36e9002c2a38962d8d1140f299feadd4217175dc8d6dc552a2",
+        "source": "data/posttrain/code-reward-reconciled-20261205-v3",
+        "status_sha256": "872b95c1c689c341538fad166c3d6c344e4a83b6e1c12b79e348f4739fa8f23a"
+      }
+    ],
+    "status": "COMPLETED_RECONCILED_CODE_SOURCE_FAMILY_INDEX_NOT_TRAINING_RELEASE"
+  },
+  "reconciled_taco_source": {
+    "counts": {
+      "candidate_to_review": 99,
+      "conflict_groups": 440,
+      "duplicate_groups": 534,
+      "duplicate_rows": 608,
+      "emitted_candidate": 3122,
+      "emitted_review": 21713,
+      "raw_input_rows": 25443,
+      "source_rows": 25443,
+      "unique_dialogues": 24835
+    },
+    "database_sha256": "a6b5010fe0df471dfe636a501e9c380853f1ed4f2575de08706c07b47bd57074",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 303100084224,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 53504229376,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 36324360192,
+      "under_oom": false,
+      "usage_bytes": 1913675636736,
+      "version": 1
+    },
+    "outputs": {
+      "rl.test.candidate": {
+        "file": "rl.test.candidate.jsonl",
+        "rows": 12,
+        "sha256": "84ee7b7d29d48505cce537c1ba0c1dddddbe3388ea808bdd187314a53b25b8a5"
+      },
+      "rl.test.review": {
+        "file": "rl.test.review.jsonl",
+        "rows": 109,
+        "sha256": "8f409bea6100d7d334f3e20db6416791ade0080df56dff8f1e11079da641bc2e"
+      },
+      "rl.train.candidate": {
+        "file": "rl.train.candidate.jsonl",
+        "rows": 3089,
+        "sha256": "88f4c6255654a0e1e43dc18bc78baed35c46d454304307a72bbf551f3818b302"
+      },
+      "rl.train.review": {
+        "file": "rl.train.review.jsonl",
+        "rows": 21498,
+        "sha256": "6545105a7bd0e62dc32b08418924e402a20f0e6a8ce6081dd6cf909b43f22c5f"
+      },
+      "rl.validation.candidate": {
+        "file": "rl.validation.candidate.jsonl",
+        "rows": 21,
+        "sha256": "519124ccdaa65835632604c74b3aeda30240327427e728eb52c70c228a8ef817"
+      },
+      "rl.validation.review": {
+        "file": "rl.validation.review.jsonl",
+        "rows": 106,
+        "sha256": "292ac52d2f268a7a71c10a10f623bd80c554a42bc662332c620459facb0f3249"
+      }
+    },
+    "scope": "Exact source dialogue groups only; all raw variants retained by frozen source references. Any differing serialized effective tests/kind, candidate-review decision or split is quarantined. Different tests need not be semantically contradictory. No calibration rerun, union of tests, quality promotion, semantic equivalence claim or training release.",
+    "source_database_sha256": "06721809c02f13ee2e684ffa8895dc9b89f3f3ac20f3cc0f5c582a8c9a0182d4",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reward-prepared-20261204-v1/preparation_status.json": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/reconcile_code_reward_variants.py": "09a971b93538a1e4a937d0bfce7c44b14a4e31be464960b7bd8ca3091aff11dd"
+    },
+    "source_preparation_sha256": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9",
+    "started_at": "2026-12-05T04:18:12.862509+00:00",
+    "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-05T04:31:49.075137+00:00",
+    "variant_reconciliation_status": "PASS_VARIANT_ACCOUNTING_CONFLICTS_QUARANTINED_NOT_TRAINING_RELEASE"
+  },
   "remaining_gates": [
     "expanded MMLU/MMLU-Pro overlap recuration and whole-pool independent audit; baseline candidate packs not approved",
+    "reward-test/decision duplicate variants quarantined and fresh curation/audit; P038 baseline V2 selected RL not approved",
     "broader near-duplicate/semantic/content review beyond completed declared canonical scans",
     "curated source/task/language/length mixture and offline packed release",
     "GPU packed Flex backward/eightGPU throughput/native resume",
     "online RL GPU/native distributed transport/load/recovery and capability evaluation; in-flight queue replay not qualified",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
-  "sampled_at": "2026-12-05T01:27:18.014855+00:00",
+  "reward_repair_candidate_pipeline": {
+    "current_stage": "curation",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 302863593472,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 50722271232,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 33542402048,
+      "under_oom": false,
+      "usage_bytes": 1916457594880,
+      "version": 1
+    },
+    "pid": 758333,
+    "scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_curation_v3.json": "49da611f0f90dbe3894a06806dc6d6de6e57af10564e40abe6db0997a38190e4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_extension_pipeline_v3.json": "a586df718561279f37a2c02360b94c141f3ea036fdf40f65bd1cb64902f7f13c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/schemas/posttrain_curated.schema.json": "eee8125e790d9109587c3f601d8dc2e5a36877aa7ed9af720941f28ca8a84cc2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/audit_curated_candidates.py": "e7f88d4308e8426eb485ba2b914adf680d171aeb46d8ee0443398850122c7090",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/curate_posttrain_dataset.py": "7674c39cbd9162e39ae129243a3f0e52429de63c831e850fce0a70890675f9f0",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "1bc97cd884fae18911f65ee0410aa42ee46fdfe997e1f159aa3ef01c81950192"
+    },
+    "stages": {
+      "curation": {
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/curate_posttrain_dataset.py",
+          "--config",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_curation_v3.json",
+          "--out",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3",
+          "--scratch",
+          "/opt/yuformer-posttrain-scratch/extension-20261205-v3/selection"
+        ],
+        "dependency_sha256": {
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/code-reward-reconciled-20261205-v3/preparation_status.json": "872b95c1c689c341538fad166c3d6c344e4a83b6e1c12b79e348f4739fa8f23a",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261204-v2/controller_status.json": "05b26790e28a800e475fccf556b5c52a546e31527e81457407892776b77d2813",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/global-20261204-v2/merge_status.json": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/posttrain-cpu-tests-20261205-v15.json": "43b773a70e17a716b2efbdc52a86530910f30cd74518511a33d10fe60d53913c",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reconciled-20261205-v4/preparation_status.json": "f3ce11a0a42b7b9b877fd48c2886049caee28439382af0a4897e4abdf6d12469"
+        },
+        "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/extension-pipeline-20261205-v3/curation.log",
+        "pid": 758335,
+        "process_start_ticks": 1165634933,
+        "started_at": "2026-12-05T04:56:34.313687+00:00",
+        "status": "RUNNING"
+      }
+    },
+    "started_at": "2026-12-05T04:56:34.230833+00:00",
+    "status": "RUNNING_CPU_CANDIDATE_STAGE",
+    "updated_at": "2026-12-05T04:58:34.720600+00:00"
+  },
+  "reward_repaired_candidate_audit": null,
+  "reward_repaired_curated_pool": {
+    "benchmark_counts": {
+      "apps_eval": 5000,
+      "arc_eval": 4417,
+      "ceval_eval": 13688,
+      "cmmlu_eval": 11917,
+      "gsm8k_eval": 1319,
+      "hellaswag_eval": 10042,
+      "humaneval_eval": 164,
+      "ifeval_eval": 541,
+      "math500_eval": 500,
+      "mbpp_eval": 500,
+      "mmlu_eval": 15858,
+      "mmlu_pro_eval": 12102,
+      "taco_eval": 1000
+    },
+    "benchmark_inputs": [
+      {
+        "file": "main/test-00000-of-00001.parquet",
+        "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+        "source": "gsm8k_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+        "source": "math500_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "908377f1daf28dcb36846db73a5662b2e05a9907407c2696c89ad9d3b0b04492",
+        "source": "humaneval_eval"
+      },
+      {
+        "file": "ifeval_input_data.jsonl",
+        "sha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+        "source": "ifeval_eval"
+      },
+      {
+        "file": "accountant/test-00000-of-00001.parquet",
+        "sha256": "37e61cdf5bf63420fe45dfe5a30a306cdd165a485f7dda38b6b4c617ca757eab",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "accountant/val-00000-of-00001.parquet",
+        "sha256": "f99296e281ce47302c8fe49d5d1b3dc870677a0d926a7bef8bcbbfcee16128bd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "advanced_mathematics/test-00000-of-00001.parquet",
+        "sha256": "a3758476b61647a8280b3b91b07f815d46258cd0a1e798db9d4b78f8237c0117",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "advanced_mathematics/val-00000-of-00001.parquet",
+        "sha256": "e05ed87c1ea558e378838ec9c33ec6aba139a65546001d61d8822cfd3df7c819",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "art_studies/test-00000-of-00001.parquet",
+        "sha256": "17e9479ec72400657424dbe732812655b14ab65989110280a377239dc2a26a89",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "art_studies/val-00000-of-00001.parquet",
+        "sha256": "8d7f0e954f19a586d05c47ef6a3fe1c5851090e3db834e3c8f693b6483b0f5aa",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "basic_medicine/test-00000-of-00001.parquet",
+        "sha256": "255dba5d3bfccf458fc4b8b9627bd81f5e274bc58e5df87db51dad7c0d6b0e6b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "basic_medicine/val-00000-of-00001.parquet",
+        "sha256": "41395a18f51c704a7233046aca1961a999f784f05576de180bea58a5b2abbec0",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "business_administration/test-00000-of-00001.parquet",
+        "sha256": "cb452864f24eb1aff0ea67286f1ccd9aa2e2fb15ca6a650479e1c5197f6e7d1e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "business_administration/val-00000-of-00001.parquet",
+        "sha256": "b897dc81b061d1468900b9b38f9d697e291bda5d7f5b33d5de2db12e59afc4bc",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "chinese_language_and_literature/test-00000-of-00001.parquet",
+        "sha256": "70d7d6f575a2c48d0b781502113d69fb748f86d7392cff28f8a25eb5c28a421c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "chinese_language_and_literature/val-00000-of-00001.parquet",
+        "sha256": "50f20440e7a7893303db46c7eb0ec3612e3ea85d0cf841cfbdd5e9898f861c9c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "civil_servant/test-00000-of-00001.parquet",
+        "sha256": "015630aa00e7e36494e82dc33df43afc0eb48c7d884a83536f80a0ac185d51ba",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "civil_servant/val-00000-of-00001.parquet",
+        "sha256": "7018958b189d8018836d990b139b5bc30d778ce572091f4f213ab0b7f9053e59",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "clinical_medicine/test-00000-of-00001.parquet",
+        "sha256": "546522335722adee9929b48bff62f880591caaa1b6ccec1689717d16ef4e9f4a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "clinical_medicine/val-00000-of-00001.parquet",
+        "sha256": "c8d691d83dc21f5e4de2356dcbef544dec7196c43af164e4d2b497c4eae15bb6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_chemistry/test-00000-of-00001.parquet",
+        "sha256": "14910c6d4de700e38c72f392aeddd43815faeda553e280ce8daf6c0124d70e1e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_chemistry/val-00000-of-00001.parquet",
+        "sha256": "7da3751d4784480a07b91bd9433440f109b04951884449a0fc4ab8b7a7f378d7",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_economics/test-00000-of-00001.parquet",
+        "sha256": "9e81cca6de049895a6b57936ef46c7f1de4d197022fb7182d2710601d8f4212b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_economics/val-00000-of-00001.parquet",
+        "sha256": "de20bf0e060430f0f1c98e0e0040735abeb2fbaaacd3f2d54a7b137ebf244079",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_physics/test-00000-of-00001.parquet",
+        "sha256": "17ebbf4776138eff0bbae90e5d213194d948df4749ad71a57bf856dfa8e16871",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_physics/val-00000-of-00001.parquet",
+        "sha256": "0e81a35b2dfa7e344d3eb666cd1308990c838c181f708030fd77f9dd81ef8a83",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_programming/test-00000-of-00001.parquet",
+        "sha256": "e5fc86f55e628ca58e9b2502d8d9016b702ea1d9fb5c98af9fa37741d8b9f3dd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "college_programming/val-00000-of-00001.parquet",
+        "sha256": "23705408d1e4733ce877217c64a5e6ba21b0a8f65347ff64f1f6c7654b446377",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_architecture/test-00000-of-00001.parquet",
+        "sha256": "4d786875f9a9b395fd38518dfd63cf62c98fd8dc9f65c7ec2d8887b760d5c0e4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_architecture/val-00000-of-00001.parquet",
+        "sha256": "c1c5fab4950b04a91e1f9e0f024eae1f414e33dc47a4c02ec52650d1d319ae06",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_network/test-00000-of-00001.parquet",
+        "sha256": "add0701bdef50f2bac363f2c807e91880f7814e71613f1aaf6a77c25ea999f47",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "computer_network/val-00000-of-00001.parquet",
+        "sha256": "f7dd2a0760c9ef14e569d6bde56f283a701ad61934e900e0b72fd29e32fd0f02",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "discrete_mathematics/test-00000-of-00001.parquet",
+        "sha256": "af0a3fbd33a8aa99cd36b01c97aaee4eb899c5a23bf38abba66aa751175b117e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "discrete_mathematics/val-00000-of-00001.parquet",
+        "sha256": "7e04bdff838a745ff7118e47070ddca409fea61fe130672577945656dd9e2903",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "education_science/test-00000-of-00001.parquet",
+        "sha256": "94dbb1eccbef4cf3ca9d1da33e0dcdc68701b6c2747bfa29abaeb8480972d164",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "education_science/val-00000-of-00001.parquet",
+        "sha256": "6f3a48fc3b60c03e44b2f32b1fdb214967e5112de3ba3631c9e3df24d1e77fe6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "electrical_engineer/test-00000-of-00001.parquet",
+        "sha256": "460ed7b2595eeb6bcb33112091af7282b8a412daa5f433643cfefd615bd09c55",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "electrical_engineer/val-00000-of-00001.parquet",
+        "sha256": "cbcca6c3a508836b21ead049b8342a380a1480f768acc6e3139873d8bccb335c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "environmental_impact_assessment_engineer/test-00000-of-00001.parquet",
+        "sha256": "2f1ec9afd3c07affb5658c2800fe1003c4b2f892b96f9bb90432f8063e2f6925",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "environmental_impact_assessment_engineer/val-00000-of-00001.parquet",
+        "sha256": "73aac8698483ded8535dce22ab102081b8fa51f58442035edf46bf515518eed4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "fire_engineer/test-00000-of-00001.parquet",
+        "sha256": "9ade7267f7756c78ef088e4efa1e34d1a54415176c868a9dfd9e20d3943ef655",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "fire_engineer/val-00000-of-00001.parquet",
+        "sha256": "a9378038b664757a83bd14355773e9849edc1e4a8030246e3e8aeeaf62a3cc18",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_biology/test-00000-of-00001.parquet",
+        "sha256": "22503cbaff33834f967819f3805582ef6351e622bfd5ddc442745fa86ca334fb",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_biology/val-00000-of-00001.parquet",
+        "sha256": "2177aa275ad4a2f972ddfd6aa318323c15fb136608200daa237f17528a37ecdd",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chemistry/test-00000-of-00001.parquet",
+        "sha256": "acb8c36898272d0cde99e0b938efcc6959db62880fd4f8a21f1f5b94fa1cf3a2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chemistry/val-00000-of-00001.parquet",
+        "sha256": "60d20961edd3318e1cb09df44e10e0101b6ec6c97332299f030b11fc48bb1953",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chinese/test-00000-of-00001.parquet",
+        "sha256": "208d6e28e6006a4111916912d08d960d6853fe99e464c54426f09db320d474e5",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_chinese/val-00000-of-00001.parquet",
+        "sha256": "1b3cb0cbba7393c1a3f555dad8205899fb991bca7e4c3adb123423ae6d6069b1",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_geography/test-00000-of-00001.parquet",
+        "sha256": "bab45b5c483e2828a17405ba92344379a6de4dc6653ce4664e9eafe0504e6566",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_geography/val-00000-of-00001.parquet",
+        "sha256": "4bad8dbc69442c2e2c57cabfc0d87e9c9b68f1271d5826787af678a5eeeedd85",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_history/test-00000-of-00001.parquet",
+        "sha256": "97bf3996db04e92ce67679c47313d1f6ef9078705233d945a9762b925dc6ab53",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_history/val-00000-of-00001.parquet",
+        "sha256": "67691bf762376036c778b70963fae896cf72289efefa4d6d450e9366981a8aec",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_mathematics/test-00000-of-00001.parquet",
+        "sha256": "e87e6eb82977defc7fe98286a881ea5c0a41c08e25f78b11cbeb495572bc88e8",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_mathematics/val-00000-of-00001.parquet",
+        "sha256": "d0d33970cb39b68d63cbdcd708099825d04118562c8d940f46805b527907d9a3",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_physics/test-00000-of-00001.parquet",
+        "sha256": "20b10402b1a902700fa2e54cef7d7335426b2f60a2680a6b5e15a55d98b03afa",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_physics/val-00000-of-00001.parquet",
+        "sha256": "993415a68afbc7fe93e51027da272712c805fb95c6499c27cf5217041c559b43",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_politics/test-00000-of-00001.parquet",
+        "sha256": "8fa737389c8180469dd12604126a350879c49454fb3449836921d168cdf72cd3",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "high_school_politics/val-00000-of-00001.parquet",
+        "sha256": "ecac3d54c9fd1cae10e8b9d834da29753755013c52bdafdbe5e366631b21234e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "ideological_and_moral_cultivation/test-00000-of-00001.parquet",
+        "sha256": "f8290d4c9851bf7b56bd5205144f273eaaa3ddd37b5a7466581769bbcd0caeae",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "ideological_and_moral_cultivation/val-00000-of-00001.parquet",
+        "sha256": "464ee51a7c011b424d0f28e58c11691c7a6a1bd3746e3118568ef8f7991d8aad",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "law/test-00000-of-00001.parquet",
+        "sha256": "91bf9df05a2bece3b89f2f8981d474b373c787a7795ceba5d59a9f8becc2cd94",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "law/val-00000-of-00001.parquet",
+        "sha256": "bc940e6ca738861c9204507f613feef75447d909c70996b94c8f61624c4b0d6d",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "legal_professional/test-00000-of-00001.parquet",
+        "sha256": "65ff9d1b476a67c348979ea46821a9810aa50437624cc9eb50b9f141ac962068",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "legal_professional/val-00000-of-00001.parquet",
+        "sha256": "07ed092ba4e5c3154bb8e54cce4dd20fcf4760f3d970704d4f4b82723bdce9c7",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "logic/test-00000-of-00001.parquet",
+        "sha256": "c8cbd6968a36eb3ab7e3f219fc0ff7d6536f3be38f5b11c554504cc19ab1669c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "logic/val-00000-of-00001.parquet",
+        "sha256": "e6729770934549cd4d038a6c7ae9a1448728237a262e30db87225c775aaddd05",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "mao_zedong_thought/test-00000-of-00001.parquet",
+        "sha256": "85d790a63f26d5d0f28d2a9cfc9e9c4b2a34136e4e5d6634a6067faec9f5fad2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "mao_zedong_thought/val-00000-of-00001.parquet",
+        "sha256": "a1540f6c8692375ae3b27238da805e5e45631edd7a1751af36d52dd796d1b767",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "marxism/test-00000-of-00001.parquet",
+        "sha256": "4b063bf7dba93c55ae6bb0db14f953ef627d9afca5356c8afc4191bbbf701442",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "marxism/val-00000-of-00001.parquet",
+        "sha256": "e1bedacb86e74700b60cd1016ba68574b543f27e503e6b131ac8e976a6519e06",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "metrology_engineer/test-00000-of-00001.parquet",
+        "sha256": "31940a5ecc45d92227f2857923f213be488eeea719c8380a9649728910875b19",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "metrology_engineer/val-00000-of-00001.parquet",
+        "sha256": "fa22568373b0394011b9984098bb4c818e2d687855ebb11722b8655f88a254d2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_biology/test-00000-of-00001.parquet",
+        "sha256": "9bf228ba9caf8fe5e34d8be029e129a751a1ed19c84b60b29eafbdebdf13d47b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_biology/val-00000-of-00001.parquet",
+        "sha256": "2d50c9b8702a2b5f71d6290dee07626c78895a3878c41a386560a8da6ccf3a89",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_chemistry/test-00000-of-00001.parquet",
+        "sha256": "a091b1b544d01025bce7e09f4bcff27486dbacd034352e37b489c9cb37237d1a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_chemistry/val-00000-of-00001.parquet",
+        "sha256": "a34a2b9312b8bcaf76cbf6d0fca49088bf2d001b8701d26912acb020eaf3f859",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_geography/test-00000-of-00001.parquet",
+        "sha256": "6e497cf4d274bca008b863b86a7fd97a9f2787b21b59e9d49c19249bc88f0cdf",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_geography/val-00000-of-00001.parquet",
+        "sha256": "655590d36e68787ee87ce4ddaa54f90ddb60f477acdbf6d6e18dd1f0e2eb0f63",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_history/test-00000-of-00001.parquet",
+        "sha256": "440ab4d70ece42e8fcc2348cb0778852f1ece6842762153f55f3b5ac3159b735",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_history/val-00000-of-00001.parquet",
+        "sha256": "83ba0d7e3d1e05286de0794ec0202e83e74af2b777681c7c30664e96dc7e250b",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_mathematics/test-00000-of-00001.parquet",
+        "sha256": "34151a14afee794c3b17d616e4d287e604a94d4fc368dac2b3ac09083716dd75",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_mathematics/val-00000-of-00001.parquet",
+        "sha256": "ddd771e85a96c091f45e7ea6bb6522f74e03e93e91c48e9f3dac11b8c5db3790",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_physics/test-00000-of-00001.parquet",
+        "sha256": "f8eab15dde69db3eb2d032358e03860ec4a488fd196c6fd174b190c5994c9aa6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_physics/val-00000-of-00001.parquet",
+        "sha256": "bd9ee6cfb116711a57393c0d4cdf12fb2d0bda6c1faa13e7f364d401941e220c",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_politics/test-00000-of-00001.parquet",
+        "sha256": "ee9c650bb167e5344c14d5c7734fc738e9e23fcb5d36806dfc9b0ddf384441f4",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "middle_school_politics/val-00000-of-00001.parquet",
+        "sha256": "db974bc6ed17192998d95f3bae187470606f42b0c7e0bf31a544fd0b69ede594",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "modern_chinese_history/test-00000-of-00001.parquet",
+        "sha256": "eb1cbdf6cbd1016f62025be5600b2594a976d0ec8d78575f2f8037f9fa665eb1",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "modern_chinese_history/val-00000-of-00001.parquet",
+        "sha256": "e929497b84918ec9860925167ad1ed13362ccc6d0575b8267235647c829c374a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "operating_system/test-00000-of-00001.parquet",
+        "sha256": "6eff3679a30a7eb110a505e137f334470cefba29dd990a63dcee8d70b4402f8f",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "operating_system/val-00000-of-00001.parquet",
+        "sha256": "e3b4d7b1d959c06cbca221535fb84ad697f9c8b88a1f91de6a2007b3bca78840",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "physician/test-00000-of-00001.parquet",
+        "sha256": "b3aefd17ddb4a8217ad9cb37b806b37052637565c5201a53203ddac8d5847c62",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "physician/val-00000-of-00001.parquet",
+        "sha256": "edc55a74f63c3c417da5a394ec0b1441f365946f3f226ec8959449d19e2c93ec",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "plant_protection/test-00000-of-00001.parquet",
+        "sha256": "9a6000a5d83b4f9d2159538d7d27af43e744bac006b117c483a899624c136b40",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "plant_protection/val-00000-of-00001.parquet",
+        "sha256": "7db8bdf498cf8049f5ba7c94b468ce2316ac647d1e0cd723d42b42d6bf973f04",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "probability_and_statistics/test-00000-of-00001.parquet",
+        "sha256": "269538a8921e14c7ccfaef577de6e3ad9492894b7a00d57ca0d59dca96b2eb12",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "probability_and_statistics/val-00000-of-00001.parquet",
+        "sha256": "f1dccb78d4f9184e7fbf5fe5c7f98fa59b49db817e0cd7cf40019d95a2cf5911",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "professional_tour_guide/test-00000-of-00001.parquet",
+        "sha256": "111d306190c3485d62a4158d21330a56887c99d627f089b5f13d6688ec00e012",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "professional_tour_guide/val-00000-of-00001.parquet",
+        "sha256": "20d71b037cee629549ac1f2d6b5c8522b693c91381ad6c15c3795cfccbc9d247",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "sports_science/test-00000-of-00001.parquet",
+        "sha256": "a830d825b9dd7909340780c488f20ca983cebb3b44b1e5d06659681bd322b144",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "sports_science/val-00000-of-00001.parquet",
+        "sha256": "0c7ef158b24787ce1e10465571c485869f4fbc3f700f7758ca3a4f403f204a4a",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "tax_accountant/test-00000-of-00001.parquet",
+        "sha256": "b1b46763c190519a94704e592052a98e7abb9f62a71d1575bdbdd1f14af00f2e",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "tax_accountant/val-00000-of-00001.parquet",
+        "sha256": "ddded210a4dd031794c47d27406b1079905ab1d6b11b7b3c116821dc0202b0f2",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "teacher_qualification/test-00000-of-00001.parquet",
+        "sha256": "f5453c2ae95e4af8b6a47ba7d388de81b1fa27009d696a3c6f4bac8fefad9784",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "teacher_qualification/val-00000-of-00001.parquet",
+        "sha256": "d230bdc88779b5d9ea97f2967d196f7cf89f8e8838aafb64e7c157fdcfe293ee",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "urban_and_rural_planner/test-00000-of-00001.parquet",
+        "sha256": "bbc6981d82d53ae970b022ff826722667b0e9d84a1afe43b05dafa12cff9d296",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "urban_and_rural_planner/val-00000-of-00001.parquet",
+        "sha256": "085be7aa2a4e22cd68fec7979132cc1205d351a216d1cb4ecb6f0bc8883d29b6",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "veterinary_medicine/test-00000-of-00001.parquet",
+        "sha256": "9ebcf8a3f566e6c1c90fb5f53a659374c0dc17b31c37c3f7e63e9f5833627c82",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "veterinary_medicine/val-00000-of-00001.parquet",
+        "sha256": "96c35c3e0dc9fc5ce4405323d56ebf3d6212eef608d224dc0a1ec53c4955555d",
+        "source": "ceval_eval"
+      },
+      {
+        "file": "cmmlu_v1_0_1.zip",
+        "sha256": "22ecf70b28bef447ee7d8aa5fe144f56996762f901a8537b03b7693773c672a6",
+        "source": "cmmlu_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+        "source": "hellaswag_eval"
+      },
+      {
+        "file": "ARC-Challenge/test-00000-of-00001.parquet",
+        "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Challenge/validation-00000-of-00001.parquet",
+        "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Easy/test-00000-of-00001.parquet",
+        "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+        "source": "arc_eval"
+      },
+      {
+        "file": "ARC-Easy/validation-00000-of-00001.parquet",
+        "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+        "source": "arc_eval"
+      },
+      {
+        "file": "test.jsonl",
+        "sha256": "5b003a65ac40feb47dd5eaec267a767a6fc435bdcfa68ff715fe869f948e760c",
+        "source": "apps_eval"
+      },
+      {
+        "file": "full/test-00000-of-00001.parquet",
+        "sha256": "566fd53060ffba5766dace1d1e2f4c38906781526de222b0dfbdbc325b696c77",
+        "source": "mbpp_eval"
+      },
+      {
+        "file": "ALL/test-00000-of-00001.parquet",
+        "sha256": "5d99adc603500c05751aff9f61bed7bbd54a9ad5ea569d108b645346655aae44",
+        "source": "taco_eval"
+      },
+      {
+        "file": "all/dev-00000-of-00001.parquet",
+        "sha256": "2b19bde1ed8ca6b482fb283abc90e8e0d9d228947029c0b91795d64b28b3bc3f",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/test-00000-of-00001.parquet",
+        "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "all/validation-00000-of-00001.parquet",
+        "sha256": "66cdf0b090ccb657d18d13cd81e31fdc55c3467da9642ffb178653268a97c8ef",
+        "source": "mmlu_eval"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+        "source": "mmlu_pro_eval"
+      },
+      {
+        "file": "data/validation-00000-of-00001.parquet",
+        "sha256": "139423c23722e480c807ac4a191409a710cfce4eba744c1d641cf88e730e2078",
+        "source": "mmlu_pro_eval"
+      }
+    ],
+    "config_sha256": "49da611f0f90dbe3894a06806dc6d6de6e57af10564e40abe6db0997a38190e4",
+    "counts": {
+      "decision_candidate": 54158,
+      "decision_review": 10842,
+      "processed": 65000,
+      "same_canonical_question_variants": 5451
+    },
+    "global_pool_status_sha256": "3427a2af2921c4ccf013ca6aec4d665ab67f7f7a7093b21efa2ddc58d404a89b",
+    "reservation_roster_status_sha256": "31fd8945bb840973fad54223229a649c2f272c7ae983153698cc0cc9904a8817",
+    "source_pins": {
+      "sft/scripts/curate_posttrain_dataset.py": "7674c39cbd9162e39ae129243a3f0e52429de63c831e850fce0a70890675f9f0",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf"
+    },
+    "started_at": "2026-12-05T04:56:55.835996+00:00",
+    "status": "CURATING_FINAL_CANDIDATE_NOT_RELEASED",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-05T04:59:01.766639+00:00"
+  },
+  "reward_variant_cpu_controls": {
+    "checked_at": "2026-12-05T04:48:05.689102+00:00",
+    "combined_run_passed": 28,
+    "combined_sft_module_tests": 14,
+    "command": "CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/yuformer-posttrain-data-deps:sft/src:rl/src /opt/yuformer-cpu-tests/bin/python -m pytest -p no:cacheprovider -q --tb=short sft/tests/test_reward_sources.py tools/tests/test_code_reward_variant_reconciliation.py",
+    "passed": 14,
+    "pytest_duration_seconds": 0.64,
+    "scope": "14 tool controls, plus14 SFT source/selected/cross-source guards included in the main SFT/RL suite; do not count those14 twice. Actual TACO v4 used archived standalone source09a971 from Git b316383; same stdio fingerprint semantics. New shared helper additionally supports MBPP assertions/setup. New APPS/MBPP real attempt pending.",
+    "source_pins": {
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "tools/reconcile_code_reward_variants.py": "57954b1e2609f516094c897c2868dee128cfdb7cc06646927313fee9be66b50d",
+      "tools/tests/test_code_reward_variant_reconciliation.py": "c344cc01cbb4b432f2c294f398cb447dad3234dd3e3076ee15bdcf6c6a43fae6"
+    },
+    "status": "PASS_CODE_REWARD_VARIANT_RECONCILIATION_CPU_CONTROLS_NOT_RELEASE"
+  },
+  "sampled_at": "2026-12-05T04:59:02.602983+00:00",
   "short_prompt_review_recovery": {
     "assistant_targets": {
       "alpaca_zh": 142198,
@@ -23491,6 +25652,25 @@
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
     "updated_at": "2026-12-05T00:43:57.417476+00:00",
     "workers": 2
+  },
+  "taco_reward_variant_selected_impact": {
+    "checked_at": "2026-12-05T04:06:53.915765+00:00",
+    "counts": {
+      "different_effective_test_groups": 440,
+      "duplicate_groups": 534,
+      "duplicate_rows": 608,
+      "mixed_decision_groups": 44,
+      "mixed_retained_candidate": 24,
+      "mixed_retained_review": 20,
+      "selected_conflict_train": 90,
+      "selected_conflict_validation": 3,
+      "selected_mixed_train": 19,
+      "selected_mixed_validation": 1
+    },
+    "curation_status_sha256": "bddf6e48519600624a06b0344d79ee067d93b224bdeb599ff3a4b441dd65a37f",
+    "scope": "Exact source dialogue duplicates with different effective test contracts or candidate/review decisions. Frozen full raw outputs compared with readonly first-retained SQLite and exact source_file/source_row selected linkage. No raw prompts/tests/gold solutions in public summary. No source mutation or promotion.",
+    "source_status_sha256": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9",
+    "status": "BLOCKED_CODE_REWARD_VARIANT_CONSISTENCY_NOT_TRAINING_RELEASE"
   },
   "token_mixture_audit": {
     "32k": {

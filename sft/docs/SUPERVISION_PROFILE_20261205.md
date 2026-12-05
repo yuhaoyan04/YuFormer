@@ -22,10 +22,12 @@
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 nice -n 15 "$YUFORMER_POSTTRAIN_CPU_PYTHON" \
   "$YUFORMER_ROOT/tools/profile_curated_supervision.py" \
-  --corpus "$YUFORMER_ROOT/data/posttrain/curated-20261204-v2" \
-  --audit "$YUFORMER_ROOT/data/posttrain/curated-20261204-v2.contract-audit.json" \
+  --corpus "$YUFORMER_ROOT/data/posttrain/curated-20261205-v3" \
+  --audit "$YUFORMER_ROOT/data/posttrain/curated-20261205-v3.contract-audit.json" \
   --memory-config "$YUFORMER_ROOT/sft/configs/posttrain_cpu_pipeline_v2.json" \
   --out "$YUFORMER_ROOT/data/posttrain/supervision-profile-20261205-v1"
 ```
 
 下一步根据真实盘点结果选择混合权重，并验证全局assistant目标token窗口、8K→32K课程和短样本replay；不是看到盘点PASS即可开始SFT。GPU仍须等待真实4K WSD→16K→64K完整能力链及生产后训练资格。
+
+P038发现原V2的代码奖励重复变体后，真实全池检查改为等待修复版curated-20261205-v3及同版本独立审计；原V2即使契约审计PASS也不作为正式数据准入。

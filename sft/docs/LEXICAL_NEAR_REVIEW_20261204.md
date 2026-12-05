@@ -21,10 +21,14 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 PYTHONPATH="$YUFORMER_POSTTRAIN_DATA_DEPS:$YUFORMER_ROOT/sft/src" \
 nice -n 15 "$YUFORMER_POSTTRAIN_CPU_PYTHON" \
   "$YUFORMER_ROOT/tools/review_posttrain_near_duplicates.py" \
-  --corpus "$YUFORMER_ROOT/data/posttrain/curated-20261204-v2" \
+  --corpus "$YUFORMER_ROOT/data/posttrain/curated-20261205-v3" \
   --config "$YUFORMER_ROOT/sft/configs/posttrain_near_review_v1.json" \
   --out "$YUFORMER_ROOT/data/posttrain/near-review-20261204-v1" \
   --scratch "$YUFORMER_POSTTRAIN_SCRATCH/near-review-20261204-v1"
 ```
 
 `near_edges.review-only.jsonl`记录相似边，`unresolved.review-only.jsonl`记录未充分比较的成员，`near_review_status.json`绑定输入和实现。scratch SQLite保留可复核检索索引。下一步需要人工/语义判断、近重复关系分量的split隔离、真实assistant目标token配比，以及最终GPU训练资格。
+
+P038发现原V2的代码奖励重复变体后，真实全池检查改为等待修复版curated-20261205-v3及同版本独立审计；原V2即使契约审计PASS也不作为正式数据准入。
+
+共享短提示及奖励source门禁变更后，已重新在新SFT源闭包下运行[新v3检索控制](../../report/metrics/posttrain_lexical_near_retrieval_control_20261205_v3.json)：仍1000/1000组局部扰动配对检回，index/query1.1835秒，完整耗时与环境以回执为准。旧v2保留为历史证据，不将两个1000相加为独立召回结论。真实全池仍等待curated-20261205-v3完成。
