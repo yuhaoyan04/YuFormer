@@ -1,0 +1,71 @@
+{
+  "counts": {
+    "candidate_to_review": 99,
+    "conflict_groups": 440,
+    "duplicate_groups": 534,
+    "duplicate_rows": 608,
+    "emitted_candidate": 3122,
+    "emitted_review": 21713,
+    "raw_input_rows": 25443,
+    "source_rows": 25443,
+    "unique_dialogues": 24835
+  },
+  "database_sha256": "a6b5010fe0df471dfe636a501e9c380853f1ed4f2575de08706c07b47bd57074",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 303100084224,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 53504229376,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 36324360192,
+    "under_oom": false,
+    "usage_bytes": 1913675636736,
+    "version": 1
+  },
+  "outputs": {
+    "rl.test.candidate": {
+      "file": "rl.test.candidate.jsonl",
+      "rows": 12,
+      "sha256": "84ee7b7d29d48505cce537c1ba0c1dddddbe3388ea808bdd187314a53b25b8a5"
+    },
+    "rl.test.review": {
+      "file": "rl.test.review.jsonl",
+      "rows": 109,
+      "sha256": "8f409bea6100d7d334f3e20db6416791ade0080df56dff8f1e11079da641bc2e"
+    },
+    "rl.train.candidate": {
+      "file": "rl.train.candidate.jsonl",
+      "rows": 3089,
+      "sha256": "88f4c6255654a0e1e43dc18bc78baed35c46d454304307a72bbf551f3818b302"
+    },
+    "rl.train.review": {
+      "file": "rl.train.review.jsonl",
+      "rows": 21498,
+      "sha256": "6545105a7bd0e62dc32b08418924e402a20f0e6a8ce6081dd6cf909b43f22c5f"
+    },
+    "rl.validation.candidate": {
+      "file": "rl.validation.candidate.jsonl",
+      "rows": 21,
+      "sha256": "519124ccdaa65835632604c74b3aeda30240327427e728eb52c70c228a8ef817"
+    },
+    "rl.validation.review": {
+      "file": "rl.validation.review.jsonl",
+      "rows": 106,
+      "sha256": "292ac52d2f268a7a71c10a10f623bd80c554a42bc662332c620459facb0f3249"
+    }
+  },
+  "scope": "Exact source dialogue groups only; all raw variants retained by frozen source references. Any differing serialized effective tests/kind, candidate-review decision or split is quarantined. Different tests need not be semantically contradictory. No calibration rerun, union of tests, quality promotion, semantic equivalence claim or training release.",
+  "source_database_sha256": "06721809c02f13ee2e684ffa8895dc9b89f3f3ac20f3cc0f5c582a8c9a0182d4",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reward-prepared-20261204-v1/preparation_status.json": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/reconcile_code_reward_variants.py": "09a971b93538a1e4a937d0bfce7c44b14a4e31be464960b7bd8ca3091aff11dd"
+  },
+  "source_preparation_sha256": "0dbdc9ecf64bf751608010185cbcd22426b47bcafdfaa44a69a93f2f9fbc68a9",
+  "started_at": "2026-12-05T04:18:12.862509+00:00",
+  "status": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+  "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+  "updated_at": "2026-12-05T04:31:49.075137+00:00",
+  "variant_reconciliation_status": "PASS_VARIANT_ACCOUNTING_CONFLICTS_QUARANTINED_NOT_TRAINING_RELEASE"
+}
