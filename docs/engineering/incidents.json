@@ -1087,6 +1087,22 @@
         "report/metrics/posttrain_auxiliary_cpu_qualification_20261204_v1.json",
         "report/metrics/posttrain_lexical_near_retrieval_control_20261204_v2.json"
       ]
+    },
+    {
+      "id": "P037",
+      "stage": "repository_document_generation",
+      "title": "半日导出覆盖手工追加的后训练实验索引",
+      "status": "FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS",
+      "symptom": "半日发布8db350c后，metrics/README由导出模板重建，之前手工添加的后训练CPU/数据/近重复回执入口被覆盖；实际实验文件未丢失。",
+      "root_cause": "将手工追加内容写进自动生成文件，未将新模块链接纳入同一生成源。",
+      "action": "export_pretrain_report.py按存在的后训练回执及实际时间生成模块索引；按时间选v12而非字典序v9。export_posttrain_progress.py复用同一函数，只替换模块段并保持原预训练索引，不触发新训练检查。",
+      "validation": "真实预训练导出后包含CPUv12/近重复v2入口；模块索引重复生成结果相同。随后真实后训练导出后同一模块段只出现一次，保留预训练入口。仓库现有链接/体积/凭据形状审计验证全部目标。低影响文档修复，没有重跑训练或修改冻结输入。",
+      "reusable_rule": "生成文件的新增内容应写入生成规则，模块共用文档明确唯一生成来源；链接版本按实际回执时间选择，避免v9/v12字典序陷阱。",
+      "evidence": [
+        "tools/export_pretrain_report.py",
+        "tools/export_posttrain_progress.py",
+        "report/metrics/README.md"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

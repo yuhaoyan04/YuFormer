@@ -9,3 +9,22 @@
 在有完整本地证据的工作区运行 `python tools/export_pretrain_report.py` 更新；只读取证据并写 README、技术报告及本目录，不加载权重、不启动训练、不更改冻结输入。曲线由 `tools/plot_pretrain_metrics.py` 输出独立 SVG。
 
 `data/` 路径指外部资产，Git 不包含语料、权重、DCP shard 或 TensorBoard 事件。当前快照并非远端服务，不随后台训练实时变化。冻结 JSON 的准备时点标记保留原样，当前运行状态看本目录的 `reviewed_at`。所有质量结论的范围遵循技术报告。
+
+## 后训练数据与CPU资格
+
+[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
+
+- [后训练完整准备快照](posttrain_preparation_20261204.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261204_v12.json)。
+- [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261204_v1.json)。
+- [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
+- [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
+- [新增基准全池匹配审计（规则命中需复核）](posttrain_additional_benchmark_audit_20261204_v1.json)。
+- [原候选的扩展基准准入阻塞记录](posttrain_expanded_heldout_blocker_20261204_v1.json)。
+- [pack标签/边界/ID计数（非质量release）](posttrain_packed_full_accounting_20261204_v1.json)。
+- [双CPU rank原生SFT恢复](sft_native_distributed_cpu_20261204_v2.json)。
+- [在线RL静止边界CPU持久恢复](online_rl_durable_cpu_20261204_v2.json)。
+- [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261204_v2.json)。
+- [历史短提示重建（review-only）](posttrain_short_prompt_review_recovery_20261204_v1.json)。
+
+本索引由生成器维护，新增模块入口需修改生成规则，不向生成文件手工追加。

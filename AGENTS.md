@@ -14,7 +14,7 @@ HF官方OAuth已登录Yuhao04并获目标访问；凭据仅在隔离HF_HOME=/opt
 
 **P035阻塞：** 对原1018347选中记录新增MMLU/MMLU-Pro全量扫描，11506条保守策略命中需隔离/复核（SFT train11411、RL train50、heldout45），不称全部确认语义污染。旧8K packs几何/计数PASS但严禁训练准入；V2纳入13类基准后须重审。语义/更宽近重复、中文assistant token配比、32K短replay和实际1.52B八卡训练/恢复门禁仍OPEN。所有进度和边界见[动态后训练报告](report/POSTTRAIN_PREPARATION_STATUS_20261204.md)，不能把CPU协议或候选行数写成能力提升/训练release。
 
-**内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。
+**内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。自动报告/metrics索引的新增内容修改生成器；export_pretrain_report与export_posttrain_progress复用posttrain_metric_links，避免后一次导出覆盖手工追加内容。
 
 **仓库授权：** 用户明确要求维护并提交/推送git@github.com:yuhaoyan04/YuFormer.git及清理确认过期文件；授权覆盖早期“不主动提交”的限制。GitHub CLI以yuhaoyan04隔离登录，GH_CONFIG_DIR=/opt/yuformer-build/github-auth-yuhaoyan04，推送使用已配置HTTPS凭据，绝不强推未知远端。最近核验main为abdc9a9d755c271ae2b3c63c8e0b7dd1266be0a4；实际最新值以data/health/repository-publication-20261123.json为准。每次发布先源码/轻量证据/报告审计，再推送并核对真实远端SHA；语料/权重/凭据不入Git。
 

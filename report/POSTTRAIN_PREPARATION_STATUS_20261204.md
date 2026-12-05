@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T00:56:52.499330+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-05T01:06:31.674275+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **256/263** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -64,7 +64,7 @@ Gen结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 
 当前global-20261204-v2：GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE；当前输入5,767,685条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。
 
-当前curated-20261204-v2：CURATING_FINAL_CANDIDATE_NOT_RELEASED；当前计数{"decision_candidate": 346859, "decision_review": 17141, "processed": 364000, "same_canonical_question_variants": 15635}。
+当前curated-20261204-v2：CURATING_FINAL_CANDIDATE_NOT_RELEASED；当前计数{"decision_candidate": 660042, "decision_review": 22958, "processed": 683000, "same_canonical_question_variants": 21931}。
 
 独立辅助工具22项CPU反例通过：16项近重复审查、6项候选DAG；后者已包含在22中，不能再加此前6项。它们与145项SFT/RL检查分开统计。
 

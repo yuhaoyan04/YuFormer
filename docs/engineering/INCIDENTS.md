@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 36 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 37 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -42,6 +42,7 @@
 | P034 | rl_verifier_test | 全套CPU测试中一次代码校准返回review，单项暂未复现 | OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED |
 | P035 | posttrain_benchmark_coverage | 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠 | BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED |
 | P036 | posttrain_near_review | 近重复哈希碰撞、数学表示归一化与预算截断的审查边界 | GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING |
+| P037 | repository_document_generation | 半日导出覆盖手工追加的后训练实验索引 | FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -643,3 +644,16 @@ P031新增[实际v4缓存回执](../../report/metrics/posttrain_completed_cache_
 626份原生完整控制记录（250..156500）、15664条实际LR标量、最新stable游标、源SHA及固定验证prefix独立重读通过；并非重扫全部checkpoint浮点。TPS48030/card、MFU46.31%、GPU峰值67.46GiB，八卡util均100%、ECC0、failcnt4未增。八卡显存分布与前次复核完全相同，无新增漂移。总工期预测30.6803天、剩11.0817天、ETA2026-12-16T02:44:00.077450UTC；包含WSD/16K/64K和90%duty，仍需实际长阶段与能力门禁。下一复核2026-12-05T12:46:12.619001UTC。
 
 证据data/health/assistant-half-day-pretrain-review-20261205T0046.json，SHAc47bc92fd05b7a6a09dcb949b8e808df8248aef1ebb09da071540d1eeef710dc；对应[半日报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261205T0046.md)。
+
+
+## P037 半日导出覆盖手工追加的后训练实验索引
+
+**症状：** 半日发布8db350c后，metrics/README由导出模板重建，之前手工添加的后训练CPU/数据/近重复回执入口被覆盖；实际实验文件未丢失。
+
+**根因：** 将手工追加内容写进自动生成文件，未将新模块链接纳入同一生成源。
+
+**修复：** export_pretrain_report.py按存在的后训练回执及实际时间生成模块索引；按时间选v12而非字典序v9。export_posttrain_progress.py复用同一函数，只替换模块段并保持原预训练索引，不触发新训练检查。
+
+**验证：** 真实预训练导出后包含CPUv12/近重复v2入口；模块索引重复生成结果相同。随后真实后训练导出后同一模块段只出现一次，保留预训练入口。仓库现有链接/体积/凭据形状审计验证全部目标。低影响文档修复，没有重跑训练或修改冻结输入。
+
+**复用规则：** 生成文件的新增内容应写入生成规则，模块共用文档明确唯一生成来源；链接版本按实际回执时间选择，避免v9/v12字典序陷阱。

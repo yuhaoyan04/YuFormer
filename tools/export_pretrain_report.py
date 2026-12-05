@@ -20,6 +20,43 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def posttrain_metric_links(root: Path) -> str:
+    """Regenerate optional module links instead of losing manual additions."""
+    metrics = root/'report/metrics'
+    groups = [
+        ('posttrain_preparation_*.json', '后训练完整准备快照'),
+        ('posttrain_cpu_qualification_*.json', 'SFT/RL CPU机制资格（非GPU）'),
+        ('posttrain_auxiliary_cpu_qualification_*.json', '独立辅助工具CPU资格（含DAG，避免重复计数）'),
+        ('posttrain_global_merge_*.json', '扩展全局候选归并'),
+        ('taco_reward_source_preparation_*.json', 'TACO gold/负对照源校准（非模型成绩）'),
+        ('posttrain_additional_benchmark_audit_*.json', '新增基准全池匹配审计（规则命中需复核）'),
+        ('posttrain_expanded_heldout_blocker_*.json', '原候选的扩展基准准入阻塞记录'),
+        ('posttrain_packed_full_accounting_*.json', 'pack标签/边界/ID计数（非质量release）'),
+        ('sft_native_distributed_cpu_*.json', '双CPU rank原生SFT恢复'),
+        ('online_rl_durable_cpu_*.json', '在线RL静止边界CPU持久恢复'),
+        ('posttrain_lexical_near_retrieval_control_*.json', '词面近邻检索控制（非语义或下游能力）'),
+        ('posttrain_short_prompt_review_recovery_*.json', '历史短提示重建（review-only）'),
+    ]
+    def timestamp(path):
+        value = json.loads(path.read_text())
+        stamp = value.get('sampled_at') or value.get('checked_at') or value.get('updated_at') or ''
+        # Files named v9/v12 are ordered by actual receipt time, not name text.
+        return stamp, path.name
+    links = []
+    for pattern, title in groups:
+        files = list(metrics.glob(pattern))
+        if files:
+            path = max(files, key=timestamp)
+            links.append(f'- [{title}]({path.name})。')
+    if not links:
+        return ''
+    reports = sorted((root/'report').glob('POSTTRAIN_PREPARATION_STATUS_*.md'))
+    intro = (f'[动态后训练报告](../{reports[-1].name})。' if reports else '')
+    return ('\n## 后训练数据与CPU资格\n\n'+intro+
+        '各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。\n\n'+
+        '\n'.join(links)+'\n\n本索引由生成器维护，新增模块入口需修改生成规则，不向生成文件手工追加。\n')
+
+
 def loss_values(receipt: dict) -> dict[str, float]:
     metrics = receipt['metrics']
     names = ['academic', 'books', 'chinese', 'code', 'encyclopedia',
@@ -285,6 +322,8 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 `data/` 路径指外部资产，Git 不包含语料、权重、DCP shard 或 TensorBoard 事件。当前快照并非远端服务，不随后台训练实时变化。冻结 JSON 的准备时点标记保留原样，当前运行状态看本目录的 `reviewed_at`。所有质量结论的范围遵循技术报告。
 ''', encoding='utf-8')
+    with (root/'report/metrics/README.md').open('a', encoding='utf-8') as handle:
+        handle.write(posttrain_metric_links(root))
 
 
 if __name__ == '__main__':

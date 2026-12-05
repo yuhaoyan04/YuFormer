@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from export_pretrain_report import posttrain_metric_links
+
 ROOT=Path(__file__).resolve().parents[1]
 
 
@@ -170,6 +172,10 @@ def main(args):
         '- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。','',
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')
+    index=ROOT/'report/metrics/README.md'
+    if index.exists():
+        base_index=index.read_text().split('\n## 后训练数据与CPU资格',1)[0]
+        index.write_text(base_index.rstrip()+'\n'+posttrain_metric_links(ROOT))
     print(json.dumps({'sampled_at':public['sampled_at'],'verified_files':passed,'total_files':total,'CPU_tests':q['passed']}))
 
 
