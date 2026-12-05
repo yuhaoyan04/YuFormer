@@ -1,8 +1,8 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（2026-12-05 00:46UTC）
+## 当前事实与操作约束（2026-12-05 12:46UTC）
 
-正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核2026-12-05 00:46UTC：156620步/656.912B labels（67.9854%）、验证CE2.223504543，math较152000窗口起点回升0.030014%保持P018观察；公开下游能力缺口P019仍OPEN。下一完整复核2026-12-05T12:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
+正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核2026-12-05 12:46UTC：160600步/673.605B labels（69.7130%）、验证CE2.224107265；156k→158k→160k总体2.223505→2.222704→2.224107，较156k +0.027107%、较158k +0.063115%，最近7域回升/相对窗口起点6域回退，P018未知根因保持OPEN。642 native控制回执、16062实际LR标量通过，八卡100%/ECC0/failcnt历史4未增；不代表新全浮点扫描或最终能力。P019公开下游/CI仍OPEN。90%duty预测总30.628天、剩余10.529天、ETA2026-12-16T01:28:05.988599UTC。下一完整复核2026-12-06T00:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
 
 **预训练保护：** 不改活跃源码、config、环境、驱动、数据和generation/租约，不重启或占用任一GPU；SFT/RL只能CPU/nice15/CUDA隐藏准备。正式GPU后训练必须等待真实4K WSD→16K→64K完整链路及能力门禁PASS，阶段间短暂空闲不算资源释放。391项受保护输入快照在data/repository_maintenance/20261123-protected-before-cleanup.json，发布前核验。
 

@@ -741,3 +741,15 @@ P042完成：旧源码/反例在Git c417c62。显式sampling_seed20261205与逻�
 P031资源跟进：11:07原始余量15313444864 bytes/effective32493314048 bytes，原raw16/effective32GiB门槛拒绝actor测试，未启动torch worker。确认V3 curation/audit/near/component终态、无fd/maps且非391保护inode后，仅对71个已关闭SFT JSONL做逐文件fsync+DONTNEED。驻留12244885504→0 bytes，文件stat和全部内容保留；原守卫重新准入。未触及科学源活文件、pretrain缓存或系统drop_caches。见[缓存建议v9](../../report/metrics/posttrain_completed_cache_advice_20261205_v9.json)；cgroup差额包含并发影响。
 
 P031追加：新阶段控制测试再次被原守卫拒绝（raw16569077760/effective33748946944 bytes），未启动测试。只对已完成且无fd/maps的近重/审计本地SQLite作逐文件缓存建议，2073518080→0驻留bytes；近重索引SHA、审计writer的真实scratch/退出及391保护inode均核对，文件stat保留。原守卫随后准入27项辅助控制；见[缓存建议v10](../../report/metrics/posttrain_completed_cache_advice_20261205_v10.json)。
+
+### 2026-12-05T12:46:45.960533+00:00 — 半日复核保留P018多域回升及P019能力缺口
+
+同attempt/sourceAF54、stable不变；160600步/673605222400 labels（69.713031%）。156000→158000→160000验证宏CE为2.223504543→2.222704411→2.224107265；相对156k +0.027106856%，相对158k +0.063114776%。对156k回退6域：books +0.234453%、中文 +0.081515%、code +0.066466%、encyclopedia +0.052695%、math +0.052336%、multilingual +0.035106%；对158k最新7域回升，books +0.238185%、code +0.224574%较明显。基准必须分别写清，不能只选更有利的起点。exp(宏CE)=9.245225587，是域PPL几何平均，不是token加权corpus PPL。固定64样本/域仍为点估计，不能声称有置信区间、统计显著性或最终能力。
+
+642份250..160500原生控制状态与16062 LR标量重读通过，当前LR1e-4；六计数/164 Adam计数及8rank RNG/source/cursor绑定通过，不是新全浮点finite扫描。train单batch loss2.28182/gradnorm0.2703有限，TPS48451每卡/MFU46.72%/CUDA峰值67.46GiB；八卡100%、60–74C、ECC0，memory.failcnt历史4未增，GPU0 NVML74309MiB/其余70609MiB保持历史差额。本轮没有新的已消费域窗口普查，旧72000..80000不能覆盖156000..160000；绑定通过不能证明域内混合/数据质量无异常。根因尚不明，不归因为噪声，不临时改配方/LR或门槛；P018与P019继续OPEN。
+
+总预算966254395392 labels含全部长阶段，90%duty预测总30.627619天、剩余10.528906天、ETA2026-12-16T01:28:05.988599+00:00。真实长阶段/最终能力及GPU后训练门禁未完成，预测不代替完成回执。证据data/health/assistant-half-day-pretrain-review-20261205T1246.json，SHA2a89930dd3fd17966343b0e36bffdd96c1fcd9ec20cbca5547ff573d64aaf6a9；下一完整复核2026-12-06T00:46:12.619001+00:00。
+
+后训练12:46源快照：科学源已处理727000/1600812行，其中source candidate714618/review11146/drop1236；这是前缀结构判定，不是全局选中或科学正确率。原源writer继续，跨源控制器787074仍WAITING_FOR_DEPENDENCIES且当前内存门槛未准入；未启动review子进程，不放宽raw16/effective32GiB，不发训练release。
+
+P014/P017仓库操作跟进：12:08:19观察自有git-add PID787183处于D/rpc_wait_bit_killable，12:10:53确认其及staged审计自行完成。精确阻塞起止、共享服务原因及pretrain影响未测，未删除活锁或发信号。一次发布脚本被提前触发，因审计文件尚未生成而在commit/push前拒绝；保留失败回执，待审计真实PASS后串行重核391保护项并发布71be42d。不能把依赖未就绪当成功，也不按等待时长删除活动Git锁。

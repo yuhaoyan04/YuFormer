@@ -611,7 +611,8 @@
       "evidence": [
         "docs/research/工程经验记录.md",
         "data/health/first-formal-checkpoint-250-admission-20261115.json"
-      ]
+      ],
+      "repository_rpc_followup": "2026-12-05 12:08:19 owned git-add PID787183 D/rpc_wait_bit_killable; by12:10:53 git-add/audit completed without intervention. Early publisher refused before commit/push because audit absent; retry only after actual PASS, remote71be42d verified. Exact wait bounds/server cause/pretrain impact unknown; no active lock deletion/signals."
     },
     {
       "id": "P015",
@@ -675,7 +676,8 @@
         "report/REPOSITORY_MAINTENANCE_20261123.md",
         "report/metrics/repository_publication_20261123.json"
       ],
-      "initial_blocked_validation": "远端只读检查与推送dry-run确认阻塞；最终发布结果以维护记录为准。"
+      "initial_blocked_validation": "远端只读检查与推送dry-run确认阻塞；最终发布结果以维护记录为准。",
+      "repository_rpc_followup": "2026-12-05 12:08:19 owned git-add PID787183 D/rpc_wait_bit_killable; by12:10:53 git-add/audit completed without intervention. Early publisher refused before commit/push because audit absent; retry only after actual PASS, remote71be42d verified. Exact wait bounds/server cause/pretrain impact unknown; no active lock deletion/signals."
     },
     {
       "id": "P018",
@@ -761,6 +763,39 @@
       ],
       "follow_up_notes": [
         "2026-12-05T00:46:29.871053+00:00 review: aggregate152000/154000/156000=2.227047682/2.223893166/2.223504543 (-0.159096%window), math1.805971622/1.808230042/1.806513667 (+0.030014%vs152000, below154000); causeunknown, noCI/no causalrepairclaim. Code/multilingual/QA endsbelow152000; historicalrisesretained.626nativecontrols/15664LRsourcecursorchecksPASS;fixedrecipe unchanged. Forecast30.6803days/remain11.0817days. Next2026-12-05T12:46:12.619001UTC."
+      ],
+      "half_day_followups": [
+        {
+          "reviewed_at": "2026-12-05T12:46:45.960533+00:00",
+          "evidence": "data/health/assistant-half-day-pretrain-review-20261205T1246.json",
+          "evidence_sha256": "2a89930dd3fd17966343b0e36bffdd96c1fcd9ec20cbca5547ff573d64aaf6a9",
+          "latest_step": 160600,
+          "window_start": 156000,
+          "recent_reference": 158000,
+          "latest_validation": 160000,
+          "aggregate_latest_relative_percent": 0.06311477643059504,
+          "regressed_domains_vs_window_start": {
+            "validation_metrics/domain/books/loss": 0.2344526770237998,
+            "validation_metrics/domain/chinese/loss": 0.081515274701216,
+            "validation_metrics/domain/code/loss": 0.06646585126497406,
+            "validation_metrics/domain/encyclopedia/loss": 0.05269469991251441,
+            "validation_metrics/domain/math/loss": 0.05233555065993212,
+            "validation_metrics/domain/multilingual/loss": 0.03510579447743023
+          },
+          "rebound_domains_vs_recent": {
+            "validation_metrics/domain/academic/loss": 0.011365158097587091,
+            "validation_metrics/domain/books/loss": 0.2381851065946572,
+            "validation_metrics/domain/chinese/loss": 0.08223829591644805,
+            "validation_metrics/domain/code/loss": 0.22457356674308038,
+            "validation_metrics/domain/encyclopedia/loss": 0.04093001010081476,
+            "validation_metrics/domain/math/loss": 0.06002783612717444,
+            "validation_metrics/domain/qa/loss": 0.07099494388367322
+          },
+          "status": "OPEN_UNEXPLAINED_POINT_ESTIMATE_REBOUNDS",
+          "new_consumed_domain_census_performed": false,
+          "inputs_or_thresholds_changed": false,
+          "scope": "Fixed64 samples/domain; no CI or public capability conclusion. Controls/LR/cursor passed, not a causal repair."
+        }
       ]
     },
     {

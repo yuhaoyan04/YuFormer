@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T12:05:21.081610+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-05T12:51:12.383378+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **258/265** 个资产，约 **34.962 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -104,7 +104,7 @@ P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计�
 
 真实已验证科学源前8行已完成正式tokenizer/shifted targets/schema及ledger校准，非全量质量证明。独立内容review ledger已绑定一个观察到teacher自述其它可能选项的记录，raw行SHA不符即拒绝，未判断科学选项真伪。
 
-全科学源处理：BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE，阶段raw_rows，时间2026-12-05T12:05:16.263562+00:00，当前计数{"decision_candidate": 529639, "decision_drop": 1021, "decision_review": 7340, "exact_dialogue_duplicate": 0, "source_rows": 538000}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。
+全科学源处理：BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE，阶段raw_rows，时间2026-12-05T12:51:03.073275+00:00，当前计数{"decision_candidate": 736543, "decision_drop": 1245, "decision_review": 11212, "exact_dialogue_duplicate": 0, "source_rows": 749000}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。
 
 GPQA/HLE固定官方revision参考的现有账号访问实际均403，已请求用户本人接受两库各自访问条件；未代为提交信息/接受条款，未下载或训练这些参考题。其余科学数据继续处理，后续完整污染审计不能提前称覆盖这两库。
 
