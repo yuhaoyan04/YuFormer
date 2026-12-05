@@ -121,3 +121,33 @@ def test_driver_options_cannot_change_before_initialization(tmp_path):
     with pytest.raises(ValueError, match='driver configuration changed'):
         asyncio.run(r.initialize())
     assert not r.directory.exists()
+
+
+@pytest.mark.parametrize('seed', [True, -1, 2**63, 1.5])
+def test_sampling_seed_requires_explicit_bounded_integer(tmp_path, seed):
+    with pytest.raises(ValueError, match='sampling_seed'):
+        runner(tmp_path/'run', sampling_seed=seed)
+
+
+def test_run_container_identity_fences_ids_without_changing_explicit_draws(tmp_path):
+    r = runner(tmp_path/'run', sampling_seed=31)
+    r.journal = SimpleNamespace(config={'run_sha256': 'a'*64})
+    virtual = {w.name: {'cursor': 0, 'generated_tokens': 0, 'terminated_responses': 0} for w in r.engine.workers}
+    a = r.plan(0, virtual)
+    r.journal.config['run_sha256'] = 'b'*64
+    b = r.plan(0, virtual)
+    assert a['seed'] == b['seed'] and a['task_id'] != b['task_id']
+    other = runner(tmp_path/'other', sampling_seed=32)
+    other.journal = SimpleNamespace(config={'run_sha256': 'b'*64})
+    assert other.plan(0, virtual)['seed'] != a['seed']
+
+
+def test_resume_different_sampling_seed_refused_before_update(tmp_path):
+    async def check():
+        r = runner(tmp_path/'run', sampling_seed=31)
+        await r.initialize();r.close()
+        different = runner(tmp_path/'run', sampling_seed=32)
+        with pytest.raises(ValueError, match='driver/configuration mismatch'):
+            await different.resume()
+        assert different.engine.total_optimizer_updates == 0
+    asyncio.run(check())

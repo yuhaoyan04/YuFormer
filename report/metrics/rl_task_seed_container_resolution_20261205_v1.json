@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-05T10:27:12.929524+00:00",
+  "counterexample_sha256": "52d51eef38d72ce9efa3deee393615cc9e10136d801e7bd57c6b38d088ef2d55",
+  "current_qualification_sha256": "ebf0effb00e0e93ed2377b9aa4d350bcfc19162e60ae1f479f5e9b1f9009bf9a",
+  "explicit_sampling_seed": 20261205,
+  "fresh_control": {
+    "base_actor_sha256_equal": true,
+    "case": "FRESH_RUN_DIFFERENT_UNUSED_PYTHON_NUMPY_RNG_CONTAINER",
+    "explicit_sampling_seed": 20261205,
+    "journal_run_sha256_differs": true,
+    "optimizer_state_exact_match": true,
+    "parameter_max_delta": 0.0,
+    "policy_version": 9,
+    "sampler_and_update_counters_exact_match": true,
+    "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+    "zero_variance_groups_including_bootstrap": 2
+  },
+  "pre_fix_source_git_commit": "c417c62b4cadf34694c3b551ffbf97ece1da74e4",
+  "scope": "CPU active task draws/model/Adam/counters independent of unrelated base Python/NumPy container identity. Run/task IDs still bind source/byte identity; not GPU or full global-RNG equality between deliberately different fresh containers.",
+  "status": "PASS_CPU_EXPLICIT_SAMPLING_SEED_CONTAINER_INDEPENDENCE_AND_RECOVERY"
+}

@@ -1,0 +1,132 @@
+{
+  "checked_at": "2026-12-05T10:15:52.443677+00:00",
+  "inspection_receipt_sha256": "99cd6eeeb64303efbd206edc7a71a15ea6d81338870a8f3e6ea8cb96965e8bcb",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 287639404544,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 43299565568,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 26119696384,
+    "under_oom": false,
+    "usage_bytes": 1923880300544,
+    "version": 1
+  },
+  "rows": [
+    {
+      "assistant_targets": 3173,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "3c1feef9a70684cc2fc8ee15cf54b5a443123e8439f49e1a4276bdaa32e3f6b9",
+      "serialized_tokens": 3358,
+      "source_row": 0,
+      "task_rule_label": "code"
+    },
+    {
+      "assistant_targets": 5428,
+      "decision": "review",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [
+        "teacher_explanation_reports_another_viable_choice_requires_semantic_review"
+      ],
+      "record_sha256": "3410585ca5b707d69c928548945fb996879384707286ce73a29817c4e986e158",
+      "serialized_tokens": 5683,
+      "source_row": 1,
+      "task_rule_label": "science"
+    },
+    {
+      "assistant_targets": 11282,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "020f7238316ee8e79e444d358dc4c247674c902a72f0442852776fce18f591f1",
+      "serialized_tokens": 11733,
+      "source_row": 2,
+      "task_rule_label": "reasoning"
+    },
+    {
+      "assistant_targets": 3434,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "bf1db88dc16d815d7a87efd113f622ed7bb7f3b2c109aa0774a6fdda52613729",
+      "serialized_tokens": 3604,
+      "source_row": 3,
+      "task_rule_label": "reasoning"
+    },
+    {
+      "assistant_targets": 2973,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "881448ead158502038a075e8e4cc24de618d28f9d08ef7502aab91c6da547ea5",
+      "serialized_tokens": 3304,
+      "source_row": 4,
+      "task_rule_label": "reasoning"
+    },
+    {
+      "assistant_targets": 2378,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "2cb6a47ba55f87526cbf05700b6bb42604618fafdc805418996b014f9c3ab905",
+      "serialized_tokens": 2624,
+      "source_row": 5,
+      "task_rule_label": "reasoning"
+    },
+    {
+      "assistant_targets": 3881,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "70e23eb124347c8cb4e79abbed5941ecafc51fa759d202f66ac3e1a5870cf46d",
+      "serialized_tokens": 4260,
+      "source_row": 6,
+      "task_rule_label": "reasoning"
+    },
+    {
+      "assistant_targets": 3631,
+      "decision": "candidate",
+      "final_reference_agreement": "MATCH_UPSTREAM_REFERENCE_NOT_CORRECTNESS",
+      "reasons": [],
+      "record_sha256": "c65f4a67e7e259d326e05cc99c5e2bac54fc8cc896b8fbe6a233db480ad2c72e",
+      "serialized_tokens": 3851,
+      "source_row": 7,
+      "task_rule_label": "science"
+    }
+  ],
+  "scope": "Actual first8 source rows from full-byte-verified fixed parquet, final-reference agreement and real65536 tokenizer/schema/ledger only. Not representative content quality, full row processing or global/GPU release.",
+  "source_pins": {
+    "sft/configs/posttrain_science_content_review_v1.json": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d",
+    "sft/schemas/posttrain.schema.json": "b8f7dfa53d43fa24e9e7525326d705e058f4bb7d600a3ca8d9f6d6d1782f4626",
+    "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad",
+    "sft/scripts/prepare_science_addon.py": "19f11bc096452c5836309111217d4e9649d0861aaea87d8cf82e5579d11fb1c2",
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+    "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "sft/tests/test_science_addon.py": "aa60f64cd99d3ec8d7dfb293decbea5c2145fe936885513f6278f59385d34b87",
+    "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e"
+  },
+  "status": "PASS_REAL_VERIFIED_SCIENCE_PREFIX_ADAPTER_TOKENIZER_SCHEMA_NOT_FULL_SOURCE_RELEASE",
+  "variant_reconciliation": {
+    "expected_conflict_prompt_groups": 0,
+    "quarantined_unique_records": 0,
+    "retained_reference_rows": 8,
+    "retained_variant_rows": 8,
+    "unique_records": 8,
+    "unreservable_reference_rows": 0
+  }
+}

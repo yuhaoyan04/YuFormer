@@ -94,3 +94,8 @@ JSONL记录与外部verifier测试包分开设置字节预算。真实TACO存在
 组内重复prompt可先复用prefill计算，再提升为每回答私有KV；原生全局decoder会原地写未来token，zero-stride expand会使回答别名，不能将计算复用等同于paged/shared KV。只复制已初始化prefix，SWA历史独立clone；用不同decode token、窗口1/多分块和权重变更反例验证。先做固定seed/logprob与实际forward-token工作量，再测端到端生成，不把prefill倍数当全部生成加速。采样后端开关/source及driver参数必须纳入run/native checkpoint身份并冻结，切换后拒绝旧resume。
 
 随机多轮测试没有触发零方差时，不把该分支记为已覆盖；用固定静态reward夹具真实触发补采样，保存这些未参与优化的任务与游标并做故障恢复对拍。另做预算耗尽与verifier不可评分的定向反例，确认Adam和采样计数不变，infra失败不自动成为reward=0。当前测试计数按主套件/工具控制/真实故障实验分别报告，不累加旧版本。
+
+
+显式sampling_seed应控制随机流，run/source/字节身份负责隔离任务；不要将无关checkpoint容器元数据混入采样seed。用实际fresh-run对照改变未使用的Python/NumPy RNG，保持actor/prompt/采样上下文一致，验证模型/Adam轨迹，而不仅比较恢复后的一个seed数值。
+
+source适配先为每个raw行保留最小prompt/reference契约，再检查teacher格式/大小；失败行也可能揭示同题gold冲突。不能只把成功teacher放入风险索引。变体/失败/原始行分账，exact内容的review传播到重复项；不同回答的一般质量差异分开处置。空集合显式返回0，避免处理完才发现汇总缺键。人工或启发式内容review绑定完整源SHA/row，最小参考匹配不冒充领域真理。

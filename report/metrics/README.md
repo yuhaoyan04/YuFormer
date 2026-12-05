@@ -15,7 +15,7 @@
 [动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v16.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v19.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261204_v1.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
@@ -30,11 +30,15 @@
 - [真实全池词面近邻审查（非语义准入）](posttrain_lexical_near_full_20261205_v1.json)。
 - [近邻组件隔离工具CPU反例（独立计数）](posttrain_component_review_cpu_20261205_v1.json)。
 - [真实全池词面组件审查清单（review-only）](posttrain_component_review_full_20261205_v1.json)。
-- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261205_v2.json)。
-- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261205_v2.json)。
-- [真实零方差补采样恢复及verifier失败边界](rl_durable_zero_infra_cpu_20261205_v2.json)。
+- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261205_v3.json)。
+- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261205_v3.json)。
+- [真实零方差补采样恢复及verifier失败边界](rl_durable_zero_infra_cpu_20261205_v3.json)。
 - [实验性重复prompt prefill计算复用CPU控制](group_prefill_reuse_unit_cpu_20261205_v1.json)。
 - [实验性prefill复用CPU耗时（非GPU）](group_prefill_reuse_benchmark_cpu_20261205_v1.json)。
+- [P042采样seed容器耦合的真实反例（历史问题）](rl_task_seed_container_counterexample_20261205_v1.json)。
+- [P042显式seed/fresh容器轨迹修复证据](rl_task_seed_container_resolution_20261205_v1.json)。
+- [科学源适配/完整参考ledger控制（已计入主套件）](science_adapter_cpu_controls_20261205_v4.json)。
+- [真实科学源前缀tokenizer/schema校准（非整源质量）](science_real_prefix_controls_20261205_v3.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。

@@ -365,3 +365,12 @@ RL持久投递实测v2通过，6次自有CPU子进程SIGKILL，真实恢复后�
 可选prefill_compute_reuse默认false，policy/source/布尔选项与driver参数绑定run/native checkpoint且冻结。当前15专项CPU检查6.03s、独立14 policy控制2.50s通过；820480参数FP32单CPU的5设置prefill旧/新耗时2.82–12.49，含32token生成1.08–3.36，不外推GPU。当前源码开启后8更新/正常重启+4次自有CPU SIGKILL通过（28.3593s），模型/Adam/采样计数精确一致，实际1个零方差、17任务DONE。关闭路径定向4更新/10零方差/2次强杀及预算/verifier预期不step边界再次通过（12.9108s）。当前回执v2替代v1作当前证明，不累加旧次数；main184源不变，各专项独立统计。
 
 科学源下载限速仍运行，prefix-inspection watcher770362/startticks1167209804在完整资产/真实writer退出/原内存守卫后才读取完整SHA及前8行，不是源质量release。未改pretrain source/config/env/data/generation，也未读新训练/GPU状态；下一完整半日复核仍12:46:12.619001UTC。
+
+
+### 2026-12-05 10:20UTC 全科学源处理已启动，当前CPU资格已更新
+
+主SFT/RL231项59.84s/1已知CPU Flex warning/3已计入subtests通过，其中47项科学源控制已包含；driver21项7.02s和prefill policy14项独立。P042已用显式sampling_seed修复，current v3开启复用8更新/fresh容器/正常重启/4次CPU强杀精确恢复；关闭路径4更新/11零方差/2次强杀及两种不step边界通过。旧源码在本地c417c62，远端此前a8d6608；最终推送值以publication JSON实际核验为准。
+
+科学源252/252唯一资产完整覆盖。controller777641/startticks1167572029，worker777642/startticks1167572080开始1600812行处理，首7000行已完成6935candidate/57review/8drop（只是当时前缀）。SQLite本地scratch，RSS8GiB、原raw16/effective32GiB门槛、CPU1/16MiB/s发布；不自动全局合并/pack/release。冻结全部sft/src、prepare_science_addon.py、prepare_posttrain_corpus.py、memory policy/config、source schema、tokenizer、下载state/lock和content-review配置直至实际writer退出。仅Git/文档更新不改这些内容。
+
+GPQA/HLE官方现有账号访问403，已异步请用户本人接受各自条件，未自动接受条款/发送个人信息；只作去污染/评测，source准备继续。下一pretrain完整复核仍12:46:12.619001UTC，之前不读新GPU/训练状态。

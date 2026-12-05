@@ -92,3 +92,10 @@ TACO及APPS/MBPP局部gold/负对照校准、重复奖励定义重建和V3完整
 新[持久任务与actor事务](DURABLE_DELIVERY_20261205.md)已通过真实CPU强杀控制：6次自有子进程SIGKILL、两种actor边界与不中断控制参数/Adam精确一致；主CPU184项通过。该能力还未完全接入长期online producer，不能把参考driver当完整异步服务。GPU高效推理adapter、分片权重传输/保存、跨设备故障及非零lag校正仍未合格；原backend锁继续BLOCKED。
 
 新增[持续CPU runner](DURABLE_ONLINE_20261205.md)实际8更新、普通重启及4次自有子进程强杀通过，参数/Adam/计数精确一致；13项专项独立检查通过。task seed实际持久，原worker Generator不使用。本轮未触发零方差，定向补采样及verifier infra失败控制继续；长期RPC/GPU/非零lag与负载资格仍未完成。
+
+
+## 2026-12-05 当前实现身份
+
+当前主套件231项通过（含47项新科学源控制）；持续runner21项专项及prefill policy14项独立统计。P042已修复为显式sampling_seed20261205，容器身份仅隔离task IDs；当前开启prefill复用8更新、普通重启、不同无关RNG容器fresh对照、4次CPU强杀，以及关闭路径4更新/11零方差/2次强杀/预算与verifier预期不step控制通过。旧13/15项和旧版次数不累加。详见[当前runner](DURABLE_ONLINE_20261205.md)。
+
+科学源252/252唯一资产已校验，完整1600812行正在CPU适配/过滤/ledger处理，reference匹配不证明科学正确；独立review配置已绑定已知内容风险raw行。GPQA/HLE官方访问仍403，等待用户本人接受各自条件后获取，只作为去污染/评测。当前没有新global混合/data release，正式GPU后训练仍等待完整pretrain链与实际资格。

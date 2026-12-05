@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import importlib.util
 import json
 import os
+import random
 from pathlib import Path
 import shutil
 import signal
@@ -129,8 +130,9 @@ async def qualification(args, admission):
         ROOT/'rl/experiments/group_prefill_reuse_v1.py',
         ROOT/'rl/scripts/qualify_cpu_online_recovery.py',
         *sorted((ROOT/'rl/src').rglob('*.py')), *sorted((ROOT/'model/src').rglob('*.py')))}
+    random.seed(11);recipe.np.random.seed(11)
     base = service(args.out/'seed', prefill_compute_reuse=args.prefill_compute_reuse)
-    await base.initialize()
+    base_configuration = await base.initialize()
     base.close()
     target = 9  # one bootstrap plus eight durable online updates
     shutil.copytree(args.out/'seed', args.out/'control')
@@ -145,6 +147,22 @@ async def qualification(args, admission):
             records.append({'case': 'GRACEFUL_RESTART_AFTER_THREE_DURABLE_UPDATES', **comparison(control, graceful)})
         finally:
             graceful.close()
+        # Unused global Python/NumPy RNG changes the complete base container
+        # SHA. Explicit task draws must still reproduce with the same actor,
+        # logical prompt/cursors and configured sampling seed.
+        random.seed(22);recipe.np.random.seed(22)
+        fresh = service(args.out/'fresh-unrelated-global-rng', prefill_compute_reuse=args.prefill_compute_reuse)
+        try:
+            fresh_configuration = await fresh.initialize()
+            if (fresh_configuration['journal']['base_weight_sha256'] != base_configuration['journal']['base_weight_sha256']
+                    or fresh_configuration['journal']['run_sha256'] == base_configuration['journal']['run_sha256']):
+                raise ValueError('fresh-run seed control did not isolate different containers with equal base actors')
+            await fresh.run_updates(target-1)
+            records.append({'case': 'FRESH_RUN_DIFFERENT_UNUSED_PYTHON_NUMPY_RNG_CONTAINER',
+                'base_actor_sha256_equal': True, 'journal_run_sha256_differs': True,
+                'explicit_sampling_seed': fresh.sampling_seed, **comparison(control, fresh)})
+        finally:
+            fresh.close()
         for boundary in ('RESULT_COMMITTED', 'OPTIMIZER_UPDATED_BEFORE_CHECKPOINT',
                 'COMPLETE_CHECKPOINT_BEFORE_POINTER', 'POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT'):
             path = args.out/boundary.lower()
@@ -163,6 +181,8 @@ async def qualification(args, admission):
             'memory_admission': admission, 'elapsed_seconds': time.monotonic()-started,
             'durable_optimizer_updates_per_case': 8, 'final_policy_version': target,
             'prefill_compute_reuse': args.prefill_compute_reuse,
+            'explicit_sampling_seed': control.sampling_seed,
+            'fresh_run_container_independence_verified': True,
             'actual_sigkills': 4, 'cases': records, 'control_trace': control_trace,
             'scope': 'Real tiny native cached CPU online groups, bounded dynamic resampling, actual GRPO/Adam '
                 'and checkpoint-coupled consumption over eight consecutive updates. Deterministic task seeds, '

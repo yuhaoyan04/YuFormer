@@ -1190,15 +1190,38 @@
       "id": "P042",
       "stage": "rl_sampling_reproducibility",
       "title": "任务seed受未参与采样的checkpoint容器身份影响",
-      "status": "CONFIRMED_CPU_COUNTEREXAMPLE_EXPLICIT_SAMPLING_SEED_FIX_PENDING",
+      "status": "FIXED_EXPLICIT_SAMPLING_SEED_FRESH_CPU_TRAJECTORY_AND_RECOVERY_VERIFIED",
       "symptom": "同actor/prompt/native worker seeds与游标，Python/NumPy基线RNG11或22改变完整checkpoint/run SHA，下一task seed分别8355170976747533463/1618985308436149221。未正式训练。",
       "root_cause": "任务seed派生混入run SHA，run SHA含完整base marker/tensor身份，包括未参与当前task-seeded采样的Python/NumPy RNG。",
-      "action": "保留当前源码及反例；改用显式sampling_seed和逻辑任务上下文派生采样，task ID仍绑定run与版本；修复与当前恢复资格待执行。",
-      "validation": "两份真实native CPU初始化actor SHA完全相同6ea81f6d...，prompt相同24838fef...，worker seeds与游标相同，task seed确实不同。",
+      "action": "sampling_seed显式绑定run/native checkpoint，采样仅由seed与逻辑上下文派生，task ID仍绑定完整run。参数冻结及换seed恢复拒绝。旧精确实现/反例在Git c417c62及source快照保留。",
+      "validation": "两份真实native CPU初始化actor SHA完全相同6ea81f6d...，prompt相同24838fef...，worker seeds与游标相同，task seed确实不同。 当前21项driver7.02s；8更新开启复用、普通恢复、4次强杀及不同无关全局RNG容器fresh对照通过，模型/Adam/采样计数精确一致（30.5078s）。当前默认关闭路径定向4更新/11零方差/2次强杀和预期不step边界通过（14.0026s）。不声称两份故意不同的全局RNG本身相同。",
       "reusable_rule": "随机性显式控制，内容/运行身份用于隔离任务，非采样容器字节变化不应改变预定随机流。",
       "evidence": [
         "report/metrics/rl_task_seed_container_counterexample_20261205_v1.json",
-        "rl/scripts/durable_cpu_online.py"
+        "rl/scripts/durable_cpu_online.py",
+        "report/metrics/rl_task_seed_container_resolution_20261205_v1.json",
+        "report/metrics/rl_durable_online_cpu_20261205_v3.json",
+        "report/metrics/rl_durable_online_unit_cpu_20261205_v3.json"
+      ]
+    },
+    {
+      "id": "P043",
+      "stage": "science_source_reference_and_empty_pool_contract",
+      "title": "坏teacher仍须保留参考契约，零记录汇总不能缺键",
+      "status": "FIXED_SYNTHETIC_FAILURE_47_SOURCE_CONTROLS_AND_231_MAIN_PASS_FULL_SOURCE_RUNNING",
+      "symptom": "合成unreservable参考/无可用records反例中，reconcile Counter没有unique_records键，目标套件40pass/1fail。另检查发现只索引适配成功的teacher会遗漏格式/预算失败行的参考冲突。不是生产数据或训练报错。",
+      "root_cause": "Counter只在遍历非空records时创建汇总键；参考契约提取放在teacher适配之后会使无效回答携带的gold被忽略。",
+      "action": "明确初始化0计数；每个raw行先记录最小prompt/reference契约，不能定位的行显式unreservable；格式/超预算失败仍保留source_failure，所有原始字节保留。参考冲突在整个prompt族隔离，exact dialogue判定冲突也review，跨不同回答的普通质量差异不误杀好teacher。独立内容review ledger绑定raw行SHA并传播到同对话重复项。",
+      "validation": "保留失败v2/旧源码，补0后47项控制0.40s通过，全部已计入当前主231项59.84s；真实8行tokenizer/schema/ledger含row1显式内容review。全1600812行worker已启动，只有实际终态后才报完成；不是全源正确性或训练release。",
+      "reusable_rule": "参考定义、teacher质量与来源失败分层记账。坏teacher不能遮蔽同题gold冲突；空集合返回完整契约。仅reference-final一致不证明科学正确；已知内容风险按原始SHA显式review，不能被后来的精确重复重新引入。",
+      "evidence": [
+        "sft/scripts/prepare_science_addon.py",
+        "sft/tests/test_science_addon.py",
+        "sft/configs/posttrain_science_content_review_v1.json",
+        "report/metrics/science_adapter_cpu_controls_20261205_v2.json",
+        "report/metrics/science_adapter_cpu_controls_20261205_v4.json",
+        "report/metrics/science_real_prefix_controls_20261205_v3.json",
+        "report/metrics/posttrain_cpu_qualification_20261205_v19.json"
       ]
     }
   ],

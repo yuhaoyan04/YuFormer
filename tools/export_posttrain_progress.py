@@ -86,11 +86,15 @@ def main(args):
     full_near=snapshot('near-review-20261205-v1/near_review_status.json')
     component_controls=snapshot('qualifications/posttrain-component-controls-20261205-v1.json')
     components=snapshot('components-review-20261205-v1/component_review_status.json')
-    online_stream=snapshot('qualifications/rl-durable-online-20261205-v2.json') or snapshot('qualifications/rl-durable-online-20261205-v1.json')
-    stream_unit=snapshot('qualifications/rl-durable-online-unit-controls-20261205-v2.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v1.json')
+    online_stream=snapshot('qualifications/rl-durable-online-20261205-v3.json') or snapshot('qualifications/rl-durable-online-20261205-v2.json')
+    stream_unit=snapshot('qualifications/rl-durable-online-unit-controls-20261205-v3.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v2.json')
     science=snapshot('science-reasoning-addon-20261205-v1/download_status.json')
-    zero_infra=snapshot('qualifications/rl-durable-zero-infra-20261205-v2.json') or snapshot('qualifications/rl-durable-zero-infra-20261205-v1.json')
+    zero_infra=snapshot('qualifications/rl-durable-zero-infra-20261205-v3.json') or snapshot('qualifications/rl-durable-zero-infra-20261205-v2.json')
     group_prefill=snapshot('qualifications/group-prefill-reuse-benchmark-20261205-v1.json')
+    science_controls=snapshot('qualifications/science-adapter-controls-20261205-v4.json')
+    science_prefix=snapshot('qualifications/science-real-prefix-controls-20261205-v3.json')
+    science_prepared=snapshot('science-prepared-20261205-v1/preparation_status.json')
+    science_access=snapshot('qualifications/science-benchmark-account-access-20261205-v1.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -109,7 +113,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,science_controls,science_prefix):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -144,7 +148,9 @@ def main(args):
         'journaled_online_multistep_cpu':online_stream,
         'journaled_online_zero_variance_and_infra_cpu':zero_infra,
         'journaled_online_unit_cpu':stream_unit,'experimental_group_prefill_reuse_cpu':group_prefill,
-        'science_source_candidate_acquisition':science,'science_source_adapter_qualified':False,
+        'science_source_candidate_acquisition':science,'science_source_adapter_qualified':bool(science_controls and science_prefix),
+        'science_adapter_cpu_controls':science_controls,'science_real_prefix_controls':science_prefix,
+        'science_source_preparation':science_prepared,'science_benchmark_existing_access':science_access,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
@@ -203,9 +209,13 @@ def main(args):
     if repaired_resolution:lines += ['',f"P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计已完成；全部{repaired_resolution['selected_rl_scanned']}条选中RL重读，原93条受影响ID及受阻代码族剩余命中{repaired_resolution['remaining_old_or_blocked_matches']}。只对新V3候选契约关闭这两个具体阻塞；旧V1/V2和旧pack始终未获准入，更广语义质量与最终release仍OPEN。"]
     if full_supervision:lines += ['',f"真实全池监督盘点：{full_supervision['status']}，已扫描{full_supervision['rows_scanned']:,}条并与完整curation/独立审计对账。8K训练1,490,432条、1,262,794,705个assistant目标；中文标签记录目标约6.82%，显式reasoning记录约34.01%。32K训练39,526条、487,412,175个目标；相应约0.97%/98.35%。只是记录条件的目标权重，非精确中文/thinking token；正式配方与短replay仍待冻结。"]
     if full_near:lines += ['',f"真实全V3池词面关系审查快照：{full_near['status']}；计数{json.dumps(full_near.get('counts',{}),sort_keys=True)}，时间{full_near.get('updated_at')}。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。"]
-    if component_controls:lines += ['',f"新增词面组件审查工具：{component_controls['passed']}项CPU反例通过，与184主检查及既有22辅助分开计数；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。"]
+    if component_controls:lines += ['',f"新增词面组件审查工具：{component_controls['passed']}项CPU反例通过，与{q['passed']}主检查及既有22辅助分开计数；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。"]
     if components:lines += ['',f"真实全池关系组件：{components['status']}；当前计数{json.dumps(components.get('counts',{}),sort_keys=True)}。跨split/branch传递组件及检索未解决成员一并review；未标记补集也不是可训练release，仍需语义/内容/许可判断、新候选物化和独立审计。"]
-    if science:lines += ['',f"科学推理补充候选OpenScienceReasoning-2：{science['status']}，已验证{science['completed']}/{science['total']}资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。下载限速且独立保留；实际schema/行数/学科与reasoning正确性尚未验收，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。"]
+    if science:lines += ['',f"科学推理补充候选OpenScienceReasoning-2：{science['status']}，已验证{science['completed']}/{science['total']}资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。声明1600812行的三列input/output/expected_answer；完整字节已验证，整源处理/学科与reasoning正确性不等于通过，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。"]
+    if science_controls:lines += ['',f"科学源{science_controls['passed']}项适配/ledger/参考一致性反例已通过并包含在{q['passed']}主套件中，不再额外累加。所有raw参考在teacher格式/大小检查前记账；同prompt参考差异或exact-dialogue判定差异先review，完整variants和source failures分别对账。实际零记录Counter缺键失败保留后补明确零值，不改测试弱化断言。"]
+    if science_prefix:lines += ['',f"真实已验证科学源前8行已完成正式tokenizer/shifted targets/schema及ledger校准，非全量质量证明。独立内容review ledger已绑定一个观察到teacher自述其它可能选项的记录，raw行SHA不符即拒绝，未判断科学选项真伪。"]
+    if science_prepared:lines += ['',f"全科学源处理：{science_prepared['status']}，阶段{science_prepared.get('phase')}，时间{science_prepared.get('updated_at')}，当前计数{json.dumps(science_prepared.get('counts',{}),sort_keys=True)}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。"]
+    if science_access:lines += ['', 'GPQA/HLE固定官方revision参考的现有账号访问实际均403，已请求用户本人接受两库各自访问条件；未代为提交信息/接受条款，未下载或训练这些参考题。其余科学数据继续处理，后续完整污染审计不能提前称覆盖这两库。']
     if lexical:lines += ['',f"文本近重复可控检索：{lexical['paired_neighbors_retrieved']}/{lexical['eligible_pairs']}组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格{lexical['total_qualification_seconds']:.3f}秒，其中索引/检索{lexical['elapsed_seconds']:.3f}秒；不代表语义/真实改写召回或百万级性能。全修复版池review图实际进度见上方快照；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。V2 owner确认退出后共享quality已迁移sole-length→review，未知许可理由保留，其它无效文本/空回答等仍drop；完整CPU回归覆盖。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
@@ -213,9 +223,10 @@ def main(args):
     if online:lines += ['',f"在线GRPO实际CPU闭环：{online['optimizer_updates']}次AdamW更新、2个独立原生KV rollout worker、G8、每更新{online['groups_per_update']}组，策略版本{online['policy_version']}均获worker确认。版本预算+批事务将旧实现292组过期浪费降至{online['discarded_stale_groups']}组；用时{online['elapsed_seconds']:.3f}秒。合成16题训练任务准确率{online['initial_diagnostic']['training_task_mod4_class_accuracy']:.2%}→{online['final_diagnostic']['training_task_mod4_class_accuracy']:.2%}，接近随机，不能声称能力提升。"]
     if positive:lines += ['',f"独立可学习正对照：固定提示的奖励类别概率{positive['initial_reward_class_probability']:.6f}→{positive['final_reward_class_probability']:.6f}，{positive['optimizer_updates']}次更新、{positive['discarded_stale_groups']}过期组。只证明优化/同步机制可学习，不是数学、自然语言或held-out成绩。"]
     if durable:lines += ['',f"在线RL静止边界CPU恢复：{durable['status']}。actor/Adam/冻结reference/采样器与prompt游标/全部Torch-Python-NumPy RNG精确恢复；控制下一批及下一更新最大差异{durable['controlled_next_update_max_parameter_delta']}。两次真实自有CPU子进程SIGKILL验证：未发布完成marker的保存被拒绝，完整checkpoint恢复后实际继续至版本{durable['resumed_policy_version']}。仅固定LR/lag0/无在途队列的CPU协议资格，GPU/native分片与跨设备传输仍未测。"]
-    if delivery:lines += ['',f"新增持久投递/actor事务CPU实测：{delivery['status']}，用时{delivery['elapsed_seconds']:.3f}秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；当前184项主检查包含18项journal与3项checkpoint新增，52项目标测试是子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。"]
-    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。本次prefill_compute_reuse={online_stream.get('prefill_compute_reuse',False)}；开关和policy源码纳入run/checkpoint，切换后恢复拒绝。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。使用当前源码重新跑的v2替代v1作当前证明，旧4次不重复累加；非GPU/长期负载/能力资格。"]
-    if stream_unit:lines += ['',f"持续runner专项{stream_unit['passed']}项CPU检查通过（{stream_unit['pytest_seconds']}秒），包含可选prefill真实前向工作量、配置冻结及切换后恢复拒绝；与184主检查、14项独立prefill policy控制分别统计。"]
+    if delivery:lines += ['',f"新增持久投递/actor事务CPU实测：{delivery['status']}，用时{delivery['elapsed_seconds']:.3f}秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；其中18项journal与3项checkpoint新增已计入主套件；52项目标是历史主套件子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。"]
+    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。本次prefill_compute_reuse={online_stream.get('prefill_compute_reuse',False)}；开关和policy源码纳入run/checkpoint，切换后恢复拒绝。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。使用当前源码重新跑的v3作为当前证明，旧v1/v2不重复累加；非GPU/长期负载/能力资格。"]
+    if stream_unit:lines += ['',f"持续runner专项{stream_unit['passed']}项CPU检查通过（{stream_unit['pytest_seconds']}秒），包含可选prefill真实前向工作量、配置冻结、显式sampling_seed及切换后恢复拒绝；与{q['passed']}主检查、14项独立prefill policy控制分别统计。"]
+    if online_stream and online_stream.get('fresh_run_container_independence_verified'):lines += ['',f"P042已修复：显式sampling_seed={online_stream['explicit_sampling_seed']}仅与逻辑任务上下文派生采样，task ID仍绑定run。真实两份无关Python/NumPy RNG不同的base容器，actor相同而run SHA不同，8更新后参数/Adam/采样计数仍精确一致；这不声称故意不同的全局RNG状态也相同。当前v3替代v2作当前实现证明，旧次数不累加。"]
     if group_prefill:lines += ['',f"重复prompt prefill计算复用实测：{group_prefill['parameter_count']}参数FP32/单CPU线程，5组G8/16、prompt32/128/512，prefill中位耗时比旧/复用约2.82–12.49，含32输出token生成约1.08–3.36。真实hook核对prompt前向token从G×S降为S，KV保持每回答私有；没有paged KV或跨请求缓存。CPU数值不外推1.52B/H800。见[实验与接入边界](../rl/docs/GROUP_PREFILL_REUSE_20261205.md)。"]
     if zero_infra:lines += ['',f"定向零方差/verifier基础设施边界：{zero_infra['status']}，实际4次持久更新中补采样{zero_infra['actual_zero_variance_groups_after_bootstrap']}组零方差；另{zero_infra['actual_sigkills']}次自有CPU子进程强杀恢复后模型/Adam/采样计数与不中断控制精确相同。补采样预算1耗尽、verifier连续3次失败两个真实负对照均停止且不step，任务分别保留READY或FAILED，未将基础设施失败写reward=0。旧v1普通8更新轨迹零方差为0；当前普通轨迹实际触发{sum(r.get('zero_variance_groups',0) for r in (online_stream or {}).get('control_trace',[]))}组，定向控制另外覆盖密集补采样和预期失败边界。仍非GPU/RPC/长期负载或能力资格。"]
     lines += ['','## 已实现与实际边界','',

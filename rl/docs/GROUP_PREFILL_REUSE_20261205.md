@@ -18,3 +18,5 @@
 代码位于[实验policy](../experiments/group_prefill_reuse_v1.py)。已接入持续CPU runner的显式prefill_compute_reuse选项，源码/布尔配置纳入run及native checkpoint身份；恢复时切换选项拒绝。当前15项runner专项6.03秒通过，含实际前向工作量和恢复开关拒绝；开启后8更新/普通重启及4次真实自有CPU强杀资格通过，参数/Adam/采样计数与同路径不中断控制精确一致。见[当前实测](../../report/metrics/rl_durable_online_cpu_20261205_v2.json)。旧13项及旧4次不与新版本累加。
 
 这些CPU数值不是1.52B/H800吞吐结论，也没有测BF16 GPU kernel与权重传输。GPU后训练仍等待完整pretrain能力链/资源交接，再做logprob/吞吐/显存和恢复实测，默认开关保持关闭。
+
+当前实现进一步用独立sampling_seed修复容器身份耦合：21项runner控制/7.02秒、开启复用8更新的fresh容器与4次强杀重新通过（v3/30.5078秒）；旧15项/v2为历史范围，不重复累加。见[当前持续runner](DURABLE_ONLINE_20261205.md)。

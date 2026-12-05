@@ -4,9 +4,9 @@
 
 ## 来源、获取与许可
 
-原14源扩展流程的250个唯一repo/revision/file资产已验证，HF官方OAuth账号Yuhao04已获目标Infinity权限；原401/INCOMPLETE不回写，新attempt补齐缺片。Infinity 0625/Core/Gen分别保留source_id和CC-BY-SA-4.0 cohort，不累加不同导出视图当独立样本。SmolTalk仅取README明确Apache覆盖的四个新子集；COIG未知统一许可保留review，LongAlign等许可未确认的来源不直接准入。
+原扩展流程250个唯一资产及新增科学源2资产已验证，当前252/252 repo/revision/file覆盖，HF官方OAuth账号Yuhao04已获目标Infinity权限；原401/INCOMPLETE不回写，新attempt补齐缺片。Infinity 0625/Core/Gen分别保留source_id和CC-BY-SA-4.0 cohort，不累加不同导出视图当独立样本。SmolTalk仅取README明确Apache覆盖的四个新子集；COIG未知统一许可保留review，LongAlign等许可未确认的来源不直接准入。
 
-新OpenScienceReasoning-2另作候选获取，固定revision和CC-BY-4.0归属，15.71GB单parquet及README，尚在下载/源适配审查；它使扩展资产清单增加，不意味着原250的完成状态作废或新252已完成。具体边界见[科学源审查](SCIENCE_SOURCE_REVIEW_20261205.md)。
+新OpenScienceReasoning-2另作候选获取，固定revision和CC-BY-4.0归属，15.71GB单parquet及README，完整字节已验证，47项source控制及真实前8行校准通过，整源1600812行限资源CPU处理进行中；它使扩展资产清单增加，不意味着整源质量、全局混合或训练release已完成。具体边界见[科学源审查](SCIENCE_SOURCE_REVIEW_20261205.md)。
 
 下载器绑定revision、文件列表、字节数、LFS SHA256或Git blob SHA；Range恢复及最终完整hash通过才发布正式文件与receipt。最多两连接、每连接8MiB/s；授权不跨源重定向转发，凭据不写URL、receipt或Git。下载完成只是字节身份，不是质量/训练release。
 

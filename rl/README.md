@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-当前已实现真实CPU GRPO闭环、原生YuFormer KV缓存生成、严格lag0整组队列、权重SHA ACK、隔离代码verifier和checkpoint绑定的持久任务日志。184项SFT/RL主CPU检查通过；新增持久投递实测包含6次自有CPU子进程SIGKILL，两种actor恢复边界的模型/Adam状态均与不中断控制精确相同。**正式1.52B GPU RL尚未启动，新增持续CPU runner含可选组内prefill复用，已通过8更新重启/4次强杀控制，但长期负载、RPC和高效GPU backend未合格。**
+当前已实现真实CPU GRPO闭环、原生YuFormer KV缓存生成、严格lag0整组队列、权重SHA ACK、隔离代码verifier和checkpoint绑定的持久任务日志。231项SFT/RL主CPU检查通过；新增持久投递实测包含6次自有CPU子进程SIGKILL，两种actor恢复边界的模型/Adam状态均与不中断控制精确相同。**正式1.52B GPU RL尚未启动，新增持续CPU runner含可选组内prefill复用，已通过8更新重启/4次强杀控制，但长期负载、RPC和高效GPU backend未合格。**
 
 最新数据与实验状态见[动态准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)、[工业方案](docs/INDUSTRIAL_PLAN_20261204.md)和[持久投递说明](docs/DURABLE_DELIVERY_20261205.md)及[持续CPU runner](docs/DURABLE_ONLINE_20261205.md)。CPU机制通过不代表STEM能力提升；现有多任务tiny控制仍接近随机，正对照仅证明可学习优化与同步。
 

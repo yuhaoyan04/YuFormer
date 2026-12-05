@@ -716,3 +716,14 @@ P039持续runner补测：普通8更新轨迹没有零方差，额外定向夹具
 **实际反例：** 同一原生actor SHA、prompt SHA、worker seeds20261204/20261205和游标[1,1]，仅Python/NumPy基线RNG从11变22，两份完整checkpoint/run身份不同，下一task seed变为8355170976747533463与1618985308436149221。未影响正式RL或pretrain。原因是task seed派生混入完整run SHA，而run SHA包含完整base marker/tensor容器身份。
 
 **当前状态：** 反例保留，先提交当时合格的CPU实现与证据以保留精确源码，再改用显式sampling_seed派生采样随机性；task ID继续绑定run。需新增不同无关RNG容器的实际fresh-run对照、错误seed恢复拒绝及全部当前恢复资格后才关闭此项。见[反例](../../report/metrics/rl_task_seed_container_counterexample_20261205_v1.json)。
+
+
+P042完成：旧源码/反例在Git c417c62。显式sampling_seed20261205与逻辑上下文派生采样，task ID继续绑定完整run；换seed/source/backend恢复拒绝。当前21项driver7.02秒；开启复用的8更新普通重启/4次强杀，以及不同无关全局RNG容器fresh对照均参数差0/Adam/采样计数精确一致。关闭路径另4更新/11零方差/2次强杀与预算/verifier不step控制重新通过。见[修复证据](../../report/metrics/rl_task_seed_container_resolution_20261205_v1.json)。
+
+## P043 坏teacher仍须保留参考契约，零记录汇总不能缺键
+
+合成unreservable参考/空records反例实际40pass/1fail：Counter仅在有records时建unique_records键，零记录返回缺键。失败回执及当时源码保留，修复明确0值，未放弱断言。另在启动前把参考索引前移到每个raw行，坏格式/超预算teacher仍记录可定位prompt/gold；source_failure和variant两账对齐，不能因坏回答隐藏同题参考冲突。
+
+同prompt参考分歧全族review；同对话判定差异也review，但不同teacher的普通质量差异不误杀另一个好回答。独立content-review配置绑定raw行SHA，实际前缀中一条teacher解释自述另一个可行选项先review，不判断科学真伪。最终reference匹配只是上游答案一致，不代表推理/科学正确。
+
+47项source反例0.40秒及完整231主CPU59.84秒通过（47已包含），真实8行tokenizer/schema/ledger校准通过。完整1600812行处理已启动，未完成/未全局合并/未签发训练release。见[当前source控制](../../report/metrics/science_adapter_cpu_controls_20261205_v4.json)、[真实前缀](../../report/metrics/science_real_prefix_controls_20261205_v3.json)。
