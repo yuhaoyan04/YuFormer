@@ -1,0 +1,69 @@
+{
+  "config": {
+    "bands": 8,
+    "cache_bytes": 67108864,
+    "max_body_bytes": 65536,
+    "max_bucket": 128,
+    "max_candidates": 512,
+    "max_records": 2000000,
+    "permutations": 32,
+    "seed": 20261204,
+    "shingle_size": 5,
+    "threshold": 0.85
+  },
+  "corpus_status_sha256": "d8114546155e84b2ee49db25f0032eae51702d5f2902739df5a12e7753e27d66",
+  "counts": {
+    "BODY_BYTE_BUDGET_REVIEW": 36,
+    "HOT_BUCKET_REVIEW": 32073,
+    "candidate_pairs_checked": 3705379,
+    "cross_branch_edges": 470,
+    "cross_split_edges": 1440,
+    "records": 1558716,
+    "review_edges": 48310
+  },
+  "input_order": "sorted cohort file names and their frozen row order; retrieval budgets are order-dependent",
+  "normalization": "NFKC/remove-whitespace/preserve-case-digits-operators",
+  "numpy_version": "2.5.4",
+  "outputs": {
+    "near_edges.review-only.jsonl": {
+      "bytes": 14276746,
+      "sha256": "e44ad52c733a6bbd4cc40c384b708ecfddc3ac291de18e8513bb7530497de1b3"
+    },
+    "unresolved.review-only.jsonl": {
+      "bytes": 9114813,
+      "sha256": "e7ece29a515ba256f4741125395aaaafc3827c3b7cdfe2a71e7a94583b6d1cd9"
+    }
+  },
+  "remaining_gates": [
+    "semantic/context judgment and near-component split fencing",
+    "budget-limited retrieval followup; no exhaustive or paraphrase recall certificate",
+    "final mixture and actual GPU qualification"
+  ],
+  "sampled_at": "2026-12-05T08:47:34.775055+00:00",
+  "scope": "First-task prompt char-shingle lexical retrieval and exact Jaccard verification only. No semantic equivalence, exhaustive recall, answer quality, cluster resolution, automatic removal or training admission.",
+  "scratch_index_sha256": "e3ddc9ab1a600fb19da3d97039fa02ff87f8660e59c6a8e43c2491496e4dd46f",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_near_review_v1.json": "b7e4594352f53af318f3b0d822e44a5c2d017fb07e27222b19c7d9a16cfdfc4b",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
+  },
+  "sqlite_version": "3.53.1",
+  "started_at": "2026-12-05T08:17:12.254545+00:00",
+  "status": "LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE",
+  "unresolved_reason_rows": 77828,
+  "updated_at": "2026-12-05T08:47:34.775055+00:00"
+}

@@ -1,24 +1,16 @@
-> 2026-12-04 源码复核纠正：锁定verl commit的pyproject实际规定Torch2.11/cu130与SGLang0.5.12，不是早期记录的Torch2.13/SGLang0.5.20。backend.lock.json现为BLOCKED；旧说明不能覆盖实际源证据，也不能授权修改活跃环境/驱动。V1 latest文档不自动适用于v0.9.1/V0。
-
 # RL source provenance
 
-YuFormer 的 RL 正式主线固定为 **verl + SGLang**。确切版本写在
-[`backend.lock.json`](../backend.lock.json)，禁止使用浮动的 `main`、`latest` 或 `dev` 镜像。
+当前可验证实现是仓库自研CPU机制路径，包含原生YuFormer缓存生成、GRPO目标、策略队列、verifier及持久任务/checkpoint事务；没有vendoring外部RL框架。实际CPU证明及边界见[持久投递说明](DURABLE_DELIVERY_20261205.md)和[动态报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)。
 
-- 新工程轨固定 verl v0.9.1；其官方依赖栈使用 PyTorch 2.13，故必须与 TorchTitan 预训练
-  环境分开构建和记录；
-- `verl-recipe` commit 固定配方本身，并同时记录 `REQUIRED_VERL.txt` 当前 pin 与论文复现
-  所用的旧 verl commit，避免把
-  “严格复现 DAPO”与“在较新 verl 上实现同类训练”混为一谈；
-- rollout 后端只保留 SGLang v0.5.20 一条正式主线，减少 vLLM/SGLang 双栈漂移。
+外部工业backend仍待资格。唯一版本状态源为[`backend.lock.json`](../backend.lock.json)，当前明确BLOCKED，不能把历史计划当可安装配方。固定verl commit `1876b06d0a3e4e71e06230be10af14492ca8a75b`的pyproject观察为Torch2.11/cu130、SGLang extra0.5.12；旧记录的SGLang0.5.20和Torch2.13/CUDA12.6不是已核验兼容组合。宿主R535及运行中pretrain环境不变。
 
-本目录不 vendoring 上游源码。后续 adapter、配置和 launcher 以独立文件接入，上游 checkout
-路径经环境变量提供；每次训练 attempt 都必须记录三个 commit、容器 digest、模型与 tokenizer
-hash、SFT checkpoint identity、prompt release、verifier release 和 rollout 参数。
+选用新backend时须固定实际implementation commit、所有wheel/CUDA依赖、容器digest及宿主要求，在独立环境中完成资格后新建锁。verl latest V1文档不能覆盖v0.9.1/V0实现；`verl-recipe`当前REQUIRED_VERL与严格DAPO论文复现旧commit也分别记录，禁止混用后称严格复现。
 
-参考：
+YuFormer的QK norm、部分RoPE、门控SWA/全局层、QGKV布局与tied embedding须显式适配，不能伪装为标准Llama。adapter、配置、launcher保持独立文件及明确外部checkout路径；每次attempt绑定上游与本地源码、模型/tokenizer、实际SFT checkpoint、prompt/grader release、采样参数和全权重SHA。概率一致性、权重安装ACK、吞吐及恢复分别实测。
 
-- https://github.com/verl-project/verl-recipe/tree/main/dapo
-- https://github.com/verl-project/verl/releases/tag/v0.9.1
-- https://github.com/verl-project/verl/blob/main/docs/perf/best_practices.rst
-- https://github.com/sgl-project/sglang/releases/tag/v0.5.20
+官方来源：
+
+- [已锁定verl pyproject](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/pyproject.toml)
+- [已锁定verl-recipe](https://github.com/verl-project/verl-recipe/tree/ba2464188fb3e5afc36f9ec4b0da8046881a075f)
+- [verl V1异步设计](https://verl.readthedocs.io/en/latest/advance/v1_async_trainer.html)
+- [SQLite WAL约束](https://www.sqlite.org/wal.html)

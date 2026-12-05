@@ -1,10 +1,10 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T08:25:19.968796+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-05T09:03:02.039645+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
-逐attempt已校验下载 **256/263** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
+逐attempt已校验下载 **257/265** 个资产，约 **19.255 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
-按repo/revision/file去重的资产覆盖：250/250，尚未验证0。这仅去掉重复文件清单，不代表内容/行级去重；历史失败分片由独立授权attempt补齐。
+按repo/revision/file去重的资产覆盖：251/252，尚未验证1。这仅去掉重复文件清单，不代表内容/行级去重；历史失败分片由独立授权attempt补齐。
 
 **184项CPU测试通过**（59.37秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
 
@@ -92,7 +92,13 @@ P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计�
 
 真实全池监督盘点：PROFILED_RECORD_CONDITIONED_SUPERVISION_NOT_TRAINING_RELEASE，已扫描1,558,716条并与完整curation/独立审计对账。8K训练1,490,432条、1,262,794,705个assistant目标；中文标签记录目标约6.82%，显式reasoning记录约34.01%。32K训练39,526条、487,412,175个目标；相应约0.97%/98.35%。只是记录条件的目标权重，非精确中文/thinking token；正式配方与短replay仍待冻结。
 
-真实全V3池词面关系审查快照：INDEXING_LEXICAL_NEAR_CANDIDATES_NOT_TRAINING_RELEASE；计数{"BODY_BYTE_BUDGET_REVIEW": 36, "HOT_BUCKET_REVIEW": 4813, "candidate_pairs_checked": 711578, "cross_branch_edges": 161, "cross_split_edges": 1037, "records": 533000, "review_edges": 23179}，时间2026-12-05T08:25:18.215081+00:00。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。
+真实全V3池词面关系审查快照：LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE；计数{"BODY_BYTE_BUDGET_REVIEW": 36, "HOT_BUCKET_REVIEW": 32073, "candidate_pairs_checked": 3705379, "cross_branch_edges": 470, "cross_split_edges": 1440, "records": 1558716, "review_edges": 48310}，时间2026-12-05T08:47:34.775055+00:00。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。
+
+新增词面组件审查工具：22项CPU反例通过，与184主检查及既有22辅助分开计数；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。
+
+真实全池关系组件：COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE；当前计数{"components": 64859, "components.CROSS_SPLIT_FENCE_REVIEW": 336, "components.LEXICAL_COMPONENT_REVIEW": 20340, "components.RETRIEVAL_UNRESOLVED_REVIEW": 44861, "components.SFT_RL_FENCE_REVIEW": 421, "cross_branch_edges": 470, "cross_split_edges": 1440, "review_edges": 48310, "review_member_rows": 91922, "rows_scanned": 1558716, "unresolved_reason_rows": 77828}。跨split/branch传递组件及检索未解决成员一并review；未标记补集也不是可训练release，仍需语义/内容/许可判断、新候选物化和独立审计。
+
+科学推理补充候选OpenScienceReasoning-2：DOWNLOADING，已验证1/2资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。下载限速且独立保留；实际schema/行数/学科与reasoning正确性尚未验收，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。
 
 文本近重复可控检索：1000/1000组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格3.401秒，其中索引/检索1.184秒；不代表语义/真实改写召回或百万级性能。全修复版池review图实际进度见上方快照；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。
 
@@ -109,6 +115,8 @@ TACO gold校准：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 在线RL静止边界CPU恢复：PASS_CPU_QUIESCENT_ONLINE_RL_RESTORE_AND_SIGKILL_PUBLICATION。actor/Adam/冻结reference/采样器与prompt游标/全部Torch-Python-NumPy RNG精确恢复；控制下一批及下一更新最大差异0.0。两次真实自有CPU子进程SIGKILL验证：未发布完成marker的保存被拒绝，完整checkpoint恢复后实际继续至版本6。仅固定LR/lag0/无在途队列的CPU协议资格，GPU/native分片与跨设备传输仍未测。
 
 新增持久投递/actor事务CPU实测：PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE，用时28.816秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；当前184项主检查包含18项journal与3项checkpoint新增，52项目标测试是子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。
+
+多轮journaled online runner：PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE，每种实际连续8次持久更新，共4次新自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。此项与前述单事务6次控制分开报告，不是GPU/长期负载/能力资格。
 
 ## 已实现与实际边界
 

@@ -1,0 +1,31 @@
+{
+  "cgroup_after": {
+    "memory.failcnt": "4",
+    "memory.oom_control": "oom_kill_disable 0\nunder_oom 0\noom_kill 0",
+    "memory.usage_in_bytes": "1902895742976"
+  },
+  "cgroup_before": {
+    "memory.failcnt": "4",
+    "memory.oom_control": "oom_kill_disable 0\nunder_oom 0\noom_kill 0",
+    "memory.usage_in_bytes": "1932173619200"
+  },
+  "checked_at": "2026-12-05T08:32:05.635858+00:00",
+  "completed_curator_pid": 758335,
+  "completed_curator_returncode": 0,
+  "completed_curator_start_ticks": 1165634933,
+  "controller_sha256": "b94a43a4aa65139a6730fba97edae7e68e6018b3fe216eec130eceeec60735ef",
+  "controller_status": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+  "curation_status_sha256": "d8114546155e84b2ee49db25f0032eae51702d5f2902739df5a12e7753e27d66",
+  "file": "/opt/yuformer-posttrain-scratch/extension-20261205-v3/selection/candidate_selection.sqlite",
+  "file_bytes": 35080298496,
+  "file_stat_unchanged": true,
+  "fincore_after": "0 35080298496 /opt/yuformer-posttrain-scratch/extension-20261205-v3/selection/candidate_selection.sqlite",
+  "fincore_before": "28589981696 35080298496 /opt/yuformer-posttrain-scratch/extension-20261205-v3/selection/candidate_selection.sqlite",
+  "helper_source_sha256": "641f023ffcd8594c7931aed38015e6c9ce88ffdb8d417bb3a51201fd54efac5b",
+  "protected_input_count": 391,
+  "resident_bytes_after": 0,
+  "resident_bytes_before": 28589981696,
+  "scope": "Only completed curator local scratch SQLite, no open fd/mapping and no protected inode. Audit and later consumers read selected JSONL outputs, not this selection scratch. No signals, deletion, global drop_caches, pretrain mmap or selected-input cache advice. Best effort; cgroup delta includes concurrent work. All files and source/data identities preserved.",
+  "status": "COMPLETED_CLOSED_POSTTRAIN_SELECTION_CACHE_ADVICE_FILES_RETAINED",
+  "writer_scratch_argument_verified": true
+}

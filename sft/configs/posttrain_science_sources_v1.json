@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "purpose": "SCIENCE_REASONING_CANDIDATE_ACQUISITION_NOT_TRAINING_RELEASE",
+  "max_total_bytes": 17000000000,
+  "sources": [
+    {
+      "id": "open_science_reasoning_2",
+      "repo": "nvidia/OpenScienceReasoning-2",
+      "revision": "174b02c9cdf231f220765b2a1d5ece4550921894",
+      "patterns": ["train/OpenScienceReasoning-2.parquet"],
+      "license": "cc-by-4.0",
+      "license_scope": "Upstream dataset card governing terms; keep original attribution and transformation provenance",
+      "use": "sft",
+      "quality_scope": "Synthetic multi-domain questions and reasoning, not independently verified correctness. Do not infer science domain or local verifier PASS from repository name. Requires source adapter tests, full row/task/length audit, benchmark and SFT/RL reservation/near-component review before any selection or release."
+    }
+  ]
+}

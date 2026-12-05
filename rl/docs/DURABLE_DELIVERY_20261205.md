@@ -29,6 +29,6 @@ optimizer与SQLite不能靠一个普通数据库事务实现原子提交。若�
 
 首次v1脚本在restore helper已经ACK后重复调用resume，被框架正确拒绝；失败目录及旧源码SHA保留，仅修正脚本为复用已确认静止状态后重测，不降低核心恢复保护。主CPU184项59.37秒通过，含1个已知CPU Flex前向warning和3个已计入的subtests；见[主检查](../../report/metrics/posttrain_cpu_qualification_20261205_v16.json)与案例P039。
 
-当前实际在线producer仍是独立CPU参考，尚未把journal完全接入长期异步服务。GPU/FSDP/DCP分片、服务RPC和权重传输、断电恢复、多节点、高负载与非零policy lag均未合格。当前一组只有一个不可变策略版本；[verl V1](https://verl.readthedocs.io/en/latest/advance/v1_async_trainer.html)的partial rollout可能跨版本，不能直接装入现有单版本组并沿用同一概率口径，未来需逐token版本/behavior概率及校正资格。
+新增持续CPU runner已接入journal，并通过实际8更新重启/4次强杀控制，见[持续runner范围](DURABLE_ONLINE_20261205.md)。它仍不是长期异步RPC服务；此轮零方差分支未实际触发，需定向补测。GPU/FSDP/DCP分片、服务RPC和权重传输、断电恢复、多节点、高负载与非零policy lag均未合格。当前一组只有一个不可变策略版本；[verl V1](https://verl.readthedocs.io/en/latest/advance/v1_async_trainer.html)的partial rollout可能跨版本，不能直接装入现有单版本组并沿用同一概率口径，未来需逐token版本/behavior概率及校正资格。
 
 GPU侧继续等待真实4K WSD→16K→64K完整能力链与资源交接；本轮仅CPU/nice15/CUDA隐藏。记录时分别报告协议结果、恢复一致性、控制面时延与真正生成吞吐，不从tiny模型外推1.52B或前沿实验室能力。

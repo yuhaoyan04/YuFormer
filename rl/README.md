@@ -1,21 +1,18 @@
 # YuFormer RLVR
 
-> 2026-12-04：旧verl/SGLang环境组合未通过核对，当前锁标为BLOCKED，不能按下文历史版本直接安装或启动。已实现原生目标/版本队列/KV-cache和tiny YuFormer CPU GRPO闭环；正式1.52B GPU训练、吞吐及分布式恢复仍待资格。当前方案见 [INDUSTRIAL_PLAN_20261204.md](docs/INDUSTRIAL_PLAN_20261204.md)。以下为早期设计范围。
+当前已实现真实CPU GRPO闭环、原生YuFormer KV缓存生成、严格lag0整组队列、权重SHA ACK、隔离代码verifier和checkpoint绑定的持久任务日志。184项SFT/RL主CPU检查通过；新增持久投递实测包含6次自有CPU子进程SIGKILL，两种actor恢复边界的模型/Adam状态均与不中断控制精确相同。**正式1.52B GPU RL尚未启动，新增持续CPU runner已通过8更新重启/4次强杀控制，但长期负载、RPC和高效GPU backend未合格。**
 
+最新数据与实验状态见[动态准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)、[工业方案](docs/INDUSTRIAL_PLAN_20261204.md)和[持久投递说明](docs/DURABLE_DELIVERY_20261205.md)及[持续CPU runner](docs/DURABLE_ONLINE_20261205.md)。CPU机制通过不代表STEM能力提升；现有多任务tiny控制仍接近随机，正对照仅证明可学习优化与同步。
 
-正式 RL 主线是锁定版本的 **verl v0.9.1 + SGLang v0.5.20**，先做数学 exact-answer
-GRPO/DAPO，再扩展到
-隔离执行的代码测试奖励。版本见 [`backend.lock.json`](backend.lock.json)，来源与升级边界见
-[`docs/SOURCE_PROVENANCE.md`](docs/SOURCE_PROVENANCE.md)。当前目录已建立 rollout 审计契约，
-尚未把 YuFormer 模型接入 verl，因此不能声明 RL 训练闭环完成。
+## 实现入口
 
-RL 使用独立的 PyTorch 2.13/CUDA 12.6 环境以兼容本节点 R535；不得把预训练的
-TorchTitan/PyTorch 2.14 环境原地改装为 verl 环境。严格 DAPO 复现另用 recipe 锁定的旧
-verl commit，结果必须分开命名，并在启用前独立完成 GPU qualification。
+- `src/yuformer_rl/objectives.py`：GRPO分组优势、非对称裁剪、token/sequence归一化与reference KL。
+- `online_training.py`、`cached_policy.py`：原生KV rollout、真实AdamW更新和完整权重ACK；严格同策略组。
+- `durable_rollouts.py`、`online_checkpoint.py`：有界租约、整组持久结果、actor checkpoint绑定与恢复消费；仅已验证的单机本地文件系统/CPU路径。
+- `verifiers.py`、`python_sandbox.py`：严格整数答案及隔离Python stdio/literal-call校验，基础设施失败不写reward=0。
+- `scripts/run_cpu_async_grpo_smoke.py`、`scripts/qualify_cpu_online_recovery.py`及[`tools/qualify_rl_durable_delivery.py`](../tools/qualify_rl_durable_delivery.py)：真实CPU诊断，不是GPU launcher。
 
-每个 rollout JSONL 行至少包含 `prompt_id`、全局唯一 `rollout_id`、有限数值 `reward` 和
-`response_tokens`；可选记录 `truncated`、`kl`、`importance_ratio`、`clip_low`、`clip_high`。
-优化器更新前必须验证每题恰有 G 个 rollout，并剔除组内 reward 零方差的题目：
+普通rollout诊断可以先运行：
 
 ```bash
 PYTHONPATH=rl/src python rl/scripts/audit_rollouts.py \
@@ -24,15 +21,12 @@ PYTHONPATH=rl/src python rl/scripts/audit_rollouts.py \
   --group-size 8 --max-response-tokens 8192
 ```
 
-审计产物报告全对/全错与零方差组比例、reward/长度分布、截断率、KL、重要性比率和上下裁剪率。
-训练还必须满足：训练 verifier 与 held-out eval verifier 隔离；verifier 有对抗与变形测试；
-prompt、reference answer、grader 和执行镜像全部内容寻址；定期人工复核 reward hacking；报告
-held-out pass@1/pass@k、长度归一化结果和 base/SFT 能力回归。
-# 2026-12-04增量资格
+它检查完整G组、有限reward/长度及零方差等统计；生产更新还要验证完整policy/weight/behavior概率、prompt及grader release，不能只用此JSONL基础审计签发训练资格。
 
-新增`verifiers.py`区分严格整数final answer、Python stdio和受限literal callable奖励。
-基础设施失败返回不可评分，不当作策略错误；函数测试的期望答案保留父进程，不能靠
-`sys.exit(0)`跳过末尾assert得到奖励。`scripts/prepare_code_rewards.py`已对真实APPS/MBPP执行
-gold与三类负对照，701/5464条局部候选，仍待全局隔离。62项SFT/RL CPU测试通过。
-正式GPU采样、分布式online权重传输与恢复尚未合格，旧backend锁仍BLOCKED。
+## 当前阻塞
 
+[`backend.lock.json`](backend.lock.json)仍为BLOCKED：旧verl/SGLang组合的实际依赖与早期计划不一致，未在R535宿主合格安装。不能按历史Torch/CUDA说明直接安装，更不能改活跃pretrain环境。参见[源与版本边界](docs/SOURCE_PROVENANCE.md)。
+
+原生模型含QK norm、部分RoPE、门控SWA和稀疏全局层，高效推理adapter必须逐token logits/logprob对拍。paged KV、continuous batching、跨GPU权重传输/FSDP-DCP恢复、非零lag校正、长期journaled online服务与GPU负载故障均待实测。训练reward、heldout pass@1/pass@k、长度、KL/ratio/clip、熵、零方差及base/SFT回归需分别报告。
+
+所有GPU后训练必须等待真实4K WSD→16K→64K完整训练和能力链通过并完成资源交接。当前八卡仍服务pretrain；数据与CPU准备保持nice15/CUDA隐藏和原内存守卫。

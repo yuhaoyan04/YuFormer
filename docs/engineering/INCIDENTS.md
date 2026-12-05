@@ -687,3 +687,14 @@ P031新增[实际v4缓存回执](../../report/metrics/posttrain_completed_cache_
 **边界及复用：** SQLite WAL要求本机文件系统及已验证版本，当前3.53.1，拒绝NFS。任务持久化、actor checkpoint与消费日志必须绑定；恢复/ACK由唯一调用者消费。长期online producer、GPU/native DCP、非零lag、多节点和断电恢复尚未合格。
 
 P031补记：实际v6只对已关闭旧V2选中JSONL逐文件advice，驻留11506757632→0、文件/stat不变；[回执](../../report/metrics/posttrain_completed_cache_advice_20261205_v6.json)。v7 helper错误引用旧V2 controller，在SHA断言即拒绝，未fsync/fadvise或发信号；自然余量随后满足原16/32GiB门槛，不把此失败记成完成缓存回收。
+
+
+## P040 全池词面近邻出现跨切分及跨SFT/RL关系
+
+1558716条候选全池词面审查完成，3705379次候选比较、48310条review边，其中1440跨切分、470跨SFT/RL。规范题目去重和声明基准扫描有明确覆盖范围，词面边不自动证明语义相同或污染；忽略传递关系也可能留下组件切分风险。
+
+新增独立[组件审查工具](../../sft/docs/COMPONENT_REVIEW_20261205.md)已通过22项CPU反例0.36秒，实际全池组件待执行。所有相连成员与检索预算未覆盖成员先review，不自动删除/改split或签发补集训练资格。之后须明确审查决策、新候选独立审计及重新pack。见[真实全图回执](../../report/metrics/posttrain_lexical_near_full_20261205_v1.json)。
+
+P031新增实际v8：新组件测试被原16/32GiB守卫拒绝后，正确核对新V3 controller终态、curator退出与scratch参数，确认本地SQLite无任何fd/maps且非保护inode，再逐文件advice；驻留28589981696→0、文件/stat保留。与v7在错误controller SHA处拒绝且未动作的失败严格分开。未清当前JSONL/近邻索引或pretrain缓存，未放宽门槛。
+
+P031回执命名纠正：v8 helper沿用旧public `_v7` 文件名，private v8及实际动作身份正确；发布前将同字节公开回执移为[实际v8](../../report/metrics/posttrain_completed_cache_advice_20261205_v8.json)，保留原helper SHA和单独更名回执。真实v7在动作前失败，没有被覆盖或改写成成功。后续工具应从同一attempt ID生成私有/公开路径，避免手工复制版本号漂移。

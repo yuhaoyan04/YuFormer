@@ -90,3 +90,5 @@ SFT：模板/掩码/打包对拍，实际base权重身份，单卡/八卡梯度�
 TACO及APPS/MBPP局部gold/负对照校准、重复奖励定义重建和V3完整候选契约审计已完成；TACO原始25443事件对应24835唯一对话，440组按规则隔离，最终3122candidate；全V3选中RL19150训练、143验证、226测试。这是数据契约，不是正式可训练release。全池词面/语义/组件split和最终任务/语言/监督token配方还需独立完成，旧pack不可复用。
 
 新[持久任务与actor事务](DURABLE_DELIVERY_20261205.md)已通过真实CPU强杀控制：6次自有子进程SIGKILL、两种actor边界与不中断控制参数/Adam精确一致；主CPU184项通过。该能力还未完全接入长期online producer，不能把参考driver当完整异步服务。GPU高效推理adapter、分片权重传输/保存、跨设备故障及非零lag校正仍未合格；原backend锁继续BLOCKED。
+
+新增[持续CPU runner](DURABLE_ONLINE_20261205.md)实际8更新、普通重启及4次自有子进程强杀通过，参数/Adam/计数精确一致；13项专项独立检查通过。task seed实际持久，原worker Generator不使用。本轮未触发零方差，定向补采样及verifier infra失败控制继续；长期RPC/GPU/非零lag与负载资格仍未完成。

@@ -19,7 +19,8 @@ def main(args):
     for name in ['preparation-20261204-v1','chinese-addon-20261204-v1','benchmark-references-20261204-v1',
         'code-reward-addon-20261204-v1','code-benchmark-addon-20261204-v1','taco-addon-20261204-v1','taco-benchmark-20261204-v1',
         'longwriter-addon-20261204-v1','infinity-authorized-addon-20261204-v1',
-        'infinity-core-gen-addon-20261204-v1','benchmark-expanded-addon-20261204-v1']:
+        'infinity-core-gen-addon-20261204-v1','benchmark-expanded-addon-20261204-v1',
+        'science-reasoning-addon-20261205-v1']:
         p=base/name/'download_status.json'
         if not p.exists():continue
         state=json.loads(p.read_text());lock=json.loads((p.parent/'source_assets.lock.json').read_text())
@@ -83,6 +84,10 @@ def main(args):
     delivery=snapshot('qualifications/rl-durable-delivery-20261205-v2.json')
     full_supervision=snapshot('supervision-profile-20261205-v1/supervision_profile_status.json')
     full_near=snapshot('near-review-20261205-v1/near_review_status.json')
+    component_controls=snapshot('qualifications/posttrain-component-controls-20261205-v1.json')
+    components=snapshot('components-review-20261205-v1/component_review_status.json')
+    online_stream=snapshot('qualifications/rl-durable-online-20261205-v1.json')
+    science=snapshot('science-reasoning-addon-20261205-v1/download_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -101,7 +106,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -132,6 +137,9 @@ def main(args):
         'reward_repaired_curated_pool':repaired_curated,'reward_repaired_candidate_audit':repaired_audit,
         'repaired_v3_reward_resolution':repaired_resolution,'rl_durable_delivery_cpu':delivery,
         'full_pool_supervision_profile':full_supervision,'full_pool_lexical_near_review':full_near,
+        'component_review_cpu_controls':component_controls,'full_pool_component_review':components,
+        'journaled_online_multistep_cpu':online_stream,
+        'science_source_candidate_acquisition':science,'science_source_adapter_qualified':False,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
@@ -139,7 +147,7 @@ def main(args):
         'remaining_gates':['broader near-duplicate/semantic/content and component-split review beyond completed V3 declared canonical scans',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
-            'long-running journaled online producer integration; GPU/native distributed transport/load/recovery and capability evaluation',
+            'long-duration online RPC and GPU/native distributed transport/load/recovery and capability evaluation',
             '32K SFT short-replay curriculum with frozen mixture and GPU qualification']}
     if not (repaired_audit and repaired_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE' and repaired_resolution and repaired_resolution['remaining_old_or_blocked_matches']==0):
         public['remaining_gates'].insert(0,'repaired V3 complete curation/independent contract audit and reward-conflict exclusion')
@@ -190,6 +198,9 @@ def main(args):
     if repaired_resolution:lines += ['',f"P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计已完成；全部{repaired_resolution['selected_rl_scanned']}条选中RL重读，原93条受影响ID及受阻代码族剩余命中{repaired_resolution['remaining_old_or_blocked_matches']}。只对新V3候选契约关闭这两个具体阻塞；旧V1/V2和旧pack始终未获准入，更广语义质量与最终release仍OPEN。"]
     if full_supervision:lines += ['',f"真实全池监督盘点：{full_supervision['status']}，已扫描{full_supervision['rows_scanned']:,}条并与完整curation/独立审计对账。8K训练1,490,432条、1,262,794,705个assistant目标；中文标签记录目标约6.82%，显式reasoning记录约34.01%。32K训练39,526条、487,412,175个目标；相应约0.97%/98.35%。只是记录条件的目标权重，非精确中文/thinking token；正式配方与短replay仍待冻结。"]
     if full_near:lines += ['',f"真实全V3池词面关系审查快照：{full_near['status']}；计数{json.dumps(full_near.get('counts',{}),sort_keys=True)}，时间{full_near.get('updated_at')}。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。"]
+    if component_controls:lines += ['',f"新增词面组件审查工具：{component_controls['passed']}项CPU反例通过，与184主检查及既有22辅助分开计数；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。"]
+    if components:lines += ['',f"真实全池关系组件：{components['status']}；当前计数{json.dumps(components.get('counts',{}),sort_keys=True)}。跨split/branch传递组件及检索未解决成员一并review；未标记补集也不是可训练release，仍需语义/内容/许可判断、新候选物化和独立审计。"]
+    if science:lines += ['',f"科学推理补充候选OpenScienceReasoning-2：{science['status']}，已验证{science['completed']}/{science['total']}资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。下载限速且独立保留；实际schema/行数/学科与reasoning正确性尚未验收，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。"]
     if lexical:lines += ['',f"文本近重复可控检索：{lexical['paired_neighbors_retrieved']}/{lexical['eligible_pairs']}组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格{lexical['total_qualification_seconds']:.3f}秒，其中索引/检索{lexical['elapsed_seconds']:.3f}秒；不代表语义/真实改写召回或百万级性能。全修复版池review图实际进度见上方快照；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。V2 owner确认退出后共享quality已迁移sole-length→review，未知许可理由保留，其它无效文本/空回答等仍drop；完整CPU回归覆盖。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]
@@ -198,6 +209,7 @@ def main(args):
     if positive:lines += ['',f"独立可学习正对照：固定提示的奖励类别概率{positive['initial_reward_class_probability']:.6f}→{positive['final_reward_class_probability']:.6f}，{positive['optimizer_updates']}次更新、{positive['discarded_stale_groups']}过期组。只证明优化/同步机制可学习，不是数学、自然语言或held-out成绩。"]
     if durable:lines += ['',f"在线RL静止边界CPU恢复：{durable['status']}。actor/Adam/冻结reference/采样器与prompt游标/全部Torch-Python-NumPy RNG精确恢复；控制下一批及下一更新最大差异{durable['controlled_next_update_max_parameter_delta']}。两次真实自有CPU子进程SIGKILL验证：未发布完成marker的保存被拒绝，完整checkpoint恢复后实际继续至版本{durable['resumed_policy_version']}。仅固定LR/lag0/无在途队列的CPU协议资格，GPU/native分片与跨设备传输仍未测。"]
     if delivery:lines += ['',f"新增持久投递/actor事务CPU实测：{delivery['status']}，用时{delivery['elapsed_seconds']:.3f}秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；当前184项主检查包含18项journal与3项checkpoint新增，52项目标测试是子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。"]
+    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次新自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。此项与前述单事务6次控制分开报告，不是GPU/长期负载/能力资格。"]
     lines += ['','## 已实现与实际边界','',
         '- SFT使用独立TorchTitan候选adapter，保持原生参数名/权重绑定，支持segment block-causal、位置重置、assistant token归一化、分块CE和有身份的pack游标。CPU前向/SDPA梯度/分块loss对拍通过；Flex CPU只测前向，GPU反向、编译和性能未测。',
         '- 原生KVcache、GRPO目标、严格版本队列及代码执行隔离已做CPU机制测试；完整GPU异步采样/权重传输/断点闭环尚未合格。旧verl/SGLang环境锁保持BLOCKED，未修改活跃环境。',

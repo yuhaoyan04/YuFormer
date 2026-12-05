@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-05T08:32:22.765089+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "tools/tests/test_posttrain_component_review.py"
+  ],
+  "log_sha256": "3ce61bfba6b9594c02e7d91bc6993ed8575f1b1af0855a828281c76d93e1f145",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 283150184448,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 63530553344,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 46350684160,
+    "under_oom": false,
+    "usage_bytes": 1903649312768,
+    "version": 1
+  },
+  "passed": 22,
+  "pytest_seconds": 0.36,
+  "returncode": 0,
+  "scope": "Synthetic component/fencing/provenance/budget controls only; separate from 184 main tests; no full-pool or semantic release.",
+  "source_pins": {
+    "tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+    "tools/tests/test_posttrain_component_review.py": "ef9a242dcb23e0006b36ba9270ad63254f1ee799ce08fe28ff1c0fedfddff9dc"
+  },
+  "status": "PASS_COMPONENT_REVIEW_CPU_CONTROLS",
+  "wall_seconds": 0.7555717527866364
+}

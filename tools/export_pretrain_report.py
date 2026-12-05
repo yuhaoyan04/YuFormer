@@ -38,6 +38,10 @@ def posttrain_metric_links(root: Path) -> str:
         ('repaired_v3_code_reward_resolution_*.json', '修复版V3选中RL奖励冲突排除复核'),
         ('posttrain_supervision_profile_full_*.json', '真实全池记录条件监督权重盘点（非精确语言token）'),
         ('posttrain_lexical_near_full_*.json', '真实全池词面近邻审查（非语义准入）'),
+        ('posttrain_component_review_cpu_*.json', '近邻组件隔离工具CPU反例（独立计数）'),
+        ('posttrain_component_review_full_*.json', '真实全池词面组件审查清单（review-only）'),
+        ('rl_durable_online_cpu_*.json', '多轮持久在线CPU更新与重启强杀控制'),
+        ('rl_durable_online_unit_cpu_*.json', '持续CPU runner专项反例（独立计数）'),
         ('posttrain_lexical_near_retrieval_control_*.json', '词面近邻检索控制（非语义或下游能力）'),
         ('posttrain_supervision_profile_cpu_*.json', '监督权重盘点工具CPU控制（非全池结果）'),
         ('taco_duplicate_reward_variants_*.json', 'TACO重复奖励定义与真实选中影响（准入阻塞）'),
@@ -306,7 +310,7 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 4K 完成后控制器必须核对真实 terminal、完整计数和 native checkpoint，再运行 16K。实际 baseline/candidate 的 RULER、长文 BPB、固定短能力与 RepoQA 四组规则重新计算通过后，才准入64K。系统 smoke 和 gold 自测不能充当最终质量；RepoQA 公共代码有污染风险，报告 no-context control，不能称为无污染公开成绩。
 
-长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT 已有对话状态机、tool call 与 assistant-only packing；RL 已有独立 verl/SGLang 锁版与 rollout 契约，模型 adapter、完整训练和效果验证尚待完成。
+长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复。外部verl/SGLang组合仍BLOCKED，持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。正式GPU后训练、长负载与能力验收仍未完成。
 
 ## 复用经验与证据
 

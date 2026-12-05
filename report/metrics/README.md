@@ -27,6 +27,11 @@
 - [真实CPU任务投递与actor更新事务强杀恢复](rl_durable_delivery_cpu_20261205_v2.json)。
 - [修复版V3选中RL奖励冲突排除复核](repaired_v3_code_reward_resolution_20261205_v1.json)。
 - [真实全池记录条件监督权重盘点（非精确语言token）](posttrain_supervision_profile_full_20261205_v1.json)。
+- [真实全池词面近邻审查（非语义准入）](posttrain_lexical_near_full_20261205_v1.json)。
+- [近邻组件隔离工具CPU反例（独立计数）](posttrain_component_review_cpu_20261205_v1.json)。
+- [真实全池词面组件审查清单（review-only）](posttrain_component_review_full_20261205_v1.json)。
+- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261205_v1.json)。
+- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261205_v1.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。

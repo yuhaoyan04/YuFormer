@@ -349,3 +349,12 @@ V3新筛选及独立13类声明基准契约审计于08:03完成，1558716选中�
 RL持久投递实测v2通过，6次自有CPU子进程SIGKILL，真实恢复后参数差0/Adam精确相同；主CPU184项59.37s通过，52目标为子集。首次脚本重复resume失败保留P039。长期journaled online producer和GPU/native DCP仍未合格，不触碰pretrain资源。
 
 全池词面near-review PID766897/startticks1166838705于08:17开始；状态data/posttrain/near-review-20261205-v1/near_review_status.json，SFT全部src/tool/config/input仍冻结。profile766896已终态，无需重复启动。下一pretrain完整复核仍12:46:12.619001UTC，不因CPU里程碑高频检查GPU。发布SHA以data/health/repository-publication-20261123.json实际远端核验为准。
+
+
+### 2026-12-05 09:00UTC CPU数据与持续RL进展
+
+全V3词面图已完成，48310边/1440跨split/470跨branch；组件独立扫完1558716行，91922成员review、336跨split组件/421跨branch组件，原数据不改写，不签发补集release。组件22项工具反例另计。RL持续runner真实8更新/普通重启/4次自有CPU SIGKILL通过，参数差0/Adam及采样计数相同；专项13项4.54s通过。此轮零方差0，继续定向补测；不占GPU或修改生产环境。
+
+科学源download768179仍限速；受限64KiB页脚显示input/output/expected_answer三列、声明1600812行，只是元数据，完整资产未完成。原HF Hub SDK遇ALL_PROXY SOCKS缺socksio、viewer501保留，未安装/修改依赖；已有urllib HTTPS元信息与有界Range检查成功，候选不合入V3。
+
+仍按12:46:12.619001UTC做下一pretrain完整复核，此前不新增GPU/训练轮询。最新已核验远端基线f7348d8，后续实际发布值见data/health/repository-publication-20261123.json。

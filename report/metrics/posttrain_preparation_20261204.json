@@ -145,6 +145,16 @@
       "status": "VERIFIED_ALL_DOWNLOADS",
       "total": 7,
       "verified_bytes": 8241657
+    },
+    {
+      "attempt": "science-reasoning-addon-20261205-v1",
+      "completed": 1,
+      "declared_total_bytes": 15706817460,
+      "errors": [],
+      "lock_sha256": "0378a1af0e67d68c8a67db9532eefc3b2fbddf3985c062e91d4932a744fb2394",
+      "status": "DOWNLOADING",
+      "total": 2,
+      "verified_bytes": 2151
     }
   ],
   "additional_benchmark_audit": {
@@ -599,6 +609,41 @@
     "prior_owner_receipt_sha256": "d1ce384e193ae650356f8aeb707175e6fec785dc1e7fa4a7ce8f8e631ff63e8c",
     "scope": "Per-file fsync+POSIX_FADV_DONTNEED on a closed, completed posttrain scratch SQLite only. No sysctl/drop_caches, no pretrain data or source changes. Kernel advice is best effort; usage delta includes concurrent workloads.",
     "status": "TARGETED_COMPLETED_POSTTRAIN_SCRATCH_CACHE_ADVICE_ISSUED_FILE_RETAINED"
+  },
+  "component_review_cpu_controls": {
+    "checked_at": "2026-12-05T08:32:22.765089+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "--tb=short",
+      "tools/tests/test_posttrain_component_review.py"
+    ],
+    "log_sha256": "3ce61bfba6b9594c02e7d91bc6993ed8575f1b1af0855a828281c76d93e1f145",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 283150184448,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 63530553344,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 46350684160,
+      "under_oom": false,
+      "usage_bytes": 1903649312768,
+      "version": 1
+    },
+    "passed": 22,
+    "pytest_seconds": 0.36,
+    "returncode": 0,
+    "scope": "Synthetic component/fencing/provenance/budget controls only; separate from 184 main tests; no full-pool or semantic release.",
+    "source_pins": {
+      "tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "tools/tests/test_posttrain_component_review.py": "ef9a242dcb23e0006b36ba9270ad63254f1ee799ce08fe28ff1c0fedfddff9dc"
+    },
+    "status": "PASS_COMPONENT_REVIEW_CPU_CONTROLS",
+    "wall_seconds": 0.7555717527866364
   },
   "cpu_preparation_pipeline": {
     "error": null,
@@ -5245,6 +5290,257 @@
     "updated_at": "2026-12-05T00:17:15.758441+00:00"
   },
   "final_data_release_issued": false,
+  "full_pool_component_review": {
+    "counts": {
+      "components": 64859,
+      "components.CROSS_SPLIT_FENCE_REVIEW": 336,
+      "components.LEXICAL_COMPONENT_REVIEW": 20340,
+      "components.RETRIEVAL_UNRESOLVED_REVIEW": 44861,
+      "components.SFT_RL_FENCE_REVIEW": 421,
+      "cross_branch_edges": 470,
+      "cross_split_edges": 1440,
+      "review_edges": 48310,
+      "review_member_rows": 91922,
+      "rows_scanned": 1558716,
+      "unresolved_reason_rows": 77828
+    },
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 287682195456,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 58724749312,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 41544880128,
+      "under_oom": false,
+      "usage_bytes": 1908455116800,
+      "version": 1
+    },
+    "outputs": {
+      "component_members.review-only.jsonl": {
+        "bytes": 39076941,
+        "sha256": "b9770047d9d3a701d1694266afa5c2a66f53cc54c730e374d59765fa096a5ece"
+      },
+      "components.review-only.jsonl": {
+        "bytes": 18937045,
+        "sha256": "608edb0299f090dcd08728c7b7b9ab5871a2881cb4e9a55b5dfd747e9aa0e0cc"
+      }
+    },
+    "remaining_gates": [
+      "human/semantic/content review and budget-limited retrieval followup",
+      "new candidate materialization, whole split/quality/mixture re-audit and final pack",
+      "full pretrain chain completion and actual full-size GPU SFT/RL qualification"
+    ],
+    "review_cohort_rows": {
+      "rl/initial8k/test/dapo_math": 16,
+      "rl/initial8k/test/mbpp_train": 2,
+      "rl/initial8k/train/apps_train": 22,
+      "rl/initial8k/train/dapo_math": 1496,
+      "rl/initial8k/train/mbpp_train": 7,
+      "rl/initial8k/train/taco_train": 42,
+      "rl/initial8k/validation/apps_train": 1,
+      "rl/initial8k/validation/dapo_math": 10,
+      "sft/32k/test/openr1_math": 10,
+      "sft/32k/test/openthoughts": 26,
+      "sft/32k/train/infinity": 4,
+      "sft/32k/train/infinity_core": 7,
+      "sft/32k/train/infinity_gen": 51,
+      "sft/32k/train/longwriter": 72,
+      "sft/32k/train/openr1_math": 1795,
+      "sft/32k/train/openthoughts": 5862,
+      "sft/32k/validation/infinity_core": 1,
+      "sft/32k/validation/infinity_gen": 1,
+      "sft/32k/validation/openr1_math": 2,
+      "sft/32k/validation/openthoughts": 29,
+      "sft/8k/test/belle_zh": 1,
+      "sft/8k/test/infinity": 3,
+      "sft/8k/test/infinity_core": 36,
+      "sft/8k/test/infinity_gen": 36,
+      "sft/8k/test/longwriter": 4,
+      "sft/8k/test/opencoder": 21,
+      "sft/8k/test/openr1_math": 22,
+      "sft/8k/test/openthoughts": 80,
+      "sft/8k/test/smoltalk": 26,
+      "sft/8k/test/ultrachat": 44,
+      "sft/8k/train/alpaca_zh": 41,
+      "sft/8k/train/belle_zh": 541,
+      "sft/8k/train/infinity": 382,
+      "sft/8k/train/infinity_core": 13012,
+      "sft/8k/train/infinity_gen": 16700,
+      "sft/8k/train/longwriter": 397,
+      "sft/8k/train/opencoder": 7545,
+      "sft/8k/train/openr1_math": 5079,
+      "sft/8k/train/openthoughts": 15451,
+      "sft/8k/train/smoltalk": 9438,
+      "sft/8k/train/ultrachat": 13331,
+      "sft/8k/validation/belle_zh": 3,
+      "sft/8k/validation/infinity": 1,
+      "sft/8k/validation/infinity_core": 53,
+      "sft/8k/validation/infinity_gen": 28,
+      "sft/8k/validation/longwriter": 1,
+      "sft/8k/validation/opencoder": 27,
+      "sft/8k/validation/openr1_math": 23,
+      "sft/8k/validation/openthoughts": 78,
+      "sft/8k/validation/smoltalk": 13,
+      "sft/8k/validation/ultrachat": 49
+    },
+    "scope": "Conservative connected-component review fences over retrieved lexical edges and unresolved members. All component members require review, including transitive train/heldout and SFT/RL links. No semantic equivalence, exhaustive recall, automatic removal, changed split, eligible training complement or release.",
+    "selected_cohort_rows": {
+      "rl/initial8k/test/apps_train": 1,
+      "rl/initial8k/test/dapo_math": 111,
+      "rl/initial8k/test/mbpp_train": 91,
+      "rl/initial8k/test/taco_train": 23,
+      "rl/initial8k/train/apps_train": 187,
+      "rl/initial8k/train/dapo_math": 16315,
+      "rl/initial8k/train/mbpp_train": 352,
+      "rl/initial8k/train/taco_train": 2296,
+      "rl/initial8k/validation/apps_train": 3,
+      "rl/initial8k/validation/dapo_math": 109,
+      "rl/initial8k/validation/mbpp_train": 5,
+      "rl/initial8k/validation/taco_train": 26,
+      "sft/32k/test/infinity_core": 2,
+      "sft/32k/test/infinity_gen": 3,
+      "sft/32k/test/longwriter": 1,
+      "sft/32k/test/openr1_math": 68,
+      "sft/32k/test/openthoughts": 119,
+      "sft/32k/train/infinity": 28,
+      "sft/32k/train/infinity_core": 161,
+      "sft/32k/train/infinity_gen": 146,
+      "sft/32k/train/longwriter": 559,
+      "sft/32k/train/openr1_math": 13097,
+      "sft/32k/train/openthoughts": 25535,
+      "sft/32k/validation/infinity": 1,
+      "sft/32k/validation/infinity_core": 7,
+      "sft/32k/validation/infinity_gen": 3,
+      "sft/32k/validation/longwriter": 1,
+      "sft/32k/validation/openr1_math": 63,
+      "sft/32k/validation/openthoughts": 113,
+      "sft/8k/test/alpaca_zh": 232,
+      "sft/8k/test/belle_zh": 512,
+      "sft/8k/test/infinity": 512,
+      "sft/8k/test/infinity_core": 512,
+      "sft/8k/test/infinity_gen": 512,
+      "sft/8k/test/longwriter": 31,
+      "sft/8k/test/opencoder": 512,
+      "sft/8k/test/openr1_math": 243,
+      "sft/8k/test/openthoughts": 339,
+      "sft/8k/test/smoltalk": 512,
+      "sft/8k/test/ultrachat": 512,
+      "sft/8k/train/alpaca_zh": 45000,
+      "sft/8k/train/belle_zh": 100000,
+      "sft/8k/train/infinity": 79972,
+      "sft/8k/train/infinity_core": 199839,
+      "sft/8k/train/infinity_gen": 249854,
+      "sft/8k/train/longwriter": 4399,
+      "sft/8k/train/opencoder": 200000,
+      "sft/8k/train/openr1_math": 46903,
+      "sft/8k/train/openthoughts": 64465,
+      "sft/8k/train/smoltalk": 350000,
+      "sft/8k/train/ultrachat": 150000,
+      "sft/8k/validation/alpaca_zh": 221,
+      "sft/8k/validation/belle_zh": 512,
+      "sft/8k/validation/infinity": 512,
+      "sft/8k/validation/infinity_core": 512,
+      "sft/8k/validation/infinity_gen": 512,
+      "sft/8k/validation/longwriter": 30,
+      "sft/8k/validation/opencoder": 512,
+      "sft/8k/validation/openr1_math": 245,
+      "sft/8k/validation/openthoughts": 349,
+      "sft/8k/validation/smoltalk": 512,
+      "sft/8k/validation/ultrachat": 512
+    },
+    "source_and_input_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3.contract-audit.json": "d843355a88aff65312bc763417e9df63a8301ade9b40c311f5ed564799acb358",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3/curation_status.json": "d8114546155e84b2ee49db25f0032eae51702d5f2902739df5a12e7753e27d66",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/near-review-20261205-v1/near_review_status.json": "ab3623b9812e381a40c573b474b127def0658606ada9f91e373be381e42f914f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_near_review_v1.json": "b7e4594352f53af318f3b0d822e44a5c2d017fb07e27222b19c7d9a16cfdfc4b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
+    },
+    "started_at": "2026-12-05T08:52:20.806533+00:00",
+    "status": "COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE",
+    "unflagged_cohort_rows_not_training_release": {
+      "rl/initial8k/test/apps_train": 1,
+      "rl/initial8k/test/dapo_math": 95,
+      "rl/initial8k/test/mbpp_train": 89,
+      "rl/initial8k/test/taco_train": 23,
+      "rl/initial8k/train/apps_train": 165,
+      "rl/initial8k/train/dapo_math": 14819,
+      "rl/initial8k/train/mbpp_train": 345,
+      "rl/initial8k/train/taco_train": 2254,
+      "rl/initial8k/validation/apps_train": 2,
+      "rl/initial8k/validation/dapo_math": 99,
+      "rl/initial8k/validation/mbpp_train": 5,
+      "rl/initial8k/validation/taco_train": 26,
+      "sft/32k/test/infinity_core": 2,
+      "sft/32k/test/infinity_gen": 3,
+      "sft/32k/test/longwriter": 1,
+      "sft/32k/test/openr1_math": 58,
+      "sft/32k/test/openthoughts": 93,
+      "sft/32k/train/infinity": 24,
+      "sft/32k/train/infinity_core": 154,
+      "sft/32k/train/infinity_gen": 95,
+      "sft/32k/train/longwriter": 487,
+      "sft/32k/train/openr1_math": 11302,
+      "sft/32k/train/openthoughts": 19673,
+      "sft/32k/validation/infinity": 1,
+      "sft/32k/validation/infinity_core": 6,
+      "sft/32k/validation/infinity_gen": 2,
+      "sft/32k/validation/longwriter": 1,
+      "sft/32k/validation/openr1_math": 61,
+      "sft/32k/validation/openthoughts": 84,
+      "sft/8k/test/alpaca_zh": 232,
+      "sft/8k/test/belle_zh": 511,
+      "sft/8k/test/infinity": 509,
+      "sft/8k/test/infinity_core": 476,
+      "sft/8k/test/infinity_gen": 476,
+      "sft/8k/test/longwriter": 27,
+      "sft/8k/test/opencoder": 491,
+      "sft/8k/test/openr1_math": 221,
+      "sft/8k/test/openthoughts": 259,
+      "sft/8k/test/smoltalk": 486,
+      "sft/8k/test/ultrachat": 468,
+      "sft/8k/train/alpaca_zh": 44959,
+      "sft/8k/train/belle_zh": 99459,
+      "sft/8k/train/infinity": 79590,
+      "sft/8k/train/infinity_core": 186827,
+      "sft/8k/train/infinity_gen": 233154,
+      "sft/8k/train/longwriter": 4002,
+      "sft/8k/train/opencoder": 192455,
+      "sft/8k/train/openr1_math": 41824,
+      "sft/8k/train/openthoughts": 49014,
+      "sft/8k/train/smoltalk": 340562,
+      "sft/8k/train/ultrachat": 136669,
+      "sft/8k/validation/alpaca_zh": 221,
+      "sft/8k/validation/belle_zh": 509,
+      "sft/8k/validation/infinity": 511,
+      "sft/8k/validation/infinity_core": 459,
+      "sft/8k/validation/infinity_gen": 484,
+      "sft/8k/validation/longwriter": 29,
+      "sft/8k/validation/opencoder": 485,
+      "sft/8k/validation/openr1_math": 222,
+      "sft/8k/validation/openthoughts": 271,
+      "sft/8k/validation/smoltalk": 499,
+      "sft/8k/validation/ultrachat": 463
+    },
+    "updated_at": "2026-12-05T08:53:48.605314+00:00"
+  },
   "full_pool_lexical_near_review": {
     "config": {
       "bands": 8,
@@ -5261,16 +5557,33 @@
     "corpus_status_sha256": "d8114546155e84b2ee49db25f0032eae51702d5f2902739df5a12e7753e27d66",
     "counts": {
       "BODY_BYTE_BUDGET_REVIEW": 36,
-      "HOT_BUCKET_REVIEW": 4813,
-      "candidate_pairs_checked": 711578,
-      "cross_branch_edges": 161,
-      "cross_split_edges": 1037,
-      "records": 533000,
-      "review_edges": 23179
+      "HOT_BUCKET_REVIEW": 32073,
+      "candidate_pairs_checked": 3705379,
+      "cross_branch_edges": 470,
+      "cross_split_edges": 1440,
+      "records": 1558716,
+      "review_edges": 48310
     },
     "input_order": "sorted cohort file names and their frozen row order; retrieval budgets are order-dependent",
     "normalization": "NFKC/remove-whitespace/preserve-case-digits-operators",
+    "numpy_version": "2.5.4",
+    "outputs": {
+      "near_edges.review-only.jsonl": {
+        "bytes": 14276746,
+        "sha256": "e44ad52c733a6bbd4cc40c384b708ecfddc3ac291de18e8513bb7530497de1b3"
+      },
+      "unresolved.review-only.jsonl": {
+        "bytes": 9114813,
+        "sha256": "e7ece29a515ba256f4741125395aaaafc3827c3b7cdfe2a71e7a94583b6d1cd9"
+      }
+    },
+    "remaining_gates": [
+      "semantic/context judgment and near-component split fencing",
+      "budget-limited retrieval followup; no exhaustive or paraphrase recall certificate",
+      "final mixture and actual GPU qualification"
+    ],
     "scope": "First-task prompt char-shingle lexical retrieval and exact Jaccard verification only. No semantic equivalence, exhaustive recall, answer quality, cluster resolution, automatic removal or training admission.",
+    "scratch_index_sha256": "e3ddc9ab1a600fb19da3d97039fa02ff87f8660e59c6a8e43c2491496e4dd46f",
     "source_pins": {
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_near_review_v1.json": "b7e4594352f53af318f3b0d822e44a5c2d017fb07e27222b19c7d9a16cfdfc4b",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
@@ -5290,9 +5603,11 @@
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
     },
+    "sqlite_version": "3.53.1",
     "started_at": "2026-12-05T08:17:12.254545+00:00",
-    "status": "INDEXING_LEXICAL_NEAR_CANDIDATES_NOT_TRAINING_RELEASE",
-    "updated_at": "2026-12-05T08:25:18.215081+00:00"
+    "status": "LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE",
+    "unresolved_reason_rows": 77828,
+    "updated_at": "2026-12-05T08:47:34.775055+00:00"
   },
   "full_pool_supervision_profile": {
     "assistant_targets": {
@@ -26614,6 +26929,444 @@
       "updated_at": "2026-12-04T18:07:56.268344+00:00"
     }
   },
+  "journaled_online_multistep_cpu": {
+    "actual_sigkills": 4,
+    "cases": [
+      {
+        "case": "GRACEFUL_RESTART_AFTER_THREE_DURABLE_UPDATES",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 9,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 16
+          },
+          "updates": {
+            "COMMITTED": 8
+          },
+          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 9,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 0
+      },
+      {
+        "actual_own_child_sigkill": {
+          "boundary": "RESULT_COMMITTED",
+          "checkpoint_pointer": {
+            "checkpoint": "checkpoints/base",
+            "checkpoint_marker_sha256": "85dc425fd4a267a59eb3d749b23be974d52789a2c5cd8471c09bcb1dfa2525ba",
+            "rollout_binding": null
+          },
+          "journal": {
+            "ack_epoch": 2,
+            "epoch": 2,
+            "filesystem": "overlay",
+            "policy_version": 1,
+            "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+            "sqlite_version": "3.53.1",
+            "tasks": {
+              "LEASED": 1,
+              "READY": 1
+            },
+            "updates": {},
+            "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "pid": 769209,
+          "policy_version_in_memory": 1,
+          "process_start_ticks": 1167087685,
+          "returncode": -9
+        },
+        "case": "RESULT_COMMITTED",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 9,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 16
+          },
+          "updates": {
+            "COMMITTED": 8
+          },
+          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 9,
+        "resume_updates_executed": 8,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 0
+      },
+      {
+        "actual_own_child_sigkill": {
+          "boundary": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
+          "checkpoint_pointer": {
+            "checkpoint": "checkpoints/base",
+            "checkpoint_marker_sha256": "85dc425fd4a267a59eb3d749b23be974d52789a2c5cd8471c09bcb1dfa2525ba",
+            "rollout_binding": null
+          },
+          "journal": {
+            "ack_epoch": 2,
+            "epoch": 2,
+            "filesystem": "overlay",
+            "policy_version": 1,
+            "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+            "sqlite_version": "3.53.1",
+            "tasks": {
+              "UPDATING": 2
+            },
+            "updates": {
+              "PREPARED": 1
+            },
+            "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "pid": 769217,
+          "policy_version_in_memory": 2,
+          "process_start_ticks": 1167088209,
+          "returncode": -9
+        },
+        "case": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 9,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 16
+          },
+          "updates": {
+            "COMMITTED": 8
+          },
+          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 9,
+        "resume_updates_executed": 8,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 0
+      },
+      {
+        "actual_own_child_sigkill": {
+          "boundary": "COMPLETE_CHECKPOINT_BEFORE_POINTER",
+          "checkpoint_pointer": {
+            "checkpoint": "checkpoints/base",
+            "checkpoint_marker_sha256": "85dc425fd4a267a59eb3d749b23be974d52789a2c5cd8471c09bcb1dfa2525ba",
+            "rollout_binding": null
+          },
+          "journal": {
+            "ack_epoch": 2,
+            "epoch": 2,
+            "filesystem": "overlay",
+            "policy_version": 1,
+            "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+            "sqlite_version": "3.53.1",
+            "tasks": {
+              "UPDATING": 2
+            },
+            "updates": {
+              "PREPARED": 1
+            },
+            "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "pid": 769231,
+          "policy_version_in_memory": 2,
+          "process_start_ticks": 1167088844,
+          "returncode": -9
+        },
+        "case": "COMPLETE_CHECKPOINT_BEFORE_POINTER",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 9,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 16
+          },
+          "updates": {
+            "COMMITTED": 8
+          },
+          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 9,
+        "resume_updates_executed": 8,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 0
+      },
+      {
+        "actual_own_child_sigkill": {
+          "boundary": "POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT",
+          "checkpoint_pointer": {
+            "checkpoint": "checkpoints/update-2-1cba1dd5316246c498a91ecaa9e6237c",
+            "checkpoint_marker_sha256": "839621172ca5bfc3b6b65936c23d9317af5e0692c84bb6937bcb030a50708694",
+            "rollout_binding": {
+              "policy_version_after": 2,
+              "policy_version_before": 1,
+              "run_sha256": "33cde765c82b40a46f0b926a06ef984479d3df04529d79d28632504db84ade5f",
+              "tasks": {
+                "475f793574f5ded46d36ec0f4adc2e11467607e43104d2817441ab283f35eaf3": "6a28bb2a4d1ef0b94b12c606b89e9cff3da4177cefae6fbd991ab90848b20b16",
+                "d54b86d82bb5c6a23b71d5df077b62e4400390ada1667011185f5f019b027425": "458a4da060e560d18c09125379523d62308466511a437655beb46bc0cf307291"
+              },
+              "update_id": "1720f2e409c42bebe97745612c32fa7bd36df7696e2bdd6dcf2e4d73413db43a",
+              "weight_sha256_before": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+            }
+          },
+          "journal": {
+            "ack_epoch": 2,
+            "epoch": 2,
+            "filesystem": "overlay",
+            "policy_version": 1,
+            "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+            "sqlite_version": "3.53.1",
+            "tasks": {
+              "UPDATING": 2
+            },
+            "updates": {
+              "PREPARED": 1
+            },
+            "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          },
+          "pid": 769246,
+          "policy_version_in_memory": 2,
+          "process_start_ticks": 1167089371,
+          "returncode": -9
+        },
+        "case": "POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT",
+        "journal": {
+          "ack_epoch": 3,
+          "epoch": 3,
+          "filesystem": "overlay",
+          "policy_version": 9,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "DONE": 16
+          },
+          "updates": {
+            "COMMITTED": 8
+          },
+          "weight_sha256": "653b625282db95d8b4c8b57e3e4c676b4dfda0dda8201d26b98e2450c7731402"
+        },
+        "optimizer_state_exact_match": true,
+        "parameter_max_delta": 0.0,
+        "policy_version": 9,
+        "resume_updates_executed": 7,
+        "sampler_and_update_counters_exact_match": true,
+        "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+        "zero_variance_groups_including_bootstrap": 0
+      }
+    ],
+    "checked_at": "2026-12-05T08:59:03.836060+00:00",
+    "control_trace": [
+      {
+        "checkpoint": "checkpoints/update-2-f1852f1b5a0241ccbfac8612a35b9041",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.001415640115737915,
+        "loss": 1.4031926980351273e-06,
+        "mean_importance_ratio": 1.0000000596046448,
+        "policy_version": 2,
+        "preclip_gradient_norm": 1.3452833890914917,
+        "prompt_ids": [
+          "0+2",
+          "0+3"
+        ],
+        "response_tokens": 48,
+        "reward": 0.3125,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-3-c0f1bca2580548b09d18287e0aa88058",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.002201029664262178,
+        "loss": -0.016478611671582835,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 3,
+        "preclip_gradient_norm": 1.2795650959014893,
+        "prompt_ids": [
+          "1+0",
+          "1+1"
+        ],
+        "response_tokens": 47,
+        "reward": 0.3125,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-4-2364aa523b7c4985a893de68790e21ba",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.005849747533869484,
+        "loss": 0.11503851219363834,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 4,
+        "preclip_gradient_norm": 1.2654446363449097,
+        "prompt_ids": [
+          "1+2",
+          "1+3"
+        ],
+        "response_tokens": 46,
+        "reward": 0.125,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-5-6fcf8216e58e477799d6bcd5053a9d04",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.003702889137128566,
+        "loss": -0.00803814657991368,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 5,
+        "preclip_gradient_norm": 1.2265260219573975,
+        "prompt_ids": [
+          "2+0",
+          "2+1"
+        ],
+        "response_tokens": 47,
+        "reward": 0.1875,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-6-0f24eec3953b4ad78e49357f48ae7f05",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.006928622489795089,
+        "loss": 6.907929900989984e-06,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 6,
+        "preclip_gradient_norm": 1.344454050064087,
+        "prompt_ids": [
+          "2+2",
+          "2+3"
+        ],
+        "response_tokens": 48,
+        "reward": 0.375,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-7-cc9bbd6ced864648be5c68046cb8c6b2",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.00782001530751586,
+        "loss": 7.78337334850221e-06,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 7,
+        "preclip_gradient_norm": 1.3524930477142334,
+        "prompt_ids": [
+          "3+0",
+          "3+1"
+        ],
+        "response_tokens": 48,
+        "reward": 0.1875,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-8-2139421574a74ba7baca63816a322514",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.011790882926001105,
+        "loss": -0.09005762082216638,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 8,
+        "preclip_gradient_norm": 1.2696807384490967,
+        "prompt_ids": [
+          "3+2",
+          "3+3"
+        ],
+        "response_tokens": 43,
+        "reward": 0.25,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      },
+      {
+        "checkpoint": "checkpoints/update-9-741bed2ff0e74740b50df4b019ed2012",
+        "durable_tasks_consumed": 2,
+        "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+        "groups": 2,
+        "kl_estimate": 0.013195552942442132,
+        "loss": 0.056305782908934135,
+        "mean_importance_ratio": 1.0,
+        "policy_version": 9,
+        "preclip_gradient_norm": 1.1376307010650635,
+        "prompt_ids": [
+          "0+0",
+          "0+1"
+        ],
+        "response_tokens": 47,
+        "reward": 0.1875,
+        "status": "OPTIMIZER_UPDATED",
+        "zero_variance_groups": 0
+      }
+    ],
+    "durable_optimizer_updates_per_case": 8,
+    "elapsed_seconds": 28.257025545462966,
+    "final_policy_version": 9,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 289751089152,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 55934119936,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 38754250752,
+      "under_oom": false,
+      "usage_bytes": 1911245746176,
+      "version": 1
+    },
+    "scope": "Real tiny native cached CPU online groups, bounded dynamic resampling, actual GRPO/Adam and checkpoint-coupled consumption over eight consecutive updates. Deterministic task seeds, single-host local SQLite and strict lag0 waves. Not GPU/FSDP/DCP/RPC/multi-node/power-loss, nonzero lag, long-duration load or capability qualification.",
+    "source_pins": {
+      "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+      "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+      "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+      "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+      "rl/scripts/durable_cpu_online.py": "5ce53d52b9981ed034a8b397922bad6d20f9216f37266bbe799371e59c94f2ab",
+      "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+      "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+      "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+      "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+      "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+      "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+      "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+      "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+      "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+      "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+      "rl/src/yuformer_rl/verifiers.py": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711",
+      "tools/qualify_rl_durable_online.py": "cb0a13de66b8c3fdcabb730bd01aea7968c1fd2e9ec667e6e51a2bb9a11c4a82"
+    },
+    "status": "PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE"
+  },
   "lexical_near_retrieval_cpu": {
     "benchmark_assets": [
       {
@@ -29875,7 +30628,7 @@
     "broader near-duplicate/semantic/content and component-split review beyond completed V3 declared canonical scans",
     "curated source/task/language/length mixture and offline packed release",
     "GPU packed Flex backward/eightGPU throughput/native resume",
-    "long-running journaled online producer integration; GPU/native distributed transport/load/recovery and capability evaluation",
+    "long-duration online RPC and GPU/native distributed transport/load/recovery and capability evaluation",
     "32K SFT short-replay curriculum with frozen mixture and GPU qualification"
   ],
   "repaired_v3_reward_resolution": {
@@ -32134,7 +32887,17 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-05T08:25:19.968796+00:00",
+  "sampled_at": "2026-12-05T09:03:02.039645+00:00",
+  "science_source_adapter_qualified": false,
+  "science_source_candidate_acquisition": {
+    "completed": 1,
+    "errors": [],
+    "started_at": "2026-12-05T08:36:37.130593+00:00",
+    "status": "DOWNLOADING",
+    "total": 2,
+    "total_bytes": 15706817460,
+    "updated_at": "2026-12-05T08:36:42.157895+00:00"
+  },
   "short_prompt_review_recovery": {
     "assistant_targets": {
       "alpaca_zh": 142198,
@@ -32672,9 +33435,9 @@
     }
   },
   "unique_upstream_asset_coverage": {
-    "declared": 250,
+    "declared": 252,
     "identity": "repo/revision/file; not unique rows or tokens",
-    "missing": 0,
-    "verified": 250
+    "missing": 1,
+    "verified": 251
   }
 }

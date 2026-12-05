@@ -1,7 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-04：公开数据下载与限资源CPU治理正在推进，已新增统一metadata、源适配、磁盘去重/分组、参考SFT训练与CPU恢复对拍；真实1.52B/八卡SFT仍待资格。当前实现与限制见 [PREPARATION_20261204.md](docs/PREPARATION_20261204.md)。以下训练契约继续有效。
-
+> 2026-12-05：V3完整候选筛选及独立契约审计完成，SFT训练1,529,958条、RL训练19,150条；184项主CPU检查通过，包含双Gloo rank原生SFT恢复等机制。全池监督盘点完成，近邻/关系组件与内容质量继续审查，最终配方/pack及1.52B八卡SFT仍待资格。最新事实以[动态报告](../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)为准，旧候选pack未获训练准入。
 
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
@@ -39,10 +38,12 @@ tokenizer/chat-template hash、逐 split 内容 hash、去污染结果和人工�
 `tojson` 模板逐字节一致的排序、ASCII/HTML-safe JSON；tool response
 保留 `tool_call_id`；`reasoning_content`、最终内容、tool call 与 assistant 结束边界参与监督，
 system/user/tool 全部为 `IGNORE_INDEX=-100`。它按完整对话做 greedy packing，并输出
-`tokens/targets/cu_seqlens`；超长对话直接报错，不静默截断。新增的
-`<|tool_call_start|>/<|tool_call_end|>` 改变了 tokenizer 契约，所以历史 tokenizer 不兼容，
-E0 重跑时必须重新训练并记录 chat contract hash。
+`tokens/targets/cu_seqlens`；超长对话直接报错，不静默截断。正式tokenizer已包含 `<|think_start|>/<|think_end|>` 与
+`<|tool_call_start|>/<|tool_call_end|>`；保持冻结的65536词表及chat模板身份，不在运行中修改或重训。
 
 TorchTitan SFT 使用 assistant-only loss mask 与 packed block-causal attention；每个
 `cu_seqlens` 区间重置 position id 且禁止跨对话注意。训练验收同时报告每来源/任务 loss、
 有效 assistant token 比例、packing 利用率、长度截断率和 base 能力回归。
+
+
+全池词面关系和监督盘点分别见[组件审查](docs/COMPONENT_REVIEW_20261205.md)与[监督权重](docs/SUPERVISION_PROFILE_20261205.md)。新增科学源仅独立下载候选，不直接合入V3或继承其PASS。
