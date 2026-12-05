@@ -1247,7 +1247,7 @@
       "id": "P043",
       "stage": "science_source_reference_and_empty_pool_contract",
       "title": "坏teacher仍须保留参考契约，零记录汇总不能缺键",
-      "status": "FIXED_SYNTHETIC_FAILURE_47_SOURCE_CONTROLS_AND_231_MAIN_PASS_FULL_SOURCE_RUNNING",
+      "status": "SOURCE_REFERENCE_CONTROLS_REPASSED_CURRENT_MAIN_FULL_SOURCE_RECOVERY_PENDING",
       "symptom": "合成unreservable参考/无可用records反例中，reconcile Counter没有unique_records键，目标套件40pass/1fail。另检查发现只索引适配成功的teacher会遗漏格式/预算失败行的参考冲突。不是生产数据或训练报错。",
       "root_cause": "Counter只在遍历非空records时创建汇总键；参考契约提取放在teacher适配之后会使无效回答携带的gold被忽略。",
       "action": "明确初始化0计数；每个raw行先记录最小prompt/reference契约，不能定位的行显式unreservable；格式/超预算失败仍保留source_failure，所有原始字节保留。参考冲突在整个prompt族隔离，exact dialogue判定冲突也review，跨不同回答的普通质量差异不误杀好teacher。独立内容review ledger绑定raw行SHA并传播到同对话重复项。",
@@ -1262,7 +1262,8 @@
         "report/metrics/science_real_prefix_controls_20261205_v3.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v19.json"
       ],
-      "cross_source_followup": "跨来源工具25项CPU合成控制1.08s及真实已关闭8行prefix SHA/题族/system变换接口通过；源候选/参考冲突及内部决策不一致拒绝。已用完成依赖+原内存门槛排队审查，27辅助含16近重/11阶段（0.90s）。活跃整源DB未读，真实全池传播/curation/pack/release仍OPEN。"
+      "cross_source_followup": "跨来源工具25项CPU合成控制1.08s及真实已关闭8行prefix SHA/题族/system变换接口通过；源候选/参考冲突及内部决策不一致拒绝。已用完成依赖+原内存门槛排队审查，27辅助含16近重/11阶段（0.90s）。活跃整源DB未读，真实全池传播/curation/pack/release仍OPEN。",
+      "source_recovery_followup": "原整源13:01触发8GiB失败，旧cross依赖拒绝；P045/P046独立修复与恢复，未完成全池。"
     },
     {
       "id": "P044",
@@ -1283,6 +1284,38 @@
         "report/metrics/rl_native_actor_two_rank_cpu_20261205_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v20.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v21.json"
+      ]
+    },
+    {
+      "id": "P045",
+      "stage": "science_parquet_memory_and_durable_resume",
+      "title": "小输出batch未约束Parquet预缓冲，失败遥测不是提交游标",
+      "status": "REAL_FULL_READER_FIX_PASS_FULL_RESUMED_SOURCE_AND_RELEASE_PENDING",
+      "symptom": "science v1 13:01在观测800400行触发8GiB RSS；15:58才发现，旧快照误报继续已更正。SQLite实际durable800000，需重放400。",
+      "root_cause": "原生IO实际复现跨row-group Arrow live分配累积，输出batch4不约束列块/默认pre_buffer；遥测在commit之前增加。",
+      "action": "显式关闭pre_buffer、1MiB缓冲、逐组reader生命周期；仅闭合源全量绑定后复制新scratch续处理，原故障不回写。保持原内存守卫。",
+      "validation": "实际1600812行210.357秒/峰值241987584bytes；800000 raw SHA逐条一致及完整raw SHA通过。主292项79.11s包含16reader/23resume，非完整source/GPU/release。",
+      "reusable_rule": "完整最大row-group实测底层内存，恢复使用持久连续前缀而非遥测；新用户回合对外报运行前读终态marker。",
+      "evidence": [
+        "sft/docs/SCIENCE_READER_RECOVERY_20261205.md",
+        "report/metrics/science_reader_memory_resolution_20261205_v1.json",
+        "report/metrics/posttrain_cpu_qualification_20261205_v23.json"
+      ]
+    },
+    {
+      "id": "P046",
+      "stage": "science_resume_audit_query_plan",
+      "title": "恢复审计按无索引source_row重复扫描全variant表",
+      "status": "INDEXED_PRIMARY_KEY_FIX_MAIN_CPU_PASS_ACTUAL_RECOVERY_PENDING",
+      "symptom": "首次只读审计rchar超1TB而read_bytes约21.24GB，反复缓存扫描；不是实际同量磁盘流量。",
+      "root_cause": "每decision按source_row查询，实际EXPLAIN SCAN；百万行variant表没有该索引。",
+      "action": "停止自有只读审计和无child等待controller并保留失败源码；先验证稳定id，再走已有主键SEARCH。旧SQLite不加索引不修改。",
+      "validation": "新query-plan反例验证逐事件查账不走全扫，23resume包含当前292main。实际新恢复资格仍须终态。",
+      "reusable_rule": "百万行逐记录SQL先核对EXPLAIN与复杂度，小fixture逻辑PASS不证明可扩展。",
+      "evidence": [
+        "sft/scripts/science_resume_prefix.py",
+        "sft/tests/test_science_resume_prefix.py",
+        "sft/docs/SCIENCE_READER_RECOVERY_20261205.md"
       ]
     }
   ],

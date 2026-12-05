@@ -753,3 +753,19 @@ P031追加：新阶段控制测试再次被原守卫拒绝（raw16569077760/effe
 后训练12:46源快照：科学源已处理727000/1600812行，其中source candidate714618/review11146/drop1236；这是前缀结构判定，不是全局选中或科学正确率。原源writer继续，跨源控制器787074仍WAITING_FOR_DEPENDENCIES且当前内存门槛未准入；未启动review子进程，不放宽raw16/effective32GiB，不发训练release。
 
 P014/P017仓库操作跟进：12:08:19观察自有git-add PID787183处于D/rpc_wait_bit_killable，12:10:53确认其及staged审计自行完成。精确阻塞起止、共享服务原因及pretrain影响未测，未删除活锁或发信号。一次发布脚本被提前触发，因审计文件尚未生成而在commit/push前拒绝；保留失败回执，待审计真实PASS后串行重核391保护项并发布71be42d。不能把依赖未就绪当成功，也不按等待时长删除活动Git锁。
+
+## P045 科学Parquet输出小批量仍累积GB内存，失败遥测不是提交游标
+
+**状态：真实完整读取修复通过；完整恢复source及下游release仍OPEN。** 原science v1于13:01在800400观测行触发自身8GiB RSS限制，未OOM-kill归因，也未发布训练数据。15:58状态检查发现；此前沿用12:46快照声称源仍运行不准确，已更正。旧cross/benchmark下游依赖失败正确拒绝，V3实际第一阶段新增基准扫描结果独立保留。
+
+独立PyArrow26.0.1只读native IO排除tokenizer/SQLite，400200行峰值6196719616 bytes；输出batch4未约束底层列块/预缓冲，跨row group Arrow live bytes累积。修复显式pre_buffer=False、buffer_size1MiB、memory_map=False、每row group关闭reader；真实1600812行/9组210.357秒，峰值241987584 bytes，全部800000 durable raw SHA匹配且完整原始文件SHA通过。原8GiB worker上限与raw16/effective32GiB守卫不变，未使用allocator强制释放或GPU。
+
+闭合21.75GB SQLite实际只提交800000行，尾部400行必须重放。恢复只复制旧文件到新scratch，绑定原owner退出、无fd/maps/sidecar/保护inode别名、连续source refs/variant/gold/ID与原策略/逐记录AST、tokenizer/schema/锁/review/memory及真实全前缀raw SHA；旧attempt/DB/源码/日志保留。读取实测不代替完整编码/重整、全局治理及训练release。新主v23 292项79.11秒包含16 reader/23 resume控制，3subtests亦已包含，不重复相加。
+
+复用：真实最大row group与完整文件压测底层IO；CPU RSS和Arrow live bytes分开看。已处理与已提交分开记账。每次对外报告后台仍运行先读轻量终态marker，不能用半日完整PT巡检节奏豁免数据失败检查。证据：[读取实测](../../report/metrics/science_reader_memory_resolution_20261205_v1.json)、[恢复设计](../../sft/docs/SCIENCE_READER_RECOVERY_20261205.md)、[当前CPU](../../report/metrics/posttrain_cpu_qualification_20261205_v23.json)。
+
+## P046 恢复审计按未索引字段逐行查账导致反复全表扫描
+
+首次只读prefix qualifier在审计待审事件时`WHERE source_row=?`，原variant表只有id主键和dialogue/expected索引；实际EXPLAIN为SCAN source_variants。17:00附近进程rchar已超1TB，而read_bytes约21.24GB，主要是重复读缓存，不能把rchar说成实际磁盘流量或宣称生产训练受损。自有只读进程798076与尚无source child的等待controller798418被停止，状态/未完成输出/精确源码保留；未修改原失败SQLite或生产任务。
+
+先完整验证每条variant的稳定id，再按该主键核对decision；实际EXPLAIN为SEARCH USING INDEX。新增query-plan回归控制，避免小fixture逻辑正确掩盖百万行重复全扫。新23项resume控制包含在当前292主项中；新恢复资格独立attempt，不用旧中止回执宣称PASS。见[源码](../../sft/scripts/science_resume_prefix.py)及[恢复控制](../../sft/tests/test_science_resume_prefix.py)。

@@ -155,6 +155,16 @@
       "status": "VERIFIED_ALL_DOWNLOADS",
       "total": 2,
       "verified_bytes": 15706817460
+    },
+    {
+      "attempt": "science-benchmark-references-20261205-v1",
+      "completed": 7,
+      "declared_total_bytes": 282987670,
+      "errors": [],
+      "lock_sha256": "4523de0853a16c521b3d18c2af0d971391fd952bfe8e0602a41116bbf96faa28",
+      "status": "VERIFIED_ALL_DOWNLOADS",
+      "total": 7,
+      "verified_bytes": 282987670
     }
   ],
   "additional_benchmark_audit": {
@@ -975,11 +985,11 @@
       "sft/tests",
       "rl/tests",
       "--basetemp",
-      "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261205-v21/pytest"
+      "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261205-v23/pytest"
     ],
-    "duration_seconds": 66.98,
-    "passed": 253,
-    "qualification_sha256": "f37eff4d6dd154b956f8647ea0fe014d7d21ea9455475db5f9661a1de4f7dc12",
+    "duration_seconds": 79.11,
+    "passed": 292,
+    "qualification_sha256": "08b642e797377c71bc0064476fb64d78a138199a2f9049bba1417a83ad302125",
     "warnings": "Known CPU Flex forward without torch.compile; full log retained"
   },
   "curated_pool": {
@@ -12359,6 +12369,7 @@
     "revision": "bddc39a8feadbd679c30623197f4e736b7e75b48",
     "status": "HF_ACCOUNT_AND_PINNED_INFINITY_FILE_ACCESS_VERIFIED"
   },
+  "historical_science_adapter_controls_match_current_source": false,
   "infinity_source_preparation": {
     "counts": {
       "adapter_review": 2,
@@ -31438,6 +31449,7 @@
     "variant_reconciliation_status": "PASS_VARIANT_ACCOUNTING_CONFLICTS_QUARANTINED_NOT_TRAINING_RELEASE"
   },
   "remaining_gates": [
+    "complete resumed science source, cross-source and science-output GPQA/HLE audits; then new global curation and independent all-reference audit",
     "broader near-duplicate/semantic/content and component-split review beyond completed V3 declared canonical scans",
     "curated source/task/language/length mixture and offline packed release",
     "GPU packed Flex backward/eightGPU throughput/native resume",
@@ -33700,7 +33712,7 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-05T12:51:12.383378+00:00",
+  "sampled_at": "2026-12-05T17:09:02.211583+00:00",
   "science_adapter_cpu_controls": {
     "checked_at": "2026-12-05T10:13:28.615311+00:00",
     "command": [
@@ -33752,25 +33764,397 @@
     "status": "PASS_SCIENCE_ADAPTER_AND_VARIANT_CPU_CONTROLS",
     "wall_seconds": 0.7899763081222773
   },
+  "science_adapter_current_tests_in_main": 47,
+  "science_benchmark_actual_curated_full_audit": {
+    "candidate_kind": "curated",
+    "cohort_rows": {
+      "rl.test": 226,
+      "rl.train": 19150,
+      "rl.validation": 143,
+      "sft.test": 4622,
+      "sft.train": 1529958,
+      "sft.validation": 4617
+    },
+    "counts": {
+      "budget_review_records": 0,
+      "files": 83,
+      "matched_records": 0,
+      "records": 1558716,
+      "review_required": 0
+    },
+    "final_data_release_issued": false,
+    "output": {
+      "bytes": 0,
+      "file": "overlaps.review-only.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "overlap_cohorts": {},
+    "pixel_contamination_covered": false,
+    "reference_counts": {
+      "gpqa_eval": 1113,
+      "hle_eval": 2501
+    },
+    "reference_kind_counts": {
+      "canary": 2,
+      "question": 3612
+    },
+    "scope": "Frozen full declared candidate outputs, all user/assistant/reasoning text; authorized GPQA revision stems/HLE stems/canaries under existing exact/canonical/multi-anchor policy. Hits and budgets require review, never automatic drop/promotion. No semantic/paraphrase/pixel completeness, raw rejected science teacher coverage, benchmark scoring, complement cleanliness, data/pack/training release or GPU claim. Existing candidate metadata is unchanged.",
+    "source_and_input_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3.contract-audit.json": "d843355a88aff65312bc763417e9df63a8301ade9b40c311f5ed564799acb358",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3/curation_status.json": "d8114546155e84b2ee49db25f0032eae51702d5f2902739df5a12e7753e27d66",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-catalog-20261205-v1/catalog_status.json": "d550a109fd8ef38a983b1ffdd9a28cdb7db7555874c11958db45e37a74831168",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-catalog-20261205-v1/text.references-only.jsonl": "bea757c2c80aa23bbd22b4da3c4a5efc1f21620da05f5e8e268ba9593abd2d36",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-catalog-20261205-v1/variants.references-only.jsonl": "5b4038bcbdcfae67f37e05a34aa26c153b6096eaf5aec8996368831740fead01",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_science_benchmark_overlaps.py": "c7cd057419bc3dbb7a422186424f1872e79b97cc6a529175240d78c16eb147b0",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/prepare_science_benchmark_catalog.py": "26f3a115fb40520bc94bb4f47e351e3c9d0f00a89acda26fc913659f798055e9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9"
+    },
+    "started_at": "2026-12-05T15:54:15.119737+00:00",
+    "status": "SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE",
+    "too_short_for_task_body_index": 0,
+    "updated_at": "2026-12-05T16:15:18.824013+00:00"
+  },
+  "science_benchmark_audit_pipeline": {
+    "current_stage": "science_source_gpqa_hle",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 279723819008,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 61710131200,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 44530262016,
+      "under_oom": false,
+      "usage_bytes": 1905469734912,
+      "version": 1
+    },
+    "pid": 801519,
+    "scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-audit-controls-20261205-v1.json": "3227b56f5b1285dff82025e7cbeb02df3236ffb62eb9a711cc19ff2c73041f7a",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-catalog-controls-20261205-v1.json": "fb996ff7ac339a0a969939e744a0dbd4ee9b709d5c6444002042e6d0ef12f8be",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-stages-controls-20261205-v1.json": "1eb9e5c37c0c33d049b7ac7c006d21198657397926c2138483a38db56649fcbf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_benchmark_audits_v2.json": "2add2f0ac9d1db3d037d5238f9bedd37334dbcdc0da5fe00d7604a0bde856802",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_science_benchmark_overlaps.py": "c7cd057419bc3dbb7a422186424f1872e79b97cc6a529175240d78c16eb147b0",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/prepare_science_benchmark_catalog.py": "26f3a115fb40520bc94bb4f47e351e3c9d0f00a89acda26fc913659f798055e9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "c30b8a8d1aef9ec29a38bc3917ccfe4508b58257b91d054ac7c075a3a148a3af",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_science_benchmark_stages.py": "77a399565324db6e0eca269ec2d009c4659cf7a32a97a59ad9ed1d9a51054c80",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_benchmark_audit.py": "fca16a2687ac923ae9ffb3ea7d540aa872308fb66de455719c457db122f5268a",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_benchmark_catalog.py": "f600663c2517e340cc2929396df6215e0cbebb0fae5e88ac0c0d5a4fff256e0b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_benchmark_stages.py": "f7fe31da1289394c3bc09f10336c64c822d30073c8c46b1f7bff12b8c62c154c"
+    },
+    "stages": {},
+    "started_at": "2026-12-05T17:06:17.449707+00:00",
+    "status": "WAITING_FOR_DEPENDENCIES",
+    "updated_at": "2026-12-05T17:08:17.805563+00:00"
+  },
   "science_benchmark_existing_access": {
-    "checked_at": "2026-12-05T09:44:00.857945+00:00",
-    "purpose": "Read-only existing-account access probe; no acceptance or user-information submission",
+    "checked_at": "2026-12-05T15:18:57.829150+00:00",
+    "purpose": "User confirmed acceptance; read-only existing-account one-byte probes only, no login/terms acceptance/user-information submission or training data use",
     "sources": [
       {
-        "existing_access_authorized": false,
+        "content_range": "bytes 0-0/4091077",
+        "existing_access_authorized": true,
         "file": "gpqa_extended.csv",
-        "http_status": 403,
+        "http_status": 206,
+        "probe_bytes_read": 1,
         "repo": "Idavidrein/gpqa",
         "revision": "83022cefff930aea54f654c0b282e74b9eeda5c6"
       },
       {
-        "existing_access_authorized": false,
+        "content_range": "bytes 0-0/274276147",
+        "existing_access_authorized": true,
         "file": "data/test-00000-of-00001.parquet",
-        "http_status": 403,
+        "http_status": 206,
+        "probe_bytes_read": 1,
         "repo": "cais/hle",
         "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29"
       }
     ]
+  },
+  "science_benchmark_failed_controller_preserved": {
+    "current_stage": "science_source_gpqa_hle",
+    "error": {
+      "message": "dependency failed: data/posttrain/science-prepared-20261205-v1/preparation_status.json",
+      "type": "RuntimeError"
+    },
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 301959360512,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34779262976,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17599393792,
+      "under_oom": false,
+      "usage_bytes": 1932400603136,
+      "version": 1
+    },
+    "pid": 793839,
+    "scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-audit-controls-20261205-v1.json": "3227b56f5b1285dff82025e7cbeb02df3236ffb62eb9a711cc19ff2c73041f7a",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-catalog-controls-20261205-v1.json": "fb996ff7ac339a0a969939e744a0dbd4ee9b709d5c6444002042e6d0ef12f8be",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-stages-controls-20261205-v1.json": "1eb9e5c37c0c33d049b7ac7c006d21198657397926c2138483a38db56649fcbf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_benchmark_audits_v1.json": "4f93af6e563f84619131c60530364c649024b1f582b5dd1a373f95543e67b288",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_science_benchmark_overlaps.py": "c7cd057419bc3dbb7a422186424f1872e79b97cc6a529175240d78c16eb147b0",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/prepare_science_benchmark_catalog.py": "26f3a115fb40520bc94bb4f47e351e3c9d0f00a89acda26fc913659f798055e9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "c30b8a8d1aef9ec29a38bc3917ccfe4508b58257b91d054ac7c075a3a148a3af",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_science_benchmark_stages.py": "77a399565324db6e0eca269ec2d009c4659cf7a32a97a59ad9ed1d9a51054c80",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_benchmark_audit.py": "fca16a2687ac923ae9ffb3ea7d540aa872308fb66de455719c457db122f5268a",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_benchmark_catalog.py": "f600663c2517e340cc2929396df6215e0cbebb0fae5e88ac0c0d5a4fff256e0b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_benchmark_stages.py": "f7fe31da1289394c3bc09f10336c64c822d30073c8c46b1f7bff12b8c62c154c"
+    },
+    "stages": {
+      "curated_v3_gpqa_hle": {
+        "artifact_sha256": "f87d492ff8126a27016a95b78b0f15e3005dd68f2d494d5a54cbfc38d32754dd",
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_science_benchmark_overlaps.py",
+          "--catalog",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-catalog-20261205-v1",
+          "--corpus",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3",
+          "--kind",
+          "curated",
+          "--independent-audit",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3.contract-audit.json",
+          "--out",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-audit-curated-20261205-v1",
+          "--scratch",
+          "/opt/yuformer-posttrain-scratch/science-benchmark-audit-curated-20261205-v1"
+        ],
+        "completed_at": "2026-12-05T16:15:19.162893+00:00",
+        "dependency_sha256": {
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3.contract-audit.json": "d843355a88aff65312bc763417e9df63a8301ade9b40c311f5ed564799acb358",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261205-v3/curation_status.json": "d8114546155e84b2ee49db25f0032eae51702d5f2902739df5a12e7753e27d66",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-audit-controls-20261205-v1.json": "3227b56f5b1285dff82025e7cbeb02df3236ffb62eb9a711cc19ff2c73041f7a",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-benchmark-stages-controls-20261205-v1.json": "1eb9e5c37c0c33d049b7ac7c006d21198657397926c2138483a38db56649fcbf",
+          "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-catalog-20261205-v1/catalog_status.json": "d550a109fd8ef38a983b1ffdd9a28cdb7db7555874c11958db45e37a74831168"
+        },
+        "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-benchmark-audit-pipeline-20261205-v1/curated_v3_gpqa_hle.log",
+        "pid": 793840,
+        "process_start_ticks": 1169580919,
+        "returncode": 0,
+        "started_at": "2026-12-05T15:54:14.173780+00:00",
+        "status": "PASS_CANDIDATE_STAGE"
+      }
+    },
+    "started_at": "2026-12-05T15:54:14.103423+00:00",
+    "status": "FAIL_CPU_CANDIDATE_CONTROLLER_NO_RELEASE",
+    "updated_at": "2026-12-05T16:15:19.204371+00:00"
+  },
+  "science_benchmark_reference_catalog": {
+    "asset_classification": [
+      {
+        "asset_sha256": "41d1213cd7a4998605a26c2798500652572007161b3a92817ba46b35befcd305",
+        "file": "gpqa_diamond.csv",
+        "purpose": "heldout_question_text_variants_only",
+        "source": "gpqa_eval"
+      },
+      {
+        "asset_sha256": "ed1c6864ddfe4c8aaf67b665d9901d36ec4fa8c09f08c5c4e5509865bc41a672",
+        "file": "gpqa_experts.csv",
+        "purpose": "personnel_metadata_only_not_questions",
+        "source": "gpqa_eval"
+      },
+      {
+        "asset_sha256": "0926ee24949d02ed6748eb75a2611546c34479e30ddc42efd01d6f1681aaa48a",
+        "file": "gpqa_extended.csv",
+        "purpose": "heldout_question_text_variants_only",
+        "source": "gpqa_eval"
+      },
+      {
+        "asset_sha256": "acdeeac8f622267f2cd727d7d474202ea08dec80f7d3c3593b3ef8644f19b8e3",
+        "file": "gpqa_main.csv",
+        "purpose": "heldout_question_text_variants_only",
+        "source": "gpqa_eval"
+      },
+      {
+        "asset_sha256": "6d0ee0602e8aea6b159509577e884f48ecac7b8e3f6822a35f51335a446c726a",
+        "file": "data/test-00000-of-00001.parquet",
+        "purpose": "heldout_question_text_variants_only",
+        "source": "hle_eval"
+      }
+    ],
+    "counts": {
+      "canary_variants": 3692,
+      "duplicate_references": 5008,
+      "metadata_only_assets": 1,
+      "missing_optional_variants": 1146,
+      "question_variants": 4930,
+      "reference_variants": 8622,
+      "source_rows": 3692,
+      "unique_references": 3614
+    },
+    "outputs": {
+      "text.references-only.jsonl": {
+        "bytes": 4926429,
+        "rows": 3614,
+        "sha256": "bea757c2c80aa23bbd22b4da3c4a5efc1f21620da05f5e8e268ba9593abd2d36"
+      },
+      "variants.references-only.jsonl": {
+        "bytes": 1505452,
+        "rows": 8622,
+        "sha256": "5b4038bcbdcfae67f37e05a34aa26c153b6096eaf5aec8996368831740fead01"
+      }
+    },
+    "question_reference_counts": {
+      "gpqa_eval": 1112,
+      "hle_eval": 2500
+    },
+    "reference_counts": {
+      "gpqa_eval": 1113,
+      "hle_eval": 2501
+    },
+    "scope": "Authorized heldout question/canary text references only. GPQA final/pre/extra revision variants retain file/row/field provenance; experts.csv is explicitly personnel metadata, not questions. HLE image presence retained; text matching is not pixel contamination coverage or full multimodal evaluation. No examples/answers published, training use, full-pool scan, benchmark score, semantic contamination freedom, curation/pack release or GPU claim.",
+    "source_and_input_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/prepare_science_benchmark_catalog.py": "26f3a115fb40520bc94bb4f47e351e3c9d0f00a89acda26fc913659f798055e9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "data/posttrain/science-benchmark-references-20261205-v1/download_status.json": "cb4c29823c1501824b4789f4ce6077302bfb2818815f5340f14d044305d08bf2",
+      "data/posttrain/science-benchmark-references-20261205-v1/source_assets.lock.json": "4523de0853a16c521b3d18c2af0d971391fd952bfe8e0602a41116bbf96faa28"
+    },
+    "source_row_answer_types": {
+      "gpqa_eval/multiple_choice": 1192,
+      "hle_eval/exactMatch": 1909,
+      "hle_eval/multipleChoice": 591
+    },
+    "source_row_modality": {
+      "gpqa_eval/text_only": 1192,
+      "hle_eval/image_present": 342,
+      "hle_eval/text_only": 2158
+    },
+    "source_rows_by_asset": {
+      "gpqa_eval/gpqa_diamond.csv": 198,
+      "gpqa_eval/gpqa_extended.csv": 546,
+      "gpqa_eval/gpqa_main.csv": 448,
+      "hle_eval/data/test-00000-of-00001.parquet": 2500
+    },
+    "started_at": "2026-12-05T15:34:19.294923+00:00",
+    "status": "PREPARED_SCIENCE_BENCHMARK_REFERENCE_CATALOG_NEVER_TRAIN",
+    "training_allowed": false,
+    "unique_upstream_item_ids": {
+      "gpqa_eval": 546,
+      "hle_eval": 2500
+    },
+    "updated_at": "2026-12-05T15:34:23.425424+00:00"
+  },
+  "science_cross_failed_controller_preserved": {
+    "current_stage": "science_cross_source_review",
+    "error": {
+      "message": "dependency failed: data/posttrain/science-prepared-20261205-v1/preparation_status.json",
+      "type": "RuntimeError"
+    },
+    "memory_admission": {
+      "admitted": false,
+      "clean_inactive_file_bytes": 299921825792,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 29828698112,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 12648828928,
+      "under_oom": false,
+      "usage_bytes": 1937351168000,
+      "version": 1
+    },
+    "pid": 787074,
+    "scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json": "2cfe0a4fcf6b6d5b3bae60f565d8f3301ed976429ab615136736877e96df991c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-cross-real-prefix-20261205-v2.json": "e9675ac20ca0d9c4659b2bc9452cf0afde3a6fb1a016cbe2ece1b49a6492c8c6",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-cross-source-controls-20261205-v3.json": "1415f504a48a3243fb6368471409cb32e3abee101a989f46a706fdd665efe44c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_cross_review_pipeline_v1.json": "6c9eb5fe99650f4624643929d2c8049c6ad6e05deef3d1b26b06feeae0bc1743",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_science_cross_source.py": "5e16bab5ed106d260e197ca9b19d93b544030c3bbb1659979030b03f1c51581e",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/run_posttrain_candidate_stages.py": "c30b8a8d1aef9ec29a38bc3917ccfe4508b58257b91d054ac7c075a3a148a3af",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_posttrain_stage_controller.py": "c3d1c7cf4f47eaaeaee1f27e75fb59a0f349711812a0556c317df866eff42579",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_cross_source_review.py": "1585e18f6c8555236c691272a01dd6f1ead05450bc418090e4133c2e9fbbda2b"
+    },
+    "stages": {},
+    "started_at": "2026-12-05T12:04:28.345237+00:00",
+    "status": "FAIL_CPU_CANDIDATE_CONTROLLER_NO_RELEASE",
+    "updated_at": "2026-12-05T13:01:38.690991+00:00"
   },
   "science_cross_source_cpu_controls": {
     "checked_at": "2026-12-05T11:55:14.492208+00:00",
@@ -33933,24 +34317,26 @@
   "science_cross_source_review_pipeline": {
     "current_stage": "science_cross_source_review",
     "memory_admission": {
-      "admitted": false,
-      "clean_inactive_file_bytes": 298309898240,
+      "admitted": true,
+      "clean_inactive_file_bytes": 279725887488,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 31315673088,
+      "effective_headroom_bytes": 61702414336,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 14135803904,
+      "raw_headroom_bytes": 44522545152,
       "under_oom": false,
-      "usage_bytes": 1935864193024,
+      "usage_bytes": 1905477451776,
       "version": 1
     },
-    "pid": 787074,
+    "pid": 801517,
     "scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
     "source_pins": {
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json": "2cfe0a4fcf6b6d5b3bae60f565d8f3301ed976429ab615136736877e96df991c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/posttrain-cpu-tests-20261205-v23.json": "08b642e797377c71bc0064476fb64d78a138199a2f9049bba1417a83ad302125",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-cross-real-prefix-20261205-v2.json": "e9675ac20ca0d9c4659b2bc9452cf0afde3a6fb1a016cbe2ece1b49a6492c8c6",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-cross-source-controls-20261205-v3.json": "1415f504a48a3243fb6368471409cb32e3abee101a989f46a706fdd665efe44c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/science-resume-prefix-controller-20261205-v2.json": "62218b1f062b5521083648ecffca11eecbd9bbd5f2483552a17ee8fad1e8839e",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
-      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_cross_review_pipeline_v1.json": "6c9eb5fe99650f4624643929d2c8049c6ad6e05deef3d1b26b06feeae0bc1743",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_cross_review_pipeline_v2.json": "90d79e5251e3cd1809784a65efe653b535193fdf891629fb0f6c0af7c585f20a",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
@@ -33974,9 +34360,303 @@
       "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_science_cross_source_review.py": "1585e18f6c8555236c691272a01dd6f1ead05450bc418090e4133c2e9fbbda2b"
     },
     "stages": {},
-    "started_at": "2026-12-05T12:04:28.345237+00:00",
+    "started_at": "2026-12-05T17:06:16.840836+00:00",
     "status": "WAITING_FOR_DEPENDENCIES",
-    "updated_at": "2026-12-05T12:50:36.476916+00:00"
+    "updated_at": "2026-12-05T17:08:17.243825+00:00"
+  },
+  "science_durable_prefix_recovery": {
+    "closed_original_cache_resident_after": 0,
+    "closed_original_cache_resident_before": 21750083584,
+    "core_policy_signature": "af7a6aece85f90f40a2a1095b5361b928d6a0ce37dc257ea3fa9ddc7ca7ad155",
+    "durable_rows": 800000,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 296706383872,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 36110540800,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 18930671616,
+      "under_oom": false,
+      "usage_bytes": 1931069325312,
+      "version": 1
+    },
+    "observed_failed_rows_not_cursor": 800400,
+    "original_file_stat_unchanged": true,
+    "original_index_sha256": "b779084a776f46df104779752d0a2179da8fd693703f7e5b06762f2f889b0a23",
+    "pid": 798746,
+    "qualification_sha256": "08b642e797377c71bc0064476fb64d78a138199a2f9049bba1417a83ad302125",
+    "resume_receipt": "data/posttrain/science-resume-prefix-20261205-v2/resume_receipt.json",
+    "resume_receipt_sha256": "3e9ef0594f667e3a6c9d58c00437d9c1cc6b1e7e3d479f6517874979e5e90c51",
+    "started_at": "2026-12-05T17:02:46.786245+00:00",
+    "status": "PASS_ACTUAL_DURABLE_PREFIX_QUALIFIED_NOT_TRAINING_RELEASE",
+    "uncommitted_rows_to_replay": 400,
+    "updated_at": "2026-12-05T17:04:52.287241+00:00"
+  },
+  "science_fixed_full_reader_qualification": {
+    "checked_at": "2026-12-05T16:27:23.912775+00:00",
+    "committed_prefix_rows_compared": 800000,
+    "elapsed_seconds": 210.35709501430392,
+    "error_type": null,
+    "max_rss_bytes": 241987584,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 294656888832,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 42021818368,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 24841949184,
+      "under_oom": false,
+      "usage_bytes": 1925158047744,
+      "version": 1
+    },
+    "memory_pool": "mimalloc",
+    "progress": [
+      {
+        "arrow_allocated_bytes": 46819648,
+        "rows": 100000,
+        "rss_bytes": 186609664
+      },
+      {
+        "arrow_allocated_bytes": 47267520,
+        "rows": 200000,
+        "rss_bytes": 192393216
+      },
+      {
+        "arrow_allocated_bytes": 46660288,
+        "rows": 300000,
+        "rss_bytes": 198828032
+      },
+      {
+        "arrow_allocated_bytes": 46739904,
+        "rows": 400000,
+        "rss_bytes": 168312832
+      },
+      {
+        "arrow_allocated_bytes": 55459200,
+        "rows": 500000,
+        "rss_bytes": 202002432
+      },
+      {
+        "arrow_allocated_bytes": 56226688,
+        "rows": 600000,
+        "rss_bytes": 205328384
+      },
+      {
+        "arrow_allocated_bytes": 62030848,
+        "rows": 700000,
+        "rss_bytes": 217976832
+      },
+      {
+        "arrow_allocated_bytes": 61989376,
+        "rows": 800000,
+        "rss_bytes": 195551232
+      },
+      {
+        "arrow_allocated_bytes": 50785472,
+        "rows": 900000,
+        "rss_bytes": 186470400
+      },
+      {
+        "arrow_allocated_bytes": 50741120,
+        "rows": 1000000,
+        "rss_bytes": 191221760
+      },
+      {
+        "arrow_allocated_bytes": 50366656,
+        "rows": 1100000,
+        "rss_bytes": 188973056
+      },
+      {
+        "arrow_allocated_bytes": 50674240,
+        "rows": 1200000,
+        "rss_bytes": 178802688
+      },
+      {
+        "arrow_allocated_bytes": 50744448,
+        "rows": 1300000,
+        "rss_bytes": 195649536
+      },
+      {
+        "arrow_allocated_bytes": 50901184,
+        "rows": 1400000,
+        "rss_bytes": 202719232
+      },
+      {
+        "arrow_allocated_bytes": 51120768,
+        "rows": 1500000,
+        "rss_bytes": 204681216
+      },
+      {
+        "arrow_allocated_bytes": 51154112,
+        "rows": 1600000,
+        "rss_bytes": 192655360
+      }
+    ],
+    "pyarrow_version": "26.0.1",
+    "raw_asset_sha256": "e82e9c7de7ac4befc12734d1b7b42b62c9896ba5bdef4e5d17cb7e7e8bceaef2",
+    "row_group_observations": [
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 0,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 0,
+        "rss_bytes": 89579520,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 200099,
+        "event": "row_group_closed",
+        "group": 0,
+        "rss_bytes": 192761856
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 200099,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 1,
+        "rss_bytes": 192761856,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 400198,
+        "event": "row_group_closed",
+        "group": 1,
+        "rss_bytes": 170094592
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 400198,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 2,
+        "rss_bytes": 170094592,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 600297,
+        "event": "row_group_closed",
+        "group": 2,
+        "rss_bytes": 206036992
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 600297,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 3,
+        "rss_bytes": 206036992,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 800396,
+        "event": "row_group_closed",
+        "group": 3,
+        "rss_bytes": 196349952
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 800396,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 4,
+        "rss_bytes": 196349952,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 1000495,
+        "event": "row_group_closed",
+        "group": 4,
+        "rss_bytes": 191492096
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 1000495,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 5,
+        "rss_bytes": 191492096,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 1200594,
+        "event": "row_group_closed",
+        "group": 5,
+        "rss_bytes": 180117504
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 1200594,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 6,
+        "rss_bytes": 180117504,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 1400693,
+        "event": "row_group_closed",
+        "group": 6,
+        "rss_bytes": 202989568
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 1400693,
+        "event": "row_group_open",
+        "expected_rows": 200099,
+        "group": 7,
+        "rss_bytes": 202989568,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 200099,
+        "emitted_rows": 1600792,
+        "event": "row_group_closed",
+        "group": 7,
+        "rss_bytes": 196661248
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "base_row": 1600792,
+        "event": "row_group_open",
+        "expected_rows": 20,
+        "group": 8,
+        "rss_bytes": 196661248,
+        "skip_rows": 0
+      },
+      {
+        "arrow_allocated_bytes": 0,
+        "consumed_rows": 20,
+        "emitted_rows": 1600812,
+        "event": "row_group_closed",
+        "group": 8,
+        "rss_bytes": 196685824
+      }
+    ],
+    "rows": 1600812,
+    "scope": "Actual full fixed1600812 rows/9 groups, disabled prebuffer/1MiB column buffer/closed group lifetimes; every committed800000 raw-row SHA compared against original failed writer SQLite. Full raw parquet SHA rechecked. No tokenizer/optimizer or new source preparation/release. Diagnostic RSS cap4GiB is stricter than original worker8GiB.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-reasoning-addon-20261205-v1/source_assets.lock.json": "0378a1af0e67d68c8a67db9532eefc3b2fbddf3985c062e91d4932a744fb2394",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/science_parquet_reader.py": "7314e8fdecd67530bc85c09f2f288a3b2eb82b43004d448bd2d933d8e860a5c1",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b"
+    },
+    "status": "PASS_FIXED_REAL_FULL_SCIENCE_READER_AND_ALL_DURABLE_RAW_HASHES"
   },
   "science_real_prefix_controls": {
     "checked_at": "2026-12-05T10:15:52.443677+00:00",
@@ -34110,7 +34790,6 @@
       "unreservable_reference_rows": 0
     }
   },
-  "science_source_adapter_qualified": true,
   "science_source_candidate_acquisition": {
     "completed": 2,
     "errors": [],
@@ -34120,18 +34799,78 @@
     "total_bytes": 15706817460,
     "updated_at": "2026-12-05T09:31:54.604825+00:00"
   },
-  "science_source_preparation": {
+  "science_source_controller": {
+    "child_pid": 801518,
+    "child_start_ticks": 1170013214,
+    "command": [
+      "/opt/yuformer-torchtitan/bin/python",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/prepare_science_addon.py",
+      "--acquisition",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-reasoning-addon-20261205-v1",
+      "--out",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3",
+      "--scratch",
+      "/opt/yuformer-posttrain-scratch/science-prepared-20261205-v3",
+      "--tokenizer",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+      "--memory-config",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+      "--review-ledger",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_content_review_v1.json",
+      "--publication-bytes-per-second",
+      "16777216",
+      "--resume-receipt",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-resume-prefix-20261205-v2/resume_receipt.json"
+    ],
+    "durable_resume_rows": 800000,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 283797835776,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 51917299712,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 34737430528,
+      "under_oom": false,
+      "usage_bytes": 1915262566400,
+      "version": 1
+    },
+    "owner_pid": 801513,
+    "owner_start_ticks": 1170013133,
+    "poll_seconds": 300,
+    "qualification_receipts": {
+      "data/posttrain/qualifications/posttrain-cpu-tests-20261205-v23.json": "08b642e797377c71bc0064476fb64d78a138199a2f9049bba1417a83ad302125",
+      "data/posttrain/qualifications/science-fixed-reader-full-20261205-v1.json": "3a9a58441f3a2020190f580f0ca07f45bef0a7cae4f6873f5cdb9b00f38425ce",
+      "data/posttrain/qualifications/science-reader-controls-20261205-v1.json": "a2b5efe66c7abed528190e26f72be197d784c9468bc194348d006605ee6fc70f",
+      "data/posttrain/qualifications/science-resume-controls-20261205-v2.json": "f1f11e910268ac18832b4fcc2d8f392104c8a344985c47c01ae2463c5be6ae33",
+      "data/posttrain/qualifications/science-resume-prefix-controller-20261205-v2.json": "62218b1f062b5521083648ecffca11eecbd9bbd5f2483552a17ee8fad1e8839e",
+      "data/posttrain/science-resume-prefix-20261205-v2/resume_receipt.json": "3e9ef0594f667e3a6c9d58c00437d9c1cc6b1e7e3d479f6517874979e5e90c51"
+    },
+    "replayed_uncommitted_rows": 400,
+    "scope": "Full fixed science source CPU preparation only. No global candidate/materialized training release, GPU use or pretrain probes.",
+    "started_at": "2026-12-05T17:06:16.399019+00:00",
+    "status": "STARTING_QUALIFIED_DURABLE_PREFIX_CLONE_NOT_RELEASED",
+    "storage_admission": {
+      "available_bytes": {
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain": 324198620725248,
+        "/opt/yuformer-posttrain-scratch": 28765917315072
+      },
+      "minimum_each_bytes": 274877906944
+    },
+    "updated_at": "2026-12-05T17:06:17.128662+00:00"
+  },
+  "science_source_failed_attempt_preserved": {
     "content_review_ledger": {
       "entries": 1,
       "sha256": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d"
     },
     "counts": {
-      "decision_candidate": 736543,
-      "decision_drop": 1245,
-      "decision_review": 11212,
+      "decision_candidate": 787786,
+      "decision_drop": 1266,
+      "decision_review": 11348,
       "exact_dialogue_duplicate": 0,
-      "source_rows": 749000
+      "source_rows": 800400
     },
+    "error_type": "MemoryError",
     "expected_parquet_rows": 1600812,
     "memory_admission": {
       "admitted": true,
@@ -34148,13 +34887,13 @@
     "pyarrow_version": "26.0.1",
     "quality_policy": "strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger",
     "reasons": {
-      "choice_reference_not_bound_to_prompt_options": 3732,
-      "extreme_character_repetition": 170,
-      "invalid_text_or_replacement_character": 1133,
-      "over32k_no_truncation": 1942,
-      "raw_control_token_injection": 5,
+      "choice_reference_not_bound_to_prompt_options": 3734,
+      "extreme_character_repetition": 172,
+      "invalid_text_or_replacement_character": 1150,
+      "over32k_no_truncation": 1952,
+      "raw_control_token_injection": 7,
       "teacher_explanation_reports_another_viable_choice_requires_semantic_review": 1,
-      "upstream_final_agreement_unresolved_requires_review": 5538
+      "upstream_final_agreement_unresolved_requires_review": 5662
     },
     "scope": "Single fixed-revision science source; reference-final agreement is not scientific/semantic correctness. All raw variants retained; expected-reference prompt-family conflicts reviewed. No global mixing or training release.",
     "scratch_filesystem": "overlay",
@@ -34187,13 +34926,115 @@
     },
     "source_selection": "open_science_reasoning_2",
     "sources": {
-      "open_science_reasoning_2": 749000
+      "open_science_reasoning_2": 800000
     },
     "sqlite_version": "3.53.1",
     "started_at": "2026-12-05T10:19:40.056449+00:00",
+    "status": "FAIL_SCIENCE_SOURCE_PREPARATION_NO_RELEASE",
+    "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "updated_at": "2026-12-05T13:01:09.005539+00:00"
+  },
+  "science_source_preparation": {
+    "arrow_allocated_bytes": 50391616,
+    "content_review_ledger": {
+      "entries": 1,
+      "sha256": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d"
+    },
+    "counts": {
+      "adapter_review": 0,
+      "decision_candidate": 793369,
+      "decision_drop": 1269,
+      "decision_review": 11362,
+      "exact_dialogue_duplicate": 0,
+      "source_rows": 806000
+    },
+    "expected_parquet_rows": 1600812,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 283795681280,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 51841413120,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 34661543936,
+      "under_oom": false,
+      "usage_bytes": 1915338452992,
+      "version": 1
+    },
+    "phase": "raw_rows",
+    "pyarrow_version": "26.0.1",
+    "quality_policy": "strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger",
+    "reader_contract": {
+      "column_buffer_bytes": 1048576,
+      "pre_buffer": false,
+      "reader_lifetime": "one_row_group",
+      "resume_start_row": 800000
+    },
+    "reader_observation": {
+      "arrow_allocated_bytes": 0,
+      "base_row": 800396,
+      "event": "row_group_open",
+      "expected_rows": 200099,
+      "group": 4,
+      "skip_rows": 0
+    },
+    "reasons": {
+      "choice_reference_not_bound_to_prompt_options": 3735,
+      "extreme_character_repetition": 173,
+      "invalid_text_or_replacement_character": 1152,
+      "over32k_no_truncation": 1953,
+      "raw_control_token_injection": 7,
+      "teacher_explanation_reports_another_viable_choice_requires_semantic_review": 1,
+      "upstream_final_agreement_unresolved_requires_review": 5674
+    },
+    "resume_prefix": {
+      "durable_rows": 800000,
+      "original_index_sha256": "b779084a776f46df104779752d0a2179da8fd693703f7e5b06762f2f889b0a23",
+      "receipt_sha256": "3e9ef0594f667e3a6c9d58c00437d9c1cc6b1e7e3d479f6517874979e5e90c51",
+      "uncommitted_observed_rows_to_replay": 400
+    },
+    "rss_bytes": 224165888,
+    "scope": "Single fixed-revision science source; reference-final agreement is not scientific/semantic correctness. All raw variants retained; expected-reference prompt-family conflicts reviewed. No global mixing or training release.",
+    "scratch_filesystem": "overlay",
+    "source_lock_sha256": "0378a1af0e67d68c8a67db9532eefc3b2fbddf3985c062e91d4932a744fb2394",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-reasoning-addon-20261205-v1/download_status.json": "7bf8590a40755f009f4dedea3ee98ff6da87797d9b01f260bac262ad41f312e5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-reasoning-addon-20261205-v1/source_assets.lock.json": "0378a1af0e67d68c8a67db9532eefc3b2fbddf3985c062e91d4932a744fb2394",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-resume-prefix-20261205-v2/resume_receipt.json": "3e9ef0594f667e3a6c9d58c00437d9c1cc6b1e7e3d479f6517874979e5e90c51",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/repository_maintenance/20261123-protected-before-cleanup.json": "ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_science_content_review_v1.json": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/schemas/posttrain.schema.json": "b8f7dfa53d43fa24e9e7525326d705e058f4bb7d600a3ca8d9f6d6d1782f4626",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/prepare_science_addon.py": "fe669e4299e1699a766314bf8f2e8f5554a2d2ddbc81953788092e09ca2b1144",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/science_parquet_reader.py": "7314e8fdecd67530bc85c09f2f288a3b2eb82b43004d448bd2d933d8e860a5c1",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/science_resume_prefix.py": "d134920d6e43c782d2fc6e9f16c98efd35c909bf655291f823f6d5ec599fe41e",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e"
+    },
+    "source_selection": "open_science_reasoning_2",
+    "sources": {
+      "open_science_reasoning_2": 806000
+    },
+    "sqlite_version": "3.53.1",
+    "started_at": "2026-12-05T17:07:39.591835+00:00",
     "status": "BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE",
     "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
-    "updated_at": "2026-12-05T12:51:03.073275+00:00"
+    "updated_at": "2026-12-05T17:08:59.285213+00:00"
   },
   "short_prompt_review_recovery": {
     "assistant_targets": {
@@ -34732,9 +35573,9 @@
     }
   },
   "unique_upstream_asset_coverage": {
-    "declared": 252,
+    "declared": 259,
     "identity": "repo/revision/file; not unique rows or tokens",
     "missing": 0,
-    "verified": 252
+    "verified": 259
   }
 }

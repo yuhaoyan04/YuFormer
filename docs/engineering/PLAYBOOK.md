@@ -10,6 +10,10 @@
 
 均匀随机点查不依赖 FIFO 缓存。先按物理 file/row-group 扫描，再按冻结逻辑顺序重放；候选集使用外部分桶、块归并与有界句柄。prefix-only 相似度可能误判 boilerplate；HTML 清洗不能破坏 code/math；质量分类器须核对语言结构。
 
+Parquet小输出batch不等于小内存。用真实最大row group及完整文件验证底层pre_buffer/列块分配和跨组reader生命周期；只读native IO可先剥离tokenizer/SQLite定位。记录Arrow live bytes与RSS，关闭reader后检查跨组是否累积，不靠提高内存上限掩盖。恢复游标从闭合数据库已提交连续前缀取值，遥测尾部必须重放；原转换/策略/输入契约与全前缀raw SHA共同绑定，再克隆到新attempt。逐记录SQL先看EXPLAIN，未索引字段在百万行上会把审计变成平方级扫描；稳定主键必须先验证再复用。参见[真实故障和恢复](../../sft/docs/SCIENCE_READER_RECOVERY_20261205.md)。
+
+新用户回合或对外声称后台任务继续时，先读轻量终态marker；半日一次的完整pretrain复核不意味着可把数小时前的数据任务快照当实时状态。明确观测时间、已处理/已提交和完整终态，依赖失败不能称排队健康。
+
 ## Tokenizer 与数据加载
 
 用最终 tokenizer 重算实际消费前缀，reference-token 估算不能代替训练 labels。EOS=0、特殊控制 token、chat template 和 tokenizer SHA 都是契约，不能随意把 0 当 padding 丢弃。
@@ -47,6 +51,8 @@ SFT 检查对话状态机、tool-call id、arguments JSON、reasoning/content �
 RL 使用独立环境验证模型/推理 adapter。更新前对账每题 G 个 rollout、重复 ID、reward 有限性、零方差组、截断、KL、importance ratio 和 clip。verifier 与 held-out evaluator 隔离；代码奖励使用受限执行环境与对抗测试排查 reward hacking。当前已有契约，尚无正式 SFT/RL 训练结论。
 
 ## 事故结束条件
+
+基准授权成功不等于全部资产可用或已有去污染覆盖。固定revision并逐文件校验；GPQA人员资质表不能按CSV后缀当试题，正式/修订前/额外修订题面及canary分别记账。HLE区分文本与有图像项，不把文本匹配或文本模型子集评测称作完整多模态结果；后训练隔离也不能倒推出pretrain无污染。输出仅review ID/哈希，原题/gold/人员留在私有参考目录。扩展已有控制器时可用独立module实例和最小allowlist包装，原活跃进程及字节保持原绑定，wrapper自身需独立资格并加入source pins。
 
 参考冲突传播不能只读成功teacher：先对账全部raw参考、变体和失败行，从完整ledger重算冲突族，再校验源内部candidate/review一致。跨来源的system变换与已知wrapper不能绕回同一个待审teacher；按完整prompt及reasoning/final pair匹配，普通不同回答不连坐。源仍BUILDING时不读取活跃SQLite做“最终审计”；终态、闭合writer、无sidecar、全量SHA及独立curation/audit计数共同绑定。工具/真实前缀控制通过不等于全池执行，更不证明科学正确或未命中部分可训练。
 

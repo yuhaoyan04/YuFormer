@@ -1,0 +1,112 @@
+{
+  "actual_catalog_receipt_sha256": "d550a109fd8ef38a983b1ffdd9a28cdb7db7555874c11958db45e37a74831168",
+  "asset_classification": [
+    {
+      "asset_sha256": "41d1213cd7a4998605a26c2798500652572007161b3a92817ba46b35befcd305",
+      "file": "gpqa_diamond.csv",
+      "purpose": "heldout_question_text_variants_only",
+      "source": "gpqa_eval"
+    },
+    {
+      "asset_sha256": "ed1c6864ddfe4c8aaf67b665d9901d36ec4fa8c09f08c5c4e5509865bc41a672",
+      "file": "gpqa_experts.csv",
+      "purpose": "personnel_metadata_only_not_questions",
+      "source": "gpqa_eval"
+    },
+    {
+      "asset_sha256": "0926ee24949d02ed6748eb75a2611546c34479e30ddc42efd01d6f1681aaa48a",
+      "file": "gpqa_extended.csv",
+      "purpose": "heldout_question_text_variants_only",
+      "source": "gpqa_eval"
+    },
+    {
+      "asset_sha256": "acdeeac8f622267f2cd727d7d474202ea08dec80f7d3c3593b3ef8644f19b8e3",
+      "file": "gpqa_main.csv",
+      "purpose": "heldout_question_text_variants_only",
+      "source": "gpqa_eval"
+    },
+    {
+      "asset_sha256": "6d0ee0602e8aea6b159509577e884f48ecac7b8e3f6822a35f51335a446c726a",
+      "file": "data/test-00000-of-00001.parquet",
+      "purpose": "heldout_question_text_variants_only",
+      "source": "hle_eval"
+    }
+  ],
+  "counts": {
+    "canary_variants": 3692,
+    "duplicate_references": 5008,
+    "metadata_only_assets": 1,
+    "missing_optional_variants": 1146,
+    "question_variants": 4930,
+    "reference_variants": 8622,
+    "source_rows": 3692,
+    "unique_references": 3614
+  },
+  "outputs": {
+    "text.references-only.jsonl": {
+      "bytes": 4926429,
+      "rows": 3614,
+      "sha256": "bea757c2c80aa23bbd22b4da3c4a5efc1f21620da05f5e8e268ba9593abd2d36"
+    },
+    "variants.references-only.jsonl": {
+      "bytes": 1505452,
+      "rows": 8622,
+      "sha256": "5b4038bcbdcfae67f37e05a34aa26c153b6096eaf5aec8996368831740fead01"
+    }
+  },
+  "published_summary_at": "2026-12-05T15:49:48.699867+00:00",
+  "question_reference_counts": {
+    "gpqa_eval": 1112,
+    "hle_eval": 2500
+  },
+  "reference_counts": {
+    "gpqa_eval": 1113,
+    "hle_eval": 2501
+  },
+  "scope": "Authorized heldout question/canary text references only. GPQA final/pre/extra revision variants retain file/row/field provenance; experts.csv is explicitly personnel metadata, not questions. HLE image presence retained; text matching is not pixel contamination coverage or full multimodal evaluation. No examples/answers published, training use, full-pool scan, benchmark score, semantic contamination freedom, curation/pack release or GPU claim.",
+  "source_and_input_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/prepare_science_benchmark_catalog.py": "26f3a115fb40520bc94bb4f47e351e3c9d0f00a89acda26fc913659f798055e9",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+    "data/posttrain/science-benchmark-references-20261205-v1/download_status.json": "cb4c29823c1501824b4789f4ce6077302bfb2818815f5340f14d044305d08bf2",
+    "data/posttrain/science-benchmark-references-20261205-v1/source_assets.lock.json": "4523de0853a16c521b3d18c2af0d971391fd952bfe8e0602a41116bbf96faa28"
+  },
+  "source_row_answer_types": {
+    "gpqa_eval/multiple_choice": 1192,
+    "hle_eval/exactMatch": 1909,
+    "hle_eval/multipleChoice": 591
+  },
+  "source_row_modality": {
+    "gpqa_eval/text_only": 1192,
+    "hle_eval/image_present": 342,
+    "hle_eval/text_only": 2158
+  },
+  "source_rows_by_asset": {
+    "gpqa_eval/gpqa_diamond.csv": 198,
+    "gpqa_eval/gpqa_extended.csv": 546,
+    "gpqa_eval/gpqa_main.csv": 448,
+    "hle_eval/data/test-00000-of-00001.parquet": 2500
+  },
+  "started_at": "2026-12-05T15:34:19.294923+00:00",
+  "status": "PREPARED_SCIENCE_BENCHMARK_REFERENCE_CATALOG_NEVER_TRAIN",
+  "training_allowed": false,
+  "unique_upstream_item_ids": {
+    "gpqa_eval": 546,
+    "hle_eval": 2500
+  },
+  "updated_at": "2026-12-05T15:34:23.425424+00:00"
+}

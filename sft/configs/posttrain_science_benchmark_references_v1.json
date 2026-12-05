@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "purpose": "HELDOUT_CONTAMINATION_REFERENCES_ONLY_NEVER_TRAIN",
+  "max_total_bytes": 335544320,
+  "sources": [
+    {
+      "id": "gpqa_eval",
+      "repo": "Idavidrein/gpqa",
+      "revision": "83022cefff930aea54f654c0b282e74b9eeda5c6",
+      "patterns": ["gpqa_extended.csv", "gpqa_main.csv", "gpqa_diamond.csv", "gpqa_experts.csv"],
+      "license": "cc-by-4.0",
+      "use": "benchmark_reference",
+      "scope": "Authorized held-out reference/evaluation only. Preserve source conditions and canary; do not publish questions or train on examples."
+    },
+    {
+      "id": "hle_eval",
+      "repo": "cais/hle",
+      "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+      "patterns": ["data/test-00000-of-00001.parquet"],
+      "license": "MIT",
+      "use": "benchmark_reference",
+      "scope": "Authorized held-out reference/evaluation only. Preserve source conditions; multimodal items need separate scoring support. Never include in training or teacher prompts."
+    }
+  ]
+}

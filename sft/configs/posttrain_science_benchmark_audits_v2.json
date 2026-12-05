@@ -1,0 +1,55 @@
+{
+  "status_scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+  "memory_policy_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "bound_files": [
+    "tools/run_science_benchmark_stages.py",
+    "tools/prepare_science_benchmark_catalog.py",
+    "tools/review_posttrain_components.py",
+    "tools/tests/test_science_benchmark_catalog.py",
+    "tools/tests/test_science_benchmark_audit.py",
+    "tools/tests/test_science_benchmark_stages.py",
+    "data/posttrain/qualifications/science-benchmark-catalog-controls-20261205-v1.json",
+    "data/posttrain/qualifications/science-benchmark-audit-controls-20261205-v1.json",
+    "data/posttrain/qualifications/science-benchmark-stages-controls-20261205-v1.json"
+  ],
+  "stages": [
+    {
+      "name": "science_source_gpqa_hle",
+      "script": "audit_science_benchmark_overlaps.py",
+      "args": [
+        "--catalog",
+        "{root}/data/posttrain/science-benchmark-catalog-20261205-v1",
+        "--corpus",
+        "{root}/data/posttrain/science-prepared-20261205-v3",
+        "--kind",
+        "science_source",
+        "--out",
+        "{root}/data/posttrain/science-benchmark-audit-source-20261205-v2",
+        "--scratch",
+        "{scratch}/science-benchmark-audit-source-20261205-v2"
+      ],
+      "artifact": "data/posttrain/science-benchmark-audit-source-20261205-v2/audit_status.json",
+      "expected": "SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE",
+      "dependencies": [
+        {
+          "path": "data/posttrain/science-benchmark-catalog-20261205-v1/catalog_status.json",
+          "expected": "PREPARED_SCIENCE_BENCHMARK_REFERENCE_CATALOG_NEVER_TRAIN"
+        },
+        {
+          "path": "data/posttrain/science-benchmark-audit-curated-20261205-v1/audit_status.json",
+          "expected": "SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE"
+        },
+        {
+          "path": "data/posttrain/science-prepared-20261205-v3/preparation_status.json",
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/science-preparation-controller-20261205-v3.process.json"
+        },
+        {
+          "path": "data/posttrain/science-cross-review-pipeline-20261205-v2/controller_status.json",
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/science-cross-review-pipeline-20261205-v2.process.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "status_scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE",
+  "memory_policy_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "bound_files": [
+    "tools/review_posttrain_components.py",
+    "tools/tests/test_science_cross_source_review.py",
+    "tools/tests/test_posttrain_stage_controller.py",
+    "data/posttrain/qualifications/science-cross-source-controls-20261205-v3.json",
+    "data/posttrain/qualifications/science-cross-real-prefix-20261205-v2.json",
+    "data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json",
+    "data/posttrain/qualifications/posttrain-cpu-tests-20261205-v23.json",
+    "data/posttrain/qualifications/science-resume-prefix-controller-20261205-v2.json"
+  ],
+  "stages": [
+    {
+      "name": "science_cross_source_review",
+      "script": "review_science_cross_source.py",
+      "args": [
+        "--source",
+        "{root}/data/posttrain/science-prepared-20261205-v3",
+        "--corpus",
+        "{root}/data/posttrain/curated-20261205-v3",
+        "--audit",
+        "{root}/data/posttrain/curated-20261205-v3.contract-audit.json",
+        "--out",
+        "{root}/data/posttrain/science-cross-review-20261205-v2",
+        "--scratch",
+        "{scratch}/science-cross-review-20261205-v2"
+      ],
+      "artifact": "data/posttrain/science-cross-review-20261205-v2/review_status.json",
+      "expected": "SCIENCE_CROSS_SOURCE_REVIEW_COMPUTED_NOT_TRAINING_RELEASE",
+      "dependencies": [
+        {
+          "path": "data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json",
+          "expected": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE"
+        },
+        {
+          "path": "data/posttrain/science-prepared-20261205-v3/preparation_status.json",
+          "expected": "STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/science-preparation-controller-20261205-v3.process.json"
+        },
+        {
+          "path": "data/posttrain/science-preparation-controller-20261205-v3.json",
+          "expected": "PASS_FULL_STRUCTURAL_SCIENCE_SOURCE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/science-preparation-controller-20261205-v3.process.json"
+        },
+        {
+          "path": "data/posttrain/curated-20261205-v3/curation_status.json",
+          "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE"
+        },
+        {
+          "path": "data/posttrain/curated-20261205-v3.contract-audit.json",
+          "expected": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE"
+        },
+        {
+          "path": "data/posttrain/qualifications/science-cross-source-controls-20261205-v3.json",
+          "expected": "PASS_SCIENCE_CROSS_SOURCE_SYNTHETIC_CPU_CONTROLS"
+        },
+        {
+          "path": "data/posttrain/qualifications/science-cross-real-prefix-20261205-v2.json",
+          "expected": "PASS_REAL_SCIENCE_PREFIX_MATCHING_KEYS_NOT_FULL_POOL"
+        },
+        {
+          "path": "data/posttrain/qualifications/science-resume-prefix-controller-20261205-v2.json",
+          "expected": "PASS_ACTUAL_DURABLE_PREFIX_QUALIFIED_NOT_TRAINING_RELEASE"
+        }
+      ]
+    }
+  ]
+}

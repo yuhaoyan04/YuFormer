@@ -15,7 +15,7 @@
 [动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v21.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v23.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261205_v2.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
@@ -43,6 +43,16 @@
 - [真实科学源前缀tokenizer/schema校准（非整源质量）](science_real_prefix_controls_20261205_v3.json)。
 - [跨来源参考/teacher审查工具控制（独立于主套件）](science_cross_source_cpu_controls_20261205_v3.json)。
 - [真实8行跨来源匹配接口（非全池质量）](science_cross_source_real_prefix_20261205_v2.json)。
+- [GPQA/HLE用户授权及完整固定资产（仅参考）](science_benchmark_authorized_assets_20261205_v1.json)。
+- [科学基准引用目录CPU控制（独立计数）](science_benchmark_catalog_cpu_controls_20261205_v1.json)。
+- [真实完整GPQA/HLE题面/修订/canary引用目录](science_benchmark_catalog_full_20261205_v1.json)。
+- [科学基准全池审查工具CPU控制（非实际全池）](science_benchmark_audit_cpu_controls_20261205_v1.json)。
+- [隔离科学基准阶段调度CPU控制](science_benchmark_stage_cpu_controls_20261205_v1.json)。
+- [V3完整GPQA/HLE文本策略审计（非最终release）](science_benchmark_audit_curated_full_20261205_v1.json)。
+- [有界科学Parquet读取CPU控制（包含主套件）](science_parquet_reader_cpu_controls_20261205_v1.json)。
+- [持久提交前缀恢复CPU控制（包含主套件）](science_durable_prefix_resume_cpu_controls_20261205_v2.json)。
+- [真实160万行读取及失败内存诊断](science_reader_memory_resolution_20261205_v1.json)。
+- [实际已提交80万行恢复资格与新attempt](science_durable_prefix_recovery_20261205_v2.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。

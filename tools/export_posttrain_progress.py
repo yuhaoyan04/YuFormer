@@ -20,7 +20,7 @@ def main(args):
         'code-reward-addon-20261204-v1','code-benchmark-addon-20261204-v1','taco-addon-20261204-v1','taco-benchmark-20261204-v1',
         'longwriter-addon-20261204-v1','infinity-authorized-addon-20261204-v1',
         'infinity-core-gen-addon-20261204-v1','benchmark-expanded-addon-20261204-v1',
-        'science-reasoning-addon-20261205-v1']:
+        'science-reasoning-addon-20261205-v1','science-benchmark-references-20261205-v1']:
         p=base/name/'download_status.json'
         if not p.exists():continue
         state=json.loads(p.read_text());lock=json.loads((p.parent/'source_assets.lock.json').read_text())
@@ -60,7 +60,8 @@ def main(args):
     native_actor=snapshot('qualifications/native-rl-actor-two-rank-20261205-v1.json')
     science_cross=snapshot('qualifications/science-cross-source-controls-20261205-v3.json')
     science_cross_prefix=snapshot('qualifications/science-cross-real-prefix-20261205-v2.json')
-    science_cross_pipeline=snapshot('science-cross-review-pipeline-20261205-v1/controller_status.json')
+    science_cross_pipeline=snapshot('science-cross-review-pipeline-20261205-v2/controller_status.json')
+    science_cross_failed=snapshot('science-cross-review-pipeline-20261205-v1/controller_status.json')
     packed=snapshot('qualifications/packed-full-accounting-20261204-v1.json')
     hf_access=snapshot('hf-account-access-20261204.json')
     infinity=snapshot('infinity-prepared-20261204-v1/preparation_status.json')
@@ -97,8 +98,16 @@ def main(args):
     group_prefill=snapshot('qualifications/group-prefill-reuse-benchmark-20261205-v1.json')
     science_controls=snapshot('qualifications/science-adapter-controls-20261205-v4.json')
     science_prefix=snapshot('qualifications/science-real-prefix-controls-20261205-v3.json')
-    science_prepared=snapshot('science-prepared-20261205-v1/preparation_status.json')
-    science_access=snapshot('qualifications/science-benchmark-account-access-20261205-v1.json')
+    science_prepared=snapshot('science-prepared-20261205-v3/preparation_status.json')
+    science_failed=snapshot('science-prepared-20261205-v1/preparation_status.json')
+    science_controller=snapshot('science-preparation-controller-20261205-v3.json')
+    science_resume=snapshot('qualifications/science-resume-prefix-controller-20261205-v2.json')
+    science_reader=snapshot('qualifications/science-fixed-reader-full-20261205-v1.json')
+    science_access=snapshot('qualifications/science-benchmark-account-access-20261205-v2.json')
+    science_catalog=snapshot('science-benchmark-catalog-20261205-v1/catalog_status.json')
+    science_benchmark_pipeline=snapshot('science-benchmark-audit-pipeline-20261205-v2/controller_status.json')
+    science_benchmark_failed=snapshot('science-benchmark-audit-pipeline-20261205-v1/controller_status.json')
+    science_benchmark_curated=snapshot('science-benchmark-audit-curated-20261205-v1/audit_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -117,7 +126,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,science_controls,science_prefix):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -156,14 +165,23 @@ def main(args):
         'journaled_online_multistep_cpu':online_stream,
         'journaled_online_zero_variance_and_infra_cpu':zero_infra,
         'journaled_online_unit_cpu':stream_unit,'experimental_group_prefill_reuse_cpu':group_prefill,
-        'science_source_candidate_acquisition':science,'science_source_adapter_qualified':bool(science_controls and science_prefix),
+        'science_source_candidate_acquisition':science,
+        'historical_science_adapter_controls_match_current_source':bool(science_controls and all(sha(ROOT/p)==h for p,h in science_controls['source_pins'].items())),
+        'science_adapter_current_tests_in_main':47,
         'science_adapter_cpu_controls':science_controls,'science_real_prefix_controls':science_prefix,
-        'science_source_preparation':science_prepared,'science_benchmark_existing_access':science_access,
+        'science_source_preparation':science_prepared,'science_source_controller':science_controller,
+        'science_source_failed_attempt_preserved':science_failed,'science_durable_prefix_recovery':science_resume,
+        'science_fixed_full_reader_qualification':science_reader,'science_benchmark_existing_access':science_access,
+        'science_cross_failed_controller_preserved':science_cross_failed,
+        'science_benchmark_failed_controller_preserved':science_benchmark_failed,
+        'science_benchmark_actual_curated_full_audit':science_benchmark_curated,
+        'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
             'command':q['command'],'warnings':q['warnings']},
         'production_sft_started':False,'production_rl_started':False,'final_data_release_issued':False,
-        'remaining_gates':['broader near-duplicate/semantic/content and component-split review beyond completed V3 declared canonical scans',
+        'remaining_gates':['complete resumed science source, cross-source and science-output GPQA/HLE audits; then new global curation and independent all-reference audit',
+            'broader near-duplicate/semantic/content and component-split review beyond completed V3 declared canonical scans',
             'curated source/task/language/length mixture and offline packed release',
             'GPU packed Flex backward/eightGPU throughput/native resume',
             'long-duration online RPC and GPU/native distributed transport/load/recovery and capability evaluation',
@@ -220,10 +238,21 @@ def main(args):
     if component_controls:lines += ['',f"新增词面组件审查工具：{component_controls['passed']}项CPU反例通过，与{q['passed']}主检查及既有22辅助分开计数；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。"]
     if components:lines += ['',f"真实全池关系组件：{components['status']}；当前计数{json.dumps(components.get('counts',{}),sort_keys=True)}。跨split/branch传递组件及检索未解决成员一并review；未标记补集也不是可训练release，仍需语义/内容/许可判断、新候选物化和独立审计。"]
     if science:lines += ['',f"科学推理补充候选OpenScienceReasoning-2：{science['status']}，已验证{science['completed']}/{science['total']}资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。声明1600812行的三列input/output/expected_answer；完整字节已验证，整源处理/学科与reasoning正确性不等于通过，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。"]
-    if science_controls:lines += ['',f"科学源{science_controls['passed']}项适配/ledger/参考一致性反例已通过并包含在{q['passed']}主套件中，不再额外累加。所有raw参考在teacher格式/大小检查前记账；同prompt参考差异或exact-dialogue判定差异先review，完整variants和source failures分别对账。实际零记录Counter缺键失败保留后补明确零值，不改测试弱化断言。"]
+    if science_controls:lines += ['',f"科学源{science_controls['passed']}项适配/ledger/参考一致性反例在当前{q['passed']}主套件中重新通过，不再额外累加。旧专项/8行校准回执保留其原源码身份；读取修复后的当前资格见主套件与完整读取/持久前缀回执。所有raw参考在teacher格式/大小检查前记账；同prompt参考差异或exact-dialogue判定差异先review，完整variants和source failures分别对账。实际零记录Counter缺键失败保留后补明确零值，不改测试弱化断言。"]
     if science_prefix:lines += ['',f"真实已验证科学源前8行已完成正式tokenizer/shifted targets/schema及ledger校准，非全量质量证明。独立内容review ledger已绑定一个观察到teacher自述其它可能选项的记录，raw行SHA不符即拒绝，未判断科学选项真伪。"]
+    if science_failed:lines += ['',f"原科学源v1失败证据：{science_failed['status']}，{science_failed.get('updated_at')}，{science_failed.get('error_type')}；观测{science_failed['counts']['source_rows']}行不是提交游标，旧attempt/SQLite/log均保留，下游旧控制器正确拒绝。"]
+    if science_reader:lines += ['',f"修复读取器实际完整扫描{science_reader['rows']}行，逐条核验{science_reader['committed_prefix_rows_compared']}条已提交raw SHA，峰值RSS{science_reader['max_rss_bytes']} bytes；这不是完整编码/最终数据release。"]
+    if science_resume:lines += ['',f"持久前缀资格：{science_resume['status']}，时间{science_resume.get('updated_at')}；durable={science_resume.get('durable_rows')}，须重放未提交行={science_resume.get('uncommitted_rows_to_replay')}。"]
+    if science_controller:lines += ['',f"新科学源v3控制器：{science_controller['status']}，时间{science_controller.get('updated_at')}。克隆及哈希闭合前缀阶段可能尚未生成worker marker，不当成已重新处理或完成。"]
     if science_prepared:lines += ['',f"全科学源处理：{science_prepared['status']}，阶段{science_prepared.get('phase')}，时间{science_prepared.get('updated_at')}，当前计数{json.dumps(science_prepared.get('counts',{}),sort_keys=True)}。构建状态仅为raw处理事件前缀，尚非终态唯一候选；本地SQLite、8GiB RSS、原raw/effective守卫与16MiB/s发布上限，不占GPU。完成后仍须新增global治理/科学基准/内容与组件审查及final pack。"]
-    if science_access:lines += ['', 'GPQA/HLE固定官方revision参考的现有账号访问实际均403，已请求用户本人接受两库各自访问条件；未代为提交信息/接受条款，未下载或训练这些参考题。其余科学数据继续处理，后续完整污染审计不能提前称覆盖这两库。']
+    if science_access:
+        access_ok=all(x['existing_access_authorized'] for x in science_access['sources'])
+        lines += ['', 'GPQA/HLE现有账号实际访问已获授权，两个固定revision一字节探测均206；用户本人完成访问条件，历史403回执保留。7/7资产已校验，只作隔离参考/评测，原始题目/答案/专家信息不入Git或训练。完整候选和科学输出扫描尚需各自实际终态。' if access_ok else 'GPQA/HLE部分访问仍受限；按实际账号探测保留阻塞，不代为接受条件或声称完整覆盖。']
+    if science_catalog:
+        lines += ['', f"新增参考目录：{science_catalog['status']}，{science_catalog['counts']['source_rows']}个试题文件原始行（GPQA子集重叠不当成独立问题）、{science_catalog['counts']['unique_references']}个题面/修订/canary文本引用、{science_catalog['counts']['reference_variants']}条文件/行/字段来源。GPQA546个upstream ID；HLE2500条中2158纯文本/342有图像，仅提供文本引用，不宣称完整多模态评测或像素去污染。独立25项catalog/17项audit/6项wrapper CPU控制与{q['passed']}主项、跨源25项和辅助27项分别统计。"]
+    if science_benchmark_curated:lines += ['',f"V3新增GPQA/HLE实际全池文本审计：{science_benchmark_curated['status']}，{science_benchmark_curated['updated_at']}，计数{json.dumps(science_benchmark_curated['counts'],sort_keys=True)}。零命中限于冻结的文本策略，非语义/图像/pretrain无污染证明。旧整体控制器因科学源失败而拒绝第二阶段，第一阶段有效结果保留。"]
+    if science_benchmark_pipeline:
+        lines += ['', f"GPQA/HLE全池审查调度：{science_benchmark_pipeline['status']}，阶段{science_benchmark_pipeline['current_stage']}；新v2仅在科学源及跨来源review实际完成后扫描全部科学输出，复用已完成V3全池审计，不重复运行。只生成review overlay，不自动改数据/pack或发release。"]
     if lexical:lines += ['',f"文本近重复可控检索：{lexical['paired_neighbors_retrieved']}/{lexical['eligible_pairs']}组局部字符扰动检回各自原题（固定MMLU/MMLU-Pro各500），完整资格{lexical['total_qualification_seconds']:.3f}秒，其中索引/检索{lexical['elapsed_seconds']:.3f}秒；不代表语义/真实改写召回或百万级性能。全修复版池review图实际进度见上方快照；边、超预算及Unicode/数值歧义都保留review，人工/语义判断及split关系隔离另做。"]
     if short_recovery:lines += ['',f"旧源length-only drop重建：{short_recovery['status']}，计数{json.dumps(short_recovery.get('counts',{}),sort_keys=True)}；仅review，不自动进入训练。LongWriter新attempt已把6条有效短中文请求从drop保留为review，既有candidate输出SHA不变。V2 owner确认退出后共享quality已迁移sole-length→review，未知许可理由保留，其它无效文本/空回答等仍drop；完整CPU回归覆盖。"]
     if taco:lines += ['',f"TACO gold校准：{taco['status']}，已处理{taco['counts']['source_rows']}/25443行、{taco['counts'].get('decision_candidate',0)}条局部候选；全部测试与负对照校准完成后才能合入新的RL候选池。"]

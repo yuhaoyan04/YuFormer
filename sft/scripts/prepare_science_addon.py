@@ -21,6 +21,8 @@ sys.path[:0] = [str(ROOT/'sft/src'), str(ROOT/'sft/scripts')]
 from prepare_posttrain_corpus import sha, atomic
 from yuformer_sft.governance import canonical_messages, normalized_prompt, stable_hash, classify, quality
 from yuformer_sft.packing import encode_chat
+from science_parquet_reader import IO_BUFFER_BYTES, iter_parquet_rows
+from science_resume_prefix import clone_receipt
 
 SOURCE = 'open_science_reasoning_2'
 REPO = 'nvidia/OpenScienceReasoning-2'
@@ -333,20 +335,36 @@ def main(args):
                 raise ValueError('unexpected science data roster')
             asset, raw_path = {**entry, 'actual_sha256': digest}, path
             validate_asset(asset)
-    parquet = pq.ParquetFile(raw_path)
+    parquet = pq.ParquetFile(raw_path, pre_buffer=False, buffer_size=IO_BUFFER_BYTES, memory_map=False)
     if set(parquet.schema_arrow.names) != {'input', 'output', 'expected_answer'} or parquet.metadata.num_rows != EXPECTED_ROWS:
         raise ValueError('science schema/row metadata mismatch')
+    parquet.close();del parquet
     schema_path = ROOT/'sft/schemas/posttrain.schema.json'
     pins = {str(p.resolve()): sha(p) for p in (Path(__file__), policy_path, args.memory_config, args.tokenizer,
         state_path, lock_path, schema_path, args.review_ledger, ROOT/'sft/scripts/prepare_posttrain_corpus.py',
+        ROOT/'sft/scripts/science_parquet_reader.py', ROOT/'sft/scripts/science_resume_prefix.py',
         *sorted((ROOT/'sft/src').rglob('*.py')))}
+    resume_receipt = getattr(args, 'resume_receipt', None)
+    protected_path = ROOT/'data/repository_maintenance/20261123-protected-before-cleanup.json'
+    if resume_receipt is not None:
+        for path in (resume_receipt, protected_path):pins[str(path.resolve())] = sha(path)
     tokenizer = Tokenizer.from_file(str(args.tokenizer));validator = Draft202012Validator(json.loads(schema_path.read_text()))
     args.out.mkdir(parents=True);args.scratch.mkdir(parents=True)
     owner = (args.scratch/'source.lock').open('x');fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
     os.environ['SQLITE_TMPDIR'] = str(args.scratch)
-    db = create_index(args.scratch/'candidate_index.sqlite')
     handles = {}
-    stats, reasons = Counter(), Counter()
+    resume_data = None
+    if resume_receipt is None:
+        db = create_index(args.scratch/'candidate_index.sqlite')
+        stats, reasons = Counter(), Counter()
+    else:
+        protected = json.loads(protected_path.read_text())
+        db, stats, reasons, resume_data = clone_receipt(resume_receipt, args.scratch, Path(__file__),
+            protected_inodes={(v['device'],v['inode']) for v in protected.values()},
+            active_contract={'tokenizer_sha256':sha(args.tokenizer),'source_lock_sha256':sha(lock_path),
+                'review_ledger_sha256':sha(args.review_ledger),'memory_config_sha256':sha(args.memory_config),
+                'schema_sha256':sha(schema_path),'expected_rows':EXPECTED_ROWS,'raw_asset_sha256':ASSET_SHA,
+                'quality_policy':'strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger'})
     status = {'status': 'BUILDING_STRUCTURAL_SCIENCE_SOURCE_NOT_TRAINING_RELEASE', 'phase': 'raw_rows',
         'started_at': datetime.now(timezone.utc).isoformat(), 'source_pins': pins, 'memory_admission': admission,
         'expected_parquet_rows': EXPECTED_ROWS, 'source_lock_sha256': sha(lock_path),
@@ -355,6 +373,12 @@ def main(args):
         'source_selection': SOURCE,
         'quality_policy': 'strict_reasoning_boundary_upstream_final_agreement_and_full_source_variant_ledger',
         'content_review_ledger': {'sha256': sha(args.review_ledger), 'entries': len(content_holds)},
+        'reader_contract': {'pre_buffer': False, 'column_buffer_bytes': IO_BUFFER_BYTES,
+            'reader_lifetime': 'one_row_group', 'resume_start_row': stats['source_rows']},
+        'resume_prefix': ({'receipt_sha256': sha(resume_receipt), 'durable_rows': resume_data['durable_rows'],
+            'original_index_sha256': resume_data['old_index_sha256'],
+            'uncommitted_observed_rows_to_replay': resume_data['uncommitted_observed_rows_to_replay']}
+            if resume_data is not None else None),
         'scope': 'Single fixed-revision science source; reference-final agreement is not scientific/semantic correctness. '
             'All raw variants retained; expected-reference prompt-family conflicts reviewed. No global mixing or training release.'}
     def publish():
@@ -363,56 +387,60 @@ def main(args):
         for line in Path('/proc/self/status').read_text().splitlines():
             if line.startswith('VmRSS:') and int(line.split()[1]) > 8*1024**2:
                 raise MemoryError('science worker exceeds8GiB RSS')
-        status.update(updated_at=datetime.now(timezone.utc).isoformat(), counts=dict(stats), reasons=dict(reasons))
+        status.update(updated_at=datetime.now(timezone.utc).isoformat(), counts=dict(stats), reasons=dict(reasons),
+            rss_bytes=next(int(line.split()[1])*1024 for line in Path('/proc/self/status').read_text().splitlines() if line.startswith('VmRSS:')),
+            arrow_allocated_bytes=pa.total_allocated_bytes())
         status['sources'] = {SOURCE: stats['source_rows']}
         atomic(args.out/'preparation_status.json', status)
     signal.signal(signal.SIGTERM, lambda signum, frame: (_ for _ in ()).throw(KeyboardInterrupt()))
+    def on_reader_event(event):
+        status['reader_observation'] = event
+        publish()
     publish()
     try:
-        with (args.scratch/'decisions.jsonl').open('x') as audit:
-            for batch in parquet.iter_batches(batch_size=4, use_threads=False):
-                for raw in batch.to_pylist():
-                    row = stats['source_rows'];stats['source_rows'] += 1
-                    if stats['source_rows'] > EXPECTED_ROWS:
-                        raise ValueError('source row budget exceeded')
-                    # Retain prompt/reference evidence even when a teacher
-                    # reply later fails size/format/adapter checks. Its gold
-                    # can still conflict with another valid source reply.
-                    index_reference(db, raw, row)
-                    db.execute('SAVEPOINT science_source_row')
-                    try:
-                        record = adapt_science(raw, asset, row);m = record['metadata']
-                        decision, why = source_quality(record, content_holds)
-                        if decision != 'drop':
-                            encoded = encode_chat(record['messages'], tokenizer)
-                            n, targets = len(encoded.input_ids), sum(v != -100 for v in encoded.labels[1:])
-                            if not targets:
-                                decision, why = 'drop', why+['no_shifted_assistant_targets']
-                            elif n > 32768:
-                                decision, why = 'review', why+['over32k_no_truncation']
-                        else:
-                            n, targets = 0, 0
-                        m.update(token_count=n, assistant_target_tokens=targets,
-                            length_bucket='le8k' if n <= 8192 else ('8k_32k' if n <= 32768 else 'over32k'))
-                        m['quality'].update(decision=decision, reasons=why)
-                        validator.validate(record)
-                        inserted = index_record(db, record)
-                        stats['decision_'+decision] += 1
-                        stats['exact_dialogue_duplicate'] += int(not inserted and decision != 'drop')
-                        reasons.update(why)
-                        if why:
-                            audit.write(json.dumps({'source_file': FILE, 'source_row': row, 'decision': decision, 'reasons': why})+'\n')
-                        db.execute('RELEASE science_source_row')
-                    except (ValueError, TypeError, KeyError) as exc:
-                        db.execute('ROLLBACK TO science_source_row');db.execute('RELEASE science_source_row')
-                        stats['adapter_review'] += 1;reasons['adapter_requires_external_review'] += 1
-                        db.execute('INSERT INTO source_failures VALUES(?,?)', (row, str(exc)[:500]))
-                        audit.write(json.dumps({'source_file': FILE, 'source_row': row, 'decision': 'review',
-                            'reason': str(exc)[:500], 'source_asset_sha256': ASSET_SHA})+'\n')
-                    if stats['source_rows'] % 1000 == 0:
-                        db.commit();audit.flush();publish()
-                # One extreme source batch must not defer RSS checking until
-                # a thousand long traces have already been encoded.
+        with (args.scratch/'decisions.jsonl').open('a' if resume_data is not None else 'x') as audit:
+            for raw in iter_parquet_rows(raw_path, start_row=stats['source_rows'], batch_size=4, observer=on_reader_event):
+                row = stats['source_rows'];stats['source_rows'] += 1
+                if stats['source_rows'] > EXPECTED_ROWS:
+                    raise ValueError('source row budget exceeded')
+                # Retain prompt/reference evidence even when a teacher
+                # reply later fails size/format/adapter checks. Its gold
+                # can still conflict with another valid source reply.
+                index_reference(db, raw, row)
+                db.execute('SAVEPOINT science_source_row')
+                try:
+                    record = adapt_science(raw, asset, row);m = record['metadata']
+                    decision, why = source_quality(record, content_holds)
+                    if decision != 'drop':
+                        encoded = encode_chat(record['messages'], tokenizer)
+                        n, targets = len(encoded.input_ids), sum(v != -100 for v in encoded.labels[1:])
+                        if not targets:
+                            decision, why = 'drop', why+['no_shifted_assistant_targets']
+                        elif n > 32768:
+                            decision, why = 'review', why+['over32k_no_truncation']
+                    else:
+                        n, targets = 0, 0
+                    m.update(token_count=n, assistant_target_tokens=targets,
+                        length_bucket='le8k' if n <= 8192 else ('8k_32k' if n <= 32768 else 'over32k'))
+                    m['quality'].update(decision=decision, reasons=why)
+                    validator.validate(record)
+                    inserted = index_record(db, record)
+                    stats['decision_'+decision] += 1
+                    stats['exact_dialogue_duplicate'] += int(not inserted and decision != 'drop')
+                    reasons.update(why)
+                    if why:
+                        audit.write(json.dumps({'source_file': FILE, 'source_row': row, 'decision': decision, 'reasons': why})+'\n')
+                    db.execute('RELEASE science_source_row')
+                except (ValueError, TypeError, KeyError) as exc:
+                    db.execute('ROLLBACK TO science_source_row');db.execute('RELEASE science_source_row')
+                    stats['adapter_review'] += 1;reasons['adapter_requires_external_review'] += 1
+                    db.execute('INSERT INTO source_failures VALUES(?,?)', (row, str(exc)[:500]))
+                    audit.write(json.dumps({'source_file': FILE, 'source_row': row, 'decision': 'review',
+                        'reason': str(exc)[:500], 'source_asset_sha256': ASSET_SHA})+'\n')
+                if stats['source_rows'] % 1000 == 0:
+                    db.commit();audit.flush();publish()
+                # Check every yielded row. Output batch size does not bound
+                # native Parquet prefetch buffers; explicit reader IO does.
                 for line in Path('/proc/self/status').read_text().splitlines():
                     if line.startswith('VmRSS:') and int(line.split()[1]) > 8*1024**2:
                         raise MemoryError('science worker exceeds8GiB RSS')
@@ -497,4 +525,5 @@ if __name__ == '__main__':
     for name in ('acquisition', 'out', 'scratch', 'tokenizer', 'memory-config', 'review-ledger'):
         parser.add_argument('--'+name, required=True, type=Path)
     parser.add_argument('--publication-bytes-per-second', type=int, default=16 << 20)
+    parser.add_argument('--resume-receipt', type=Path)
     main(parser.parse_args())

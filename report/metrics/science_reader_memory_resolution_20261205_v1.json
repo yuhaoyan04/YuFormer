@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-12-05T16:27:23.912775+00:00",
+  "failed_source": {
+    "error_type": "MemoryError",
+    "observed_rows": 800400,
+    "receipt_sha256": "eb3d041b8466c6cebfd6bf407d47ac421c8ab7a42e3bc3c32a48ec615b51ff2d",
+    "rss_limit_bytes": 8589934592,
+    "status": "FAIL_SCIENCE_SOURCE_PREPARATION_NO_RELEASE",
+    "updated_at": "2026-12-05T13:01:09.005539+00:00"
+  },
+  "fix": {
+    "buffer_size": 1048576,
+    "effective_memory_floor_bytes": 34359738368,
+    "memory_map": false,
+    "original_worker_rss_limit_unchanged": true,
+    "pre_buffer": false,
+    "raw_memory_floor_bytes": 17179869184,
+    "reader_lifetime": "one_row_group"
+  },
+  "fixed_full_reader": {
+    "committed_prefix_rows_compared": 800000,
+    "elapsed_seconds": 210.35709501430392,
+    "max_rss_bytes": 241987584,
+    "receipt_sha256": "3a9a58441f3a2020190f580f0ca07f45bef0a7cae4f6873f5cdb9b00f38425ce",
+    "rows": 1600812,
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-reasoning-addon-20261205-v1/source_assets.lock.json": "0378a1af0e67d68c8a67db9532eefc3b2fbddf3985c062e91d4932a744fb2394",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/science_parquet_reader.py": "7314e8fdecd67530bc85c09f2f288a3b2eb82b43004d448bd2d933d8e860a5c1",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b"
+    },
+    "status": "PASS_FIXED_REAL_FULL_SCIENCE_READER_AND_ALL_DURABLE_RAW_HASHES"
+  },
+  "original_reader_diagnostic": {
+    "elapsed_seconds": 30.862623332068324,
+    "max_rss_bytes": 6196719616,
+    "pyarrow_version": "26.0.1",
+    "receipt_sha256": "8771ae7f46720b5c9426b7af82a5b81f3fc7c68f6b2ab7761e90163305b5ac63",
+    "rows": 400200,
+    "status": "REPRODUCED_NATIVE_READER_OVER4GIB_RSS_NO_RELEASE"
+  },
+  "scope": "Actual native reader only, no tokenizer/SQLite writing. Full resumed source preparation, reconciliation and downstream audits remain required. Original failure evidence retained. No GPU or final training release.",
+  "status": "PASS_REAL_FULL_READER_MEMORY_FIX_NOT_COMPLETE_SOURCE_RELEASE"
+}
