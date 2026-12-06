@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（PT复核2026-12-06T12:46；后训练18:35）
+## 当前事实与操作约束（PT复核2026-12-06T12:46；后训练19:30）
 
 **会话与资源。** 用户要求持续推进、会话不结束，使用可被新消息唤醒的低token等待；不要空转。pretrain完整复核每12小时，CPU数据任务15–30分钟轻量检查。下一完整PT复核2026-12-07T00:46:12.619001UTC，此前不轮询训练/GPU。新用户回合或声称后台任务继续时先读轻量实时marker，核对PID启动时间、实际进展/退出与完整结果；startup receipt或几小时前快照不能证明健康。不得使用子代理，除非用户另行明确授权。
 
@@ -30,9 +30,15 @@ science source v3已真实1600812 raw完成、1599056保留输出全部schema/SH
 
 **P058与当前源码资格。** 稀疏Counter JSON缺零键，真实零边/零边+未决单点原2 FAILED；初次临时目录2 setup ERROR单独留存。旧component worker结束且V5流水线不绑定该源后，消费者.get零与显式零计数修复；除review外IO/身份/hash/path/RSS AST相同，原正图/8145成员与父全池证据保持历史源/SHA，不伪称当前整文件pin匹配或新全池重跑。component24=.61s（旧22+2），变化闭包新资格：allrefs63v5/2.89s、selector21v4/2.09s、family30v4/36.51s、all15入口12v5/.11s、审计调度15v4/.80s、诊断16v2/.70s、辅助27v3/.94s。core308、关闭SQLite22、subset22未变未重跑，不叠加历史版本。实际V5零关系整链路PASS修复已实证。
 
-**全量编码/联合供给（18:35）。** 18:26启动CPU自然stage六split全量编码，parent852645/ticks1179131484、当前32K train子852658/ticks1179131536；18:30实时PID/ticks匹配，RSS569950208bytes、CPU与二进制输出在推进，尚无该阶段完整manifest/PASS。状态data/posttrain/v5-full-reencoding-baselines-20261206-v1/controller_status.json；外层exec session97148待真实退出后回收。源码sft/scripts/encode_candidate_baselines.py及自己的source_pins已冻结，禁止编辑bound依赖；只开一个nice15/CUDA隐藏/OMP1子任务，保留原准入，30秒RSS采样3GiB超限拒绝（非OS强制峰值隔离），全部输出在本机scratch，不能读活跃SQLite签最终审计。新增监督器9项/.46s，联合连续供给14项/.51s。实际四情景：自然池2169058854 targets；假设80/20阶段+25%长阶段短目标、仅容量1737797669.412；每阶段zh标签10%、code15%及其它task/source联合约束934975910；code20%则638009750。均为可拆对话的连续上界，不证明完整记录可行或推荐/质量收益；短记录两阶段共享总供给、不重复。工具tools/plan_supervision_token_budget.py，见sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md。正式recipe/short replay/pack独立审计、release及GPU仍未完成。下次CPU轻量检查约18:46UTC；PT完整复核仍00:46，不提前轮询。
+**全量编码/联合供给（18:59）。** 18:26 CPU自然stage六split全编码parent852645/ticks1179131484，外层exec97148待实际退出回收。32K train18:45:14真实exit0，52580行/703561559序列tokens/691930835 assistant目标，27671 real+1padding pack，超长0；随后8K train子853807/ticks1179246973启动。18:46实际PID/ticks匹配、RSS561184768bytes、raw/effective30096752640/47276621824，原准入通过。controller data/posttrain/v5-full-reencoding-baselines-20261206-v1/controller_status.json，scratch同名；已启动源码/source_pins冻结，一个nice15/CUDA隐藏/OMP1 child，30秒RSS采样3GiB拒绝、非OS硬隔离。监督器9/.46s；联合连续供给14/.51s，四假设上界2169058854/1737797669.412/934975910/638009750，非完整记录可行/推荐/质量收益，不重复短记录跨阶段共享供给。tools/plan_supervision_token_budget.py和FULL_REENCODING_AND_SUPPLY_20261206.md详述。
 
-**源码/证据规则。** V5候选两父已结束，新全编码父仍活跃；仅在未被其source_pins绑定的文件内迭代；已合格历史源码与artifact留原SHA/capsule，不覆盖失败，不把新单测时间写成新全池。旧V4全输入/raw split/approved payload/all15证明只因实际字节包含而继承原scope；补集非语义真理。任何新worker启动后冻结自己的source_pins；PT保护391、原native在线CPU证明边界不变，GPU仍须真实完整PT链和资源交接。报告改export_posttrain_progress.py/export_pretrain_report.py及唯一索引，不手追加生成内容。
+**独立pack→原始来源（18:53启动）。** 新tools/audit_candidate_pack_origin.py，先完整内部二进制/标签/EOS/ID/窗口审计，再从原始V5 records完整重编码比较每个ID/顺序/input/label span、边界及每个source目标窗口。两个真实自洽payload+labels或mapping+自有SQL重绑反例可通过旧内部一致性范围，新来源检查拒绝；不把旧执行范围说成已做原始来源保真。当前14项2.68秒v2（v1 13项不累加）。tools/audit_posttrain_packs.py新增可选自身只读mmap页表驻留释放、默认旧逻辑不变；MADV_DONTNEED仅对读者映射，无POSIX_FADV_DONTNEED/系统回收请求，字节不变测试。新父854120/ticks1179295016，子854132/ticks1179295045，外层exec99515未退出；真实32K审计19:11:13完整PASS/exit0，52580原始记录/703561559序列tokens/691930835目标逐span/ordered ID/来源窗口一致；父等待8K编码，非全六阶段完成。18:53 RSS593588224/VmHWM784646144，原guard准入。状态data/posttrain/v5-full-pack-origin-audits-20261206-v1/controller_status.json；全部六stage/split顺序审计，只在各encoder真实exit0且SHA绑定后启动。与encoder合计两个重CPU worker，禁止再并发重测试/任务；14项及其bound_files/工具/core源码冻结，报告/docs可改。自然stage审计不是最终short-replay混合release。19:16实际8K编码同PID/ticks/RSS561270784仍推进，无错误；下次CPU轻量19:46；PT仍00:46，不提前轮询。
+
+**资源v16（19:19）。** 旧V4 family与V4/V5 near三个私有scratch DB的producer实际exit0，当前encoder/auditor活跃/排队输入与391保护inode均排除、无FD/maps/sidecar/别名；完整维护SHA、逐文件fsync+DONTNEED，驻留8176881664→0 bytes、字节/stat保留。维护前原守卫计算拒绝新准入，raw/effective16482611200/33662480384、under_oom=false；8K原worker运行，未另启未准入worker，无新OOM证据；之后raw/effective25794150400/42974019584，未改原门槛，不碰当前candidate packs/源JSONL/生产缓存，不把并发差额当单一因果。三个private DB无producer manifest摘要，维护SHA不是语义资格；禁止为核验再次读热。证据qualifications/closed-audit-index-cache-advice-20261206-v16.json。
+
+**报告/故障当前资格。** P059原Git a4e9374/f735b...旧auditor真实接受两个自洽重绑fixture，新origin实际拒绝且fixture字节不变。辅助helper首次glob重复匹配pytest current软链，预检exit1、尚无fixture哈希/审计；原helper/失败保留，v2排除软链且唯一绑定后成功（P054后续）。P060新增posttrain metrics列表多余括号导致实际入口SyntaxError，旧9项没编译该入口；修复并新增双exporter compile，当前7+3=10报告/维护控制，实际后训练CLI成功，旧9项不累加。原失败源capsule和回执保留；当前qualifications/pack-origin-report-controls-20261206-v3.json。
+
+**源码/证据规则。** V5候选两父已结束，新全编码与独立来源审计父仍活跃；仅在未被其source_pins绑定的文件内迭代；已合格历史源码与artifact留原SHA/capsule，不覆盖失败，不把新单测时间写成新全池。旧V4全输入/raw split/approved payload/all15证明只因实际字节包含而继承原scope；补集非语义真理。任何新worker启动后冻结自己的source_pins；PT保护391、原native在线CPU证明边界不变，GPU仍须真实完整PT链和资源交接。报告改export_posttrain_progress.py/export_pretrain_report.py及唯一索引，不手追加生成内容。
 
 资源v13：新入口pytest前因raw/effective少220577792bytes被原门槛拒绝，under_oom=false。最终SQL canary退出、published science DB不再为活跃/排队SQL输入且无FD/maps/sidecar/保护inode、完整SHA后，单文件缓存建议驻留44436283392→0，stat/字节保留；raw/effective随后58785427456/75965296640bytes，原准入恢复。不同于旧v12时published仍有consumer；资格随实际读取图变化，cgroup差额含并发，未触及活跃/生产缓存或降低门槛。
 

@@ -86,6 +86,14 @@
 - [全量编码CPU监督器退出/RSS/源码/计数控制](posttrain_encoding_supervisor_cpu_20261206_v1.json)。
 - [联合监督供给连续上界CPU反例（非完整记录配方）](posttrain_token_supply_bounds_cpu_20261206_v1.json)。
 - [V5跨阶段不重复、联合语言/任务/来源供给上界（假设情景）](posttrain_v5_joint_token_supply_bounds_20261206_v1.json)。
+- [原始对话到完整pack的来源保真/自洽重绑反例CPU控制](posttrain_pack_origin_cpu_20261206_v2.json)。
+- [V5六stage/split完整二进制及全部原始对话重编码审计进度](posttrain_v5_pack_origin_lane_20261206_v1.json)。
+- [V5已实际结束的完整来源/二进制审计（保留partial边界）](posttrain_v5_pack_origin_results_20261206_v1.json)。
+- [真实完成审计后私有scratch索引缓存建议（保留字节与原内存准入）](posttrain_closed_audit_index_cache_advice_20261206_v16.json)。
+- [P059实际历史Git源码对自洽重绑pack的接受及新原始来源拒绝](posttrain_p059_historical_pack_scope_negative_20261206_v2.json)。
+- [P059辅助复现脚本误匹配pytest current软链的预检失败](posttrain_p059_helper_alias_preflight_failure_20261206_v1.json)。
+- [P060新增后训练导出段落括号错误及既有测试覆盖缺口](posttrain_report_export_syntax_failure_20261206_v1.json)。
+- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261206_v3.json)。
 - [V5真实1626453条零关系/零未决组件实测](posttrain_v5_zero_component_full_20261206_v1.json)。
 - [旧审计器回答/许可改写漏检的实际合成反例（预期失败）](selected_family_fidelity_negative_20261206_v1.json)。
 - [新选中集全15类审计入口/严格零review控制（新版含历史子集）](posttrain_curated_all15_wrapper_cpu_20261206_v5.json)。

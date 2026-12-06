@@ -30,6 +30,8 @@ Parquet小输出batch不等于小内存。用真实最大row group及完整文�
 
 后训练行数占比不能替代监督目标权重。先用已审计元数据计算语言/任务/来源/长度联合供给，再全部重新编码对账；一个短样本跨两阶段分配时共享容量，不重复预算和真正重复replay分别声明。连续LP可诊断上界或供给矛盾，但可拆分一条回答，不能当完整记录可行或质量最优证明。完整记录选择与pack后仍需按实际assistant目标窗口重审；超过2^31的计数和游标不能用有符号32位保存。见[实际V5编码与供给](../../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。
 
+Pack的文件SHA、token/label/EOS一致及自有ID数据库集合一致，不能证明与原始选中记录相等。用同时重绑合法payload+labels、mapping+自有SQLite的变形反例验证，再从原始记录顺序重新编码，逐span核对输入/监督、ID、边界与source窗口。大只读mmap还需约束读者自身页表驻留；MADV_DONTNEED只针对当前读者映射，与向文件发送POSIX_FADV_DONTNEED回收请求分别记录，保留字节与实际VmHWM验证。见[pack来源审计](../../sft/docs/PACK_ORIGIN_AUDIT_20261206.md)。
+
 ## 模型、吞吐与八卡训练
 
 规模筛查先统一 global batch、真实数据、步骤与评测口径，再比较稳态 P10、显存、重试和质量。GPU utilization 不等于有效 MFU，短时峰值不能替代持续 canary。

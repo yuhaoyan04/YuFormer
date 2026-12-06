@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-12-06T18:52:00.735875+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tools/tests/test_candidate_pack_origin.py",
+    "--tb=short",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/candidate-pack-origin-controls-20261206-v2"
+  ],
+  "log_sha256": "c050579aacc18005946180307e0345cf6dfa15e03b8fdf4d8fa5fbe3197ba189",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 201229246464,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 45249888256,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 28070019072,
+    "under_oom": false,
+    "usage_bytes": 1921929977856,
+    "version": 1
+  },
+  "passed": 14,
+  "returncode": 0,
+  "scope": "Original-vs-packed source identity/order/payload/labels/windows and own read-only mmap PTE release; no shared page-cache eviction or production quality release. v2 supersedes v1 controls, never sum versions.",
+  "source_pins": {
+    "tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+    "tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9",
+    "tools/tests/test_candidate_pack_origin.py": "8fbe5130d9985c80f6bc3fda3567bc595a446b0856f7e398388ed8b72aed1f3c"
+  },
+  "status": "PASS_CANDIDATE_PACK_ORIGIN_CPU_CONTROLS"
+}

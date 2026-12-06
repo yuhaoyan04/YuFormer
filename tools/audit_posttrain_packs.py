@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import json
+import mmap
 from pathlib import Path
 import sqlite3
 import sys
@@ -16,7 +17,15 @@ sys.path.insert(0, str(ROOT/'sft/src'))
 from yuformer_sft.offline_dataset import PackedDataset, file_sha
 
 
-def audit(path):
+def release_read_pages(dataset):
+    # Clear only this reader's page-table residency. These are READ-ONLY mmap
+    # views; MADV_DONTNEED does not evict the shared file page cache or rewrite
+    # any bytes. Never use POSIX_FADV_DONTNEED on an active input here.
+    for array in (dataset.tokens, dataset.targets):
+        array._mmap.madvise(mmap.MADV_DONTNEED)
+
+
+def audit(path, *, release_mmap_pages=False):
     dataset = PackedDataset(path)  # independently rehash all four binary files
     m = dataset.manifest
     if m['status'] != 'PACKED_CANDIDATE_NOT_TRAINING_RELEASE':
@@ -58,6 +67,8 @@ def audit(path):
                 if np.any(tokens[local] != m['padding_id']) or list(bounds) != [0, width]:
                     raise ValueError('invalid padding-only pack')
                 counts['padding_packs'] += 1
+        if release_mmap_pages:
+            release_read_pages(dataset)
     for key in ('assistant_targets', 'real_tokens', 'real_packs', 'padding_packs', 'records'):
         if counts[key] != m['counts'][key]:
             raise ValueError('actual packed count differs: '+key)

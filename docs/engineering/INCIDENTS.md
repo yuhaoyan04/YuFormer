@@ -44,6 +44,8 @@
 | P036 | posttrain_near_review | 近重复哈希碰撞、数学表示归一化与预算截断的审查边界 | GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING |
 | P037 | repository_document_generation | 半日导出覆盖手工追加的后训练实验索引 | FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS |
 | P038 | rl_reward_source_variants | prompt唯一键遗漏测试与判定变体 | SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING |
+| P059 | sft_pack_source_identity | pack内部一致性及自有ID数据库未独立绑定原始选中对话 | CPU_ORIGIN_CONTROLS_AND_REAL_32K_TRAIN_PASS_OTHER_SPLITS_PENDING |
+| P060 | report_generation | 新增后训练指标列表多余括号，旧测试未编译实际导出入口 | FIXED_DUAL_EXPORTER_COMPILE_AND_ACTUAL_EXPORT_PASS |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -919,3 +921,37 @@ component24项.61秒通过（旧22+两新实际整链路）。由于完整module
 证据：[原真实两失败](../../report/metrics/posttrain_component_zero_edge_negative_20261206_v2.json)、[当前24项](../../report/metrics/posttrain_component_review_cpu_20261206_v2.json)、[严格V5子集](../../sft/docs/REVIEW_PRUNED_CANDIDATES_20261206.md)。
 
 P058真实全量后续（17:39UTC）：V5完整1626453条、2277512候选pair复核，无review关系/未决成员；component完整扫描后显式零组件/跨split/跨branch，实际子/父exit0。独立byte-subset早已完整排除8145，新契约17:27/重盘点17:30均PASS。新源码零分支真实复验完成，原setup错误/2 FAILED不回写；不宣称词面规则穷尽语义或token配方/pack/GPU已合格。
+
+
+## P059 Pack内部一致性证明不能代替原始选中对话保真
+
+**症状/证据：** 实际合成pack同时重绑合法assistant token+label与二进制SHA，或同时重绑mapping sample ID+producer自有SQLite ID与audit文件SHA，内部accounting默认路径仍通过。新增控制真实调用内部审计并断言通过，再验证新原始来源检查拒绝。未发现实际V5产物被改写；旧内部审计回执保留其原范围与执行源码。
+
+**根因：** pack二进制、mapping、窗口和自有ID数据库均由同一producer生成，内部相等无法独立证明等于原始curated记录。来源归属证明和内部几何证明需要分别执行，不能从“source ID index”名称推断原始内容已比较。
+
+**修复/当前边界：** 新auditor重新读取原始V5自然stage/split，逐条最终tokenizer编码，与所有packed ID/顺序/input/label span、边界、EOS/padding及每个来源监督窗口精确比较；原始cohort SHA、全pack/audit文件SHA与扫描前后stat绑定。14项2.68秒v2控制通过，旧v1的13项不累加。真实全六split独立审计已启动，32K train首先执行，尚不能称全部完成或最终release。共享的是已冻结chat编码定义，不宣称第二套tokenizer实现。最终32K带short-replay的混合仍需新recipe identity和原始记录迭代器。
+
+**内存预防：** 大型只读mmap顺序扫描可能累积读者RSS；内部审计新增可选自身mmap页表驻留释放，来源扫描同样每256 pack释放自身映射驻留。无POSIX_FADV_DONTNEED文件缓存回收请求或系统drop_caches，测试核对全部字节不变，实际worker早期VmHWM784646144bytes。此为预防性处理，没有在本次声称已发生OOM；全程外层30秒VmHWM采样3GiB拒绝。
+
+**可复用规则：** 用自洽重绑反例验证“内部一致”和“独立来源相等”的边界；完整输入与监督span、身份、窗口都从原记录重建。实际执行范围和CPU控制范围分别记录，原始payload相等不等于科学正确或模型能力。
+
+证据：[14项控制](../../report/metrics/posttrain_pack_origin_cpu_20261206_v2.json)、[实际审计队列](../../report/metrics/posttrain_v5_pack_origin_lane_20261206_v1.json)、[已结束结果集合](../../report/metrics/posttrain_v5_pack_origin_results_20261206_v1.json)、[原始来源审计说明](../../sft/docs/PACK_ORIGIN_AUDIT_20261206.md)。
+
+
+P059实际后续（19:11UTC）：自然32K train的完整二进制accounting及原始52580条重新编码审计真实exit0，703561559序列tokens/691930835 assistant目标，所有ID/顺序/input/labels/边界/来源窗口一致。六split尚有其余阶段等待8K编码或独立审计，不能把这一项写成整套PASS。运行期间已采样VmHWM最大784646144bytes，采样及进程计数不等于退出时独立全程峰值测量。
+
+P031 v16后续（19:19UTC）：全编码持续写新基线资产，维护前原守卫计算已拒绝新准入，raw/effective16482611200/33662480384bytes、under_oom=false；当时8K编码已在运行，后续尚无上游终态，不另启未准入worker。无新OOM证据。确认实际exit0的旧V4 family和V4/V5 near三个producer已退出，三个自有临时SQLite不为当前全编码/来源审计活跃或排队输入，无FD/maps/sidecar/别名/391保护inode，完整维护SHA后逐文件fsync+DONTNEED；驻留4964245504+1614479360+1598156800=8176881664bytes→0，字节/stat保留。新raw/effective25794150400/42974019584，原门槛未变；并发差额不当因果证明。private索引无producer manifest摘要，维护SHA只证明维护时稳定身份，不冒充数据正确性。不重新读热已冷却索引作核验，原始JSONL、当前candidate packs和生产缓存均排除。见[维护回执](../../report/metrics/posttrain_closed_audit_index_cache_advice_20261206_v16.json)。
+
+
+P059历史原实现实际复验：从Git a4e93748dd6cf54851e5e0761662cf080d1231fe提取原auditor，精确SHA f735b00c615be2fb43c91f78b45efadcd3ad2ce7f1b03a0cdf1d7f97e7d75d11；原默认内部审计对两个真实重绑fixture均PASS，当前origin对payload/ID分别拒绝，所有fixture字节前后未变。源Git对象、私有源码capsule、fixture SHA及helper SHA可复现，非仅推理旧版应当失败。
+
+P054辅助命令后续：初次P059历史复现helper的glob同时选中pytest numbered目录与current软链，唯一性预检AssertionError/exit1，尚未开始任何fixture哈希或legacy/current审计，只复制了绑定的旧源码capsule。原helper/失败回执保留；v2拒绝软链、限定scratch内正规目录并要求唯一匹配，复用旧capsule精确SHA后实际两例成功。辅助预检失败不归为编码器/来源审计失败，不隐藏重试或降低真实数据守卫。证据：[历史反例](../../report/metrics/posttrain_p059_historical_pack_scope_negative_20261206_v2.json)、[辅助失败](../../report/metrics/posttrain_p059_helper_alias_preflight_failure_20261206_v1.json)。
+
+
+## P060 后训练报告导出列表括号错误与入口覆盖缺口
+
+**症状/证据：** 扩展原始来源审计的public metrics列表时多写一个右括号，实际执行export_posttrain_progress.py报SyntaxError/exit1；编译阶段退出，未执行任何报告写入或触及训练/数据worker。此前6项pretrain导出测试+3项维护测试虽通过，但未编译/执行这个posttrain入口，不能把9项结果当其语法资格。失败源码精确capsule/摘要及原9项回执保留。
+
+**修复与验证：** 删除多余括号，在报告套件加入同时编译两个真实exporter的用例；当前7项导出+3项维护共10项，历史9项不累加。修复后实际后训练CLI在全部本地真实证据上成功导出，当前32K来源审计1/6与8K编码进度保持partial，未伪称整套完成；pretrain导出继续只消费原12:46复核，不新增训练轮询。见[原失败](../../report/metrics/posttrain_report_export_syntax_failure_20261206_v1.json)、[当前控制](../../report/metrics/posttrain_report_generation_controls_20261206_v3.json)。
+
+**可复用规则：** 按真实入口验证语法/import/实际执行，而非从邻近模块的测试总数推断覆盖。保存失败及其源码版本；报告代码修复不得更改运行数据、冻结训练参数或把旧测试时间改成新资格。

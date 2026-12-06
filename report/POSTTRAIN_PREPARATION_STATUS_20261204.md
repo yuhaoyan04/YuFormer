@@ -1,6 +1,10 @@
-# 后训练并行准备进度（2026-12-04）
+# 后训练并行准备进度
 
-采样时间：2026-12-06T18:34:07.513039+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T19:28:31.540812+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+
+当前候选为V5：1626453条，完整原字节子集/契约/来源题族与15类参考、剪除后零词面关系检查已完成；最终配方、数据release及GPU SFT/RL尚未准入。
+全SFT编码：RUNNING_CPU_FULL_REENCODING_NOT_TRAINING_RELEASE，当前8k_train；独立原始来源pack审计已完成1/6。下面旧attempt及历史控制保留原执行范围，不能覆盖本次实际进度。
+
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -218,9 +222,15 @@ V5候选完整实测汇总：ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND
 
 V5当前SFT train1597636行/2169058854assistant目标元数据；zh标签条件4.310514%（8K6.005502%/32K0.692068%）、code标签7.346618%。只是按整条记录标签条件加总，非精确中文/代码token；5%/10%情景不当冻结配方或质量收益。
 
-V5全部SFT重新编码/自然stage基线：RUNNING_CPU_FULL_REENCODING_NOT_TRAINING_RELEASE，观测2026-12-06T18:34:02.287793+00:00、当前32k_train。一个CPU worker，nice15/CUDA隐藏/OMP1、原内存守卫及3GiB RSS上限；真实逐条校验token和assistant目标，六个stage/split顺序执行。已结束阶段{"32k_train": "RUNNING"}。8对齐仅为候选资产，不是正式训练batch配方；自然32K未混短回放。
+V5全部SFT重新编码/自然stage基线：RUNNING_CPU_FULL_REENCODING_NOT_TRAINING_RELEASE，观测2026-12-06T19:28:23.518914+00:00、当前8k_train。一个CPU worker，nice15/CUDA隐藏/OMP1、原内存守卫及3GiB RSS上限；真实逐条校验token和assistant目标，六个stage/split顺序执行。已结束阶段{"32k_train": "PASS_FULL_REENCODING_CANDIDATE_NOT_RELEASE", "8k_train": "RUNNING"}。8对齐仅为候选资产，不是正式训练batch配方；自然32K未混短回放。
 
 V5联合监督供给诊断：{"natural_pools_no_replay_diagnostic": 2169058854.0, "phase80_20_short25_supply_only_diagnostic": 1737797669.412, "zh10_code15_task_floors_source35_diagnostic": 934975910.0, "zh10_code20_task_floors_source35_diagnostic": 638009750.0}。使用实际train元数据分组、短样本跨两阶段共享不重复供给、每阶段语言/任务及source约束。连续LP可拆开一条对话，故只给数学上界，不证明完整记录可行、科学真伪、精确中文token或质量收益；80/20、25%及各下限均是假设情景，未冻结。见[编码与联合供给](../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。
+
+V5原始对话→pack全span独立审计：WAIT_ACTUAL_ENCODER_STAGE_EXIT0_OR_ORIGINAL_MEMORY_GUARD，2026-12-06T19:28:15.754199+00:00、当前8k_train；实际完成1/6。内部SHA/自有ID数据库一致之外，从原始完整对话重新编码，核对所有ID/顺序/token/labels/边界及每个source目标窗口。新增14项CPU控制2.68秒含两个自洽重绑反例，原13项不累加；读者自身只读mmap页表驻留释放，无全局文件缓存回收请求。见[来源审计](../sft/docs/PACK_ORIGIN_AUDIT_20261206.md)。
+
+v16闭合私有审计索引缓存维护：三个实际exit0的family/near producer、旧临时SQLite不在当前encoder/原始来源审计活跃及排队输入中，无FD/maps/sidecar/别名/391保护inode。完整维护SHA后逐文件fsync+DONTNEED，驻留8176881664→0bytes，字节/stat保留；原raw16GiB/effective32GiB准入未变。维护前守卫计算admitted=False、raw/effective=16482611200/33662480384bytes，under_oom=False；未启动未准入新heavy child。维护后原准入恢复；维护稳定身份不等于私有DB内容语义资格，cgroup变化含并发。
+
+P059历史源码实证：从Git a4e9374读取原内部pack审计精确SHA f735b00c615be2fb43c91f78b45efadcd3ad2ce7f1b03a0cdf1d7f97e7d75d11，实际执行两个自洽重绑小样本均通过，当前原始来源检查均拒绝；所有fixture字节核验未变。初次辅助helper把pytest numbered目录和current软链重复匹配，在任何fixture哈希/审计前预检失败；原helper/失败保留，v2显式拒绝软链且唯一匹配后成功。不冒称实际候选遭改写或额外单测数量。
 
 P055负对照：EXPECTED_SELECTED_FIDELITY_COUNTEREXAMPLES_REPRODUCED，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。
 

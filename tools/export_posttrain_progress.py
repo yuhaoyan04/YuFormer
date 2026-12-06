@@ -167,6 +167,20 @@ def main(args):
     encoding_controls=snapshot('qualifications/encoding-baseline-supervisor-controls-20261206-v1.json')
     token_bound_controls=snapshot('qualifications/supervision-token-budget-controls-20261206-v1.json')
     token_supply_bounds=snapshot('qualifications/v5-joint-supervision-supply-bounds-20261206-v1.json')
+    pack_origin_controls=snapshot('qualifications/candidate-pack-origin-controls-20261206-v2.json')
+    pack_origin_lane=snapshot('v5-full-pack-origin-audits-20261206-v1/controller_status.json')
+    closed_audit_index_advice=snapshot('qualifications/closed-audit-index-cache-advice-20261206-v16.json')
+    pack_scope_negative=snapshot('qualifications/p059-historical-pack-scope-negative-20261206-v2.json')
+    pack_negative_helper_failure=snapshot('qualifications/p059-negative-helper-glob-preflight-20261206-v1.json')
+    report_syntax_failure=snapshot('qualifications/pack-origin-report-export-syntax-failure-20261206-v1.json')
+    current_report_controls=snapshot('qualifications/pack-origin-report-controls-20261206-v3.json')
+    pack_origin_results={}
+    if pack_origin_lane:
+        for stage,entry in pack_origin_lane.get('stages',{}).items():
+            if entry['status']=='PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE' and entry.get('returncode')==0:
+                path=base/'v5-full-pack-origin-audits-20261206-v1'/(stage+'.audit.json')
+                if sha(path)!=entry['artifact_sha256']:raise ValueError('completed pack-origin result changed')
+                pack_origin_results[stage]=json.loads(path.read_text())
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -185,7 +199,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds,pack_origin_controls):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -270,6 +284,13 @@ def main(args):
         'v5_full_reencoding_supervisor_cpu_controls':encoding_controls,
         'v5_fractional_token_budget_cpu_controls':token_bound_controls,
         'v5_joint_fractional_token_supply_bounds':token_supply_bounds,
+        'v5_pack_origin_cpu_controls':pack_origin_controls,'v5_pack_origin_audit_lane':pack_origin_lane,
+        'v5_completed_full_pack_origin_results':pack_origin_results,
+        'closed_completed_audit_index_cache_advice':closed_audit_index_advice,
+        'p059_historical_pack_scope_counterexamples':pack_scope_negative,
+        'p059_negative_helper_preflight_failure':pack_negative_helper_failure,
+        'p060_report_export_syntax_failure':report_syntax_failure,
+        'current_report_and_maintenance_controls':current_report_controls,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -308,7 +329,18 @@ def main(args):
     for name, value in [('posttrain_v5_full_reencoding_baselines_20261206_v1',encoding_baselines),
                         ('posttrain_encoding_supervisor_cpu_20261206_v1',encoding_controls),
                         ('posttrain_token_supply_bounds_cpu_20261206_v1',token_bound_controls),
-                        ('posttrain_v5_joint_token_supply_bounds_20261206_v1',token_supply_bounds)]:
+                        ('posttrain_v5_joint_token_supply_bounds_20261206_v1',token_supply_bounds),
+                        ('posttrain_pack_origin_cpu_20261206_v2',pack_origin_controls),
+                        ('posttrain_v5_pack_origin_lane_20261206_v1',pack_origin_lane),
+                        ('posttrain_closed_audit_index_cache_advice_20261206_v16',closed_audit_index_advice),
+                        ('posttrain_p059_historical_pack_scope_negative_20261206_v2',pack_scope_negative),
+                        ('posttrain_p059_helper_alias_preflight_failure_20261206_v1',pack_negative_helper_failure),
+                        ('posttrain_report_export_syntax_failure_20261206_v1',report_syntax_failure),
+                        ('posttrain_report_generation_controls_20261206_v3',current_report_controls),
+                        ('posttrain_v5_pack_origin_results_20261206_v1',{
+                            'checked_at':datetime.now(timezone.utc).isoformat(),
+                            'status':'ALL_SIX_ORIGIN_AUDITS_COMPLETE_NOT_RECIPE_OR_RELEASE' if len(pack_origin_results)==6 else 'PARTIAL_ORIGIN_AUDITS_NOT_COMPLETE_OR_RELEASE',
+                            'completed_stages':len(pack_origin_results),'expected_stages':6,'results':pack_origin_results})]:
         if value:(ROOT/'report/metrics'/(name+'.json')).write_text(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     passed=sum(a['completed'] for a in acquisitions);total=sum(a['total'] for a in acquisitions)
@@ -439,6 +471,9 @@ def main(args):
         lines += ['',f"V5当前SFT train{v5_target_analysis['sft_train_rows']}行/{v5_target_analysis['sft_train_assistant_targets']}assistant目标元数据；zh标签条件{language['assistant_target_share_percent']:.6f}%（8K{stages['8k']['zh_tag_conditioned_target_share_percent']:.6f}%/32K{stages['32k']['zh_tag_conditioned_target_share_percent']:.6f}%）、code标签{code['assistant_target_share_percent']:.6f}%。只是按整条记录标签条件加总，非精确中文/代码token；5%/10%情景不当冻结配方或质量收益。"]
     if encoding_baselines:lines += ['',f"V5全部SFT重新编码/自然stage基线：{encoding_baselines['status']}，观测{encoding_baselines.get('updated_at')}、当前{encoding_baselines.get('current_stage')}。一个CPU worker，nice15/CUDA隐藏/OMP1、原内存守卫及3GiB RSS上限；真实逐条校验token和assistant目标，六个stage/split顺序执行。已结束阶段{json.dumps({k:v['status'] for k,v in encoding_baselines.get('stages',{}).items()},sort_keys=True)}。8对齐仅为候选资产，不是正式训练batch配方；自然32K未混短回放。"]
     if token_supply_bounds:lines += ['',f"V5联合监督供给诊断：{json.dumps({r['name']:round(r['maximum_total_assistant_targets'],3) for r in token_supply_bounds['results']},sort_keys=True)}。使用实际train元数据分组、短样本跨两阶段共享不重复供给、每阶段语言/任务及source约束。连续LP可拆开一条对话，故只给数学上界，不证明完整记录可行、科学真伪、精确中文token或质量收益；80/20、25%及各下限均是假设情景，未冻结。见[编码与联合供给](../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。"]
+    if pack_origin_lane:lines += ['',f"V5原始对话→pack全span独立审计：{pack_origin_lane['status']}，{pack_origin_lane.get('updated_at')}、当前{pack_origin_lane.get('current_stage')}；实际完成{len(pack_origin_results)}/6。内部SHA/自有ID数据库一致之外，从原始完整对话重新编码，核对所有ID/顺序/token/labels/边界及每个source目标窗口。新增14项CPU控制2.68秒含两个自洽重绑反例，原13项不累加；读者自身只读mmap页表驻留释放，无全局文件缓存回收请求。见[来源审计](../sft/docs/PACK_ORIGIN_AUDIT_20261206.md)。"]
+    if closed_audit_index_advice:lines += ['',f"v16闭合私有审计索引缓存维护：三个实际exit0的family/near producer、旧临时SQLite不在当前encoder/原始来源审计活跃及排队输入中，无FD/maps/sidecar/别名/391保护inode。完整维护SHA后逐文件fsync+DONTNEED，驻留{sum(t['resident_bytes_before'] for t in closed_audit_index_advice['targets'])}→{sum(t['resident_bytes_after'] for t in closed_audit_index_advice['targets'])}bytes，字节/stat保留；原raw16GiB/effective32GiB准入未变。维护前守卫计算admitted={closed_audit_index_advice['memory_before_hash']['admitted']}、raw/effective={closed_audit_index_advice['memory_before_hash']['raw_headroom_bytes']}/{closed_audit_index_advice['memory_before_hash']['effective_headroom_bytes']}bytes，under_oom={closed_audit_index_advice['memory_before_hash']['under_oom']}；未启动未准入新heavy child。维护后原准入恢复；维护稳定身份不等于私有DB内容语义资格，cgroup变化含并发。"]
+    if pack_scope_negative:lines += ['',"P059历史源码实证：从Git a4e9374读取原内部pack审计精确SHA f735b00c615be2fb43c91f78b45efadcd3ad2ce7f1b03a0cdf1d7f97e7d75d11，实际执行两个自洽重绑小样本均通过，当前原始来源检查均拒绝；所有fixture字节核验未变。初次辅助helper把pytest numbered目录和current软链重复匹配，在任何fixture哈希/审计前预检失败；原helper/失败保留，v2显式拒绝软链且唯一匹配后成功。不冒称实际候选遭改写或额外单测数量。"]
     if selected_fidelity_negative:lines += ['',f"P055负对照：{selected_fidelity_negative['status']}，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。"]
     if review_stage_controls:lines += ['',f"后续只读诊断调度{review_stage_controls['passed']}项/{review_stage_controls['pytest_seconds']}秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。"]
     if new_near_component_lane and new_supervision_lane:lines += ['',f"V4新诊断队列：near/component={new_near_component_lane['status']}（{new_near_component_lane.get('updated_at')}）；supervision={new_supervision_lane['status']}（{new_supervision_lane.get('updated_at')}）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。"]
@@ -449,6 +484,11 @@ def main(args):
     if cache_helper_preflight_failure:lines += ['',"P056：首次缓存维护helper假设终态controller含command，实际argv在独立launch receipt，KeyError在目标哈希/fsync/缓存建议前退出。保留失败helper与回执，新v15绑定launch PID/ticks、资格、launcher及终态result SHA后才使用路径。无训练/文件内容修改，不隐藏辅助脚本失败。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
+    lines[0]='# 后训练并行准备进度'
+    if v5_complete_candidate_checks:
+        current=['',f"当前候选为V5：{v5_complete_candidate_checks['rows']}条，完整原字节子集/契约/来源题族与15类参考、剪除后零词面关系检查已完成；最终配方、数据release及GPU SFT/RL尚未准入。"]
+        if encoding_baselines:current += [f"全SFT编码：{encoding_baselines['status']}，当前{encoding_baselines.get('current_stage')}；独立原始来源pack审计已完成{len(pack_origin_results)}/6。下面旧attempt及历史控制保留原执行范围，不能覆盖本次实际进度。"]
+        lines[3:3]=current+['']
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')
     index=ROOT/'report/metrics/README.md'
     if index.exists():

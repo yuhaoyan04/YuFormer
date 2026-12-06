@@ -1,0 +1,125 @@
+{
+  "current_stage": "8k_train",
+  "high_water_rss_bytes": 18206720,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 205676040192,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 39960768512,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 22780899328,
+    "under_oom": false,
+    "usage_bytes": 1927219097600,
+    "version": 1
+  },
+  "pid": 854120,
+  "process_start_ticks": 1179295016,
+  "producer_controller": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-reencoding-baselines-20261206-v1/controller_status.json",
+  "rss_bytes": 17047552,
+  "scope": "One CPU audit child; parallel with at most one candidate encoder. Full original-source reencoding vs exact binary payload/labels/IDs/order/windows, original memory admission and 3GiB worker VmHWM sampling. No recipe, semantic quality or GPU release; own read-only mmap PTEs released, no global page-cache eviction request.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/candidate-pack-origin-controls-20261206-v2.json": "c94252d6b397116dedd2d98a085bde53d24e94f46343856c74eb4244e0c271f6",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/v5_full_reencoding_baselines_20261206_v1.json": "fe2711631225afbbcdbd59f9b0823deca4e0fbca88ae79c281925d8d4ca70599",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9",
+    "/opt/yuformer-build/run_v5_full_pack_origin_audits_20261206_v1.py": "8a3c56951298362df052d11fd1fe7f4fc4376f033d47854b7ddbd36cc0f5d66e"
+  },
+  "stages": {
+    "32k_train": {
+      "artifact_sha256": "802c0bbe342424c5634ab5b320c354341130dfb69c08c193c140256fd23d3e89",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/audit_candidate_pack_origin.py",
+        "--manifest",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train/manifest.json",
+        "--corpus",
+        "data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/32k_train.audit.json"
+      ],
+      "completed_at": "2026-12-06T19:11:13.754610+00:00",
+      "counts": {
+        "assistant_targets": 691930835,
+        "real_tokens": 703561559,
+        "records": 52580
+      },
+      "high_water_rss_bytes": 12288,
+      "observation": {
+        "high_water_rss_bytes": 784646144,
+        "pid": 854132,
+        "process_start_ticks": 1179295045,
+        "rss_bytes": 617717760,
+        "system_ticks": 738,
+        "user_ticks": 104613
+      },
+      "pid": 854132,
+      "process_start_ticks": 1179295045,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T18:53:15.430147+00:00",
+      "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
+      "system_ticks": 0,
+      "user_ticks": 0
+    }
+  },
+  "started_at": "2026-12-06T18:53:15.336906+00:00",
+  "status": "WAIT_ACTUAL_ENCODER_STAGE_EXIT0_OR_ORIGINAL_MEMORY_GUARD",
+  "system_ticks": 2,
+  "updated_at": "2026-12-06T19:28:15.754199+00:00",
+  "upstream_stage_proof": {
+    "command": [
+      "/opt/yuformer-torchtitan/bin/python",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/materialize_curated_packs.py",
+      "--corpus",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+      "--tokenizer",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+      "--stage",
+      "32k",
+      "--split",
+      "train",
+      "--seq-len",
+      "32768",
+      "--alignment-packs",
+      "8",
+      "--out",
+      "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train"
+    ],
+    "completed_at": "2026-12-06T18:45:14.607106+00:00",
+    "counts": {
+      "assistant_targets": 691930835,
+      "overlength_records": 0,
+      "padding_packs": 1,
+      "real_packs": 27671,
+      "real_tokens": 703561559,
+      "records": 52580
+    },
+    "manifest": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train/manifest.json",
+    "manifest_sha256": "a480f1990cbd7241344cfba44b50a3a1a850dd7e969e86c25c6019e80a65580c",
+    "observation": {
+      "pid": 852658,
+      "process_start_ticks": 1179131536,
+      "rss_bytes": 569786368,
+      "system_ticks": 687,
+      "user_ticks": 113663
+    },
+    "pid": 852658,
+    "process_start_ticks": 1179131536,
+    "returncode": 0,
+    "rss_bytes": 12288,
+    "started_at": "2026-12-06T18:26:00.345627+00:00",
+    "status": "PASS_FULL_REENCODING_CANDIDATE_NOT_RELEASE",
+    "system_ticks": 0,
+    "user_ticks": 0
+  },
+  "user_ticks": 4
+}

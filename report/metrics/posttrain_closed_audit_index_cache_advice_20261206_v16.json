@@ -1,0 +1,123 @@
+{
+  "active_controller_observations": [
+    {
+      "current_stage": "8k_train",
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-reencoding-baselines-20261206-v1/controller_status.json",
+      "status": "RUNNING_CPU_FULL_REENCODING_NOT_TRAINING_RELEASE",
+      "updated_at": "2026-12-06T19:19:21.591481+00:00"
+    },
+    {
+      "current_stage": "8k_train",
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/controller_status.json",
+      "status": "WAIT_ACTUAL_ENCODER_STAGE_EXIT0_OR_ORIGINAL_MEMORY_GUARD",
+      "updated_at": "2026-12-06T19:19:14.706736+00:00"
+    }
+  ],
+  "checked_at": "2026-12-06T19:19:50.481119+00:00",
+  "consumer_source_pins": {
+    "sft/scripts/materialize_curated_packs.py": "96f966df5c246e7d8f822d073ccc7c4c52ef02013b41084c2f543afe62f20ba8",
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+    "tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9"
+  },
+  "excluded_active_and_planned_paths": 518,
+  "excluded_roots": [
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+    "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1"
+  ],
+  "helper_sha256": "a1e813f18d9ec8d8150f1b5e7537fa90f1d6910447343120467bd40876fd96e3",
+  "memory_after": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 202875711488,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 42974019584,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 25794150400,
+    "under_oom": false,
+    "usage_bytes": 1924205846528,
+    "version": 1
+  },
+  "memory_before_hash": {
+    "admitted": false,
+    "clean_inactive_file_bytes": 203885416448,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 33662480384,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 16482611200,
+    "under_oom": false,
+    "usage_bytes": 1933517385728,
+    "version": 1
+  },
+  "protected_inputs": 391,
+  "scope": "Three actual completed exit0 producers own internal scratch indexes, not referenced by active/planned encoder/origin-audit inputs. All output JSONLs, candidate baseline packs and 391 protected inodes excluded; no FD/maps/sidecars/aliases. New whole-file maintenance SHA before per-file fsync+POSIX_FADV_DONTNEED, stat/bytes preserved, no post-advice rehash. Producer did not publish a private-index manifest digest; this is stable maintenance identity only, not semantic correctness. No active/pretrain cache, system drop_caches, signals or memory threshold changes; memory deltas include concurrent work.",
+  "status": "COMPLETED_THREE_OWNED_CLOSED_AUDIT_INDEX_CACHE_ADVICE_BYTES_RETAINED",
+  "targets": [
+    {
+      "before_stat": [
+        193,
+        39257926,
+        4964245504,
+        1796574035254015373,
+        1796574035254015373
+      ],
+      "file": "/opt/yuformer-posttrain-scratch/v4-selected-audits-20261206-v3/family/family_payload_audit.sqlite",
+      "file_sha256": "fb4546ac3f1e51baf0905ceb460491e318a8e93cfe0b2a03a43e5bdc8a149d6c",
+      "producer_exitcode": 0,
+      "producer_pid": 847107,
+      "producer_start_ticks": 1178164397,
+      "resident_bytes_after": 0,
+      "resident_bytes_before": 4964245504,
+      "resident_bytes_initial": 4964241408,
+      "source_controller": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json",
+      "source_controller_sha256": "f362e8845c50c6364b62c2f189d2b892424bc29f31479ad92e541c9ba20e172a",
+      "source_result": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-v4-family-audit-20261206-v2/family_audit_status.json",
+      "source_result_sha256": "050b58e54ad442ddd13aa5ae0ba93de1bfd013ac783c99943dd809a96d6361c7",
+      "stat_unchanged": true
+    },
+    {
+      "before_stat": [
+        193,
+        39257928,
+        1614479360,
+        1796575694227054953,
+        1796575694227054953
+      ],
+      "file": "/opt/yuformer-posttrain-scratch/v4-near-review-20261206-v2/lexical_index.sqlite",
+      "file_sha256": "c8f4e14e3aae16aca9909af0ac04053096895c91532f1ba5e1f0ee9e42a8a2cf",
+      "producer_exitcode": 0,
+      "producer_pid": 848253,
+      "producer_start_ticks": 1178381472,
+      "resident_bytes_after": 0,
+      "resident_bytes_before": 1614479360,
+      "resident_bytes_initial": 1614479360,
+      "source_controller": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v4-near-components-20261206-v2/controller_status.json",
+      "source_controller_sha256": "fec31f22abb3ae362bee57ffc0aa165df2e71a27043f39239f5089a5db4b5962",
+      "source_result": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v4-near-review-20261206-v2/near_review_status.json",
+      "source_result_sha256": "28478e17e4550c271942741b029a0f6cf9eecaf0e6b69756a5be2755fb620e88",
+      "stat_unchanged": true
+    },
+    {
+      "before_stat": [
+        193,
+        39292285,
+        1598156800,
+        1796578689718910736,
+        1796578689718910736
+      ],
+      "file": "/opt/yuformer-posttrain-scratch/v5-near-component-recheck-20261206-v1/near/lexical_index.sqlite",
+      "file_sha256": "6537af19f2a22e0cac1ae0d7e7adc87459fb8c7df1d6e92ac661c86e5c60901d",
+      "producer_exitcode": 0,
+      "producer_pid": 850060,
+      "producer_start_ticks": 1178683733,
+      "resident_bytes_after": 0,
+      "resident_bytes_before": 1598156800,
+      "resident_bytes_initial": 1598156800,
+      "source_controller": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-near-component-recheck-20261206-v1/controller_status.json",
+      "source_controller_sha256": "16be5aaf9082f98d9f980d5fcc33ccde04a3a3bde9e278e4ba7347338f85796d",
+      "source_result": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-near-review-20261206-v1/near_review_status.json",
+      "source_result_sha256": "39a2cf8e05bb4f7c6a86d027ab2949fa8d6f73628e042a604b844df9d02619a1",
+      "stat_unchanged": true
+    }
+  ]
+}

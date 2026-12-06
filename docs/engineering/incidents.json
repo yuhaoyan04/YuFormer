@@ -1579,6 +1579,40 @@
         "sft/docs/REVIEW_PRUNED_CANDIDATES_20261206.md",
         "report/metrics/posttrain_v5_zero_component_full_20261206_v1.json"
       ]
+    },
+    {
+      "id": "P059",
+      "stage": "sft_pack_source_identity",
+      "title": "Pack内部一致性和自有ID数据库未独立证明原始对话保真",
+      "status": "CPU_ORIGIN_CONTROLS_PASS_REAL_32K_TRAIN_PASS_OTHER_SPLITS_PENDING",
+      "symptom": "真实合成payload+labels/文件SHA或mapping+自有SQLite ID/audit SHA同时重绑后，内部accounting仍PASS；新原始来源比较拒绝。没有实际V5被改写证据。",
+      "root_cause": "所有内部资产由同一producer生成，自洽不蕴含与原始curated记录相等；旧内部检查证明范围不能扩大解释。",
+      "action": "新完整原始记录重编码与逐ID/顺序/input/label span/边界/source目标窗口比较，绑定原始与输出SHA及stat；自身read-only mmap PTE释放约束读者RSS，不向全局文件缓存发送回收请求。",
+      "validation": "14项2.68秒v2 CPU通过。真实32K train于19:11 exit0，全部52580原始记录/703561559序列tokens/691930835监督目标及ordered spans/source窗口一致；其余五阶段等待/执行，非六split完成或最终训练/GPU release。已采样VmHWM784646144bytes非独立全程峰值。 另从Git a4e9374读取精确旧auditor并实际执行两个自洽fixture均PASS，新origin均拒绝，字节未变；初次helper因pytest current软链唯一匹配预检失败，v2排除软链后成功，失败保留。",
+      "reusable_rule": "内部accounting与独立来源保真分别验证；用自洽重绑反例核对原始records到完整packed span及监督窗口，保留旧执行范围和新实际完成边界。",
+      "evidence": [
+        "report/metrics/posttrain_pack_origin_cpu_20261206_v2.json",
+        "report/metrics/posttrain_v5_pack_origin_lane_20261206_v1.json",
+        "report/metrics/posttrain_v5_pack_origin_results_20261206_v1.json",
+        "sft/docs/PACK_ORIGIN_AUDIT_20261206.md",
+        "report/metrics/posttrain_p059_historical_pack_scope_negative_20261206_v2.json",
+        "report/metrics/posttrain_p059_helper_alias_preflight_failure_20261206_v1.json"
+      ]
+    },
+    {
+      "id": "P060",
+      "stage": "report_generation",
+      "title": "后训练导出metrics列表多余右括号且旧测试未覆盖入口",
+      "status": "FIXED_DUAL_EXPORTER_COMPILE_AND_ACTUAL_EXPORT_PASS",
+      "symptom": "实际posttrain CLI SyntaxError/exit1，旧6项pretrain export+3项maintenance仍PASS；未执行报告写入或触及训练/数据worker。",
+      "root_cause": "新增metrics tuple列表多余右括号，既有测试未编译或执行posttrain exporter。",
+      "action": "修复括号，新增同时编译两个真实exporter的用例，保留失败源capsule及旧9项资格。",
+      "validation": "当前7项导出+3项维护共10项；修复后实际posttrain CLI成功导出真实本地证据，原32K1/6来源审计/8K编码partial边界保留，PT仅用旧半日复核不新轮询。",
+      "reusable_rule": "测试真实每个入口的语法/import/执行；测试数量不能代替覆盖，失败源码/回执和新资格分别保留。",
+      "evidence": [
+        "report/metrics/posttrain_report_export_syntax_failure_20261206_v1.json",
+        "report/metrics/posttrain_report_generation_controls_20261206_v3.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

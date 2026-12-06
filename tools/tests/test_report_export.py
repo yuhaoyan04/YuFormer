@@ -18,6 +18,11 @@ def receipt():
 
 
 class ExportTests(unittest.TestCase):
+    def test_both_report_exporters_compile(self):
+        for name in ('export_posttrain_progress.py', 'export_pretrain_report.py'):
+            path = Path(__file__).resolve().parents[1] / name
+            compile(path.read_text(), str(path), 'exec')
+
     def test_missing_domain_rejected(self):
         value = receipt()
         del value['metrics']['validation_metrics/domain/books/loss']
