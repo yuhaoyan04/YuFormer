@@ -1,0 +1,61 @@
+{
+  "checked_at": "2026-12-06T00:57:53.675706+00:00",
+  "chunk_settings": [
+    {
+      "chunk_chars": 1,
+      "exact_match": true,
+      "records": 1000,
+      "seconds": 0.0923330020159483
+    },
+    {
+      "chunk_chars": 2,
+      "exact_match": true,
+      "records": 1000,
+      "seconds": 0.08345849625766277
+    },
+    {
+      "chunk_chars": 3,
+      "exact_match": true,
+      "records": 1000,
+      "seconds": 0.07729151286184788
+    },
+    {
+      "chunk_chars": 7,
+      "exact_match": true,
+      "records": 1000,
+      "seconds": 0.07075968571007252
+    },
+    {
+      "chunk_chars": 127,
+      "exact_match": true,
+      "records": 1000,
+      "seconds": 0.06487193703651428
+    },
+    {
+      "chunk_chars": 65536,
+      "exact_match": true,
+      "records": 1000,
+      "seconds": 0.07069347985088825
+    }
+  ],
+  "elapsed_seconds": 0.4606940671801567,
+  "fixture_sha256": "fc6e1ffa20a7fef8ab2a899fa4c786cb14c73718f1d27806b240c05664fedad4",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 203270909952,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 53534134272,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 36354265088,
+    "under_oom": false,
+    "usage_bytes": 1913645731840,
+    "version": 1
+  },
+  "records": 1000,
+  "scope": "One synthetic differential experiment,1000 nested JSON records vs stdlib json.loads over6 chunk settings, LF/CRLF/blank physical rows and escaped control/Unicode. Not6000 independent tests, real full-source completeness, peak-memory or data/GPU release.",
+  "seed": 20261206,
+  "source_pins": {
+    "tools/stream_jsonl_questions.py": "22bcdf5585d41c048ed26d4236530d669ab6dc28cd3b35355d15692b29e7ea5c"
+  },
+  "status": "PASS_FIXED_SEED_STREAMING_QUESTION_STDLIB_JSON_DIFFERENTIAL_NOT_DATA_RELEASE"
+}

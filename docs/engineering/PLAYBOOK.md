@@ -12,6 +12,8 @@
 
 Parquet小输出batch不等于小内存。用真实最大row group及完整文件验证底层pre_buffer/列块分配和跨组reader生命周期；只读native IO可先剥离tokenizer/SQLite定位。记录Arrow live bytes与RSS，关闭reader后检查跨组是否累积，不靠提高内存上限掩盖。恢复游标从闭合数据库已提交连续前缀取值，遥测尾部必须重放；原转换/策略/输入契约与全前缀raw SHA共同绑定，再克隆到新attempt。逐记录SQL先看EXPLAIN，未索引字段在百万行上会把审计变成平方级扫描；稳定主键必须先验证再复用。参见[真实故障和恢复](../../sft/docs/SCIENCE_READER_RECOVERY_20261205.md)。
 
+原始参考冲突必须覆盖每一层实际使用的identity。严格prompt、global family、canonical task、RL reservation可能采用不同归一化，较窄identity的零冲突不覆盖较宽题族。原始teacher丢弃/格式失败前先保留参考，再逐行对账与传播；按重整后records计选中影响，不能把重整前variant决定当最终candidate。case/Unicode/公式别名只作保守review证据，普通坏teacher不连带否定同题好回答。见[完整canonical案例](../../sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md)。
+
 新用户回合或对外声称后台任务继续时，先读轻量终态marker；半日一次的完整pretrain复核不意味着可把数小时前的数据任务快照当实时状态。明确观测时间、已处理/已提交和完整终态，依赖失败不能称排队健康。
 
 ## Tokenizer 与数据加载

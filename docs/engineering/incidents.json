@@ -1436,6 +1436,21 @@
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
         "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
       ]
+    },
+    {
+      "id": "P052",
+      "stage": "science_reference_canonical_curation",
+      "title": "严格参考族PASS不覆盖较宽canonical选择身份",
+      "status": "DETECTED_FULL_SOURCE_CANONICAL_INDEX_PASS_NEW_CURATION_ADMISSION_BLOCKED",
+      "root_cause": "源strict NFKC/空白题族与curation casefold/空白/LaTeX canonical身份不同，后者新增参考分歧；不判断科学或语义真伪。",
+      "action": "新独立完整原始参考索引，保留两个identity与全部raw行；383现存candidate禁止未隔离合入。原源不回写。",
+      "validation": "20项CPU1.18s；actual1600812行/原92strict集合复现，canonical283族578行；终态records点查candidate383/review195，189族含candidate。",
+      "reusable_rule": "按最终选择identity核对完整原始参考冲突传播，不继承更窄identity的PASS。",
+      "evidence": [
+        "sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md",
+        "report/metrics/science_canonical_reference_cpu_20261206_v1.json",
+        "report/metrics/science_canonical_reference_full_20261206_v1.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

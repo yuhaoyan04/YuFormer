@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-06T00:54:03.135904+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T02:54:53.547525+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -174,6 +174,10 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 
 完整参考扩展工具当前63项/2.92秒（独立308核心，含18 science审查/19组合元数据/26stream；旧17/37/38是历史或子集）。修复已命中后budget漏计，legacy reference-only枚举及大JSONL整行边界均保留失败。原raw16/effective32GiB与3GiB RSS不变，流式题干读取不保留巨大无关测试字段，见[全参考审查](../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。
 
-实际全15类科学源审查：RUNNING_ALL15_REFERENCE_SCIENCE_SCAN_NOT_RELEASED，2026-12-06T00:53:09.901238+00:00，计数{"budget_review_records": 0, "files": 2, "matched_records": 15624, "records": 225000, "review_required": 15624}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。
+实际全15类科学源审查：RUNNING_ALL15_REFERENCE_SCIENCE_SCAN_NOT_RELEASED，2026-12-06T02:54:17.139336+00:00，计数{"budget_review_records": 0, "files": 2, "matched_records": 84780, "records": 1215000, "review_required": 84780}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。
+
+全原始科学参考canonical索引：20项CPU控制/1.18秒，独立核心及全参考审查控制。仅投影input/expected_answer，逐行对齐已关闭source_reference_contracts，覆盖丢弃/失败teacher；原严格题族与已有curation规范题族同时保留。不同参考/未解析参考产生review证据，普通坏teacher不连带隔离同题好回答，不证明科学真伪。见[原始参考题族索引](../sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md)。
+
+原始参考索引实际控制器：PASS_COMPLETE_CANONICAL_RAW_SCIENCE_REFERENCE_INDEX_NOT_TRAINING_RELEASE，2026-12-06T02:37:27.634351+00:00，计数{"canonical_alias_families": 599, "canonical_conflict_families": 283, "canonical_conflict_raw_rows": 578, "canonical_families": 1599739, "canonical_held_families": 283, "canonical_unreservable_rows": 0, "raw_rows": 1600812, "raw_unreservable_rows": 0, "strict_conflict_families": 92, "unresolved_reference_rows": 0}。只有完整终态和闭合SQLite身份可供后续新curation消费，运行前缀及工具控制不代表全量完成或数据release。
 
 跨来源全池review控制器：PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。

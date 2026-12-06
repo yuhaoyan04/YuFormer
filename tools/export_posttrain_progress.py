@@ -115,6 +115,9 @@ def main(args):
     all_reference_controls=snapshot('qualifications/all-reference-audit-controls-20261206-v4.json')
     all_reference_controller=snapshot('science-all-benchmarks-20261206-v3.controller.json')
     all_reference_full=snapshot('science-all-benchmarks-20261206-v3/all_reference_status.json')
+    canonical_reference_controls=snapshot('qualifications/science-canonical-reference-controls-20261206-v1.json')
+    canonical_reference_controller=snapshot('science-canonical-references-20261206-v1.controller.json')
+    canonical_reference_full=snapshot('science-canonical-references-20261206-v1/reference_index_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -185,6 +188,9 @@ def main(args):
         'science_benchmark_actual_source_audit':science_benchmark_source,'completed_science_clone_cache_advice':science_clone_advice,
         'all_reference_science_cpu_controls':all_reference_controls,'all_reference_science_controller':all_reference_controller,
         'all_reference_science_complete_audit':all_reference_full,
+        'canonical_raw_science_reference_cpu_controls':canonical_reference_controls,
+        'canonical_raw_science_reference_controller':canonical_reference_controller,
+        'canonical_raw_science_reference_index':canonical_reference_full,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -310,6 +316,8 @@ def main(args):
     if science_clone_advice:lines += ['',f"新增基准worker曾被原内存守卫拒绝。已确认原source退出、local clone无fd/maps/sidecar且非保护inode，完整SHA匹配后仅对该本地副本发送缓存建议：{science_clone_advice['resident_bytes_before']}→{science_clone_advice['resident_bytes_after']}驻留bytes，所有文件/stat保留；published NFS为不同inode且是审查输入。原门槛重新准入后实际启动扫描，未改生产缓存或放宽守卫。"]
     if all_reference_controls:lines += ['',f"完整参考扩展工具当前{all_reference_controls['passed']}项/{all_reference_controls['pytest_seconds']}秒（独立{q['passed']}核心，含18 science审查/19组合元数据/26stream；旧17/37/38是历史或子集）。修复已命中后budget漏计，legacy reference-only枚举及大JSONL整行边界均保留失败。原raw16/effective32GiB与3GiB RSS不变，流式题干读取不保留巨大无关测试字段，见[全参考审查](../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。"]
     if all_reference_controller:lines += ['',f"实际全15类科学源审查：{all_reference_controller['status']}，{all_reference_controller.get('updated_at')}，计数{json.dumps(all_reference_controller.get('counts',{}),sort_keys=True)}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。"]
+    if canonical_reference_controls:lines += ['',f"全原始科学参考canonical索引：{canonical_reference_controls['passed']}项CPU控制/{canonical_reference_controls['pytest_seconds']}秒，独立核心及全参考审查控制。仅投影input/expected_answer，逐行对齐已关闭source_reference_contracts，覆盖丢弃/失败teacher；原严格题族与已有curation规范题族同时保留。不同参考/未解析参考产生review证据，普通坏teacher不连带隔离同题好回答，不证明科学真伪。见[原始参考题族索引](../sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md)。"]
+    if canonical_reference_controller:lines += ['',f"原始参考索引实际控制器：{canonical_reference_controller['status']}，{canonical_reference_controller.get('updated_at')}，计数{json.dumps(canonical_reference_controller.get('counts',{}),sort_keys=True)}。只有完整终态和闭合SQLite身份可供后续新curation消费，运行前缀及工具控制不代表全量完成或数据release。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

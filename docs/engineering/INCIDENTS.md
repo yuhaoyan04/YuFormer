@@ -811,3 +811,17 @@ P047/P014发布工具跟进：一次自有publisher误读审计的source_pins字
 额外一次只读输入对账覆盖160000–162000、162000–164000，各8388608000 labels，绑定并重新哈希原矩阵/runtime permutation及source offset；academic份额3.479684%→3.528775%、multilingual1.981872%→1.974420%、Chinese3.506819%→3.499963%、math4.002603%→3.927214%。各域相对全stable参考最大绝对差0.059577366pp；不把绝对差小写成混合PASS，不解释域内语言/质量或因果关系。原12:46旧窗口记录保留，新输入测量见[实际计数](../../report/metrics/live_domain_window_census_20261206T0046.json)。
 
 总预算966254395392 labels包括4K WSD/16K/64K，90%duty预测总30.596636天、剩余9.997571天、ETA2026-12-16T00:43:29.081507+00:00，不是长阶段/最终能力完成回执。证据data/health/assistant-half-day-pretrain-review-20261206T0046.json，SHA4560648cdcf6cd9135c7f42ec99768f04051f67bce08221af2e5ec80b6b6f758。下一完整复核2026-12-06T12:46:12.619001+00:00；后台科学源全15类审查仍为前缀/无训练release，与本PT巡检独立。
+
+## P052 严格参考题族通过不覆盖curation的canonical冲突
+
+完整原始参考索引于2026-12-06T02:37:27UTC实际完成1600812行，对已关闭源reference ledger逐行验证、原92个strict冲突集合完全复现。使用既有curation同一canonical任务身份后，得到1599739题族、599个包含多个strict题面的alias族；283个参考分歧族涉及578行，比旧strict层多191族。这是case/Unicode/空白/LaTeX归一化后的保守review证据，不等于283个科学错误或语义同题证明。
+
+按稳定sample ID对源records主键精确点查：578行均在保留输出中，当前最终candidate383、review195；185行已经属于原strict冲突，另393行处于旧strict冲突之外。189个canonical冲突族仍有candidate。这里使用重整后records决定，未使用重整前source_variants决定；查询计划SEARCH且无逐行全表扫描。旧源candidate标记保持原始证据，但新science准入继续BLOCKED，不能继承源内strict检查PASS。
+
+新工具只投影原始input/expected_answer，teacher丢弃/失败行仍计入参考；不将普通坏teacher传播到同题的独立好回答。20项独立CPU控制1.18秒通过，真实整源结束及两端完整raw/DB SHA匹配，不是仅合成工具PASS。索引/overlay须明确送入新curation隔离完整题族，连同全15基准与组件/RL/held-out约束独立审计、配方和pack完成后才能关闭准入阻塞。不能静默提升旧剩余候选或称后训练已开始。
+
+可复用规则：每一层去重、split、reservation与选择用的identity都应对同一完整原始参考账本验证冲突传播；较窄身份的PASS不能继承给较宽归一化。
+
+证据：[完整原始参考](../../report/metrics/science_canonical_reference_full_20261206_v1.json)、[20项控制](../../report/metrics/science_canonical_reference_cpu_20261206_v1.json)、[实现边界](../../sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md)。
+
+P047文档工具跟进：一次自有更新器误用结构化案例顶层incidents（实际recent），在Markdown追加后KeyError停止；已核对实际schema继续剩余更新，9项报告/维护控制通过，未发生生产或Git写入。失败轻量回执保留，复用规则是先检查实际schema、分清部分文档更新与数据任务失败。

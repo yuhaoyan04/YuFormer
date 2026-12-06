@@ -1,0 +1,61 @@
+{
+  "checked_at": "2026-12-06T02:52:06.803774+00:00",
+  "controller_sha256": "a39d38c8be62c55ff6af2973bcfdeb3f18da7ac73cecb7ebe047964f26a43df4",
+  "final_data_release_issued": false,
+  "full_index_counts": {
+    "canonical_alias_families": 599,
+    "canonical_conflict_families": 283,
+    "canonical_conflict_raw_rows": 578,
+    "canonical_families": 1599739,
+    "canonical_held_families": 283,
+    "canonical_unreservable_rows": 0,
+    "raw_rows": 1600812,
+    "raw_unreservable_rows": 0,
+    "strict_conflict_families": 92,
+    "unresolved_reference_rows": 0
+  },
+  "index_completed_at": "2026-12-06T02:37:27.425286+00:00",
+  "index_started_at": "2026-12-06T02:32:19.283184+00:00",
+  "index_status_sha256": "761264b83a65a31dbc2735bfab7acd015bd96c44818797429b1e8549f2ee6251",
+  "lookup_query_plan": [
+    "SEARCH records USING INDEX sqlite_autoindex_records_1 (id=?)"
+  ],
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 205427150848,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 48003039232,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 30823170048,
+    "under_oom": false,
+    "usage_bytes": 1919176826880,
+    "version": 1
+  },
+  "production_rl_started": false,
+  "production_sft_started": false,
+  "raw_asset_sha256": "e82e9c7de7ac4befc12734d1b7b42b62c9896ba5bdef4e5d17cb7e7e8bceaef2",
+  "reference_index_database": {
+    "bytes": 1162608640,
+    "path": "/opt/yuformer-posttrain-scratch/science-canonical-references-20261206-v1/canonical_references.sqlite",
+    "sha256": "d6a2a6cd28352ac5c12d6046c6baef93055886973c5d033a6ed5992bc8e33dc2",
+    "writer_closed": true
+  },
+  "remaining_gates": [
+    "consume complete benchmark overlays and canonical family holds in new curation",
+    "component, RL reservation and held-out fences; independent all15 selected-data audit",
+    "supervision token mixture/curriculum/reencoding/packing; actual GPU training gates"
+  ],
+  "retained_decision_impact": {
+    "candidate": 383,
+    "canonical_conflict_families": 283,
+    "canonical_conflict_families_with_retained_candidates": 189,
+    "canonical_conflict_raw_rows": 578,
+    "original_strict_conflict_families": 92,
+    "raw_rows_already_in_strict_reference_conflict": 185,
+    "raw_rows_outside_strict_reference_conflict": 393,
+    "review": 195
+  },
+  "scope": "Actual full1,600,812 raw rows, including dropped teachers. Strict conflict sets reproduced exactly; broader existing curation normalization is conservative review evidence, not scientific or semantic equivalence. Decision impact uses exact stable record primary-key lookups, not prereconciliation variant decisions; no question/gold/teacher content, source rewrite, complement or GPU release.",
+  "source_database_sha256": "783166006722896404c55645ccdd9d324c47eef2dccad4dc29f6eb5421228626",
+  "status": "COMPLETE_CANONICAL_RAW_REFERENCE_REVIEW_ADMISSION_BLOCKED_NOT_TRAINING_RELEASE"
+}

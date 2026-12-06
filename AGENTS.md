@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（2026-12-06 PT复核00:47；后训练00:37）
+## 当前事实与操作约束（2026-12-06 PT复核00:47；后训练02:50）
 
 正式1.516600064B八卡pretrain自2026-11-15同一attempt持续运行，当前4K stable；总966254395392 labels含WSD及16K/64K，上限33天。最新完整复核2026-12-06T00:47:01.164876UTC：164600步/690.3824384B labels（71.449345%），验证宏CE2.222387552；160k→162k→164k聚合2.224107265→2.222748280→2.222387552，窗口内逐次改善，相对160k−0.0773215%/162k−0.0162289%。multilingual2.407048702→2.410502195→2.412941933连续回升，窗口+0.2448322%；academic+0.0427965%。较162k另math/web回升但仍低于160k，不能混用基点。P018未知根因保持OPEN，不称噪声，不改配方或事后门槛。exp宏CE9.229340113为域PPL几何均值，非token加权corpus PPL；64样本/域无逐文档CI，P019公开/最终能力仍OPEN。
 
@@ -39,7 +39,9 @@ source-only GPQA/HLE controller801519/child815816在原守卫恢复准入后22:2
 
 新global内容risk/参考传播与curation/独立所有参考审计、语义/近重组件split、实际监督token配方/32K短replay/final pack及真实1.52B八卡后训练仍OPEN。已完成的源/跨源工具PASS不把补集自动promote为训练release。
 
-**实际全15类扩展审查（00:32更新）：** 已新增tools/audit_all_posttrain_benchmarks.py与stream_jsonl_questions.py，在隔离auditor实例组合原13类与GPQA/HLE。63项2.92秒通过（独立308 core，含18 science+19组合/元数据+26stream，旧17/37/38不累计）。P049已命中+budget漏计修复、P050旧reference-only枚举、P051大于64MiB JSONL整行失败均保留；v1/v2失败无release。当前v3父819735、child819736/startticks1172640296，通过真实参考预检进入全1599056输出扫描；00:30前缀45000/3141 review，仅前缀不能当最终统计。状态data/posttrain/science-all-benchmarks-20261206-v3.controller.json、内部audit_status.json，最终必须all_reference_status.json+父PASS；startup receipt不证明实时健康。直到真实终态，冻结wrapper、stream helper、原auditor、config/资格/tests、IO/catalog及全部sft/src；文档/报告可改。PT生产保护持续，下一完整复核仍00:46。详见sft/docs/ALL_REFERENCE_REVIEW_20261206.md。
+**实际全15类扩展审查（00:32更新）：** 已新增tools/audit_all_posttrain_benchmarks.py与stream_jsonl_questions.py，在隔离auditor实例组合原13类与GPQA/HLE。63项2.92秒通过（独立308 core，含18 science+19组合/元数据+26stream，旧17/37/38不累计）。P049已命中+budget漏计修复、P050旧reference-only枚举、P051大于64MiB JSONL整行失败均保留；v1/v2失败无release。当前v3父819735、child819736/startticks1172640296，通过真实参考预检进入全1599056输出扫描；00:30前缀45000/3141 review，仅前缀不能当最终统计。状态data/posttrain/science-all-benchmarks-20261206-v3.controller.json、内部audit_status.json，最终必须all_reference_status.json+父PASS；startup receipt不证明实时健康。直到真实终态，冻结wrapper、stream helper、原auditor、config/资格/tests、IO/catalog及全部sft/src；文档/报告可改。PT生产保护持续，下一完整复核仍12:46UTC。详见sft/docs/ALL_REFERENCE_REVIEW_20261206.md。
+
+**原始参考canonical全量已完成（02:37）：** 新tools/index_science_canonical_references.py在冻结闭包外，20项独立CPU1.18秒；actual全部1600812原参考只投影input/expected_answer，逐行匹配原source contract及92 strict冲突集合。1599739 canonical族/599 alias族，283参考冲突族578行；终态records按sample ID主键点查candidate383/review195，189族含candidate（非重整前variant计数）。P052仍阻塞新science准入：更宽case/Unicode/LaTeX归一化只作保守review，不判断科学/语义；须新curation消费完整族并独立审计。原源不回写、普通坏teacher不连带好回答，见sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md。全15类审查02:50仍前缀1170000/81652 review、budget0，待真终态，不把前缀算最终污染率。
 
 **内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。自动报告/metrics索引的新增内容修改生成器；export_pretrain_report与export_posttrain_progress复用posttrain_metric_links，避免后一次导出覆盖手工追加内容。
 

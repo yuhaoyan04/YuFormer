@@ -53,6 +53,9 @@
 - [科学源HLE匹配12记录准入阻塞（无题面/gold）](science_benchmark_source_admission_blocker_20261205_v2.json)。
 - [全15类参考审查工具CPU控制（独立core，含新版science控制）](posttrain_all_reference_audit_cpu_20261206_v4.json)。
 - [真实全参考预检/进程内存与扫描前缀（非终态）](all_reference_real_preflight_progress_20261206_v3.json)。
+- [流式题面解析与stdlib JSON固定种子差分实验](stream_json_reference_differential_20261206_v1.json)。
+- [全原始参考canonical题族索引CPU控制（独立core）](science_canonical_reference_cpu_20261206_v1.json)。
+- [全原始参考canonical题族索引实际终态（非release）](science_canonical_reference_full_20261206_v1.json)。
 - [命中后预算漏计的真实合成反例（预期失败）](benchmark_known_match_budget_negative_20261206_v1.json)。
 - [历史0budget结果的闭合overlay重算边界](benchmark_budget_counter_scope_20261206_v1.json)。
 - [有界科学Parquet读取CPU控制（包含主套件）](science_parquet_reader_cpu_controls_20261205_v1.json)。
