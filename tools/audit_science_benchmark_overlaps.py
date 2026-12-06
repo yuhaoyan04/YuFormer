@@ -153,7 +153,10 @@ def audit(catalog,corpus,out,scratch,*,kind,independent_audit=None):
                         counts['review_required']+=1;hit_cohorts[cohort]+=1
                         ids=result['references']
                         if any(value not in kinds for value in ids):raise ValueError('unknown matched reference ID')
-                        counts['matched_records']+=bool(ids);counts['budget_review_records']+=not bool(ids)
+                        counts['matched_records']+=bool(ids)
+                        # A scan can retain exact hits before exhausting its
+                        # retrieval budget; the two counters may overlap.
+                        counts['budget_review_records']+=('BUDGET' in result['status'] or not bool(ids))
                         hits.write(json.dumps({'sample_id':identifier,'file':name,'split':split,'source_id':source,
                             'original_decision':decision,'overlap':result,'matched_reference_kinds':sorted({kinds[v] for v in ids}),
                             'decision':'REVIEW_ONLY_NO_AUTOMATIC_DROP_OR_RELEASE'},sort_keys=True)+'\n')

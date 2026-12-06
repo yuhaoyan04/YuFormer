@@ -112,6 +112,9 @@ def main(args):
     science_benchmark_curated=snapshot('science-benchmark-audit-curated-20261205-v1/audit_status.json')
     science_benchmark_source=snapshot('science-benchmark-audit-source-20261205-v2/audit_status.json')
     science_clone_advice=snapshot('qualifications/completed-science-clone-cache-advice-20261205-v12.json')
+    all_reference_controls=snapshot('qualifications/all-reference-audit-controls-20261206-v4.json')
+    all_reference_controller=snapshot('science-all-benchmarks-20261206-v3.controller.json')
+    all_reference_full=snapshot('science-all-benchmarks-20261206-v3/all_reference_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -180,6 +183,8 @@ def main(args):
         'science_benchmark_failed_controller_preserved':science_benchmark_failed,
         'science_benchmark_actual_curated_full_audit':science_benchmark_curated,
         'science_benchmark_actual_source_audit':science_benchmark_source,'completed_science_clone_cache_advice':science_clone_advice,
+        'all_reference_science_cpu_controls':all_reference_controls,'all_reference_science_controller':all_reference_controller,
+        'all_reference_science_complete_audit':all_reference_full,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -199,6 +204,8 @@ def main(args):
         public['remaining_gates'].insert(0,'actual complete GPQA/HLE audit of science outputs')
     if science_benchmark_source and science_benchmark_source.get('counts',{}).get('review_required',0):
         public['remaining_gates'].insert(0,'consume science benchmark review overlay, quarantine affected canonical families and independently re-audit new selected data')
+    if not all_reference_full or all_reference_full['status']!='ALL_DECLARED_BENCHMARK_TEXT_REVIEW_COMPUTED_NOT_TRAINING_RELEASE':
+        public['remaining_gates'].insert(0,'actual complete science-source review against all original13 plus GPQA/HLE references')
     if not (repaired_audit and repaired_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE' and repaired_resolution and repaired_resolution['remaining_old_or_blocked_matches']==0):
         public['remaining_gates'].insert(0,'repaired V3 complete curation/independent contract audit and reward-conflict exclusion')
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
@@ -301,6 +308,8 @@ def main(args):
     if science_cross_full:lines += ['',f"真实跨来源全池审查：{science_cross_full['status']}，{science_cross_full['updated_at']}，计数{json.dumps(science_cross_full['counts'],sort_keys=True)}。覆盖原始1600812参考和13303待审teacher对，扫描冻结V3全1558716条，review overlay为0；仅声明完整prompt/参考族/exact teacher策略，不是改写/语义或科学真伪认证。"]
     if science_benchmark_source:lines += ['',f"科学源GPQA/HLE扫描当前状态：{science_benchmark_source['status']}，{science_benchmark_source.get('updated_at')}，计数{json.dumps(science_benchmark_source.get('counts',{}),sort_keys=True)}；完整终态仅证明此扫描范围，matched项仍需新curation隔离及独立重审，未发release。"]
     if science_clone_advice:lines += ['',f"新增基准worker曾被原内存守卫拒绝。已确认原source退出、local clone无fd/maps/sidecar且非保护inode，完整SHA匹配后仅对该本地副本发送缓存建议：{science_clone_advice['resident_bytes_before']}→{science_clone_advice['resident_bytes_after']}驻留bytes，所有文件/stat保留；published NFS为不同inode且是审查输入。原门槛重新准入后实际启动扫描，未改生产缓存或放宽守卫。"]
+    if all_reference_controls:lines += ['',f"完整参考扩展工具当前{all_reference_controls['passed']}项/{all_reference_controls['pytest_seconds']}秒（独立{q['passed']}核心，含18 science审查/19组合元数据/26stream；旧17/37/38是历史或子集）。修复已命中后budget漏计，legacy reference-only枚举及大JSONL整行边界均保留失败。原raw16/effective32GiB与3GiB RSS不变，流式题干读取不保留巨大无关测试字段，见[全参考审查](../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。"]
+    if all_reference_controller:lines += ['',f"实际全15类科学源审查：{all_reference_controller['status']}，{all_reference_controller.get('updated_at')}，计数{json.dumps(all_reference_controller.get('counts',{}),sort_keys=True)}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

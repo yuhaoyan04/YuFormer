@@ -111,3 +111,5 @@ JSONL记录与外部verifier测试包分开设置字节预算。真实TACO存在
 source适配先为每个raw行保留最小prompt/reference契约，再检查teacher格式/大小；失败行也可能揭示同题gold冲突。不能只把成功teacher放入风险索引。变体/失败/原始行分账，exact内容的review传播到重复项；不同回答的一般质量差异分开处置。空集合显式返回0，避免处理完才发现汇总缺键。人工或启发式内容review绑定完整源SHA/row，最小参考匹配不冒充领域真理。
 
 新后端接旧rollout框架时，可用只读属性暴露native core供decoder使用，避免重复注册module/改变权重键。动作评分继续原native forward内分块，先与完整head的概率/梯度及实际Adam更新对拍；版本/SHA/整组和reference/source配置同时绑定。构造时CPU隔离检查不够，运行边界也须验证actor/reference/所有sampler设备、CUDA可见性与process group。既有研究模型强杀PASS不能继承到新adapter，须用新actor重新完成journal→参数更新→checkpoint→恢复实测。
+
+参考数据的新旧用途枚举应显式映射为reference-only，不能为通过新适配器改写冻结旧锁。匹配已保留IDs不代表检索预算完整，matched/budget可重叠。大JSONL的未使用测试字符串不应整行读入；流式校验全对象、只保留题干，坏尾部或重复键不能部分成功，保持实际RSS/总索引和来源SHA预算。启动回执不当健康，预检无marker也须父进程记录非零退出；参见P049–P051。

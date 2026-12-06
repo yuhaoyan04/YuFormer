@@ -1,0 +1,53 @@
+{
+  "checked_at": "2026-12-06T00:03:52.554934+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "tools/tests/test_science_benchmark_audit.py",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/benchmark-known-budget-negative-20261206-v1/pytest"
+  ],
+  "failed": 1,
+  "log_sha256": "0a494c64696ed363999a8975eabb8566957d7d5fda2e8ea9f20aad336469572b",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 201980866560,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 57095290880,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 39915421696,
+    "under_oom": false,
+    "usage_bytes": 1910084575232,
+    "version": 1
+  },
+  "passed": 17,
+  "pytest_seconds": 2.13,
+  "returncode": 1,
+  "scope": "Synthetic tiny CPU benchmark-index/reference parser/closed source overlay controls. Independent from308 SFT/RL core tests. No full-source audit completion or training release.",
+  "source_pins": {
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+    "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "tools/audit_all_posttrain_benchmarks.py": "1a9ee785b4b49af0189e32a0c1d0ab6fa8b6f440bc139e4d331e708dd749b98e",
+    "tools/audit_science_benchmark_overlaps.py": "c7cd057419bc3dbb7a422186424f1872e79b97cc6a529175240d78c16eb147b0",
+    "tools/tests/test_science_benchmark_audit.py": "1957dfa89dd44e8b54d64eaa02020e065ac6084f1b77885858b491559ed4d091"
+  },
+  "status": "EXPECTED_KNOWN_MATCH_BUDGET_COUNTEREXAMPLE_REPRODUCED"
+}

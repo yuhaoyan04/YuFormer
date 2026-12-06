@@ -67,6 +67,20 @@ def test_all_fields_revision_and_canary_review_without_cross_message_false_match
     assert all(m.io.sha(Path(p))==h for p,h in before.items())
 
 
+def test_budget_exhaustion_with_retained_exact_hits_counts_both_match_and_unresolved_budget(tmp_path,monkeypatch):
+    catalog,corpus,audit,parent=setup(tmp_path)
+    original=m.reference_index
+    def index_with_known_hit_and_budget(path):
+        index,kinds,counts,pins=original(path)
+        reference=next(iter(kinds))
+        index.scan=lambda messages:{'status':'REVIEW_MATCH_BUDGET_EXCEEDED','references':[reference]}
+        return index,kinds,counts,pins
+    monkeypatch.setattr(m,'reference_index',index_with_known_hit_and_budget)
+    result=run(tmp_path,catalog,corpus,audit)
+    assert result['counts']['matched_records']==4 and result['counts']['review_required']==4
+    assert result['counts']['budget_review_records']==4
+
+
 @pytest.mark.parametrize('damage',['incomplete_catalog','reference_hash','variant_hash','variant_identity','count','parent_audit','tokenizer'])
 def test_catalog_and_independent_input_bindings_fail_before_candidate_scan(tmp_path,damage):
     catalog,corpus,audit,parent=setup(tmp_path);path=catalog/'catalog_status.json';state=json.loads(path.read_text())

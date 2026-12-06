@@ -1,10 +1,12 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（PT复核12:46；后训练更新23:50UTC）
+## 当前事实与操作约束（2026-12-06 PT复核00:47；后训练00:37）
 
-正式1.516600064B八卡pretrain自2026-11-15持续运行，同一attempt，4K stable；总966254395392 labels包含WSD及16K/64K，总工期上限33天。最近完整复核2026-12-05 12:46UTC：160600步/673.605B labels（69.7130%）、验证CE2.224107265；156k→158k→160k总体2.223505→2.222704→2.224107，较156k +0.027107%、较158k +0.063115%，最近7域回升/相对窗口起点6域回退，P018未知根因保持OPEN。642 native控制回执、16062实际LR标量通过，八卡100%/ECC0/failcnt历史4未增；不代表新全浮点扫描或最终能力。P019公开下游/CI仍OPEN。90%duty预测总30.628天、剩余10.529天、ETA2026-12-16T01:28:05.988599UTC。下一完整复核2026-12-06T00:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用低token可中断等待。实时事实与身份见[运行交接](report/ACTIVE_PRETRAIN_OPERATIONS.md)、[当前指标](report/metrics/latest_pretrain_status.json)与[技术报告](report/TECHNICAL_REPORT.md)。历史未启动/四卡/0.5B计划不覆盖现状。
+正式1.516600064B八卡pretrain自2026-11-15同一attempt持续运行，当前4K stable；总966254395392 labels含WSD及16K/64K，上限33天。最新完整复核2026-12-06T00:47:01.164876UTC：164600步/690.3824384B labels（71.449345%），验证宏CE2.222387552；160k→162k→164k聚合2.224107265→2.222748280→2.222387552，窗口内逐次改善，相对160k−0.0773215%/162k−0.0162289%。multilingual2.407048702→2.410502195→2.412941933连续回升，窗口+0.2448322%；academic+0.0427965%。较162k另math/web回升但仍低于160k，不能混用基点。P018未知根因保持OPEN，不称噪声，不改配方或事后门槛。exp宏CE9.229340113为域PPL几何均值，非token加权corpus PPL；64样本/域无逐文档CI，P019公开/最终能力仍OPEN。
 
-额外P018只读诊断（非新GPU/PT巡检）：17:26对12:46已完成的156000–158000、158000–160000窗口各8388608000 labels按实际permutation及已绑定矩阵重哈希计数。最大绝对域份额差0.046284pp；books0.375936%→0.404018%，相对全stable参考分别−5.694954%/+1.349497%。不以绝对差掩盖小域相对变化，不设置事后混合PASS；域内语言/质量/验证根因仍未知，P018继续OPEN。证据report/metrics/live_domain_window_census_20261205T1246.json，未改原复核回执/生产配方。
+658 native控制回执/16462实际LR标量重读通过，LR1e-4、六计数/164 Adam及8rank RNG/source/cursor一致；不是新全浮点扫描。train batch loss2.26936/gradnorm0.258有限，每卡TPS48427/MFU46.69%/CUDA峰值67.46GiB。八卡100%/61–76C/ECC0/failcnt历史4未增，GPU0 NVML74309MiB/其余70609MiB历史差额不变。90%duty预测总30.596636天、剩余9.997571天、ETA2026-12-16T00:43:29.081507UTC，真实长阶段/最终能力未完成。下一完整复核2026-12-06T12:46:12.619001UTC，此前不频繁轮询训练/GPU。用户要求保持会话，使用可被新消息唤醒的低token等待。运行/指标/技术报告入口见report/ACTIVE_PRETRAIN_OPERATIONS.md、report/metrics/latest_pretrain_status.json、report/TECHNICAL_REPORT.md；历史四卡/0.5B/未启动方案不覆盖现状。
+
+本轮另一次只读census覆盖160000–162000/162000–164000各8388608000 labels，重新哈希矩阵/runtime permutation，academic份额3.479684%→3.528775%、multi1.981872%→1.974420%、Chinese3.506819%→3.499963%、math4.002603%→3.927214%。相对全stable最大绝对差0.059577366pp，不据此发事后混合PASS或解释域内质量/验证原因；证据report/metrics/live_domain_window_census_20261206T0046.json，旧窗口历史保留。
 
 **预训练保护：** 不改活跃源码、config、环境、驱动、数据和generation/租约，不重启或占用任一GPU；SFT/RL只能CPU/nice15/CUDA隐藏准备。正式GPU后训练必须等待真实4K WSD→16K→64K完整链路及能力门禁PASS，阶段间短暂空闲不算资源释放。391项受保护输入快照在data/repository_maintenance/20261123-protected-before-cleanup.json，发布前核验。
 
@@ -36,6 +38,8 @@ source-only GPQA/HLE controller801519/child815816在原守卫恢复准入后22:2
 此前基准worker被原守卫拒绝（raw约5GB）；仅对已退出source的本地44436283392-byte clone完整SHA匹配、无fd/maps/sidecar/保护inode后逐文件fsync+DONTNEED，驻留44436283392→0、stat/字节保留，published NFS是不同inode及后续输入。raw约50.6GB重新准入，原守卫不变。新25目录/17审查/6 wrapper、跨源25与辅助27分别独立于当前主308项。原生产PT保护持续，不因CPU数据controller结束解除。
 
 新global内容risk/参考传播与curation/独立所有参考审计、语义/近重组件split、实际监督token配方/32K短replay/final pack及真实1.52B八卡后训练仍OPEN。已完成的源/跨源工具PASS不把补集自动promote为训练release。
+
+**实际全15类扩展审查（00:32更新）：** 已新增tools/audit_all_posttrain_benchmarks.py与stream_jsonl_questions.py，在隔离auditor实例组合原13类与GPQA/HLE。63项2.92秒通过（独立308 core，含18 science+19组合/元数据+26stream，旧17/37/38不累计）。P049已命中+budget漏计修复、P050旧reference-only枚举、P051大于64MiB JSONL整行失败均保留；v1/v2失败无release。当前v3父819735、child819736/startticks1172640296，通过真实参考预检进入全1599056输出扫描；00:30前缀45000/3141 review，仅前缀不能当最终统计。状态data/posttrain/science-all-benchmarks-20261206-v3.controller.json、内部audit_status.json，最终必须all_reference_status.json+父PASS；startup receipt不证明实时健康。直到真实终态，冻结wrapper、stream helper、原auditor、config/资格/tests、IO/catalog及全部sft/src；文档/报告可改。PT生产保护持续，下一完整复核仍00:46。详见sft/docs/ALL_REFERENCE_REVIEW_20261206.md。
 
 **内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。自动报告/metrics索引的新增内容修改生成器；export_pretrain_report与export_posttrain_progress复用posttrain_metric_links，避免后一次导出覆盖手工追加内容。
 

@@ -787,3 +787,27 @@ P031资源跟进v12：新的科学源GPQA/HLE扫描被原守卫拒绝，raw约5.
 保留原源与12条ID/引用SHA的review overlay，候选原标记不回写。新增global/curation须显式消费overlay并隔离整个受影响canonical族，再对全部原13类+GPQA/HLE的实际选中输出独立审计；未完成之前新science不得进入final pack或训练。公开证据不含题面/gold。见[完整结果](../../report/metrics/science_benchmark_audit_source_full_20261205_v2.json)、[阻塞及ID](../../report/metrics/science_benchmark_source_admission_blocker_20261205_v2.json)。
 
 P048边界补充：匹配的唯一HLE引用contains_image=true，扫描只比较文本stem；不证明同图、完整语义同题或复制/图像污染。先保守review受影响文本题族，HLE像素及完整多模态评测继续未覆盖。
+
+## P049 检索已命中后预算触顶的统计漏项
+
+合成已保留reference IDs且status=BUDGET反例实际17pass/1fail：review仍保留，但budget_review_records为0而非4。旧代码把budget等同于references为空。修复按budget状态或空引用计数，允许matched与budget重叠；新版science18项已包含全参考工具63项。旧V3零overlay及科学源12条canonical无budget已从闭合overlay独立重算，原0预算统计未受影响，原源码身份保留。首次直接测试命令漏依赖PYTHONPATH且未使用guarded nice15入口（10fail/8pass），不作资格；修正启动器后复现真实反例并通过新资格。见[反例](../../report/metrics/benchmark_known_match_budget_negative_20261206_v1.json)、[旧结果边界](../../report/metrics/benchmark_budget_counter_scope_20261206_v1.json)。
+
+## P050 只覆盖新枚举的合成样例漏掉历史reference-only用途
+
+全15类扫描v1预检拒绝原锁的decontamination_only，未进入语料扫描。新适配器只接受benchmark_reference，而旧117个数据资产仍使用合法的reference-only旧枚举。显式接纳这两个参考用途，训练用途仍拒绝，不改原锁、固定revision或SHA。加入真实历史枚举反例，38项中通过。失败attempt/source/log保留；父控制器后续显式追踪子进程退出，不用startup receipt称仍运行。
+
+## P051 参考JSONL大行不能靠整行缓冲扩预算
+
+全15类扫描v2在预检解析APPS参考时触发64MiB整行上限并退出，原数据保留。新stream reader64K字符块校验整个JSONL对象，只捕获题干、跳过未使用的大测试/solution字段，重复问题键/坏尾部也不能部分成功。题干1MiB、索引128MiB、RSS3GiB及原raw/effective门槛未放松；另有capture/深度/数字token预算。超过64MiB辅助字段且题干在末尾的实际合成控制，Python heap小于8MiB；63项2.92秒通过。v3重新独立预检后已扫描，完整15类结果仍待终态。见[实现与范围](../../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。
+
+P047/P014发布工具跟进：一次自有publisher误读审计的source_pins字段（实际source_and_input_pins），在commit/push前KeyError拒绝；旧helper与失败回执保留，v2逐一校验实际必需字段全部SHA后正常推送dbf49b8，未弱化检查。startup/qualification/result回执字段不可凭相似名称猜测。
+
+### 2026-12-06T00:47:01.164876+00:00 — 半日复核：聚合改善，多语连续回升与学术回退仍OPEN
+
+同attempt/sourceAF54、4K stable；164600步/690382438400 labels（71.449345%）。160000→162000→164000验证宏CE2.224107265→2.222748280→2.222387552，本窗口逐次下降；相对160k −0.077321505%，相对162k -0.016228887%。multilingual2.407048702→2.410502195→2.412941933连续回升，较160k +0.244832206%；academic2.259590149→2.259014606→2.260557175，较160k +0.042796511%。最新较162k还包括math +0.052014177%、web +0.022593517%，但二者仍低于160k；不能混用参照点。P018根因未知，不称噪声、不改配方/LR或事后门槛。exp(宏CE)=9.229340113为域PPL几何平均，不是token加权corpus PPL；固定64样本/域仍无逐文档CI，P019公开能力/最终门禁继续OPEN。
+
+658份250..164500原生控制回执、16462个实际LR标量重读，LR1e-4；六计数/164 Adam计数/8rank RNG及source/cursor/metadata SHA通过，不是新全浮点扫描。train单batch loss2.26936、gradnorm0.258有限；TPS48427每卡/MFU46.69%/CUDA峰值67.46GiB。八卡100%、61–76°C、ECC0、memory.failcnt历史4未增；GPU0 NVML74309MiB/其余70609MiB保持历史差额。
+
+额外一次只读输入对账覆盖160000–162000、162000–164000，各8388608000 labels，绑定并重新哈希原矩阵/runtime permutation及source offset；academic份额3.479684%→3.528775%、multilingual1.981872%→1.974420%、Chinese3.506819%→3.499963%、math4.002603%→3.927214%。各域相对全stable参考最大绝对差0.059577366pp；不把绝对差小写成混合PASS，不解释域内语言/质量或因果关系。原12:46旧窗口记录保留，新输入测量见[实际计数](../../report/metrics/live_domain_window_census_20261206T0046.json)。
+
+总预算966254395392 labels包括4K WSD/16K/64K，90%duty预测总30.596636天、剩余9.997571天、ETA2026-12-16T00:43:29.081507+00:00，不是长阶段/最终能力完成回执。证据data/health/assistant-half-day-pretrain-review-20261206T0046.json，SHA4560648cdcf6cd9135c7f42ec99768f04051f67bce08221af2e5ec80b6b6f758。下一完整复核2026-12-06T12:46:12.619001+00:00；后台科学源全15类审查仍为前缀/无训练release，与本PT巡检独立。

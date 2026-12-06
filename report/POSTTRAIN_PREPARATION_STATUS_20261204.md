@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-05T23:51:01.238884+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T00:54:03.135904+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -171,5 +171,9 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 科学源GPQA/HLE扫描当前状态：SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE，2026-12-05T23:43:29.088761+00:00，计数{"budget_review_records": 0, "files": 6, "matched_records": 12, "records": 1599056, "review_required": 12}；完整终态仅证明此扫描范围，matched项仍需新curation隔离及独立重审，未发release。
 
 新增基准worker曾被原内存守卫拒绝。已确认原source退出、local clone无fd/maps/sidecar且非保护inode，完整SHA匹配后仅对该本地副本发送缓存建议：44436283392→0驻留bytes，所有文件/stat保留；published NFS为不同inode且是审查输入。原门槛重新准入后实际启动扫描，未改生产缓存或放宽守卫。
+
+完整参考扩展工具当前63项/2.92秒（独立308核心，含18 science审查/19组合元数据/26stream；旧17/37/38是历史或子集）。修复已命中后budget漏计，legacy reference-only枚举及大JSONL整行边界均保留失败。原raw16/effective32GiB与3GiB RSS不变，流式题干读取不保留巨大无关测试字段，见[全参考审查](../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。
+
+实际全15类科学源审查：RUNNING_ALL15_REFERENCE_SCIENCE_SCAN_NOT_RELEASED，2026-12-06T00:53:09.901238+00:00，计数{"budget_review_records": 0, "files": 2, "matched_records": 15624, "records": 225000, "review_required": 15624}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。
 
 跨来源全池review控制器：PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。

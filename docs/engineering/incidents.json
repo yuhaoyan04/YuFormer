@@ -795,6 +795,24 @@
           "new_consumed_domain_census_performed": false,
           "inputs_or_thresholds_changed": false,
           "scope": "Fixed64 samples/domain; no CI or public capability conclusion. Controls/LR/cursor passed, not a causal repair."
+        },
+        {
+          "reviewed_at": "2026-12-06T00:47:01.164876+00:00",
+          "evidence": "data/health/assistant-half-day-pretrain-review-20261206T0046.json",
+          "evidence_sha256": "4560648cdcf6cd9135c7f42ec99768f04051f67bce08221af2e5ec80b6b6f758",
+          "latest_step": 164600,
+          "window_start": 160000,
+          "recent_reference": 162000,
+          "latest_validation": 164000,
+          "aggregate_latest_relative_percent": -0.016228887161717775,
+          "regressed_domains_vs_window_start": {
+            "validation_metrics/domain/academic/loss": 0.042796511451226316,
+            "validation_metrics/domain/multilingual/loss": 0.24483220604336609
+          },
+          "status": "OPEN_UNKNOWN_CAUSE_MULTILINGUAL_CONTINUOUS_REBOUND_ACADEMIC_REGRESSION",
+          "new_consumed_domain_census": "report/metrics/live_domain_window_census_20261206T0046.json",
+          "inputs_or_thresholds_changed": false,
+          "scope": "Fixed64samples/domain point estimates, no CI/public capability/causal repair; exact coarse-domain counts do not prove within-domain language or quality balance."
         }
       ],
       "additional_read_only_diagnostics": [
@@ -1376,6 +1394,48 @@
         "sft/docs/SCIENCE_BENCHMARKS_20261205.md"
       ],
       "image_scope": "唯一HLE引用contains_image=true；只匹配文本stem，不证明同图同题/复制或图像污染，先保守隔离文本题族。"
+    },
+    {
+      "id": "P049",
+      "stage": "all_reference_science_review",
+      "title": "有命中后检索预算触顶未计budget",
+      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
+      "root_cause": "旧逻辑以无references代替预算状态；合成17pass/1fail。",
+      "action": "按状态计budget，与matched允许重叠；失败launcher另保留，correct guarded runner重测。",
+      "validation": "全工具63项包含新版science18，旧0budget从闭合overlay重算未改变。",
+      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
+      "evidence": [
+        "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
+        "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
+      ]
+    },
+    {
+      "id": "P050",
+      "stage": "all_reference_science_review",
+      "title": "参考用途枚举旧值未被新适配器接受",
+      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
+      "root_cause": "synthetic仅benchmark_reference；实际117原资产为decontamination_only，v1预检拒绝。",
+      "action": "两个明确reference-only用途别名，拒绝训练用途，不改原锁/revision/SHA。",
+      "validation": "legacy枚举新反例通过；v1失败source/log保留，后继用父controller跟踪。",
+      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
+      "evidence": [
+        "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
+        "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
+      ]
+    },
+    {
+      "id": "P051",
+      "stage": "all_reference_science_review",
+      "title": "APPS参考JSONL物理行超过64MiB",
+      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
+      "root_cause": "新整行reader预检上限被实际资产触发，v2退出。",
+      "action": "64K字符流式校验JSON，仅保留题干；不扩大RSS/原准入，完整校验尾部和预算。",
+      "validation": ">64MiB未用字段/末尾题干合成heap<8MiB；63项2.92秒通过，实际v3全扫描未终态。",
+      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
+      "evidence": [
+        "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
+        "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."
