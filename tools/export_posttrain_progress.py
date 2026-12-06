@@ -173,7 +173,7 @@ def main(args):
     pack_scope_negative=snapshot('qualifications/p059-historical-pack-scope-negative-20261206-v2.json')
     pack_negative_helper_failure=snapshot('qualifications/p059-negative-helper-glob-preflight-20261206-v1.json')
     report_syntax_failure=snapshot('qualifications/pack-origin-report-export-syntax-failure-20261206-v1.json')
-    current_report_controls=snapshot('qualifications/all-six-and-rl-report-controls-20261206-v1.json')
+    current_report_controls=snapshot('qualifications/pilot-report-controls-20261206-v3.json') or snapshot('qualifications/pilot-report-controls-20261206-v2.json') or snapshot('qualifications/all-six-and-rl-report-controls-20261206-v1.json')
     complete_encoding_pack=snapshot('qualifications/v5-complete-source-encoding-pack-audits-20261206-v1.json')
     verifier_failure_controls=snapshot('qualifications/verifier-failure-evidence-controls-20261206-v2.json')
     verifier_failure_negative=snapshot('qualifications/verifier-evidence-historical-negative-20261206-v1.json')
@@ -181,6 +181,20 @@ def main(args):
     closure_collection_recovery=snapshot('qualifications/rl-current-closure-collection-recovery-20261206-v2.json')
     failed_closure_collector=snapshot('qualifications/rl-source-closure-requalification-20261206-v1/controller_status.json')
     closed_index_advice_v17=snapshot('qualifications/closed-audit-index-cache-advice-20261206-v17.json')
+    record_index_controls=snapshot('qualifications/sft-encoding-index-controls-20261206-v1.json')
+    pilot_selection_controls=snapshot('qualifications/pilot-record-selection-controls-20261206-v3.json')
+    pilot_selection=snapshot('qualifications/v5-pilot-whole-record-selection-20261206-v1.json')
+    pilot_packing_controls=snapshot('qualifications/pilot-record-packing-controls-20261206-v2.json')
+    pilot_packing_first_failure=snapshot('qualifications/pilot-record-packing-controls-20261206-v1.json')
+    pilot_pack_first_failure=snapshot('v5-pilot-record-packs-20261206-v1/controller_status.json')
+    pilot_pack_lane=snapshot('v5-pilot-record-packs-recovery-20261206-v2/controller_status.json') or pilot_pack_first_failure
+    failed_index_cache_advice=snapshot('qualifications/closed-failed-family-index-cache-advice-20261206-v18.json')
+    cache_status_preflight_failure=snapshot('qualifications/cache-v18-preflight-status-assumption-failure-20261206-v1.json')
+    invalid_report_count=snapshot('qualifications/pilot-report-controls-20261206-v1.json')
+    pilot_memory_refusal=snapshot('qualifications/pilot-pack-import-memory-refusal-20261206-v1.json')
+    consumed_registry_advice=snapshot('qualifications/consumed-record-registry-cache-advice-20261206-v19.json')
+    registry_path_preflight_failure=snapshot('qualifications/cache-v19-preflight-path-type-failure-20261206-v1.json')
+    complete_pilot_packs=snapshot('qualifications/v5-pilot-packs-complete-20261206-v1.json')
     pack_origin_results={}
     if pack_origin_lane:
         for stage,entry in pack_origin_lane.get('stages',{}).items():
@@ -206,7 +220,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds,pack_origin_controls,verifier_failure_controls,verifier_failure_negative,result_contract_controls):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds,pack_origin_controls,verifier_failure_controls,verifier_failure_negative,result_contract_controls,record_index_controls,pilot_selection_controls,pilot_packing_controls,current_report_controls):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -302,6 +316,18 @@ def main(args):
         'verifier_failure_evidence_controls':verifier_failure_controls,'verifier_evidence_historical_counterexamples':verifier_failure_negative,
         'explicit_cpu_result_contract_controls':result_contract_controls,'rl_closure_collection_recovery':closure_collection_recovery,
         'failed_rl_closure_collector_preserved':failed_closure_collector,'closed_index_cache_advice_v17':closed_index_advice_v17,
+        'sft_encoding_record_index_cpu_controls':record_index_controls,
+        'whole_record_pilot_selection_cpu_controls':pilot_selection_controls,'actual_whole_record_pilot_selections':pilot_selection,
+        'whole_record_pilot_packing_cpu_controls':pilot_packing_controls,
+        'p063_pilot_packing_first_failed_controls_preserved':pilot_packing_first_failure,
+        'whole_record_pilot_pack_lane':pilot_pack_lane,
+        'closed_failed_family_index_cache_advice':failed_index_cache_advice,
+        'cache_v18_exact_status_preflight_failure':cache_status_preflight_failure,
+        'p064_invalid_report_control_count_preserved':invalid_report_count,
+        'p065_original_pack_queue_failure':pilot_pack_first_failure,'p065_parent_child_memory_refusal':pilot_memory_refusal,
+        'consumed_record_registry_cache_advice':consumed_registry_advice,
+        'cache_v19_path_type_preflight_failure':registry_path_preflight_failure,
+        'all_experimental_pilot_packs_and_source_audits':complete_pilot_packs,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -339,6 +365,8 @@ def main(args):
             'RL GPU online transport/weight synchronization/rollout load/recovery, heldout capability and open P034 grader diagnosis']
     if complete_encoding_pack:
         public['remaining_gates'][1]='final whole-record recipe-specific repacking and independent IDs/target-window/short-replay audit; all natural-stage baseline encoding/origin audits are complete'
+    if pilot_selection:
+        public['remaining_gates'][0]='production mixture chosen by actual model capability pilot; three250M-target whole-record data variants are feasible but remain experimental'
     cpu_metric=args.cpu_qualification.stem.replace('posttrain-cpu-tests-','posttrain_cpu_qualification_',1).replace('-','_')
     for name, value in [(cpu_metric,q),('posttrain_v5_full_reencoding_baselines_20261206_v1',encoding_baselines),
                         ('posttrain_encoding_supervisor_cpu_20261206_v1',encoding_controls),
@@ -350,8 +378,22 @@ def main(args):
                         ('posttrain_p059_historical_pack_scope_negative_20261206_v2',pack_scope_negative),
                         ('posttrain_p059_helper_alias_preflight_failure_20261206_v1',pack_negative_helper_failure),
                         ('posttrain_report_export_syntax_failure_20261206_v1',report_syntax_failure),
-                        ('posttrain_report_generation_controls_20261206_v4',current_report_controls),
+                        ('posttrain_report_generation_controls_20261206_v5',current_report_controls),
                         ('posttrain_v5_all_sft_encoding_origin_full_20261206_v1',complete_encoding_pack),
+                        ('posttrain_record_encoding_index_cpu_20261206_v1',record_index_controls),
+                        ('posttrain_pilot_selection_cpu_20261206_v3',pilot_selection_controls),
+                        ('posttrain_v5_whole_record_pilot_selection_20261206_v1',pilot_selection),
+                        ('posttrain_pilot_packing_cpu_20261206_v2',pilot_packing_controls),
+                        ('posttrain_p063_packing_first_failed_controls_20261206_v1',pilot_packing_first_failure),
+                        ('posttrain_v5_whole_record_pilot_pack_lane_20261206_v1',pilot_pack_lane),
+                        ('posttrain_closed_failed_family_index_cache_advice_20261206_v18',failed_index_cache_advice),
+                        ('posttrain_cache_v18_status_preflight_failure_20261206_v1',cache_status_preflight_failure),
+                        ('posttrain_p064_invalid_report_control_count_20261206_v1',invalid_report_count),
+                        ('posttrain_p065_original_pack_queue_failure_20261206_v1',pilot_pack_first_failure),
+                        ('posttrain_p065_parent_child_memory_refusal_20261206_v1',pilot_memory_refusal),
+                        ('posttrain_consumed_record_registry_cache_advice_20261206_v19',consumed_registry_advice),
+                        ('posttrain_cache_v19_path_preflight_failure_20261206_v1',registry_path_preflight_failure),
+                        ('posttrain_v5_whole_record_pilot_packs_full_20261206_v1',complete_pilot_packs),
                         ('rl_verifier_failure_evidence_cpu_20261206_v2',verifier_failure_controls),
                         ('rl_verifier_evidence_historical_negative_20261206_v1',verifier_failure_negative),
                         ('posttrain_cpu_result_contract_controls_20261206_v1',result_contract_controls),
@@ -518,6 +560,27 @@ def main(args):
     if complete_encoding_pack:lines += ['',f"完整自然stage编码与原始来源审计：{complete_encoding_pack['sft_rows']} SFT records、全部split {complete_encoding_pack['all_split_assistant_targets']}目标、train {complete_encoding_pack['train_assistant_targets']}目标，六项producer及独立auditor真实exit0；共享冻结chat定义，所有原始ID/顺序/input/labels/边界/source窗口精确一致。P059完整实际验证通过，最终混合/短回放与GPU仍需单独准入。"]
     if verifier_failure_controls:lines += ['',f"P061异常证据传递：{verifier_failure_controls['passed']}项定向通过，新增11项已包含在当前{q['passed']}主套件内；stdio/callable失败保留有界退出码/耗时/stderr摘要和SHA，校准review保留实际负对照结果，分类/奖励/成功结果/预算不变。原Git三条合成故障旧丢失/新传递已复现，P034历史主机原因仍未知。见[诊断与复验](../rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md)。"]
     if closure_collection_recovery:lines += ['',"P062恢复汇总：原生在线/持久在线/零方差与infra/专项unit都已实际PASS，prefill子进程exit0并生成--out目录下benchmark_status.json，其状态为MEASURED。原collector把目录当文件，实际IsADirectoryError且外层exit1保留；新15项显式文件/目录/终态/退出码/来源合同控制后只收集已完成原产物，不重复实验、不改写原失败，也不把MEASURED升级为生产PASS。"]
+    if pilot_selection:
+        lines += ['', '完整记录混合候选已实际选出：全部1597636条训练记录编码位置索引完成，15项索引控制及19项完整记录选择控制通过；三套候选均真实exit0。选择哈希和原训练shuffle独立，8K与32K阶段使用不同sample，无跨阶段重复；32K约25%监督目标来自原短桶。以下均按整条记录metadata加总目标，不是精确中文/代码token，也未衡量能力收益。', '',
+                  '| 实验候选 | 总assistant目标 | 8K zh/code目标 | 32K zh/code目标 |', '|---|---:|---:|---:|']
+        for name, entry in sorted(pilot_selection['variants'].items()):
+            short,long=entry['summary']['8k'],entry['summary']['32k']
+            lines += [f"| {name} | {entry['total_assistant_targets']} | {short['metadata_zh_target_fraction']:.4%}/{short['metadata_code_target_fraction']:.4%} | {long['metadata_zh_target_fraction']:.4%}/{long['metadata_code_target_fraction']:.4%} |"]
+        lines += ['', '语言/任务/来源门槛是待比较的实验假设；不能据供给通过直接签正式配方。见[完整记录实验](../sft/docs/WHOLE_RECORD_PILOTS_20261206.md)。']
+    if pilot_pack_lane:
+        completed=sum(s.get('returncode')==0 and s.get('status')=='PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE'
+                      for v in pilot_pack_lane['variants'].values() for s in v['stages'].values())
+        lines += ['', f"实验混合pack与独立来源审计：{pilot_pack_lane['status']}，观测{pilot_pack_lane['updated_at']}，实际已结束独立phase审计{completed}/6。冻结原tokenizer/packer重新编码、全局原shuffle归并、128-pack更新对齐与实际source/task/语言标签/短桶目标窗口；最多两个CPU worker，原内存准入不变，不占GPU。新增14项17.72秒控制通过；首次2失败/12通过及P063修复保留，不改写旧失败。完整实际完成只按各child退出及审计终态判断，当前snapshot不证明最终recipe、语义质量或GPU资格。"]
+    if failed_index_cache_advice:
+        lines += ['', f"v18缓存维护：仅对已退出且被新审计替代的旧失败private scratch索引核验完整维护SHA后逐文件fsync/DONTNEED，驻留{failed_index_cache_advice['resident_bytes_before']}→{failed_index_cache_advice['resident_bytes_after']}bytes，stat/原文件/失败状态保留；无FD/maps/sidecar/别名/391保护inode，当前及排队输入排除。旧child marker仍RUNNING且无structured returncode，outer error记录code1，不修写为PASS。原内存门槛不变，维护身份非语义资格，内存变化含并发；预检误用PASS前缀的失败也单独保留，修复为精确实际ACTUAL终态后才执行建议。"]
+    if invalid_report_count:
+        lines += ['', 'P064报告资格纠正：pilot-report-controls-v1直接运行一个缺少unittest.main的文件，实际只执行7项却硬填10项，该旧回执无效并保留。当前报告资格以显式unittest loader真实运行两模块并核验实际执行计数的新回执为准，不从进程exit0推断测试已发现或已通过；不影响原SFT/RL core319及新pack14项pytest资格。']
+    if pilot_memory_refusal:
+        lines += ['', 'P065原队列外层exit1及两个32K审计main内存preflight exit1保留；两套8K审计和32K producer原实际PASS不重写。父检查通过不保证导入后的子检查通过，拒绝时无具体子headroom，不称OOM或唯一归因。新串行恢复仅复用hash/source匹配的实际结果，父准入增加1GiB导入余量，child原16/32GiB门槛不变；只有精确原preflight且尚无新输出才可新attempt等待重试，实际数据错误立即停止。']
+    if consumed_registry_advice:
+        lines += ['', f"v19最后SQL消费者完成后重新审定registry缓存资格：三个selector实际exit0，当前及排队pack仅读index_status身份、所选数据库和原V5 source，registry大DB不再打开。对这一个闭合本机文件完整核验producer SHA后fsync/DONTNEED，驻留{consumed_registry_advice['resident_bytes_before']}→{consumed_registry_advice['resident_bytes_after']}bytes，stat/文件保留；所选DB、source/pack/PT输入继续排除，无后置重hash。str传Path-only SHA函数的预检失败保留，未触及目标后才修复。"]
+    if complete_pilot_packs:
+        lines += ['', '三套实验候选的两个phase pack及全部六项独立原始来源审计已实际完成；原队列失败与恢复证据并列。完整记录与目标窗口可行性不等于模型收益、正式配方或GPU资格，正式release仍独立阻塞。']
     lines[0]='# 后训练并行准备进度'
     if v5_complete_candidate_checks:
         current=['',f"当前候选为V5：{v5_complete_candidate_checks['rows']}条，完整原字节子集/契约/来源题族与15类参考、剪除后零词面关系检查已完成；最终配方、数据release及GPU SFT/RL尚未准入。"]

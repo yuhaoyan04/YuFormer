@@ -30,6 +30,8 @@ Parquet小输出batch不等于小内存。用真实最大row group及完整文�
 
 后训练行数占比不能替代监督目标权重。先用已审计元数据计算语言/任务/来源/长度联合供给，再全部重新编码对账；一个短样本跨两阶段分配时共享容量，不重复预算和真正重复replay分别声明。连续LP可诊断上界或供给矛盾，但可拆分一条回答，不能当完整记录可行或质量最优证明。完整记录选择与pack后仍需按实际assistant目标窗口重审；超过2^31的计数和游标不能用有符号32位保存。见[实际V5编码与供给](../../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。
 
+完整记录分配必须保留原stage、source、许可与身份，把训练phase另行表达；混合原长短桶时按独立训练shuffle全局归并，不按选择优先级或先短后长拼接。对齐global update时用无目标dummy补齐并记录，不静默舍弃尾部。负对照先断言实际字节已变，JSON转义可能使字符替换无效；审计异常后按包装generator→底层游标→connection显式关闭，避免挂起游标FD掩盖原始错误。见[完整记录实验与P063](../../sft/docs/WHOLE_RECORD_PILOTS_20261206.md)。
+
 Pack的文件SHA、token/label/EOS一致及自有ID数据库集合一致，不能证明与原始选中记录相等。用同时重绑合法payload+labels、mapping+自有SQLite的变形反例验证，再从原始记录顺序重新编码，逐span核对输入/监督、ID、边界与source窗口。大只读mmap还需约束读者自身页表驻留；MADV_DONTNEED只针对当前读者映射，与向文件发送POSIX_FADV_DONTNEED回收请求分别记录，保留字节与实际VmHWM验证。见[pack来源审计](../../sft/docs/PACK_ORIGIN_AUDIT_20261206.md)。
 
 ## 模型、吞吐与八卡训练
@@ -134,3 +136,5 @@ launch/progress/terminal回执不共享默认schema。消费启动argv时先绑�
 
 
 CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能是目录，MEASURED不等于PASS。明确output_root、direct filename、actual exit0与source SHA/stat。实验exit0后的collector失败保留两种状态，从原产物和stdout恢复收集，不重复已过实验、不覆盖原失败。tools/collect_cpu_stage_result.py的15项控制覆盖这些边界；文档索引同样先校验旧记录完整schema，再生成/原子写入，避免字段缺失导致多文件部分更新。
+
+实际测试资格必须使用明确runner入口并保存非零发现计数、逐case/最终状态；直接python运行没有unittest.main的文件可静默exit0，不能证明任何case执行。新资格明确废止误报版本并保留原声明/实际差异，不用硬填预期case数生成PASS。见[P064](INCIDENTS.md#p064-直接运行无unittestmain的文件导致误填通过计数)。

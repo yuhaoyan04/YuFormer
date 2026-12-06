@@ -93,8 +93,21 @@
 - [P059实际历史Git源码对自洽重绑pack的接受及新原始来源拒绝](posttrain_p059_historical_pack_scope_negative_20261206_v2.json)。
 - [P059辅助复现脚本误匹配pytest current软链的预检失败](posttrain_p059_helper_alias_preflight_failure_20261206_v1.json)。
 - [P060新增后训练导出段落括号错误及既有测试覆盖缺口](posttrain_report_export_syntax_failure_20261206_v1.json)。
-- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261206_v4.json)。
+- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261206_v5.json)。
 - [V5全部SFT六阶段完整编码及原始来源到二进制审计](posttrain_v5_all_sft_encoding_origin_full_20261206_v1.json)。
+- [完整SFT训练记录与原始已审计编码位置索引CPU控制](posttrain_record_encoding_index_cpu_20261206_v1.json)。
+- [完整记录不重复选择与联合实际目标约束CPU控制](posttrain_pilot_selection_cpu_20261206_v3.json)。
+- [三套真实完整记录监督混合候选（非模型/最终配方）](posttrain_v5_whole_record_pilot_selection_20261206_v1.json)。
+- [混合原长度桶重新编码、全局shuffle与独立来源审计CPU控制](posttrain_pilot_packing_cpu_20261206_v2.json)。
+- [P063游标异常掩盖与无效变形fixture原失败证据](posttrain_p063_packing_first_failed_controls_20261206_v1.json)。
+- [实验候选128-pack对齐重编码与全部来源审计进度](posttrain_v5_whole_record_pilot_pack_lane_20261206_v1.json)。
+- [旧失败private索引闭合缓存维护（不升级失败为PASS）](posttrain_closed_failed_family_index_cache_advice_20261206_v18.json)。
+- [缓存helper在建议前误假设PASS前缀的原预检失败](posttrain_cache_v18_status_preflight_failure_20261206_v1.json)。
+- [P064原报告资格误填计数的无效回执（非10项真实资格）](posttrain_p064_invalid_report_control_count_20261206_v1.json)。
+- [P065原pack队列与两32K审计内存preflight失败保留](posttrain_p065_original_pack_queue_failure_20261206_v1.json)。
+- [父子准入时差与额外导入余量串行恢复依据](posttrain_p065_parent_child_memory_refusal_20261206_v1.json)。
+- [最后SQL消费者结束后registry缓存资格重审与字节保留](posttrain_consumed_record_registry_cache_advice_20261206_v19.json)。
+- [registry维护helper路径类型在建议前失败证据](posttrain_cache_v19_path_preflight_failure_20261206_v1.json)。
 - [Grader与gold/negative校准失败证据传递（含主套件新11项）](rl_verifier_failure_evidence_cpu_20261206_v2.json)。
 - [P061真实历史Git模块的三条诊断丢失与新传递反例](rl_verifier_evidence_historical_negative_20261206_v1.json)。
 - [显式输出目录/文件/终态/退出码及来源合同CPU控制](posttrain_cpu_result_contract_controls_20261206_v1.json)。

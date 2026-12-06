@@ -1,0 +1,64 @@
+{
+  "actual_selector_outer_exitcode": 0,
+  "before_stat": {
+    "": [
+      193,
+      39323606,
+      916201472,
+      1796592615405299559,
+      1796592615405299559
+    ],
+    "-journal": null,
+    "-shm": null,
+    "-wal": null
+  },
+  "checked_at": "2026-12-06T22:58:06.531004+00:00",
+  "consumer_status_marker_retained_hot": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+  "current_worker_sha256": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+  "file": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/candidate_encodings.sqlite",
+  "file_sha256": "666b2d0d6fced9ef5469feaeabd33afe2f0771169f5a371ddf55de9ca1921ec1",
+  "helper_sha256": "b97a6ebc65402b4df5faff23cfb9ba604cc8b0e46e26128f9dc445dab1789006",
+  "last_sql_consumer_all_three_actual_exit0": true,
+  "last_sql_consumer_controller": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json",
+  "last_sql_consumer_controller_sha256": "f19778c4567d14cfbda31d202f9609097422b1b570e019200f364a0e70f1f631",
+  "matches_published_registry_digest": true,
+  "memory_after": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 186997432320,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 35344617472,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 18164748288,
+    "under_oom": false,
+    "usage_bytes": 1931835248640,
+    "version": 1
+  },
+  "memory_before_hash": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 187006775296,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 34407034880,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 17227165696,
+    "under_oom": false,
+    "usage_bytes": 1932772831232,
+    "version": 1
+  },
+  "protected_inputs": 391,
+  "queue_observation": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-packs-recovery-20261206-v2/controller_status.json",
+    "status": "WAIT_ORIGINAL_MEMORY_AND_ADDITIONAL_IMPORT_RESERVE_NO_CHILD",
+    "updated_at": "2026-12-06T22:57:38.022099+00:00"
+  },
+  "reserved_actual_input_roots": [
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+    "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1",
+    "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1",
+    "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1"
+  ],
+  "resident_bytes_after": 0,
+  "resident_bytes_before": 916201472,
+  "scope": "Eligibility changed after all three last SQL selectors actually completed and no new selector is queued. Current/future stages in this recovery queue use index_status identity only, selected-record DBs, fresh V5 source and final tokenizer; registry DB is not reopened. Its earlier planned-input exclusion is superseded only for this exact file. Local overlayfs, no FD/maps/sidecar/alias/protected inode; full producer SHA match before fsync/per-file DONTNEED, no post-advice rehash. All bytes/stat retained for later explicitly re-admitted selection; do not cool selected DBs, current/baseline packs, raw/curated source or PT inputs. Original memory thresholds unchanged; deltas include concurrent work. No new semantic/model qualification.",
+  "stat_unchanged": true,
+  "status": "COMPLETED_FINAL_SELECTOR_CONSUMED_REGISTRY_CACHE_ADVICE_BYTES_RETAINED"
+}

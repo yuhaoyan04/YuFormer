@@ -1644,7 +1644,63 @@
         "tools/tests/test_collect_cpu_stage_result.py",
         "report/metrics/posttrain_cpu_result_contract_controls_20261206_v1.json",
         "report/metrics/rl_current_closure_collection_recovery_20261206_v2.json",
-        "report/metrics/rl_closure_collector_failure_20261206_v1.json"
+        "report/metrics/rl_closure_collector_failure_20261206_v1.json",
+        "data/posttrain/qualifications/cache-v18-preflight-status-assumption-failure-20261206-v1.json",
+        "data/posttrain/qualifications/closed-failed-family-index-cache-advice-20261206-v18.json"
+      ],
+      "maintenance_followup": "v18维护helper再次错误假设替代候选汇总状态以PASS_开头，真实为ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND_ZERO_LEXICAL_CHECKS_NOT_RECIPE_PACK_GPU_RELEASE。预检exit1发生于目标full SHA/fadvise之前，未动目标。原helper字节另存-preflight-failed.py及失败回执；修复精确状态、实际两owner exit0、行数和V5 SHA后才维护闭合旧失败index。旧child RUNNING/无structured returncode及outer code1保持，缓存维护不冒充数据PASS。"
+    },
+    {
+      "id": "P063",
+      "stage": "experimental_packing_audit_cleanup",
+      "title": "异常路径挂起游标掩盖原始审计错误",
+      "status": "FIXED14_EXPLICIT_GENERATOR_CURSOR_CLOSE_BEFORE_IMMUTABLE_DB_CLOSE_FULL_DATA_AUDITS_SEPARATE",
+      "symptom": "新整样本pack工具首次14项CPU控制有2失败：自洽重绑mapping原应报告identity/order，但finally只关闭SQLite connection时，挂起query仍持FD，闭合检查抛出live FD并掩盖原始异常；另一fixture中文字符串替换没有改变JSON的转义字节，未真正构造源变更。",
+      "root_cause": "原始记录generator被TargetWindows包装，审计在首次yield之后异常退出；持有游标的generator仍由异常traceback引用，connection.close不能保证它已释放。fixture未验证实际字节变化。",
+      "action": "selected_records显式finally关闭query、归并generator和上游streams；包装器传递close，run在DB.close前先关闭records。篡改fixture改用可见ASCII字节并断言字节真实改变；不修改冻结SFT/RL core或活跃PT。",
+      "validation": "保留pilot-record-packing-controls-20261206-v1.json：2失败/12通过；v2实际14项17.72秒全部通过。自洽重绑mapping现在保留原身份/顺序异常，失败后重新按闭合SQLite协议打开成功；完整实际3候选/6phase打包与审计另由controller记录，不由单测宣称完成。",
+      "reusable_rule": "异常路径按依赖逆序显式关闭包装generator、底层迭代器/游标、connection；不要依赖GC或with connection隐式关闭。负对照先断言输入真的改变，再要求审计拒绝，避免JSON转义导致无效变形。",
+      "evidence": [
+        "tools/materialize_pilot_record_packs.py",
+        "tools/tests/test_materialize_pilot_record_packs.py",
+        "data/posttrain/qualifications/pilot-record-packing-controls-20261206-v1.json",
+        "data/posttrain/qualifications/pilot-record-packing-controls-20261206-v2.json",
+        "sft/docs/WHOLE_RECORD_PILOTS_20261206.md"
+      ]
+    },
+    {
+      "id": "P064",
+      "stage": "qualification_test_discovery",
+      "title": "直接运行无unittest.main的文件导致误填通过计数",
+      "status": "FIXED_EXPLICIT_UNITTEST_LOADER_ACTUAL10_PRIOR_CLAIM10_ACTUAL7_INVALIDATED",
+      "symptom": "pilot-report-controls-v1对两个test文件分别用python执行；第一个真实7项通过，第二个缺少unittest.main，仅导入定义即exit0。helper仍硬填passed10。",
+      "root_cause": "将进程returncode0视为测试已发现执行，未检查实际Ran计数、逐case输出及runner入口；测试通过数是手填预期值而非实际runner结果。",
+      "action": "原v1完整保留且在新回执明确invalidated，不作为当前资格。改用python -m unittest -v显式加载两个模块，检查实际非零计数10和最终OK，完整保留10个case结果；报告只优先新v2，另暴露旧回执无效说明。",
+      "validation": "2026-12-06T22:41:58.987308UTC实际unittest loader运行10项，输出10个case及Ran10/OK；.183秒含启动。双exporter compile和7项报告+3项维护控制真实通过。原v1实际7/声明10并列。未改变核心319、pack14项pytest、数据样本、PT或GPU。",
+      "reusable_rule": "runpy/直接python运行文件不保证发现测试。统一显式runner并解析实际计数和终态，空结果/零发现必须拒绝；不要用预期case数替代实测，不以之后通过抹去旧资格误报。",
+      "evidence": [
+        "data/posttrain/qualifications/pilot-report-controls-20261206-v1.json",
+        "data/posttrain/qualifications/pilot-report-controls-20261206-v2.json",
+        "tools/tests/test_repository_maintenance.py",
+        "tools/export_posttrain_progress.py"
+      ]
+    },
+    {
+      "id": "P065",
+      "stage": "cpu_worker_memory_admission",
+      "title": "父准入通过后子进程导入期间余量变化导致审计启动被拒绝",
+      "status": "SERIAL_RECOVERY_WITH_EXTRA_IMPORT_RESERVE_ORIGINAL_FAILED_QUEUE_RETAINED_REMAINING_AUDITS_PENDING",
+      "symptom": "两套8K producer及全部独立来源审计PASS、两套32K producer exit0；随后两个32K audit在main原内存守卫拒绝并各exit1，外层队列22:53:10 exit1。尚未进入run，未产生audit窗口或终态。",
+      "root_cause": "父进程通过准入不保证数秒后子进程通过；worker在main前导入Torch等依赖，两child导入与同时发生的cgroup变化可消耗边际余量。子进程拒绝时未记录具体headroom，因此不宣称唯一归因或OOM；保护守卫实际正常阻断。",
+      "action": "保留原FAIL/两个child1和全部真实PASS产物。新独立serial recovery每次只开一个worker，父准入额外保留1GiB导入余量，child仍执行原raw16/effective32门槛；严格验证旧artifact/source/hash后复用，只有同源且无任何新输出的精确preflight refusal可新attempt等待重试，实际数据错误不自动重跑。",
+      "validation": "原外层exec32470已取回exit1。新recovery exec60603已启动；完整剩余audit/code20实际终态单独记录，未从调度修复宣称完成。主worker/source/14项资格和core319未改。v19最后三个selector实际exit0后registry不再有排队SQL消费者，现pack只读index_status身份且fresh原source；该916201472bytes闭合registry按完整producer SHA→fsync/DONTNEED，文件/stat保留，原planned exclusion仅对该确切文件重新审定。",
+      "reusable_rule": "准入有父子时差并含运行时导入开销；预留自身启动余量或握手后再发第二job。将preflight拒绝、数据处理失败与OOM分开；不降低原门槛，不以缓存维护重写旧失败。新的实际消费图可改变旧scratch的缓存资格，但须有最终consumer退出、无FD/maps/sidecar/别名/保护inode及完整SHA证据。",
+      "evidence": [
+        "data/posttrain/qualifications/pilot-pack-import-memory-refusal-20261206-v1.json",
+        "sft/configs/posttrain_pilot_packing_recovery_20261206_v2.json",
+        "data/posttrain/qualifications/consumed-record-registry-cache-advice-20261206-v19.json",
+        "data/posttrain/qualifications/cache-v19-preflight-path-type-failure-20261206-v1.json",
+        "data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json"
       ]
     }
   ],

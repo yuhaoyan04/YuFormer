@@ -1,0 +1,37 @@
+{
+  "actual_tests_run": 10,
+  "checked_at": "2026-12-06T23:00:44.979017+00:00",
+  "command": [
+    "/opt/yuformer-torchtitan/bin/python",
+    "-m",
+    "unittest",
+    "-v",
+    "tools.tests.test_report_export",
+    "tools.tests.test_repository_maintenance"
+  ],
+  "duration_seconds": 0.20940809324383736,
+  "invalidated_prior_receipt": "data/posttrain/qualifications/pilot-report-controls-20261206-v1.json",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 183680954368,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37851320320,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 20671451136,
+    "under_oom": false,
+    "usage_bytes": 1929328545792,
+    "version": 1
+  },
+  "passed": 10,
+  "returncode": 0,
+  "scope": "Actual explicit unittest discovery7 report/compile+3 maintenance. Current exporters add P065 recovery/v19 receipts and enforce current report source pins. Previous v2 actual10 belongs to preceding generator version, not cumulative. Original v1 claimed10/actual7 invalid. No model/GPU/core or large inputs.",
+  "source_pins": {
+    "tools/export_posttrain_progress.py": "2e3e2212f6084d922c0d511a0bba4257bca1997dd5d2b7b06f8a96dfb3fe1156",
+    "tools/export_pretrain_report.py": "5213ebfa6cd67c0b25503adf59ffc1e45c01d2c1400c03769463de469541ce95",
+    "tools/tests/test_report_export.py": "954b870292f23a2e1b952fb638557682a822ecf7c9cbf8a14789c84ac9934bb7",
+    "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
+  },
+  "status": "PASS_ACTUAL_DISCOVERED_REPORT_AND_MAINTENANCE_CONTROLS",
+  "stderr": "test_attention_remains_visible_and_frozen_inputs_unchanged (tools.tests.test_report_export.ExportTests.test_attention_remains_visible_and_frozen_inputs_unchanged) ... ok\ntest_both_report_exporters_compile (tools.tests.test_report_export.ExportTests.test_both_report_exporters_compile) ... ok\ntest_different_attempt_cannot_publish (tools.tests.test_report_export.ExportTests.test_different_attempt_cannot_publish) ... ok\ntest_missing_domain_rejected (tools.tests.test_report_export.ExportTests.test_missing_domain_rejected) ... ok\ntest_nonfinite_and_inconsistent_aggregate_rejected (tools.tests.test_report_export.ExportTests.test_nonfinite_and_inconsistent_aggregate_rejected) ... ok\ntest_recent_rebound_visible_despite_improvement_over_window_start (tools.tests.test_report_export.ExportTests.test_recent_rebound_visible_despite_improvement_over_window_start) ... ok\ntest_wrong_metric_step_rejected (tools.tests.test_report_export.ExportTests.test_wrong_metric_step_rejected) ... ok\ntest_attention_cannot_publish_without_current_analysis (tools.tests.test_repository_maintenance.PublicationGuards.test_attention_cannot_publish_without_current_analysis) ... ok\ntest_unexpected_source_frozen_path_and_symlink_escape_rejected (tools.tests.test_repository_maintenance.PublicationGuards.test_unexpected_source_frozen_path_and_symlink_escape_rejected) ... ok\ntest_unrecognized_failure_is_not_an_observation (tools.tests.test_repository_maintenance.PublicationGuards.test_unrecognized_failure_is_not_an_observation) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.046s\n\nOK\n",
+  "stdout": ""
+}

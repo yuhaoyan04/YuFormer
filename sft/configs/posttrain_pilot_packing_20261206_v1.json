@@ -1,0 +1,17 @@
+{
+  "corpus": "data/posttrain/curated-20261206-v5",
+  "tokenizer": "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+  "encoding_index_status": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+  "selection_root": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1",
+  "selection_controller": "data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json",
+  "output_root": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1",
+  "state_directory": "data/posttrain/v5-pilot-record-packs-20261206-v1",
+  "memory_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "worker_python": "/opt/yuformer-torchtitan/bin/python",
+  "qualification": "data/posttrain/qualifications/pilot-record-packing-controls-20261206-v2.json",
+  "maximum_cpu_workers": 2,
+  "worker_rss_limit_bytes": 3221225472,
+  "variants": ["natural_control_250m", "balanced_code15_250m", "balanced_code20_250m"],
+  "stages": [["8k", "produce"], ["8k", "audit"], ["32k", "produce"], ["32k", "audit"]],
+  "scope": "Experimental data preparation only. Frozen tokenizer/packer,128-pack update alignment; fresh independent original-source reencoding plus full binary accounting and ordered metadata target windows. Distinct short-origin examples in long phase, no cross-phase repeated samples. No final mixture, semantic quality, model pilot, training or GPU release. Original raw16/effective32GiB admission retained."
+}

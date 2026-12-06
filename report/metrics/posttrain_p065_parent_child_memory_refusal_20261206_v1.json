@@ -1,0 +1,52 @@
+{
+  "actual_child_headroom_at_refusal_not_recorded": true,
+  "actual_outer_exec_exitcode": 1,
+  "checked_at": "2026-12-06T22:59:29.936932+00:00",
+  "failed_children": {
+    "balanced_code15_250m": {
+      "actual_exitcode": 1,
+      "basis": "Frozen worker main raised original guard before run; recovery start separately asserts no origin window or audit terminal exists. Existing packs/producer markers retained.",
+      "parent_memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 186906918912,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 34547699712,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 17367830528,
+        "under_oom": false,
+        "usage_bytes": 1932632166400,
+        "version": 1
+      },
+      "sha256": "b94ca4e0376a5b261fdcd0838215f381305119b7652c4dfb9bc3aa22fa0e6e10",
+      "source_work_entered": false
+    },
+    "natural_control_250m": {
+      "actual_exitcode": 1,
+      "basis": "Frozen worker main raised original guard before run; recovery start separately asserts no origin window or audit terminal exists. Existing packs/producer markers retained.",
+      "parent_memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 186906914816,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 34552795136,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 17372925952,
+        "under_oom": false,
+        "usage_bytes": 1932627070976,
+        "version": 1
+      },
+      "sha256": "b94ca4e0376a5b261fdcd0838215f381305119b7652c4dfb9bc3aa22fa0e6e10",
+      "source_work_entered": false
+    }
+  },
+  "original_controller_path": "data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json",
+  "original_controller_sha256": "98ee4d4cc8bb3e11064a8fe4fb9e04a20b5add9a456e0568086a601c2ee3b435",
+  "prior_32k_producers_actual_exit0": true,
+  "prior_8k_produce_and_audits_actual_pass": true,
+  "recovery_config": "sft/configs/posttrain_pilot_packing_recovery_20261206_v2.json",
+  "recovery_config_sha256": "1e69f2776a746e6c68fc1e5f0be1b1c7ab3f8c4b964fe3b0674e5824efd55d68",
+  "recovery_helper_sha256": "cef1ca5e4b9c2ebc060ab02c79d7a239fc8b442c987a24f460ac07a2483b995d",
+  "root_cause_scope": "Parent/child admission timing differs and heavy imports precede child main guard. Own measured worker RSS/imports and concurrent cgroup changes can explain crossing threshold; no child exact headroom measurement, no unique cause attribution. Original guard worked and blocked source work.",
+  "scope": "No model/GPU/pretrain change. Retain old FAIL/outer1/two child1; actual passed data results may be reused only with hashes/source/version checks. Serial recovery adds1GiB parent import reserve while child keeps original16/32GiB. Retry only exact unchanged-source preflight before output; data errors never automatically retried or overwritten. Remaining actual phase audits not yet claimed complete.",
+  "status": "ACTUAL_ORIGINAL_PARENT_PASS_CHILD_MEMORY_PREFLIGHT_REFUSAL_NO_DATA_WORK",
+  "worker_sha256": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf"
+}

@@ -1,0 +1,41 @@
+{
+  "corpus": "data/posttrain/curated-20261206-v5",
+  "encoding_index_status": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+  "maximum_cpu_workers": 1,
+  "memory_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "original_actual_outer_exitcode": 1,
+  "original_failed_controller": "data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json",
+  "output_root": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1",
+  "prelaunch_extra_raw_bytes": 1073741824,
+  "qualification": "data/posttrain/qualifications/pilot-record-packing-controls-20261206-v2.json",
+  "scope": "Serial recovery of actual failed queue. Retain original outer1/two32K guard refusal exits1, reuse only actual completed/hash-bound artifacts, retry only exact original memory preflight before any output/source work. Parent requires original admission plus1GiB extra raw for worker imports; child retains original16/32GiB gate. No original failure/output rewrite, no new GPU/formal recipe release.",
+  "selection_controller": "data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json",
+  "selection_root": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1",
+  "stages": [
+    [
+      "8k",
+      "produce"
+    ],
+    [
+      "8k",
+      "audit"
+    ],
+    [
+      "32k",
+      "produce"
+    ],
+    [
+      "32k",
+      "audit"
+    ]
+  ],
+  "state_directory": "data/posttrain/v5-pilot-record-packs-recovery-20261206-v2",
+  "tokenizer": "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+  "variants": [
+    "natural_control_250m",
+    "balanced_code15_250m",
+    "balanced_code20_250m"
+  ],
+  "worker_python": "/opt/yuformer-torchtitan/bin/python",
+  "worker_rss_limit_bytes": 3221225472
+}

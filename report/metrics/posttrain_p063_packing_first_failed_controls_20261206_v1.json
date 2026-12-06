@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-12-06T22:18:32.546487+00:00",
+  "elapsed_seconds": 19.019360460340977,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 187117662208,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 38114189312,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 20934320128,
+    "under_oom": false,
+    "usage_bytes": 1929065676800,
+    "version": 1
+  },
+  "returncode": 1,
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/materialize_pilot_record_packs.py": "6518d37b38701c1d2ab727972bab5351177415a0ad0a50fc77202453cb1dae10",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_materialize_pilot_record_packs.py": "79ab74b9c762b9ff713679e4f15f9dfb179313a5e1b29a66011033b0e509bfa7"
+  },
+  "status": "FAIL_CPU_CONTROLS",
+  "stderr": "",
+  "stdout": ".F.........F..                                                                                                                                                           [100%]\n=================================================================================== FAILURES ===================================================================================\n________________________________________________ test_stage_concatenation_mapping_even_if_self_consistently_rebound_is_rejected ________________________________________________\n\nassets = (namespace(mode='audit', selection=PosixPath('/tmp/pytest-of-root/pytest-352/test_stage_concatenation_mappi0/selection...9d', 'split': 'train', 'messages': [{'role': 'user', 'content': 'Q5'}, {'role': 'assistant', 'content': '答案5'}], ...}])\n\n    def test_stage_concatenation_mapping_even_if_self_consistently_rebound_is_rejected(assets):\n        args, tok, _ = assets\n        m.run(args, tokenizer=tok)\n        path = args.out / 'packs/pack_records.jsonl'\n        lines = [json.loads(l) for l in path.read_text().splitlines()]\n        lines[0]['sample_ids'][0], lines[0]['sample_ids'][1] = lines[0]['sample_ids'][1], lines[0]['sample_ids'][0]\n        path.write_text(''.join(json.dumps(l) + '\\n' for l in lines))\n        manifest_path = args.out / 'packs/manifest.json'\n        manifest = json.loads(manifest_path.read_text())\n        manifest['audit_files'][path.name].update(bytes=path.stat().st_size, sha256=m.sha(path))\n        manifest_path.write_text(json.dumps(manifest))\n        producer = args.out / 'materialization_status.json'\n        proof = json.loads(producer.read_text())\n        proof['manifest_sha256'] = m.sha(manifest_path)\n        producer.write_text(json.dumps(proof))\n        args.mode = 'audit'\n>       with pytest.raises(ValueError, match='identity/order differs'):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: Regex pattern did not match.\nE         Expected regex: 'identity/order differs'\nE         Actual message: 'SQLite source or sidecar has a live FD'\n\ntools/tests/test_materialize_pilot_record_packs.py:117: AssertionError\n_________________________________________________________ test_original_shard_mutation_does_not_create_success_marker __________________________________________________________\n\nassets = (namespace(mode='produce', selection=PosixPath('/tmp/pytest-of-root/pytest-352/test_original_shard_mutation_d0/selecti...9d', 'split': 'train', 'messages': [{'role': 'user', 'content': 'Q5'}, {'role': 'assistant', 'content': '答案5'}], ...}])\n\n    def test_original_shard_mutation_does_not_create_success_marker(assets):\n        args, tok, _ = assets\n        path = next((args.corpus / 'sft/8k/train/source').glob('*.jsonl'))\n        path.write_text(path.read_text().replace('答案', '答复'))\n>       with pytest.raises(ValueError, match='shard identity changed'):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntools/tests/test_materialize_pilot_record_packs.py:172: Failed\n=========================================================================== short test summary info ============================================================================\nFAILED tools/tests/test_materialize_pilot_record_packs.py::test_stage_concatenation_mapping_even_if_self_consistently_rebound_is_rejected - AssertionError: Regex pattern did...\nFAILED tools/tests/test_materialize_pilot_record_packs.py::test_original_shard_mutation_does_not_create_success_marker - Failed: DID NOT RAISE ValueError\n2 failed, 12 passed in 18.24s\n"
+}

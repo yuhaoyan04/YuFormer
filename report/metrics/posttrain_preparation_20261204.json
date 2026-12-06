@@ -213,6 +213,862 @@
     "status": "PASS_ACTUAL_TWO_CLOSED_CODE_INPUTS_AND_OLD_EMPTY_WAL_FALSE_REJECTION_REPRODUCED",
     "total_code_source_records": 30299
   },
+  "actual_whole_record_pilot_selections": {
+    "actual_outer_exec_exitcode": 0,
+    "checked_at": "2026-12-06T22:23:25.369262+00:00",
+    "controller_status": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json",
+    "controller_status_sha256": "f19778c4567d14cfbda31d202f9609097422b1b570e019200f364a0e70f1f631",
+    "cpu_controls": {
+      "data/posttrain/qualifications/pilot-record-selection-controls-20261206-v3.json": {
+        "passed": 19,
+        "sha256": "d96df6e9a300a01615475466d88bd20c43cf54c0cecdf0705ec32ec2862430ca"
+      },
+      "data/posttrain/qualifications/sft-encoding-index-controls-20261206-v1.json": {
+        "passed": 15,
+        "sha256": "349ee052cde1be8123885bced1ddd588d0319f5cb1ceee8f6e1bcada5bf84a3c"
+      }
+    },
+    "final_data_release_issued": false,
+    "final_recipe_frozen": false,
+    "record_index_actual_outer_exec_exitcode": 0,
+    "record_index_status": {
+      "checked_at": "2026-12-06T21:30:15.475638+00:00",
+      "counts": {
+        "assistant_targets": 2169058854,
+        "rows": 1597636,
+        "serialized_tokens": 2462384492
+      },
+      "curation_status_sha256": "ab95eaa2ed91d895d128cd1bb4a7935a54bc06e38a79369afa46a235c752c8cb",
+      "database": {
+        "bytes": 916201472,
+        "path": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/candidate_encodings.sqlite",
+        "sha256": "666b2d0d6fced9ef5469feaeabd33afe2f0771169f5a371ddf55de9ca1921ec1"
+      },
+      "final_data_release_issued": false,
+      "final_recipe_frozen": false,
+      "maximum_rss_bytes": 125825024,
+      "memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 193419190272,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 35370442752,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 18190573568,
+        "under_oom": false,
+        "usage_bytes": 1931809423360,
+        "version": 1
+      },
+      "scope": "All original SFT train metadata joined to previously origin-audited exact pack spans; metadata maps/boundaries rehashed, profile groups and original cohort SHA checked. Large token/label arrays not scanned here: they must be rehashed at actual future repack use. No heldout/RL records, sampling recipe, quality or GPU release.",
+      "source_pins": {
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/index_sft_candidate_encodings.py": "a2d21b118b0b2fe44271b4ba6a24ded6565eb26d47f2d34ca867c66f6c558665",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+        "data/posttrain/curated-20261206-v5/curation_status.json": "ab95eaa2ed91d895d128cd1bb4a7935a54bc06e38a79369afa46a235c752c8cb",
+        "data/posttrain/qualifications/v5-complete-source-encoding-pack-audits-20261206-v1.json": "0ef714536f2af168a28ef48174f9d0c451af349ebe6e824141ff00ec1d6b8ca3",
+        "data/posttrain/v5-supervision-profile-20261206-v1/supervision_profile_status.json": "8cc1c58017084590b8ab5a80e4429090a37adcbe05060a5f5b73b02af8ad5e80",
+        "sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232"
+      },
+      "stages": {
+        "32k": {
+          "counts": {
+            "assistant_targets": 691930835,
+            "rows": 52580,
+            "serialized_tokens": 703561559
+          },
+          "manifest_sha256": "a480f1990cbd7241344cfba44b50a3a1a850dd7e969e86c25c6019e80a65580c"
+        },
+        "8k": {
+          "counts": {
+            "assistant_targets": 1477128019,
+            "rows": 1545056,
+            "serialized_tokens": 1758822933
+          },
+          "manifest_sha256": "c62184163894f48acd994b9a55ecfb778ff83ebd912ada4a46da7e08c804cab3"
+        }
+      },
+      "status": "INDEXED_ORIGIN_AUDITED_SFT_TRAIN_RECORDS_NOT_RECIPE_OR_RELEASE",
+      "token_arrays_reencoded_or_loaded": false
+    },
+    "record_index_status_sha256": "4743a88c327833fdb198d1511db8ef05521d95ae1351e0ff3114e0ac846fd09b",
+    "scope": "Actual immutable whole-record selections. Originaltrain metadata/index and previously audited encoded spans; no repeats across phases. Registry did not load large token arrays. Selection and train-shuffle hash domains independent. Metadata-conditioned target shares are not exact Chinese/code tokens. Repacking/fresh independent origin/target-window audits currently separate; no model quality, final recipe or GPU release.",
+    "status": "PASS_THREE_ACTUAL_WHOLE_RECORD_SELECTIONS_NOT_MODEL_RECIPE_OR_RELEASE",
+    "variants": {
+      "balanced_code15_250m": {
+        "actual_exitcode": 0,
+        "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json",
+        "artifact_sha256": "c5cbc1abb5bfb758859c83634e0d68a96b04fde01214930755d1535d1a9c6044",
+        "checked_at": "2026-12-06T22:00:07.301325+00:00",
+        "cross_phase_duplicate_records": 0,
+        "database": {
+          "bytes": 111464448,
+          "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selected_records.sqlite",
+          "sha256": "b1c056b2f58a1077e8f06eb0a0cfc2216a067ed6ff6bfa8e26be8a4b820c74e6"
+        },
+        "spec": {
+          "long_phase_short_target_fraction": 0.25,
+          "long_phase_target_fraction": 0.2,
+          "maximum_share_guard_margin": 0.01,
+          "minimum_budget_fill_fraction": 0.98,
+          "minimum_share_guard_margin": 0.005,
+          "mode": "joint_fractional_supply_then_whole_records",
+          "name": "balanced_code15_250m",
+          "phase_target_fraction_tolerance": 0.0025,
+          "share_constraints": [
+            {
+              "field": "metadata_language",
+              "min": 0.1,
+              "phase": "8k",
+              "value": "zh"
+            },
+            {
+              "field": "task",
+              "min": 0.15,
+              "phase": "8k",
+              "value": "code"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "8k",
+              "value": "math"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "8k",
+              "value": "reasoning"
+            },
+            {
+              "field": "task",
+              "min": 0.15,
+              "phase": "8k",
+              "value": "instruction"
+            },
+            {
+              "field": "task",
+              "min": 0.03,
+              "phase": "8k",
+              "value": "science"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "alpaca_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "belle_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "infinity"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "infinity_core"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "infinity_gen"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "longwriter"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "open_science_reasoning_2"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "opencoder"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "openr1_math"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "openthoughts"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "smoltalk"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "ultrachat"
+            },
+            {
+              "field": "metadata_language",
+              "min": 0.1,
+              "phase": "32k",
+              "value": "zh"
+            },
+            {
+              "field": "task",
+              "min": 0.15,
+              "phase": "32k",
+              "value": "code"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "32k",
+              "value": "math"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "32k",
+              "value": "reasoning"
+            },
+            {
+              "field": "task",
+              "min": 0.15,
+              "phase": "32k",
+              "value": "instruction"
+            },
+            {
+              "field": "task",
+              "min": 0.03,
+              "phase": "32k",
+              "value": "science"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "alpaca_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "belle_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "infinity"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "infinity_core"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "infinity_gen"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "longwriter"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "open_science_reasoning_2"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "opencoder"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "openr1_math"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "openthoughts"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "smoltalk"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "ultrachat"
+            }
+          ],
+          "short_target_fraction_tolerance": 0.005,
+          "target_budget": 250000000
+        },
+        "summary": {
+          "32k": {
+            "assistant_targets": 49915175,
+            "cjk_band_targets": {
+              "CJK_BASIC_GE_20_PERCENT": 4792734,
+              "CJK_BASIC_GE_2_LT_20_PERCENT": 159587,
+              "CJK_BASIC_LT_2_PERCENT": 44962854
+            },
+            "language_targets": {
+              "en_or_other": 44718965,
+              "zh": 5196210
+            },
+            "maximum_source_target_fraction": 0.34045195674461726,
+            "metadata_code_target_fraction": 0.15486062104360046,
+            "metadata_zh_target_fraction": 0.10410080701910791,
+            "rows": 24965,
+            "serialized_tokens": 55124506,
+            "short_origin_target_fraction": 0.2503352537580004,
+            "source_targets": {
+              "alpaca_zh": 1783478,
+              "belle_zh": 16292,
+              "infinity": 602265,
+              "infinity_core": 456495,
+              "infinity_gen": 1735461,
+              "longwriter": 2806365,
+              "open_science_reasoning_2": 16978703,
+              "opencoder": 64434,
+              "openr1_math": 16993719,
+              "openthoughts": 2018623,
+              "smoltalk": 6442913,
+              "ultrachat": 16427
+            },
+            "stage_targets": {
+              "32k": 37419647,
+              "8k": 12495528
+            },
+            "task_targets": {
+              "code": 7729895,
+              "instruction": 7742814,
+              "math": 22462416,
+              "reasoning": 10238440,
+              "science": 1741610
+            }
+          },
+          "8k": {
+            "assistant_targets": 199990755,
+            "cjk_band_targets": {
+              "CJK_BASIC_GE_20_PERCENT": 19272784,
+              "CJK_BASIC_GE_2_LT_20_PERCENT": 1066810,
+              "CJK_BASIC_LT_2_PERCENT": 179651161
+            },
+            "language_targets": {
+              "en_or_other": 178998466,
+              "zh": 20992289
+            },
+            "maximum_source_target_fraction": 0.34000839688814616,
+            "metadata_code_target_fraction": 0.1549986498125876,
+            "metadata_zh_target_fraction": 0.10496629706708192,
+            "rows": 214467,
+            "serialized_tokens": 234597721,
+            "short_origin_target_fraction": 1.0,
+            "source_targets": {
+              "alpaca_zh": 38285,
+              "belle_zh": 2089917,
+              "infinity": 190256,
+              "infinity_core": 16065960,
+              "infinity_gen": 15980827,
+              "longwriter": 2657164,
+              "open_science_reasoning_2": 67998536,
+              "opencoder": 16934638,
+              "openr1_math": 47598262,
+              "openthoughts": 323868,
+              "smoltalk": 29751328,
+              "ultrachat": 361714
+            },
+            "stage_targets": {
+              "8k": 199990755
+            },
+            "task_targets": {
+              "code": 30998297,
+              "instruction": 38800850,
+              "math": 62211002,
+              "reasoning": 53915148,
+              "science": 14065458
+            }
+          }
+        },
+        "total_assistant_targets": 249905930
+      },
+      "balanced_code20_250m": {
+        "actual_exitcode": 0,
+        "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code20_250m/selection_status.json",
+        "artifact_sha256": "1d2639d990c2b31429934e0eff20491e1bc6e63c9bce5c0298e67720d80ace12",
+        "checked_at": "2026-12-06T22:15:30.679976+00:00",
+        "cross_phase_duplicate_records": 0,
+        "database": {
+          "bytes": 120057856,
+          "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code20_250m/selected_records.sqlite",
+          "sha256": "ea7f7ed14c573f1ed1c4447c41cb00aabacbf619b9b518c22eef377b78e66971"
+        },
+        "spec": {
+          "long_phase_short_target_fraction": 0.25,
+          "long_phase_target_fraction": 0.2,
+          "maximum_share_guard_margin": 0.01,
+          "minimum_budget_fill_fraction": 0.98,
+          "minimum_share_guard_margin": 0.005,
+          "mode": "joint_fractional_supply_then_whole_records",
+          "name": "balanced_code20_250m",
+          "phase_target_fraction_tolerance": 0.0025,
+          "share_constraints": [
+            {
+              "field": "metadata_language",
+              "min": 0.1,
+              "phase": "8k",
+              "value": "zh"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "8k",
+              "value": "code"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "8k",
+              "value": "math"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "8k",
+              "value": "reasoning"
+            },
+            {
+              "field": "task",
+              "min": 0.15,
+              "phase": "8k",
+              "value": "instruction"
+            },
+            {
+              "field": "task",
+              "min": 0.03,
+              "phase": "8k",
+              "value": "science"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "alpaca_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "belle_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "infinity"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "infinity_core"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "infinity_gen"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "longwriter"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "open_science_reasoning_2"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "opencoder"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "openr1_math"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "openthoughts"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "smoltalk"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "8k",
+              "value": "ultrachat"
+            },
+            {
+              "field": "metadata_language",
+              "min": 0.1,
+              "phase": "32k",
+              "value": "zh"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "32k",
+              "value": "code"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "32k",
+              "value": "math"
+            },
+            {
+              "field": "task",
+              "min": 0.2,
+              "phase": "32k",
+              "value": "reasoning"
+            },
+            {
+              "field": "task",
+              "min": 0.15,
+              "phase": "32k",
+              "value": "instruction"
+            },
+            {
+              "field": "task",
+              "min": 0.03,
+              "phase": "32k",
+              "value": "science"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "alpaca_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "belle_zh"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "infinity"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "infinity_core"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "infinity_gen"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "longwriter"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "open_science_reasoning_2"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "opencoder"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "openr1_math"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "openthoughts"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "smoltalk"
+            },
+            {
+              "field": "source",
+              "max": 0.35,
+              "phase": "32k",
+              "value": "ultrachat"
+            }
+          ],
+          "short_target_fraction_tolerance": 0.005,
+          "target_budget": 250000000
+        },
+        "summary": {
+          "32k": {
+            "assistant_targets": 49912110,
+            "cjk_band_targets": {
+              "CJK_BASIC_GE_20_PERCENT": 4897006,
+              "CJK_BASIC_GE_2_LT_20_PERCENT": 146145,
+              "CJK_BASIC_LT_2_PERCENT": 44868959
+            },
+            "language_targets": {
+              "en_or_other": 44711231,
+              "zh": 5200879
+            },
+            "maximum_source_target_fraction": 0.34045951974380567,
+            "metadata_code_target_fraction": 0.20498702619464496,
+            "metadata_zh_target_fraction": 0.1042007440679226,
+            "rows": 31038,
+            "serialized_tokens": 56186539,
+            "short_origin_target_fraction": 0.25037306577501933,
+            "source_targets": {
+              "alpaca_zh": 2738084,
+              "belle_zh": 7708,
+              "infinity": 965953,
+              "infinity_core": 646066,
+              "infinity_gen": 2490518,
+              "longwriter": 3013400,
+              "open_science_reasoning_2": 16532365,
+              "opencoder": 98884,
+              "openr1_math": 16993053,
+              "openthoughts": 892280,
+              "smoltalk": 5508598,
+              "ultrachat": 25201
+            },
+            "stage_targets": {
+              "32k": 37415462,
+              "8k": 12496648
+            },
+            "task_targets": {
+              "code": 10231335,
+              "instruction": 7731430,
+              "math": 19969196,
+              "reasoning": 10239393,
+              "science": 1740756
+            }
+          },
+          "8k": {
+            "assistant_targets": 199995781,
+            "cjk_band_targets": {
+              "CJK_BASIC_GE_20_PERCENT": 19243672,
+              "CJK_BASIC_GE_2_LT_20_PERCENT": 1161362,
+              "CJK_BASIC_LT_2_PERCENT": 179590747
+            },
+            "language_targets": {
+              "en_or_other": 178998231,
+              "zh": 20997550
+            },
+            "maximum_source_target_fraction": 0.296159712489135,
+            "metadata_code_target_fraction": 0.20499465436223377,
+            "metadata_zh_target_fraction": 0.10498996476330669,
+            "rows": 228056,
+            "serialized_tokens": 236870518,
+            "short_origin_target_fraction": 1.0,
+            "source_targets": {
+              "alpaca_zh": 40802,
+              "belle_zh": 3208526,
+              "infinity": 5069,
+              "infinity_core": 14255110,
+              "infinity_gen": 15062695,
+              "longwriter": 1990985,
+              "open_science_reasoning_2": 47999418,
+              "opencoder": 17758190,
+              "openr1_math": 59230693,
+              "openthoughts": 485843,
+              "smoltalk": 39402491,
+              "ultrachat": 555959
+            },
+            "stage_targets": {
+              "8k": 199995781
+            },
+            "task_targets": {
+              "code": 40998066,
+              "instruction": 30999989,
+              "math": 79998308,
+              "reasoning": 40999424,
+              "science": 6999994
+            }
+          }
+        },
+        "total_assistant_targets": 249907891
+      },
+      "natural_control_250m": {
+        "actual_exitcode": 0,
+        "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+        "artifact_sha256": "924d4bffeafa16bab4e3df2e35ee00eb03cc375598e3e13de39a32d0fec8973c",
+        "checked_at": "2026-12-06T21:59:45.173860+00:00",
+        "cross_phase_duplicate_records": 0,
+        "database": {
+          "bytes": 105299968,
+          "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selected_records.sqlite",
+          "sha256": "a188ebbfceabb23a133b70226fe7cb743d071a29eef890b304f4fc6b8a792022"
+        },
+        "spec": {
+          "long_phase_short_target_fraction": 0.25,
+          "long_phase_target_fraction": 0.2,
+          "minimum_budget_fill_fraction": 0.98,
+          "mode": "natural_bucket_proportions",
+          "name": "natural_control_250m",
+          "phase_target_fraction_tolerance": 0.0025,
+          "short_target_fraction_tolerance": 0.005,
+          "target_budget": 250000000
+        },
+        "summary": {
+          "32k": {
+            "assistant_targets": 49936627,
+            "cjk_band_targets": {
+              "CJK_BASIC_GE_20_PERCENT": 907067,
+              "CJK_BASIC_GE_2_LT_20_PERCENT": 38048,
+              "CJK_BASIC_LT_2_PERCENT": 48991512
+            },
+            "language_targets": {
+              "en_or_other": 48953601,
+              "zh": 983026
+            },
+            "maximum_source_target_fraction": 0.3602970220635847,
+            "metadata_code_target_fraction": 0.03258624175797857,
+            "metadata_zh_target_fraction": 0.019685470546498867,
+            "rows": 15999,
+            "serialized_tokens": 53205402,
+            "short_origin_target_fraction": 0.250220344277558,
+            "source_targets": {
+              "alpaca_zh": 54904,
+              "belle_zh": 64066,
+              "infinity": 424194,
+              "infinity_core": 564115,
+              "infinity_gen": 1304531,
+              "longwriter": 412956,
+              "open_science_reasoning_2": 17992018,
+              "opencoder": 656500,
+              "openr1_math": 8727089,
+              "openthoughts": 15694975,
+              "smoltalk": 2765931,
+              "ultrachat": 1275348
+            },
+            "stage_targets": {
+              "32k": 37441467,
+              "8k": 12495160
+            },
+            "task_targets": {
+              "code": 1627247,
+              "instruction": 5595794,
+              "math": 21246000,
+              "reasoning": 18329162,
+              "science": 3138424
+            }
+          },
+          "8k": {
+            "assistant_targets": 199988435,
+            "cjk_band_targets": {
+              "CJK_BASIC_GE_20_PERCENT": 11054806,
+              "CJK_BASIC_GE_2_LT_20_PERCENT": 574375,
+              "CJK_BASIC_LT_2_PERCENT": 188359254
+            },
+            "language_targets": {
+              "en_or_other": 187984659,
+              "zh": 12003776
+            },
+            "maximum_source_target_fraction": 0.2212912011637073,
+            "metadata_code_target_fraction": 0.10356514865472095,
+            "metadata_zh_target_fraction": 0.06002235079243457,
+            "rows": 209389,
+            "serialized_tokens": 238151829,
+            "short_origin_target_fraction": 1.0,
+            "source_targets": {
+              "alpaca_zh": 878652,
+              "belle_zh": 1025156,
+              "infinity": 6756748,
+              "infinity_core": 7759097,
+              "infinity_gen": 20666361,
+              "longwriter": 2174138,
+              "open_science_reasoning_2": 36937777,
+              "opencoder": 10504023,
+              "openr1_math": 22954779,
+              "openthoughts": 25668653,
+              "smoltalk": 44255681,
+              "ultrachat": 20407370
+            },
+            "stage_targets": {
+              "8k": 199988435
+            },
+            "task_targets": {
+              "code": 20711832,
+              "instruction": 84154115,
+              "math": 43784797,
+              "reasoning": 44410190,
+              "science": 6927501
+            }
+          }
+        },
+        "total_assistant_targets": 249925062
+      }
+    }
+  },
   "additional_benchmark_audit": {
     "benchmark_assets": [
       {
@@ -303,6 +1159,7 @@
     "status": "ADDITIONAL_BENCHMARK_OVERLAPS_REQUIRE_RECURATION_NOT_TRAINING_RELEASE",
     "updated_at": "2026-12-04T17:05:59.080982+00:00"
   },
+  "all_experimental_pilot_packs_and_source_audits": null,
   "all_reference_science_complete_audit": {
     "candidate_kind": "science_source",
     "cohort_rows": {
@@ -1839,6 +2696,29 @@
     "status": "FAILED_CACHE_HELPER_PREFLIGHT_BEFORE_TARGET_HASH_OR_ADVICE",
     "target_bytes_modified": false
   },
+  "cache_v18_exact_status_preflight_failure": {
+    "actual_complete_status": "ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND_ZERO_LEXICAL_CHECKS_NOT_RECIPE_PACK_GPU_RELEASE",
+    "actual_exitcode": 1,
+    "checked_at": "2026-12-06T22:39:45.386944+00:00",
+    "error_type": "AssertionError",
+    "faulty_assumption": "complete['status'].startswith('PASS_')",
+    "helper_sha256_at_failure": "6e3adb58581e834e1ef8061542d7dcce9dea179a6843d3a0b54029543f620613",
+    "line": 58,
+    "scope": "Preflight only; target hash/stat binding and fsync/fadvise appear after this assertion. Original failure preserved; repair must use exact actual terminal and fields, not status prefix.",
+    "status": "FAIL_MAINTENANCE_PREFLIGHT_BEFORE_TARGET_HASH_OR_ADVICE",
+    "target_hashed_or_advised": false
+  },
+  "cache_v19_path_type_preflight_failure": {
+    "actual_exitcode": 1,
+    "checked_at": "2026-12-06T22:58:04.320134+00:00",
+    "error_type": "AttributeError",
+    "fix": "Convert artifact JSON string path to Path before closed_sqlite_input.sha; retain source/log and original inputs.",
+    "helper_sha256_at_failure": "638769d4ad2a6233c4b5c2f87e272983e5f4bd6518542afdb999ef70fabc0b1c",
+    "line": 43,
+    "message": "str object has no attribute open",
+    "status": "FAIL_REGISTRY_CACHE_PREFLIGHT_BEFORE_TARGET_HASH_OR_ADVICE",
+    "target_hashed_or_advised": false
+  },
   "candidate_contract_audit": {
     "assistant_targets": {
       "rl/apps_train/test": 0,
@@ -2370,6 +3250,86 @@
         "stat_unchanged": true
       }
     ]
+  },
+  "closed_failed_family_index_cache_advice": {
+    "before_stat": {
+      "": [
+        193,
+        39256183,
+        3736985600,
+        1796567911057760626,
+        1796567911057760626
+      ],
+      "-journal": null,
+      "-shm": null,
+      "-wal": null
+    },
+    "checked_at": "2026-12-06T22:40:05.702388+00:00",
+    "complete_replacement_candidate_proof": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/v5-complete-candidate-checks-20261206-v1.json",
+    "complete_replacement_candidate_proof_sha256": "451d03d0fad08bcd60852b7e37b72afd0bd8db82b6674420aa8ace3ec21f03c4",
+    "consumer_source_pins": {
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+      "tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9",
+      "tools/materialize_pilot_record_packs.py": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+      "tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+      "tools/select_sft_pilot_records.py": "2dbce70df743f7014450a69a22c9a2c2aac8be164db259025195309ae2f22f04"
+    },
+    "failed_owner_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v4-contract-family-audits-20261206-v2/controller_status.json",
+    "failed_owner_sha256": "c29e1ca6384672a2008aebdcb41f2c6b70654d29dc008da038a6a2fddd1a766b",
+    "failed_owner_status": "FAIL_CPU_CANDIDATE_CONTROLLER_NO_RELEASE",
+    "file": "/opt/yuformer-posttrain-scratch/v4-selected-audits-20261206-v2/family/family_payload_audit.sqlite",
+    "file_sha256": "445ef7b6371dda2ff24f6b5ba5c8729dece04a4b82ec8f5edd10e438ef28c6c6",
+    "helper_sha256": "7ee80533d0848410031aa25bae6c357073bebddc24b2b2f90e8d58e0862e93d9",
+    "memory_after": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 190027513856,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 36154658816,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 18974789632,
+      "under_oom": false,
+      "usage_bytes": 1931025207296,
+      "version": 1
+    },
+    "memory_before_hash": {
+      "admitted": false,
+      "clean_inactive_file_bytes": 192338853888,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 32310509568,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 15130640384,
+      "under_oom": false,
+      "usage_bytes": 1934869356544,
+      "version": 1
+    },
+    "original_failure_marker_modified": false,
+    "original_stage_marker": "RUNNING",
+    "original_structured_child_returncode": null,
+    "outer_error_reported_child_code": 1,
+    "owner_and_producer_matching_live_processes_absent": true,
+    "producer_pid": 844808,
+    "producer_start_ticks": 1177660128,
+    "protected_inputs": 391,
+    "queue_observation": {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json",
+      "status": "WAIT_ORIGINAL_MEMORY_GUARD_NO_EXTRA_CHILD",
+      "updated_at": "2026-12-06T22:39:36.621975+00:00"
+    },
+    "reserved_input_roots": [
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1",
+      "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1",
+      "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1"
+    ],
+    "resident_bytes_after": 0,
+    "resident_bytes_before": 3736985600,
+    "resident_bytes_initial": 3736981504,
+    "scope": "Only a closed superseded failed private scratch index on local overlayfs. Producer/owner matching PID/ticks absent, no FD/maps/sidecar/alias/protected inode; current and queued CPU inputs excluded. Whole-file maintenance SHA then fsync and per-file POSIX_DONTNEED, stat/bytes retained, no post-advice rehash. Original child RUNNING marker and absent structured returncode preserved; outer failure reports code1, never promoted PASS. No private producer digest or semantic integrity claim. Original raw16/effective32 guard unchanged, no current candidate/token arrays/source JSONLs/PT cache or global cache eviction; memory deltas include concurrent work.",
+    "stat_unchanged": true,
+    "status": "COMPLETED_CLOSED_FAILED_PRIVATE_INDEX_CACHE_ADVICE_FAILURE_AND_BYTES_RETAINED"
   },
   "closed_index_cache_advice_v17": {
     "active_controller_observations": [
@@ -2961,6 +3921,70 @@
       "tools/tests/test_posttrain_component_review.py": "66070526045697d73b614ba844051eff033dc5196253b40ca25e84d0dddfd0b5"
     },
     "status": "PASS_COMPONENT_REVIEW_CPU_CONTROLS"
+  },
+  "consumed_record_registry_cache_advice": {
+    "actual_selector_outer_exitcode": 0,
+    "before_stat": {
+      "": [
+        193,
+        39323606,
+        916201472,
+        1796592615405299559,
+        1796592615405299559
+      ],
+      "-journal": null,
+      "-shm": null,
+      "-wal": null
+    },
+    "checked_at": "2026-12-06T22:58:06.531004+00:00",
+    "consumer_status_marker_retained_hot": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+    "current_worker_sha256": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+    "file": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/candidate_encodings.sqlite",
+    "file_sha256": "666b2d0d6fced9ef5469feaeabd33afe2f0771169f5a371ddf55de9ca1921ec1",
+    "helper_sha256": "b97a6ebc65402b4df5faff23cfb9ba604cc8b0e46e26128f9dc445dab1789006",
+    "last_sql_consumer_all_three_actual_exit0": true,
+    "last_sql_consumer_controller": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json",
+    "last_sql_consumer_controller_sha256": "f19778c4567d14cfbda31d202f9609097422b1b570e019200f364a0e70f1f631",
+    "matches_published_registry_digest": true,
+    "memory_after": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 186997432320,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 35344617472,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 18164748288,
+      "under_oom": false,
+      "usage_bytes": 1931835248640,
+      "version": 1
+    },
+    "memory_before_hash": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 187006775296,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34407034880,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17227165696,
+      "under_oom": false,
+      "usage_bytes": 1932772831232,
+      "version": 1
+    },
+    "protected_inputs": 391,
+    "queue_observation": {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-packs-recovery-20261206-v2/controller_status.json",
+      "status": "WAIT_ORIGINAL_MEMORY_AND_ADDITIONAL_IMPORT_RESERVE_NO_CHILD",
+      "updated_at": "2026-12-06T22:57:38.022099+00:00"
+    },
+    "reserved_actual_input_roots": [
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1",
+      "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1"
+    ],
+    "resident_bytes_after": 0,
+    "resident_bytes_before": 916201472,
+    "scope": "Eligibility changed after all three last SQL selectors actually completed and no new selector is queued. Current/future stages in this recovery queue use index_status identity only, selected-record DBs, fresh V5 source and final tokenizer; registry DB is not reopened. Its earlier planned-input exclusion is superseded only for this exact file. Local overlayfs, no FD/maps/sidecar/alias/protected inode; full producer SHA match before fsync/per-file DONTNEED, no post-advice rehash. All bytes/stat retained for later explicitly re-admitted selection; do not cool selected DBs, current/baseline packs, raw/curated source or PT inputs. Original memory thresholds unchanged; deltas include concurrent work. No new semantic/model qualification.",
+    "stat_unchanged": true,
+    "status": "COMPLETED_FINAL_SELECTOR_CONSUMED_REGISTRY_CACHE_ADVICE_BYTES_RETAINED"
   },
   "cpu_preparation_pipeline": {
     "error": null,
@@ -4445,28 +5469,41 @@
     "updated_at": "2026-12-04T13:18:36.448494+00:00"
   },
   "current_report_and_maintenance_controls": {
-    "checked_at": "2026-12-06T21:04:33.683613+00:00",
+    "actual_tests_run": 10,
+    "checked_at": "2026-12-06T23:00:44.979017+00:00",
+    "command": [
+      "/opt/yuformer-torchtitan/bin/python",
+      "-m",
+      "unittest",
+      "-v",
+      "tools.tests.test_report_export",
+      "tools.tests.test_repository_maintenance"
+    ],
+    "duration_seconds": 0.20940809324383736,
+    "invalidated_prior_receipt": "data/posttrain/qualifications/pilot-report-controls-20261206-v1.json",
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 192797966336,
+      "clean_inactive_file_bytes": 183680954368,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 36205322240,
+      "effective_headroom_bytes": 37851320320,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 19025453056,
+      "raw_headroom_bytes": 20671451136,
       "under_oom": false,
-      "usage_bytes": 1930974543872,
+      "usage_bytes": 1929328545792,
       "version": 1
     },
-    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.043s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nOK\n",
     "passed": 10,
     "returncode": 0,
-    "scope": "Current7 report controls including actual dual-exporter compile plus3 maintenance guards; old10/9 versions not cumulative. Whole-record recipe/GPU release is independent.",
+    "scope": "Actual explicit unittest discovery7 report/compile+3 maintenance. Current exporters add P065 recovery/v19 receipts and enforce current report source pins. Previous v2 actual10 belongs to preceding generator version, not cumulative. Original v1 claimed10/actual7 invalid. No model/GPU/core or large inputs.",
     "source_pins": {
-      "tools/export_posttrain_progress.py": "ec54968ecb47f7ecc6df1741579eb64b412893f3a363d0e8072ea3ef1fcd81b1",
-      "tools/export_pretrain_report.py": "e6c9467fc2cb513306962238fc82d970654ac664f9fddbb849d19a43575fa731",
+      "tools/export_posttrain_progress.py": "2e3e2212f6084d922c0d511a0bba4257bca1997dd5d2b7b06f8a96dfb3fe1156",
+      "tools/export_pretrain_report.py": "5213ebfa6cd67c0b25503adf59ffc1e45c01d2c1400c03769463de469541ce95",
       "tools/tests/test_report_export.py": "954b870292f23a2e1b952fb638557682a822ecf7c9cbf8a14789c84ac9934bb7",
       "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
-    }
+    },
+    "status": "PASS_ACTUAL_DISCOVERED_REPORT_AND_MAINTENANCE_CONTROLS",
+    "stderr": "test_attention_remains_visible_and_frozen_inputs_unchanged (tools.tests.test_report_export.ExportTests.test_attention_remains_visible_and_frozen_inputs_unchanged) ... ok\ntest_both_report_exporters_compile (tools.tests.test_report_export.ExportTests.test_both_report_exporters_compile) ... ok\ntest_different_attempt_cannot_publish (tools.tests.test_report_export.ExportTests.test_different_attempt_cannot_publish) ... ok\ntest_missing_domain_rejected (tools.tests.test_report_export.ExportTests.test_missing_domain_rejected) ... ok\ntest_nonfinite_and_inconsistent_aggregate_rejected (tools.tests.test_report_export.ExportTests.test_nonfinite_and_inconsistent_aggregate_rejected) ... ok\ntest_recent_rebound_visible_despite_improvement_over_window_start (tools.tests.test_report_export.ExportTests.test_recent_rebound_visible_despite_improvement_over_window_start) ... ok\ntest_wrong_metric_step_rejected (tools.tests.test_report_export.ExportTests.test_wrong_metric_step_rejected) ... ok\ntest_attention_cannot_publish_without_current_analysis (tools.tests.test_repository_maintenance.PublicationGuards.test_attention_cannot_publish_without_current_analysis) ... ok\ntest_unexpected_source_frozen_path_and_symlink_escape_rejected (tools.tests.test_repository_maintenance.PublicationGuards.test_unexpected_source_frozen_path_and_symlink_escape_rejected) ... ok\ntest_unrecognized_failure_is_not_an_observation (tools.tests.test_repository_maintenance.PublicationGuards.test_unrecognized_failure_is_not_an_observation) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.046s\n\nOK\n",
+    "stdout": ""
   },
   "expanded_candidate_contract_audit": {
     "assistant_targets": {
@@ -37647,6 +38684,1181 @@
     "status": "FAILED_REPORT_EXPORT_SYNTAX_BEFORE_ANY_REPORT_WRITE",
     "training_or_data_workers_modified": false
   },
+  "p063_pilot_packing_first_failed_controls_preserved": {
+    "checked_at": "2026-12-06T22:18:32.546487+00:00",
+    "elapsed_seconds": 19.019360460340977,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 187117662208,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 38114189312,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 20934320128,
+      "under_oom": false,
+      "usage_bytes": 1929065676800,
+      "version": 1
+    },
+    "returncode": 1,
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/materialize_pilot_record_packs.py": "6518d37b38701c1d2ab727972bab5351177415a0ad0a50fc77202453cb1dae10",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_materialize_pilot_record_packs.py": "79ab74b9c762b9ff713679e4f15f9dfb179313a5e1b29a66011033b0e509bfa7"
+    },
+    "status": "FAIL_CPU_CONTROLS",
+    "stderr": "",
+    "stdout": ".F.........F..                                                                                                                                                           [100%]\n=================================================================================== FAILURES ===================================================================================\n________________________________________________ test_stage_concatenation_mapping_even_if_self_consistently_rebound_is_rejected ________________________________________________\n\nassets = (namespace(mode='audit', selection=PosixPath('/tmp/pytest-of-root/pytest-352/test_stage_concatenation_mappi0/selection...9d', 'split': 'train', 'messages': [{'role': 'user', 'content': 'Q5'}, {'role': 'assistant', 'content': '答案5'}], ...}])\n\n    def test_stage_concatenation_mapping_even_if_self_consistently_rebound_is_rejected(assets):\n        args, tok, _ = assets\n        m.run(args, tokenizer=tok)\n        path = args.out / 'packs/pack_records.jsonl'\n        lines = [json.loads(l) for l in path.read_text().splitlines()]\n        lines[0]['sample_ids'][0], lines[0]['sample_ids'][1] = lines[0]['sample_ids'][1], lines[0]['sample_ids'][0]\n        path.write_text(''.join(json.dumps(l) + '\\n' for l in lines))\n        manifest_path = args.out / 'packs/manifest.json'\n        manifest = json.loads(manifest_path.read_text())\n        manifest['audit_files'][path.name].update(bytes=path.stat().st_size, sha256=m.sha(path))\n        manifest_path.write_text(json.dumps(manifest))\n        producer = args.out / 'materialization_status.json'\n        proof = json.loads(producer.read_text())\n        proof['manifest_sha256'] = m.sha(manifest_path)\n        producer.write_text(json.dumps(proof))\n        args.mode = 'audit'\n>       with pytest.raises(ValueError, match='identity/order differs'):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: Regex pattern did not match.\nE         Expected regex: 'identity/order differs'\nE         Actual message: 'SQLite source or sidecar has a live FD'\n\ntools/tests/test_materialize_pilot_record_packs.py:117: AssertionError\n_________________________________________________________ test_original_shard_mutation_does_not_create_success_marker __________________________________________________________\n\nassets = (namespace(mode='produce', selection=PosixPath('/tmp/pytest-of-root/pytest-352/test_original_shard_mutation_d0/selecti...9d', 'split': 'train', 'messages': [{'role': 'user', 'content': 'Q5'}, {'role': 'assistant', 'content': '答案5'}], ...}])\n\n    def test_original_shard_mutation_does_not_create_success_marker(assets):\n        args, tok, _ = assets\n        path = next((args.corpus / 'sft/8k/train/source').glob('*.jsonl'))\n        path.write_text(path.read_text().replace('答案', '答复'))\n>       with pytest.raises(ValueError, match='shard identity changed'):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntools/tests/test_materialize_pilot_record_packs.py:172: Failed\n=========================================================================== short test summary info ============================================================================\nFAILED tools/tests/test_materialize_pilot_record_packs.py::test_stage_concatenation_mapping_even_if_self_consistently_rebound_is_rejected - AssertionError: Regex pattern did...\nFAILED tools/tests/test_materialize_pilot_record_packs.py::test_original_shard_mutation_does_not_create_success_marker - Failed: DID NOT RAISE ValueError\n2 failed, 12 passed in 18.24s\n"
+  },
+  "p064_invalid_report_control_count_preserved": {
+    "checked_at": "2026-12-06T22:41:12.568740+00:00",
+    "duration_seconds": 0.250808984041214,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 185741934592,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 35387076608,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 18207207424,
+      "under_oom": false,
+      "usage_bytes": 1931792789504,
+      "version": 1
+    },
+    "passed": 10,
+    "returncode": 0,
+    "runs": [
+      {
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "tools/tests/test_report_export.py"
+        ],
+        "returncode": 0,
+        "stderr": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.045s\n\nOK\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "/opt/yuformer-torchtitan/bin/python",
+          "tools/tests/test_repository_maintenance.py"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "scope": "Seven report controls including actual dual-exporter compile and three maintenance guards. Lightweight CPU checks, not additional to historical same-suite versions or SFT/RL core319. No token arrays, model or GPU.",
+    "source_pins": {
+      "tools/export_posttrain_progress.py": "43a6edd98a151c386f9e883ce52d4e2eaa28960ed81a3d7fc10ba4f39fb396f0",
+      "tools/export_pretrain_report.py": "cda3283c9ae227340b0635c1d805ba2958867d05f2390c9dbf41c166e8aa9b1c",
+      "tools/tests/test_report_export.py": "954b870292f23a2e1b952fb638557682a822ecf7c9cbf8a14789c84ac9934bb7",
+      "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
+    },
+    "status": "PASS_REPORT_AND_MAINTENANCE_CONTROLS"
+  },
+  "p065_original_pack_queue_failure": {
+    "active_variants": [
+      "balanced_code15_250m",
+      "natural_control_250m"
+    ],
+    "error": "natural_control_250m 32k audit failed; preserve output/log",
+    "error_type": "AssertionError",
+    "latest_memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 186906918912,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34547699712,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17367830528,
+      "under_oom": false,
+      "usage_bytes": 1932632166400,
+      "version": 1
+    },
+    "maximum_cpu_workers": 2,
+    "pid": 868964,
+    "process_start_ticks": 1180544695,
+    "rss_bytes": 17104896,
+    "scope": "Experimental data preparation only. Frozen tokenizer/packer,128-pack update alignment; fresh independent original-source reencoding plus full binary accounting and ordered metadata target windows. Distinct short-origin examples in long phase, no cross-phase repeated samples. No final mixture, semantic quality, model pilot, training or GPU release. Original raw16/effective32GiB admission retained.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/pilot-record-packing-controls-20261206-v2.json": "d7d8fddbe8a193da6c745140f1fa23416094dcd6e2a9905fbc9453345f58814d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json": "f19778c4567d14cfbda31d202f9609097422b1b570e019200f364a0e70f1f631",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_pilot_packing_20261206_v1.json": "ba8ad81a35650d7b773485ebb338e57f77b4b1e50d9db96da6109fe9e31b8739",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/closed_sqlite_input.py": "381b1d6502627cbf9a2ed70704e6666c290c27ee1db5017f4a75235c7b3a8f8e",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/collect_cpu_stage_result.py": "03ae6eae052f1237a9188c18ba9076b7cd2763c947ea0aff0ccf10b3d4724d31",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/materialize_pilot_record_packs.py": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/plan_supervision_token_budget.py": "2f88387696a490499bb72a66ffff90e17a37634d59b9c95ec9c248dba634fd2f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/select_sft_pilot_records.py": "2dbce70df743f7014450a69a22c9a2c2aac8be164db259025195309ae2f22f04",
+      "/opt/yuformer-build/run_sft_pilot_record_packs_20261206_v1.py": "183f072fce3dd62b0a29d051e14d8c75f304ab80c24f77f3f6ed3d15386b305f",
+      "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json": "4743a88c327833fdb198d1511db8ef05521d95ae1351e0ff3114e0ac846fd09b",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json": "c5cbc1abb5bfb758859c83634e0d68a96b04fde01214930755d1535d1a9c6044",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code20_250m/selection_status.json": "1d2639d990c2b31429934e0eff20491e1bc6e63c9bce5c0298e67720d80ace12",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json": "924d4bffeafa16bab4e3df2e35ee00eb03cc375598e3e13de39a32d0fec8973c"
+    },
+    "started_at": "2026-12-06T22:21:32.465012+00:00",
+    "status": "FAIL_EXPERIMENTAL_PACK_QUEUE_NO_RELEASE",
+    "updated_at": "2026-12-06T22:53:10.505324+00:00",
+    "variants": {
+      "balanced_code15_250m": {
+        "completed_stages": 3,
+        "stages": {
+          "32k_audit": {
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "audit",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "32k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/32k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 186906918912,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 34547699712,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 17367830528,
+              "under_oom": false,
+              "usage_bytes": 1932632166400,
+              "version": 1
+            },
+            "mode": "audit",
+            "phase": "32k",
+            "pid": 870097,
+            "process_start_ticks": 1180731533,
+            "returncode": 1,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:52:40.314759+00:00",
+            "status": "RUNNING"
+          },
+          "32k_produce": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/32k/materialization_status.json",
+            "artifact_sha256": "deab00f1e3cf6b2ae7074f047d4daea40ce6399832e543f0aa9acaa6d1e3747b",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "produce",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "32k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/32k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:52:40.178595+00:00",
+            "maximum_rss_bytes": 629784576,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 185733541888,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 35780341760,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 18600472576,
+              "under_oom": false,
+              "usage_bytes": 1931399524352,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 49915175,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/32k/metadata_target_windows.jsonl",
+              "sha256": "5dd430d399ae8ccb911f56c1df7731cb7afc8e98cbf48099ea73e67207a3fdd0",
+              "windows": 48
+            },
+            "mode": "produce",
+            "observation": {
+              "pid": 870013,
+              "process_start_ticks": 1180710404,
+              "rss_bytes": 629403648
+            },
+            "phase": "32k",
+            "pid": 870013,
+            "process_start_ticks": 1180710404,
+            "result": {
+              "counts": {
+                "assistant_targets": 49915175,
+                "overlength_records": 0,
+                "padding_packs": 57,
+                "real_packs": 1991,
+                "real_tokens": 55124506,
+                "records": 24965
+              },
+              "num_packs": 2048
+            },
+            "returncode": 0,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:49:09.023493+00:00",
+            "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+          },
+          "8k_audit": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k/origin_audit_status.json",
+            "artifact_sha256": "48922164a5fddf0d53f28b0c713511286b2aac482df4d558c0ca69f11b7c4154",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "audit",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "8k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:49:08.864427+00:00",
+            "maximum_rss_bytes": 664375296,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 190027517952,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 36160356352,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 18980487168,
+              "under_oom": false,
+              "usage_bytes": 1931019509760,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 199990755,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k/origin_metadata_target_windows.jsonl",
+              "sha256": "7658753b1b4fa1a4c4c911d38d3f3d613f026b72f9cb81266e8ec0431cd9c4d9",
+              "windows": 191
+            },
+            "mode": "audit",
+            "observation": {
+              "pid": 869750,
+              "process_start_ticks": 1180656177,
+              "rss_bytes": 645627904
+            },
+            "phase": "8k",
+            "pid": 869750,
+            "process_start_ticks": 1180656177,
+            "result": {
+              "fresh_original_source_reencoding": {
+                "counts": {
+                  "assistant_targets": 199990755,
+                  "real_tokens": 234597721,
+                  "records": 214467
+                },
+                "scope": "Every original curated record freshly encoded; exact ordered IDs, input/label spans, whole-conversation boundaries, padding and source target windows. Shared frozen chat encoder definition is reused, not a second independent tokenizer implementation.",
+                "source_assistant_targets": {
+                  "alpaca_zh": 38285,
+                  "belle_zh": 2089917,
+                  "infinity": 190256,
+                  "infinity_core": 16065960,
+                  "infinity_gen": 15980827,
+                  "longwriter": 2657164,
+                  "open_science_reasoning_2": 67998536,
+                  "opencoder": 16934638,
+                  "openr1_math": 47598262,
+                  "openthoughts": 323868,
+                  "smoltalk": 29751328,
+                  "ultrachat": 361714
+                },
+                "source_serialized_tokens": {
+                  "alpaca_zh": 52654,
+                  "belle_zh": 3288367,
+                  "infinity": 223404,
+                  "infinity_core": 23413663,
+                  "infinity_gen": 18089483,
+                  "longwriter": 2770550,
+                  "open_science_reasoning_2": 72168318,
+                  "opencoder": 27673331,
+                  "openr1_math": 48689621,
+                  "openthoughts": 356073,
+                  "smoltalk": 37311534,
+                  "ultrachat": 560723
+                },
+                "source_target_windows": 191
+              },
+              "full_binary_accounting": {
+                "assistant_loss_density": 0.706392765045166,
+                "counts": {
+                  "assistant_targets": 199990755,
+                  "padding_packs": 34,
+                  "real_packs": 34526,
+                  "real_tokens": 234597721,
+                  "records": 214467
+                },
+                "manifest_sha256": "a6d487409d9cdb339e17dc59eb780bf90df552581b16fa1230c394287ca521f2",
+                "mixture_deciles": [
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 0,
+                    "source_share": {
+                      "alpaca_zh": 0.00021678523013466284,
+                      "belle_zh": 0.010679395575272409,
+                      "infinity": 0.0009377630133377878,
+                      "infinity_core": 0.08551371724982011,
+                      "infinity_gen": 0.08263005708393298,
+                      "longwriter": 0.012882433439555922,
+                      "open_science_reasoning_2": 0.3314929761384663,
+                      "opencoder": 0.08831069343968441,
+                      "openr1_math": 0.22978451377467105,
+                      "openthoughts": 0.0016958839014956826,
+                      "smoltalk": 0.15424848857678866,
+                      "ultrachat": 0.0016072925768400494
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 1,
+                    "source_share": {
+                      "alpaca_zh": 0.00012598539653577303,
+                      "belle_zh": 0.01052931735390111,
+                      "infinity": 0.0008909827784488076,
+                      "infinity_core": 0.08021194056460731,
+                      "infinity_gen": 0.08071176629317434,
+                      "longwriter": 0.01304114492315995,
+                      "open_science_reasoning_2": 0.34755265085320725,
+                      "opencoder": 0.08424231880589535,
+                      "openr1_math": 0.22983164536325554,
+                      "openthoughts": 0.0012140274047851562,
+                      "smoltalk": 0.15055530949642784,
+                      "ultrachat": 0.0010929107666015625
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 2,
+                    "source_share": {
+                      "alpaca_zh": 0.0002151790418122944,
+                      "belle_zh": 0.010621673182437294,
+                      "infinity": 0.0008187043039422287,
+                      "infinity_core": 0.08049237100701583,
+                      "infinity_gen": 0.07902968557257402,
+                      "longwriter": 0.014397018834164268,
+                      "open_science_reasoning_2": 0.34201064862703023,
+                      "opencoder": 0.08155481438887746,
+                      "openr1_math": 0.23590328818873355,
+                      "openthoughts": 0.0014440636885793584,
+                      "smoltalk": 0.15178590071828743,
+                      "ultrachat": 0.0017266524465460527
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 3,
+                    "source_share": {
+                      "alpaca_zh": 0.0002502642179790296,
+                      "belle_zh": 0.010209635684364721,
+                      "infinity": 0.0010993857132761103,
+                      "infinity_core": 0.08071447673596834,
+                      "infinity_gen": 0.07750842445775082,
+                      "longwriter": 0.011263094450298109,
+                      "open_science_reasoning_2": 0.3446843498631528,
+                      "opencoder": 0.08655317206131785,
+                      "openr1_math": 0.24052901017038444,
+                      "openthoughts": 0.0023475446199115956,
+                      "smoltalk": 0.14329383247777036,
+                      "ultrachat": 0.0015468095478258636
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 4,
+                    "source_share": {
+                      "alpaca_zh": 0.00019966928582442435,
+                      "belle_zh": 0.010486100849352385,
+                      "infinity": 0.0010554665013363486,
+                      "infinity_core": 0.08166077262476872,
+                      "infinity_gen": 0.07977109206350226,
+                      "longwriter": 0.01017434973465769,
+                      "open_science_reasoning_2": 0.3290712456954153,
+                      "opencoder": 0.08227007012618215,
+                      "openr1_math": 0.25887941059313324,
+                      "openthoughts": 0.0019326460988898027,
+                      "smoltalk": 0.14207292857923007,
+                      "ultrachat": 0.002426247847707648
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 5,
+                    "source_share": {
+                      "alpaca_zh": 0.00016207444040398849,
+                      "belle_zh": 0.01063974280106394,
+                      "infinity": 0.0009825355128238076,
+                      "infinity_core": 0.07820169549239309,
+                      "infinity_gen": 0.07913694883647718,
+                      "longwriter": 0.016515581231368214,
+                      "open_science_reasoning_2": 0.34239979794150904,
+                      "opencoder": 0.08454317795602899,
+                      "openr1_math": 0.2347781030755294,
+                      "openthoughts": 0.0022908260947779604,
+                      "smoltalk": 0.14904368551153885,
+                      "ultrachat": 0.0013058311060855264
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 6,
+                    "source_share": {
+                      "alpaca_zh": 0.00014857241981907894,
+                      "belle_zh": 0.010186295760305305,
+                      "infinity": 0.0010173195286800986,
+                      "infinity_core": 0.08041868711772718,
+                      "infinity_gen": 0.07860996848658512,
+                      "longwriter": 0.011179522464149877,
+                      "open_science_reasoning_2": 0.34245716898064865,
+                      "opencoder": 0.08447371031108655,
+                      "openr1_math": 0.24081501207853617,
+                      "openthoughts": 0.0012302900615491364,
+                      "smoltalk": 0.1472442526566355,
+                      "ultrachat": 0.0022192001342773438
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 7,
+                    "source_share": {
+                      "alpaca_zh": 0.00019404762669613488,
+                      "belle_zh": 0.010448807164242393,
+                      "infinity": 0.0009254656339946546,
+                      "infinity_core": 0.08258844676770662,
+                      "infinity_gen": 0.07983227779990748,
+                      "longwriter": 0.015408515930175781,
+                      "open_science_reasoning_2": 0.3335093448036595,
+                      "opencoder": 0.0855336440236945,
+                      "openr1_math": 0.23725956364681847,
+                      "openthoughts": 0.000511219626978824,
+                      "smoltalk": 0.1523843062551398,
+                      "ultrachat": 0.0014043607209858141
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 8,
+                    "source_share": {
+                      "alpaca_zh": 0.00022993589702405428,
+                      "belle_zh": 0.010430837932385896,
+                      "infinity": 0.000766703957005551,
+                      "infinity_core": 0.0771799087524414,
+                      "infinity_gen": 0.08037772931550678,
+                      "longwriter": 0.015639556081671464,
+                      "open_science_reasoning_2": 0.3434933110287315,
+                      "opencoder": 0.08455657958984375,
+                      "openr1_math": 0.23207820089239822,
+                      "openthoughts": 0.0015354156494140625,
+                      "smoltalk": 0.15131664276123047,
+                      "ultrachat": 0.002395178142346834
+                    }
+                  },
+                  {
+                    "assistant_targets": 20684259,
+                    "decile": 9,
+                    "source_share": {
+                      "alpaca_zh": 0.00017254666942625308,
+                      "belle_zh": 0.010275543349171948,
+                      "infinity": 0.0010164250989121728,
+                      "infinity_core": 0.07649962224897687,
+                      "infinity_gen": 0.0814128270198125,
+                      "longwriter": 0.012397108351814779,
+                      "open_science_reasoning_2": 0.34328718277991005,
+                      "opencoder": 0.08473080906596654,
+                      "openr1_math": 0.24008479104811054,
+                      "openthoughts": 0.0019785093582516057,
+                      "smoltalk": 0.14580295092998014,
+                      "ultrachat": 0.0023416840796665716
+                    }
+                  }
+                ],
+                "num_packs": 34560,
+                "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+                "serialized_token_occupancy": 0.8285278287754677,
+                "source_assistant_targets": {
+                  "alpaca_zh": 38285,
+                  "belle_zh": 2089917,
+                  "infinity": 190256,
+                  "infinity_core": 16065960,
+                  "infinity_gen": 15980827,
+                  "longwriter": 2657164,
+                  "open_science_reasoning_2": 67998536,
+                  "opencoder": 16934638,
+                  "openr1_math": 47598262,
+                  "openthoughts": 323868,
+                  "smoltalk": 29751328,
+                  "ultrachat": 361714
+                },
+                "source_mix_windows": 191,
+                "split": "train"
+              }
+            },
+            "returncode": 0,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:40:06.754341+00:00",
+            "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+          },
+          "8k_produce": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k/materialization_status.json",
+            "artifact_sha256": "33816612e7e93016b1d97fdbad43e68fc82716549dae0176da557c68d6358a70",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "produce",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "8k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:30:34.730977+00:00",
+            "maximum_rss_bytes": 612130816,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 187319377920,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 37712523264,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 20532654080,
+              "under_oom": false,
+              "usage_bytes": 1929467342848,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 199990755,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k/metadata_target_windows.jsonl",
+              "sha256": "7658753b1b4fa1a4c4c911d38d3f3d613f026b72f9cb81266e8ec0431cd9c4d9",
+              "windows": 191
+            },
+            "mode": "produce",
+            "observation": {
+              "pid": 868977,
+              "process_start_ticks": 1180544762,
+              "rss_bytes": 610406400
+            },
+            "phase": "8k",
+            "pid": 868977,
+            "process_start_ticks": 1180544762,
+            "result": {
+              "counts": {
+                "assistant_targets": 199990755,
+                "overlength_records": 0,
+                "padding_packs": 34,
+                "real_packs": 34526,
+                "real_tokens": 234597721,
+                "records": 214467
+              },
+              "num_packs": 34560
+            },
+            "returncode": 0,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:21:32.600859+00:00",
+            "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+          }
+        }
+      },
+      "balanced_code20_250m": {
+        "completed_stages": 0,
+        "stages": {}
+      },
+      "natural_control_250m": {
+        "completed_stages": 3,
+        "stages": {
+          "32k_audit": {
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "audit",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "32k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 186906914816,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 34552795136,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 17372925952,
+              "under_oom": false,
+              "usage_bytes": 1932627070976,
+              "version": 1
+            },
+            "mode": "audit",
+            "phase": "32k",
+            "pid": 870096,
+            "process_start_ticks": 1180731528,
+            "returncode": 1,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:52:40.264024+00:00",
+            "status": "RUNNING"
+          },
+          "32k_produce": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/materialization_status.json",
+            "artifact_sha256": "496910750e4811c118c856d20041d3546bcc69e01539b1f74372bf4cce25ef90",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "produce",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "32k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:52:40.001446+00:00",
+            "maximum_rss_bytes": 621563904,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 185733545984,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 35787063296,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 18607194112,
+              "under_oom": false,
+              "usage_bytes": 1931392802816,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 49936627,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/metadata_target_windows.jsonl",
+              "sha256": "3b07b47e752179b1bdab752febf88428a10c73ca051e8eb318b29b6397b54b17",
+              "windows": 48
+            },
+            "mode": "produce",
+            "observation": {
+              "pid": 870012,
+              "process_start_ticks": 1180710396,
+              "rss_bytes": 619917312
+            },
+            "phase": "32k",
+            "pid": 870012,
+            "process_start_ticks": 1180710396,
+            "result": {
+              "counts": {
+                "assistant_targets": 49936627,
+                "overlength_records": 0,
+                "padding_packs": 80,
+                "real_packs": 1968,
+                "real_tokens": 53205402,
+                "records": 15999
+              },
+              "num_packs": 2048
+            },
+            "returncode": 0,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:49:08.940244+00:00",
+            "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+          },
+          "8k_audit": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/origin_audit_status.json",
+            "artifact_sha256": "2c97936544bf61f12c6f00927f8b0c4562492ce4e73ac9c0789d1bc93c4348ab",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "audit",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "8k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:49:08.698445+00:00",
+            "maximum_rss_bytes": 663973888,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 190027513856,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 36164775936,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 18984906752,
+              "under_oom": false,
+              "usage_bytes": 1931015090176,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 199988435,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/origin_metadata_target_windows.jsonl",
+              "sha256": "c2b18831bc4ff2b51365bd2929731879927781d565787d82eb2872ee81d86755",
+              "windows": 191
+            },
+            "mode": "audit",
+            "observation": {
+              "pid": 869749,
+              "process_start_ticks": 1180656173,
+              "rss_bytes": 641503232
+            },
+            "phase": "8k",
+            "pid": 869749,
+            "process_start_ticks": 1180656173,
+            "result": {
+              "fresh_original_source_reencoding": {
+                "counts": {
+                  "assistant_targets": 199988435,
+                  "real_tokens": 238151829,
+                  "records": 209389
+                },
+                "scope": "Every original curated record freshly encoded; exact ordered IDs, input/label spans, whole-conversation boundaries, padding and source target windows. Shared frozen chat encoder definition is reused, not a second independent tokenizer implementation.",
+                "source_assistant_targets": {
+                  "alpaca_zh": 878652,
+                  "belle_zh": 1025156,
+                  "infinity": 6756748,
+                  "infinity_core": 7759097,
+                  "infinity_gen": 20666361,
+                  "longwriter": 2174138,
+                  "open_science_reasoning_2": 36937777,
+                  "opencoder": 10504023,
+                  "openr1_math": 22954779,
+                  "openthoughts": 25668653,
+                  "smoltalk": 44255681,
+                  "ultrachat": 20407370
+                },
+                "source_serialized_tokens": {
+                  "alpaca_zh": 1016066,
+                  "belle_zh": 1628822,
+                  "infinity": 8052528,
+                  "infinity_core": 11355830,
+                  "infinity_gen": 25922456,
+                  "longwriter": 2264692,
+                  "open_science_reasoning_2": 39200549,
+                  "opencoder": 17146973,
+                  "openr1_math": 23480494,
+                  "openthoughts": 26487617,
+                  "smoltalk": 56505995,
+                  "ultrachat": 25089807
+                },
+                "source_target_windows": 191
+              },
+              "full_binary_accounting": {
+                "assistant_loss_density": 0.7116560971558984,
+                "counts": {
+                  "assistant_targets": 199988435,
+                  "padding_packs": 44,
+                  "real_packs": 34260,
+                  "real_tokens": 238151829,
+                  "records": 209389
+                },
+                "manifest_sha256": "b080c174b29a083a966fc5a2739b0db7e414847b4f09d5b539f2326b8dbc4eb9",
+                "mixture_deciles": [
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 0,
+                    "source_share": {
+                      "alpaca_zh": 0.004494064732601768,
+                      "belle_zh": 0.005249575564735814,
+                      "infinity": 0.03528715434827303,
+                      "infinity_core": 0.042362363714920845,
+                      "infinity_gen": 0.10627099087363795,
+                      "longwriter": 0.009839760629754318,
+                      "open_science_reasoning_2": 0.17941715842799136,
+                      "opencoder": 0.05447643681576377,
+                      "openr1_math": 0.10943452935469777,
+                      "openthoughts": 0.12236685501901727,
+                      "smoltalk": 0.2280972631354081,
+                      "ultrachat": 0.10270384738319799
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 1,
+                    "source_share": {
+                      "alpaca_zh": 0.004425952309056332,
+                      "belle_zh": 0.005140354758814762,
+                      "infinity": 0.0315845389115183,
+                      "infinity_core": 0.03851147701865748,
+                      "infinity_gen": 0.10151627189234684,
+                      "longwriter": 0.011560038516395971,
+                      "open_science_reasoning_2": 0.18603289754767166,
+                      "opencoder": 0.0515951859323602,
+                      "openr1_math": 0.11698557201184724,
+                      "openthoughts": 0.1275642294632761,
+                      "smoltalk": 0.2232575165598016,
+                      "ultrachat": 0.10182596507825349
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 2,
+                    "source_share": {
+                      "alpaca_zh": 0.004537331430535568,
+                      "belle_zh": 0.005193208393297698,
+                      "infinity": 0.03421176107306229,
+                      "infinity_core": 0.038882004587273845,
+                      "infinity_gen": 0.10085612849185341,
+                      "longwriter": 0.009834440130936472,
+                      "open_science_reasoning_2": 0.1890026895623458,
+                      "opencoder": 0.05017923053942228,
+                      "openr1_math": 0.11341667175292969,
+                      "openthoughts": 0.13146325161582545,
+                      "smoltalk": 0.22023411800986842,
+                      "ultrachat": 0.10218916441264905
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 3,
+                    "source_share": {
+                      "alpaca_zh": 0.004369585137618215,
+                      "belle_zh": 0.005211579172234786,
+                      "infinity": 0.03364849090576172,
+                      "infinity_core": 0.03790775098298725,
+                      "infinity_gen": 0.10521276373612254,
+                      "longwriter": 0.010231319226716695,
+                      "open_science_reasoning_2": 0.18733054713199013,
+                      "opencoder": 0.05539060893811678,
+                      "openr1_math": 0.11190991652639289,
+                      "openthoughts": 0.13125329268606087,
+                      "smoltalk": 0.21627160122520045,
+                      "ultrachat": 0.10126254433079769
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 4,
+                    "source_share": {
+                      "alpaca_zh": 0.004457825108578331,
+                      "belle_zh": 0.005131570916426809,
+                      "infinity": 0.03442533392655222,
+                      "infinity_core": 0.040426204079075864,
+                      "infinity_gen": 0.10342397187885485,
+                      "longwriter": 0.00813805429559005,
+                      "open_science_reasoning_2": 0.180255136991802,
+                      "opencoder": 0.050489024112099094,
+                      "openr1_math": 0.12396089654219777,
+                      "openthoughts": 0.12833269018875926,
+                      "smoltalk": 0.2157299644068668,
+                      "ultrachat": 0.10522932755319696
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 5,
+                    "source_share": {
+                      "alpaca_zh": 0.00422793940493935,
+                      "belle_zh": 0.005160381919459293,
+                      "infinity": 0.034855742203561885,
+                      "infinity_core": 0.03813201502749795,
+                      "infinity_gen": 0.10035298999987151,
+                      "longwriter": 0.014643719321803042,
+                      "open_science_reasoning_2": 0.18822976162559107,
+                      "opencoder": 0.05205676430150082,
+                      "openr1_math": 0.11107776039525082,
+                      "openthoughts": 0.1309214140239515,
+                      "smoltalk": 0.22083327644749692,
+                      "ultrachat": 0.09950823532907586
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 6,
+                    "source_share": {
+                      "alpaca_zh": 0.0041648965132863895,
+                      "belle_zh": 0.004913681431820518,
+                      "infinity": 0.033872704756887334,
+                      "infinity_core": 0.038045682405170644,
+                      "infinity_gen": 0.103049729999743,
+                      "longwriter": 0.009065929212068257,
+                      "open_science_reasoning_2": 0.18108970240542763,
+                      "opencoder": 0.05288003620348478,
+                      "openr1_math": 0.11475527913946855,
+                      "openthoughts": 0.13351058959960938,
+                      "smoltalk": 0.22015601710269325,
+                      "ultrachat": 0.10449575123034026
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 7,
+                    "source_share": {
+                      "alpaca_zh": 0.004479056910464638,
+                      "belle_zh": 0.005019940828022204,
+                      "infinity": 0.03308466861122533,
+                      "infinity_core": 0.039348250941226355,
+                      "infinity_gen": 0.10342512632671155,
+                      "longwriter": 0.013858393618935034,
+                      "open_science_reasoning_2": 0.18029408705861946,
+                      "opencoder": 0.05232233750192743,
+                      "openr1_math": 0.11820592378315173,
+                      "openthoughts": 0.12481990613435444,
+                      "smoltalk": 0.22711347278795743,
+                      "ultrachat": 0.0980288354974044
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 8,
+                    "source_share": {
+                      "alpaca_zh": 0.004154255515650699,
+                      "belle_zh": 0.0052098224037571954,
+                      "infinity": 0.033529080842670644,
+                      "infinity_core": 0.03780530628405119,
+                      "infinity_gen": 0.10298457898591694,
+                      "longwriter": 0.011670313383403578,
+                      "open_science_reasoning_2": 0.18065773813348068,
+                      "opencoder": 0.05233353062679893,
+                      "openr1_math": 0.11040797986482319,
+                      "openthoughts": 0.13628643437435753,
+                      "smoltalk": 0.22068701292339124,
+                      "ultrachat": 0.10427394666169819
+                    }
+                  },
+                  {
+                    "assistant_targets": 20681939,
+                    "decile": 9,
+                    "source_share": {
+                      "alpaca_zh": 0.004615766442401749,
+                      "belle_zh": 0.005034150811488227,
+                      "infinity": 0.03337317647054273,
+                      "infinity_core": 0.03663848926350668,
+                      "infinity_gen": 0.10617708523364275,
+                      "longwriter": 0.009907920142303872,
+                      "open_science_reasoning_2": 0.19431944944813928,
+                      "opencoder": 0.053472210705195485,
+                      "openr1_math": 0.11754545838279476,
+                      "openthoughts": 0.11740519107033437,
+                      "smoltalk": 0.22055963901643844,
+                      "ultrachat": 0.10095146301321167
+                    }
+                  }
+                ],
+                "num_packs": 34304,
+                "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+                "serialized_token_occupancy": 0.8473565730768075,
+                "source_assistant_targets": {
+                  "alpaca_zh": 878652,
+                  "belle_zh": 1025156,
+                  "infinity": 6756748,
+                  "infinity_core": 7759097,
+                  "infinity_gen": 20666361,
+                  "longwriter": 2174138,
+                  "open_science_reasoning_2": 36937777,
+                  "opencoder": 10504023,
+                  "openr1_math": 22954779,
+                  "openthoughts": 25668653,
+                  "smoltalk": 44255681,
+                  "ultrachat": 20407370
+                },
+                "source_mix_windows": 191,
+                "split": "train"
+              }
+            },
+            "returncode": 0,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:40:06.711121+00:00",
+            "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+          },
+          "8k_produce": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/materialization_status.json",
+            "artifact_sha256": "81de487f9c27e18b96399c071873f89a098dd53be45338aad225b494cea2d9f1",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "produce",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "8k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:30:34.572893+00:00",
+            "maximum_rss_bytes": 611885056,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 187319377920,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 37717602304,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 20537733120,
+              "under_oom": false,
+              "usage_bytes": 1929462263808,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 199988435,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/metadata_target_windows.jsonl",
+              "sha256": "c2b18831bc4ff2b51365bd2929731879927781d565787d82eb2872ee81d86755",
+              "windows": 191
+            },
+            "mode": "produce",
+            "observation": {
+              "pid": 868976,
+              "process_start_ticks": 1180544755,
+              "rss_bytes": 610250752
+            },
+            "phase": "8k",
+            "pid": 868976,
+            "process_start_ticks": 1180544755,
+            "result": {
+              "counts": {
+                "assistant_targets": 199988435,
+                "overlength_records": 0,
+                "padding_packs": 44,
+                "real_packs": 34260,
+                "real_tokens": 238151829,
+                "records": 209389
+              },
+              "num_packs": 34304
+            },
+            "returncode": 0,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:21:32.539314+00:00",
+            "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+          }
+        }
+      }
+    },
+    "worker_rss_limit_bytes": 3221225472
+  },
+  "p065_parent_child_memory_refusal": {
+    "actual_child_headroom_at_refusal_not_recorded": true,
+    "actual_outer_exec_exitcode": 1,
+    "checked_at": "2026-12-06T22:59:29.936932+00:00",
+    "failed_children": {
+      "balanced_code15_250m": {
+        "actual_exitcode": 1,
+        "basis": "Frozen worker main raised original guard before run; recovery start separately asserts no origin window or audit terminal exists. Existing packs/producer markers retained.",
+        "parent_memory_admission": {
+          "admitted": true,
+          "clean_inactive_file_bytes": 186906918912,
+          "conservative_reclaim_credit_bytes": 17179869184,
+          "effective_headroom_bytes": 34547699712,
+          "limit_bytes": 1949999996928,
+          "raw_headroom_bytes": 17367830528,
+          "under_oom": false,
+          "usage_bytes": 1932632166400,
+          "version": 1
+        },
+        "sha256": "b94ca4e0376a5b261fdcd0838215f381305119b7652c4dfb9bc3aa22fa0e6e10",
+        "source_work_entered": false
+      },
+      "natural_control_250m": {
+        "actual_exitcode": 1,
+        "basis": "Frozen worker main raised original guard before run; recovery start separately asserts no origin window or audit terminal exists. Existing packs/producer markers retained.",
+        "parent_memory_admission": {
+          "admitted": true,
+          "clean_inactive_file_bytes": 186906914816,
+          "conservative_reclaim_credit_bytes": 17179869184,
+          "effective_headroom_bytes": 34552795136,
+          "limit_bytes": 1949999996928,
+          "raw_headroom_bytes": 17372925952,
+          "under_oom": false,
+          "usage_bytes": 1932627070976,
+          "version": 1
+        },
+        "sha256": "b94ca4e0376a5b261fdcd0838215f381305119b7652c4dfb9bc3aa22fa0e6e10",
+        "source_work_entered": false
+      }
+    },
+    "original_controller_path": "data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json",
+    "original_controller_sha256": "98ee4d4cc8bb3e11064a8fe4fb9e04a20b5add9a456e0568086a601c2ee3b435",
+    "prior_32k_producers_actual_exit0": true,
+    "prior_8k_produce_and_audits_actual_pass": true,
+    "recovery_config": "sft/configs/posttrain_pilot_packing_recovery_20261206_v2.json",
+    "recovery_config_sha256": "1e69f2776a746e6c68fc1e5f0be1b1c7ab3f8c4b964fe3b0674e5824efd55d68",
+    "recovery_helper_sha256": "cef1ca5e4b9c2ebc060ab02c79d7a239fc8b442c987a24f460ac07a2483b995d",
+    "root_cause_scope": "Parent/child admission timing differs and heavy imports precede child main guard. Own measured worker RSS/imports and concurrent cgroup changes can explain crossing threshold; no child exact headroom measurement, no unique cause attribution. Original guard worked and blocked source work.",
+    "scope": "No model/GPU/pretrain change. Retain old FAIL/outer1/two child1; actual passed data results may be reused only with hashes/source/version checks. Serial recovery adds1GiB parent import reserve while child keeps original16/32GiB. Retry only exact unchanged-source preflight before output; data errors never automatically retried or overwritten. Remaining actual phase audits not yet claimed complete.",
+    "status": "ACTUAL_ORIGINAL_PARENT_PASS_CHILD_MEMORY_PREFLIGHT_REFUSAL_NO_DATA_WORK",
+    "worker_sha256": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf"
+  },
   "packed_full_accounting": {
     "auditor_sha256": "f735b00c615be2fb43c91f78b45efadcd3ad2ce7f1b03a0cdf1d7f97e7d75d11",
     "checked_at": "2026-12-04T16:11:20.646741+00:00",
@@ -38362,7 +40574,7 @@
     "variant_reconciliation_status": "PASS_VARIANT_ACCOUNTING_CONFLICTS_QUARANTINED_NOT_TRAINING_RELEASE"
   },
   "remaining_gates": [
-    "whole-record target-token recipe and explicit 32K short-example replay; continuous supply bounds are not an executable recipe",
+    "production mixture chosen by actual model capability pilot; three250M-target whole-record data variants are feasible but remain experimental",
     "final whole-record recipe-specific repacking and independent IDs/target-window/short-replay audit; all natural-stage baseline encoding/origin audits are complete",
     "content/scientific correctness and verifier quality review beyond the completed declared source/all15/lexical identity checks",
     "complete actual pretrain 4K WSD/16K/64K capability gates and GPU resource/base-checkpoint handoff",
@@ -40714,7 +42926,7 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-06T21:04:37.813869+00:00",
+  "sampled_at": "2026-12-06T23:01:33.810515+00:00",
   "science_adapter_cpu_controls": {
     "checked_at": "2026-12-05T10:13:28.615311+00:00",
     "command": [
@@ -43894,6 +46106,44 @@
       130
     ],
     "status": "OWN_WAITING_AUDIT_PARENTS_CONFIRMED_EXIT130_NO_WORKERS_P055"
+  },
+  "sft_encoding_record_index_cpu_controls": {
+    "checked_at": "2026-12-06T21:22:58.183613+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tools/tests/test_index_sft_candidate_encodings.py",
+      "--tb=short",
+      "--basetemp",
+      "/opt/yuformer-posttrain-scratch/sft-encoding-index-controls-20261206-v1"
+    ],
+    "log_sha256": "b3e0f25d4f9cb89818c9a559028ed6339cc7e5e0660816060853c24bf13c8022",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 193283231744,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 35559575552,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 18379706368,
+      "under_oom": false,
+      "usage_bytes": 1931620290560,
+      "version": 1
+    },
+    "output": "...............                                                                                                                                                          [100%]\n15 passed in 2.54s\n",
+    "passed": 15,
+    "returncode": 0,
+    "scope": "Synthetic exact source-record/boundary/map metadata joins, mutation/rebinding/identity/profile/RSS/final-marker controls; token and target arrays are deliberately not loaded. Full actual registry and future binary rehash at repack remain separate.",
+    "source_pins": {
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "tools/index_sft_candidate_encodings.py": "a2d21b118b0b2fe44271b4ba6a24ded6565eb26d47f2d34ca867c66f6c558665",
+      "tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+      "tools/tests/test_index_sft_candidate_encodings.py": "393ea0d1bbcff6bb26a42d23caf425d71f3d71f4947c2d77b91003364afa8d0e"
+    },
+    "status": "PASS_ORIGIN_BOUND_SFT_ENCODING_INDEX_CPU_CONTROLS"
   },
   "short_prompt_review_recovery": {
     "assistant_targets": {
@@ -65030,6 +67280,629 @@
       "rl/tests/test_verifiers.py": "7a1f38a9635efc9e90849a841e06d3fdefd093a0e8eeadcfe0fea9c495d4d3b0"
     },
     "status": "PASS_TARGETED_VERIFIER_FAILURE_EVIDENCE_CPU_CONTROLS"
+  },
+  "whole_record_pilot_pack_lane": {
+    "current_stage": "natural_control_250m/32k_audit",
+    "original_actual_outer_exitcode": 1,
+    "original_controller_sha256": "98ee4d4cc8bb3e11064a8fe4fb9e04a20b5add9a456e0568086a601c2ee3b435",
+    "pid": 870245,
+    "process_start_ticks": 1180755207,
+    "rss_bytes": 16969728,
+    "scope": "Serial recovery of actual failed queue. Retain original outer1/two32K guard refusal exits1, reuse only actual completed/hash-bound artifacts, retry only exact original memory preflight before any output/source work. Parent requires original admission plus1GiB extra raw for worker imports; child retains original16/32GiB gate. No original failure/output rewrite, no new GPU/formal recipe release.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/pilot-record-packing-controls-20261206-v2.json": "d7d8fddbe8a193da6c745140f1fa23416094dcd6e2a9905fbc9453345f58814d",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json": "98ee4d4cc8bb3e11064a8fe4fb9e04a20b5add9a456e0568086a601c2ee3b435",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-selection-20261206-v1/controller_status.json": "f19778c4567d14cfbda31d202f9609097422b1b570e019200f364a0e70f1f631",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_pilot_packing_20261206_v1.json": "ba8ad81a35650d7b773485ebb338e57f77b4b1e50d9db96da6109fe9e31b8739",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_pilot_packing_recovery_20261206_v2.json": "1e69f2776a746e6c68fc1e5f0be1b1c7ab3f8c4b964fe3b0674e5824efd55d68",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/closed_sqlite_input.py": "381b1d6502627cbf9a2ed70704e6666c290c27ee1db5017f4a75235c7b3a8f8e",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/collect_cpu_stage_result.py": "03ae6eae052f1237a9188c18ba9076b7cd2763c947ea0aff0ccf10b3d4724d31",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/materialize_pilot_record_packs.py": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/plan_supervision_token_budget.py": "2f88387696a490499bb72a66ffff90e17a37634d59b9c95ec9c248dba634fd2f",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/select_sft_pilot_records.py": "2dbce70df743f7014450a69a22c9a2c2aac8be164db259025195309ae2f22f04",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_materialize_pilot_record_packs.py": "65cf731ea301b66432a951927634bdd52addf130aa6b2b7a8e553eef9cf89f03",
+      "/opt/yuformer-build/resume_sft_pilot_record_packs_20261206_v2.py": "cef1ca5e4b9c2ebc060ab02c79d7a239fc8b442c987a24f460ac07a2483b995d",
+      "/opt/yuformer-build/run_sft_pilot_record_packs_20261206_v1.py": "183f072fce3dd62b0a29d051e14d8c75f304ab80c24f77f3f6ed3d15386b305f",
+      "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json": "4743a88c327833fdb198d1511db8ef05521d95ae1351e0ff3114e0ac846fd09b",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code15_250m/selection_status.json": "c5cbc1abb5bfb758859c83634e0d68a96b04fde01214930755d1535d1a9c6044",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/balanced_code20_250m/selection_status.json": "1d2639d990c2b31429934e0eff20491e1bc6e63c9bce5c0298e67720d80ace12",
+      "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json": "924d4bffeafa16bab4e3df2e35ee00eb03cc375598e3e13de39a32d0fec8973c"
+    },
+    "started_at": "2026-12-06T22:56:37.332866+00:00",
+    "status": "RUNNING_SERIAL_EXPERIMENTAL_PHASE_NO_TRAINING",
+    "updated_at": "2026-12-06T23:01:08.510576+00:00",
+    "variants": {
+      "balanced_code15_250m": {
+        "completed_stages": 0,
+        "stages": {}
+      },
+      "balanced_code20_250m": {
+        "completed_stages": 0,
+        "stages": {}
+      },
+      "natural_control_250m": {
+        "completed_stages": 3,
+        "stages": {
+          "32k_audit": {
+            "additional_import_reserve_bytes": 1073741824,
+            "attempts": [
+              {
+                "command": [
+                  "/opt/yuformer-torchtitan/bin/python",
+                  "tools/materialize_pilot_record_packs.py",
+                  "--mode",
+                  "audit",
+                  "--selection",
+                  "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+                  "--index",
+                  "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+                  "--corpus",
+                  "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+                  "--tokenizer",
+                  "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+                  "--phase",
+                  "32k",
+                  "--out",
+                  "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k",
+                  "--memory-config",
+                  "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+                  "--rss-limit",
+                  "3221225472"
+                ],
+                "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-pilot-record-packs-recovery-20261206-v2/natural_control_250m-32k_audit-attempt0.log",
+                "observation": {
+                  "pid": 870415,
+                  "process_start_ticks": 1180779340,
+                  "rss_bytes": 652062720
+                },
+                "pid": 870415,
+                "process_start_ticks": 1180779340,
+                "rss_bytes": 12288,
+                "started_at": "2026-12-06T23:00:38.386618+00:00"
+              }
+            ],
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 184183595008,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 37870051328,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 20690182144,
+              "under_oom": false,
+              "usage_bytes": 1929309814784,
+              "version": 1
+            },
+            "mode": "audit",
+            "phase": "32k",
+            "status": "RUNNING_SERIAL_EXPERIMENTAL_PHASE_NO_TRAINING"
+          },
+          "32k_produce": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/materialization_status.json",
+            "artifact_sha256": "496910750e4811c118c856d20041d3546bcc69e01539b1f74372bf4cce25ef90",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "produce",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "32k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:52:40.001446+00:00",
+            "maximum_rss_bytes": 621563904,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 185733545984,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 35787063296,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 18607194112,
+              "under_oom": false,
+              "usage_bytes": 1931392802816,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 49936627,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/metadata_target_windows.jsonl",
+              "sha256": "3b07b47e752179b1bdab752febf88428a10c73ca051e8eb318b29b6397b54b17",
+              "windows": 48
+            },
+            "mode": "produce",
+            "observation": {
+              "pid": 870012,
+              "process_start_ticks": 1180710396,
+              "rss_bytes": 619917312
+            },
+            "phase": "32k",
+            "pid": 870012,
+            "process_start_ticks": 1180710396,
+            "result": {
+              "counts": {
+                "assistant_targets": 49936627,
+                "overlength_records": 0,
+                "padding_packs": 80,
+                "real_packs": 1968,
+                "real_tokens": 53205402,
+                "records": 15999
+              },
+              "num_packs": 2048
+            },
+            "returncode": 0,
+            "reused_actual_prior_result_not_rerun": true,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:49:08.940244+00:00",
+            "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+          },
+          "8k_audit": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/origin_audit_status.json",
+            "artifact_sha256": "2c97936544bf61f12c6f00927f8b0c4562492ce4e73ac9c0789d1bc93c4348ab",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "audit",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "8k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:49:08.698445+00:00",
+            "maximum_rss_bytes": 663973888,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 190027513856,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 36164775936,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 18984906752,
+              "under_oom": false,
+              "usage_bytes": 1931015090176,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 199988435,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/origin_metadata_target_windows.jsonl",
+              "sha256": "c2b18831bc4ff2b51365bd2929731879927781d565787d82eb2872ee81d86755",
+              "windows": 191
+            },
+            "mode": "audit",
+            "observation": {
+              "pid": 869749,
+              "process_start_ticks": 1180656173,
+              "rss_bytes": 641503232
+            },
+            "phase": "8k",
+            "pid": 869749,
+            "process_start_ticks": 1180656173,
+            "result": {
+              "fresh_original_source_reencoding": {
+                "counts": {
+                  "assistant_targets": 199988435,
+                  "real_tokens": 238151829,
+                  "records": 209389
+                },
+                "scope": "Every original curated record freshly encoded; exact ordered IDs, input/label spans, whole-conversation boundaries, padding and source target windows. Shared frozen chat encoder definition is reused, not a second independent tokenizer implementation.",
+                "source_assistant_targets": {
+                  "alpaca_zh": 878652,
+                  "belle_zh": 1025156,
+                  "infinity": 6756748,
+                  "infinity_core": 7759097,
+                  "infinity_gen": 20666361,
+                  "longwriter": 2174138,
+                  "open_science_reasoning_2": 36937777,
+                  "opencoder": 10504023,
+                  "openr1_math": 22954779,
+                  "openthoughts": 25668653,
+                  "smoltalk": 44255681,
+                  "ultrachat": 20407370
+                },
+                "source_serialized_tokens": {
+                  "alpaca_zh": 1016066,
+                  "belle_zh": 1628822,
+                  "infinity": 8052528,
+                  "infinity_core": 11355830,
+                  "infinity_gen": 25922456,
+                  "longwriter": 2264692,
+                  "open_science_reasoning_2": 39200549,
+                  "opencoder": 17146973,
+                  "openr1_math": 23480494,
+                  "openthoughts": 26487617,
+                  "smoltalk": 56505995,
+                  "ultrachat": 25089807
+                },
+                "source_target_windows": 191
+              },
+              "full_binary_accounting": {
+                "assistant_loss_density": 0.7116560971558984,
+                "counts": {
+                  "assistant_targets": 199988435,
+                  "padding_packs": 44,
+                  "real_packs": 34260,
+                  "real_tokens": 238151829,
+                  "records": 209389
+                },
+                "manifest_sha256": "b080c174b29a083a966fc5a2739b0db7e414847b4f09d5b539f2326b8dbc4eb9",
+                "mixture_deciles": [
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 0,
+                    "source_share": {
+                      "alpaca_zh": 0.004494064732601768,
+                      "belle_zh": 0.005249575564735814,
+                      "infinity": 0.03528715434827303,
+                      "infinity_core": 0.042362363714920845,
+                      "infinity_gen": 0.10627099087363795,
+                      "longwriter": 0.009839760629754318,
+                      "open_science_reasoning_2": 0.17941715842799136,
+                      "opencoder": 0.05447643681576377,
+                      "openr1_math": 0.10943452935469777,
+                      "openthoughts": 0.12236685501901727,
+                      "smoltalk": 0.2280972631354081,
+                      "ultrachat": 0.10270384738319799
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 1,
+                    "source_share": {
+                      "alpaca_zh": 0.004425952309056332,
+                      "belle_zh": 0.005140354758814762,
+                      "infinity": 0.0315845389115183,
+                      "infinity_core": 0.03851147701865748,
+                      "infinity_gen": 0.10151627189234684,
+                      "longwriter": 0.011560038516395971,
+                      "open_science_reasoning_2": 0.18603289754767166,
+                      "opencoder": 0.0515951859323602,
+                      "openr1_math": 0.11698557201184724,
+                      "openthoughts": 0.1275642294632761,
+                      "smoltalk": 0.2232575165598016,
+                      "ultrachat": 0.10182596507825349
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 2,
+                    "source_share": {
+                      "alpaca_zh": 0.004537331430535568,
+                      "belle_zh": 0.005193208393297698,
+                      "infinity": 0.03421176107306229,
+                      "infinity_core": 0.038882004587273845,
+                      "infinity_gen": 0.10085612849185341,
+                      "longwriter": 0.009834440130936472,
+                      "open_science_reasoning_2": 0.1890026895623458,
+                      "opencoder": 0.05017923053942228,
+                      "openr1_math": 0.11341667175292969,
+                      "openthoughts": 0.13146325161582545,
+                      "smoltalk": 0.22023411800986842,
+                      "ultrachat": 0.10218916441264905
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 3,
+                    "source_share": {
+                      "alpaca_zh": 0.004369585137618215,
+                      "belle_zh": 0.005211579172234786,
+                      "infinity": 0.03364849090576172,
+                      "infinity_core": 0.03790775098298725,
+                      "infinity_gen": 0.10521276373612254,
+                      "longwriter": 0.010231319226716695,
+                      "open_science_reasoning_2": 0.18733054713199013,
+                      "opencoder": 0.05539060893811678,
+                      "openr1_math": 0.11190991652639289,
+                      "openthoughts": 0.13125329268606087,
+                      "smoltalk": 0.21627160122520045,
+                      "ultrachat": 0.10126254433079769
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 4,
+                    "source_share": {
+                      "alpaca_zh": 0.004457825108578331,
+                      "belle_zh": 0.005131570916426809,
+                      "infinity": 0.03442533392655222,
+                      "infinity_core": 0.040426204079075864,
+                      "infinity_gen": 0.10342397187885485,
+                      "longwriter": 0.00813805429559005,
+                      "open_science_reasoning_2": 0.180255136991802,
+                      "opencoder": 0.050489024112099094,
+                      "openr1_math": 0.12396089654219777,
+                      "openthoughts": 0.12833269018875926,
+                      "smoltalk": 0.2157299644068668,
+                      "ultrachat": 0.10522932755319696
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 5,
+                    "source_share": {
+                      "alpaca_zh": 0.00422793940493935,
+                      "belle_zh": 0.005160381919459293,
+                      "infinity": 0.034855742203561885,
+                      "infinity_core": 0.03813201502749795,
+                      "infinity_gen": 0.10035298999987151,
+                      "longwriter": 0.014643719321803042,
+                      "open_science_reasoning_2": 0.18822976162559107,
+                      "opencoder": 0.05205676430150082,
+                      "openr1_math": 0.11107776039525082,
+                      "openthoughts": 0.1309214140239515,
+                      "smoltalk": 0.22083327644749692,
+                      "ultrachat": 0.09950823532907586
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 6,
+                    "source_share": {
+                      "alpaca_zh": 0.0041648965132863895,
+                      "belle_zh": 0.004913681431820518,
+                      "infinity": 0.033872704756887334,
+                      "infinity_core": 0.038045682405170644,
+                      "infinity_gen": 0.103049729999743,
+                      "longwriter": 0.009065929212068257,
+                      "open_science_reasoning_2": 0.18108970240542763,
+                      "opencoder": 0.05288003620348478,
+                      "openr1_math": 0.11475527913946855,
+                      "openthoughts": 0.13351058959960938,
+                      "smoltalk": 0.22015601710269325,
+                      "ultrachat": 0.10449575123034026
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 7,
+                    "source_share": {
+                      "alpaca_zh": 0.004479056910464638,
+                      "belle_zh": 0.005019940828022204,
+                      "infinity": 0.03308466861122533,
+                      "infinity_core": 0.039348250941226355,
+                      "infinity_gen": 0.10342512632671155,
+                      "longwriter": 0.013858393618935034,
+                      "open_science_reasoning_2": 0.18029408705861946,
+                      "opencoder": 0.05232233750192743,
+                      "openr1_math": 0.11820592378315173,
+                      "openthoughts": 0.12481990613435444,
+                      "smoltalk": 0.22711347278795743,
+                      "ultrachat": 0.0980288354974044
+                    }
+                  },
+                  {
+                    "assistant_targets": 19922944,
+                    "decile": 8,
+                    "source_share": {
+                      "alpaca_zh": 0.004154255515650699,
+                      "belle_zh": 0.0052098224037571954,
+                      "infinity": 0.033529080842670644,
+                      "infinity_core": 0.03780530628405119,
+                      "infinity_gen": 0.10298457898591694,
+                      "longwriter": 0.011670313383403578,
+                      "open_science_reasoning_2": 0.18065773813348068,
+                      "opencoder": 0.05233353062679893,
+                      "openr1_math": 0.11040797986482319,
+                      "openthoughts": 0.13628643437435753,
+                      "smoltalk": 0.22068701292339124,
+                      "ultrachat": 0.10427394666169819
+                    }
+                  },
+                  {
+                    "assistant_targets": 20681939,
+                    "decile": 9,
+                    "source_share": {
+                      "alpaca_zh": 0.004615766442401749,
+                      "belle_zh": 0.005034150811488227,
+                      "infinity": 0.03337317647054273,
+                      "infinity_core": 0.03663848926350668,
+                      "infinity_gen": 0.10617708523364275,
+                      "longwriter": 0.009907920142303872,
+                      "open_science_reasoning_2": 0.19431944944813928,
+                      "opencoder": 0.053472210705195485,
+                      "openr1_math": 0.11754545838279476,
+                      "openthoughts": 0.11740519107033437,
+                      "smoltalk": 0.22055963901643844,
+                      "ultrachat": 0.10095146301321167
+                    }
+                  }
+                ],
+                "num_packs": 34304,
+                "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+                "serialized_token_occupancy": 0.8473565730768075,
+                "source_assistant_targets": {
+                  "alpaca_zh": 878652,
+                  "belle_zh": 1025156,
+                  "infinity": 6756748,
+                  "infinity_core": 7759097,
+                  "infinity_gen": 20666361,
+                  "longwriter": 2174138,
+                  "open_science_reasoning_2": 36937777,
+                  "opencoder": 10504023,
+                  "openr1_math": 22954779,
+                  "openthoughts": 25668653,
+                  "smoltalk": 44255681,
+                  "ultrachat": 20407370
+                },
+                "source_mix_windows": 191,
+                "split": "train"
+              }
+            },
+            "returncode": 0,
+            "reused_actual_prior_result_not_rerun": true,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:40:06.711121+00:00",
+            "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+          },
+          "8k_produce": {
+            "artifact": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/materialization_status.json",
+            "artifact_sha256": "81de487f9c27e18b96399c071873f89a098dd53be45338aad225b494cea2d9f1",
+            "command": [
+              "/opt/yuformer-torchtitan/bin/python",
+              "tools/materialize_pilot_record_packs.py",
+              "--mode",
+              "produce",
+              "--selection",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-selection-20261206-v1/natural_control_250m/selection_status.json",
+              "--index",
+              "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+              "--corpus",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+              "--tokenizer",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+              "--phase",
+              "8k",
+              "--out",
+              "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k",
+              "--memory-config",
+              "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+              "--rss-limit",
+              "3221225472"
+            ],
+            "completed_at": "2026-12-06T22:30:34.572893+00:00",
+            "maximum_rss_bytes": 611885056,
+            "memory_admission": {
+              "admitted": true,
+              "clean_inactive_file_bytes": 187319377920,
+              "conservative_reclaim_credit_bytes": 17179869184,
+              "effective_headroom_bytes": 37717602304,
+              "limit_bytes": 1949999996928,
+              "raw_headroom_bytes": 20537733120,
+              "under_oom": false,
+              "usage_bytes": 1929462263808,
+              "version": 1
+            },
+            "metadata_target_windows": {
+              "assistant_targets": 199988435,
+              "interpretation": "whole-record metadata-conditioned target weights, not exact language/code tokens; global phase constraints, per-window observational only",
+              "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/metadata_target_windows.jsonl",
+              "sha256": "c2b18831bc4ff2b51365bd2929731879927781d565787d82eb2872ee81d86755",
+              "windows": 191
+            },
+            "mode": "produce",
+            "observation": {
+              "pid": 868976,
+              "process_start_ticks": 1180544755,
+              "rss_bytes": 610250752
+            },
+            "phase": "8k",
+            "pid": 868976,
+            "process_start_ticks": 1180544755,
+            "result": {
+              "counts": {
+                "assistant_targets": 199988435,
+                "overlength_records": 0,
+                "padding_packs": 44,
+                "real_packs": 34260,
+                "real_tokens": 238151829,
+                "records": 209389
+              },
+              "num_packs": 34304
+            },
+            "returncode": 0,
+            "reused_actual_prior_result_not_rerun": true,
+            "rss_bytes": 12288,
+            "started_at": "2026-12-06T22:21:32.539314+00:00",
+            "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+          }
+        }
+      }
+    }
+  },
+  "whole_record_pilot_packing_cpu_controls": {
+    "checked_at": "2026-12-06T22:20:19.928897+00:00",
+    "elapsed_seconds": 18.44048827327788,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 187278233600,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 37842522112,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 20662652928,
+      "under_oom": false,
+      "usage_bytes": 1929337344000,
+      "version": 1
+    },
+    "returncode": 0,
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/materialize_pilot_record_packs.py": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_materialize_pilot_record_packs.py": "65cf731ea301b66432a951927634bdd52addf130aa6b2b7a8e553eef9cf89f03"
+    },
+    "status": "PASS_CPU_CONTROLS",
+    "stderr": "",
+    "stdout": "..............                                                                                                                                                           [100%]\n14 passed in 17.72s\n"
+  },
+  "whole_record_pilot_selection_cpu_controls": {
+    "checked_at": "2026-12-06T21:57:53.003168+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tools/tests/test_select_sft_pilot_records.py",
+      "--tb=short",
+      "--basetemp",
+      "/opt/yuformer-posttrain-scratch/pilot-record-selection-controls-20261206-v3"
+    ],
+    "log_sha256": "aa248951c8a68d077d4d2fa0cdbc3b47e6b875603927d0713510e4d69f67bcf6",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 191730089984,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34685095936,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17505226752,
+      "under_oom": false,
+      "usage_bytes": 1932494770176,
+      "version": 1
+    },
+    "output": "...................                                                                                                                                                      [100%]\n19 passed in 0.78s\n",
+    "passed": 19,
+    "returncode": 0,
+    "scope": "Current19 whole-record pilot controls, source/input pin roles separated before live CLI; no broadened source-root guard. v3 replaces previous19/14 runs, no cumulative counts or actual pilot/model quality/GPU release.",
+    "source_pins": {
+      "tools/closed_sqlite_input.py": "381b1d6502627cbf9a2ed70704e6666c290c27ee1db5017f4a75235c7b3a8f8e",
+      "tools/plan_supervision_token_budget.py": "2f88387696a490499bb72a66ffff90e17a37634d59b9c95ec9c248dba634fd2f",
+      "tools/select_sft_pilot_records.py": "2dbce70df743f7014450a69a22c9a2c2aac8be164db259025195309ae2f22f04",
+      "tools/tests/test_select_sft_pilot_records.py": "331ad86ff277154b689463f203c2d7cf4f938002841c302b995d29f8aa91905a"
+    },
+    "status": "PASS_WHOLE_RECORD_PILOT_SELECTION_CPU_CONTROLS"
   },
   "zero_edge_component_negative": {
     "checked_at": "2026-12-06T17:04:09.835500+00:00",

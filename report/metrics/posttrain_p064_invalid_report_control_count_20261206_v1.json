@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-12-06T22:41:12.568740+00:00",
+  "duration_seconds": 0.250808984041214,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 185741934592,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 35387076608,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 18207207424,
+    "under_oom": false,
+    "usage_bytes": 1931792789504,
+    "version": 1
+  },
+  "passed": 10,
+  "returncode": 0,
+  "runs": [
+    {
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/tests/test_report_export.py"
+      ],
+      "returncode": 0,
+      "stderr": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.045s\n\nOK\n",
+      "stdout": ""
+    },
+    {
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/tests/test_repository_maintenance.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "scope": "Seven report controls including actual dual-exporter compile and three maintenance guards. Lightweight CPU checks, not additional to historical same-suite versions or SFT/RL core319. No token arrays, model or GPU.",
+  "source_pins": {
+    "tools/export_posttrain_progress.py": "43a6edd98a151c386f9e883ce52d4e2eaa28960ed81a3d7fc10ba4f39fb396f0",
+    "tools/export_pretrain_report.py": "cda3283c9ae227340b0635c1d805ba2958867d05f2390c9dbf41c166e8aa9b1c",
+    "tools/tests/test_report_export.py": "954b870292f23a2e1b952fb638557682a822ecf7c9cbf8a14789c84ac9934bb7",
+    "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
+  },
+  "status": "PASS_REPORT_AND_MAINTENANCE_CONTROLS"
+}

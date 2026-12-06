@@ -1,0 +1,478 @@
+{
+  "encoding_index_status": "/opt/yuformer-posttrain-scratch/v5-encoding-record-index-20261206-v1/index_status.json",
+  "memory_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "scope": "Experimental250M assistant-target whole-record candidates, same80/20 stage and25% short-origin targets in long phase. No repeats across phases. Metadata labels are proxies, no exact token-language/quality claim or frozen production recipe. Strict actual constraints cannot be waived to pass.",
+  "seed": 20261206,
+  "variants": [
+    {
+      "long_phase_short_target_fraction": 0.25,
+      "long_phase_target_fraction": 0.2,
+      "minimum_budget_fill_fraction": 0.98,
+      "mode": "natural_bucket_proportions",
+      "name": "natural_control_250m",
+      "phase_target_fraction_tolerance": 0.0025,
+      "short_target_fraction_tolerance": 0.005,
+      "target_budget": 250000000
+    },
+    {
+      "long_phase_short_target_fraction": 0.25,
+      "long_phase_target_fraction": 0.2,
+      "maximum_share_guard_margin": 0.01,
+      "minimum_budget_fill_fraction": 0.98,
+      "minimum_share_guard_margin": 0.005,
+      "mode": "joint_fractional_supply_then_whole_records",
+      "name": "balanced_code15_250m",
+      "phase_target_fraction_tolerance": 0.0025,
+      "share_constraints": [
+        {
+          "field": "metadata_language",
+          "min": 0.1,
+          "phase": "8k",
+          "value": "zh"
+        },
+        {
+          "field": "task",
+          "min": 0.15,
+          "phase": "8k",
+          "value": "code"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "8k",
+          "value": "math"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "8k",
+          "value": "reasoning"
+        },
+        {
+          "field": "task",
+          "min": 0.15,
+          "phase": "8k",
+          "value": "instruction"
+        },
+        {
+          "field": "task",
+          "min": 0.03,
+          "phase": "8k",
+          "value": "science"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "alpaca_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "belle_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "infinity"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "infinity_core"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "infinity_gen"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "longwriter"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "open_science_reasoning_2"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "opencoder"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "openr1_math"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "openthoughts"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "smoltalk"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "ultrachat"
+        },
+        {
+          "field": "metadata_language",
+          "min": 0.1,
+          "phase": "32k",
+          "value": "zh"
+        },
+        {
+          "field": "task",
+          "min": 0.15,
+          "phase": "32k",
+          "value": "code"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "32k",
+          "value": "math"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "32k",
+          "value": "reasoning"
+        },
+        {
+          "field": "task",
+          "min": 0.15,
+          "phase": "32k",
+          "value": "instruction"
+        },
+        {
+          "field": "task",
+          "min": 0.03,
+          "phase": "32k",
+          "value": "science"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "alpaca_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "belle_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "infinity"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "infinity_core"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "infinity_gen"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "longwriter"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "open_science_reasoning_2"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "opencoder"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "openr1_math"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "openthoughts"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "smoltalk"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "ultrachat"
+        }
+      ],
+      "short_target_fraction_tolerance": 0.005,
+      "target_budget": 250000000
+    },
+    {
+      "long_phase_short_target_fraction": 0.25,
+      "long_phase_target_fraction": 0.2,
+      "maximum_share_guard_margin": 0.01,
+      "minimum_budget_fill_fraction": 0.98,
+      "minimum_share_guard_margin": 0.005,
+      "mode": "joint_fractional_supply_then_whole_records",
+      "name": "balanced_code20_250m",
+      "phase_target_fraction_tolerance": 0.0025,
+      "share_constraints": [
+        {
+          "field": "metadata_language",
+          "min": 0.1,
+          "phase": "8k",
+          "value": "zh"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "8k",
+          "value": "code"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "8k",
+          "value": "math"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "8k",
+          "value": "reasoning"
+        },
+        {
+          "field": "task",
+          "min": 0.15,
+          "phase": "8k",
+          "value": "instruction"
+        },
+        {
+          "field": "task",
+          "min": 0.03,
+          "phase": "8k",
+          "value": "science"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "alpaca_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "belle_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "infinity"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "infinity_core"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "infinity_gen"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "longwriter"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "open_science_reasoning_2"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "opencoder"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "openr1_math"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "openthoughts"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "smoltalk"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "8k",
+          "value": "ultrachat"
+        },
+        {
+          "field": "metadata_language",
+          "min": 0.1,
+          "phase": "32k",
+          "value": "zh"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "32k",
+          "value": "code"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "32k",
+          "value": "math"
+        },
+        {
+          "field": "task",
+          "min": 0.2,
+          "phase": "32k",
+          "value": "reasoning"
+        },
+        {
+          "field": "task",
+          "min": 0.15,
+          "phase": "32k",
+          "value": "instruction"
+        },
+        {
+          "field": "task",
+          "min": 0.03,
+          "phase": "32k",
+          "value": "science"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "alpaca_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "belle_zh"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "infinity"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "infinity_core"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "infinity_gen"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "longwriter"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "open_science_reasoning_2"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "opencoder"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "openr1_math"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "openthoughts"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "smoltalk"
+        },
+        {
+          "field": "source",
+          "max": 0.35,
+          "phase": "32k",
+          "value": "ultrachat"
+        }
+      ],
+      "short_target_fraction_tolerance": 0.005,
+      "target_budget": 250000000
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-06T21:22:58.183613+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tools/tests/test_index_sft_candidate_encodings.py",
+    "--tb=short",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/sft-encoding-index-controls-20261206-v1"
+  ],
+  "log_sha256": "b3e0f25d4f9cb89818c9a559028ed6339cc7e5e0660816060853c24bf13c8022",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 193283231744,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 35559575552,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 18379706368,
+    "under_oom": false,
+    "usage_bytes": 1931620290560,
+    "version": 1
+  },
+  "output": "...............                                                                                                                                                          [100%]\n15 passed in 2.54s\n",
+  "passed": 15,
+  "returncode": 0,
+  "scope": "Synthetic exact source-record/boundary/map metadata joins, mutation/rebinding/identity/profile/RSS/final-marker controls; token and target arrays are deliberately not loaded. Full actual registry and future binary rehash at repack remain separate.",
+  "source_pins": {
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "tools/index_sft_candidate_encodings.py": "a2d21b118b0b2fe44271b4ba6a24ded6565eb26d47f2d34ca867c66f6c558665",
+    "tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+    "tools/tests/test_index_sft_candidate_encodings.py": "393ea0d1bbcff6bb26a42d23caf425d71f3d71f4947c2d77b91003364afa8d0e"
+  },
+  "status": "PASS_ORIGIN_BOUND_SFT_ENCODING_INDEX_CPU_CONTROLS"
+}
