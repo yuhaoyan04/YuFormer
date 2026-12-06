@@ -118,6 +118,9 @@ def main(args):
     canonical_reference_controls=snapshot('qualifications/science-canonical-reference-controls-20261206-v1.json')
     canonical_reference_controller=snapshot('science-canonical-references-20261206-v1.controller.json')
     canonical_reference_full=snapshot('science-canonical-references-20261206-v1/reference_index_status.json')
+    family_review_controls=snapshot('qualifications/posttrain-family-review-ledger-controls-20261206-v1.json')
+    family_review_controller=snapshot('family-review-ledger-20261206-v1.controller.json')
+    family_review_full=snapshot('family-review-ledger-20261206-v1/family_review_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -191,6 +194,9 @@ def main(args):
         'canonical_raw_science_reference_cpu_controls':canonical_reference_controls,
         'canonical_raw_science_reference_controller':canonical_reference_controller,
         'canonical_raw_science_reference_index':canonical_reference_full,
+        'family_review_ledger_cpu_controls':family_review_controls,
+        'family_review_ledger_controller':family_review_controller,
+        'family_review_ledger_complete':family_review_full,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -212,6 +218,10 @@ def main(args):
         public['remaining_gates'].insert(0,'consume science benchmark review overlay, quarantine affected canonical families and independently re-audit new selected data')
     if not all_reference_full or all_reference_full['status']!='ALL_DECLARED_BENCHMARK_TEXT_REVIEW_COMPUTED_NOT_TRAINING_RELEASE':
         public['remaining_gates'].insert(0,'actual complete science-source review against all original13 plus GPQA/HLE references')
+    if not family_review_full or family_review_full['status']!='COMPLETE_FAMILY_REVIEW_LEDGER_NOT_SELECTED_DATA_OR_TRAINING_RELEASE':
+        public['remaining_gates'].insert(0,'complete family review ledger binding all15 overlaps, raw canonical reference conflicts and audited components')
+    else:
+        public['remaining_gates'].insert(0,'explicit new curation consumes complete family hold ledger; unflagged complement is not a release')
     if not (repaired_audit and repaired_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE' and repaired_resolution and repaired_resolution['remaining_old_or_blocked_matches']==0):
         public['remaining_gates'].insert(0,'repaired V3 complete curation/independent contract audit and reward-conflict exclusion')
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
@@ -318,6 +328,8 @@ def main(args):
     if all_reference_controller:lines += ['',f"实际全15类科学源审查：{all_reference_controller['status']}，{all_reference_controller.get('updated_at')}，计数{json.dumps(all_reference_controller.get('counts',{}),sort_keys=True)}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。"]
     if canonical_reference_controls:lines += ['',f"全原始科学参考canonical索引：{canonical_reference_controls['passed']}项CPU控制/{canonical_reference_controls['pytest_seconds']}秒，独立核心及全参考审查控制。仅投影input/expected_answer，逐行对齐已关闭source_reference_contracts，覆盖丢弃/失败teacher；原严格题族与已有curation规范题族同时保留。不同参考/未解析参考产生review证据，普通坏teacher不连带隔离同题好回答，不证明科学真伪。见[原始参考题族索引](../sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md)。"]
     if canonical_reference_controller:lines += ['',f"原始参考索引实际控制器：{canonical_reference_controller['status']}，{canonical_reference_controller.get('updated_at')}，计数{json.dumps(canonical_reference_controller.get('counts',{}),sort_keys=True)}。只有完整终态和闭合SQLite身份可供后续新curation消费，运行前缀及工具控制不代表全量完成或数据release。"]
+    if family_review_controls:lines += ['',f"题族隔离ledger工具{family_review_controls['passed']}项/{family_review_controls['pytest_seconds']}秒独立CPU控制，覆盖父终态/source/SHA/全15类清单、未知/重复ID、组件全成员与实际cohort绑定、matched与budget重叠计数。普通teacher质量不作全族传播，未命中补集不自动release。"]
+    if family_review_full:lines += ['',f"题族隔离ledger实际状态：{family_review_full['status']}，{family_review_full.get('updated_at')}，计数{json.dumps(family_review_full.get('counts',{}),sort_keys=True)}，原因对应题族数{json.dumps(family_review_full.get('hold_reason_families',{}),sort_keys=True)}。完整父输入/闭合SQLite绑定；它只是新curation的待审政策输入，仍须保留原完整pool的held-out/RL保留题约束，重新对实际选中集做all15/schema/near/目标token审计与pack，不能视为最终数据发布。见[题族隔离ledger](../sft/docs/FAMILY_REVIEW_LEDGER_20261206.md)。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

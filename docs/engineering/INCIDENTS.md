@@ -825,3 +825,14 @@ P047/P014发布工具跟进：一次自有publisher误读审计的source_pins字
 证据：[完整原始参考](../../report/metrics/science_canonical_reference_full_20261206_v1.json)、[20项控制](../../report/metrics/science_canonical_reference_cpu_20261206_v1.json)、[实现边界](../../sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md)。
 
 P047文档工具跟进：一次自有更新器误用结构化案例顶层incidents（实际recent），在Markdown追加后KeyError停止；已核对实际schema继续剩余更新，9项报告/维护控制通过，未发生生产或Git写入。失败轻量回执保留，复用规则是先检查实际schema、分清部分文档更新与数据任务失败。
+
+
+P048完整范围跟进（2026-12-06T03:40UTC）：全原13类+GPQA/HLE实际1599056条/6文件完成，111094规则review（110487原candidate/607原review），budget0，294记录引用IDs；旧12条仅HLE子范围仍有效，不替代最新全范围。03:45已生成203262题族完整待审ledger（283参考分歧+111070基准族+91922组件族，原因可重叠），仍须新curation显式消费并独立审计，未签发release。P050/P051的新版适配/stream解析已完成真实全部参考及整源验证，失败历史保留。详见[全量结果](../../report/metrics/science_all_benchmark_source_full_20261206_v3.json)及[ledger](../../report/metrics/posttrain_family_review_ledger_full_20261206_v1.json)。
+
+## P053 短基准题干的canonical子串命中集中，不能当真实污染率
+
+全111094条overlay的出处/特异性重算发现96879条只记录到8–31规范字符的参考，全部canonical fallback状态；其余14215条记录32–159字符exact匹配。本次32-ID截断行0。最集中MMLU引用仅8字符，却命中59679条。原primary短题整消息约束不能自动约束canonical fallback；后者为捕获短包装任务采用8+完整规范题干子串查找。短/通用题干、独立存放的选择项及case/空白归一化可能形成保守误命中，单靠长度尚不能逐条证明false positive，当前全部隔离维持。
+
+动作：公开只记录hash/长度/来源/计数，不输出原题、答案或teacher。明确111094是review规则命中而非真实污染或错误率；不为降低计数临时改阈值。当前数据足够可先显式排除全部待审族，若后续希望恢复，须先补题干+选项/上下文契约、短题匹配特异性合成与真实对照，再独立重扫新选中集。该风险不影响pretrain原始数据/运行，不把source候选原标记当最终release。
+
+证据：[引用性质](../../report/metrics/science_benchmark_reference_specificity_20261206_v1.json)、[策略边界](../../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。

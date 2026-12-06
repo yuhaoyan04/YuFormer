@@ -15,3 +15,10 @@ Parquet只投影题干列，关闭pre_buffer/memory_map，1MiB buffer、逐row-g
 扫描期间冻结本wrapper、stream helper、原auditor、配置、IO/catalog及相关资格/测试、全部sft/src。输出仅sample IDs/reference hashes及review状态，不公开题面、gold或图像URL。匹配仅声明文本策略，不证明语义/像素/复制来源或pretrain无污染；新curation必须消费所有overlay、隔离canonical题族并独立重审全部实际选中数据，之后才可讨论final pack/GPU准入。
 
 真实预检已通过全部原始参考：00:37观测进程VmHWM1421312000 bytes、VmRSS1396441088 bytes，均低于原3GiB守卫。语料当时仅扫描前缀90000条/6320 review，不能据此报全池污染率或最终计数；见[真实预检与前缀](../../report/metrics/all_reference_real_preflight_progress_20261206_v3.json)。
+
+
+真实全量终态：2026-12-06T03:40:02UTC完成1599056条/6文件、111094规则待审命中/budget0，父controller实际PASS。原candidate110487/review607；train109968/validation582/test544。固定资产重建出处后，记录引用294个不同IDs，MMLU109694、MMLU-Pro34735、ARC3353、HLE12（来源可重叠；本次32 ID截断行0）。它们只表示保守文本规则命中，不能报真实污染率。见[全量对账](../../report/metrics/science_all_benchmark_source_full_20261206_v3.json)。
+
+特异性审查：96879条只记录到规范长度8–31字符参考，且均为canonical fallback命中；14215条为32–159字符exact规则命中。最集中一个MMLU引用仅8规范字符，却命中59679条。既有primary对短题只整消息匹配，canonical fallback允许完整8+字符规范题干在消息内出现；题干与选项分离、通用措辞、空白/case归一化可能形成广泛保守命中。长度和集中度本身不证明每条都是false positive，也不能静默放松门槛或称其真实污染。当前全部holds保留；未来若要恢复，先做完整题干/选项/上下文特异性资格与独立重审。见[特异性性质](../../report/metrics/science_benchmark_reference_specificity_20261206_v1.json)。
+
+完整overlay已和283个原始canonical参考冲突族、91922个V3组件成员合成203262题族待审ledger，但尚未被新curation消费，不代表源候选已改写或补集release。见[完整ledger及后续门禁](FAMILY_REVIEW_LEDGER_20261206.md)。

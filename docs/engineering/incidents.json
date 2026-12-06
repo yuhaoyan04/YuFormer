@@ -1393,7 +1393,15 @@
         "report/metrics/science_benchmark_source_admission_blocker_20261205_v2.json",
         "sft/docs/SCIENCE_BENCHMARKS_20261205.md"
       ],
-      "image_scope": "唯一HLE引用contains_image=true；只匹配文本stem，不证明同图同题/复制或图像污染，先保守隔离文本题族。"
+      "image_scope": "唯一HLE引用contains_image=true；只匹配文本stem，不证明同图同题/复制或图像污染，先保守隔离文本题族。",
+      "full_all15_followup": {
+        "review_records": 111094,
+        "original_candidate": 110487,
+        "original_review": 607,
+        "reference_ids_recorded": 294,
+        "family_ledger_held_families": 203262,
+        "new_curation_consumed": false
+      }
     },
     {
       "id": "P049",
@@ -1413,10 +1421,10 @@
       "id": "P050",
       "stage": "all_reference_science_review",
       "title": "参考用途枚举旧值未被新适配器接受",
-      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
+      "status": "FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE",
       "root_cause": "synthetic仅benchmark_reference；实际117原资产为decontamination_only，v1预检拒绝。",
       "action": "两个明确reference-only用途别名，拒绝训练用途，不改原锁/revision/SHA。",
-      "validation": "legacy枚举新反例通过；v1失败source/log保留，后继用父controller跟踪。",
+      "validation": "新版63项2.92秒；actual全15类参考预检及1599056输出/6文件03:40终态，111094规则review/budget0；新curation准入仍待消费隔离。",
       "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
       "evidence": [
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
@@ -1427,10 +1435,10 @@
       "id": "P051",
       "stage": "all_reference_science_review",
       "title": "APPS参考JSONL物理行超过64MiB",
-      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
+      "status": "FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE",
       "root_cause": "新整行reader预检上限被实际资产触发，v2退出。",
       "action": "64K字符流式校验JSON，仅保留题干；不扩大RSS/原准入，完整校验尾部和预算。",
-      "validation": ">64MiB未用字段/末尾题干合成heap<8MiB；63项2.92秒通过，实际v3全扫描未终态。",
+      "validation": "新版63项2.92秒；actual全15类参考预检及1599056输出/6文件03:40终态，111094规则review/budget0；新curation准入仍待消费隔离。",
       "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
       "evidence": [
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
@@ -1450,6 +1458,20 @@
         "sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md",
         "report/metrics/science_canonical_reference_cpu_20261206_v1.json",
         "report/metrics/science_canonical_reference_full_20261206_v1.json"
+      ]
+    },
+    {
+      "id": "P053",
+      "stage": "benchmark_matching_specificity",
+      "title": "短规范题干子串命中集中不能解释为真实污染率",
+      "status": "IDENTIFIED_KEEP_EXISTING_HOLDS_NO_OPTION_AWARE_RECOVERY_RELEASE",
+      "root_cause": "primary短题整消息约束与canonical8+子串策略不同；最集中引用8字符/59679记录，选项分离与通用题干可能引入保守命中，尚未逐条确认false positives。",
+      "action": "保留全部111094规则记录对应题族隔离；只公布hash/长度/出处/计数，不放松阈值。如恢复，需题干+选项/上下文特异性资格与独立审计。",
+      "validation": "完整overlay重算96879条只记录8–31字符canonical引用，14215条32–159字符exact引用，32-ID截断行0。",
+      "reusable_rule": "区分检索召回、特异性和真实污染；包装短题fence不能继承primary全消息匹配的语义。",
+      "evidence": [
+        "report/metrics/science_benchmark_reference_specificity_20261206_v1.json",
+        "sft/docs/ALL_REFERENCE_REVIEW_20261206.md"
       ]
     }
   ],

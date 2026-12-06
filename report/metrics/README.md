@@ -56,6 +56,10 @@
 - [流式题面解析与stdlib JSON固定种子差分实验](stream_json_reference_differential_20261206_v1.json)。
 - [全原始参考canonical题族索引CPU控制（独立core）](science_canonical_reference_cpu_20261206_v1.json)。
 - [全原始参考canonical题族索引实际终态（非release）](science_canonical_reference_full_20261206_v1.json)。
+- [科学源完整15类基准审查/原决定及引用出处对账](science_all_benchmark_source_full_20261206_v3.json)。
+- [基准题干长度与命中集中度审查（非污染率）](science_benchmark_reference_specificity_20261206_v1.json)。
+- [完整题族待审ledger CPU控制（独立core）](posttrain_family_review_ledger_cpu_20261206_v1.json)。
+- [全量基准/原参考/组件题族待审ledger实际终态](posttrain_family_review_ledger_full_20261206_v1.json)。
 - [命中后预算漏计的真实合成反例（预期失败）](benchmark_known_match_budget_negative_20261206_v1.json)。
 - [历史0budget结果的闭合overlay重算边界](benchmark_budget_counter_scope_20261206_v1.json)。
 - [有界科学Parquet读取CPU控制（包含主套件）](science_parquet_reader_cpu_controls_20261205_v1.json)。
