@@ -77,6 +77,7 @@ def posttrain_metric_links(root: Path) -> str:
         ('selected_family_fidelity_negative_*.json', '旧审计器回答/许可改写漏检的实际合成反例（预期失败）'),
         ('posttrain_curated_all15_wrapper_cpu_*.json', '新选中集全15类审计入口/严格零review控制（新版含历史子集）'),
         ('posttrain_selected_audit_stage_cpu_*.json', '两路独立CPU审计调度/源与owner/零计数控制'),
+        ('posttrain_review_stage_cpu_*.json', '等待两路实际审计完成后的只读近重/组件/监督盘点调度'),
         ('posttrain_closed_published_science_cache_advice_*.json', '已结束真实SQL消费者后的科学源缓存建议（非生产缓存）'),
         ('benchmark_known_match_budget_negative_*.json', '命中后预算漏计的真实合成反例（预期失败）'),
         ('benchmark_budget_counter_scope_*.json', '历史0budget结果的闭合overlay重算边界'),

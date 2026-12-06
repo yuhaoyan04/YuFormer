@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（PT复核2026-12-06T00:47；后训练06:35）
+## 当前事实与操作约束（PT复核2026-12-06T00:47；后训练07:23）
 
 **会话与资源。** 用户要求持续推进、会话不结束，使用可被新消息唤醒的低token等待；不要空转。pretrain完整复核每12小时，CPU数据任务15–30分钟轻量检查。下一完整PT复核2026-12-06T12:46:12.619001UTC，此前不轮询训练/GPU。新用户回合或声称后台任务继续时先读轻量实时marker，核对PID启动时间、实际进展/退出与完整结果；startup receipt或几小时前快照不能证明健康。不得使用子代理，除非用户另行明确授权。
 
@@ -29,6 +29,8 @@ science source v3已真实1600812 raw完成、1599056保留输出全部schema/SH
 **源码冻结。** 活跃V4 selector/helper/config及当前21资格/tests；新三审计工具、29/12/15 tests与两个posttrain_v4_*audit config，以及两路68项bound_files（含旧sft/src/scripts、reference parser/catalog/IO/config/资格）均冻结至相应实际任务终态。文档/报告/新独立工具可改；不热改闭包，修复需保留原attempt、独立新资格/新attempt。原native online actor/config/driver/prefill的已资格来源也保持历史闭包；不能把CPU小实验继承为GPU资格。报告新增内容改export_posttrain_progress.py/export_pretrain_report.py生成器及posttrain_metric_links，不手追加易覆盖的生成内容。
 
 资源v13：新入口pytest前因raw/effective少220577792bytes被原门槛拒绝，under_oom=false。最终SQL canary退出、published science DB不再为活跃/排队SQL输入且无FD/maps/sidecar/保护inode、完整SHA后，单文件缓存建议驻留44436283392→0，stat/字节保留；raw/effective随后58785427456/75965296640bytes，原准入恢复。不同于旧v12时published仍有consumer；资格随实际读取图变化，cgroup差额含并发，未触及活跃/生产缓存或降低门槛。
+
+**后续诊断队列。** 新run_posttrain_review_stages.py16项.59秒通过，原near/controller27、component22、profile21资格源码仍匹配，未重跑计数。父834252/ticks1175153251与834264/ticks1175153375，07:23均WAITING/stages空；严格等待原两个审计父完整PASS后再执行新V4 near→component与监督盘点，两路合计最多两个重worker。两份posttrain_v4_near_component_reviews_v1.json/posttrain_v4_supervision_profile_v1.json及86项bound_files、adapter/tests/资格冻结。图与按记录标签加总目标元数据不签语义、中文token、补集/配方/pack/GPU release。详见sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md。
 
 **维护授权。** 用户明确授权维护、提交/推送git@github.com:yuhaoyan04/YuFormer.git及清理确认过期文件，覆盖下文早期“不主动commit”的限制。GitHub CLI账号yuhaoyan04隔离登录，GH_CONFIG_DIR=/opt/yuformer-build/github-auth-yuhaoyan04，YUFORMER_GH_CLI=/opt/yuformer-build/github-cli-2.105.0/gh；使用已配置HTTPS凭据，不强推未知远端。实际远端SHA以data/health/repository-publication-20261123.json为准。发布先真实资格/保护391/源码与轻量证据及报告审计，再推送核验远端；语料、权重、私钥/token不入Git。先读docs/engineering/PLAYBOOK.md及相关INCIDENTS.md，记录症状、证据、已知/未知根因、修复和验证边界，不把推测写成根因。旧详情见Git/轻量回执及专门文档，避免持续向本指南叠加重复交接。
 

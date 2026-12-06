@@ -136,6 +136,12 @@ def main(args):
     selected_family_actual=snapshot('curated-v4-family-audit-20261206-v1/family_audit_status.json')
     selected_all15_actual=snapshot('curated-v4-all15-audit-20261206-v1/all_reference_selected_status.json')
     closed_published_science_advice=snapshot('qualifications/closed-published-science-cache-advice-20261206-v13.json')
+    review_stage_controls=snapshot('qualifications/posttrain-review-stage-controls-20261206-v1.json')
+    new_near_component_lane=snapshot('v4-near-components-20261206-v1/controller_status.json')
+    new_supervision_lane=snapshot('v4-supervision-accounting-20261206-v1/controller_status.json')
+    new_near_actual=snapshot('v4-near-review-20261206-v1/near_review_status.json')
+    new_components_actual=snapshot('v4-component-review-20261206-v1/component_review_status.json')
+    new_supervision_actual=snapshot('v4-supervision-profile-20261206-v1/supervision_profile_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -222,6 +228,9 @@ def main(args):
         'selected_contract_actual':selected_contract_actual,'selected_family_actual':selected_family_actual,
         'selected_all15_actual':selected_all15_actual,'closed_published_science_cache_advice':closed_published_science_advice,
         'selected_fidelity_counterexample':selected_fidelity_negative,'selected_old_waiting_audits_stopped_for_fix':selected_stopped_waiting_v1,
+        'postaudit_review_stage_cpu_controls':review_stage_controls,
+        'v4_near_component_lane':new_near_component_lane,'v4_supervision_lane':new_supervision_lane,
+        'v4_near_actual':new_near_actual,'v4_component_actual':new_components_actual,'v4_supervision_actual':new_supervision_actual,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -360,6 +369,8 @@ def main(args):
     if family_curation_controller:lines += ['',f"实际新V4全池筛选：{family_curation_controller['status']}，{family_curation_controller.get('updated_at')}，计数{json.dumps(family_curation_controller.get('counts',{}),sort_keys=True)}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。"]
     if selected_family_controls and selected_all15_controls and selected_stage_controls:lines += ['',f"新独立审计控制分别{selected_family_controls['passed']}项/{selected_family_controls['pytest_seconds']}秒（源哈希+规范消息/不可变归属、全输入split/族隔离）、{selected_all15_controls['passed']}项/{selected_all15_controls['pytest_seconds']}秒（全15入口及严格零review）、{selected_stage_controls['passed']}项/{selected_stage_controls['pytest_seconds']}秒（隔离调度/owner/源/零计数）。不累加为core能力，旧24/10项是新版29/12项子集。P055原checker的回答/许可改写漏检已实际合成复现，旧等待父主动退出且无audit worker；修复后v2运行队列重新绑定。先契约审计，随后两路并行family和all15；最多两项重CPU任务，CPU/nice15/CUDA隐藏及原内存门槛。见[独立审计链](../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。"]
     if selected_fidelity_negative:lines += ['',f"P055负对照：{selected_fidelity_negative['status']}，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。"]
+    if review_stage_controls:lines += ['',f"后续只读诊断调度{review_stage_controls['passed']}项/{review_stage_controls['pytest_seconds']}秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。"]
+    if new_near_component_lane and new_supervision_lane:lines += ['',f"V4新诊断队列：near/component={new_near_component_lane['status']}（{new_near_component_lane.get('updated_at')}）；supervision={new_supervision_lane['status']}（{new_supervision_lane.get('updated_at')}）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。"]
     if selected_contract_family_lane:lines += ['',f"契约→family独立审计控制器：{selected_contract_family_lane['status']}，{selected_contract_family_lane.get('updated_at')}，当前{selected_contract_family_lane.get('current_stage')}；真实阶段记录{json.dumps(selected_contract_family_lane.get('stages',{}),sort_keys=True)}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。"]
     if selected_all15_lane:lines += ['',f"选中集全15独立审计控制器：{selected_all15_lane['status']}，{selected_all15_lane.get('updated_at')}；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。"]
     if closed_published_science_advice:lines += ['',f"一次新测试入口在原内存门槛前拒绝，未启动pytest。真实SQL canary退出后，科学源已发布DB不在活跃/排队SQL输入集、无FD/maps/sidecar/保护inode，完整SHA核验后只对该闭合文件fsync+DONTNEED：驻留{closed_published_science_advice['resident_bytes_before']}→{closed_published_science_advice['resident_bytes_after']} bytes，文件/stat保留。原准入恢复；此处不同于旧local clone操作，未触及正在读取的source JSONL或pretrain缓存，cgroup变化含并发影响。"]
