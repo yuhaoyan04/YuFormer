@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-06T07:24:36.587985+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T12:49:43.800597+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -188,7 +188,7 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 
 真实新筛选接口canary：PASS_REAL_EIGHT_SOURCE_RECORD_FAMILY_CURATION_SCHEMA_REENCODING_CANARY_NOT_FULL_CURATION，2026-12-06T04:18:09.432006+00:00，{"curated_candidate": 7, "curated_review": 1, "family_held": 0, "original_candidate": 7, "original_review": 1, "records": 8}，完整重编码/schema/raw canonical身份对齐；仅8条接口，不继承为整池筛选或最终质量。
 
-实际新V4全池筛选：RUNNING_FULL_FAMILY_CURATION_NOT_RELEASED，2026-12-06T07:24:23.733861+00:00，计数{"decision_candidate": 4014154, "decision_review": 176846, "processed": 4191000, "same_canonical_question_variants": 164531}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。
+实际新V4全池筛选：RUNNING_FULL_FAMILY_CURATION_NOT_RELEASED，2026-12-06T12:49:41.195896+00:00，计数{"decision_candidate": 6178519, "decision_review": 410481, "processed": 6589000, "same_canonical_question_variants": 209654}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。
 
 新独立审计控制分别29项/11.39秒（源哈希+规范消息/不可变归属、全输入split/族隔离）、12项/0.27秒（全15入口及严格零review）、15项/0.54秒（隔离调度/owner/源/零计数）。不累加为core能力，旧24/10项是新版29/12项子集。P055原checker的回答/许可改写漏检已实际合成复现，旧等待父主动退出且无audit worker；修复后v2运行队列重新绑定。先契约审计，随后两路并行family和all15；最多两项重CPU任务，CPU/nice15/CUDA隐藏及原内存门槛。见[独立审计链](../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。
 
@@ -196,11 +196,11 @@ P055负对照：EXPECTED_SELECTED_FIDELITY_COUNTEREXAMPLES_REPRODUCED，旧check
 
 后续只读诊断调度16项/0.59秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。
 
-V4新诊断队列：near/component=WAITING_FOR_DEPENDENCIES（2026-12-06T07:23:58.307782+00:00）；supervision=WAITING_FOR_DEPENDENCIES（2026-12-06T07:23:59.266706+00:00）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。
+V4新诊断队列：near/component=WAITING_FOR_DEPENDENCIES（2026-12-06T12:48:43.898469+00:00）；supervision=WAITING_FOR_DEPENDENCIES（2026-12-06T12:48:43.897805+00:00）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。
 
-契约→family独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T07:24:33.773006+00:00，当前v4_contract；真实阶段记录{}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。
+契约→family独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T12:49:06.971021+00:00，当前v4_contract；真实阶段记录{}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。
 
-选中集全15独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T07:23:51.297137+00:00；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。
+选中集全15独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T12:49:20.908326+00:00；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。
 
 一次新测试入口在原内存门槛前拒绝，未启动pytest。真实SQL canary退出后，科学源已发布DB不在活跃/排队SQL输入集、无FD/maps/sidecar/保护inode，完整SHA核验后只对该闭合文件fsync+DONTNEED：驻留44436283392→0 bytes，文件/stat保留。原准入恢复；此处不同于旧local clone操作，未触及正在读取的source JSONL或pretrain缓存，cgroup变化含并发影响。
 

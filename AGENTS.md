@@ -1,12 +1,12 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（PT复核2026-12-06T00:47；后训练07:23）
+## 当前事实与操作约束（PT复核2026-12-06T12:46；后训练07:23）
 
-**会话与资源。** 用户要求持续推进、会话不结束，使用可被新消息唤醒的低token等待；不要空转。pretrain完整复核每12小时，CPU数据任务15–30分钟轻量检查。下一完整PT复核2026-12-06T12:46:12.619001UTC，此前不轮询训练/GPU。新用户回合或声称后台任务继续时先读轻量实时marker，核对PID启动时间、实际进展/退出与完整结果；startup receipt或几小时前快照不能证明健康。不得使用子代理，除非用户另行明确授权。
+**会话与资源。** 用户要求持续推进、会话不结束，使用可被新消息唤醒的低token等待；不要空转。pretrain完整复核每12小时，CPU数据任务15–30分钟轻量检查。下一完整PT复核2026-12-07T00:46:12.619001UTC，此前不轮询训练/GPU。新用户回合或声称后台任务继续时先读轻量实时marker，核对PID启动时间、实际进展/退出与完整结果；startup receipt或几小时前快照不能证明健康。不得使用子代理，除非用户另行明确授权。
 
 **活跃pretrain保护。** 1.516600064B/18L/H2560/FFN6912/40Q10KV/tied，8×H800，自2026-11-15同attempt c5bc01ad619700958f8fdac0967605f2训练，source AF54。总966254395392 labels包括4K WSD→16K→64K，用户上限33天；当前4K stable。禁止修改活跃源码/config/环境/驱动/数据/generation/租约，禁止重启或占用GPU。正式GPU后训练必须等待真实完整链路、能力门禁及资源交接PASS，阶段间短暂空闲不算释放。391项保护基线data/repository_maintenance/20261123-protected-before-cleanup.json，发布前完整核验。tokenizer65536/EOS0是契约，不能把0当padding。
 
-最新完整PT复核00:47：164600步/690382438400 labels（71.449345%），train batch loss2.26936、gradnorm.258、每卡TPS48427/MFU46.69%、CUDA峰值67.46GiB；658控制回执/16462实际LR标量、六计数/164 Adam与8rank RNG/source/cursor通过，非新全浮点扫描，LR1e-4。八卡100%/61–76C/ECC0，failcnt历史4未增，GPU0历史NVML差额未扩大。验证宏CE160k→162k→164k为2.224107265→2.222748280→2.222387552；multi连续回升+0.2448322%及academic+0.0427965%（均vs160k），P018根因未知保持OPEN，不称噪声、不改配方/LR/事后门槛。exp宏CE9.229340113是域PPL几何均值，非token加权corpus PPL；每域64样本无逐文档CI，P019最终/公开能力仍OPEN。当时90%duty预测总30.596636天、剩余9.997571天、ETA2026-12-16T00:43:29UTC，含未实际完成长阶段。额外真实消费census覆盖160000–162000/162000–164000各8388608000 labels，最大份额绝对差.059577366pp；不签事后混合PASS或解释质量因果。入口report/ACTIVE_PRETRAIN_OPERATIONS.md、metrics/latest_pretrain_status.json、TECHNICAL_REPORT.md；旧0.5B/四卡方案不覆盖现状。
+最新完整PT复核12:46：168580步/707075768320 labels（73.176978%），4K stable、LR1e-4，train batch loss2.3062/gradnorm.3016，每卡TPS48455/MFU46.72%/CUDA峰67.46GiB。674原生结构/完整控制验收、16860实际LR标量、六计数/164 Adam/8rank RNG/source/cursor通过，非新全浮点扫描。八卡98–99%/59–75C/ECC0，历史failcnt4和GPU0 NVML3700MiB差额未增。固定宏CE164k→166k→168k=2.222387552→2.220750093→2.218900442；九域168k端点均低于164k，books中间点曾高于164k，非全点单调。此前multilingual/academic回升根因仍未知，P018 OPEN；本次PASS不回写历史attention、不改配方/LR/阈值。exp宏CE9.197212437为域PPL几何均值，非corpus PPL，每域64样本无逐文档CI，P019最终/公开能力OPEN。90%duty预测总30.510653天/剩余9.412215天/ETA2026-12-15T22:39:40UTC，含未完成长阶段。旧census160000–164000不外推新窗口，本次未新增域退步不重复扫描。入口report/ACTIVE_PRETRAIN_OPERATIONS.md、metrics/latest_pretrain_status.json、TECHNICAL_REPORT.md；旧0.5B/四卡方案不覆盖现状。
 
 **CPU约束。** 后训练准备只用nice15/CUDA隐藏，OMP1/OPENBLAS1；最多两项重CPU任务。保留原raw≥16GiB/effective≥32GiB准入：clean inactive信用最多1/4且上限16GiB，排除active/shmem/dirty/writeback；不降低门槛，每任务另有RSS上限。/opt/yuformer-torchtitan/bin/python用于数据，/opt/yuformer-cpu-tests/bin/python用于测试，数据依赖/opt/yuformer-posttrain-data-deps；禁止混装生产环境。缓存建议仅对确认producer/consumer退出、无FD/maps/sidecar/别名/保护inode且不在活跃/排队读取集的自有文件；先完整SHA、逐文件fsync+DONTNEED、保留字节/stat和fincore证据。禁止系统drop_caches或触及PT/活跃输入。删除用tools/clean_stale_artifacts.py先plan再apply，未被新门禁替代的数据及故障证据保留。
 

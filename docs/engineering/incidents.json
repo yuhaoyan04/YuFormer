@@ -813,6 +813,12 @@
           "new_consumed_domain_census": "report/metrics/live_domain_window_census_20261206T0046.json",
           "inputs_or_thresholds_changed": false,
           "scope": "Fixed64samples/domain point estimates, no CI/public capability/causal repair; exact coarse-domain counts do not prove within-domain language or quality balance."
+        },
+        {
+          "reviewed_at": "2026-12-06T12:46:26.033604+00:00",
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261206T1246.md",
+          "observation": "半日独立解读（2026-12-06T12:46:26.033604+00:00）：本次运行复核PASS，168580步/707075768320labels（73.176978%），同c5bc attempt/sourceAF54、4K stable、原source/config/环境/游标未变。674份原生结构/完整控制验收及16860个实际LR标量重新检查通过，不是新全浮点finite扫描。训练单batch loss2.3062较上次不同，不用不同batch端点判断能力退化。固定九域宏CE164000→166000→168000为2.222387552→2.220750093→2.218900442；相对164000所有九域端点降低（宏CE-0.156908%，multilingual-0.614775%，academic-0.066013%，中文-0.086817%）。books在166000单点2.533056259仍高于164000的2.532018185，168000降至2.531390905；不能说每域所有点单调改善。此前多语言/academic回升事实保留，P018未知根因仍OPEN，未改LR/配方/质量阈值，不把后续降低称作因果修复。exp宏CE=9.197212437为九域PPL几何平均，非token加权corpus PPL；每域64样本无逐文档CI，P019最终/公开能力仍OPEN。八卡98–99%/59–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未扩大，failcnt历史4未增。90%duty预测总30.510653天、剩余9.412215天，ETA2026-12-15T22:39:40.152043+00:00，包含尚未实际完成16K/64K，非工期保证。没有新增域回退，不重复运行粗域census；旧census160000–164000不外推新窗口。机器证据SHA a1b0aaca4a652bc50cb340aa01250519214baf7140d70f9d9b6b607a83e901fb。",
+          "status_unchanged": "OPEN_OBSERVATION"
         }
       ],
       "additional_read_only_diagnostics": [

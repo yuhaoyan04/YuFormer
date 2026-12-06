@@ -871,3 +871,8 @@ P031后续（2026-12-06原门槛拒绝与v13缓存建议）：新all15选中审�
 证据：[旧漏检反例](../../report/metrics/selected_family_fidelity_negative_20261206_v1.json)、[当前29项](../../report/metrics/posttrain_selected_family_audit_cpu_20261206_v2.json)、[独立审计链](../../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。
 
 P055源码可复现性：原checker及两条旧反例已从资格capsule按精确SHA捕获为历史Git对象 `7dc38ecf53fd787084b18c782e6ce6ceddf9adaf`，将作为修复提交的父提交一并发布；运行工作树从未checkout旧源码。Git历史保留故障而不向当前目录添加重复旧实现。使用隔离worktree和同一tokenizer资产可重跑旧两例观察DID NOT RAISE；不能在活跃训练工作区切换旧代码。
+
+
+半日独立解读（2026-12-06T12:46:26.033604+00:00）：本次运行复核PASS，168580步/707075768320labels（73.176978%），同c5bc attempt/sourceAF54、4K stable、原source/config/环境/游标未变。674份原生结构/完整控制验收及16860个实际LR标量重新检查通过，不是新全浮点finite扫描。训练单batch loss2.3062较上次不同，不用不同batch端点判断能力退化。固定九域宏CE164000→166000→168000为2.222387552→2.220750093→2.218900442；相对164000所有九域端点降低（宏CE-0.156908%，multilingual-0.614775%，academic-0.066013%，中文-0.086817%）。books在166000单点2.533056259仍高于164000的2.532018185，168000降至2.531390905；不能说每域所有点单调改善。此前多语言/academic回升事实保留，P018未知根因仍OPEN，未改LR/配方/质量阈值，不把后续降低称作因果修复。exp宏CE=9.197212437为九域PPL几何平均，非token加权corpus PPL；每域64样本无逐文档CI，P019最终/公开能力仍OPEN。八卡98–99%/59–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未扩大，failcnt历史4未增。90%duty预测总30.510653天、剩余9.412215天，ETA2026-12-15T22:39:40.152043+00:00，包含尚未实际完成16K/64K，非工期保证。没有新增域回退，不重复运行粗域census；旧census160000–164000不外推新窗口。机器证据SHA a1b0aaca4a652bc50cb340aa01250519214baf7140d70f9d9b6b607a83e901fb。
+
+证据：[本次半日复核](../../report/PRETRAIN_HALF_DAY_REVIEW_20261206T1246.md)。下一完整检查2026-12-07T00:46:12.619001UTC；后训练CPU数据准备继续，GPU后训练未准入。
