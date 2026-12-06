@@ -1,15 +1,15 @@
 {
-  "current_stage": "8k_train",
+  "current_stage": "32k_test",
   "high_water_rss_bytes": 18206720,
   "memory_admission": {
     "admitted": true,
-    "clean_inactive_file_bytes": 205676040192,
+    "clean_inactive_file_bytes": 192151384064,
     "conservative_reclaim_credit_bytes": 17179869184,
-    "effective_headroom_bytes": 39960768512,
+    "effective_headroom_bytes": 37277224960,
     "limit_bytes": 1949999996928,
-    "raw_headroom_bytes": 22780899328,
+    "raw_headroom_bytes": 20097355776,
     "under_oom": false,
-    "usage_bytes": 1927219097600,
+    "usage_bytes": 1929902641152,
     "version": 1
   },
   "pid": 854120,
@@ -32,6 +32,44 @@
     "/opt/yuformer-build/run_v5_full_pack_origin_audits_20261206_v1.py": "8a3c56951298362df052d11fd1fe7f4fc4376f033d47854b7ddbd36cc0f5d66e"
   },
   "stages": {
+    "32k_test": {
+      "artifact_sha256": "2b3e199ec97b9ff319bc1957d2db2e6a64985189c9a849c2358d2a17f95d47de",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/audit_candidate_pack_origin.py",
+        "--manifest",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_test/manifest.json",
+        "--corpus",
+        "data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/32k_test.audit.json"
+      ],
+      "completed_at": "2026-12-06T20:29:54.131336+00:00",
+      "counts": {
+        "assistant_targets": 8846871,
+        "real_tokens": 9009422,
+        "records": 644
+      },
+      "high_water_rss_bytes": 12288,
+      "observation": {
+        "high_water_rss_bytes": 14544896,
+        "pid": 862508,
+        "process_start_ticks": 1179873330,
+        "rss_bytes": 14544896,
+        "system_ticks": 0,
+        "user_ticks": 2
+      },
+      "pid": 862508,
+      "process_start_ticks": 1179873330,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:29:38.285834+00:00",
+      "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
+      "system_ticks": 0,
+      "user_ticks": 0
+    },
     "32k_train": {
       "artifact_sha256": "802c0bbe342424c5634ab5b320c354341130dfb69c08c193c140256fd23d3e89",
       "command": [
@@ -69,12 +107,164 @@
       "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
       "system_ticks": 0,
       "user_ticks": 0
+    },
+    "32k_validation": {
+      "artifact_sha256": "4bbf21b259d67d807711f072d33abbb51d9684e9b6ecd32254968165558b790a",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/audit_candidate_pack_origin.py",
+        "--manifest",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_validation/manifest.json",
+        "--corpus",
+        "data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/32k_validation.audit.json"
+      ],
+      "completed_at": "2026-12-06T20:29:24.013546+00:00",
+      "counts": {
+        "assistant_targets": 9022737,
+        "real_tokens": 9204884,
+        "records": 641
+      },
+      "high_water_rss_bytes": 12288,
+      "observation": {
+        "high_water_rss_bytes": 14200832,
+        "pid": 862472,
+        "process_start_ticks": 1179870231,
+        "rss_bytes": 14200832,
+        "system_ticks": 0,
+        "user_ticks": 3
+      },
+      "pid": 862472,
+      "process_start_ticks": 1179870231,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:29:07.295038+00:00",
+      "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
+      "system_ticks": 0,
+      "user_ticks": 0
+    },
+    "8k_test": {
+      "artifact_sha256": "22ec8817c7b6690304d7c1a88ca6f296c3a5d7e1511e8b8a0c51f23b1fc42fbd",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/audit_candidate_pack_origin.py",
+        "--manifest",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/8k_test/manifest.json",
+        "--corpus",
+        "data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/8k_test.audit.json"
+      ],
+      "completed_at": "2026-12-06T20:29:38.169928+00:00",
+      "counts": {
+        "assistant_targets": 5799003,
+        "real_tokens": 6592653,
+        "records": 4811
+      },
+      "high_water_rss_bytes": 12288,
+      "observation": {
+        "high_water_rss_bytes": 12500992,
+        "pid": 862480,
+        "process_start_ticks": 1179871911,
+        "rss_bytes": 12500992,
+        "system_ticks": 0,
+        "user_ticks": 1
+      },
+      "pid": 862480,
+      "process_start_ticks": 1179871911,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:29:24.094795+00:00",
+      "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
+      "system_ticks": 0,
+      "user_ticks": 0
+    },
+    "8k_train": {
+      "artifact_sha256": "d2ae8955d58e0a4cd6acae9ebb62e0b1c8440b707e2b0da0b6559ddf10aed2b6",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/audit_candidate_pack_origin.py",
+        "--manifest",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/8k_train/manifest.json",
+        "--corpus",
+        "data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/8k_train.audit.json"
+      ],
+      "completed_at": "2026-12-06T20:28:53.392685+00:00",
+      "counts": {
+        "assistant_targets": 1477128019,
+        "real_tokens": 1758822933,
+        "records": 1545056
+      },
+      "high_water_rss_bytes": 12288,
+      "observation": {
+        "high_water_rss_bytes": 832774144,
+        "pid": 855934,
+        "process_start_ticks": 1179565193,
+        "rss_bytes": 602357760,
+        "system_ticks": 2730,
+        "user_ticks": 298306
+      },
+      "pid": 855934,
+      "process_start_ticks": 1179565193,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T19:38:16.916026+00:00",
+      "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
+      "system_ticks": 0,
+      "user_ticks": 0
+    },
+    "8k_validation": {
+      "artifact_sha256": "97793a4c20d654f6f56517d6329e8851b4a733bb6ab7405ed1f4dd73a9c36fc7",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/audit_candidate_pack_origin.py",
+        "--manifest",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/8k_validation/manifest.json",
+        "--corpus",
+        "data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--out",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-full-pack-origin-audits-20261206-v1/8k_validation.audit.json"
+      ],
+      "completed_at": "2026-12-06T20:29:07.194521+00:00",
+      "counts": {
+        "assistant_targets": 5726726,
+        "real_tokens": 6509210,
+        "records": 4810
+      },
+      "high_water_rss_bytes": 12288,
+      "observation": {
+        "high_water_rss_bytes": 14127104,
+        "pid": 862469,
+        "process_start_ticks": 1179868853,
+        "rss_bytes": 14127104,
+        "system_ticks": 1,
+        "user_ticks": 2
+      },
+      "pid": 862469,
+      "process_start_ticks": 1179868853,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:28:53.517498+00:00",
+      "status": "PASS_INDEPENDENT_FULL_PACK_SOURCE_AUDIT_NOT_RELEASE",
+      "system_ticks": 0,
+      "user_ticks": 0
     }
   },
   "started_at": "2026-12-06T18:53:15.336906+00:00",
-  "status": "WAIT_ACTUAL_ENCODER_STAGE_EXIT0_OR_ORIGINAL_MEMORY_GUARD",
+  "status": "PASS_ALL_SIX_FULL_PACK_AND_EVERY_SOURCE_REENCODING_NOT_RECIPE_OR_RELEASE",
   "system_ticks": 2,
-  "updated_at": "2026-12-06T19:28:15.754199+00:00",
+  "updated_at": "2026-12-06T20:29:54.166933+00:00",
   "upstream_stage_proof": {
     "command": [
       "/opt/yuformer-torchtitan/bin/python",
@@ -86,37 +276,37 @@
       "--stage",
       "32k",
       "--split",
-      "train",
+      "test",
       "--seq-len",
       "32768",
       "--alignment-packs",
       "8",
       "--out",
-      "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train"
+      "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_test"
     ],
-    "completed_at": "2026-12-06T18:45:14.607106+00:00",
+    "completed_at": "2026-12-06T19:38:51.545762+00:00",
     "counts": {
-      "assistant_targets": 691930835,
+      "assistant_targets": 8846871,
       "overlength_records": 0,
-      "padding_packs": 1,
-      "real_packs": 27671,
-      "real_tokens": 703561559,
-      "records": 52580
+      "padding_packs": 4,
+      "real_packs": 356,
+      "real_tokens": 9009422,
+      "records": 644
     },
-    "manifest": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train/manifest.json",
-    "manifest_sha256": "a480f1990cbd7241344cfba44b50a3a1a850dd7e969e86c25c6019e80a65580c",
+    "manifest": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_test/manifest.json",
+    "manifest_sha256": "15c35d6190329361d1759dc8b8cbebb85580fa08aacb9a5ff5dd01d87ddd735e",
     "observation": {
-      "pid": 852658,
-      "process_start_ticks": 1179131536,
-      "rss_bytes": 569786368,
-      "system_ticks": 687,
-      "user_ticks": 113663
+      "pid": 855940,
+      "process_start_ticks": 1179566845,
+      "rss_bytes": 13615104,
+      "system_ticks": 0,
+      "user_ticks": 2
     },
-    "pid": 852658,
-    "process_start_ticks": 1179131536,
+    "pid": 855940,
+    "process_start_ticks": 1179566845,
     "returncode": 0,
     "rss_bytes": 12288,
-    "started_at": "2026-12-06T18:26:00.345627+00:00",
+    "started_at": "2026-12-06T19:38:33.437820+00:00",
     "status": "PASS_FULL_REENCODING_CANDIDATE_NOT_RELEASE",
     "system_ticks": 0,
     "user_ticks": 0

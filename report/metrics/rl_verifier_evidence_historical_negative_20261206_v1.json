@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "case": "stdio_infra_diagnostics",
+      "new_outcome": {
+        "case": 0,
+        "passed": 0,
+        "reward": null,
+        "sandbox_diagnostics": {
+          "returncode": 99,
+          "status": "INFRA_ERROR",
+          "stderr_excerpt": "SANDBOX_SETUP_FAILURE:controlled fixture setup failure",
+          "stderr_excerpt_truncated": false,
+          "stderr_sha256": "44f0ce2b51ac3461445288a45b82907dbafa1c0de15aae862f446402ca350db4",
+          "wall_seconds": 0.2
+        },
+        "status": "INFRA_ERROR",
+        "total": 3
+      },
+      "old_outcome": {
+        "case": 0,
+        "passed": 0,
+        "reward": null,
+        "status": "INFRA_ERROR",
+        "total": 3
+      }
+    },
+    {
+      "case": "callable_infra_diagnostics",
+      "new_outcome": {
+        "case": 0,
+        "reward": null,
+        "sandbox_diagnostics": {
+          "returncode": 99,
+          "status": "INFRA_ERROR",
+          "stderr_excerpt": "SANDBOX_SETUP_FAILURE:controlled fixture setup failure",
+          "stderr_excerpt_truncated": false,
+          "stderr_sha256": "44f0ce2b51ac3461445288a45b82907dbafa1c0de15aae862f446402ca350db4",
+          "wall_seconds": 0.2
+        },
+        "status": "INFRA_ERROR"
+      },
+      "old_outcome": {
+        "case": 0,
+        "reward": null,
+        "status": "INFRA_ERROR"
+      }
+    },
+    {
+      "case": "negative_calibration_preserves_all_trials",
+      "new_calibration": {
+        "gold_trials": [
+          {
+            "reward": 1.0,
+            "status": "ALL_DECLARED_TESTS_PASS"
+          }
+        ],
+        "negative_controls": [
+          {
+            "reward": 0.0,
+            "status": "INCORRECT_OUTPUT"
+          },
+          {
+            "case": 0,
+            "reward": null,
+            "sandbox_diagnostics": {
+              "returncode": 99,
+              "status": "INFRA_ERROR",
+              "stderr_excerpt": "SANDBOX_SETUP_FAILURE:controlled fixture setup failure",
+              "stderr_excerpt_truncated": false,
+              "stderr_sha256": "44f0ce2b51ac3461445288a45b82907dbafa1c0de15aae862f446402ca350db4",
+              "wall_seconds": 0.2
+            },
+            "status": "INFRA_ERROR"
+          },
+          {
+            "reward": 0.0,
+            "status": "INCORRECT_OUTPUT"
+          }
+        ],
+        "status": "REVIEW_UNSUPPORTED_OR_FAILED_CALIBRATION"
+      },
+      "old_calibration": {
+        "gold_trials": [
+          {
+            "reward": 1.0,
+            "status": "ALL_DECLARED_TESTS_PASS"
+          }
+        ],
+        "status": "REVIEW_UNSUPPORTED_OR_FAILED_CALIBRATION"
+      }
+    }
+  ],
+  "checked_at": "2026-12-06T19:56:12.103530+00:00",
+  "historical_commit": "6f4e0065e91fe727db10175a215433c9beb03dd7",
+  "historical_sources": {
+    "rl/scripts/prepare_code_rewards.py": {
+      "capsule": "data/posttrain/source_snapshots/p061-verifier-evidence-20261206-v1/legacy_calibration.py",
+      "historical_sha256": "8692867d388d00d7fb5004fb0d54a85439390ef69308b776a2cc2642264c0fbb"
+    },
+    "rl/src/yuformer_rl/verifiers.py": {
+      "capsule": "data/posttrain/source_snapshots/p061-verifier-evidence-20261206-v1/legacy_verifiers.py",
+      "historical_sha256": "49ad88e1b00adf9628665c8af6aa3a29106dc1033795a6d6a26a932788af1711"
+    }
+  },
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 193768214528,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 35509313536,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 18329444352,
+    "under_oom": false,
+    "usage_bytes": 1931670552576,
+    "version": 1
+  },
+  "scope": "Actual historical Git modules executed against explicit synthetic infra results; status/reward unchanged, old evidence loss/new passthrough verified. Not reproduction or root-cause identification of original P034 host failure, not quality/GPU/RL training qualification.",
+  "source_pins": {
+    "rl/scripts/prepare_code_rewards.py": "0f9fc7de34644533f53fd09f008ab1570d79a507db6621f394a86b249367d5f2",
+    "rl/src/yuformer_rl/verifiers.py": "7e834048e543b2f9c91542eb8409b340ba0fa919bdc169bf458ba829d1dd6a68",
+    "rl/tests/test_verifier_failure_evidence.py": "3776bda9bfb5df2297454a805a4b6f0abbb635874b2740e85fa894ea6f701507"
+  },
+  "status": "REPRODUCED_THREE_HISTORICAL_VERIFIER_EVIDENCE_LOSS_PATHS_CURRENT_PASSTHROUGH_PASS"
+}

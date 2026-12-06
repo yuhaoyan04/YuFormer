@@ -131,3 +131,6 @@ launch/progress/terminal回执不共享默认schema。消费启动argv时先绑�
 独立只读SQLite输入审计应支持真实checkpointed空WAL/SHM边界，但同时拒绝非空WAL/journal、活跃FD/映射、主路径/sidecar别名及SHA/stat变化；不删除sidecar、不把空WAL当退出证明。在成功marker之前显式关闭并验证源连接。新reader修复必须经过真实持久化形态的完整流程用例；若另一live闭包绑定该文件，先等实际终态并核对源码，再改动/重资格/新attempt。完整契约与独立all15若输入及实际代码/config未变，可保留各自已完成证明，失败family前缀不得继承。见P057。
 
 近重图成功路径必须覆盖零关系以及零关系+未决单点；Counter变成dict/JSON后缺省键可能消失，消费者取0仍须验证真实文件行数/哈希和总计。剪除review可直接保留每条原JSONL字节，独立验证parent-minus-ALL-review集合及来源/split/顺序不变，避免重筛/refill引入新的未选中风险；继承的是父证明的原scope，不是补集语义资格。剪除后重新盘点目标、同几何复扫和全量编码/pack，行数配额不当监督权重。
+
+
+CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能是目录，MEASURED不等于PASS。明确output_root、direct filename、actual exit0与source SHA/stat。实验exit0后的collector失败保留两种状态，从原产物和stdout恢复收集，不重复已过实验、不覆盖原失败。tools/collect_cpu_stage_result.py的15项控制覆盖这些边界；文档索引同样先校验旧记录完整schema，再生成/原子写入，避免字段缺失导致多文件部分更新。

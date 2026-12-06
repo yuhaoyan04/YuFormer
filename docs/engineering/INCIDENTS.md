@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 37 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 62 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -40,12 +40,34 @@
 | P032 | sft_source_quality | 统一字符长度阈值误丢有效短中文指令 | FIXED_SHARED_LENGTH_ONLY_REVIEW_LEGACY_RECOVERY_REMAINS_REVIEW_ONLY |
 | P033 | rl_checkpoint | 静止边界在线RL恢复与原子完成marker故障注入 | CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING |
 | P034 | rl_verifier_test | 全套CPU测试中一次代码校准返回review，单项暂未复现 | OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED |
-| P035 | posttrain_benchmark_coverage | 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠 | BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED |
+| P035 | posttrain_benchmark_coverage | 原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠 | RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY |
 | P036 | posttrain_near_review | 近重复哈希碰撞、数学表示归一化与预算截断的审查边界 | GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING |
 | P037 | repository_document_generation | 半日导出覆盖手工追加的后训练实验索引 | FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS |
-| P038 | rl_reward_source_variants | prompt唯一键遗漏测试与判定变体 | SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING |
-| P059 | sft_pack_source_identity | pack内部一致性及自有ID数据库未独立绑定原始选中对话 | CPU_ORIGIN_CONTROLS_AND_REAL_32K_TRAIN_PASS_OTHER_SPLITS_PENDING |
-| P060 | report_generation | 新增后训练指标列表多余括号，旧测试未编译实际导出入口 | FIXED_DUAL_EXPORTER_COMPILE_AND_ACTUAL_EXPORT_PASS |
+| P038 | rl_reward_source_variants | 代码奖励源按prompt去重遗漏测试及判定变体 | RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY |
+| P039 | rl_durable_delivery_qualification | 真实故障诊断脚本重复消费resume确认被框架拒绝 | QUALIFIER_FIXED_REAL_CPU_CRASH_CONTROLS_PASS_PRODUCTION_INTEGRATION_PENDING |
+| P040 | posttrain_component_split_review | 全池词面近邻出现跨切分及跨SFT/RL关系 | COMPONENT_REVIEW_FENCES_COMPLETE_SEMANTIC_AND_NEW_RELEASE_PENDING |
+| P041 | rl_group_prefill_compute_reuse | 重复prefill优化必须保护每个回答的可写KV与运行身份 | PREVENTIVE_CPU_PARITY_PRIVATE_CACHE_AND_RECOVERY_CONTROLS_PASS_GPU_PENDING |
+| P042 | rl_sampling_reproducibility | 任务seed受未参与采样的checkpoint容器身份影响 | FIXED_EXPLICIT_SAMPLING_SEED_FRESH_CPU_TRAJECTORY_AND_RECOVERY_VERIFIED |
+| P043 | science_source_reference_and_empty_pool_contract | 坏teacher仍须保留参考契约，零记录汇总不能缺键 | SOURCE_REFERENCE_CONTROLS_REPASSED_CURRENT_MAIN_FULL_SOURCE_RECOVERY_PENDING |
+| P044 | native_rl_actor_cpu_qualification | 原生RL actor的移位target别名与全局目标资格 | RESOLVED_CANDIDATE_CPU_SCOPE_GPU_AND_ONLINE_INTEGRATION_OPEN |
+| P045 | science_parquet_memory_and_durable_resume | 小输出batch未约束Parquet预缓冲，失败遥测不是提交游标 | REAL_FULL_RESUMED_SOURCE_SCHEMA_PUBLICATION_AND_CROSS_REVIEW_PASS_GLOBAL_RELEASE_PENDING |
+| P046 | science_resume_audit_query_plan | 恢复审计按无索引source_row重复扫描全variant表 | FIXED_INDEXED_QUERY_ACTUAL_DURABLE_PREFIX_AND_FULL_SOURCE_RECOVERY_COMPLETE |
+| P047 | technical_report_generation | 跨函数漏传新增census_text使报告导出NameError | FIXED_EXPLICIT_ARGUMENT_NINE_REPORT_MAINTENANCE_CHECKS_PASS |
+| P048 | science_new_benchmark_admission | 新增科学源12个回答版本匹配同一个HLE规范题面 | BLOCK_NEW_SCIENCE_MERGE_UNTIL_FAMILY_QUARANTINE_AND_INDEPENDENT_REAUDIT |
+| P049 | all_reference_science_review | 有命中后检索预算触顶未计budget | FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING |
+| P050 | all_reference_science_review | 参考用途枚举旧值未被新适配器接受 | FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE |
+| P051 | all_reference_science_review | APPS参考JSONL物理行超过64MiB | FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE |
+| P052 | science_reference_canonical_curation | 严格参考族PASS不覆盖较宽canonical选择身份 | DETECTED_FULL_SOURCE_CANONICAL_INDEX_PASS_NEW_CURATION_ADMISSION_BLOCKED |
+| P053 | benchmark_matching_specificity | 短规范题干子串命中集中不能解释为真实污染率 | IDENTIFIED_KEEP_EXISTING_HOLDS_NO_OPTION_AWARE_RECOVERY_RELEASE |
+| P054 | family_policy_curation_entrypoint | 新selector动态导入缺tools路径导致资格收集中止 | FIXED_21_CPU_CONTROLS_AND_REAL8_CANARY_PASS_FULL_CURATION_RUNNING_NOT_RELEASED |
+| P055 | selected_payload_fidelity | 有真实源SHA回指仍可接受改写回答或许可 | FIXED_29_CONTROLS_PASS_WAITING_V2_ACTUAL_SELECTED_AUDITS_NOT_RELEASED |
+| P056 | operations | 维护helper混用终态controller与launch回执字段 | FIXED_AUXILIARY_PREFLIGHT_AND_ACTUAL_RETRY_COMPLETED |
+| P057 | data-audit | 新独立来源审计误拒已关闭空WAL代码源 | FIXED_AND_ACTUAL_COMPLETE_INDEPENDENT_REAUDIT_PASS |
+| P058 | data-audit | 零关系near图Counter序列化后component直接索引缺省计数 | FIXED_AND_REAL_FULL_ZERO_RELATION_RESCAN_PASS |
+| P059 | sft_pack_source_identity | Pack内部一致性和自有ID数据库未独立证明原始对话保真 | FIXED_REAL_ALL_SIX_ORIGINAL_SOURCE_AND_BINARY_AUDITS_PASS_NOT_RECIPE_RELEASE |
+| P060 | report_generation | 后训练导出metrics列表多余右括号且旧测试未覆盖入口 | FIXED_DUAL_EXPORTER_COMPILE_AND_ACTUAL_EXPORT_PASS |
+| P061 | rl_verifier_diagnostics | Grader裁掉sandbox失败原因，calibration失败裁掉negative_controls | FIXED_CURRENT_CORE319_AND_CURRENT_NATIVE_DURABILITY_REQUALIFIED_P034_CAUSE_OPEN |
+| P062 | qualification_result_collection | 将prefill --out目录当JSON文件且假设测量终态以PASS开头 | FIXED_EXPLICIT_RESULT_CONTRACT15_AND_ACTUAL_ARTIFACT_COLLECTION_NO_EXPERIMENT_RERUN |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -955,3 +977,25 @@ P054辅助命令后续：初次P059历史复现helper的glob同时选中pytest n
 **修复与验证：** 删除多余括号，在报告套件加入同时编译两个真实exporter的用例；当前7项导出+3项维护共10项，历史9项不累加。修复后实际后训练CLI在全部本地真实证据上成功导出，当前32K来源审计1/6与8K编码进度保持partial，未伪称整套完成；pretrain导出继续只消费原12:46复核，不新增训练轮询。见[原失败](../../report/metrics/posttrain_report_export_syntax_failure_20261206_v1.json)、[当前控制](../../report/metrics/posttrain_report_generation_controls_20261206_v3.json)。
 
 **可复用规则：** 按真实入口验证语法/import/实际执行，而非从邻近模块的测试总数推断覆盖。保存失败及其源码版本；报告代码修复不得更改运行数据、冻结训练参数或把旧测试时间改成新资格。
+
+
+## P061 Grader与校准失败路径丢失底层证据
+
+P034排查时发现stdio/callable grader将已有sandbox退出码/耗时/stderr裁成status/reward/case；calibrate在gold通过但负对照失败时，其except又只留下gold_trials。实际Git6f4e006历史模块对三个明确合成infra链路复现证据丢失，当前模块保持原status/reward并保留诊断。该复现不等于原P034主机故障已复现或根因已确定。
+
+修复在失败结果保存原status、已有returncode/wall_seconds/reason、stderr SHA和最多1024字符摘要及截断标志，不保存stdout，不按stderr前缀更改分类。INFRA仍None、运行错误/timeout仍0；成功记录、权限和时间/资源预算不变。calibrate保留已实际执行的全部负对照结果，没有执行的不虚构。摘要留私有review校准metadata，公开报告仅放合成反例。
+
+当前21项定向9.65秒通过，含新11项及真实sandbox/gold/三负对照；旧19项不累加。完整新CPU套件与受source pin影响的持久online/零方差/prefill/原生actor等资格待实际SFT审计全部退出后重验，原始数据证明保留原执行版本。P034历史原因仍OPEN。详见[证据传递与资格边界](../../rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md)。
+
+
+P059最终实际更新（20:29UTC）：六阶段producer与独立原始来源auditor全部真实exit0，共1608542 SFT rows/全部split2198454191监督目标，train2169058854。所有原始对话重新编码后与完整packed input/labels/IDs/order/边界/source窗口精确一致；自然stage基线保真完整通过，最终混合/短回放/科学正确性和GPU另行准入。
+
+P061当前完整复验：319项85.64秒及3 subtests通过，新11项已包含，定向21不再相加。native8更新/4SIGKILL37.443秒、research online4SIGKILL31.514秒、zero/infra2SIGKILL13.080秒和runner21项7秒通过；2-rank报告来自该次319真实运行。P034历史原因仍未知。prefill为820480参数FP32单CPU线程测量，prefill比2.53–12.61、32输出生成比1.09–3.50，不外推1.52B/H800。
+
+## P062 汇总器误读CLI输出种类与终态
+
+prefill实际child exit0，--out由mkdir创建目录，文件名为benchmark_status.json。原helper把prefill.json目录直接read_text而IsADirectoryError/outer exit1；其尚未执行的后续判断还错误要求所有终态以PASS开头，实际为MEASURED_CPU_GROUP_PREFILL_REUSE_NOT_GPU_OR_RUNTIME_RELEASE。原失败owner/代码/日志保留，已通过的四项实验与native2-rank实际报告不回写、不重跑。
+
+新增显式输出合同工具和15项0.37秒控制，绑定output_root/direct filename/exact status/actual exit0/source SHA/stat/4MiB上限，拒绝目录/越界/别名/坏退出码或终态。实际恢复读取原benchmark_status.json，与原stdout status/elapsed、source pins及五组seeded tokens互证，MEASURED原样保留；原outer1与child0并列，不冒称全流程第一次成功或新实验。证据：[15项](../../report/metrics/posttrain_cpu_result_contract_controls_20261206_v1.json)、[原失败](../../report/metrics/rl_closure_collector_failure_20261206_v1.json)、[原产物恢复收集](../../report/metrics/rl_current_closure_collection_recovery_20261206_v2.json)。
+
+P054文档维护后续：索引helper假设所有旧记录有title，实际P044缺title，KeyError前结构化JSON已更新、Markdown尚未写。补入已有P044正文原标题，先完整校验待生成内容再分别原子替换，保留本次部分写入失败回执；不影响训练或实验数据。

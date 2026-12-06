@@ -1350,7 +1350,8 @@
         "report/metrics/rl_native_actor_two_rank_cpu_20261205_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v20.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v21.json"
-      ]
+      ],
+      "title": "原生RL actor的移位target别名与全局目标资格"
     },
     {
       "id": "P045",
@@ -1584,11 +1585,11 @@
       "id": "P059",
       "stage": "sft_pack_source_identity",
       "title": "Pack内部一致性和自有ID数据库未独立证明原始对话保真",
-      "status": "CPU_ORIGIN_CONTROLS_PASS_REAL_32K_TRAIN_PASS_OTHER_SPLITS_PENDING",
+      "status": "FIXED_REAL_ALL_SIX_ORIGINAL_SOURCE_AND_BINARY_AUDITS_PASS_NOT_RECIPE_RELEASE",
       "symptom": "真实合成payload+labels/文件SHA或mapping+自有SQLite ID/audit SHA同时重绑后，内部accounting仍PASS；新原始来源比较拒绝。没有实际V5被改写证据。",
       "root_cause": "所有内部资产由同一producer生成，自洽不蕴含与原始curated记录相等；旧内部检查证明范围不能扩大解释。",
       "action": "新完整原始记录重编码与逐ID/顺序/input/label span/边界/source目标窗口比较，绑定原始与输出SHA及stat；自身read-only mmap PTE释放约束读者RSS，不向全局文件缓存发送回收请求。",
-      "validation": "14项2.68秒v2 CPU通过。真实32K train于19:11 exit0，全部52580原始记录/703561559序列tokens/691930835监督目标及ordered spans/source窗口一致；其余五阶段等待/执行，非六split完成或最终训练/GPU release。已采样VmHWM784646144bytes非独立全程峰值。 另从Git a4e9374读取精确旧auditor并实际执行两个自洽fixture均PASS，新origin均拒绝，字节未变；初次helper因pytest current软链唯一匹配预检失败，v2排除软链后成功，失败保留。",
+      "validation": "14项2.68秒CPU控制。真实全1608542 SFT records于20:29完成六阶段原始记录重新编码与所有pack spans/IDs/order/labels/source窗口精确比对，六worker和外层真实exit0；全部训练目标2169058854。自然stage资产非最终混合/短回放或GPU release。历史Git自洽重绑两反例保留。",
       "reusable_rule": "内部accounting与独立来源保真分别验证；用自洽重绑反例核对原始records到完整packed span及监督窗口，保留旧执行范围和新实际完成边界。",
       "evidence": [
         "report/metrics/posttrain_pack_origin_cpu_20261206_v2.json",
@@ -1612,6 +1613,38 @@
       "evidence": [
         "report/metrics/posttrain_report_export_syntax_failure_20261206_v1.json",
         "report/metrics/posttrain_report_generation_controls_20261206_v3.json"
+      ]
+    },
+    {
+      "id": "P061",
+      "stage": "rl_verifier_diagnostics",
+      "title": "Grader裁掉sandbox失败原因，calibration失败裁掉negative_controls",
+      "status": "FIXED_CURRENT_CORE319_AND_CURRENT_NATIVE_DURABILITY_REQUALIFIED_P034_CAUSE_OPEN",
+      "symptom": "stdio/callable失败只剩status/reward/case，gold通过但负对照失败时except只保留gold_trials，已有退出码/耗时/stderr和负对照结果丢失。",
+      "root_cause": "两个结果投影未向下游传递已获得的错误证据；原P034历史主机失败原因未知，不能由此作因果认定。",
+      "action": "失败结果保留已有status/returncode/wall_seconds/reason、stderr SHA/最多1024字符摘要与截断标志；review校准保留已执行负对照结果。状态/奖励/成功输出与sandbox预算不变。",
+      "validation": "21项9.65秒定向包含新增11项；完整当前319项85.64秒及3 subtests通过，11项不额外相加。实际历史Git三个合成infra丢失/新传递已复现。当前native8更新/4 SIGKILL37.443秒、research online4 SIGKILL31.514秒、zero/infra2 SIGKILL13.080秒及runner21项7秒通过，当前2-rank Gloo/DDP/DCP使用该次319真实产物。P034历史主机原因仍未知，非GPU或能力release。",
+      "reusable_rule": "从底层执行结果到grader、校准metadata逐层保留有界失败证据；合成链路反例不能冒充历史主机因果根因。",
+      "evidence": [
+        "rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md"
+      ]
+    },
+    {
+      "id": "P062",
+      "stage": "qualification_result_collection",
+      "title": "将prefill --out目录当JSON文件且假设测量终态以PASS开头",
+      "status": "FIXED_EXPLICIT_RESULT_CONTRACT15_AND_ACTUAL_ARTIFACT_COLLECTION_NO_EXPERIMENT_RERUN",
+      "symptom": "prefill实际child已exit0，原collector对prefill.json目录read_text触发IsADirectoryError/outer exit1。其之后未执行的分支还错误假设所有终态以PASS开头。",
+      "root_cause": "只读了argparse --out参数声明，没有核对producer实际mkdir/benchmark_status.json写入及MEASURED终态；文件后缀被当输出类型。",
+      "action": "保留原failed owner/代码/日志，新增显式output_root+direct artifact filename+exact expected status+actual zero exit+source/stat/budget合同工具；正确收集原目录benchmark_status.json并保持MEASURED，不改写旧失败或重跑已过实验。",
+      "validation": "15项0.37秒控制通过；实际已结束prefill child stdout/产物/status/elapsed/source SHA互证，5组种子tokens一致，已有四项PASS/current core319 2-rank真实产物完整保留，恢复汇总6份当前证据。原始outer1与实际child0同时记录。",
+      "reusable_rule": "每个CLI分别声明输出kind/相对artifact路径/精确terminal状态；目录名.json不证明文件，MEASURED不能改作训练准入PASS。区分实验失败和完成后的collector失败。",
+      "evidence": [
+        "tools/collect_cpu_stage_result.py",
+        "tools/tests/test_collect_cpu_stage_result.py",
+        "report/metrics/posttrain_cpu_result_contract_controls_20261206_v1.json",
+        "report/metrics/rl_current_closure_collection_recovery_20261206_v2.json",
+        "report/metrics/rl_closure_collector_failure_20261206_v1.json"
       ]
     }
   ],

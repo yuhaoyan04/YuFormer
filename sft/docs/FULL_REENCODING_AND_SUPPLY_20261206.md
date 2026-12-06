@@ -38,4 +38,7 @@ nice -n 15 "${YUFORMER_DATA_PYTHON}" sft/scripts/encode_candidate_baselines.py \
 
 这些是**连续数学上界**：可以拆分一条对话，不保证完整记录选择能达到，不能向上取整当可执行预算。任务、语言均按整条记录metadata标签，非精确中文/代码/thinking-token归属，也未衡量科学正确率或这些份额的模型质量收益。阶段80/20、25%短目标及各下限只是同时约束供给的诊断，不是行业统一阈值、推荐权重或已批准生产参数。这里“不重复”还要求短记录在两阶段不重复；若之后选择真正重复既用短样本的replay，必须另冻重复上限、样本身份与总训练token预算，不能继承该容量证明。
 
-下一步完成真实全编码与独立pack审计，制定稳定哈希选择的完整记录pilot、审计实际监督token窗口与短样本份额，再依据真实base/SFT能力消融裁定质量和配方。GPU SFT/RL仍等待完整pretrain WSD/16K/64K、能力与资源交接，以及自身GPU/恢复/rollout资格。
+自然stage真实全编码与独立原始来源pack审计已完整通过；下一步制定稳定哈希选择的完整记录pilot、审计实际监督token窗口与短样本份额，再依据真实base/SFT能力消融裁定质量和配方。GPU SFT/RL仍等待完整pretrain WSD/16K/64K、能力与资源交接，以及自身GPU/恢复/rollout资格。
+
+
+完整实测更新：19:38六stage/split全编码完成、20:29全部原始来源到pack独立审计完成，1608542 SFT records/全split2198454191实际目标/train2169058854，均真实exit0且overlength0。元数据供给数值已由实际全编码核对，但连续LP仍可拆对话，未成为完整记录配方。自然baseline只按8-pack对齐，正式global update128及32K短目标混合必须另行物化与审计。[六阶段实证](../../report/metrics/posttrain_v5_all_sft_encoding_origin_full_20261206_v1.json)。

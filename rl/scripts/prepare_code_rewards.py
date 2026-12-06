@@ -32,7 +32,7 @@ def atomic(path,value):
 
 def calibrate(job):
     asset,index,row=job
-    source=asset['source_id'];reasons=[];trials=[];bundle={};kind='unknown';prompt=''
+    source=asset['source_id'];reasons=[];trials=[];negative=[];bundle={};kind='unknown';prompt=''
     try:
         raw_prompt=row.get('question',row.get('text',''))
         if not isinstance(raw_prompt,str) or len(raw_prompt.encode())>1<<20 or not raw_prompt.strip():raise ValueError('invalid/overbudget code prompt')
@@ -75,6 +75,7 @@ def calibrate(job):
             'gold_trials':trials,'negative_controls':negative,'scope':'All declared upstream tests; not a proof of full correctness or grader security'}
     except (KeyError,ValueError,TypeError,SyntaxError) as exc:
         reasons.append(str(exc)[:400]);calibration={'status':'REVIEW_UNSUPPORTED_OR_FAILED_CALIBRATION','gold_trials':trials}
+        if negative:calibration['negative_controls']=negative
     # Even unsupported rows retain an auditable prompt. Teacher code is never in messages.
     if not prompt:prompt=str(row.get('question',row.get('text','')))
     group=stable_hash(' '.join(prompt.split()));ratio=int(group[:12],16)%1000

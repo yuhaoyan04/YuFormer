@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-12-06T19:53:50.911895+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "rl/tests/test_verifier_failure_evidence.py",
+    "rl/tests/test_verifiers.py",
+    "rl/tests/test_python_sandbox.py",
+    "rl/tests/test_code_reward_preparation.py",
+    "--tb=short",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/verifier-failure-evidence-controls-20261206-v2"
+  ],
+  "duration_seconds": 10.069019321352243,
+  "log_sha256": "e857c5ad4ca875429474c4594a7e099a66a09bf923021614017e9b1a3b28b6c0",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 193733156864,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 35644588032,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 18464718848,
+    "under_oom": false,
+    "usage_bytes": 1931535278080,
+    "version": 1
+  },
+  "output": ".....................                                                                                                                                                    [100%]\n21 passed in 9.65s\n",
+  "passed": 21,
+  "returncode": 0,
+  "scope": "11 new failure evidence controls included in21 targeted tests, source SHA before/after. Gold and all negative-control failure trials retained, unchanged reward/status/timeouts. Old19 v1 not cumulative; P034 historical cause unknown. Full core qualification pending active independent data audit exit.",
+  "source_pins": {
+    "rl/scripts/prepare_code_rewards.py": "0f9fc7de34644533f53fd09f008ab1570d79a507db6621f394a86b249367d5f2",
+    "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "rl/src/yuformer_rl/verifiers.py": "7e834048e543b2f9c91542eb8409b340ba0fa919bdc169bf458ba829d1dd6a68",
+    "rl/tests/test_code_reward_preparation.py": "d550457558cf5ddfad2953e8831ce363dd2f8b66778c607d0611fba3d4dda24f",
+    "rl/tests/test_python_sandbox.py": "8fe6048687b37066f4a6175f92c27deb609b9e65f74f0c02fe5aff105abeeee8",
+    "rl/tests/test_verifier_failure_evidence.py": "3776bda9bfb5df2297454a805a4b6f0abbb635874b2740e85fa894ea6f701507",
+    "rl/tests/test_verifiers.py": "7a1f38a9635efc9e90849a841e06d3fdefd093a0e8eeadcfe0fea9c495d4d3b0"
+  },
+  "status": "PASS_TARGETED_VERIFIER_FAILURE_EVIDENCE_CPU_CONTROLS"
+}

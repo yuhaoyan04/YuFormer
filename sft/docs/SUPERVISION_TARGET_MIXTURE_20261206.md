@@ -25,3 +25,6 @@ science100000行仅占约6.23%行数，却占581806410目标、26.520582%目标�
 
 
 V5实际完整更新（17:39）：全8145 review成员剪除后，1626453总候选，新鲜契约/重盘点及完整零词面review/未决复扫均PASS，两外层实际exit0。SFT train1597636行/2169058854目标，8K1545056行/1477128019目标，32K52580行/691930835目标；zh标签条件目标整体4.310514%、8K6.005502%、32K.692068%。code标签7.346618%、math30.670710%、reasoning28.367484%、science4.665508%、instruction28.949679%；reasoning字段整条目标60.700333%，仍不等于thinking-token份额。两自然stage混合达到假设5%标签条件目标需81.076226%短目标回放，10%仍不可达；假设10% zh标签且不重复时总目标必要上界934975910，联合记录/任务/来源/阶段约束仍须单独求可行。见[V5实际盘点](../../report/metrics/posttrain_v5_supervision_profile_full_20261206_v1.json)、[V5供给诊断](../../report/metrics/posttrain_v5_supervision_target_analysis_20261206_v1.json)、[完整候选检查汇总](../../report/metrics/posttrain_v5_complete_candidate_checks_20261206_v1.json)。最终配方、全量编码/pack与GPU资格未完成。
+
+
+20:29后续：V5自然stage六split完整重新编码及原始来源→packed所有span/ID/order/source窗口独立审计均实际exit0，train2169058854目标已真实全量核对，不仅元数据加总。正式目标混合、整记录pilot与短回放尚未冻结；以上假设比例和连续供给上界不变，不自动成为配方。

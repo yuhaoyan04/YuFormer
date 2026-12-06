@@ -33,3 +33,6 @@ nice -n 15 "${YUFORMER_DATA_PYTHON}" tools/audit_candidate_pack_origin.py \
 
 
 19:11实际更新：自然32K train完整原始来源审计真实exit0，全部52580条/703561559序列tokens/691930835目标精确一致；其余阶段尚未全部审计。P059原Git a4e9374的内部auditor也已实际复跑两个重绑fixture，均接受，当前来源检查均拒绝，fixture字节未变；[精确历史源码反例](../../report/metrics/posttrain_p059_historical_pack_scope_negative_20261206_v2.json)记录Git/SHA/输入。初次辅助glob误将pytest current软链作第二fixture，预检退出且未进入数据检查，原失败保留；v2显式排除软链再唯一绑定。
+
+
+20:29全六阶段实际完成：producer及独立auditor外层均已实际exit0，1608542 SFT原始records、全部split2198454191目标、train2169058854。所有原始record到packed ID/order/input/label/边界/source窗口精确一致；P059整套实际保真验证完成。完整当前core319/3 subtests随后通过。最终带短回放混合仍需新的recipe与对应审计，不把自然stage资产直接当正式训练batch或科学正确性release。见[完整实证](../../report/metrics/posttrain_v5_all_sft_encoding_origin_full_20261206_v1.json)。

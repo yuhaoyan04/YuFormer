@@ -1,0 +1,170 @@
+{
+  "current_stage": "group_prefill",
+  "error": "[Errno 21] Is a directory: '/opt/yuformer-posttrain-scratch/rl-source-closure-requalification-20261206-v1/prefill.json'",
+  "error_type": "IsADirectoryError",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 192173973504,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37090439168,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 19910569984,
+    "under_oom": false,
+    "usage_bytes": 1930089426944,
+    "version": 1
+  },
+  "native_actor_actual_core_artifact": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/native-rl-actor-two-rank-20261206-v2.json",
+    "sha256": "4dc45b9cf2b8e851c007e58d473005c40f9b1b9573294c3d75af6c3857167d62"
+  },
+  "pid": 862428,
+  "process_start_ticks": 1179862108,
+  "rss_bytes": 16494592,
+  "scope": "Serial one-child CPU current-source requalification after actual full-core completion. Existing native2-rank report inherited from that actual main-suite execution, not a repeated/synthetic result. Durability/prefill experiments new attempts; no GPU/data/production or P034 historical root-cause release.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/__init__.py": "c951e5773349900c03ae4a0e7c6ed5525298c28af4fe793fde54c47fbd1a729d",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/actor.py": "76139d9db8cae714568fd1374513ba51d3f69ef78be73fad4c7133256e9d66b7",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/online_cpu.py": "d907a530464185270d0c68b3db5908adb242b9b3aacf5c9d25e11191aa1e6a1f",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/audit_rollouts.py": "f2f1069681dd15be058d680c3f25c5b6679e286c4cf0d1dacced3739f6e23fc4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/durable_cpu_online.py": "495a0e59926e8fcb29e2696128bf3422edaabd08f227b2484c5a687554c46a5a",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/prepare_code_rewards.py": "0f9fc7de34644533f53fd09f008ab1570d79a507db6621f394a86b249367d5f2",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/qualify_torchtitan_actor_cpu.py": "0a5befe801b6602d25fa21f31166e830885ea43c22dae8016f6983c81dee1192",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/run_cpu_async_grpo_smoke.py": "0e297ec3cbabc15459f383ad152545a0bdbf71fe4ff4b1808f298019a6b344f3",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/run_cpu_grpo_smoke.py": "2adaa37eca57928b4a4d4bc11802701394841eef358213dea4782290075f6aa0",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/scripts/run_cpu_online_positive_control.py": "4669370ed9ce33db3e94de98311d1bb14df31f07ef9b54f782c4d732bb669e86",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/verifiers.py": "7e834048e543b2f9c91542eb8409b340ba0fa919bdc169bf458ba829d1dd6a68",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/benchmark_group_prefill_reuse.py": "547dfe1c8157a51f260a66c311d56ac3fcc496377e4cf6406b8467b7bd93865a",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/qualify_native_rl_online.py": "59c578a30749084eab84123325c822604cddf6c378833b0bf829dac7dbd24d62",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/qualify_rl_durable_online.py": "780e1f24cc22829938fd079238706121854b7461ded2b6611d38e2ccec1cdeef",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/qualify_rl_durable_zero_and_infra.py": "14bfbfa1bab7613d98b8b78a1dcfa5a23b2943832b7d2966dfa71016101d5e87",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/tests/test_durable_cpu_online.py": "c56b3b6169832ea5d8d51bc1e0268d6fc4246a0477ad162069bf3180501330f0",
+    "/opt/yuformer-build/requalify_rl_closures_after_core_20261206_v1.py": "8a4aa37f9ddc6a07b2ff731e79bbab944a17320a7d76187f6dcf9d6c5258eab7"
+  },
+  "stages": {
+    "durable_online": {
+      "artifact": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/rl-durable-online-20261206-v4.json",
+      "artifact_sha256": "3b5cb32fa05926b640f70626fbe58867c141b8213b21fa101db809bd92f5a87b",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/qualify_rl_durable_online.py",
+        "--out",
+        "/opt/yuformer-posttrain-scratch/rl-source-closure-requalification-20261206-v1/durable-online",
+        "--prefill-compute-reuse"
+      ],
+      "completed_at": "2026-12-06T20:33:02.384392+00:00",
+      "elapsed_seconds": 33.87982131540775,
+      "pid": 865275,
+      "process_start_ticks": 1179890353,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:32:28.513486+00:00",
+      "state": "R",
+      "status": "PASS_CURRENT_CPU_CLOSURE_NOT_GPU_RELEASE"
+    },
+    "group_prefill": {
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/benchmark_group_prefill_reuse.py",
+        "--out",
+        "/opt/yuformer-posttrain-scratch/rl-source-closure-requalification-20261206-v1/prefill.json"
+      ],
+      "pid": 865415,
+      "process_start_ticks": 1179896111,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:33:26.093003+00:00",
+      "state": "R",
+      "status": "RUNNING"
+    },
+    "native_online": {
+      "artifact": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/native-rl-online-20261206-v3.json",
+      "artifact_sha256": "c84493ed8a9576719029463666c2f289adfd8ddaa62e62ad1686720a98a25eb9",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/qualify_native_rl_online.py",
+        "--out",
+        "/opt/yuformer-posttrain-scratch/rl-source-closure-requalification-20261206-v1/native-online",
+        "--prefill-compute-reuse"
+      ],
+      "completed_at": "2026-12-06T20:32:28.419329+00:00",
+      "elapsed_seconds": 41.10789778083563,
+      "pid": 865203,
+      "process_start_ticks": 1179886237,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:31:47.358784+00:00",
+      "state": "R",
+      "status": "PASS_CURRENT_CPU_CLOSURE_NOT_GPU_RELEASE"
+    },
+    "online_unit": {
+      "artifact": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/rl-durable-online-unit-controls-20261206-v4.json",
+      "artifact_sha256": "11b4fa708de88d26a57d1c2daab95cb57a17268d1ae7f423fd441a52f0a7e1c9",
+      "command": [
+        "/opt/yuformer-cpu-tests/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "--tb=short",
+        "tools/tests/test_durable_cpu_online.py",
+        "--basetemp",
+        "/opt/yuformer-posttrain-scratch/rl-source-closure-requalification-20261206-v1/unit-pytest"
+      ],
+      "completed_at": "2026-12-06T20:33:26.006170+00:00",
+      "elapsed_seconds": 8.001282084733248,
+      "pid": 865379,
+      "process_start_ticks": 1179895303,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:33:18.017932+00:00",
+      "state": "R",
+      "status": "PASS_CURRENT_CPU_CLOSURE_NOT_GPU_RELEASE"
+    },
+    "zero_infra": {
+      "artifact": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/rl-durable-zero-infra-20261206-v4.json",
+      "artifact_sha256": "578babcde5cc44910e389857eaa2766bc928565375f089d14cda61e866dc50b4",
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/qualify_rl_durable_zero_and_infra.py",
+        "--out",
+        "/opt/yuformer-posttrain-scratch/rl-source-closure-requalification-20261206-v1/zero-infra"
+      ],
+      "completed_at": "2026-12-06T20:33:17.913388+00:00",
+      "elapsed_seconds": 15.429045723751187,
+      "pid": 865332,
+      "process_start_ticks": 1179893752,
+      "returncode": 0,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T20:33:02.500668+00:00",
+      "state": "R",
+      "status": "PASS_CURRENT_CPU_CLOSURE_NOT_GPU_RELEASE"
+    }
+  },
+  "started_at": "2026-12-06T20:27:46.337582+00:00",
+  "state": "R",
+  "status": "FAIL_CURRENT_RL_CPU_CLOSURE_REQUALIFICATION_NO_RELEASE",
+  "updated_at": "2026-12-06T20:33:39.594325+00:00",
+  "upstream_observation": {
+    "pid": 861540,
+    "process_start_ticks": 1179682604,
+    "status": "RUNNING_FULL_CPU_CORE_CONTROLS_NO_DATA_WORKER_OVERLAP",
+    "updated_at": "2026-12-06T20:30:34.296205+00:00"
+  }
+}

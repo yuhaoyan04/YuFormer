@@ -57,8 +57,8 @@ def main(args):
     online=snapshot('qualifications/async-native-grpo-cpu-20261204-v4.json')
     positive=snapshot('qualifications/online-grpo-positive-control-cpu-20261204-v4.json')
     durable=snapshot('qualifications/online-rl-durable-cpu-20261204-v2/qualification.json')
-    native_actor=snapshot('qualifications/native-rl-actor-two-rank-20261205-v1.json')
-    native_online=snapshot('qualifications/native-rl-online-20261205-v2.json') or snapshot('qualifications/native-rl-online-20261205-v1.json')
+    native_actor=snapshot('qualifications/native-rl-actor-two-rank-20261206-v2.json') or snapshot('qualifications/native-rl-actor-two-rank-20261205-v1.json')
+    native_online=snapshot('qualifications/native-rl-online-20261206-v3.json') or snapshot('qualifications/native-rl-online-20261205-v2.json') or snapshot('qualifications/native-rl-online-20261205-v1.json')
     science_cross=snapshot('qualifications/science-cross-source-controls-20261205-v3.json')
     science_cross_prefix=snapshot('qualifications/science-cross-real-prefix-20261205-v2.json')
     science_cross_pipeline=snapshot('science-cross-review-pipeline-20261205-v2/controller_status.json')
@@ -93,11 +93,11 @@ def main(args):
     full_near=snapshot('near-review-20261205-v1/near_review_status.json')
     component_controls=snapshot('qualifications/posttrain-component-controls-20261206-v2.json')
     components=snapshot('components-review-20261205-v1/component_review_status.json')
-    online_stream=snapshot('qualifications/rl-durable-online-20261205-v3.json') or snapshot('qualifications/rl-durable-online-20261205-v2.json')
-    stream_unit=snapshot('qualifications/rl-durable-online-unit-controls-20261205-v3.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v2.json')
+    online_stream=snapshot('qualifications/rl-durable-online-20261206-v4.json') or snapshot('qualifications/rl-durable-online-20261205-v3.json') or snapshot('qualifications/rl-durable-online-20261205-v2.json')
+    stream_unit=snapshot('qualifications/rl-durable-online-unit-controls-20261206-v4.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v3.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v2.json')
     science=snapshot('science-reasoning-addon-20261205-v1/download_status.json')
-    zero_infra=snapshot('qualifications/rl-durable-zero-infra-20261205-v3.json') or snapshot('qualifications/rl-durable-zero-infra-20261205-v2.json')
-    group_prefill=snapshot('qualifications/group-prefill-reuse-benchmark-20261205-v1.json')
+    zero_infra=snapshot('qualifications/rl-durable-zero-infra-20261206-v4.json') or snapshot('qualifications/rl-durable-zero-infra-20261205-v3.json') or snapshot('qualifications/rl-durable-zero-infra-20261205-v2.json')
+    group_prefill=snapshot('qualifications/group-prefill-reuse-benchmark-20261206-v2.json') or snapshot('qualifications/group-prefill-reuse-benchmark-20261205-v1.json')
     science_controls=snapshot('qualifications/science-adapter-controls-20261205-v4.json')
     science_prefix=snapshot('qualifications/science-real-prefix-controls-20261205-v3.json')
     science_prepared=snapshot('science-prepared-20261205-v3/preparation_status.json')
@@ -173,7 +173,14 @@ def main(args):
     pack_scope_negative=snapshot('qualifications/p059-historical-pack-scope-negative-20261206-v2.json')
     pack_negative_helper_failure=snapshot('qualifications/p059-negative-helper-glob-preflight-20261206-v1.json')
     report_syntax_failure=snapshot('qualifications/pack-origin-report-export-syntax-failure-20261206-v1.json')
-    current_report_controls=snapshot('qualifications/pack-origin-report-controls-20261206-v3.json')
+    current_report_controls=snapshot('qualifications/all-six-and-rl-report-controls-20261206-v1.json')
+    complete_encoding_pack=snapshot('qualifications/v5-complete-source-encoding-pack-audits-20261206-v1.json')
+    verifier_failure_controls=snapshot('qualifications/verifier-failure-evidence-controls-20261206-v2.json')
+    verifier_failure_negative=snapshot('qualifications/verifier-evidence-historical-negative-20261206-v1.json')
+    result_contract_controls=snapshot('qualifications/cpu-result-contract-controls-20261206-v1.json')
+    closure_collection_recovery=snapshot('qualifications/rl-current-closure-collection-recovery-20261206-v2.json')
+    failed_closure_collector=snapshot('qualifications/rl-source-closure-requalification-20261206-v1/controller_status.json')
+    closed_index_advice_v17=snapshot('qualifications/closed-audit-index-cache-advice-20261206-v17.json')
     pack_origin_results={}
     if pack_origin_lane:
         for stage,entry in pack_origin_lane.get('stages',{}).items():
@@ -199,7 +206,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds,pack_origin_controls):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds,pack_origin_controls,verifier_failure_controls,verifier_failure_negative,result_contract_controls):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -291,6 +298,10 @@ def main(args):
         'p059_negative_helper_preflight_failure':pack_negative_helper_failure,
         'p060_report_export_syntax_failure':report_syntax_failure,
         'current_report_and_maintenance_controls':current_report_controls,
+        'all_six_sft_encoding_and_original_pack_audits':complete_encoding_pack,
+        'verifier_failure_evidence_controls':verifier_failure_controls,'verifier_evidence_historical_counterexamples':verifier_failure_negative,
+        'explicit_cpu_result_contract_controls':result_contract_controls,'rl_closure_collection_recovery':closure_collection_recovery,
+        'failed_rl_closure_collector_preserved':failed_closure_collector,'closed_index_cache_advice_v17':closed_index_advice_v17,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -326,7 +337,10 @@ def main(args):
             'complete actual pretrain 4K WSD/16K/64K capability gates and GPU resource/base-checkpoint handoff',
             'GPU packed attention forward/backward, full-size BF16 eight-GPU throughput and native distributed SIGKILL resume',
             'RL GPU online transport/weight synchronization/rollout load/recovery, heldout capability and open P034 grader diagnosis']
-    for name, value in [('posttrain_v5_full_reencoding_baselines_20261206_v1',encoding_baselines),
+    if complete_encoding_pack:
+        public['remaining_gates'][1]='final whole-record recipe-specific repacking and independent IDs/target-window/short-replay audit; all natural-stage baseline encoding/origin audits are complete'
+    cpu_metric=args.cpu_qualification.stem.replace('posttrain-cpu-tests-','posttrain_cpu_qualification_',1).replace('-','_')
+    for name, value in [(cpu_metric,q),('posttrain_v5_full_reencoding_baselines_20261206_v1',encoding_baselines),
                         ('posttrain_encoding_supervisor_cpu_20261206_v1',encoding_controls),
                         ('posttrain_token_supply_bounds_cpu_20261206_v1',token_bound_controls),
                         ('posttrain_v5_joint_token_supply_bounds_20261206_v1',token_supply_bounds),
@@ -336,7 +350,20 @@ def main(args):
                         ('posttrain_p059_historical_pack_scope_negative_20261206_v2',pack_scope_negative),
                         ('posttrain_p059_helper_alias_preflight_failure_20261206_v1',pack_negative_helper_failure),
                         ('posttrain_report_export_syntax_failure_20261206_v1',report_syntax_failure),
-                        ('posttrain_report_generation_controls_20261206_v3',current_report_controls),
+                        ('posttrain_report_generation_controls_20261206_v4',current_report_controls),
+                        ('posttrain_v5_all_sft_encoding_origin_full_20261206_v1',complete_encoding_pack),
+                        ('rl_verifier_failure_evidence_cpu_20261206_v2',verifier_failure_controls),
+                        ('rl_verifier_evidence_historical_negative_20261206_v1',verifier_failure_negative),
+                        ('posttrain_cpu_result_contract_controls_20261206_v1',result_contract_controls),
+                        ('rl_current_closure_collection_recovery_20261206_v2',closure_collection_recovery),
+                        ('rl_closure_collector_failure_20261206_v1',failed_closure_collector),
+                        ('posttrain_closed_audit_index_cache_advice_20261206_v17',closed_index_advice_v17),
+                        ('rl_native_actor_two_rank_cpu_20261206_v2',native_actor),
+                        ('rl_native_journaled_online_cpu_20261206_v3',native_online),
+                        ('rl_durable_online_cpu_20261206_v4',online_stream),
+                        ('rl_durable_zero_infra_cpu_20261206_v4',zero_infra),
+                        ('rl_durable_online_unit_cpu_20261206_v4',stream_unit),
+                        ('group_prefill_reuse_benchmark_cpu_20261206_v2',group_prefill),
                         ('posttrain_v5_pack_origin_results_20261206_v1',{
                             'checked_at':datetime.now(timezone.utc).isoformat(),
                             'status':'ALL_SIX_ORIGIN_AUDITS_COMPLETE_NOT_RECIPE_OR_RELEASE' if len(pack_origin_results)==6 else 'PARTIAL_ORIGIN_AUDITS_NOT_COMPLETE_OR_RELEASE',
@@ -420,10 +447,14 @@ def main(args):
     if positive:lines += ['',f"独立可学习正对照：固定提示的奖励类别概率{positive['initial_reward_class_probability']:.6f}→{positive['final_reward_class_probability']:.6f}，{positive['optimizer_updates']}次更新、{positive['discarded_stale_groups']}过期组。只证明优化/同步机制可学习，不是数学、自然语言或held-out成绩。"]
     if durable:lines += ['',f"在线RL静止边界CPU恢复：{durable['status']}。actor/Adam/冻结reference/采样器与prompt游标/全部Torch-Python-NumPy RNG精确恢复；控制下一批及下一更新最大差异{durable['controlled_next_update_max_parameter_delta']}。两次真实自有CPU子进程SIGKILL验证：未发布完成marker的保存被拒绝，完整checkpoint恢复后实际继续至版本{durable['resumed_policy_version']}。仅固定LR/lag0/无在途队列的CPU协议资格，GPU/native分片与跨设备传输仍未测。"]
     if delivery:lines += ['',f"新增持久投递/actor事务CPU实测：{delivery['status']}，用时{delivery['elapsed_seconds']:.3f}秒，两种actor故障边界共6次真实自有子进程SIGKILL。checkpoint前故障先实际恢复再重放一次更新；完成marker后故障恢复新checkpoint并补记消费、不再step。两种恢复均参数最大差0、Adam状态精确相同。首次诊断脚本重复resume被框架拒绝，失败保留后修正调用并重测；其中18项journal与3项checkpoint新增已计入主套件；52项目标是历史主套件子集，不额外累加。长期online producer集成、GPU/native DCP/非零lag/断电尚未合格；详见[持久事务说明](../rl/docs/DURABLE_DELIVERY_20261205.md)。"]
-    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。本次prefill_compute_reuse={online_stream.get('prefill_compute_reuse',False)}；开关和policy源码纳入run/checkpoint，切换后恢复拒绝。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。使用当前源码重新跑的v3作为当前证明，旧v1/v2不重复累加；非GPU/长期负载/能力资格。"]
+    if online_stream:lines += ['',f"多轮journaled online runner：{online_stream['status']}，每种实际连续{online_stream['durable_optimizer_updates_per_case']}次持久更新，共{online_stream['actual_sigkills']}次自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。本次prefill_compute_reuse={online_stream.get('prefill_compute_reuse',False)}；开关和policy源码纳入run/checkpoint，切换后恢复拒绝。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。当前实测回执绑定当前源码，旧版本次数不重复累加；非GPU/长期负载/能力资格。"]
     if stream_unit:lines += ['',f"持续runner专项{stream_unit['passed']}项CPU检查通过（{stream_unit['pytest_seconds']}秒），包含可选prefill真实前向工作量、配置冻结、显式sampling_seed及切换后恢复拒绝；与{q['passed']}主检查、14项独立prefill policy控制分别统计。"]
-    if online_stream and online_stream.get('fresh_run_container_independence_verified'):lines += ['',f"P042已修复：显式sampling_seed={online_stream['explicit_sampling_seed']}仅与逻辑任务上下文派生采样，task ID仍绑定run。真实两份无关Python/NumPy RNG不同的base容器，actor相同而run SHA不同，8更新后参数/Adam/采样计数仍精确一致；这不声称故意不同的全局RNG状态也相同。当前v3替代v2作当前实现证明，旧次数不累加。"]
-    if group_prefill:lines += ['',f"重复prompt prefill计算复用实测：{group_prefill['parameter_count']}参数FP32/单CPU线程，5组G8/16、prompt32/128/512，prefill中位耗时比旧/复用约2.82–12.49，含32输出token生成约1.08–3.36。真实hook核对prompt前向token从G×S降为S，KV保持每回答私有；没有paged KV或跨请求缓存。CPU数值不外推1.52B/H800。见[实验与接入边界](../rl/docs/GROUP_PREFILL_REUSE_20261205.md)。"]
+    if online_stream and online_stream.get('fresh_run_container_independence_verified'):lines += ['',f"P042已修复：显式sampling_seed={online_stream['explicit_sampling_seed']}仅与逻辑任务上下文派生采样，task ID仍绑定run。真实两份无关Python/NumPy RNG不同的base容器，actor相同而run SHA不同，8更新后参数/Adam/采样计数仍精确一致；这不声称故意不同的全局RNG状态也相同。当前实测绑定版本替代历史证明，旧次数不累加。"]
+    if group_prefill:
+        cases=group_prefill['cases']
+        prefill_ratios=[c['prefill_speed_ratio_baseline_over_reuse'] for c in cases]
+        generation_ratios=[c['whole_generation_speed_ratio_baseline_over_reuse'] for c in cases]
+        lines += ['',f"重复prompt prefill计算复用实测：{group_prefill['parameter_count']}参数FP32/单CPU线程，{len(cases)}组，prefill中位耗时比旧/复用约{min(prefill_ratios):.2f}–{max(prefill_ratios):.2f}，含32输出token生成约{min(generation_ratios):.2f}–{max(generation_ratios):.2f}。真实hook核对prompt前向token从G×S降为S，KV保持每回答私有；没有paged KV或跨请求缓存。实测CPU值不外推1.52B/H800，MEASURED不改为生产PASS。见[实验与接入边界](../rl/docs/GROUP_PREFILL_REUSE_20261205.md)。"]
     if zero_infra:lines += ['',f"定向零方差/verifier基础设施边界：{zero_infra['status']}，实际4次持久更新中补采样{zero_infra['actual_zero_variance_groups_after_bootstrap']}组零方差；另{zero_infra['actual_sigkills']}次自有CPU子进程强杀恢复后模型/Adam/采样计数与不中断控制精确相同。补采样预算1耗尽、verifier连续3次失败两个真实负对照均停止且不step，任务分别保留READY或FAILED，未将基础设施失败写reward=0。旧v1普通8更新轨迹零方差为0；当前普通轨迹实际触发{sum(r.get('zero_variance_groups',0) for r in (online_stream or {}).get('control_trace',[]))}组，定向控制另外覆盖密集补采样和预期失败边界。仍非GPU/RPC/长期负载或能力资格。"]
     lines += ['','## 已实现与实际边界','',
         '- SFT使用独立TorchTitan候选adapter，保持原生参数名/权重绑定，支持segment block-causal、位置重置、assistant token归一化、分块CE和有身份的pack游标。CPU前向/SDPA梯度/分块loss对拍通过；Flex CPU只测前向，GPU反向、编译和性能未测。',
@@ -435,7 +466,7 @@ def main(args):
         '- 全部GPU训练入口须等待4K WSD→16K→64K完整链路与能力门禁结束；短暂空闲不等于释放资源。','',
         '[完整机器快照](metrics/posttrain_preparation_20261204.json)、[SFT准备说明](../sft/docs/PREPARATION_20261204.md)、[工业RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。原始数据、权重与重型运行证据留在外部data/posttrain，不入Git。']
     if native_actor:
-        lines += ['', f"原生RL actor双CPU rank候选：{native_actor['status']}。全局动作token目标与串行最大参数差{max(r['serial_max_parameter_delta'] for r in native_actor['ranks']):.6g}，梯度累积划分差{max(r['accumulation_max_parameter_delta'] for r in native_actor['ranks']):.6g}；同步原生DCP恢复后下一步参数差{max(r['dcp_next_update_parameter_delta'] for r in native_actor['ranks'])}、Adam精确一致。22项专项已计入主套件；target别名、DDP mean/FSDP sum及全局零不step边界见[原生actor说明](../rl/docs/NATIVE_ACTOR_20261205.md)。尚未整合GPU或持久在线rollout服务。"]
+        lines += ['', f"原生RL actor双CPU rank候选：{native_actor['status']}。全局动作token目标与串行最大参数差{max(r['serial_max_parameter_delta'] for r in native_actor['ranks']):.6g}，梯度累积划分差{max(r['accumulation_max_parameter_delta'] for r in native_actor['ranks']):.6g}；同步原生DCP恢复后下一步参数差{max(r['dcp_next_update_parameter_delta'] for r in native_actor['ranks'])}、Adam精确一致。22项专项已计入主套件；target别名、DDP mean/FSDP sum及全局零不step边界见[原生actor说明](../rl/docs/NATIVE_ACTOR_20261205.md)。GPU与长期RPC rollout资格仍未通过。"]
     if native_online:lines += ['',f"原生core.* actor已接入cached rollout及strict-lag0持久journal：{native_online['status']}，实际{native_online['durable_optimizer_updates_per_case']}次连续durable更新、{native_online['actual_sigkills']}次自有CPU子进程SIGKILL，{native_online['elapsed_seconds']:.3f}秒；正常/fresh-RNG/强杀场景参数差0、Adam和采样计数精确一致。CPU reference torch.save保存原生权重键，不是DCP/GPU/FSDP或长期RPC资格。见[原生在线接口](../rl/docs/NATIVE_ONLINE_20261205.md)。"]
     if science_cross:
         lines += ['', f"科学源跨来源review工具：{science_cross['passed']}项合成CPU控制（{science_cross['pytest_seconds']}秒）独立于{q['passed']}主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，实际全池结果见下方；未完成的扫描不继承工具PASS，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。"]
@@ -484,6 +515,9 @@ def main(args):
     if cache_helper_preflight_failure:lines += ['',"P056：首次缓存维护helper假设终态controller含command，实际argv在独立launch receipt，KeyError在目标哈希/fsync/缓存建议前退出。保留失败helper与回执，新v15绑定launch PID/ticks、资格、launcher及终态result SHA后才使用路径。无训练/文件内容修改，不隐藏辅助脚本失败。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
+    if complete_encoding_pack:lines += ['',f"完整自然stage编码与原始来源审计：{complete_encoding_pack['sft_rows']} SFT records、全部split {complete_encoding_pack['all_split_assistant_targets']}目标、train {complete_encoding_pack['train_assistant_targets']}目标，六项producer及独立auditor真实exit0；共享冻结chat定义，所有原始ID/顺序/input/labels/边界/source窗口精确一致。P059完整实际验证通过，最终混合/短回放与GPU仍需单独准入。"]
+    if verifier_failure_controls:lines += ['',f"P061异常证据传递：{verifier_failure_controls['passed']}项定向通过，新增11项已包含在当前{q['passed']}主套件内；stdio/callable失败保留有界退出码/耗时/stderr摘要和SHA，校准review保留实际负对照结果，分类/奖励/成功结果/预算不变。原Git三条合成故障旧丢失/新传递已复现，P034历史主机原因仍未知。见[诊断与复验](../rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md)。"]
+    if closure_collection_recovery:lines += ['',"P062恢复汇总：原生在线/持久在线/零方差与infra/专项unit都已实际PASS，prefill子进程exit0并生成--out目录下benchmark_status.json，其状态为MEASURED。原collector把目录当文件，实际IsADirectoryError且外层exit1保留；新15项显式文件/目录/终态/退出码/来源合同控制后只收集已完成原产物，不重复实验、不改写原失败，也不把MEASURED升级为生产PASS。"]
     lines[0]='# 后训练并行准备进度'
     if v5_complete_candidate_checks:
         current=['',f"当前候选为V5：{v5_complete_candidate_checks['rows']}条，完整原字节子集/契约/来源题族与15类参考、剪除后零词面关系检查已完成；最终配方、数据release及GPU SFT/RL尚未准入。"]

@@ -1,0 +1,1007 @@
+{
+  "actual_outer_exitcodes": {
+    "generator": 0,
+    "source_auditor": 0
+  },
+  "all_split_assistant_targets": 2198454191,
+  "checked_at": "2026-12-06T20:53:39.445508+00:00",
+  "final_data_release_issued": false,
+  "final_recipe_frozen": false,
+  "generator_controller_sha256": "21b4c870b3733486c4f89cb0793d8c239c3764bb914a481859d059eb36dc572b",
+  "production_rl_started": false,
+  "production_sft_started": false,
+  "scope": "All1608542 original SFT records twice encoded with frozen chat definition/final tokenizer and exact per-conversation packed ID/order/input/labels/boundaries/source-window checks; whole artifact hashes and counts. Natural-stage candidates, no short replay, selected language/task recipe, semantic/scientific quality or GPU release. Generator core308 qualification retains original execution version; unrelated later RL diagnostic changes do not alter frozen SFT encoder/reader/packing bytes.",
+  "sft_rows": 1608542,
+  "source_audit_controller_sha256": "970f8e47ba7bf2d85baf22895e06da9b77d72b817f0ffc834a589c30419fbedb",
+  "stages": {
+    "32k_test": {
+      "counts": {
+        "assistant_targets": 8846871,
+        "real_tokens": 9009422,
+        "records": 644
+      },
+      "full_binary_accounting": {
+        "assistant_loss_density": 0.7499585469563802,
+        "counts": {
+          "assistant_targets": 8846871,
+          "padding_packs": 4,
+          "real_packs": 356,
+          "real_tokens": 9009422,
+          "records": 644
+        },
+        "manifest_sha256": "15c35d6190329361d1759dc8b8cbebb85580fa08aacb9a5ff5dd01d87ddd735e",
+        "mixture_deciles": [
+          {
+            "assistant_targets": 0,
+            "decile": 0,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 1,
+            "source_share": {
+              "infinity_gen": 0.004591941833496094,
+              "open_science_reasoning_2": 0.8198785781860352,
+              "openr1_math": 0.07660961151123047,
+              "openthoughts": 0.09891986846923828
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 2,
+            "source_share": {
+              "longwriter": 0.011105537414550781,
+              "open_science_reasoning_2": 0.7432641983032227,
+              "openr1_math": 0.041184425354003906,
+              "openthoughts": 0.20444583892822266
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 3,
+            "source_share": {
+              "open_science_reasoning_2": 0.7943906784057617,
+              "openr1_math": 0.09630680084228516,
+              "openthoughts": 0.10930252075195312
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 4,
+            "source_share": {
+              "infinity_core": 0.0076465606689453125,
+              "infinity_gen": 0.007182121276855469,
+              "open_science_reasoning_2": 0.7264003753662109,
+              "openr1_math": 0.058742523193359375,
+              "openthoughts": 0.2000284194946289
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 5,
+            "source_share": {
+              "open_science_reasoning_2": 0.7262248992919922,
+              "openr1_math": 0.0672445297241211,
+              "openthoughts": 0.20653057098388672
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 6,
+            "source_share": {
+              "open_science_reasoning_2": 0.8391027450561523,
+              "openr1_math": 0.06490707397460938,
+              "openthoughts": 0.09599018096923828
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 7,
+            "source_share": {
+              "infinity_core": 0.009449005126953125,
+              "open_science_reasoning_2": 0.8157262802124023,
+              "openr1_math": 0.06901264190673828,
+              "openthoughts": 0.10581207275390625
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 8,
+            "source_share": {
+              "open_science_reasoning_2": 0.8169155120849609,
+              "openr1_math": 0.08762931823730469,
+              "openthoughts": 0.09545516967773438
+            }
+          },
+          {
+            "assistant_targets": 458263,
+            "decile": 9,
+            "source_share": {
+              "open_science_reasoning_2": 0.8702360871377354,
+              "openr1_math": 0.07447251905565144,
+              "openthoughts": 0.055291393806613236
+            }
+          }
+        ],
+        "num_packs": 360,
+        "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+        "serialized_token_occupancy": 0.7637148592334897,
+        "source_assistant_targets": {
+          "infinity_core": 17926,
+          "infinity_gen": 12346,
+          "longwriter": 11645,
+          "open_science_reasoning_2": 6985850,
+          "openr1_math": 623047,
+          "openthoughts": 1196057
+        },
+        "source_mix_windows": 9,
+        "split": "test"
+      },
+      "manifest_sha256": "15c35d6190329361d1759dc8b8cbebb85580fa08aacb9a5ff5dd01d87ddd735e",
+      "result_sha256": "2b3e199ec97b9ff319bc1957d2db2e6a64985189c9a849c2358d2a17f95d47de",
+      "source_target_windows": 9
+    },
+    "32k_train": {
+      "counts": {
+        "assistant_targets": 691930835,
+        "real_tokens": 703561559,
+        "records": 52580
+      },
+      "full_binary_accounting": {
+        "assistant_loss_density": 0.763083742201828,
+        "counts": {
+          "assistant_targets": 691930835,
+          "padding_packs": 1,
+          "real_packs": 27671,
+          "real_tokens": 703561559,
+          "records": 52580
+        },
+        "manifest_sha256": "a480f1990cbd7241344cfba44b50a3a1a850dd7e969e86c25c6019e80a65580c",
+        "mixture_deciles": [
+          {
+            "assistant_targets": 69206016,
+            "decile": 0,
+            "source_share": {
+              "infinity": 0.00016994187326142281,
+              "infinity_core": 0.002507990056818182,
+              "infinity_gen": 0.000288630976821437,
+              "longwriter": 0.008621750455914122,
+              "open_science_reasoning_2": 0.42334900480328186,
+              "openr1_math": 0.18870873884721237,
+              "openthoughts": 0.3763539429866906
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 1,
+            "source_share": {
+              "infinity": 0.0003983902208732836,
+              "infinity_core": 0.0026354211749452534,
+              "infinity_gen": 0.0004046035535407789,
+              "longwriter": 0.006289814457748876,
+              "open_science_reasoning_2": 0.4200051192081336,
+              "openr1_math": 0.19150530208240857,
+              "openthoughts": 0.37876134930234967
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 2,
+            "source_share": {
+              "infinity": 1.2643409497810133e-05,
+              "infinity_core": 0.001973195509477095,
+              "infinity_gen": 0.00015365716182824337,
+              "longwriter": 0.007595105604691939,
+              "open_science_reasoning_2": 0.4067890571825432,
+              "openr1_math": 0.19623471751357568,
+              "openthoughts": 0.387241623618386
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 3,
+            "source_share": {
+              "infinity": 0.00012787905606356534,
+              "infinity_core": 0.0017309911323316169,
+              "infinity_gen": 0.0004926739316998106,
+              "longwriter": 0.0058699521151455965,
+              "open_science_reasoning_2": 0.4172928405530525,
+              "openr1_math": 0.20611859812881006,
+              "openthoughts": 0.36836706508289685
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 4,
+            "source_share": {
+              "infinity": 0.0006847381591796875,
+              "infinity_core": 0.0016429207541725852,
+              "infinity_gen": 0.00020638379183682528,
+              "longwriter": 0.006877798022645892,
+              "open_science_reasoning_2": 0.4226424043828791,
+              "openr1_math": 0.20390126199433298,
+              "openthoughts": 0.36404449289495294
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 5,
+            "source_share": {
+              "infinity": 0.00020371061382871685,
+              "infinity_core": 0.0026735536979906487,
+              "infinity_gen": 0.00041847517996123344,
+              "longwriter": 0.008092360063032671,
+              "open_science_reasoning_2": 0.4165045275832667,
+              "openr1_math": 0.19054626696037524,
+              "openthoughts": 0.38156110590154474
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 6,
+            "source_share": {
+              "infinity": 0.0005706295822605942,
+              "infinity_core": 0.0024823564471620502,
+              "infinity_gen": 0.0005653265750769413,
+              "longwriter": 0.00959675239794182,
+              "open_science_reasoning_2": 0.41820972616022284,
+              "openr1_math": 0.1912416544827548,
+              "openthoughts": 0.377333554354581
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 7,
+            "source_share": {
+              "infinity": 0.00016653176509972775,
+              "infinity_core": 0.002798875172932943,
+              "infinity_gen": 0.00010867552323774858,
+              "longwriter": 0.008781996640292082,
+              "open_science_reasoning_2": 0.4218080694025213,
+              "openr1_math": 0.19039896762732303,
+              "openthoughts": 0.37593688386859314
+            }
+          },
+          {
+            "assistant_targets": 69206016,
+            "decile": 8,
+            "source_share": {
+              "infinity": 0.0003954713994806463,
+              "infinity_core": 0.0016053662155613754,
+              "infinity_gen": 0.0006907925461277817,
+              "longwriter": 0.007513205210367839,
+              "open_science_reasoning_2": 0.415425950830633,
+              "openr1_math": 0.1946751710140344,
+              "openthoughts": 0.379694042783795
+            }
+          },
+          {
+            "assistant_targets": 69076691,
+            "decile": 9,
+            "source_share": {
+              "infinity": 0.00010819858177630425,
+              "infinity_core": 0.002694280766865338,
+              "infinity_gen": 0.000413931234777879,
+              "longwriter": 0.006522605432851438,
+              "open_science_reasoning_2": 0.4261860343020774,
+              "openr1_math": 0.19169184001590348,
+              "openthoughts": 0.37238310966574817
+            }
+          }
+        ],
+        "num_packs": 27672,
+        "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+        "serialized_token_occupancy": 0.7758868032582603,
+        "source_assistant_targets": {
+          "infinity": 196402,
+          "infinity_core": 1573739,
+          "infinity_gen": 258995,
+          "longwriter": 5242297,
+          "open_science_reasoning_2": 289794401,
+          "openr1_math": 134582469,
+          "openthoughts": 260282532
+        },
+        "source_mix_windows": 660,
+        "split": "train"
+      },
+      "manifest_sha256": "a480f1990cbd7241344cfba44b50a3a1a850dd7e969e86c25c6019e80a65580c",
+      "result_sha256": "802c0bbe342424c5634ab5b320c354341130dfb69c08c193c140256fd23d3e89",
+      "source_target_windows": 660
+    },
+    "32k_validation": {
+      "counts": {
+        "assistant_targets": 9022737,
+        "real_tokens": 9204884,
+        "records": 641
+      },
+      "full_binary_accounting": {
+        "assistant_loss_density": 0.7482393513555112,
+        "counts": {
+          "assistant_targets": 9022737,
+          "padding_packs": 1,
+          "real_packs": 367,
+          "real_tokens": 9204884,
+          "records": 641
+        },
+        "manifest_sha256": "df691988be3eda6656e27de366237c2a8387491832a98cd1df1b961452a76fc4",
+        "mixture_deciles": [
+          {
+            "assistant_targets": 0,
+            "decile": 0,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 1,
+            "source_share": {
+              "infinity_core": 0.008776664733886719,
+              "open_science_reasoning_2": 0.8031597137451172,
+              "openr1_math": 0.07273292541503906,
+              "openthoughts": 0.11533069610595703
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 2,
+            "source_share": {
+              "infinity_core": 0.0069370269775390625,
+              "open_science_reasoning_2": 0.831822395324707,
+              "openr1_math": 0.06932258605957031,
+              "openthoughts": 0.0919179916381836
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 3,
+            "source_share": {
+              "infinity_core": 0.008194923400878906,
+              "longwriter": 0.008886337280273438,
+              "open_science_reasoning_2": 0.8015060424804688,
+              "openr1_math": 0.058951377868652344,
+              "openthoughts": 0.12246131896972656
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 4,
+            "source_share": {
+              "open_science_reasoning_2": 0.7019567489624023,
+              "openr1_math": 0.1112070083618164,
+              "openthoughts": 0.18683624267578125
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 5,
+            "source_share": {
+              "infinity_core": 1.239776611328125e-05,
+              "infinity_gen": 0.004040718078613281,
+              "open_science_reasoning_2": 0.8135690689086914,
+              "openr1_math": 0.08631420135498047,
+              "openthoughts": 0.09606361389160156
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 6,
+            "source_share": {
+              "open_science_reasoning_2": 0.8421611785888672,
+              "openr1_math": 0.04285430908203125,
+              "openthoughts": 0.11498451232910156
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 7,
+            "source_share": {
+              "infinity_core": 0.012767791748046875,
+              "infinity_gen": 0.0024738311767578125,
+              "open_science_reasoning_2": 0.7874994277954102,
+              "openr1_math": 0.07792472839355469,
+              "openthoughts": 0.11933422088623047
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 8,
+            "source_share": {
+              "infinity": 0.0008478164672851562,
+              "open_science_reasoning_2": 0.8286714553833008,
+              "openr1_math": 0.05919933319091797,
+              "openthoughts": 0.1112813949584961
+            }
+          },
+          {
+            "assistant_targets": 634129,
+            "decile": 9,
+            "source_share": {
+              "infinity_core": 0.012620460505669982,
+              "open_science_reasoning_2": 0.7226983784056557,
+              "openr1_math": 0.13162463788913611,
+              "openthoughts": 0.13305652319953826
+            }
+          }
+        ],
+        "num_packs": 368,
+        "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+        "serialized_token_occupancy": 0.7633211797470303,
+        "source_assistant_targets": {
+          "infinity": 889,
+          "infinity_core": 46474,
+          "infinity_gen": 6831,
+          "longwriter": 9318,
+          "open_science_reasoning_2": 7180019,
+          "openr1_math": 690075,
+          "openthoughts": 1089131
+        },
+        "source_mix_windows": 9,
+        "split": "validation"
+      },
+      "manifest_sha256": "df691988be3eda6656e27de366237c2a8387491832a98cd1df1b961452a76fc4",
+      "result_sha256": "4bbf21b259d67d807711f072d33abbb51d9684e9b6ecd32254968165558b790a",
+      "source_target_windows": 9
+    },
+    "8k_test": {
+      "counts": {
+        "assistant_targets": 5799003,
+        "real_tokens": 6592653,
+        "records": 4811
+      },
+      "full_binary_accounting": {
+        "assistant_loss_density": 0.7193964516244283,
+        "counts": {
+          "assistant_targets": 5799003,
+          "real_packs": 984,
+          "real_tokens": 6592653,
+          "records": 4811
+        },
+        "manifest_sha256": "06d256627fb24f91fc2224f3473d6abd92236c093c54acabb808b16c9ac14fa1",
+        "mixture_deciles": [
+          {
+            "assistant_targets": 0,
+            "decile": 0,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 1,
+            "source_share": {
+              "alpaca_zh": 0.00470733642578125,
+              "belle_zh": 0.006876945495605469,
+              "infinity": 0.05611133575439453,
+              "infinity_core": 0.03649330139160156,
+              "infinity_gen": 0.04487800598144531,
+              "longwriter": 0.008518218994140625,
+              "open_science_reasoning_2": 0.3179798126220703,
+              "opencoder": 0.034458160400390625,
+              "openr1_math": 0.12788963317871094,
+              "openthoughts": 0.19725418090820312,
+              "smoltalk": 0.08708477020263672,
+              "ultrachat": 0.07774829864501953
+            }
+          },
+          {
+            "assistant_targets": 0,
+            "decile": 2,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 3,
+            "source_share": {
+              "alpaca_zh": 0.004820823669433594,
+              "belle_zh": 0.005967140197753906,
+              "infinity": 0.06029319763183594,
+              "infinity_core": 0.027771949768066406,
+              "infinity_gen": 0.0523529052734375,
+              "longwriter": 0.010934829711914062,
+              "open_science_reasoning_2": 0.3022928237915039,
+              "opencoder": 0.03081512451171875,
+              "openr1_math": 0.16030025482177734,
+              "openthoughts": 0.1614370346069336,
+              "smoltalk": 0.09699249267578125,
+              "ultrachat": 0.08602142333984375
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 4,
+            "source_share": {
+              "alpaca_zh": 0.0048236846923828125,
+              "belle_zh": 0.006649971008300781,
+              "infinity": 0.04697990417480469,
+              "infinity_core": 0.024784088134765625,
+              "infinity_gen": 0.052433013916015625,
+              "longwriter": 0.039374351501464844,
+              "open_science_reasoning_2": 0.3054828643798828,
+              "opencoder": 0.02495861053466797,
+              "openr1_math": 0.1469554901123047,
+              "openthoughts": 0.18129444122314453,
+              "smoltalk": 0.08568763732910156,
+              "ultrachat": 0.08057594299316406
+            }
+          },
+          {
+            "assistant_targets": 0,
+            "decile": 5,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 6,
+            "source_share": {
+              "alpaca_zh": 0.006358146667480469,
+              "belle_zh": 0.00675201416015625,
+              "infinity": 0.05641746520996094,
+              "infinity_core": 0.02417278289794922,
+              "infinity_gen": 0.05485057830810547,
+              "longwriter": 0.012542724609375,
+              "open_science_reasoning_2": 0.3467998504638672,
+              "opencoder": 0.036312103271484375,
+              "openr1_math": 0.1455821990966797,
+              "openthoughts": 0.1499338150024414,
+              "smoltalk": 0.0782928466796875,
+              "ultrachat": 0.0819854736328125
+            }
+          },
+          {
+            "assistant_targets": 0,
+            "decile": 7,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 8,
+            "source_share": {
+              "alpaca_zh": 0.005977630615234375,
+              "belle_zh": 0.007664680480957031,
+              "infinity": 0.053218841552734375,
+              "infinity_core": 0.023179054260253906,
+              "infinity_gen": 0.060882568359375,
+              "longwriter": 0.018273353576660156,
+              "open_science_reasoning_2": 0.2696847915649414,
+              "opencoder": 0.03855705261230469,
+              "openr1_math": 0.1543893814086914,
+              "openthoughts": 0.18641090393066406,
+              "smoltalk": 0.07876205444335938,
+              "ultrachat": 0.10299968719482422
+            }
+          },
+          {
+            "assistant_targets": 556123,
+            "decile": 9,
+            "source_share": {
+              "alpaca_zh": 0.006838415242671135,
+              "belle_zh": 0.006786268505348637,
+              "infinity": 0.05447176254173987,
+              "infinity_core": 0.03343504944050147,
+              "infinity_gen": 0.07742711594377504,
+              "longwriter": 0.0225058125630481,
+              "open_science_reasoning_2": 0.2658206907464716,
+              "opencoder": 0.038218163967323776,
+              "openr1_math": 0.14811471562945608,
+              "openthoughts": 0.19740417137935312,
+              "smoltalk": 0.08013874628454497,
+              "ultrachat": 0.06883908775576626
+            }
+          }
+        ],
+        "num_packs": 984,
+        "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+        "serialized_token_occupancy": 0.8177530342678014,
+        "source_assistant_targets": {
+          "alpaca_zh": 31787,
+          "belle_zh": 39332,
+          "infinity": 316576,
+          "infinity_core": 161621,
+          "infinity_gen": 321348,
+          "longwriter": 106514,
+          "open_science_reasoning_2": 1764985,
+          "opencoder": 194375,
+          "openr1_math": 853196,
+          "openthoughts": 1028680,
+          "smoltalk": 492120,
+          "ultrachat": 488469
+        },
+        "source_mix_windows": 6,
+        "split": "test"
+      },
+      "manifest_sha256": "06d256627fb24f91fc2224f3473d6abd92236c093c54acabb808b16c9ac14fa1",
+      "result_sha256": "22ec8817c7b6690304d7c1a88ca6f296c3a5d7e1511e8b8a0c51f23b1fc42fbd",
+      "source_target_windows": 6
+    },
+    "8k_train": {
+      "counts": {
+        "assistant_targets": 1477128019,
+        "real_tokens": 1758822933,
+        "records": 1545056
+      },
+      "full_binary_accounting": {
+        "assistant_loss_density": 0.7118461567201305,
+        "counts": {
+          "assistant_targets": 1477128019,
+          "real_packs": 253304,
+          "real_tokens": 1758822933,
+          "records": 1545056
+        },
+        "manifest_sha256": "c62184163894f48acd994b9a55ecfb778ff83ebd912ada4a46da7e08c804cab3",
+        "mixture_deciles": [
+          {
+            "assistant_targets": 146800640,
+            "decile": 0,
+            "source_share": {
+              "alpaca_zh": 0.004469285692487444,
+              "belle_zh": 0.005121830531529018,
+              "infinity": 0.03489253861563546,
+              "infinity_core": 0.03939384051731654,
+              "infinity_gen": 0.10402673312595913,
+              "longwriter": 0.010822289330618722,
+              "open_science_reasoning_2": 0.17930538313729422,
+              "opencoder": 0.052450064250401086,
+              "openr1_math": 0.1138686180114746,
+              "openthoughts": 0.13206402914864676,
+              "smoltalk": 0.2226412296295166,
+              "ultrachat": 0.10094415800912039
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 1,
+            "source_share": {
+              "alpaca_zh": 0.004382282284134668,
+              "belle_zh": 0.005124585848328069,
+              "infinity": 0.03339477971935949,
+              "infinity_core": 0.038574597514267506,
+              "infinity_gen": 0.10315773334908993,
+              "longwriter": 0.010867443490535655,
+              "open_science_reasoning_2": 0.18569133974981647,
+              "opencoder": 0.05205325539230455,
+              "openr1_math": 0.11423391653290878,
+              "openthoughts": 0.12897621993477462,
+              "smoltalk": 0.2213021474527129,
+              "ultrachat": 0.10224169873176737
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 2,
+            "source_share": {
+              "alpaca_zh": 0.0044234323163404535,
+              "belle_zh": 0.005184045074679327,
+              "infinity": 0.03316413257138949,
+              "infinity_core": 0.039399343179472794,
+              "infinity_gen": 0.10350142133996841,
+              "longwriter": 0.011965826048073194,
+              "open_science_reasoning_2": 0.18284597464487062,
+              "opencoder": 0.052192545951680935,
+              "openr1_math": 0.11547947606296403,
+              "openthoughts": 0.12910452633039327,
+              "smoltalk": 0.22100136804242507,
+              "ultrachat": 0.10173790843774241
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 3,
+            "source_share": {
+              "alpaca_zh": 0.004377852094934341,
+              "belle_zh": 0.005156449392332253,
+              "infinity": 0.034204226013616466,
+              "infinity_core": 0.03898579347218182,
+              "infinity_gen": 0.10380746286811558,
+              "longwriter": 0.01033157321578222,
+              "open_science_reasoning_2": 0.18490354389163619,
+              "opencoder": 0.0526978445391283,
+              "openr1_math": 0.1166702094652974,
+              "openthoughts": 0.12717935548606493,
+              "smoltalk": 0.21973003225123627,
+              "ultrachat": 0.10195565730967421
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 4,
+            "source_share": {
+              "alpaca_zh": 0.004471562432904615,
+              "belle_zh": 0.005107724074776291,
+              "infinity": 0.033132363718452185,
+              "infinity_core": 0.03851126948146955,
+              "infinity_gen": 0.10273656777456297,
+              "longwriter": 0.010548212849502022,
+              "open_science_reasoning_2": 0.183259368788266,
+              "opencoder": 0.05268833485055477,
+              "openr1_math": 0.11655414527189648,
+              "openthoughts": 0.12927839942012273,
+              "smoltalk": 0.22065213386048663,
+              "ultrachat": 0.10305991747700577
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 5,
+            "source_share": {
+              "alpaca_zh": 0.004338710866075881,
+              "belle_zh": 0.005089299898621038,
+              "infinity": 0.03332802251721105,
+              "infinity_core": 0.038459189394687086,
+              "infinity_gen": 0.10364627161770003,
+              "longwriter": 0.011622293621090287,
+              "open_science_reasoning_2": 0.18325428252524517,
+              "opencoder": 0.05266310644487963,
+              "openr1_math": 0.11433360593538758,
+              "openthoughts": 0.1315254049098238,
+              "smoltalk": 0.2206831857667747,
+              "ultrachat": 0.10105662650250374
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 6,
+            "source_share": {
+              "alpaca_zh": 0.004462133908102698,
+              "belle_zh": 0.005081927522699883,
+              "infinity": 0.0334780808036209,
+              "infinity_core": 0.03916103958238101,
+              "infinity_gen": 0.10302395516253532,
+              "longwriter": 0.010529010853868849,
+              "open_science_reasoning_2": 0.1855067530422346,
+              "opencoder": 0.05267193300504211,
+              "openr1_math": 0.11468269131707808,
+              "openthoughts": 0.12891322332071076,
+              "smoltalk": 0.22096668405735748,
+              "ultrachat": 0.10152256742436835
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 7,
+            "source_share": {
+              "alpaca_zh": 0.004372522340598681,
+              "belle_zh": 0.00505191721814744,
+              "infinity": 0.034407730643630875,
+              "infinity_core": 0.03907691333310824,
+              "infinity_gen": 0.10372178097988696,
+              "longwriter": 0.011040802543044936,
+              "open_science_reasoning_2": 0.18481211966656624,
+              "opencoder": 0.052951650416597405,
+              "openr1_math": 0.11224105510305851,
+              "openthoughts": 0.12545277886356868,
+              "smoltalk": 0.22375672252465648,
+              "ultrachat": 0.10311400636713555
+            }
+          },
+          {
+            "assistant_targets": 147849216,
+            "decile": 8,
+            "source_share": {
+              "alpaca_zh": 0.004319718543519365,
+              "belle_zh": 0.005182381217361342,
+              "infinity": 0.033304004804462405,
+              "infinity_core": 0.03861168935789284,
+              "infinity_gen": 0.10279328772362242,
+              "longwriter": 0.010490146934563387,
+              "open_science_reasoning_2": 0.18776444509519752,
+              "opencoder": 0.05239281755812625,
+              "openr1_math": 0.11347793687319925,
+              "openthoughts": 0.12737756417998186,
+              "smoltalk": 0.2211728738554826,
+              "ultrachat": 0.10311313385659075
+            }
+          },
+          {
+            "assistant_targets": 147533651,
+            "decile": 9,
+            "source_share": {
+              "alpaca_zh": 0.004316967659127476,
+              "belle_zh": 0.005158389254530141,
+              "infinity": 0.034546491362841686,
+              "infinity_core": 0.03778401037469072,
+              "infinity_gen": 0.10290764105065088,
+              "longwriter": 0.010704995025168869,
+              "open_science_reasoning_2": 0.1896007643706994,
+              "opencoder": 0.0524410190323291,
+              "openr1_math": 0.1161984935897777,
+              "openthoughts": 0.12377615463471449,
+              "smoltalk": 0.22093012529053457,
+              "ultrachat": 0.10163494835493497
+            }
+          }
+        ],
+        "num_packs": 253304,
+        "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+        "serialized_token_occupancy": 0.8474949458292419,
+        "source_assistant_targets": {
+          "alpaca_zh": 6489628,
+          "belle_zh": 7571538,
+          "infinity": 49903719,
+          "infinity_core": 57306009,
+          "infinity_gen": 152634420,
+          "longwriter": 16089394,
+          "open_science_reasoning_2": 272821372,
+          "opencoder": 77579242,
+          "openr1_math": 169536413,
+          "openthoughts": 189608761,
+          "smoltalk": 326862968,
+          "ultrachat": 150724555
+        },
+        "source_mix_windows": 1409,
+        "split": "train"
+      },
+      "manifest_sha256": "c62184163894f48acd994b9a55ecfb778ff83ebd912ada4a46da7e08c804cab3",
+      "result_sha256": "d2ae8955d58e0a4cd6acae9ebb62e0b1c8440b707e2b0da0b6559ddf10aed2b6",
+      "source_target_windows": 1409
+    },
+    "8k_validation": {
+      "counts": {
+        "assistant_targets": 5726726,
+        "real_tokens": 6509210,
+        "records": 4810
+      },
+      "full_binary_accounting": {
+        "assistant_loss_density": 0.7162533119076588,
+        "counts": {
+          "assistant_targets": 5726726,
+          "padding_packs": 2,
+          "real_packs": 974,
+          "real_tokens": 6509210,
+          "records": 4810
+        },
+        "manifest_sha256": "78205eefd30318e98c7fd4f036f2b6d5967c09835001efe0ed255dd466761f67",
+        "mixture_deciles": [
+          {
+            "assistant_targets": 0,
+            "decile": 0,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 1,
+            "source_share": {
+              "alpaca_zh": 0.0062160491943359375,
+              "belle_zh": 0.007389068603515625,
+              "infinity": 0.06520652770996094,
+              "infinity_core": 0.02703857421875,
+              "infinity_gen": 0.055878639221191406,
+              "longwriter": 0.02389240264892578,
+              "open_science_reasoning_2": 0.3032045364379883,
+              "opencoder": 0.035340309143066406,
+              "openr1_math": 0.12207508087158203,
+              "openthoughts": 0.1805553436279297,
+              "smoltalk": 0.08198261260986328,
+              "ultrachat": 0.09122085571289062
+            }
+          },
+          {
+            "assistant_targets": 0,
+            "decile": 2,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 3,
+            "source_share": {
+              "alpaca_zh": 0.006043434143066406,
+              "belle_zh": 0.005730628967285156,
+              "infinity": 0.041233062744140625,
+              "infinity_core": 0.030081748962402344,
+              "infinity_gen": 0.05486869812011719,
+              "longwriter": 0.02629852294921875,
+              "open_science_reasoning_2": 0.28594207763671875,
+              "opencoder": 0.03985595703125,
+              "openr1_math": 0.13693618774414062,
+              "openthoughts": 0.20612525939941406,
+              "smoltalk": 0.0727396011352539,
+              "ultrachat": 0.09414482116699219
+            }
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 4,
+            "source_share": {
+              "alpaca_zh": 0.004122734069824219,
+              "belle_zh": 0.0060558319091796875,
+              "infinity": 0.049628257751464844,
+              "infinity_core": 0.030722618103027344,
+              "infinity_gen": 0.05315113067626953,
+              "longwriter": 0.010914802551269531,
+              "open_science_reasoning_2": 0.35698413848876953,
+              "opencoder": 0.03136634826660156,
+              "openr1_math": 0.17359542846679688,
+              "openthoughts": 0.1290454864501953,
+              "smoltalk": 0.05745220184326172,
+              "ultrachat": 0.09696102142333984
+            }
+          },
+          {
+            "assistant_targets": 0,
+            "decile": 5,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 6,
+            "source_share": {
+              "alpaca_zh": 0.005657196044921875,
+              "belle_zh": 0.008187294006347656,
+              "infinity": 0.06932926177978516,
+              "infinity_core": 0.021584510803222656,
+              "infinity_gen": 0.06347274780273438,
+              "longwriter": 0.02732563018798828,
+              "open_science_reasoning_2": 0.2548837661743164,
+              "opencoder": 0.03777885437011719,
+              "openr1_math": 0.14053916931152344,
+              "openthoughts": 0.18897724151611328,
+              "smoltalk": 0.08630561828613281,
+              "ultrachat": 0.09595870971679688
+            }
+          },
+          {
+            "assistant_targets": 0,
+            "decile": 7,
+            "source_share": {}
+          },
+          {
+            "assistant_targets": 1048576,
+            "decile": 8,
+            "source_share": {
+              "alpaca_zh": 0.005672454833984375,
+              "belle_zh": 0.007246971130371094,
+              "infinity": 0.04150390625,
+              "infinity_core": 0.023792266845703125,
+              "infinity_gen": 0.04639720916748047,
+              "longwriter": 0.015321731567382812,
+              "open_science_reasoning_2": 0.2936410903930664,
+              "opencoder": 0.03247261047363281,
+              "openr1_math": 0.14958763122558594,
+              "openthoughts": 0.20697689056396484,
+              "smoltalk": 0.08599281311035156,
+              "ultrachat": 0.09139442443847656
+            }
+          },
+          {
+            "assistant_targets": 483846,
+            "decile": 9,
+            "source_share": {
+              "alpaca_zh": 0.006925757369080245,
+              "belle_zh": 0.007640860935090917,
+              "infinity": 0.06492561682849501,
+              "infinity_core": 0.023247066215283375,
+              "infinity_gen": 0.05076615286682126,
+              "longwriter": 0.005596822129355208,
+              "open_science_reasoning_2": 0.36819359878969754,
+              "opencoder": 0.023445476453251655,
+              "openr1_math": 0.13259590861555123,
+              "openthoughts": 0.18059878556400177,
+              "smoltalk": 0.05741702938538295,
+              "ultrachat": 0.07864692484798882
+            }
+          }
+        ],
+        "num_packs": 976,
+        "scope": "Full artifact hashes, label/boundary/EOS geometry, unique mapping/source ID equality and mixture accounting; no answer semantics or ideal-mixture claim.",
+        "serialized_token_occupancy": 0.8140208154502144,
+        "source_assistant_targets": {
+          "alpaca_zh": 32409,
+          "belle_zh": 39988,
+          "infinity": 311280,
+          "infinity_core": 150939,
+          "infinity_gen": 311630,
+          "longwriter": 111501,
+          "open_science_reasoning_2": 1745409,
+          "opencoder": 196747,
+          "openr1_math": 821997,
+          "openthoughts": 1043348,
+          "smoltalk": 430930,
+          "ultrachat": 530548
+        },
+        "source_mix_windows": 6,
+        "split": "validation"
+      },
+      "manifest_sha256": "78205eefd30318e98c7fd4f036f2b6d5967c09835001efe0ed255dd466761f67",
+      "result_sha256": "97793a4c20d654f6f56517d6329e8851b4a733bb6ab7405ed1f4dd73a9c36fc7",
+      "source_target_windows": 6
+    }
+  },
+  "status": "ACTUAL_ALL_SIX_FULL_SFT_REENCODING_AND_ORIGINAL_SOURCE_BINARY_AUDITS_PASS_NOT_RECIPE_OR_RELEASE",
+  "train_assistant_targets": 2169058854
+}

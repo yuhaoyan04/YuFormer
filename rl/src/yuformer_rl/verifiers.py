@@ -1,9 +1,19 @@
 """Deterministic final-answer and isolated stdio graders with explicit failures."""
 import ast
+import hashlib
 import re
 import time
 
 from .python_sandbox import run_python
+
+
+def sandbox_diagnostics(result):
+    """Keep bounded private failure evidence without changing reward/status."""
+    stderr = result.get('stderr', '')
+    evidence = {key: result[key] for key in ('status', 'returncode', 'wall_seconds', 'reason') if key in result}
+    evidence.update(stderr_sha256=hashlib.sha256(stderr.encode(errors='replace')).hexdigest(),
+                    stderr_excerpt=stderr[:1024], stderr_excerpt_truncated=len(stderr) > 1024)
+    return evidence
 
 
 def integer_answer(response):
@@ -51,9 +61,11 @@ def grade_stdio(source,tests,*,wall_seconds=3,total_wall_seconds=120):
             return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(tests)}
         result=run_python(source,test['input'],wall_seconds=wall_seconds)
         if result['status']=='INFRA_ERROR':
-            return {'status':'INFRA_ERROR','reward':None,'passed':passed,'total':len(tests),'case':i}
+            return {'status':'INFRA_ERROR','reward':None,'passed':passed,'total':len(tests),'case':i,
+                    'sandbox_diagnostics':sandbox_diagnostics(result)}
         if result['status']!='OK':
-            return {'status':'INCORRECT_'+result['status'],'reward':0.,'passed':passed,'total':len(tests),'case':i}
+            return {'status':'INCORRECT_'+result['status'],'reward':0.,'passed':passed,'total':len(tests),'case':i,
+                    'sandbox_diagnostics':sandbox_diagnostics(result)}
         if result['stdout'].split()!=test['output'].split():
             return {'status':'INCORRECT_OUTPUT','reward':0.,'passed':passed,'total':len(tests),'case':i}
         passed+=1
@@ -96,8 +108,8 @@ def grade_literal_calls(source,cases,*,setup='',wall_seconds=3):
             f"_yf_result=_yf_scope[{case['function']!r}](*{case['args']!r},**{case['kwargs']!r})\n"+
             "_yf_write(1,('\\nYF_RETURN:'+_yf_repr(_yf_result)+'\\n').encode())\n")
         result=run_python(harness,wall_seconds=wall_seconds)
-        if result['status']=='INFRA_ERROR':return {'status':'INFRA_ERROR','reward':None,'case':i}
-        if result['status']!='OK':return {'status':'INCORRECT_'+result['status'],'reward':0.,'case':i}
+        if result['status']=='INFRA_ERROR':return {'status':'INFRA_ERROR','reward':None,'case':i,'sandbox_diagnostics':sandbox_diagnostics(result)}
+        if result['status']!='OK':return {'status':'INCORRECT_'+result['status'],'reward':0.,'case':i,'sandbox_diagnostics':sandbox_diagnostics(result)}
         try:
             final=result['stdout'].splitlines()[-1]
             if not final.startswith('YF_RETURN:'):raise ValueError('no result')

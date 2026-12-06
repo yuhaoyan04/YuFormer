@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-12-06T20:49:26.395407+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tools/tests/test_collect_cpu_stage_result.py",
+    "--tb=short",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/cpu-result-contract-controls-20261206-v1"
+  ],
+  "log_sha256": "d3deac20e65610926e6260bc72dd2c14091ca685832723404aad0af0909ac9b6",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 192318955520,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 36843474944,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 19663605760,
+    "under_oom": false,
+    "usage_bytes": 1930336391168,
+    "version": 1
+  },
+  "output": "...............                                                                                                                                                          [100%]\n15 passed in 0.37s\n",
+  "passed": 15,
+  "returncode": 0,
+  "scope": "Explicit output directory/direct artifact filename/exact producer terminal status/actual exit code/source identity/budget controls; a measurement is not upgraded to training release.",
+  "source_pins": {
+    "tools/collect_cpu_stage_result.py": "03ae6eae052f1237a9188c18ba9076b7cd2763c947ea0aff0ccf10b3d4724d31",
+    "tools/tests/test_collect_cpu_stage_result.py": "ee405cc01188c18ebda027902466fbdb0f4cc3eaf27c79d6e8eb81ea93ee2fbe"
+  },
+  "status": "PASS_EXPLICIT_CPU_RESULT_ARTIFACT_CONTRACT_CONTROLS"
+}
