@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-06T03:57:02.466898+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T04:34:19.662823+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -183,5 +183,11 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 题族隔离ledger工具23项/0.74秒独立CPU控制，覆盖父终态/source/SHA/全15类清单、未知/重复ID、组件全成员与实际cohort绑定、matched与budget重叠计数。普通teacher质量不作全族传播，未命中补集不自动release。
 
 题族隔离ledger实际状态：COMPLETE_FAMILY_REVIEW_LEDGER_NOT_SELECTED_DATA_OR_TRAINING_RELEASE，2026-12-06T03:45:47.193588+00:00，计数{"benchmark_budget_rows": 0, "benchmark_matched_rows": 111094, "benchmark_overlay_rows": 111094, "component_members": 91922, "component_members_bound": 91922, "curated_records": 1558716, "held_families": 203262, "hold_reason_rows": 203275}，原因对应题族数{"CANONICAL_REFERENCE_DISAGREEMENT_REVIEW": 283, "DECLARED_ALL15_BENCHMARK_FAMILY_REVIEW": 111070, "V3_COMPONENT_FAMILY_REVIEW": 91922}。完整父输入/闭合SQLite绑定；它只是新curation的待审政策输入，仍须保留原完整pool的held-out/RL保留题约束，重新对实际选中集做all15/schema/near/目标token审计与pack，不能视为最终数据发布。见[题族隔离ledger](../sft/docs/FAMILY_REVIEW_LEDGER_20261206.md)。
+
+新完整池selector当前21项/2.0秒CPU控制，含18政策消费/原始split子集及3完整联合流程，不重复累加为core或独立18项。验证选样前消费ledger、RL保留题、被drop的teacher原始held-out别名、实际schema/重编码与配置变化失败终态。v1 importlib收集失败保留，v2/v3通过；新science100000行是筛选cap，不是目标token训练配方或release。见[新筛选闭包](../sft/docs/FAMILY_POLICY_CURATION_20261206.md)。
+
+真实新筛选接口canary：PASS_REAL_EIGHT_SOURCE_RECORD_FAMILY_CURATION_SCHEMA_REENCODING_CANARY_NOT_FULL_CURATION，2026-12-06T04:18:09.432006+00:00，{"curated_candidate": 7, "curated_review": 1, "family_held": 0, "original_candidate": 7, "original_review": 1, "records": 8}，完整重编码/schema/raw canonical身份对齐；仅8条接口，不继承为整池筛选或最终质量。
+
+实际新V4全池筛选：RUNNING_FULL_FAMILY_CURATION_NOT_RELEASED，2026-12-06T04:34:14.738363+00:00，计数{"decision_candidate": 5896, "decision_review": 1104, "processed": 7000, "same_canonical_question_variants": 96}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。
 
 跨来源全池review控制器：PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。

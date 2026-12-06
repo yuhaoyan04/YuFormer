@@ -1,6 +1,6 @@
 # YuFormer 开发指南 (AGENTS.md)
 
-## 当前事实与操作约束（2026-12-06 PT复核00:47；后训练03:51）
+## 当前事实与操作约束（2026-12-06 PT复核00:47；后训练04:32）
 
 正式1.516600064B八卡pretrain自2026-11-15同一attempt持续运行，当前4K stable；总966254395392 labels含WSD及16K/64K，上限33天。最新完整复核2026-12-06T00:47:01.164876UTC：164600步/690.3824384B labels（71.449345%），验证宏CE2.222387552；160k→162k→164k聚合2.224107265→2.222748280→2.222387552，窗口内逐次改善，相对160k−0.0773215%/162k−0.0162289%。multilingual2.407048702→2.410502195→2.412941933连续回升，窗口+0.2448322%；academic+0.0427965%。较162k另math/web回升但仍低于160k，不能混用基点。P018未知根因保持OPEN，不称噪声，不改配方或事后门槛。exp宏CE9.229340113为域PPL几何均值，非token加权corpus PPL；64样本/域无逐文档CI，P019公开/最终能力仍OPEN。
 
@@ -43,7 +43,9 @@ source-only GPQA/HLE controller801519/child815816在原守卫恢复准入后22:2
 
 **原始参考canonical全量已完成（02:37）：** 新tools/index_science_canonical_references.py在冻结闭包外，20项独立CPU1.18秒；actual全部1600812原参考只投影input/expected_answer，逐行匹配原source contract及92 strict冲突集合。1599739 canonical族/599 alias族，283参考冲突族578行；终态records按sample ID主键点查candidate383/review195，189族含candidate（非重整前variant计数）。P052仍阻塞新science准入：更宽case/Unicode/LaTeX归一化只作保守review，不判断科学/语义；须新curation消费完整族并独立审计。原源不回写、普通坏teacher不连带好回答，见sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md。全15类后续实际终态见下方，原前缀与失败证据仍保留。
 
-**全15类及题族ledger真实终态（03:40/03:45）：** all_reference_status+父PASS，全1599056条/6文件111094规则review、budget0（110487原candidate/607原review），出处294记录引用IDs。MMLU109694/MMLU-Pro34735/ARC3353/HLE12可重叠。P053：96879条只命中8–31规范字符参考，最集中8字符59679条，不能当真实污染率；全部holds保留，不临时放松阈值或恢复。新tools/build_posttrain_family_review_ledger.py23项0.74秒控制通过，实际全V3 1558716/91922组件成员绑定，合并283参考冲突+111070基准族+91922组件族为203262不同held families（203275原因行）。新curation仍未消费；必须复用完整原global的held-out/RL题集、独立新选中all15/contract/near/目标token/pack，不能只拼V3加science。详见sft/docs/FAMILY_REVIEW_LEDGER_20261206.md。旧活跃任务已终态，全部source/资格作为历史闭包保留，新代码需新attempt资格，生产PT保护持续。
+**全15类及题族ledger真实终态（03:40/03:45）：** all_reference_status+父PASS，全1599056条/6文件111094规则review、budget0（110487原candidate/607原review），出处294记录引用IDs。MMLU109694/MMLU-Pro34735/ARC3353/HLE12可重叠。P053：96879条只命中8–31规范字符参考，最集中8字符59679条，不能当真实污染率；全部holds保留，不临时放松阈值或恢复。新tools/build_posttrain_family_review_ledger.py23项0.74秒控制通过，实际全V3 1558716/91922组件成员绑定，合并283参考冲突+111070基准族+91922组件族为203262不同held families（203275原因行）。新curation已启动实际消费但未整池终态（见V4）；必须复用完整原global的held-out/RL题集、独立新选中all15/contract/near/目标token/pack，不能只拼V3加science。详见sft/docs/FAMILY_REVIEW_LEDGER_20261206.md。旧活跃任务已终态，全部source/资格作为历史闭包保留，新代码需新attempt资格，生产PT保护持续。
+
+**新V4全池筛选活跃（04:32）：** tools/curate_posttrain_with_family_policy.py与posttrain_family_policy.py、sft/configs/posttrain_curation_v4.json在旧冻结共享闭包外。当前21项2.00秒（18政策子集+3联合；早期18/v2不累加），v1 importlib收集失败P054已修复/保留。actual8条全15参考/RL/ledger/schema/完整重编码/raw身份通过，7candidate/1review未提升，进程HWM1668669440 bytes。完整旧global/code+science预计6683957处理条，子828132/startticks1174128964，父状态data/posttrain/curated-20261206-v4.controller.json；RUNNING前置检查不是完成。包括drop teacher的全部1600812原始参考先保留最大split，选样前消费族holds；science100000行cap是筛选上限，priority25，不是目标token配方。直到真实终态冻结新selector/helper/config、当前21资格/tests及全部其source pins（含旧sft/src/scripts与参考工具），不热改。完成仍独立实际新选中all15/contract/family/raw split/near/目标token/pack；生产SFT/RL未启动。见sft/docs/FAMILY_POLICY_CURATION_20261206.md。
 
 **内存与清理：** 新CPU worker保持raw≥16GiB/effective≥32GiB守卫和独立RSS上限，最多信用clean inactive的1/4且上限16GiB，排除active/shmem/dirty/writeback。只对确认已结束、无fd且非保护inode的自有posttrain文件逐文件fsync+DONTNEED；保留stat/所有文件和fincore前后证据，不触及pretrain mmap或系统drop_caches。清理使用tools/clean_stale_artifacts.py先生成计划再apply，保留故障与来源SHA；旧数据未被新门禁替代时不删除。历史状态由Git和轻量实验回执追溯，避免持续向本指南叠加过期交接段落。自动报告/metrics索引的新增内容修改生成器；export_pretrain_report与export_posttrain_progress复用posttrain_metric_links，避免后一次导出覆盖手工追加内容。
 

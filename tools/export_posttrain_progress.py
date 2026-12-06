@@ -121,6 +121,10 @@ def main(args):
     family_review_controls=snapshot('qualifications/posttrain-family-review-ledger-controls-20261206-v1.json')
     family_review_controller=snapshot('family-review-ledger-20261206-v1.controller.json')
     family_review_full=snapshot('family-review-ledger-20261206-v1/family_review_status.json')
+    family_curation_controls=snapshot('qualifications/posttrain-family-curation-controls-20261206-v3.json')
+    family_curation_real_prefix=snapshot('qualifications/real-family-curation-prefix-20261206-v1.json')
+    family_curation_controller=snapshot('curated-20261206-v4.controller.json')
+    family_curation_current=snapshot('curated-20261206-v4/curation_status.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -197,6 +201,10 @@ def main(args):
         'family_review_ledger_cpu_controls':family_review_controls,
         'family_review_ledger_controller':family_review_controller,
         'family_review_ledger_complete':family_review_full,
+        'family_policy_curation_cpu_controls':family_curation_controls,
+        'family_policy_curation_real_prefix':family_curation_real_prefix,
+        'family_policy_curation_controller':family_curation_controller,
+        'family_policy_curation_actual_attempt':family_curation_current,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -330,6 +338,9 @@ def main(args):
     if canonical_reference_controller:lines += ['',f"原始参考索引实际控制器：{canonical_reference_controller['status']}，{canonical_reference_controller.get('updated_at')}，计数{json.dumps(canonical_reference_controller.get('counts',{}),sort_keys=True)}。只有完整终态和闭合SQLite身份可供后续新curation消费，运行前缀及工具控制不代表全量完成或数据release。"]
     if family_review_controls:lines += ['',f"题族隔离ledger工具{family_review_controls['passed']}项/{family_review_controls['pytest_seconds']}秒独立CPU控制，覆盖父终态/source/SHA/全15类清单、未知/重复ID、组件全成员与实际cohort绑定、matched与budget重叠计数。普通teacher质量不作全族传播，未命中补集不自动release。"]
     if family_review_full:lines += ['',f"题族隔离ledger实际状态：{family_review_full['status']}，{family_review_full.get('updated_at')}，计数{json.dumps(family_review_full.get('counts',{}),sort_keys=True)}，原因对应题族数{json.dumps(family_review_full.get('hold_reason_families',{}),sort_keys=True)}。完整父输入/闭合SQLite绑定；它只是新curation的待审政策输入，仍须保留原完整pool的held-out/RL保留题约束，重新对实际选中集做all15/schema/near/目标token审计与pack，不能视为最终数据发布。见[题族隔离ledger](../sft/docs/FAMILY_REVIEW_LEDGER_20261206.md)。"]
+    if family_curation_controls:lines += ['',f"新完整池selector当前{family_curation_controls['passed']}项/{family_curation_controls['pytest_seconds']}秒CPU控制，含18政策消费/原始split子集及3完整联合流程，不重复累加为core或独立18项。验证选样前消费ledger、RL保留题、被drop的teacher原始held-out别名、实际schema/重编码与配置变化失败终态。v1 importlib收集失败保留，v2/v3通过；新science100000行是筛选cap，不是目标token训练配方或release。见[新筛选闭包](../sft/docs/FAMILY_POLICY_CURATION_20261206.md)。"]
+    if family_curation_real_prefix:lines += ['',f"真实新筛选接口canary：{family_curation_real_prefix['status']}，{family_curation_real_prefix.get('checked_at')}，{json.dumps(family_curation_real_prefix.get('counts',{}),sort_keys=True)}，完整重编码/schema/raw canonical身份对齐；仅8条接口，不继承为整池筛选或最终质量。"]
+    if family_curation_controller:lines += ['',f"实际新V4全池筛选：{family_curation_controller['status']}，{family_curation_controller.get('updated_at')}，计数{json.dumps(family_curation_controller.get('counts',{}),sort_keys=True)}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

@@ -1,0 +1,62 @@
+{
+  "additional_global_benchmarks": [
+    "taco_eval"
+  ],
+  "all_benchmarks": [
+    "data/posttrain/benchmark-references-20261204-v1",
+    "data/posttrain/code-benchmark-addon-20261204-v1",
+    "data/posttrain/taco-benchmark-20261204-v1",
+    "data/posttrain/benchmark-expanded-addon-20261204-v1"
+  ],
+  "all_reference_config": "sft/configs/posttrain_science_all_benchmarks_v1.json",
+  "canonical_science_references": "data/posttrain/science-canonical-references-20261206-v1",
+  "code_reward_sources": [
+    "data/posttrain/code-reward-reconciled-20261205-v3",
+    "data/posttrain/taco-reconciled-20261205-v4"
+  ],
+  "family_review_ledger": "data/posttrain/family-review-ledger-20261206-v1",
+  "global_pool": "data/posttrain/global-20261204-v2",
+  "heldout_max_per_source_stage_split": 512,
+  "license_policy": "PRESERVE_EACH_SOURCE_LICENSE_AND_SEPARATE_COHORTS_NO_RELABELING",
+  "max_sft_context_tokens": 32768,
+  "reservation_roster": "data/posttrain/question-reservations-20261204-v2",
+  "rl_prompt_token_cap": 4096,
+  "rows_per_shard": 50000,
+  "schema_version": 2,
+  "science_reference_catalog": "data/posttrain/science-benchmark-catalog-20261205-v1",
+  "science_sources": [
+    "data/posttrain/science-prepared-20261205-v3"
+  ],
+  "scope": "New candidate screening from COMPLETE original global pool plus qualified science outputs. Consume complete family hold ledger and raw scientific split fences including dropped teachers, all15 benchmark references and original RL/code contracts. Science100000 row cap is a screening cap, NOT an assistant-target-token recipe or final training release. Strict conservative holds retained including short-stem review; no automatic complement release. Independent selected-pool all15/contract/near-component, actual token-language-task-length recipe,32K replay,reencoding/pack and GPU gates remain required.",
+  "seed": 20261204,
+  "sft_train_source_caps": {
+    "alpaca_zh": 45000,
+    "belle_zh": 100000,
+    "infinity": 80000,
+    "infinity_core": 200000,
+    "infinity_gen": 250000,
+    "longwriter": 6000,
+    "open_science_reasoning_2": 100000,
+    "opencoder": 200000,
+    "openr1_math": 60000,
+    "openthoughts": 90000,
+    "smoltalk": 350000,
+    "ultrachat": 150000
+  },
+  "short_sft_context_tokens": 8192,
+  "source_priority": {
+    "alpaca_zh": 40,
+    "belle_zh": 60,
+    "infinity": 45,
+    "infinity_core": 40,
+    "infinity_gen": 35,
+    "longwriter": 40,
+    "open_science_reasoning_2": 25,
+    "opencoder": 30,
+    "openr1_math": 10,
+    "openthoughts": 20,
+    "smoltalk": 40,
+    "ultrachat": 50
+  },
+  "tokenizer": "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json"
+}

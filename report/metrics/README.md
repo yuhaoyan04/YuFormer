@@ -60,6 +60,9 @@
 - [基准题干长度与命中集中度审查（非污染率）](science_benchmark_reference_specificity_20261206_v1.json)。
 - [完整题族待审ledger CPU控制（独立core）](posttrain_family_review_ledger_cpu_20261206_v1.json)。
 - [全量基准/原参考/组件题族待审ledger实际终态](posttrain_family_review_ledger_full_20261206_v1.json)。
+- [题族政策消费/完整原始split控制（已包含新selector资格）](posttrain_family_policy_cpu_20261206_v1.json)。
+- [新全池selector联合CPU控制（含政策子集，非实际全量）](posttrain_family_curation_cpu_20261206_v3.json)。
+- [真实8条科学源新政策/全15类/schema/重编码接口canary](posttrain_real_family_curation_prefix_20261206_v1.json)。
 - [命中后预算漏计的真实合成反例（预期失败）](benchmark_known_match_budget_negative_20261206_v1.json)。
 - [历史0budget结果的闭合overlay重算边界](benchmark_budget_counter_scope_20261206_v1.json)。
 - [有界科学Parquet读取CPU控制（包含主套件）](science_parquet_reader_cpu_controls_20261205_v1.json)。

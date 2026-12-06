@@ -1,0 +1,17 @@
+# 消费完整题族政策的新全池筛选
+
+`tools/curate_posttrain_with_family_policy.py`在独立新文件中继承已资格化的旧selector（原SHA7674c39cbd9162e39ae129243a3f0e52429de63c831e850fce0a70890675f9f0）。旧脚本与全部共享sft/src字节保留，不改历史证明。新配置`posttrain_curation_v4.json`复用原完整global、RL完整保留题、代码奖励源、原source cap与seed；新增完整科学源、all15参考及已闭合的题族待审ledger。
+
+`tools/posttrain_family_policy.py`只读绑定ledger、完整canonical原参考索引与实际controller结果SHA，核对旧curation的global_pool_status_sha256。新消费者必须从完整旧global重筛，不能将旧选中V3当原始池。候选经现有curate_record后、进入选择表前消费family holds；已review/drop的源记录绝不promote，普通坏teacher不新增另一条好teacher的族级hold。未命中只表示`NO_HOLD_UNDER_BOUND_POLICY_NOT_RELEASE`，不是质量或数据release。
+
+原始science的全部1600812条reference均先为canonical family保留最大split（test优先于validation优先于train），包括1756条teacher被drop的原始题面。这样旧train候选若与被drop的held-out题面canonical同族，仍须移到held-out。原global的全部输入及代码reward变体也继续进入旧family/split/risk逻辑，不能先删review数据再推导隔离边界。
+
+两套reference index复用原已资格工具，要求实际all15来源齐备；原资产/目录/roster/代码契约不换定义。逐文件流式校验SHA/行数/8MiB行界，原输出与本地scratch分离、拒绝symlink/输入覆盖和网络SQLite scratch；CUDA隐藏/nice15及原raw16/effective32GiB守卫保留。配置与输入绑定至终点，异常写失败终态，不把残缺目录当完成。实际内存边界还须真实接口及全量运行验证。
+
+当前21项CPU控制2.00秒通过，含18政策子集与3联合测试：完整原池/新增source、ledger消费、RL保留题、drop teacher held-out别名、选中JSON schema与逐条SFT重编码、配置漂移拒绝/失败终态、未完成source拒绝。早期独立18项、v2同21项不再次累加。v1动态import收集失败已保留并修复，当前v3资格覆盖真实schema与编码断言。见[当前资格](../../report/metrics/posttrain_family_curation_cpu_20261206_v3.json)。
+
+科学source100000条train cap是候选筛选上限，priority25保留原数学/已有reasoning优先策略；它不是assistant目标token配方，未确定中文/任务/长度目标或32K短replay，也不签发pack/GPU准入。必须等真实8条完整接口canary后再启动新的完整筛选attempt，并独立重审新选中数据的all15/契约/family holds/raw split/near/目标token与重编码pack。生产pretrain全部保护与半日复核不变。
+
+真实接口现已通过：原始前8条source绑定完整all15参考、RL roster及ledger，逐条schema/完整重编码/assistant labels/raw canonical一致，7candidate/1review保持未提升，进程RSS高水1668669440 bytes。仅8条，不代表整池语义质量或吞吐。见[真实接口](../../report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json)。
+
+完整V4于04:32:14UTC实际启动，父controller/子828132(startticks1174128964)预计处理6683957条旧完整global+code+science输入。状态data/posttrain/curated-20261206-v4.controller.json及curation_status.json；启动回执不是终态，真实退出/完整计数/输入SHA和父PASS须共同对齐。完成后仍独立审计与配方/pack；不启动GPU后训练。

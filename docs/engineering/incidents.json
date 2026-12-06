@@ -1473,6 +1473,22 @@
         "report/metrics/science_benchmark_reference_specificity_20261206_v1.json",
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md"
       ]
+    },
+    {
+      "id": "P054",
+      "stage": "family_policy_curation_entrypoint",
+      "title": "新selector动态导入缺tools路径导致资格收集中止",
+      "status": "FIXED_21_CPU_CONTROLS_AND_REAL8_CANARY_PASS_FULL_CURATION_RUNNING_NOT_RELEASED",
+      "root_cause": "只加sft/src，importlib加载与CLI脚本目录语义不同，找不到posttrain_family_policy。",
+      "action": "新selector显式加tools路径；旧selector/共享源码保留。失败v1/源码/日志保存，v3新增独立schema和SFT完整重编码断言。",
+      "validation": "当前21项2.00s，含18政策子集不重复加；actual8条schema/重编码/raw canonical一致，7candidate/1review不提升，RSS高水1668669440bytes。6683957条完整V4仅启动未终态。",
+      "reusable_rule": "CLI、动态导入、真实小接口、整池与独立release各自验证并保留实际终态。",
+      "evidence": [
+        "sft/docs/FAMILY_POLICY_CURATION_20261206.md",
+        "report/metrics/posttrain_family_curation_cpu_20261206_v1.json",
+        "report/metrics/posttrain_family_curation_cpu_20261206_v3.json",
+        "report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

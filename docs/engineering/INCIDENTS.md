@@ -836,3 +836,16 @@ P048完整范围跟进（2026-12-06T03:40UTC）：全原13类+GPQA/HLE实际1599
 动作：公开只记录hash/长度/来源/计数，不输出原题、答案或teacher。明确111094是review规则命中而非真实污染或错误率；不为降低计数临时改阈值。当前数据足够可先显式排除全部待审族，若后续希望恢复，须先补题干+选项/上下文契约、短题匹配特异性合成与真实对照，再独立重扫新选中集。该风险不影响pretrain原始数据/运行，不把source候选原标记当最终release。
 
 证据：[引用性质](../../report/metrics/science_benchmark_reference_specificity_20261206_v1.json)、[策略边界](../../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。
+
+
+## P054 新selector动态导入路径漏tools目录
+
+新selector第一次联合资格在pytest收集阶段报ModuleNotFoundError: posttrain_family_policy，尚未执行数据筛选。CLI通常自带脚本目录，但importlib从仓库根加载新脚本时没有tools搜索路径；只加入sft/src不足。旧源码/收集错误日志/失败资格保留，不把0项实际执行当通过。
+
+修复新脚本显式加入自己的tools目录，未修改旧selector或共享sft/src，也不靠测试启动器补PYTHONPATH掩盖。v2的21项通过1.99秒；v3进一步独立断言选中JSON schema和全部SFT重编码，仍21项2.00秒（18政策子集+3联合，不重复累计）。真实8条原始source接口后续通过：原7candidate/1review保持7candidate/1review，8条schema、完整输入/assistant labels及raw canonical身份全部对齐，进程VmHWM1668669440 bytes。源/配置/资格从真实canary至V4全池终态冻结。
+
+新V4于2026-12-06T04:32:14UTC启动，完整原global/code输入加science合计预计6683957条处理，子828132/startticks1174128964，只有运行前置检查回执，尚未整池终态或数据release。所有原始science参考先保留最大split，包括drop teacher；选样前消费203262族holds、原RL/代码reward契约。science100000行cap仅筛选上限，仍需独立实际选中all15/contract/family/raw split/near/目标token配方与pack，不能用接口PASS跳过整池验证。
+
+可复用规则：新入口同时测试CLI与importlib/库调用的真实依赖搜索路径；合成流程、真实小接口、完整数据任务及独立release分别绑定来源和终态。
+
+证据：[收集失败](../../report/metrics/posttrain_family_curation_cpu_20261206_v1.json)、[当前21项](../../report/metrics/posttrain_family_curation_cpu_20261206_v3.json)、[真实8条](../../report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json)、[新筛选设计](../../sft/docs/FAMILY_POLICY_CURATION_20261206.md)。
