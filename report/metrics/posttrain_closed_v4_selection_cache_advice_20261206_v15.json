@@ -1,0 +1,125 @@
+{
+  "checked_at": "2026-12-06T13:57:58.980047+00:00",
+  "excluded_active_and_planned_inputs_count": 510,
+  "file": "/opt/yuformer-posttrain-scratch/curated-20261206-v4/candidate_selection.sqlite",
+  "file_bytes": 74512543744,
+  "file_sha256": "f842c32f56186eba9ce44ba06204513109cbb6df4a146d6e4d5c1e8b24e8bb7d",
+  "file_stat_unchanged": true,
+  "helper_sha256": "1caceab99092647bb01da8f4bf94442c2d8557c31ad703f2f1267f0eb2c6964c",
+  "lane_observations": [
+    {
+      "memory_admission": {
+        "admitted": false,
+        "clean_inactive_file_bytes": 226128089088,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 31981633536,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 14801764352,
+        "under_oom": false,
+        "usage_bytes": 1935198232576,
+        "version": 1
+      },
+      "path": "v4-contract-family-audits-20261206-v2",
+      "stages": {},
+      "status": "WAITING_FOR_MEMORY_ADMISSION"
+    },
+    {
+      "memory_admission": {
+        "admitted": false,
+        "clean_inactive_file_bytes": 226128396288,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 31776182272,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 14596313088,
+        "under_oom": false,
+        "usage_bytes": 1935403683840,
+        "version": 1
+      },
+      "path": "v4-all15-selected-audit-20261206-v2",
+      "stages": {},
+      "status": "WAITING_FOR_DEPENDENCIES"
+    },
+    {
+      "memory_admission": {
+        "admitted": false,
+        "clean_inactive_file_bytes": 226129195008,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 31971831808,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 14791962624,
+        "under_oom": false,
+        "usage_bytes": 1935208034304,
+        "version": 1
+      },
+      "path": "v4-near-components-20261206-v1",
+      "stages": {},
+      "status": "WAITING_FOR_DEPENDENCIES"
+    },
+    {
+      "memory_admission": {
+        "admitted": false,
+        "clean_inactive_file_bytes": 226129195008,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 31971782656,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 14791913472,
+        "under_oom": false,
+        "usage_bytes": 1935208083456,
+        "version": 1
+      },
+      "path": "v4-supervision-accounting-20261206-v1",
+      "stages": {},
+      "status": "WAITING_FOR_DEPENDENCIES"
+    }
+  ],
+  "launch_receipt_sha256": "5aab2fe65df152dccd9ce0adb5fa10c1c560d66022756a3919288238418b5c80",
+  "memory_after": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 193168044032,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 95261847552,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 78081978368,
+    "under_oom": false,
+    "usage_bytes": 1871918018560,
+    "version": 1
+  },
+  "memory_before_advice": {
+    "admitted": false,
+    "clean_inactive_file_bytes": 223791513600,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 19493277696,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 2313408512,
+    "under_oom": false,
+    "usage_bytes": 1947686588416,
+    "version": 1
+  },
+  "memory_before_hash": {
+    "admitted": false,
+    "clean_inactive_file_bytes": 226130644992,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 31772475392,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 14592606208,
+    "under_oom": false,
+    "usage_bytes": 1935407390720,
+    "version": 1
+  },
+  "protected_inputs": 391,
+  "qualified_consumer_sources": {
+    "sft/scripts/audit_curated_candidates.py": "e7f88d4308e8426eb485ba2b914adf680d171aeb46d8ee0443398850122c7090",
+    "tools/audit_all_posttrain_benchmarks.py": "5a32c3d723718df5efc9ecf464cba6ebd41d90804a9688f51cce0623ec26fdf6",
+    "tools/audit_curated_all_benchmarks.py": "d011371bad777ab7d9decee4662f0cdfa4ccd686036076ec12c39da0cdbb0005",
+    "tools/audit_selected_family_policy.py": "79f67acd1bb577d847b1e73cd017a65000e8d53293e1ec8ebe03f080c28f7dd3",
+    "tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+    "tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+    "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823"
+  },
+  "resident_bytes_after": 0,
+  "resident_bytes_before": 74512543744,
+  "scope": "Bounded maintenance after actual complete V4 selector and controller exit0. Original contract audit waiting for raw16/effective32GiB admission, no worker. Selector-only scratch database is not an independent audit input; all output JSONLs/full original inputs/canonical/hold/code databases excluded. No fd/maps/sidecar/alias/protected inode; whole-file streaming SHA established immediately before advice, stat retained. Unlike published source DB, producer has no manifest digest for this private scratch database: this SHA establishes the stable maintenance identity, not semantic or release qualification. Single-file fsync+DONTNEED only; no bytes deleted, active/pretrain cache, system drop_caches, signals, guard relaxation or post-advice rehash. Cgroup deltas include concurrent work.",
+  "source_controller_sha256": "4467198809bd462d45404513d3f737b1df540b9b4b291f444cb72e96d0c126bb",
+  "source_status_sha256": "6752844854414156d28194a5ed099819cdf811ec2f4252fc39a077dafd80da02",
+  "status": "COMPLETED_OWNED_CLOSED_V4_SELECTION_CACHE_ADVICE_FILES_RETAINED"
+}

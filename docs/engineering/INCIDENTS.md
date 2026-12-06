@@ -876,3 +876,18 @@ P055源码可复现性：原checker及两条旧反例已从资格capsule按精�
 半日独立解读（2026-12-06T12:46:26.033604+00:00）：本次运行复核PASS，168580步/707075768320labels（73.176978%），同c5bc attempt/sourceAF54、4K stable、原source/config/环境/游标未变。674份原生结构/完整控制验收及16860个实际LR标量重新检查通过，不是新全浮点finite扫描。训练单batch loss2.3062较上次不同，不用不同batch端点判断能力退化。固定九域宏CE164000→166000→168000为2.222387552→2.220750093→2.218900442；相对164000所有九域端点降低（宏CE-0.156908%，multilingual-0.614775%，academic-0.066013%，中文-0.086817%）。books在166000单点2.533056259仍高于164000的2.532018185，168000降至2.531390905；不能说每域所有点单调改善。此前多语言/academic回升事实保留，P018未知根因仍OPEN，未改LR/配方/质量阈值，不把后续降低称作因果修复。exp宏CE=9.197212437为九域PPL几何平均，非token加权corpus PPL；每域64样本无逐文档CI，P019最终/公开能力仍OPEN。八卡98–99%/59–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未扩大，failcnt历史4未增。90%duty预测总30.510653天、剩余9.412215天，ETA2026-12-15T22:39:40.152043+00:00，包含尚未实际完成16K/64K，非工期保证。没有新增域回退，不重复运行粗域census；旧census160000–164000不外推新窗口。机器证据SHA a1b0aaca4a652bc50cb340aa01250519214baf7140d70f9d9b6b607a83e901fb。
 
 证据：[本次半日复核](../../report/PRETRAIN_HALF_DAY_REVIEW_20261206T1246.md)。下一完整检查2026-12-07T00:46:12.619001UTC；后训练CPU数据准备继续，GPU后训练未准入。
+
+
+P031后续（2026-12-06 V4整池结束后的原内存准入）：6683957输入实际完成、90输出1634598条后，契约审计等待原raw16GiB/effective32GiB门槛，未启动worker，under_oom=false。producer/controller均exit0，独立审计从原完整输入/选中JSONL重建，不消费selector私有candidate_selection.sqlite；核对launch PID/ticks/argv、终态result SHA、保护391 inode及无FD/maps/sidecar/别名后，对74512543744-byte已闭合自有scratch建立完整SHA、fsync+DONTNEED，驻留74512543744→0，stat/文件保留。原producer未为该内部scratch发布manifest摘要，此次SHA仅建立维护时稳定身份，不冒充数据独立审计。raw/effective随后78081978368/95261847552 bytes，原门槛恢复，实际契约worker843976/startticks1177526100于13:58:25UTC启动；未删除字节、未改阈值、未动PT/活跃源缓存或发系统drop_caches。cgroup差额含并发，缓存非泄漏/OOM因果证书。
+
+证据：[v15缓存建议](../../report/metrics/posttrain_closed_v4_selection_cache_advice_20261206_v15.json)、[实际筛选终态](../../report/metrics/posttrain_family_curation_full_20261206_v4.json)。
+
+## P056 缓存维护helper误以为终态controller包含启动命令
+
+首次v14 helper从已结束的V4 controller读取command，真实marker没有该字段而KeyError退出。完整argv在独立curated-20261206-v4.process.json launch receipt；helper复用了此前source-controller的字段假设，没有先检查本次回执结构。失败发生在目标closed_index/完整SHA/fsync/fadvise之前，未执行缓存建议或修改字节，也未修改原producer、等待队列或PT。
+
+保留原helper精确SHA与失败capsule/回执，新v15 helper绑定launch child PID/startticks、资格与真实canary摘要、launcher SHA及终态result SHA后再提取scratch；随后实际单文件维护成功，原守卫重新准入契约worker。此处是实际辅助脚本重试验证，未改训练算法或宣称新增核心测试。
+
+可复用规则：launch receipt、progress heartbeat和terminal admission分别消费真实schema，不能因为同为JSON就互换字段；先绑定身份与结果再使用路径。故障在预检退出也要记录，不能把此前成功流程的回执结构继承到新控制器。
+
+证据：[v14预检失败](../../report/metrics/posttrain_cache_helper_preflight_failure_20261206_v14.json)、[新v15实际执行](../../report/metrics/posttrain_closed_v4_selection_cache_advice_20261206_v15.json)。

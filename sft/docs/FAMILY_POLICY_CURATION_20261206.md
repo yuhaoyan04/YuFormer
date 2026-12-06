@@ -15,3 +15,8 @@
 真实接口现已通过：原始前8条source绑定完整all15参考、RL roster及ledger，逐条schema/完整重编码/assistant labels/raw canonical一致，7candidate/1review保持未提升，进程RSS高水1668669440 bytes。仅8条，不代表整池语义质量或吞吐。见[真实接口](../../report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json)。
 
 完整V4于04:32:14UTC实际启动，父controller/子828132(startticks1174128964)预计处理6683957条旧完整global+code+science输入。状态data/posttrain/curated-20261206-v4.controller.json及curation_status.json；启动回执不是终态，真实退出/完整计数/输入SHA和父PASS须共同对齐。完成后仍独立审计与配方/pack；不启动GPU后训练。
+
+
+实际终态2026-12-06T13:23UTC：完整6683957输入处理、policy.rows6683957、原始science参考1600812/不可保留0，producer/controller exit0。选中1634598条/90分片/14670097096 bytes；SFT train1605665/validation5506/test5504，RL train17583/validation132/test208。政策hold218257行、原candidate→review106515；science train100000行cap耗满，但仍非监督目标token配方。源candidate6254567/review429390是处理事件，不是最终选中行数。完整轻量manifest见[实际终态](../../report/metrics/posttrain_family_curation_full_20261206_v4.json)。
+
+原内存守卫暂缓契约worker后，确认私有selector SQLite已不被独立审计消费且producer/controller真实退出，v15单文件缓存建议恢复准入；v14辅助脚本字段KeyError及修正都保留（P056）。13:58实际契约审计开始；新全池source/payload/family/all15/near/profile/目标token配方/pack/GPU资格仍独立，不能继承筛选终态为数据release。

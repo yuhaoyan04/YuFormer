@@ -136,6 +136,8 @@ def main(args):
     selected_family_actual=snapshot('curated-v4-family-audit-20261206-v1/family_audit_status.json')
     selected_all15_actual=snapshot('curated-v4-all15-audit-20261206-v1/all_reference_selected_status.json')
     closed_published_science_advice=snapshot('qualifications/closed-published-science-cache-advice-20261206-v13.json')
+    closed_v4_selection_advice=snapshot('qualifications/closed-v4-selection-cache-advice-20261206-v15.json')
+    cache_helper_preflight_failure=snapshot('qualifications/cache-v14-preflight-keyerror-20261206-v1.json')
     review_stage_controls=snapshot('qualifications/posttrain-review-stage-controls-20261206-v1.json')
     new_near_component_lane=snapshot('v4-near-components-20261206-v1/controller_status.json')
     new_supervision_lane=snapshot('v4-supervision-accounting-20261206-v1/controller_status.json')
@@ -231,6 +233,7 @@ def main(args):
         'postaudit_review_stage_cpu_controls':review_stage_controls,
         'v4_near_component_lane':new_near_component_lane,'v4_supervision_lane':new_supervision_lane,
         'v4_near_actual':new_near_actual,'v4_component_actual':new_components_actual,'v4_supervision_actual':new_supervision_actual,
+        'closed_v4_selection_cache_advice':closed_v4_selection_advice,'cache_helper_preflight_failure':cache_helper_preflight_failure,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -367,6 +370,7 @@ def main(args):
     if family_curation_controls:lines += ['',f"新完整池selector当前{family_curation_controls['passed']}项/{family_curation_controls['pytest_seconds']}秒CPU控制，含18政策消费/原始split子集及3完整联合流程，不重复累加为core或独立18项。验证选样前消费ledger、RL保留题、被drop的teacher原始held-out别名、实际schema/重编码与配置变化失败终态。v1 importlib收集失败保留，v2/v3通过；新science100000行是筛选cap，不是目标token训练配方或release。见[新筛选闭包](../sft/docs/FAMILY_POLICY_CURATION_20261206.md)。"]
     if family_curation_real_prefix:lines += ['',f"真实新筛选接口canary：{family_curation_real_prefix['status']}，{family_curation_real_prefix.get('checked_at')}，{json.dumps(family_curation_real_prefix.get('counts',{}),sort_keys=True)}，完整重编码/schema/raw canonical身份对齐；仅8条接口，不继承为整池筛选或最终质量。"]
     if family_curation_controller:lines += ['',f"实际新V4全池筛选：{family_curation_controller['status']}，{family_curation_controller.get('updated_at')}，计数{json.dumps(family_curation_controller.get('counts',{}),sort_keys=True)}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。"]
+    if family_curation_current and family_curation_current['status']=='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':lines += ['',f"V4已实际完整处理{family_curation_current['counts']['processed']}输入、输出{sum(v['rows'] for v in family_curation_current['outputs'].values())}条/{len(family_curation_current['outputs'])}分片；全raw参考split={json.dumps(family_curation_current['raw_science_split_fences'],sort_keys=True)}，政策消费={json.dumps(family_curation_current['family_policy_applied'],sort_keys=True)}。这是筛选终态，不继承为独立契约/来源消息/全15/near/配方/pack或GPU PASS。"]
     if selected_family_controls and selected_all15_controls and selected_stage_controls:lines += ['',f"新独立审计控制分别{selected_family_controls['passed']}项/{selected_family_controls['pytest_seconds']}秒（源哈希+规范消息/不可变归属、全输入split/族隔离）、{selected_all15_controls['passed']}项/{selected_all15_controls['pytest_seconds']}秒（全15入口及严格零review）、{selected_stage_controls['passed']}项/{selected_stage_controls['pytest_seconds']}秒（隔离调度/owner/源/零计数）。不累加为core能力，旧24/10项是新版29/12项子集。P055原checker的回答/许可改写漏检已实际合成复现，旧等待父主动退出且无audit worker；修复后v2运行队列重新绑定。先契约审计，随后两路并行family和all15；最多两项重CPU任务，CPU/nice15/CUDA隐藏及原内存门槛。见[独立审计链](../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。"]
     if selected_fidelity_negative:lines += ['',f"P055负对照：{selected_fidelity_negative['status']}，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。"]
     if review_stage_controls:lines += ['',f"后续只读诊断调度{review_stage_controls['passed']}项/{review_stage_controls['pytest_seconds']}秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。"]
@@ -374,6 +378,8 @@ def main(args):
     if selected_contract_family_lane:lines += ['',f"契约→family独立审计控制器：{selected_contract_family_lane['status']}，{selected_contract_family_lane.get('updated_at')}，当前{selected_contract_family_lane.get('current_stage')}；真实阶段记录{json.dumps(selected_contract_family_lane.get('stages',{}),sort_keys=True)}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。"]
     if selected_all15_lane:lines += ['',f"选中集全15独立审计控制器：{selected_all15_lane['status']}，{selected_all15_lane.get('updated_at')}；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。"]
     if closed_published_science_advice:lines += ['',f"一次新测试入口在原内存门槛前拒绝，未启动pytest。真实SQL canary退出后，科学源已发布DB不在活跃/排队SQL输入集、无FD/maps/sidecar/保护inode，完整SHA核验后只对该闭合文件fsync+DONTNEED：驻留{closed_published_science_advice['resident_bytes_before']}→{closed_published_science_advice['resident_bytes_after']} bytes，文件/stat保留。原准入恢复；此处不同于旧local clone操作，未触及正在读取的source JSONL或pretrain缓存，cgroup变化含并发影响。"]
+    if closed_v4_selection_advice:lines += ['',f"V4筛选实际退出后，下一契约worker被原内存守卫暂缓；确认独立审计从完整源及选中JSONL重建、不读selector私有SQLite后，仅对该已闭合文件完整SHA及单文件缓存建议，驻留{closed_v4_selection_advice['resident_bytes_before']}→{closed_v4_selection_advice['resident_bytes_after']} bytes，stat与文件保留。其SHA是维护时稳定身份，原producer没有该私有scratch的manifest摘要；不称原数据语义/内容已独立合格。原门槛不变，不触及生产或活跃输入缓存。"]
+    if cache_helper_preflight_failure:lines += ['',"P056：首次缓存维护helper假设终态controller含command，实际argv在独立launch receipt，KeyError在目标哈希/fsync/缓存建议前退出。保留失败helper与回执，新v15绑定launch PID/ticks、资格、launcher及终态result SHA后才使用路径。无训练/文件内容修改，不隐藏辅助脚本失败。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

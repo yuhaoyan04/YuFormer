@@ -1527,6 +1527,21 @@
         "report/metrics/posttrain_selected_family_audit_cpu_20261206_v2.json",
         "sft/docs/SELECTED_AUDIT_CHAIN_20261206.md"
       ]
+    },
+    {
+      "id": "P056",
+      "stage": "operations",
+      "title": "维护helper混用终态controller与launch回执字段",
+      "status": "FIXED_AUXILIARY_PREFLIGHT_AND_ACTUAL_RETRY_COMPLETED",
+      "symptom": "v14维护脚本KeyError: command，目标完整SHA/fsync/fadvise前退出，无缓存建议或文件内容修改。",
+      "root_cause": "错误继承另一source controller的schema，实际V4 argv在独立process launch receipt。",
+      "action": "原helper/失败回执保留，独立v15绑定launch PID/ticks、资格/canary/launcher及终态result SHA后提取scratch路径。",
+      "validation": "实际v15单文件缓存建议74512543744→0 bytes，stat/文件保留；原内存守卫重新准入843976契约worker。非新增core算法或GPU资格。",
+      "reusable_rule": "不同控制器JSON角色分别验证，不能混用launch/progress/terminal字段；身份/result先绑定，失败预检也留证据。",
+      "evidence": [
+        "report/metrics/posttrain_cache_helper_preflight_failure_20261206_v14.json",
+        "report/metrics/posttrain_closed_v4_selection_cache_advice_20261206_v15.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

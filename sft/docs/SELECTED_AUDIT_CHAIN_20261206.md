@@ -24,3 +24,6 @@ P055修复：旧checker只验证输入SHA回指存在，未证明选中消息/�
 新29项覆盖两旧反例、cohort单独改写拒绝、合法thinking canonical化与RL换行不得静默变化，旧24项不再重复计数；闭包重新验证12项/15项。06:35 v2运行队列重新启动并仍在等真实V4完成，原canonical config路径更新新资格与68项bound_files，旧配置字节存data/posttrain/source_snapshots/selected-fidelity-queued-controllers-20261206-v1。控制器v2不是实际新选中整池审计已通过，所有source/config/资格闭包继续冻结。
 
 P055旧源码与原两条反例的历史版本：`7dc38ecf53fd787084b18c782e6ce6ceddf9adaf`，与失败资格的SHA一致；最终修复提交将以它为父，从而在Git历史复现问题并保持当前实现唯一。此捕获使用独立Git index，未改变任何活跃工作树源码。
+
+
+2026-12-06T13:59更新：V4已真实6683957整池结束，1634598选中/90分片。原raw16/effective32GiB守卫曾让契约队列等待，selector私有SQLite在producer/controller结束且确认不为任何独立审计输入后，仅单文件缓存建议恢复原准入（P031 v15）；未改source/队列/阈值。实际契约worker843976/startticks1177526100于13:58启动，其余family/all15及两个只读诊断lane继续等待依赖。筛选完整不是独立审计PASS。

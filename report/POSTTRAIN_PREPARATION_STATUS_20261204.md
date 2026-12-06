@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-06T12:49:43.800597+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T14:01:25.795300+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -188,7 +188,9 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 
 真实新筛选接口canary：PASS_REAL_EIGHT_SOURCE_RECORD_FAMILY_CURATION_SCHEMA_REENCODING_CANARY_NOT_FULL_CURATION，2026-12-06T04:18:09.432006+00:00，{"curated_candidate": 7, "curated_review": 1, "family_held": 0, "original_candidate": 7, "original_review": 1, "records": 8}，完整重编码/schema/raw canonical身份对齐；仅8条接口，不继承为整池筛选或最终质量。
 
-实际新V4全池筛选：RUNNING_FULL_FAMILY_CURATION_NOT_RELEASED，2026-12-06T12:49:41.195896+00:00，计数{"decision_candidate": 6178519, "decision_review": 410481, "processed": 6589000, "same_canonical_question_variants": 209654}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。
+实际新V4全池筛选：PASS_FULL_FAMILY_CURATION_CANDIDATE_NOT_TRAINING_RELEASE，2026-12-06T13:23:36.611356+00:00，计数{"code_reward_conflict_families": 452, "decision_candidate": 6254567, "decision_review": 429390, "family_risk_quarantined": 432, "heldout_bounded_subsample": 101689, "processed": 6683957, "same_canonical_question_variants": 209735, "selected_rl_test": 208, "selected_rl_train": 17583, "selected_rl_validation": 132, "selected_sft_test": 5504, "selected_sft_train": 1605665, "selected_sft_validation": 5506, "unselected_by_source_cap": 4308113}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。
+
+V4已实际完整处理6683957输入、输出1634598条/90分片；全raw参考split={"raw_reference_rows": 1600812, "unreservable_rows": 0}，政策消费={"candidate_to_review": 106515, "held_rows": 218257, "rows": 6683957}。这是筛选终态，不继承为独立契约/来源消息/全15/near/配方/pack或GPU PASS。
 
 新独立审计控制分别29项/11.39秒（源哈希+规范消息/不可变归属、全输入split/族隔离）、12项/0.27秒（全15入口及严格零review）、15项/0.54秒（隔离调度/owner/源/零计数）。不累加为core能力，旧24/10项是新版29/12项子集。P055原checker的回答/许可改写漏检已实际合成复现，旧等待父主动退出且无audit worker；修复后v2运行队列重新绑定。先契约审计，随后两路并行family和all15；最多两项重CPU任务，CPU/nice15/CUDA隐藏及原内存门槛。见[独立审计链](../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。
 
@@ -196,12 +198,16 @@ P055负对照：EXPECTED_SELECTED_FIDELITY_COUNTEREXAMPLES_REPRODUCED，旧check
 
 后续只读诊断调度16项/0.59秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。
 
-V4新诊断队列：near/component=WAITING_FOR_DEPENDENCIES（2026-12-06T12:48:43.898469+00:00）；supervision=WAITING_FOR_DEPENDENCIES（2026-12-06T12:48:43.897805+00:00）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。
+V4新诊断队列：near/component=WAITING_FOR_DEPENDENCIES（2026-12-06T14:01:07.413858+00:00）；supervision=WAITING_FOR_DEPENDENCIES（2026-12-06T14:01:07.415136+00:00）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。
 
-契约→family独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T12:49:06.971021+00:00，当前v4_contract；真实阶段记录{}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。
+契约→family独立审计控制器：RUNNING_CPU_CANDIDATE_STAGE，2026-12-06T14:00:26.575547+00:00，当前v4_contract；真实阶段记录{"v4_contract": {"command": ["/opt/yuformer-torchtitan/bin/python", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/audit_curated_candidates.py", "--corpus", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v4", "--roster", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/question-reservations-20261204-v2", "--schema", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/schemas/posttrain_curated.schema.json", "--tokenizer", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json", "--out", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v4.contract-audit.json", "--scratch", "/opt/yuformer-posttrain-scratch/v4-selected-audits-20261206-v2/contract"], "dependency_sha256": {"/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v4.controller.json": "4467198809bd462d45404513d3f737b1df540b9b4b291f444cb72e96d0c126bb", "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v4/curation_status.json": "6752844854414156d28194a5ed099819cdf811ec2f4252fc39a077dafd80da02"}, "log": "data/posttrain/v4-contract-family-audits-20261206-v2/v4_contract.log", "pid": 843976, "process_start_ticks": 1177526100, "started_at": "2026-12-06T13:58:25.987106+00:00", "status": "RUNNING"}}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。
 
-选中集全15独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T12:49:20.908326+00:00；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。
+选中集全15独立审计控制器：WAITING_FOR_DEPENDENCIES，2026-12-06T14:00:40.066769+00:00；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。
 
 一次新测试入口在原内存门槛前拒绝，未启动pytest。真实SQL canary退出后，科学源已发布DB不在活跃/排队SQL输入集、无FD/maps/sidecar/保护inode，完整SHA核验后只对该闭合文件fsync+DONTNEED：驻留44436283392→0 bytes，文件/stat保留。原准入恢复；此处不同于旧local clone操作，未触及正在读取的source JSONL或pretrain缓存，cgroup变化含并发影响。
+
+V4筛选实际退出后，下一契约worker被原内存守卫暂缓；确认独立审计从完整源及选中JSONL重建、不读selector私有SQLite后，仅对该已闭合文件完整SHA及单文件缓存建议，驻留74512543744→0 bytes，stat与文件保留。其SHA是维护时稳定身份，原producer没有该私有scratch的manifest摘要；不称原数据语义/内容已独立合格。原门槛不变，不触及生产或活跃输入缓存。
+
+P056：首次缓存维护helper假设终态controller含command，实际argv在独立launch receipt，KeyError在目标哈希/fsync/缓存建议前退出。保留失败helper与回执，新v15绑定launch PID/ticks、资格、launcher及终态result SHA后才使用路径。无训练/文件内容修改，不隐藏辅助脚本失败。
 
 跨来源全池review控制器：PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。
