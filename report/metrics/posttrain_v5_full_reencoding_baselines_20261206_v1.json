@@ -1,0 +1,77 @@
+{
+  "current_stage": "32k_train",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 191339745280,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 55914676224,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 38734807040,
+    "under_oom": false,
+    "usage_bytes": 1911265189888,
+    "version": 1
+  },
+  "output_root": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1",
+  "pid": 852645,
+  "process_start_ticks": 1179131484,
+  "rss_bytes": 17874944,
+  "scope": "One nice15/CUDA-hidden/OMP1 child at a time; full final-tokenizer encoding and counts. Natural-stage baseline, no final recipe, short replay or GPU release.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5/curation_status.json": "ab95eaa2ed91d895d128cd1bb4a7935a54bc06e38a79369afa46a235c752c8cb",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/posttrain-cpu-tests-20261205-v25.json": "400127d83fea7cfb7e2690654553d5852612deff7735c5693548183ec18cd51e",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/v5-complete-candidate-checks-20261206-v1.json": "451d03d0fad08bcd60852b7e37b72afd0bd8db82b6674420aa8ace3ec21f03c4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/v5-supervision-profile-20261206-v1/supervision_profile_status.json": "8cc1c58017084590b8ab5a80e4429090a37adcbe05060a5f5b73b02af8ad5e80",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/v5_full_reencoding_baselines_20261206_v1.json": "fe2711631225afbbcdbd59f9b0823deca4e0fbca88ae79c281925d8d4ca70599",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/encode_candidate_baselines.py": "9f2ad32c8d294cb3fb5400dd08005f730d3e0ad91396febe2d242fc518839873",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/materialize_curated_packs.py": "96f966df5c246e7d8f822d073ccc7c4c52ef02013b41084c2f543afe62f20ba8",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e"
+  },
+  "stages": {
+    "32k_train": {
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/materialize_curated_packs.py",
+        "--corpus",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5",
+        "--tokenizer",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+        "--stage",
+        "32k",
+        "--split",
+        "train",
+        "--seq-len",
+        "32768",
+        "--alignment-packs",
+        "8",
+        "--out",
+        "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train"
+      ],
+      "observation": {
+        "pid": 852658,
+        "process_start_ticks": 1179131536,
+        "rss_bytes": 569851904,
+        "system_ticks": 311,
+        "user_ticks": 47824
+      },
+      "pid": 852658,
+      "process_start_ticks": 1179131536,
+      "rss_bytes": 12288,
+      "started_at": "2026-12-06T18:26:00.345627+00:00",
+      "status": "RUNNING",
+      "system_ticks": 0,
+      "user_ticks": 0
+    }
+  },
+  "started_at": "2026-12-06T18:26:00.227744+00:00",
+  "status": "RUNNING_CPU_FULL_REENCODING_NOT_TRAINING_RELEASE",
+  "system_ticks": 2,
+  "updated_at": "2026-12-06T18:34:02.287793+00:00",
+  "user_ticks": 9
+}

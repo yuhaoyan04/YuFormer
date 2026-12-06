@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-06T18:30:27.724210+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tools/tests/test_encoding_baseline_supervisor.py",
+    "--tb=short",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/encoding-baseline-supervisor-controls-20261206-v1"
+  ],
+  "log_sha256": "c58f9d31b77c13a2cca4c023ec7b92c976345e046159b1cc1b55dc5d023da766",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 193044471808,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 54015008768,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 36835139584,
+    "under_oom": false,
+    "usage_bytes": 1913164857344,
+    "version": 1
+  },
+  "passed": 9,
+  "returncode": 0,
+  "scope": "Synthetic controller end-to-end receipts exercise count mismatch, >2^31 targets, overlength, exit code, live source drift, RSS limit, upstream pin rejection and immutable attempt. Synthetic receipts never qualify production data.",
+  "source_pins": {
+    "sft/scripts/encode_candidate_baselines.py": "9f2ad32c8d294cb3fb5400dd08005f730d3e0ad91396febe2d242fc518839873",
+    "tools/tests/test_encoding_baseline_supervisor.py": "27ae4878d883e6a02c66b3d1d0946fbbb9df2cf9527b542b4bc383ac0871221a"
+  },
+  "status": "PASS_CPU_ENCODING_BASELINE_SUPERVISOR_CONTROLS"
+}

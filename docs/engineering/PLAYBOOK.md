@@ -28,6 +28,8 @@ Parquet小输出batch不等于小内存。用真实最大row group及完整文�
 
 检查 S+1 causal shift、阶段首末样本、global sample cursor、rank 分片、block permutation 和 resume 后下一批。按实际消费集合审计课程配比，同时约束重复与 held-out 重叠；抽样点查不能冒充全流审计。
 
+后训练行数占比不能替代监督目标权重。先用已审计元数据计算语言/任务/来源/长度联合供给，再全部重新编码对账；一个短样本跨两阶段分配时共享容量，不重复预算和真正重复replay分别声明。连续LP可诊断上界或供给矛盾，但可拆分一条回答，不能当完整记录可行或质量最优证明。完整记录选择与pack后仍需按实际assistant目标窗口重审；超过2^31的计数和游标不能用有符号32位保存。见[实际V5编码与供给](../../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。
+
 ## 模型、吞吐与八卡训练
 
 规模筛查先统一 global batch、真实数据、步骤与评测口径，再比较稳态 P10、显存、重试和质量。GPU utilization 不等于有效 MFU，短时峰值不能替代持续 canary。

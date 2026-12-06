@@ -163,6 +163,10 @@ def main(args):
     v5_components_actual=snapshot('v5-component-review-20261206-v1/component_review_status.json')
     v5_complete_candidate_checks=snapshot('qualifications/v5-complete-candidate-checks-20261206-v1.json')
     v5_target_analysis=snapshot('qualifications/v5-supervision-target-analysis-20261206-v1.json')
+    encoding_baselines=snapshot('v5-full-reencoding-baselines-20261206-v1/controller_status.json')
+    encoding_controls=snapshot('qualifications/encoding-baseline-supervisor-controls-20261206-v1.json')
+    token_bound_controls=snapshot('qualifications/supervision-token-budget-controls-20261206-v1.json')
+    token_supply_bounds=snapshot('qualifications/v5-joint-supervision-supply-bounds-20261206-v1.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -181,7 +185,7 @@ def main(args):
     q=json.loads(args.cpu_qualification.read_text())
     if q['status']!='PASS_CPU_TESTS':raise ValueError('CPU test receipt not PASS')
     if any(sha(ROOT/path)!=digest for path,digest in q['source_pins'].items()):raise ValueError('CPU tests have stale source identity')
-    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill):
+    for receipt in (lexical,auxiliary,supervision,reward_variant_cpu,component_controls,online_stream,zero_infra,stream_unit,group_prefill,encoding_controls,token_bound_controls,token_supply_bounds):
         if receipt and any(sha(ROOT/path)!=digest for path,digest in receipt['source_pins'].items()):
             raise ValueError('auxiliary CPU evidence has stale source identity')
     public={'sampled_at':datetime.now(timezone.utc).isoformat(),'acquisition':acquisitions,'source_workers':sources,
@@ -262,6 +266,10 @@ def main(args):
         'v5_fresh_contract_actual':v5_contract_actual,'v5_profile_actual':v5_profile_actual,
         'v5_graph_recheck_pipeline':v5_graph_pipeline,'v5_near_actual':v5_near_actual,'v5_components_actual':v5_components_actual,
         'v5_complete_candidate_checks':v5_complete_candidate_checks,'v5_supervision_target_analysis':v5_target_analysis,
+        'v5_full_reencoding_natural_baselines':encoding_baselines,
+        'v5_full_reencoding_supervisor_cpu_controls':encoding_controls,
+        'v5_fractional_token_budget_cpu_controls':token_bound_controls,
+        'v5_joint_fractional_token_supply_bounds':token_supply_bounds,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -289,6 +297,19 @@ def main(args):
         public['remaining_gates'].insert(0,'explicit new curation consumes complete family hold ledger; unflagged complement is not a release')
     if not (repaired_audit and repaired_audit['status']=='PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE' and repaired_resolution and repaired_resolution['remaining_old_or_blocked_matches']==0):
         public['remaining_gates'].insert(0,'repaired V3 complete curation/independent contract audit and reward-conflict exclusion')
+    if v5_complete_candidate_checks:
+        public['remaining_gates']=[
+            'whole-record target-token recipe and explicit 32K short-example replay; continuous supply bounds are not an executable recipe',
+            'full final-tokenizer SFT reencoding of every split, independent packed binaries/IDs/targets/window audit and final data release',
+            'content/scientific correctness and verifier quality review beyond the completed declared source/all15/lexical identity checks',
+            'complete actual pretrain 4K WSD/16K/64K capability gates and GPU resource/base-checkpoint handoff',
+            'GPU packed attention forward/backward, full-size BF16 eight-GPU throughput and native distributed SIGKILL resume',
+            'RL GPU online transport/weight synchronization/rollout load/recovery, heldout capability and open P034 grader diagnosis']
+    for name, value in [('posttrain_v5_full_reencoding_baselines_20261206_v1',encoding_baselines),
+                        ('posttrain_encoding_supervisor_cpu_20261206_v1',encoding_controls),
+                        ('posttrain_token_supply_bounds_cpu_20261206_v1',token_bound_controls),
+                        ('posttrain_v5_joint_token_supply_bounds_20261206_v1',token_supply_bounds)]:
+        if value:(ROOT/'report/metrics'/(name+'.json')).write_text(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     target=ROOT/'report/metrics/posttrain_preparation_20261204.json';target.write_text(json.dumps(public,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
     passed=sum(a['completed'] for a in acquisitions);total=sum(a['total'] for a in acquisitions)
     lines=['# 后训练并行准备进度（2026-12-04）','',f"采样时间：{public['sampled_at']}。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。",'',
@@ -416,6 +437,8 @@ def main(args):
         code=next(g for g in v5_target_analysis['grouped_summaries']['task'] if g['value']=='code')
         stages=v5_target_analysis['stage_conditioned_zh_tag_targets']
         lines += ['',f"V5当前SFT train{v5_target_analysis['sft_train_rows']}行/{v5_target_analysis['sft_train_assistant_targets']}assistant目标元数据；zh标签条件{language['assistant_target_share_percent']:.6f}%（8K{stages['8k']['zh_tag_conditioned_target_share_percent']:.6f}%/32K{stages['32k']['zh_tag_conditioned_target_share_percent']:.6f}%）、code标签{code['assistant_target_share_percent']:.6f}%。只是按整条记录标签条件加总，非精确中文/代码token；5%/10%情景不当冻结配方或质量收益。"]
+    if encoding_baselines:lines += ['',f"V5全部SFT重新编码/自然stage基线：{encoding_baselines['status']}，观测{encoding_baselines.get('updated_at')}、当前{encoding_baselines.get('current_stage')}。一个CPU worker，nice15/CUDA隐藏/OMP1、原内存守卫及3GiB RSS上限；真实逐条校验token和assistant目标，六个stage/split顺序执行。已结束阶段{json.dumps({k:v['status'] for k,v in encoding_baselines.get('stages',{}).items()},sort_keys=True)}。8对齐仅为候选资产，不是正式训练batch配方；自然32K未混短回放。"]
+    if token_supply_bounds:lines += ['',f"V5联合监督供给诊断：{json.dumps({r['name']:round(r['maximum_total_assistant_targets'],3) for r in token_supply_bounds['results']},sort_keys=True)}。使用实际train元数据分组、短样本跨两阶段共享不重复供给、每阶段语言/任务及source约束。连续LP可拆开一条对话，故只给数学上界，不证明完整记录可行、科学真伪、精确中文token或质量收益；80/20、25%及各下限均是假设情景，未冻结。见[编码与联合供给](../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。"]
     if selected_fidelity_negative:lines += ['',f"P055负对照：{selected_fidelity_negative['status']}，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。"]
     if review_stage_controls:lines += ['',f"后续只读诊断调度{review_stage_controls['passed']}项/{review_stage_controls['pytest_seconds']}秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。"]
     if new_near_component_lane and new_supervision_lane:lines += ['',f"V4新诊断队列：near/component={new_near_component_lane['status']}（{new_near_component_lane.get('updated_at')}）；supervision={new_supervision_lane['status']}（{new_supervision_lane.get('updated_at')}）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。"]

@@ -82,6 +82,10 @@
 - [V5新鲜完整契约（SFT分层重编码，RL全部提示）](posttrain_v5_fresh_contract_full_20261206_v1.json)。
 - [V5实际剪除后全部监督目标元数据盘点](posttrain_v5_supervision_profile_full_20261206_v1.json)。
 - [V5剪除后目标权重与供给情景（非冻结配方）](posttrain_v5_supervision_target_analysis_20261206_v1.json)。
+- [V5六个stage/split实际全量重新编码基线进度（非最终混合）](posttrain_v5_full_reencoding_baselines_20261206_v1.json)。
+- [全量编码CPU监督器退出/RSS/源码/计数控制](posttrain_encoding_supervisor_cpu_20261206_v1.json)。
+- [联合监督供给连续上界CPU反例（非完整记录配方）](posttrain_token_supply_bounds_cpu_20261206_v1.json)。
+- [V5跨阶段不重复、联合语言/任务/来源供给上界（假设情景）](posttrain_v5_joint_token_supply_bounds_20261206_v1.json)。
 - [V5真实1626453条零关系/零未决组件实测](posttrain_v5_zero_component_full_20261206_v1.json)。
 - [旧审计器回答/许可改写漏检的实际合成反例（预期失败）](selected_family_fidelity_negative_20261206_v1.json)。
 - [新选中集全15类审计入口/严格零review控制（新版含历史子集）](posttrain_curated_all15_wrapper_cpu_20261206_v5.json)。

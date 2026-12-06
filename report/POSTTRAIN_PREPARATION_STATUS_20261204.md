@@ -1,6 +1,6 @@
 # 后训练并行准备进度（2026-12-04）
 
-采样时间：2026-12-06T17:57:48.108583+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T18:34:07.513039+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 逐attempt已校验下载 **265/272** 个资产，约 **35.245 GB**（含重复来源说明文件，不作为全局唯一语料量）。Infinity原attempt的7个401错误保留；新授权attempt已完成7分片+来源说明文件，不回写原INCOMPLETE。
 
@@ -217,6 +217,10 @@ V5剪除后的独立near/组件复扫：PASS_V5_ZERO_REVIEW_GRAPH_RECHECK_NOT_TR
 V5候选完整实测汇总：ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND_ZERO_LEXICAL_CHECKS_NOT_RECIPE_PACK_GPU_RELEASE，2026-12-06T17:46:02.214287+00:00，1626453条/完整剪除8145review成员；独立字节子集、新鲜契约、重盘点、1626453条实际零关系/零未决图均完整结束，两外层进程exit0。配方、全量编码/pack和GPU仍未准入。
 
 V5当前SFT train1597636行/2169058854assistant目标元数据；zh标签条件4.310514%（8K6.005502%/32K0.692068%）、code标签7.346618%。只是按整条记录标签条件加总，非精确中文/代码token；5%/10%情景不当冻结配方或质量收益。
+
+V5全部SFT重新编码/自然stage基线：RUNNING_CPU_FULL_REENCODING_NOT_TRAINING_RELEASE，观测2026-12-06T18:34:02.287793+00:00、当前32k_train。一个CPU worker，nice15/CUDA隐藏/OMP1、原内存守卫及3GiB RSS上限；真实逐条校验token和assistant目标，六个stage/split顺序执行。已结束阶段{"32k_train": "RUNNING"}。8对齐仅为候选资产，不是正式训练batch配方；自然32K未混短回放。
+
+V5联合监督供给诊断：{"natural_pools_no_replay_diagnostic": 2169058854.0, "phase80_20_short25_supply_only_diagnostic": 1737797669.412, "zh10_code15_task_floors_source35_diagnostic": 934975910.0, "zh10_code20_task_floors_source35_diagnostic": 638009750.0}。使用实际train元数据分组、短样本跨两阶段共享不重复供给、每阶段语言/任务及source约束。连续LP可拆开一条对话，故只给数学上界，不证明完整记录可行、科学真伪、精确中文token或质量收益；80/20、25%及各下限均是假设情景，未冻结。见[编码与联合供给](../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。
 
 P055负对照：EXPECTED_SELECTED_FIDELITY_COUNTEREXAMPLES_REPRODUCED，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。
 

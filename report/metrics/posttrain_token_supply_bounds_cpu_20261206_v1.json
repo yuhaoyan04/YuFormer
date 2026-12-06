@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-06T18:29:12.621922+00:00",
+  "diagnostic_launch_memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 192439951360,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 54673764352,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 37493895168,
+    "under_oom": false,
+    "usage_bytes": 1912506101760,
+    "version": 1
+  },
+  "duration_seconds": 0.51,
+  "evidence_scope": "Actual direct exec pytest output, not a separately captured complete log. Memory observation below is before diagnostic solver launch, after these controls; not misrepresented as pre-test admission.",
+  "passed": 14,
+  "returncode": 0,
+  "scope": "Fractional solver capacity/category/phase/leak exclusion and >2^31 integer inputs; no whole-record selector, model or GPU qualification.",
+  "source_pins": {
+    "tools/plan_supervision_token_budget.py": "2f88387696a490499bb72a66ffff90e17a37634d59b9c95ec9c248dba634fd2f",
+    "tools/tests/test_supervision_token_budget.py": "7443f670d47196b0855f222a717a517336e84b8dc52dd76e8012ce2414e7b6e0"
+  },
+  "status": "PASS_FRACTIONAL_TOKEN_SUPPLY_BOUND_CPU_CONTROLS",
+  "stdout_summary": "14 passed in 0.51s"
+}
