@@ -63,6 +63,11 @@
 - [题族政策消费/完整原始split控制（已包含新selector资格）](posttrain_family_policy_cpu_20261206_v1.json)。
 - [新全池selector联合CPU控制（含政策子集，非实际全量）](posttrain_family_curation_cpu_20261206_v3.json)。
 - [真实8条科学源新政策/全15类/schema/重编码接口canary](posttrain_real_family_curation_prefix_20261206_v1.json)。
+- [新选中集来源哈希/全输入split/族隔离独立审计CPU控制](posttrain_selected_family_audit_cpu_20261206_v2.json)。
+- [旧审计器回答/许可改写漏检的实际合成反例（预期失败）](selected_family_fidelity_negative_20261206_v1.json)。
+- [新选中集全15类审计入口/严格零review控制（新版含历史子集）](posttrain_curated_all15_wrapper_cpu_20261206_v3.json)。
+- [两路独立CPU审计调度/源与owner/零计数控制](posttrain_selected_audit_stage_cpu_20261206_v2.json)。
+- [已结束真实SQL消费者后的科学源缓存建议（非生产缓存）](posttrain_closed_published_science_cache_advice_20261206_v13.json)。
 - [命中后预算漏计的真实合成反例（预期失败）](benchmark_known_match_budget_negative_20261206_v1.json)。
 - [历史0budget结果的闭合overlay重算边界](benchmark_budget_counter_scope_20261206_v1.json)。
 - [有界科学Parquet读取CPU控制（包含主套件）](science_parquet_reader_cpu_controls_20261205_v1.json)。

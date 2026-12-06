@@ -125,6 +125,17 @@ def main(args):
     family_curation_real_prefix=snapshot('qualifications/real-family-curation-prefix-20261206-v1.json')
     family_curation_controller=snapshot('curated-20261206-v4.controller.json')
     family_curation_current=snapshot('curated-20261206-v4/curation_status.json')
+    selected_family_controls=snapshot('qualifications/posttrain-selected-family-audit-controls-20261206-v2.json')
+    selected_all15_controls=snapshot('qualifications/posttrain-curated-all15-wrapper-controls-20261206-v3.json')
+    selected_stage_controls=snapshot('qualifications/posttrain-selected-audit-stage-controls-20261206-v2.json')
+    selected_contract_family_lane=snapshot('v4-contract-family-audits-20261206-v2/controller_status.json')
+    selected_all15_lane=snapshot('v4-all15-selected-audit-20261206-v2/controller_status.json')
+    selected_fidelity_negative=snapshot('qualifications/selected-family-fidelity-negative-20261206-v1.json')
+    selected_stopped_waiting_v1=snapshot('qualifications/stop-queued-selected-audits-for-fidelity-20261206-v1.json')
+    selected_contract_actual=snapshot('curated-20261206-v4.contract-audit.json')
+    selected_family_actual=snapshot('curated-v4-family-audit-20261206-v1/family_audit_status.json')
+    selected_all15_actual=snapshot('curated-v4-all15-audit-20261206-v1/all_reference_selected_status.json')
+    closed_published_science_advice=snapshot('qualifications/closed-published-science-cache-advice-20261206-v13.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -205,6 +216,12 @@ def main(args):
         'family_policy_curation_real_prefix':family_curation_real_prefix,
         'family_policy_curation_controller':family_curation_controller,
         'family_policy_curation_actual_attempt':family_curation_current,
+        'selected_family_audit_cpu_controls':selected_family_controls,'selected_all15_audit_cpu_controls':selected_all15_controls,
+        'selected_audit_stage_cpu_controls':selected_stage_controls,
+        'selected_contract_family_audit_lane':selected_contract_family_lane,'selected_all15_audit_lane':selected_all15_lane,
+        'selected_contract_actual':selected_contract_actual,'selected_family_actual':selected_family_actual,
+        'selected_all15_actual':selected_all15_actual,'closed_published_science_cache_advice':closed_published_science_advice,
+        'selected_fidelity_counterexample':selected_fidelity_negative,'selected_old_waiting_audits_stopped_for_fix':selected_stopped_waiting_v1,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -341,6 +358,11 @@ def main(args):
     if family_curation_controls:lines += ['',f"新完整池selector当前{family_curation_controls['passed']}项/{family_curation_controls['pytest_seconds']}秒CPU控制，含18政策消费/原始split子集及3完整联合流程，不重复累加为core或独立18项。验证选样前消费ledger、RL保留题、被drop的teacher原始held-out别名、实际schema/重编码与配置变化失败终态。v1 importlib收集失败保留，v2/v3通过；新science100000行是筛选cap，不是目标token训练配方或release。见[新筛选闭包](../sft/docs/FAMILY_POLICY_CURATION_20261206.md)。"]
     if family_curation_real_prefix:lines += ['',f"真实新筛选接口canary：{family_curation_real_prefix['status']}，{family_curation_real_prefix.get('checked_at')}，{json.dumps(family_curation_real_prefix.get('counts',{}),sort_keys=True)}，完整重编码/schema/raw canonical身份对齐；仅8条接口，不继承为整池筛选或最终质量。"]
     if family_curation_controller:lines += ['',f"实际新V4全池筛选：{family_curation_controller['status']}，{family_curation_controller.get('updated_at')}，计数{json.dumps(family_curation_controller.get('counts',{}),sort_keys=True)}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。"]
+    if selected_family_controls and selected_all15_controls and selected_stage_controls:lines += ['',f"新独立审计控制分别{selected_family_controls['passed']}项/{selected_family_controls['pytest_seconds']}秒（源哈希+规范消息/不可变归属、全输入split/族隔离）、{selected_all15_controls['passed']}项/{selected_all15_controls['pytest_seconds']}秒（全15入口及严格零review）、{selected_stage_controls['passed']}项/{selected_stage_controls['pytest_seconds']}秒（隔离调度/owner/源/零计数）。不累加为core能力，旧24/10项是新版29/12项子集。P055原checker的回答/许可改写漏检已实际合成复现，旧等待父主动退出且无audit worker；修复后v2运行队列重新绑定。先契约审计，随后两路并行family和all15；最多两项重CPU任务，CPU/nice15/CUDA隐藏及原内存门槛。见[独立审计链](../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。"]
+    if selected_fidelity_negative:lines += ['',f"P055负对照：{selected_fidelity_negative['status']}，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。"]
+    if selected_contract_family_lane:lines += ['',f"契约→family独立审计控制器：{selected_contract_family_lane['status']}，{selected_contract_family_lane.get('updated_at')}，当前{selected_contract_family_lane.get('current_stage')}；真实阶段记录{json.dumps(selected_contract_family_lane.get('stages',{}),sort_keys=True)}。等待依赖不是实际审计完成，只有实际退出/结果与源码SHA绑定才可准入。"]
+    if selected_all15_lane:lines += ['',f"选中集全15独立审计控制器：{selected_all15_lane['status']}，{selected_all15_lane.get('updated_at')}；入口和控制器双重要求review/matched/budget全0。计算完成但仍有review的overlay保留并阻塞，未发布数据或GPU。"]
+    if closed_published_science_advice:lines += ['',f"一次新测试入口在原内存门槛前拒绝，未启动pytest。真实SQL canary退出后，科学源已发布DB不在活跃/排队SQL输入集、无FD/maps/sidecar/保护inode，完整SHA核验后只对该闭合文件fsync+DONTNEED：驻留{closed_published_science_advice['resident_bytes_before']}→{closed_published_science_advice['resident_bytes_after']} bytes，文件/stat保留。原准入恢复；此处不同于旧local clone操作，未触及正在读取的source JSONL或pretrain缓存，cgroup变化含并发影响。"]
     if science_cross_pipeline:
         lines += ['', f"跨来源全池review控制器：{science_cross_pipeline['status']}，CPU/nice15/CUDA隐藏；仅当科学源及其控制器真实终态、资格和独立curation审计全部对齐且原内存门槛准入后启动。该阶段不合并新训练集、物化pack或发布GPU。"]
     (ROOT/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('\n'.join(lines)+'\n')

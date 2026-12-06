@@ -1068,6 +1068,23 @@
           "checked_at": "2026-12-04T13:44:05.426385+00:00",
           "evidence": "report/metrics/posttrain_preparation_20261204.json",
           "observation": "curation完成后其18,463,838,208字节本机scratch SQLite缓存使raw余量仅12.15GB，继续保持原门槛。验证worker退出0后仅对该文件fsync+POSIX_FADV_DONTNEED，文件stat不变；cgroup usage1937853763584→1918987018240（含并发影响），failcnt4/oom_kill0不变。独立audit随后启动。不写drop_caches、不触及生产训练mmap。"
+        },
+        {
+          "observed_at": "2026-12-06T05:22:23+00:00",
+          "scope": "all15 selected-audit test admission; tests not started",
+          "raw_headroom_bytes": 16959291392,
+          "effective_headroom_bytes": 34139160576,
+          "shortfall_bytes": 220577792,
+          "under_oom": false,
+          "action": "v13 only closed published science SQLite after final SQL canary and exclusion from actual/planned input graph, whole SHA/no fd/maps/sidecar/protected inode; fsync+DONTNEED",
+          "resident_before_bytes": 44436283392,
+          "resident_after_bytes": 0,
+          "raw_after_bytes": 58785427456,
+          "effective_after_bytes": 75965296640,
+          "files_retained": true,
+          "thresholds_unchanged": true,
+          "cgroup_difference_includes_concurrent_work": true,
+          "evidence": "report/metrics/posttrain_closed_published_science_cache_advice_20261206_v13.json"
         }
       ],
       "follow_up_notes": [
@@ -1488,6 +1505,21 @@
         "report/metrics/posttrain_family_curation_cpu_20261206_v1.json",
         "report/metrics/posttrain_family_curation_cpu_20261206_v3.json",
         "report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json"
+      ]
+    },
+    {
+      "id": "P055",
+      "stage": "selected_payload_fidelity",
+      "title": "有真实源SHA回指仍可接受改写回答或许可",
+      "status": "FIXED_29_CONTROLS_PASS_WAITING_V2_ACTUAL_SELECTED_AUDITS_NOT_RELEASED",
+      "root_cause": "v1仅绑定sample/source_sha/family/branch，未比对实际输出messages及不可变归属；两实际合成变形通过新鲜旧schema/token契约而被v1漏过。",
+      "action": "独立保存canonical SFT/完全原样RL messages SHA和来源/许可/upstream/reward等投影SHA，并查license cohort一致；先停止两个无worker的自有等待父，保留旧闭包再重新资格与v2队列。",
+      "validation": "旧反例2 failed/2.01s符合预期；当前29项11.39s含旧24，合法think及RL换行变形控制。新闭包12项.27s/15项.54s；实际新整池审计仍等待V4。",
+      "reusable_rule": "源回指、schema与token数正确不能替代实际负载/归属保真；不得热改排队闭包。",
+      "evidence": [
+        "report/metrics/selected_family_fidelity_negative_20261206_v1.json",
+        "report/metrics/posttrain_selected_family_audit_cpu_20261206_v2.json",
+        "sft/docs/SELECTED_AUDIT_CHAIN_20261206.md"
       ]
     }
   ],

@@ -1,0 +1,64 @@
+{
+  "checked_at": "2026-12-06T05:26:15.496109+00:00",
+  "file": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/candidate_index.sqlite",
+  "file_bytes": 44436283392,
+  "file_sha256": "783166006722896404c55645ccdd9d324c47eef2dccad4dc29f6eb5421228626",
+  "file_stat_unchanged": true,
+  "helper_sha256": "d977f1107f78f5f0d91edf360614e295bc0ab24c76104278cde1d677e798d3fa",
+  "known_active_and_planned_database_inputs": [
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/code-reward-reconciled-20261205-v3/candidate_index.sqlite",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reconciled-20261205-v4/candidate_index.sqlite",
+    "/opt/yuformer-posttrain-scratch/family-review-ledger-20261206-v1/canonical_references.sqlite",
+    "/opt/yuformer-posttrain-scratch/science-canonical-references-20261206-v1/canonical_references.sqlite",
+    "/opt/yuformer-posttrain-scratch/curated-20261206-v4/candidate_selection.sqlite"
+  ],
+  "known_science_jsonl_inputs": [
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/sft.test.candidate.jsonl",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/sft.test.review.jsonl",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/sft.train.candidate.jsonl",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/sft.train.review.jsonl",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/sft.validation.candidate.jsonl",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/science-prepared-20261205-v3/sft.validation.review.jsonl"
+  ],
+  "memory_after": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 215902003200,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 75965296640,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 58785427456,
+    "under_oom": false,
+    "usage_bytes": 1891214569472,
+    "version": 1
+  },
+  "memory_before_advice": {
+    "admitted": false,
+    "clean_inactive_file_bytes": 217721729024,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 31426637824,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 14246768640,
+    "under_oom": false,
+    "usage_bytes": 1935753228288,
+    "version": 1
+  },
+  "memory_before_hash": {
+    "admitted": false,
+    "clean_inactive_file_bytes": 217601626112,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 31481053184,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 14301184000,
+    "under_oom": false,
+    "usage_bytes": 1935698812928,
+    "version": 1
+  },
+  "protected_inputs": 391,
+  "real_canary_sha256": "3eb2da5bb12518d94a690e4198c6a47ae7ad4a5e5c90d680c6d0ff7fa7db5169",
+  "resident_bytes_after": 0,
+  "resident_bytes_before": 44436283392,
+  "scope": "Bounded read-only maintenance to restore original memory admission, not a newly admitted test/training worker. Completed published science SQL database, unlike earlier local clone: actual producer exited and final real8 SQL canary completed; no fd/maps/sidecar/alias/protected inode. Explicitly excluded running/planned global+code+science JSONL/canonical/hold/selection database inputs. Whole SHA validated immediately before fsync+DONTNEED, stat retained, no rehash after advice to avoid rewarming. No byte/file deletion, production/pretrain cache advice, system drop_caches, signals or guard relaxation; cgroup differences include concurrent work.",
+  "source_controller_sha256": "e5e88c2e78d01409318c3d3108e5a18e34fc92005d8693c591f8f4b0ea487660",
+  "source_status_sha256": "32e88f33f8f64a1af3114c251d131f4708882b2bc5d1899425441c89153c1228",
+  "status": "COMPLETED_OWNED_CLOSED_PUBLISHED_SCIENCE_CACHE_ADVICE_FILES_RETAINED"
+}

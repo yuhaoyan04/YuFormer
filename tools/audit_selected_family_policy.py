@@ -21,7 +21,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'sft/src')]
-from yuformer_sft.governance import stable_hash
+from yuformer_sft.governance import stable_hash, canonical_messages
 from yuformer_sft.question_reservation import normalized_question, task_body
 from yuformer_sft.reward_sources import raw_task_reference_map
 
@@ -35,6 +35,26 @@ def module(name, path):
 io = module('selected_family_audit_io', ROOT/'tools/review_posttrain_components.py')
 STATUS = 'PASS_SELECTED_PAYLOAD_IDENTITY_ALL_INPUT_SPLIT_AND_FAMILY_HOLD_AUDIT_NOT_RELEASE'
 MAX_INPUTS = 8000000
+IMMUTABLE_ROOT_FIELDS = ('source', 'source_revision', 'license')
+IMMUTABLE_META_FIELDS = ('source_id', 'source_file', 'source_row', 'source_asset_sha256', 'upstream_split',
+    'prompt_group_id', 'raw_record_sha256', 'prepared_source_directory', 'language', 'use',
+    'upstream_metadata', 'global_governance', 'reward_contract', 'reward_source_variants')
+
+
+def attribution_hash(record):
+    meta = record['metadata']
+    return stable_hash({'root': [(key, key in record, record.get(key)) for key in IMMUTABLE_ROOT_FIELDS],
+        'metadata': [(key, key in meta, meta.get(key)) for key in IMMUTABLE_META_FIELDS]})
+
+
+def input_message_hash(record):
+    if record['metadata']['use'].startswith('rl_'):return stable_hash(record['messages'])
+    try:
+        return stable_hash(canonical_messages(record['messages']))
+    except (ValueError, TypeError):
+        # Invalid legacy teachers still contribute prompt/split evidence, but
+        # have no approved rendered payload that could enter selected output.
+        return None
 
 
 def canonical(record, raw_references):
@@ -56,7 +76,7 @@ def local_index(path):
     db.executescript('''PRAGMA journal_mode=DELETE;PRAGMA synchronous=FULL;
         PRAGMA cache_size=-32768;PRAGMA temp_store=FILE;
         CREATE TABLE expected(family TEXT PRIMARY KEY,split INTEGER);
-        CREATE TABLE payloads(sample_id TEXT,source_sha TEXT,family TEXT,branch TEXT,
+        CREATE TABLE payloads(sample_id TEXT,source_sha TEXT,family TEXT,branch TEXT,messages_sha TEXT,attribution_sha TEXT,
             PRIMARY KEY(sample_id,source_sha));
         CREATE TABLE selected(sample_id TEXT PRIMARY KEY,family TEXT,split INTEGER,branch TEXT);''')
     return db
@@ -90,10 +110,10 @@ def index_input(db, record, raw_references, *, prepared_directory=None):
     if prepared_directory is not None:record['metadata']['prepared_source_directory'] = prepared_directory
     family = canonical(record, raw_references)
     branch = 'rl' if record['metadata']['use'].startswith('rl_') else 'sft'
-    binding = (record['sample_id'], stable_hash(record), family, branch)
-    previous = db.execute('SELECT family,branch FROM payloads WHERE sample_id=? AND source_sha=?', binding[:2]).fetchone()
+    binding = (record['sample_id'], stable_hash(record), family, branch, input_message_hash(record), attribution_hash(record))
+    previous = db.execute('SELECT family,branch,messages_sha,attribution_sha FROM payloads WHERE sample_id=? AND source_sha=?', binding[:2]).fetchone()
     if previous is not None and previous != binding[2:]:raise ValueError('input payload identity has inconsistent task binding')
-    db.execute('INSERT OR IGNORE INTO payloads VALUES(?,?,?,?)', binding)
+    db.execute('INSERT OR IGNORE INTO payloads VALUES(?,?,?,?,?,?)', binding)
     if family is not None:
         if record['split'] not in ('train', 'validation', 'test'):raise ValueError('invalid input record split')
         add_split(db, family, ('train', 'validation', 'test').index(record['split']))
@@ -108,9 +128,14 @@ def check_selected(db, holds, record, raw_references, ledger_sha):
     branch = 'rl' if meta['use'].startswith('rl_') else 'sft'
     if record['split'] not in ('train', 'validation', 'test'):raise ValueError('invalid selected split')
     split = ('train', 'validation', 'test').index(record['split'])
-    bound = db.execute('SELECT family,branch FROM payloads WHERE sample_id=? AND source_sha=?',
+    bound = db.execute('SELECT family,branch,messages_sha,attribution_sha FROM payloads WHERE sample_id=? AND source_sha=?',
         (identifier, io.identity(meta['curation']['source_record_sha256']))).fetchone()
-    if bound != (family, branch):raise ValueError('selected source record hash/task/branch lacks exact input payload binding')
+    if bound is None or bound[:2] != (family, branch):raise ValueError('selected source record hash/task/branch lacks exact input payload binding')
+    if bound[2] is None or bound[2] != stable_hash(record['messages']):
+        raise ValueError('selected messages differ from the approved canonical source payload')
+    if bound[3] != attribution_hash(record):raise ValueError('selected immutable source attribution differs from input')
+    if meta['curation'].get('license_cohort') != record.get('license'):
+        raise ValueError('selected license cohort differs from bound attribution')
     expected = db.execute('SELECT split FROM expected WHERE family=?', (family,)).fetchone()
     if expected is None or split < expected[0]:raise ValueError('selected split bypasses an all-input/raw reference heldout fence')
     if holds.execute('SELECT 1 FROM holds WHERE family=? LIMIT 1', (family,)).fetchone():
@@ -268,7 +293,8 @@ def audit(corpus, contract_path, config_path, out, scratch, *, root=ROOT, admiss
             curation_status_sha256=io.sha(marker), contract_audit_sha256=io.sha(contract_path),
             family_ledger_sha256=ledger_sha, memory_admission=admission,
             scope='All declared complete input payload hashes and canonical split maxima independently rebuilt, plus all raw '
-                'science prompts including dropped teachers. Every selected source_record_sha256, task/branch/text identity, '
+                'science prompts including dropped teachers. Every selected source_record_sha256, approved canonical SFT '
+                'messages or unchanged RL messages, immutable source/revision/license/language/upstream/reward attribution, task/branch identity, '
                 'raw/full-input heldout fence and closed family hold independently checked without invoking selector policy.apply. '
                 'Fresh full contract audit is separately required. Does not recompute unselected-teacher benchmark/reward decisions '
                 'or certify semantic/scientific truth, token mixture, packing, GPU or release.')

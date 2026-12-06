@@ -849,3 +849,25 @@ P048完整范围跟进（2026-12-06T03:40UTC）：全原13类+GPQA/HLE实际1599
 可复用规则：新入口同时测试CLI与importlib/库调用的真实依赖搜索路径；合成流程、真实小接口、完整数据任务及独立release分别绑定来源和终态。
 
 证据：[收集失败](../../report/metrics/posttrain_family_curation_cpu_20261206_v1.json)、[当前21项](../../report/metrics/posttrain_family_curation_cpu_20261206_v3.json)、[真实8条](../../report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json)、[新筛选设计](../../sft/docs/FAMILY_POLICY_CURATION_20261206.md)。
+
+
+P031后续（2026-12-06原门槛拒绝与v13缓存建议）：新all15选中审计入口资格启动前测得raw16959291392/effective34139160576 bytes，比原raw16GiB/effective32GiB均少220577792 bytes，under_oom=false；pytest尚未启动，不能报测试失败或OOM。完整V4筛选继续，无降门槛。
+
+真实SQL canary结束后重新核对实际及排队引用图：已发布science SQLite已不在全池/代码/科学JSONL、canonical/hold、selection或后续新契约/family/all15审计的SQL输入集。它此前作为source/canary输入时不得处理；现在确认producer结束、无FD/maps/sidecar/别名/保护inode，完整44436283392-byte SHA匹配后，仅此文件fsync+DONTNEED，驻留44436283392→0、stat/文件保留。raw/effective随后58785427456/75965296640 bytes，原守卫重新准入且实际12项0.31秒通过；cgroup差额含并发工作，不把缓存存在当唯一根因或内存泄漏。未触及活跃source JSONL、代码/索引或pretrain缓存，未发系统drop_caches或信号。
+
+可复用规则：完整诊断的SHA扫描会把已闭合的大文件重新变热；缓存资格依实际/排队读取图与当前FD/maps确定，不能只看producer已退出，也不能永久沿用数小时前“仍为下游输入”的判定。资源维护可做有界只读校验与单文件缓存建议，但新重CPU worker必须重新通过原准入。证据：[v13](../../report/metrics/posttrain_closed_published_science_cache_advice_20261206_v13.json)、[审计链](../../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。
+
+
+## P055 源哈希回指存在仍未证明选中回答与许可不被改写
+
+**真实合成反例：** 新审计器v1的24项通过后补两条攻击性数据变换：改assistant正文并按真实BPE重算counts；或把MIT改为Apache-2.0并同步cohort。均重跑实际旧schema/token/reservation契约得到新鲜PASS；v1仍接受，本应拒绝的两测试均DID NOT RAISE（2 failed/2.01s，预期负对照）。原源哈希仍存在只证明能引用输入，不证明输出消息/归属相同。没有发现实际生产语料被改写，也尚未启动GPU后训练。
+
+**根因/修复：** 原payload索引仅存sample/source_sha/family/branch。加入输入canonical消息SHA与不可变归属投影SHA，选中实际消息、source/revision/license/行asset/split/language/use/upstream/global lineage/reward等必须匹配；SFT只允许已冻结canonical_messages转换，RL消息完全不变，license cohort另查等于许可。允许的schema/split/质量/curation派生字段明确分离，不靠来源指针或声明NO_HOLD当内容证明。
+
+**闭包处置：** 两个v1等待父830715/830764 PID/ticks核验且stages空，仅向它们发SIGTERM，均实际exit130。未停止V4 828132或PT，未改活跃selector/shared源码。原code/test/config/log/负对照保留，旧配置全SHA拷贝归档后更新canonical路径。当前29项11.39秒通过（含旧24），重新绑定的all15入口12项.27秒/调度15项.54秒通过，新v2父832193/832228重新排队，仍无实际整池审计PASS。新增合法think转换与RL原消息不变反例，未放松已有断言。
+
+**可复用规则：** provenance back-reference、schema、token数都可同时真实而内容仍不保真；必须独立复现允许转换后的实际负载与不可变归属。补充变形测试应重跑前级真实契约，避免仅靠伪造PASS构造无效反例。修复已有等待闭包需显式停止自己的队列、保留旧证明、重新资格并用新attempt，不能热改排队源码。
+
+证据：[旧漏检反例](../../report/metrics/selected_family_fidelity_negative_20261206_v1.json)、[当前29项](../../report/metrics/posttrain_selected_family_audit_cpu_20261206_v2.json)、[独立审计链](../../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。
+
+P055源码可复现性：原checker及两条旧反例已从资格capsule按精确SHA捕获为历史Git对象 `7dc38ecf53fd787084b18c782e6ce6ceddf9adaf`，将作为修复提交的父提交一并发布；运行工作树从未checkout旧源码。Git历史保留故障而不向当前目录添加重复旧实现。使用隔离worktree和同一tokenizer资产可重跑旧两例观察DID NOT RAISE；不能在活跃训练工作区切换旧代码。
