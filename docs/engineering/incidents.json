@@ -418,7 +418,8 @@
       "follow_up_notes": [
         "后训练复用：source cap选择哈希与最终shuffle哈希独立，K路归并全部cohort并统计assistant token窗口，避免采样阈值与顺序相关。",
         "真实后训练curation995000条SFT train中，Alpaca/BELLE合计145000条，但目标token仅13987317；8K份额1.4143%、加入32K后0.95385%。行数配额不是有效监督token配额；5%/10%只作待测目标情景，不自动重复低质量数据或宣称中文退化已经发生。",
-        "Infinity目录级en/zh不等于选中config的语言配比：完整0625仅8077/659808上游中文标签1.224%，Gen306149/1456927约21.01%，7M_core89233/1483097约6.02%。已下载两额外config并保留独立source_id；上游行标签与真实assistant目标token比例继续分开。"
+        "Infinity目录级en/zh不等于选中config的语言配比：完整0625仅8077/659808上游中文标签1.224%，Gen306149/1456927约21.01%，7M_core89233/1483097约6.02%。已下载两额外config并保留独立source_id；上游行标签与真实assistant目标token比例继续分开。",
+        "2026-12-06实际V4监督盘点：1605665 SFT train行/2193792033 targets；science100000行6.228%而占26.520582% targets，zh标签整条目标4.274799%（8K5.982116%、32K.678118%）、code任务7.286452%。固定两stage不改内部配方时，32K要达到假设5% zh标签目标需81.48348%短target replay，10%不可达；不是精确中文token、推荐阈值或最终配方。新near/component隔离后再重盘点与冻结。"
       ]
     },
     {
@@ -1547,18 +1548,36 @@
       "id": "P057",
       "stage": "data-audit",
       "title": "新独立来源审计误拒已关闭空WAL代码源",
-      "status": "FIXED_INPUT_READER_QUALIFIED_FULL_REAUDIT_RUNNING",
+      "status": "FIXED_AND_ACTUAL_COMPLETE_INDEPENDENT_REAUDIT_PASS",
       "symptom": "实际5054602 global输入后首次code SQLite被拒，原family父和两个后续诊断父失败；all15仍独立运行。",
       "root_cause": "新readonly_database拒绝任何sidecar，遗漏旧reward-source reader已支持的checkpointed WAL0/SHM状态。两个实际主DB SHA均匹配且无FD/maps。",
       "action": "原all15实际exit0且四旧父1/0/1/1后才集成，旧源码/config/失败capsule与Git940a536保留；新family30、reader22分开统计，变更闭包12/15重验、review16未变复用，新family-only全池重扫与两个新诊断队列已启动。",
-      "validation": "30项38.10s与独立22项7.87s、实际两code源30299行只读count通过；原契约/全15实际code/config仍匹配、1634598条90文件全15零review。新full family仍RUNNING，未签release。",
+      "validation": "16:20新family真实exit0/PASS：6683957完整输入、1600812 raw参考、1634598选中保真/归属/split/holds通过。原完整契约/全15不回写；30 auditor及独立22 reader、真实30299 code源接口通过。near/配方/pack/GPU仍独立。",
       "reusable_rule": "空WAL同时要求关闭FD/maps、主SHA/stat和无别名；不删除sidecar或把工具/前缀/接口当整池PASS。",
       "evidence": [
         "report/metrics/posttrain_closed_sqlite_input_cpu_20261206_v1.json",
         "report/metrics/posttrain_actual_closed_code_inputs_20261206_v1.json",
         "report/metrics/posttrain_selected_family_audit_cpu_20261206_v3.json",
         "report/metrics/posttrain_selected_all15_full_20261206_v1.json",
-        "report/metrics/posttrain_selected_family_failure_20261206_v1.json"
+        "report/metrics/posttrain_selected_family_failure_20261206_v1.json",
+        "report/metrics/posttrain_selected_family_full_20261206_v2.json"
+      ]
+    },
+    {
+      "id": "P058",
+      "stage": "data-audit",
+      "title": "零关系near图Counter序列化后component直接索引缺省计数",
+      "status": "FIXED_AND_REAL_FULL_ZERO_RELATION_RESCAN_PASS",
+      "symptom": "实际2行near→component无关系、无关系但有未决singleton两例均KeyError review_edges；原正关系数据流程未触发。",
+      "root_cause": "稀疏Counter JSON未保存零键，消费者直接索引且原22控制缺少真实无边整链路。",
+      "action": "原消费者已退出且活跃V5流水线不绑定该源后，缺省关系数0、显式零组件/review成员计数；IO/身份/hash/path/RSS AST未变。所有受影响当前全module源码闭包重新资格，历史全池结果不回写。",
+      "validation": "原两实际near→component负对照及修复component24通过；新V5真实1626453条同几何复扫+组件17:39全部零关系/零未决、子/外层进程exit0。当前来源闭包重验，原数据证明保持历史版本，最终配方/完整编码/pack/GPU独立。",
+      "reusable_rule": "测试真实零命中producer→consumer与未决单点；Counter零键序列化、源版本和实际数据范围分别对账。",
+      "evidence": [
+        "report/metrics/posttrain_component_zero_edge_negative_20261206_v2.json",
+        "report/metrics/posttrain_component_review_cpu_20261206_v2.json",
+        "sft/docs/REVIEW_PRUNED_CANDIDATES_20261206.md",
+        "report/metrics/posttrain_v5_zero_component_full_20261206_v1.json"
       ]
     }
   ],

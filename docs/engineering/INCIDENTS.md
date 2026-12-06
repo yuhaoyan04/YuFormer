@@ -904,3 +904,18 @@ P031后续（2026-12-06 V4整池结束后的原内存准入）：6683957输入�
 可复用规则：独立审计须复现真实输入的合法持久化边界；空WAL不是仍有未提交页，也不证明writer已退出。同时绑定主文件SHA/stat、无活跃FD/maps、sidecar/路径无别名；只读immutable与最终完整输入复核并用。修复已被另一运行任务绑定的reader时等待其实际终态，保留原失败并新建闭包，不能以修复为由热改活跃源码。
 
 P057后续（2026-12-06T15:46UTC）：原all15实际15:30终态1634598条/90文件，matched/review/budget全0，原A/B/C/D四个父实际退出1/0/1/1并核验旧source SHA后才集成；契约原实际代码/config5项和all15实际22项均未变，原完整结果保留，无重跑或继承失败family前缀。原checker代码/测试/四旧配置与失败回执已存capsule，修复前Git940a536可还原该reader。新checker绑定closed_sqlite_input源码，并在发布成功marker前关闭/验证held/raw源连接；30项38.10秒含旧29+真实checkpointed WAL整合路线，reader22项7.87秒独立、未重复计入30。入口12项.25秒/调度15项.59秒按变化闭包重新资格，review16源未变而复用。新family-only完整重扫父847106/子847107已RUNNING，两个新诊断父847119/847133 WAITING；新80/81项绑定冻结，尚无真实full family PASS。
+
+
+## P058 零关系的真实near→component成功路径遗漏计数字段
+
+准备V5剪除后复扫时主动跑实际near.main→component.review：两条无共同shingle的candidate、以及无关系但有一个超body预算singleton两例，near正常输出稀疏Counter JSON（records2，review_edges键未存），旧component直接near.counts[review_edges]而KeyError。原组件22项只覆盖有边review图，未覆盖完全干净的最常见成功分支；两真实失败负对照保留。一次初始pytest basetemp父目录漏建产生2 setup errors、目标代码未执行；单独v1日志/capsule保留，修正目录后新v2才真实复现2 failed，不混为算法失败或PASS。
+
+确认原near/component父实际exit0、当前V5物化/byteaudit/旧契约/profile不导入或绑定component.py后，修复消费者缺省关系数0并显式输出组件/关系/review成员等零计数；非空边文件的声明行数/SHA/总计仍须一致，未放宽关系或预算判断。除review函数外，全部IO/身份/hash/path/RSS函数AST逐一相同，原正关系图/8145成员及来源/全部输入审计数据证明保持其历史版本与SHA，不伪称新全池重跑。
+
+component24项.61秒通过（旧22+两新实际整链路）。由于完整module SHA变化，所有相关当前来源闭包重新资格：allrefs63/2.89s、selector21/2.09s、family30/36.51s、all15入口12/.11s、审计调度15/.80s、诊断调度16/.70s、辅助near/controller27/.94s；不叠加历史版本，不重复未变化的core308、关闭SQLite reader22或字节子集22。17:10新V5 near复扫已在修复源码与新闭包上启动，尚待真实零review终态。
+
+可复用规则：Counter默认值在dict/JSON序列化后可能不再存在；成功的零命中/空集合分支应实际串起producer→consumer测试，既覆盖无风险，也覆盖“无边但有未决singleton”。来源闭包变化就重验当前来源，已有完整数据证据只保留其原执行版本与实际范围，不用新单测时间改写旧全池时间。
+
+证据：[原真实两失败](../../report/metrics/posttrain_component_zero_edge_negative_20261206_v2.json)、[当前24项](../../report/metrics/posttrain_component_review_cpu_20261206_v2.json)、[严格V5子集](../../sft/docs/REVIEW_PRUNED_CANDIDATES_20261206.md)。
+
+P058真实全量后续（17:39UTC）：V5完整1626453条、2277512候选pair复核，无review关系/未决成员；component完整扫描后显式零组件/跨split/跨branch，实际子/父exit0。独立byte-subset早已完整排除8145，新契约17:27/重盘点17:30均PASS。新源码零分支真实复验完成，原setup错误/2 FAILED不回写；不宣称词面规则穷尽语义或token配方/pack/GPU已合格。

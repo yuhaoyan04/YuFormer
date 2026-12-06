@@ -77,7 +77,7 @@ def main(args):
     expanded_audit=snapshot('curated-20261204-v2.contract-audit.json')
     cache_advice_v2=snapshot('qualifications/completed-posttrain-cache-advice-20261204-v2.json')
     lexical=snapshot('qualifications/lexical-near-retrieval-control-20261205-v3/qualification.json')
-    auxiliary=snapshot('qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json')
+    auxiliary=snapshot('qualifications/posttrain-auxiliary-cpu-tests-20261206-v3.json')
     supervision=snapshot('qualifications/supervision-profile-cpu-20261205-v1.json')
     reward_variant_cpu=snapshot('qualifications/code-reward-variant-cpu-20261205-v4.json')
     reward_variant_impact=snapshot('qualifications/taco-duplicate-selected-impact-20261205-v2.json')
@@ -91,7 +91,7 @@ def main(args):
     delivery=snapshot('qualifications/rl-durable-delivery-20261205-v2.json')
     full_supervision=snapshot('supervision-profile-20261205-v1/supervision_profile_status.json')
     full_near=snapshot('near-review-20261205-v1/near_review_status.json')
-    component_controls=snapshot('qualifications/posttrain-component-controls-20261205-v1.json')
+    component_controls=snapshot('qualifications/posttrain-component-controls-20261206-v2.json')
     components=snapshot('components-review-20261205-v1/component_review_status.json')
     online_stream=snapshot('qualifications/rl-durable-online-20261205-v3.json') or snapshot('qualifications/rl-durable-online-20261205-v2.json')
     stream_unit=snapshot('qualifications/rl-durable-online-unit-controls-20261205-v3.json') or snapshot('qualifications/rl-durable-online-unit-controls-20261205-v2.json')
@@ -112,7 +112,7 @@ def main(args):
     science_benchmark_curated=snapshot('science-benchmark-audit-curated-20261205-v1/audit_status.json')
     science_benchmark_source=snapshot('science-benchmark-audit-source-20261205-v2/audit_status.json')
     science_clone_advice=snapshot('qualifications/completed-science-clone-cache-advice-20261205-v12.json')
-    all_reference_controls=snapshot('qualifications/all-reference-audit-controls-20261206-v4.json')
+    all_reference_controls=snapshot('qualifications/all-reference-audit-controls-20261206-v5.json')
     all_reference_controller=snapshot('science-all-benchmarks-20261206-v3.controller.json')
     all_reference_full=snapshot('science-all-benchmarks-20261206-v3/all_reference_status.json')
     canonical_reference_controls=snapshot('qualifications/science-canonical-reference-controls-20261206-v1.json')
@@ -121,13 +121,13 @@ def main(args):
     family_review_controls=snapshot('qualifications/posttrain-family-review-ledger-controls-20261206-v1.json')
     family_review_controller=snapshot('family-review-ledger-20261206-v1.controller.json')
     family_review_full=snapshot('family-review-ledger-20261206-v1/family_review_status.json')
-    family_curation_controls=snapshot('qualifications/posttrain-family-curation-controls-20261206-v3.json')
+    family_curation_controls=snapshot('qualifications/posttrain-family-curation-controls-20261206-v4.json')
     family_curation_real_prefix=snapshot('qualifications/real-family-curation-prefix-20261206-v1.json')
     family_curation_controller=snapshot('curated-20261206-v4.controller.json')
     family_curation_current=snapshot('curated-20261206-v4/curation_status.json')
-    selected_family_controls=snapshot('qualifications/posttrain-selected-family-audit-controls-20261206-v3.json')
-    selected_all15_controls=snapshot('qualifications/posttrain-curated-all15-wrapper-controls-20261206-v4.json')
-    selected_stage_controls=snapshot('qualifications/posttrain-selected-audit-stage-controls-20261206-v3.json')
+    selected_family_controls=snapshot('qualifications/posttrain-selected-family-audit-controls-20261206-v4.json')
+    selected_all15_controls=snapshot('qualifications/posttrain-curated-all15-wrapper-controls-20261206-v5.json')
+    selected_stage_controls=snapshot('qualifications/posttrain-selected-audit-stage-controls-20261206-v4.json')
     selected_contract_family_lane=snapshot('v4-family-reaudit-20261206-v3/controller_status.json')
     failed_contract_family_lane=snapshot('v4-contract-family-audits-20261206-v2/controller_status.json')
     failed_family_actual=snapshot('curated-v4-family-audit-20261206-v1/family_audit_status.json')
@@ -142,12 +142,27 @@ def main(args):
     closed_published_science_advice=snapshot('qualifications/closed-published-science-cache-advice-20261206-v13.json')
     closed_v4_selection_advice=snapshot('qualifications/closed-v4-selection-cache-advice-20261206-v15.json')
     cache_helper_preflight_failure=snapshot('qualifications/cache-v14-preflight-keyerror-20261206-v1.json')
-    review_stage_controls=snapshot('qualifications/posttrain-review-stage-controls-20261206-v1.json')
+    review_stage_controls=snapshot('qualifications/posttrain-review-stage-controls-20261206-v2.json')
     new_near_component_lane=snapshot('v4-near-components-20261206-v2/controller_status.json')
     new_supervision_lane=snapshot('v4-supervision-accounting-20261206-v2/controller_status.json')
     new_near_actual=snapshot('v4-near-review-20261206-v2/near_review_status.json')
     new_components_actual=snapshot('v4-component-review-20261206-v2/component_review_status.json')
     new_supervision_actual=snapshot('v4-supervision-profile-20261206-v2/supervision_profile_status.json')
+    v4_supervision_target_analysis=snapshot('qualifications/v4-supervision-target-analysis-20261206-v1.json')
+    v4_new_near_actual=snapshot('v4-near-review-20261206-v2/near_review_status.json')
+    v4_new_component_actual=snapshot('v4-component-review-20261206-v2/component_review_status.json')
+    subset_controls=snapshot('qualifications/review-pruned-subset-controls-20261206-v1.json')
+    zero_component_negative=snapshot('qualifications/component-zero-edge-negative-20261206-v2.json')
+    v5_subset_pipeline=snapshot('v5-review-pruned-pipeline-20261206-v1/controller_status.json')
+    v5_subset_actual=snapshot('curated-20261206-v5/refinement_status.json')
+    v5_byte_audit=snapshot('v5-byte-subset-audit-20261206-v1/subset_audit_status.json')
+    v5_contract_actual=snapshot('curated-20261206-v5.contract-audit.json')
+    v5_profile_actual=snapshot('v5-supervision-profile-20261206-v1/supervision_profile_status.json')
+    v5_graph_pipeline=snapshot('v5-near-component-recheck-20261206-v1/controller_status.json')
+    v5_near_actual=snapshot('v5-near-review-20261206-v1/near_review_status.json')
+    v5_components_actual=snapshot('v5-component-review-20261206-v1/component_review_status.json')
+    v5_complete_candidate_checks=snapshot('qualifications/v5-complete-candidate-checks-20261206-v1.json')
+    v5_target_analysis=snapshot('qualifications/v5-supervision-target-analysis-20261206-v1.json')
     curated=snapshot('curated-20261204-v1/curation_status.json')
     candidate_audit=snapshot('curated-20261204-v1.contract-audit.json')
     cache_advice=snapshot('cpu-pipeline-20261204-v2/completed_scratch_cache_advice.json')
@@ -240,6 +255,13 @@ def main(args):
         'closed_v4_selection_cache_advice':closed_v4_selection_advice,'cache_helper_preflight_failure':cache_helper_preflight_failure,
         'p057_failed_family_lane':failed_contract_family_lane,'p057_failed_family_actual':failed_family_actual,
         'closed_sqlite_input_cpu_controls':closed_sqlite_controls,'actual_closed_code_inputs':actual_closed_code_inputs,
+        'v4_pre_component_supervision_target_analysis':v4_supervision_target_analysis,
+        'v4_new_near_actual':v4_new_near_actual,'v4_new_components_actual':v4_new_component_actual,
+        'review_pruned_subset_cpu_controls':subset_controls,'zero_edge_component_negative':zero_component_negative,
+        'v5_review_exclusion_pipeline':v5_subset_pipeline,'v5_refinement_actual':v5_subset_actual,'v5_byte_subset_audit':v5_byte_audit,
+        'v5_fresh_contract_actual':v5_contract_actual,'v5_profile_actual':v5_profile_actual,
+        'v5_graph_recheck_pipeline':v5_graph_pipeline,'v5_near_actual':v5_near_actual,'v5_components_actual':v5_components_actual,
+        'v5_complete_candidate_checks':v5_complete_candidate_checks,'v5_supervision_target_analysis':v5_target_analysis,
         'science_benchmark_reference_catalog':science_catalog,'science_benchmark_audit_pipeline':science_benchmark_pipeline,
         'native_distributed_sft_cpu':native,'online_grpo_cpu':online,'online_positive_control_cpu':positive,
         'cpu_tests':{'passed':q['passed'],'duration_seconds':q['duration_seconds'],'qualification_sha256':sha(args.cpu_qualification),
@@ -301,7 +323,7 @@ def main(args):
     if expanded_global:lines += ['',f"当前global-20261204-v2：{expanded_global['status']}；当前输入{expanded_global.get('counts',{}).get('input_unique_records',0):,}条源内保留记录。14个源的已完成输出总数为5,767,685；扫描终态前不将前缀计数当成全局唯一或最终训练数量。"]
     if expanded_curated:lines += ['',f"当前curated-20261204-v2：{expanded_curated['status']}；当前计数{json.dumps(expanded_curated.get('counts',{}),sort_keys=True)}。"]
     if expanded_audit:lines += ['',f"扩展V2独立契约审计：{expanded_audit['status']}。该审计不代替语义质量、token配方与GPU门禁。"]
-    if auxiliary:lines += ['',f"独立辅助工具{auxiliary['passed']}项CPU反例通过：{auxiliary['near_review_tests']}项近重复审查、{auxiliary['candidate_controller_tests']}项候选DAG；后者已包含在{auxiliary['passed']}中；历史6/22不重复累计。它们与{q['passed']}项SFT/RL检查分开统计。"]
+    if auxiliary:lines += ['',f"独立近重/候选DAG辅助工具{auxiliary['passed']}项CPU控制通过；按P058变化后的完整来源闭包重新资格，历史版本不重复累计。与{q['passed']}项SFT/RL检查分别统计，不从缺省subtotal字段推测子项数量。"]
     if supervision:lines += ['',f"监督权重盘点工具：{supervision['passed']}项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池结果见后文；它们与{q['passed']}项SFT/RL及22项既有辅助检查分别统计。"]
     if reward_variant_impact:lines += ['',f"**P038历史阻塞：** TACO raw25443→SQLite唯一24835，608条差额；440组有效测试不同、44组candidate/review判定不同。V2选中影响RL train {reward_variant_impact['counts']['selected_conflict_train']}条、validation {reward_variant_impact['counts']['selected_conflict_validation']}条，未正式训练。不同测试不等于已证实语义矛盾，仍需保留来源并先隔离；原V2契约审计不能代替此门禁。"]
     if reward_variant_cpu:lines += ['',f"奖励变体工具{reward_variant_cpu['passed']}项CPU控制通过；对应的14项SFT source/selected/cross-source反例已计入{q['passed']}，不能再加一次。同prompt的有效测试/判定/split不同则review，完整保留来源；stdio和MBPP assertions/setup分别定义有效契约，不拼接未校准tests或自动promote。最终准入须真实重建及新curation的完整终态证据。"]
@@ -314,7 +336,7 @@ def main(args):
     if repaired_resolution:lines += ['',f"P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计已完成；全部{repaired_resolution['selected_rl_scanned']}条选中RL重读，原93条受影响ID及受阻代码族剩余命中{repaired_resolution['remaining_old_or_blocked_matches']}。只对新V3候选契约关闭这两个具体阻塞；旧V1/V2和旧pack始终未获准入，更广语义质量与最终release仍OPEN。"]
     if full_supervision:lines += ['',f"真实全池监督盘点：{full_supervision['status']}，已扫描{full_supervision['rows_scanned']:,}条并与完整curation/独立审计对账。8K训练1,490,432条、1,262,794,705个assistant目标；中文标签记录目标约6.82%，显式reasoning记录约34.01%。32K训练39,526条、487,412,175个目标；相应约0.97%/98.35%。只是记录条件的目标权重，非精确中文/thinking token；正式配方与短replay仍待冻结。"]
     if full_near:lines += ['',f"真实全V3池词面关系审查快照：{full_near['status']}；计数{json.dumps(full_near.get('counts',{}),sort_keys=True)}，时间{full_near.get('updated_at')}。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。"]
-    if component_controls:lines += ['',f"新增词面组件审查工具：{component_controls['passed']}项CPU反例通过，与{q['passed']}主检查及既有22辅助分开计数；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。"]
+    if component_controls:lines += ['',f"新增词面组件审查工具：{component_controls['passed']}项CPU反例通过，与{q['passed']}主检查及近重/候选DAG辅助分别计数，原22组件项已包含在当前24中；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。"]
     if components:lines += ['',f"真实全池关系组件：{components['status']}；当前计数{json.dumps(components.get('counts',{}),sort_keys=True)}。跨split/branch传递组件及检索未解决成员一并review；未标记补集也不是可训练release，仍需语义/内容/许可判断、新候选物化和独立审计。"]
     if science:lines += ['',f"科学推理补充候选OpenScienceReasoning-2：{science['status']}，已验证{science['completed']}/{science['total']}资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。声明1600812行的三列input/output/expected_answer；完整字节已验证，整源处理/学科与reasoning正确性不等于通过，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。"]
     if science_controls:lines += ['',f"科学源{science_controls['passed']}项适配/ledger/参考一致性反例在当前{q['passed']}主套件中重新通过，不再额外累加。旧专项/8行校准回执保留其原源码身份；读取修复后的当前资格见主套件与完整读取/持久前缀回执。所有raw参考在teacher格式/大小检查前记账；同prompt参考差异或exact-dialogue判定差异先review，完整variants和source failures分别对账。实际零记录Counter缺键失败保留后补明确零值，不改测试弱化断言。"]
@@ -378,7 +400,22 @@ def main(args):
     if family_curation_controller:lines += ['',f"实际新V4全池筛选：{family_curation_controller['status']}，{family_curation_controller.get('updated_at')}，计数{json.dumps(family_curation_controller.get('counts',{}),sort_keys=True)}。运行前缀不代表终态，完成仍须独立实际选中all15/contract/near/目标token审计与pack，未开始GPU SFT/RL。"]
     if family_curation_current and family_curation_current['status']=='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':lines += ['',f"V4已实际完整处理{family_curation_current['counts']['processed']}输入、输出{sum(v['rows'] for v in family_curation_current['outputs'].values())}条/{len(family_curation_current['outputs'])}分片；全raw参考split={json.dumps(family_curation_current['raw_science_split_fences'],sort_keys=True)}，政策消费={json.dumps(family_curation_current['family_policy_applied'],sort_keys=True)}。这是筛选终态，不继承为独立契约/来源消息/全15/near/配方/pack或GPU PASS。"]
     if selected_family_controls and selected_all15_controls and selected_stage_controls:lines += ['',f"新独立审计控制分别{selected_family_controls['passed']}项/{selected_family_controls['pytest_seconds']}秒（源哈希+规范消息/不可变归属、全输入split/族隔离）、{selected_all15_controls['passed']}项/{selected_all15_controls['pytest_seconds']}秒（全15入口及严格零review）、{selected_stage_controls['passed']}项/{selected_stage_controls['pytest_seconds']}秒（隔离调度/owner/源/零计数）。不累加为core能力，旧29/10项已包含在当前30/12项中；关闭SQLite reader22另计。P055原回答/许可漏检与P057实际空WAL误拒均保留。原契约和全15已实际结束，新family-only完整重审在独立新attempt运行；最多两项重CPU任务，CPU/nice15/CUDA隐藏及原内存门槛。见[独立审计链](../sft/docs/SELECTED_AUDIT_CHAIN_20261206.md)。"]
-    if closed_sqlite_controls and actual_closed_code_inputs:lines += ['',f"P057：原family实际在5054602输入后拒绝有空WAL/SHM的代码源，两后续队列依赖失败退出；失败attempt保留。新reader{closed_sqlite_controls['passed']}项/{closed_sqlite_controls['pytest_seconds']}秒单独通过，实际两代码源总{actual_closed_code_inputs['total_code_source_records']}行只读count接口通过且原文件/stat保留。集成后family30含旧29与真实checkpointed空WAL输入路线，22未重复计入30。旧all15闭包实际exit0后才编辑，原完整契约和all15真实代码/config来源仍匹配，无重跑已有结果；新整池family仍须真实完成，不继承工具/接口PASS。"]
+    if closed_sqlite_controls and actual_closed_code_inputs:lines += ['',f"P057：原family实际在5054602输入后拒绝有空WAL/SHM的代码源，两后续队列依赖失败退出；失败attempt保留。新reader{closed_sqlite_controls['passed']}项/{closed_sqlite_controls['pytest_seconds']}秒单独通过，实际两代码源总{actual_closed_code_inputs['total_code_source_records']}行只读count接口通过且原文件/stat保留。集成后family30含旧29与真实checkpointed空WAL输入路线，22未重复计入30。旧all15闭包实际exit0后才编辑，原完整契约/all15保留各自实际执行源码版本与SHA；P058共享模块仅review零计数变化、IO函数AST未变，不把历史整文件pin写成当前匹配，也未重跑已有全池；工具/接口PASS不代替下面的整池真实结果。"]
+    if selected_family_actual:lines += ['',f"当前独立family实测：{selected_family_actual['status']}，{selected_family_actual.get('updated_at')}，{json.dumps(selected_family_actual.get('counts',{}),sort_keys=True)}；完整源payload/批准消息/不可变归属、原始split及held族逐选中核对，不调用selector.policy.apply。该范围不证明科学语义真伪或最终配方/pack/GPU。"]
+    if new_supervision_actual:lines += ['',f"V4剪除前完整监督盘点：{new_supervision_actual['status']}，{new_supervision_actual.get('updated_at')}，扫描{new_supervision_actual.get('rows_scanned')}条；精确加总已审计token元数据并对账source/stage，不是再次全量分词。"]
+    if v4_supervision_target_analysis:lines += ['',f"新near组件剪除前基线：SFT train{v4_supervision_target_analysis['sft_train_rows']}行/{v4_supervision_target_analysis['sft_train_assistant_targets']}assistant targets；按zh记录标签条件目标全池4.274799%、8K5.982116%、32K0.678118%，非精确中文token。science100k行占26.520582%目标，code任务7.286452%。自然两stage混合要达到假设长阶段5% zh标签目标需81.48348% short-target replay，10%不可达；不是已选训练配方。隔离近重后需重盘点，详见[目标权重与供给诊断](../sft/docs/SUPERVISION_TARGET_MIXTURE_20261206.md)。"]
+    if v4_new_component_actual:lines += ['',f"V4新near完整组件实测：{v4_new_component_actual['status']}，{v4_new_component_actual.get('updated_at')}，{json.dumps(v4_new_component_actual.get('counts',{}),sort_keys=True)}。全部listed review成员进入独立候选剪除，不只剪跨split边，也不自动admit其补集。"]
+    if subset_controls:lines += ['',f"严格字节不变候选剪除/独立exact-subset工具{ subset_controls['passed']}项/{subset_controls['pytest_seconds']}秒通过；全部review成员排除，不refill、不改消息/许可/split；绑定已通过父契约/family/all15及完整组件。独立审计重新读父池，验证新记录集合恰为parent-minus-review，文件SHA重新绑定也不能掩盖回答/归属/顺序/成员变化。"]
+    if v5_subset_pipeline:lines += ['',f"V5候选物化→独立字节子集→新契约→新监督盘点：{v5_subset_pipeline['status']}，{v5_subset_pipeline.get('updated_at')}，当前{v5_subset_pipeline.get('current_stage')}。已完成阶段{json.dumps({k:v['status'] for k,v in v5_subset_pipeline.get('stages',{}).items()},sort_keys=True)}；非最终配方/pack或GPUrelease。"]
+    if v5_byte_audit:lines += ['',f"V5独立字节子集实测：{v5_byte_audit['status']}，parent={v5_byte_audit.get('parent_rows')}，kept={v5_byte_audit.get('kept_rows')}，excluded={v5_byte_audit.get('excluded_rows')}；继承父证明只基于实际字节包含，不等于剩余记录语义全部合格。"]
+    if zero_component_negative:lines += ['',"P058主动反例：真实near→component在零关系、零关系但含一个unresolved成员两场景均KeyError review_edges；Counter JSON不保存零键，旧消费者直接索引。原setup目录错误与2个真实失败均保留；修复后component24含旧22+两新整链路例，IO/hash/path/RSS函数AST未变，变化闭包逐项重验，无累加历史次数。"]
+    if v5_graph_pipeline:lines += ['',f"V5剪除后的独立near/组件复扫：{v5_graph_pipeline['status']}，{v5_graph_pipeline.get('updated_at')}；最终要求零review关系及零unresolved成员，不满足保留新overlay并阻塞，不放松预算。仍非穷尽语义/改写召回或最终训练release。"]
+    if v5_complete_candidate_checks:lines += ['',f"V5候选完整实测汇总：{v5_complete_candidate_checks['status']}，{v5_complete_candidate_checks.get('checked_at')}，{v5_complete_candidate_checks['rows']}条/完整剪除{v5_complete_candidate_checks['review_members_excluded']}review成员；独立字节子集、新鲜契约、重盘点、1626453条实际零关系/零未决图均完整结束，两外层进程exit0。配方、全量编码/pack和GPU仍未准入。"]
+    if v5_target_analysis:
+        language=next(g for g in v5_target_analysis['grouped_summaries']['metadata_language'] if g['value']=='zh')
+        code=next(g for g in v5_target_analysis['grouped_summaries']['task'] if g['value']=='code')
+        stages=v5_target_analysis['stage_conditioned_zh_tag_targets']
+        lines += ['',f"V5当前SFT train{v5_target_analysis['sft_train_rows']}行/{v5_target_analysis['sft_train_assistant_targets']}assistant目标元数据；zh标签条件{language['assistant_target_share_percent']:.6f}%（8K{stages['8k']['zh_tag_conditioned_target_share_percent']:.6f}%/32K{stages['32k']['zh_tag_conditioned_target_share_percent']:.6f}%）、code标签{code['assistant_target_share_percent']:.6f}%。只是按整条记录标签条件加总，非精确中文/代码token；5%/10%情景不当冻结配方或质量收益。"]
     if selected_fidelity_negative:lines += ['',f"P055负对照：{selected_fidelity_negative['status']}，旧checker在两条合成反例中未拒绝被改写回答/许可（fresh旧schema/完整token契约仍PASS）；原source/code/log与旧队列配置保留。当前checker独立核对允许的SFT canonical messages或完全不变RL messages及source/revision/license/upstream/reward等归属，另查license cohort一致。不是实际数据已被篡改或新全池审计通过的证明。"]
     if review_stage_controls:lines += ['',f"后续只读诊断调度{review_stage_controls['passed']}项/{review_stage_controls['pytest_seconds']}秒通过；两路都等待契约→family及全15审计父实际完整PASS与同一选中集的独立结果，才启动新近重→组件和监督盘点。旧near/controller27、component22、profile21源码逐项仍匹配原资格，不重复宣称已重跑。近重保守review及按记录标签加总已审计assistant目标不产生语义真伪、精确中文token、混合配方或训练补集release。见[新选中集诊断](../sft/docs/V4_POSTAUDIT_REVIEWS_20261206.md)。"]
     if new_near_component_lane and new_supervision_lane:lines += ['',f"V4新诊断队列：near/component={new_near_component_lane['status']}（{new_near_component_lane.get('updated_at')}）；supervision={new_supervision_lane['status']}（{new_supervision_lane.get('updated_at')}）。两旧审计lane全部结束后，两新lane合计最多两个重CPU worker；等待不是实际数据扫描PASS。"]

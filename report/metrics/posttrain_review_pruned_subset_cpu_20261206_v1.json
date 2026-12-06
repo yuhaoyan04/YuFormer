@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-12-06T16:54:42.625020+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "tools/tests/test_review_pruned_subset.py",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/review-pruned-subset-controls-20261206-v1/pytest"
+  ],
+  "failed": 0,
+  "log_sha256": "ec1dc0839f7ed900b21fde75cdf79118a1a0bb3eb713133749a346e7ee6d7c9d",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 187465506816,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 77431635968,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 60251766784,
+    "under_oom": false,
+    "usage_bytes": 1889748230144,
+    "version": 1
+  },
+  "passed": 22,
+  "pytest_seconds": 0.83,
+  "returncode": 0,
+  "scope": "Synthetic tiny parent proof fixtures, real byte-preserving materialization and separate SQL parent-minus-review verifier; rebound output SHA cannot hide payload/license/token changes, review reinsertion, missing/duplicate/reordered records or census/proof/config/input changes. No real full selected subset, semantic eligibility of complement, token recipe, reencoding/pack or GPU release.",
+  "source_pins": {
+    "sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "tools/refine_curated_candidates.py": "06f9c98bf6d1e8ec1162409e5fd3169ab2d00c3a6beda0192f521555668b25b0",
+    "tools/tests/test_review_pruned_subset.py": "f2231f3fb6c408974c839d359edb35cb64f82aa049c6beef2d232fcc193436c6"
+  },
+  "status": "PASS_REVIEW_PRUNED_EXACT_SUBSET_CPU_CONTROLS"
+}

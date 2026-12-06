@@ -188,7 +188,10 @@ def review(corpus, audit_path, graph, out, extra_pins=None, admission=None):
         'scope': 'Conservative connected-component review fences over retrieved lexical edges and unresolved members. '
             'All component members require review, including transitive train/heldout and SFT/RL links. '
             'No semantic equivalence, exhaustive recall, automatic removal, changed split, eligible training complement or release.'}
-    counts, cohort, quarantined = Counter(), Counter(), Counter()
+    counts = Counter(rows_scanned=0, review_edges=0, cross_split_edges=0,
+                     cross_branch_edges=0, components=0, review_member_rows=0,
+                     unresolved_reason_rows=0)
+    cohort, quarantined = Counter(), Counter()
     def publish():
         state.update(updated_at=datetime.now(timezone.utc).isoformat(), counts=dict(counts))
         atomic(out/'component_review_status.json', state)
@@ -196,7 +199,7 @@ def review(corpus, audit_path, graph, out, extra_pins=None, admission=None):
     try:
         components, cross_flags = Components(), {}
         edge_path = safe_file(graph, 'near_edges.review-only.jsonl')
-        edge_expected = {**near['outputs'][edge_path.name], 'rows': near['counts']['review_edges']}
+        edge_expected = {**near['outputs'][edge_path.name], 'rows': near['counts'].get('review_edges', 0)}
         for edge in records(edge_path, edge_expected, MAX_EDGES):
             score = edge['jaccard']
             if (edge['decision'] != EDGE_DECISION or type(score) not in (float, int)

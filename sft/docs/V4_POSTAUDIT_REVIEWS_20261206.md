@@ -17,3 +17,6 @@
 2026-12-06T15:46更新（P057）：原契约1634598条PASS；SFT token数为分层抽样重编码，最终全部重编码/pack独立。原family在5054602输入后因空WAL误拒退出；原两诊断父随依赖失败退出，均非等待。原all15已真实1634598条/90分片严格matched/review/budget零、exit0，实际code/config pins仍匹配。旧闭包全退出后才接入closed_sqlite_input，保留无写入的空WAL/SHM，完整SHA/stat/无FD或映射/无别名，拒绝非空WAL/journal，成功marker前显式close验证。
 
 当前30项来源审计与独立22项reader（后者未重复计入30）通过、实际两code源30299只读接口通过，12/15闭包重验，review16未变复用。当前配置[完整family重审](../configs/posttrain_v4_family_reaudit_v1.json)、[新near/component](../configs/posttrain_v4_near_component_reviews_v2.json)、[新监督盘点](../configs/posttrain_v4_supervision_profile_v2.json)。父847106/子847107运行v4-family-reaudit-20261206-v3，完整重扫而不接受旧失败前缀；新near/component父847119及supervision父847133等待新family及原全15父实际PASS，新输出均v2路径、原失败不覆盖。当前80/81项bound_files冻结；尚无新full family/near/profile/配方/pack/GPU PASS。
+
+
+16:30实测更新：新family完整6683957输入/1600812 raw参考/1634598选中于16:20 PASS且实际exit0；P057失败修复的真实整池复验完成。新监督盘点16:23 PASS，1605665 SFT train行/2193792033 targets，8K1487626789/32K706165244，zh标签条件目标4.274799%/5.982116%/.678118%，不是精确中文token。science100k行占26.520582%目标，code任务7.286452%；若仅混合两自然stage，假设长阶段5% zh标签目标需81.48348% short-target replay、10%不可达，不当冻结推荐。完整新near/component及隔离后重profile仍待做，原盘点仅作剪除前基线。

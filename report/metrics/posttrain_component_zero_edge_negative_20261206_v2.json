@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-06T17:04:09.835500+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "tools/tests/test_posttrain_component_review.py",
+    "-k",
+    "real_near_zero_edge_graph",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/component-zero-edge-negative-20261206-v2/pytest"
+  ],
+  "exception": "KeyError: review_edges",
+  "failed": 2,
+  "log_sha256": "94d97563ff09362f84accdd3129b1ea5b85d66675b8ffcef907f6565821f2cab",
+  "prior_setup_error_preserved": "component-zero-edge-negative-20261206-v1.json",
+  "scope": "Actual tiny near main then component review on clean2-row zero-edge corpus, with/without unresolved singleton. Counter omits review_edges in JSON and consumer directly indexes it. Expected negative before repair; no real candidate/data/PT changes.",
+  "source_pins": {
+    "tools/review_posttrain_components.py": "3ab6f258cf6627333d0649fa1f1389fe7f4261b5e4dbc51cf464becaa7dbb8b9",
+    "tools/review_posttrain_near_duplicates.py": "2b1db1b10683243f0838b6357a920139e66b6a81e62690eb0c49679291623823",
+    "tools/tests/test_posttrain_component_review.py": "66070526045697d73b614ba844051eff033dc5196253b40ca25e84d0dddfd0b5"
+  },
+  "status": "EXPECTED_REAL_ZERO_EDGE_COMPONENT_FAILURE_REPRODUCED"
+}

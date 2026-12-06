@@ -1,6 +1,9 @@
 import importlib.util
+import argparse
+from dataclasses import asdict
 import json
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -8,6 +11,27 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('component_review', ROOT/'tools/review_posttrain_components.py')
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+
+
+@pytest.mark.parametrize('unresolved', [False, True])
+def test_real_near_zero_edge_graph_completes_component_review(tmp_path, unresolved):
+    spec=importlib.util.spec_from_file_location('zero_edge_near_graph_fixture',ROOT/'tools/review_posttrain_near_duplicates.py')
+    near=importlib.util.module_from_spec(spec);sys.modules[spec.name]=near;spec.loader.exec_module(near)
+    corpus=tmp_path/'clean-corpus';relative='sft/8k/train/source/part-00000.jsonl';p=corpus/relative;p.parent.mkdir(parents=True)
+    prompts=['abcdefghijklmnopqrstuvwxyz','0123456789']
+    rows=[{'sample_id':sid(i+1),'schema_version':'yuformer-posttrain-v2','split':'train','messages':[{'role':'user','content':body}],
+           'metadata':{'selected_curriculum':'8k','source_id':'source','use':'sft','quality':{'decision':'candidate'}}} for i,body in enumerate(prompts)]
+    p.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+    marker=corpus/'curation_status.json';marker.write_text(json.dumps({'status':'CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE','tokenizer_sha256':'a'*64,
+        'outputs':{relative:{'rows':2,'bytes':p.stat().st_size,'sha256':m.sha(p)}},'counts':{'selected_sft_train':2}}))
+    audit=tmp_path/'clean-contract.json';audit.write_text(json.dumps({'status':'PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE',
+        'curation_status_sha256':m.sha(marker),'tokenizer_sha256':'a'*64,'counts':{'rows':2,'sft.train':2}}))
+    config=tmp_path/'near.json';config.write_text(json.dumps(asdict(near.Config(max_body_bytes=16 if unresolved else 65536))))
+    graph=tmp_path/'actual-near';near.main(argparse.Namespace(corpus=corpus,config=config,out=graph,scratch=tmp_path/'near-scratch'))
+    result=m.review(corpus,audit,graph,tmp_path/'clean-components')
+    assert result['status']=='COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE'
+    assert result['counts']['review_edges']==0 and result['counts']['review_member_rows']==int(unresolved)
+    assert result['counts']['components']==int(unresolved) and result['counts']['rows_scanned']==2
 
 
 def sid(n):

@@ -1,0 +1,78 @@
+{
+  "actual_controller_exitcodes_confirmed": {
+    "candidate": 0,
+    "graph": 0
+  },
+  "checked_at": "2026-12-06T17:46:02.214287+00:00",
+  "curation_status_sha256": "ab95eaa2ed91d895d128cd1bb4a7935a54bc06e38a79369afa46a235c752c8cb",
+  "evidence": {
+    "byte_subset": {
+      "path": "data/posttrain/v5-byte-subset-audit-20261206-v1/subset_audit_status.json",
+      "sha256": "756179907904913341d69e1ef4fc56484abcb8a601f0080ebec9fb66247aa1e4",
+      "status": "PASS_EXACT_BYTE_SUBSET_AND_WHOLE_REVIEW_EXCLUSION_NOT_TRAINING_RELEASE"
+    },
+    "candidate_controller": {
+      "path": "data/posttrain/v5-review-pruned-pipeline-20261206-v1/controller_status.json",
+      "sha256": "2d3034084df5f8f03f38229183e0a43fb5db63da3f1062037ccefb06461a0090",
+      "status": "PASS_REVIEW_EXCLUDED_CANDIDATE_SUBSET_AUDIT_AND_PROFILE_NOT_TRAINING_RELEASE"
+    },
+    "components": {
+      "path": "data/posttrain/v5-component-review-20261206-v1/component_review_status.json",
+      "sha256": "e9eb74d8025c6eaf4d41dedce14ee88728a1d52a8963b7d80d96a850f20965d7",
+      "status": "COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE"
+    },
+    "contract": {
+      "path": "data/posttrain/curated-20261206-v5.contract-audit.json",
+      "sha256": "b604021fc091b1405f479fdfad642c215821866b4a530241406b3fa56849a15b",
+      "status": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE"
+    },
+    "graph_controller": {
+      "path": "data/posttrain/v5-near-component-recheck-20261206-v1/controller_status.json",
+      "sha256": "16be5aaf9082f98d9f980d5fcc33ccde04a3a3bde9e278e4ba7347338f85796d",
+      "status": "PASS_V5_ZERO_REVIEW_GRAPH_RECHECK_NOT_TRAINING_RELEASE"
+    },
+    "near": {
+      "path": "data/posttrain/v5-near-review-20261206-v1/near_review_status.json",
+      "sha256": "39a2cf8e05bb4f7c6a86d027ab2949fa8d6f73628e042a604b844df9d02619a1",
+      "status": "LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE"
+    },
+    "profile": {
+      "path": "data/posttrain/v5-supervision-profile-20261206-v1/supervision_profile_status.json",
+      "sha256": "8cc1c58017084590b8ab5a80e4429090a37adcbe05060a5f5b73b02af8ad5e80",
+      "status": "PROFILED_RECORD_CONDITIONED_SUPERVISION_NOT_TRAINING_RELEASE"
+    },
+    "refinement": {
+      "path": "data/posttrain/curated-20261206-v5/refinement_status.json",
+      "sha256": "de530075a44b775a3cb29bebe37151631e8f6446c20a61557c7a0b0a75ddbb11",
+      "status": "PASS_REVIEW_EXCLUDED_BYTE_CANDIDATES_NOT_INDEPENDENT_AUDIT_OR_RELEASE"
+    }
+  },
+  "final_data_release_issued": false,
+  "final_recipe_frozen": false,
+  "near_candidate_pairs_checked": 2277512,
+  "production_rl_started": false,
+  "production_sft_started": false,
+  "review_members_excluded": 8145,
+  "rows": 1626453,
+  "scope": "Complete actual V5 candidate data checks including genuine all-zero graph and source-preserving inheritance of parent full-input/raw-split/approved-payload/all15 proof. Not semantic/paraphrase/exhaustive truth, precise Chinese/reasoning token attribution, a frozen sampling/curriculum recipe, full reencoding/pack or GPU qualification.",
+  "selected_counts": {
+    "rl.test": 208,
+    "rl.train": 17571,
+    "rl.validation": 132,
+    "rows": 1626453,
+    "sft.test": 5455,
+    "sft.train": 1597636,
+    "sft.validation": 5451
+  },
+  "status": "ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND_ZERO_LEXICAL_CHECKS_NOT_RECIPE_PACK_GPU_RELEASE",
+  "subset_policy": "Exclude ALL listed review members, no refill; exact original row bytes/source/split/order",
+  "zero_graph_counts": {
+    "components": 0,
+    "cross_branch_edges": 0,
+    "cross_split_edges": 0,
+    "review_edges": 0,
+    "review_member_rows": 0,
+    "rows_scanned": 1626453,
+    "unresolved_reason_rows": 0
+  }
+}

@@ -16,7 +16,7 @@
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
 - [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261205_v25.json)。
-- [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261205_v2.json)。
+- [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261206_v3.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
 - [新增基准全池匹配审计（规则命中需复核）](posttrain_additional_benchmark_audit_20261204_v1.json)。
@@ -28,7 +28,7 @@
 - [修复版V3选中RL奖励冲突排除复核](repaired_v3_code_reward_resolution_20261205_v1.json)。
 - [真实全池记录条件监督权重盘点（非精确语言token）](posttrain_supervision_profile_full_20261205_v1.json)。
 - [真实全池词面近邻审查（非语义准入）](posttrain_lexical_near_full_20261205_v1.json)。
-- [近邻组件隔离工具CPU反例（独立计数）](posttrain_component_review_cpu_20261205_v1.json)。
+- [近邻组件隔离工具CPU反例（独立计数）](posttrain_component_review_cpu_20261206_v2.json)。
 - [真实全池词面组件审查清单（review-only）](posttrain_component_review_full_20261205_v1.json)。
 - [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261205_v3.json)。
 - [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261205_v3.json)。
@@ -51,7 +51,7 @@
 - [V3完整GPQA/HLE文本策略审计（非最终release）](science_benchmark_audit_curated_full_20261205_v1.json)。
 - [科学源全部保留输出GPQA/HLE实际审计](science_benchmark_audit_source_full_20261205_v2.json)。
 - [科学源HLE匹配12记录准入阻塞（无题面/gold）](science_benchmark_source_admission_blocker_20261205_v2.json)。
-- [全15类参考审查工具CPU控制（独立core，含新版science控制）](posttrain_all_reference_audit_cpu_20261206_v4.json)。
+- [全15类参考审查工具CPU控制（独立core，含新版science控制）](posttrain_all_reference_audit_cpu_20261206_v5.json)。
 - [真实全参考预检/进程内存与扫描前缀（非终态）](all_reference_real_preflight_progress_20261206_v3.json)。
 - [流式题面解析与stdlib JSON固定种子差分实验](stream_json_reference_differential_20261206_v1.json)。
 - [全原始参考canonical题族索引CPU控制（独立core）](science_canonical_reference_cpu_20261206_v1.json)。
@@ -61,19 +61,32 @@
 - [完整题族待审ledger CPU控制（独立core）](posttrain_family_review_ledger_cpu_20261206_v1.json)。
 - [全量基准/原参考/组件题族待审ledger实际终态](posttrain_family_review_ledger_full_20261206_v1.json)。
 - [题族政策消费/完整原始split控制（已包含新selector资格）](posttrain_family_policy_cpu_20261206_v1.json)。
-- [新全池selector联合CPU控制（含政策子集，非实际全量）](posttrain_family_curation_cpu_20261206_v3.json)。
+- [新全池selector联合CPU控制（含政策子集，非实际全量）](posttrain_family_curation_cpu_20261206_v4.json)。
 - [完整原池加科学源的实际筛选终态（非独立审计或release）](posttrain_family_curation_full_20261206_v4.json)。
 - [真实8条科学源新政策/全15类/schema/重编码接口canary](posttrain_real_family_curation_prefix_20261206_v1.json)。
-- [新选中集来源哈希/全输入split/族隔离独立审计CPU控制](posttrain_selected_family_audit_cpu_20261206_v3.json)。
+- [新选中集来源哈希/全输入split/族隔离独立审计CPU控制](posttrain_selected_family_audit_cpu_20261206_v4.json)。
 - [关闭空WAL/完整SHA/FD映射/只读输入控制（独立来源审计项数）](posttrain_closed_sqlite_input_cpu_20261206_v1.json)。
 - [真实两代码源空WAL误拒复现与新只读接口](posttrain_actual_closed_code_inputs_20261206_v1.json)。
 - [新选中集实际完整契约审计（SFT计数分层重编码，非全量pack）](posttrain_selected_contract_full_20261206_v4.json)。
 - [新选中集完整15类参考审查终态及严格零review](posttrain_selected_all15_full_20261206_v1.json)。
 - [新来源审计实际失败前缀及空WAL拒绝证据（非PASS）](posttrain_selected_family_failure_20261206_v1.json)。
+- [全部完整输入/原始参考/实际选中保真与split/family独立终态](posttrain_selected_family_full_20261206_v2.json)。
+- [V4实际完整监督目标元数据盘点（非再编码或最终配方）](posttrain_v4_supervision_profile_full_20261206_v2.json)。
+- [剪除前行数/目标权重、语言标签及短回放供给诊断（非配方）](posttrain_v4_supervision_target_analysis_20261206_v1.json)。
+- [全review成员剪除与独立字节不变子集CPU控制](posttrain_review_pruned_subset_cpu_20261206_v1.json)。
+- [真实near零关系到component链路的预期失败反例](posttrain_component_zero_edge_negative_20261206_v2.json)。
+- [历史父数据原执行源码与当前未变IO函数的作用范围](posttrain_component_zero_edge_source_scope_20261206_v1.json)。
+- [V4新近重图完整review组件及跨split/branch实测](posttrain_v4_component_review_full_20261206_v2.json)。
+- [V5实际完整字节不变子集与全review剪除（非release）](posttrain_v5_review_pruned_subset_full_20261206_v1.json)。
+- [V5完整字节子集/新契约/重盘点/真实零关系复扫终态](posttrain_v5_complete_candidate_checks_20261206_v1.json)。
+- [V5新鲜完整契约（SFT分层重编码，RL全部提示）](posttrain_v5_fresh_contract_full_20261206_v1.json)。
+- [V5实际剪除后全部监督目标元数据盘点](posttrain_v5_supervision_profile_full_20261206_v1.json)。
+- [V5剪除后目标权重与供给情景（非冻结配方）](posttrain_v5_supervision_target_analysis_20261206_v1.json)。
+- [V5真实1626453条零关系/零未决组件实测](posttrain_v5_zero_component_full_20261206_v1.json)。
 - [旧审计器回答/许可改写漏检的实际合成反例（预期失败）](selected_family_fidelity_negative_20261206_v1.json)。
-- [新选中集全15类审计入口/严格零review控制（新版含历史子集）](posttrain_curated_all15_wrapper_cpu_20261206_v4.json)。
-- [两路独立CPU审计调度/源与owner/零计数控制](posttrain_selected_audit_stage_cpu_20261206_v3.json)。
-- [等待两路实际审计完成后的只读近重/组件/监督盘点调度](posttrain_review_stage_cpu_20261206_v1.json)。
+- [新选中集全15类审计入口/严格零review控制（新版含历史子集）](posttrain_curated_all15_wrapper_cpu_20261206_v5.json)。
+- [两路独立CPU审计调度/源与owner/零计数控制](posttrain_selected_audit_stage_cpu_20261206_v4.json)。
+- [等待两路实际审计完成后的只读近重/组件/监督盘点调度](posttrain_review_stage_cpu_20261206_v2.json)。
 - [已结束真实SQL消费者后的科学源缓存建议（非生产缓存）](posttrain_closed_published_science_cache_advice_20261206_v13.json)。
 - [完成V4筛选私有索引缓存建议与原内存守卫](posttrain_closed_v4_selection_cache_advice_20261206_v15.json)。
 - [缓存维护辅助脚本的回执字段预检失败（未执行缓存建议）](posttrain_cache_helper_preflight_failure_20261206_v14.json)。
