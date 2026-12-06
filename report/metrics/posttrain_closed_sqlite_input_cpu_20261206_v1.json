@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-06T15:19:41.363126+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "tools/tests/test_closed_sqlite_input.py",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/closed-sqlite-input-controls-20261206-v1/pytest"
+  ],
+  "failed": 0,
+  "log_sha256": "5fc5fd99a9bb192df2c704239b47696add05b0744c11788888185f5076b1b4fe",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 183867957248,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 86275743744,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 69095874560,
+    "under_oom": false,
+    "usage_bytes": 1880904122368,
+    "version": 1
+  },
+  "passed": 22,
+  "pytest_seconds": 7.87,
+  "returncode": 0,
+  "scope": "New standalone reader controls for closed SHA-bound immutable SQLite, actual checkpointed WAL-mode copy with retained empty WAL/SHM, live FD/map/writer and nonempty WAL/journal/alias/hash/stat change negatives. Original selected family auditor not yet changed while all15 worker binds its old source. Not actual full selected-data audit, core308 or GPU qualification.",
+  "source_pins": {
+    "tools/closed_sqlite_input.py": "381b1d6502627cbf9a2ed70704e6666c290c27ee1db5017f4a75235c7b3a8f8e",
+    "tools/tests/test_closed_sqlite_input.py": "b11aed3c494d1b6c0a62d2a29082821d5c21d16097d9de79b67854ce435c00db"
+  },
+  "status": "PASS_CLOSED_SQLITE_INPUT_CPU_CONTROLS"
+}

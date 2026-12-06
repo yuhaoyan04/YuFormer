@@ -125,13 +125,23 @@ def test_multiple_input_variants_keep_strongest_split_and_exact_payload_identity
     db.close()
 
 
-def test_complete_database_input_route_is_hashed_and_counted_even_if_not_selected(tmp_path, monkeypatch):
+@pytest.mark.parametrize('retained_empty_wal', [False, True])
+def test_complete_database_input_route_is_hashed_and_counted_even_if_not_selected(tmp_path, monkeypatch, retained_empty_wal):
     selection, contract, _, _ = fixture(tmp_path, monkeypatch)
     directory = tmp_path/'code-addon';directory.mkdir();database = directory/'candidate_index.sqlite'
-    db = sqlite3.connect(database);db.execute('CREATE TABLE records(id TEXT PRIMARY KEY,record TEXT)')
+    db = sqlite3.connect(database)
+    if retained_empty_wal:assert db.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+    db.execute('CREATE TABLE records(id TEXT PRIMARY KEY,record TEXT)')
     raw = {'sample_id': '7'*64, 'split': 'test', 'messages': [{'role': 'user', 'content': 'An isolated official programming problem for source review.'}],
         'metadata': {'source_id': 'taco_train', 'use': 'rl_code', 'upstream_metadata': {}}}
-    db.execute('INSERT INTO records VALUES(?,?)', (raw['sample_id'], json.dumps(raw)));db.commit();db.close()
+    db.execute('INSERT INTO records VALUES(?,?)', (raw['sample_id'], json.dumps(raw)));db.commit()
+    if retained_empty_wal:
+        assert db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0] == 0
+        sidecars = {suffix: Path(str(database)+suffix).read_bytes() for suffix in ['-wal', '-shm']}
+        assert not sidecars['-wal']
+    db.close()
+    if retained_empty_wal:
+        for suffix, payload in sidecars.items():Path(str(database)+suffix).write_bytes(payload)
     source_marker = directory/'preparation_status.json'
     write(source_marker, {'status': 'STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE', 'database_sha256': m.io.sha(database)})
     config = json.loads(selection.config.read_text());config['code_reward_sources'] = ['code-addon'];write(selection.config, config)

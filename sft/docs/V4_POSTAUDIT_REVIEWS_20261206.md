@@ -12,3 +12,8 @@
 2026-12-06T07:23UTC两路实际父分别834252/startticks1175153251和834264/startticks1175153375，状态在`data/posttrain/v4-near-components-20261206-v1/controller_status.json`、`v4-supervision-accounting-20261206-v1/controller_status.json`，均WAITING且无worker。每路冻结86项bound_files及自身config；发布/报告可更新，实际绑定的source/config/tests/资格不得热改。
 
 实际图与盘点结束后，仍需判断并隔离新review组件，制定与验证assistant目标token配方、8K→32K及短样本replay，重新完整编码/pack。最终数据准入和1.52B GPU SFT/RL资格独立；预训练完整链路与资源交接未结束前不占GPU。
+
+
+2026-12-06T15:46更新（P057）：原契约1634598条PASS；SFT token数为分层抽样重编码，最终全部重编码/pack独立。原family在5054602输入后因空WAL误拒退出；原两诊断父随依赖失败退出，均非等待。原all15已真实1634598条/90分片严格matched/review/budget零、exit0，实际code/config pins仍匹配。旧闭包全退出后才接入closed_sqlite_input，保留无写入的空WAL/SHM，完整SHA/stat/无FD或映射/无别名，拒绝非空WAL/journal，成功marker前显式close验证。
+
+当前30项来源审计与独立22项reader（后者未重复计入30）通过、实际两code源30299只读接口通过，12/15闭包重验，review16未变复用。当前配置[完整family重审](../configs/posttrain_v4_family_reaudit_v1.json)、[新near/component](../configs/posttrain_v4_near_component_reviews_v2.json)、[新监督盘点](../configs/posttrain_v4_supervision_profile_v2.json)。父847106/子847107运行v4-family-reaudit-20261206-v3，完整重扫而不接受旧失败前缀；新near/component父847119及supervision父847133等待新family及原全15父实际PASS，新输出均v2路径、原失败不覆盖。当前80/81项bound_files冻结；尚无新full family/near/profile/配方/pack/GPU PASS。

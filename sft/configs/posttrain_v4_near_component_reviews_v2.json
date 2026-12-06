@@ -1,0 +1,271 @@
+{
+  "bound_files": [
+    "data/posttrain/qualifications/all-reference-audit-controls-20261206-v4.json",
+    "data/posttrain/qualifications/closed-sqlite-input-controls-20261206-v1.json",
+    "data/posttrain/qualifications/posttrain-curated-all15-wrapper-controls-20261206-v4.json",
+    "data/posttrain/qualifications/posttrain-family-curation-controls-20261206-v3.json",
+    "data/posttrain/qualifications/posttrain-review-stage-controls-20261206-v1.json",
+    "data/posttrain/qualifications/posttrain-selected-audit-stage-controls-20261206-v3.json",
+    "data/posttrain/qualifications/posttrain-selected-family-audit-controls-20261206-v3.json",
+    "sft/configs/posttrain_cpu_pipeline_v2.json",
+    "sft/configs/posttrain_curation_v4.json",
+    "sft/configs/posttrain_near_review_v1.json",
+    "sft/configs/posttrain_science_all_benchmarks_v1.json",
+    "sft/configs/posttrain_v4_family_reaudit_v1.json",
+    "sft/schemas/posttrain_curated.schema.json",
+    "sft/scripts/audit_curated_candidates.py",
+    "sft/scripts/audit_dataset.py",
+    "sft/scripts/build_question_reservations.py",
+    "sft/scripts/curate_posttrain_dataset.py",
+    "sft/scripts/download_posttrain_sources.py",
+    "sft/scripts/launch_torchtitan_sft.py",
+    "sft/scripts/materialize_curated_packs.py",
+    "sft/scripts/merge_posttrain_corpus.py",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py",
+    "sft/scripts/orchestrate_posttrain_workers.py",
+    "sft/scripts/prepare_infinity_addon.py",
+    "sft/scripts/prepare_longwriter_addon.py",
+    "sft/scripts/prepare_posttrain_corpus.py",
+    "sft/scripts/prepare_science_addon.py",
+    "sft/scripts/qualify_distributed_sft_cpu.py",
+    "sft/scripts/run_cpu_sft_smoke.py",
+    "sft/scripts/science_parquet_reader.py",
+    "sft/scripts/science_resume_prefix.py",
+    "sft/src/yuformer_sft/__init__.py",
+    "sft/src/yuformer_sft/canonical_benchmarks.py",
+    "sft/src/yuformer_sft/curated_reader.py",
+    "sft/src/yuformer_sft/curation.py",
+    "sft/src/yuformer_sft/data_contract.py",
+    "sft/src/yuformer_sft/decontamination.py",
+    "sft/src/yuformer_sft/generation.py",
+    "sft/src/yuformer_sft/global_corpus.py",
+    "sft/src/yuformer_sft/governance.py",
+    "sft/src/yuformer_sft/offline_dataset.py",
+    "sft/src/yuformer_sft/packed_attention.py",
+    "sft/src/yuformer_sft/packing.py",
+    "sft/src/yuformer_sft/question_reservation.py",
+    "sft/src/yuformer_sft/reward_sources.py",
+    "sft/src/yuformer_sft/training.py",
+    "sft/tests/test_global_corpus.py",
+    "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+    "tools/audit_all_posttrain_benchmarks.py",
+    "tools/audit_curated_all_benchmarks.py",
+    "tools/audit_science_benchmark_overlaps.py",
+    "tools/audit_selected_family_policy.py",
+    "tools/build_posttrain_family_review_ledger.py",
+    "tools/closed_sqlite_input.py",
+    "tools/curate_posttrain_with_family_policy.py",
+    "tools/index_science_canonical_references.py",
+    "tools/posttrain_family_policy.py",
+    "tools/prepare_science_benchmark_catalog.py",
+    "tools/profile_curated_supervision.py",
+    "tools/review_posttrain_components.py",
+    "tools/review_posttrain_near_duplicates.py",
+    "tools/run_posttrain_candidate_stages.py",
+    "tools/run_posttrain_review_stages.py",
+    "tools/run_selected_posttrain_audit_stages.py",
+    "tools/stream_jsonl_questions.py",
+    "tools/tests/test_all_posttrain_benchmarks.py",
+    "tools/tests/test_closed_sqlite_input.py",
+    "tools/tests/test_curated_all_benchmarks.py",
+    "tools/tests/test_family_policy_curation.py",
+    "tools/tests/test_posttrain_component_review.py",
+    "tools/tests/test_posttrain_family_policy.py",
+    "tools/tests/test_posttrain_family_review_ledger.py",
+    "tools/tests/test_posttrain_near_review.py",
+    "tools/tests/test_posttrain_review_stages.py",
+    "tools/tests/test_posttrain_supervision_profile.py",
+    "tools/tests/test_science_benchmark_audit.py",
+    "tools/tests/test_science_benchmark_catalog.py",
+    "tools/tests/test_selected_family_payload_fidelity.py",
+    "tools/tests/test_selected_family_policy_audit.py",
+    "tools/tests/test_selected_posttrain_audit_stages.py",
+    "tools/tests/test_stream_jsonl_questions.py"
+  ],
+  "completed_audit_parents": [
+    "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json",
+    "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json"
+  ],
+  "memory_policy_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "scope_note": "Read-only diagnostics only, wait BOTH complete audit parents and matching actual artifacts; two configured lanes total at most2 heavy workers. Review graph/fences and audited-metadata target accounting do not issue complement/recipe/packing/GPU release.",
+  "stages": [
+    {
+      "args": [
+        "--corpus",
+        "{root}/data/posttrain/curated-20261206-v4",
+        "--config",
+        "{root}/sft/configs/posttrain_near_review_v1.json",
+        "--out",
+        "{root}/data/posttrain/v4-near-review-20261206-v2",
+        "--scratch",
+        "{scratch}/v4-near-review-20261206-v2"
+      ],
+      "artifact": "data/posttrain/v4-near-review-20261206-v2/near_review_status.json",
+      "dependencies": [
+        {
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json",
+          "path": "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json"
+        },
+        {
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json",
+          "path": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json"
+        },
+        {
+          "expected": "PASS_FULL_FAMILY_CURATION_CANDIDATE_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/curated-20261206-v4.controller.json",
+          "path": "data/posttrain/curated-20261206-v4.controller.json"
+        },
+        {
+          "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/curated-20261206-v4.controller.json",
+          "path": "data/posttrain/curated-20261206-v4/curation_status.json"
+        },
+        {
+          "expected": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-contract-family-audits-20261206-v2/controller_status.json",
+          "path": "data/posttrain/curated-20261206-v4.contract-audit.json"
+        },
+        {
+          "expected": "PASS_SELECTED_PAYLOAD_IDENTITY_ALL_INPUT_SPLIT_AND_FAMILY_HOLD_AUDIT_NOT_RELEASE",
+          "owner": "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json",
+          "path": "data/posttrain/curated-v4-family-audit-20261206-v2/family_audit_status.json"
+        },
+        {
+          "expected": "ALL_DECLARED_BENCHMARK_SELECTED_TEXT_REVIEW_COMPUTED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json",
+          "path": "data/posttrain/curated-v4-all15-audit-20261206-v1/all_reference_selected_status.json"
+        },
+        {
+          "expected": "PASS_POSTTRAIN_REVIEW_STAGE_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-review-stage-controls-20261206-v1.json"
+        },
+        {
+          "expected": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json"
+        },
+        {
+          "expected": "PASS_COMPONENT_REVIEW_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-component-controls-20261205-v1.json"
+        },
+        {
+          "expected": "PASS_SUPERVISION_PROFILE_CPU_CONTROLS_NOT_FULL_CORPUS_OR_RELEASE",
+          "path": "data/posttrain/qualifications/supervision-profile-cpu-20261205-v1.json"
+        },
+        {
+          "expected": "PASS_SELECTED_FAMILY_AUDIT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-selected-family-audit-controls-20261206-v3.json"
+        },
+        {
+          "expected": "PASS_CURATED_ALL15_WRAPPER_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-curated-all15-wrapper-controls-20261206-v4.json"
+        },
+        {
+          "expected": "PASS_SELECTED_AUDIT_STAGE_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-selected-audit-stage-controls-20261206-v3.json"
+        },
+        {
+          "expected": "PASS_CLOSED_SQLITE_INPUT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/closed-sqlite-input-controls-20261206-v1.json"
+        }
+      ],
+      "expected": "LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE",
+      "name": "v4_near",
+      "script": "review_posttrain_near_duplicates.py"
+    },
+    {
+      "args": [
+        "--corpus",
+        "{root}/data/posttrain/curated-20261206-v4",
+        "--audit",
+        "{root}/data/posttrain/curated-20261206-v4.contract-audit.json",
+        "--graph",
+        "{root}/data/posttrain/v4-near-review-20261206-v2",
+        "--out",
+        "{root}/data/posttrain/v4-component-review-20261206-v2",
+        "--memory-config",
+        "{root}/sft/configs/posttrain_cpu_pipeline_v2.json"
+      ],
+      "artifact": "data/posttrain/v4-component-review-20261206-v2/component_review_status.json",
+      "dependencies": [
+        {
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json",
+          "path": "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json"
+        },
+        {
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json",
+          "path": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json"
+        },
+        {
+          "expected": "PASS_FULL_FAMILY_CURATION_CANDIDATE_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/curated-20261206-v4.controller.json",
+          "path": "data/posttrain/curated-20261206-v4.controller.json"
+        },
+        {
+          "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/curated-20261206-v4.controller.json",
+          "path": "data/posttrain/curated-20261206-v4/curation_status.json"
+        },
+        {
+          "expected": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-contract-family-audits-20261206-v2/controller_status.json",
+          "path": "data/posttrain/curated-20261206-v4.contract-audit.json"
+        },
+        {
+          "expected": "PASS_SELECTED_PAYLOAD_IDENTITY_ALL_INPUT_SPLIT_AND_FAMILY_HOLD_AUDIT_NOT_RELEASE",
+          "owner": "data/posttrain/v4-family-reaudit-20261206-v3/controller_status.json",
+          "path": "data/posttrain/curated-v4-family-audit-20261206-v2/family_audit_status.json"
+        },
+        {
+          "expected": "ALL_DECLARED_BENCHMARK_SELECTED_TEXT_REVIEW_COMPUTED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json",
+          "path": "data/posttrain/curated-v4-all15-audit-20261206-v1/all_reference_selected_status.json"
+        },
+        {
+          "expected": "PASS_POSTTRAIN_REVIEW_STAGE_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-review-stage-controls-20261206-v1.json"
+        },
+        {
+          "expected": "PASS_AUXILIARY_CPU_TESTS_NOT_TRAINING_RELEASE",
+          "path": "data/posttrain/qualifications/posttrain-auxiliary-cpu-tests-20261205-v2.json"
+        },
+        {
+          "expected": "PASS_COMPONENT_REVIEW_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-component-controls-20261205-v1.json"
+        },
+        {
+          "expected": "PASS_SUPERVISION_PROFILE_CPU_CONTROLS_NOT_FULL_CORPUS_OR_RELEASE",
+          "path": "data/posttrain/qualifications/supervision-profile-cpu-20261205-v1.json"
+        },
+        {
+          "expected": "PASS_SELECTED_FAMILY_AUDIT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-selected-family-audit-controls-20261206-v3.json"
+        },
+        {
+          "expected": "PASS_CURATED_ALL15_WRAPPER_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-curated-all15-wrapper-controls-20261206-v4.json"
+        },
+        {
+          "expected": "PASS_SELECTED_AUDIT_STAGE_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-selected-audit-stage-controls-20261206-v3.json"
+        },
+        {
+          "expected": "LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-near-components-20261206-v2/controller_status.json",
+          "path": "data/posttrain/v4-near-review-20261206-v2/near_review_status.json"
+        },
+        {
+          "expected": "PASS_CLOSED_SQLITE_INPUT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/closed-sqlite-input-controls-20261206-v1.json"
+        }
+      ],
+      "expected": "COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE",
+      "name": "v4_components",
+      "script": "review_posttrain_components.py"
+    }
+  ],
+  "status_scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE"
+}

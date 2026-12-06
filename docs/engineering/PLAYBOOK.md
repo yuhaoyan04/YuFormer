@@ -123,3 +123,5 @@ source适配先为每个raw行保留最小prompt/reference契约，再检查teac
 参考数据的新旧用途枚举应显式映射为reference-only，不能为通过新适配器改写冻结旧锁。匹配已保留IDs不代表检索预算完整，matched/budget可重叠。大JSONL的未使用测试字符串不应整行读入；流式校验全对象、只保留题干，坏尾部或重复键不能部分成功，保持实际RSS/总索引和来源SHA预算。启动回执不当健康，预检无marker也须父进程记录非零退出；参见P049–P051。
 
 launch/progress/terminal回执不共享默认schema。消费启动argv时先绑定独立launch child PID/ticks、资格/launcher与终态结果SHA，再提取scratch；KeyError等预检失败发生在副作用前也保留。完整筛选退出后，独立审计若从原输入与选中JSONL重建，selector私有SQLite可在排除全部活跃/排队读取、FD/maps/sidecar/别名/保护inode后建立维护SHA并建议单文件缓存回收；没有producer manifest时不能把维护摘要称为原数据正确性证明。见P056/P031 v15。
+
+独立只读SQLite输入审计应支持真实checkpointed空WAL/SHM边界，但同时拒绝非空WAL/journal、活跃FD/映射、主路径/sidecar别名及SHA/stat变化；不删除sidecar、不把空WAL当退出证明。在成功marker之前显式关闭并验证源连接。新reader修复必须经过真实持久化形态的完整流程用例；若另一live闭包绑定该文件，先等实际终态并核对源码，再改动/重资格/新attempt。完整契约与独立all15若输入及实际代码/config未变，可保留各自已完成证明，失败family前缀不得继承。见P057。

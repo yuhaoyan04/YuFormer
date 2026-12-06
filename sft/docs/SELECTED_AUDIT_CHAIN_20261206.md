@@ -27,3 +27,8 @@ P055旧源码与原两条反例的历史版本：`7dc38ecf53fd787084b18c782e6ce6
 
 
 2026-12-06T13:59更新：V4已真实6683957整池结束，1634598选中/90分片。原raw16/effective32GiB守卫曾让契约队列等待，selector私有SQLite在producer/controller结束且确认不为任何独立审计输入后，仅单文件缓存建议恢复原准入（P031 v15）；未改source/队列/阈值。实际契约worker843976/startticks1177526100于13:58启动，其余family/all15及两个只读诊断lane继续等待依赖。筛选完整不是独立审计PASS。
+
+
+2026-12-06T15:46更新（P057）：原契约1634598条PASS；SFT token数为分层抽样重编码，最终全部重编码/pack独立。原family在5054602输入后因空WAL误拒退出；原两诊断父随依赖失败退出，均非等待。原all15已真实1634598条/90分片严格matched/review/budget零、exit0，实际code/config pins仍匹配。旧闭包全退出后才接入closed_sqlite_input，保留无写入的空WAL/SHM，完整SHA/stat/无FD或映射/无别名，拒绝非空WAL/journal，成功marker前显式close验证。
+
+当前30项来源审计与独立22项reader（后者未重复计入30）通过、实际两code源30299只读接口通过，12/15闭包重验，review16未变复用。当前配置[完整family重审](../configs/posttrain_v4_family_reaudit_v1.json)、[新near/component](../configs/posttrain_v4_near_component_reviews_v2.json)、[新监督盘点](../configs/posttrain_v4_supervision_profile_v2.json)。父847106/子847107运行v4-family-reaudit-20261206-v3，完整重扫而不接受旧失败前缀；新near/component父847119及supervision父847133等待新family及原全15父实际PASS，新输出均v2路径、原失败不覆盖。当前80/81项bound_files冻结；尚无新full family/near/profile/配方/pack/GPU PASS。

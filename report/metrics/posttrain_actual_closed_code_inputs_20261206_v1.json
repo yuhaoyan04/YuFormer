@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-12-06T15:21:08.803674+00:00",
+  "curation_status_sha256": "6752844854414156d28194a5ed099819cdf811ec2f4252fc39a077dafd80da02",
+  "helper_controls_sha256": "cb33ebfd644fb4d3962552d6ecca08456206b869379cf798b2e668c403f975e4",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 183869079552,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 86255685632,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 69075816448,
+    "under_oom": false,
+    "usage_bytes": 1880924180480,
+    "version": 1
+  },
+  "scope": "Actual original two closed code SQLite inputs, old reader rejects empty WAL before source hash, new SHA-bound no-live-FD/maps/sidecar/alias and immutable read passes30299 records by count, explicit close proves stat unchanged. No WAL deletion/checkpoint or data mutation; no source edit in live all15 closure. Still not complete input/selected audit or final release.",
+  "source_pins": {
+    "tools/audit_selected_family_policy.py": "79f67acd1bb577d847b1e73cd017a65000e8d53293e1ec8ebe03f080c28f7dd3",
+    "tools/closed_sqlite_input.py": "381b1d6502627cbf9a2ed70704e6666c290c27ee1db5017f4a75235c7b3a8f8e",
+    "tools/tests/test_closed_sqlite_input.py": "b11aed3c494d1b6c0a62d2a29082821d5c21d16097d9de79b67854ce435c00db"
+  },
+  "sources": [
+    {
+      "main_and_sidecar_stat_unchanged": true,
+      "main_sha256": "736499c0ea32df36e9002c2a38962d8d1140f299feadd4217175dc8d6dc552a2",
+      "new_closed_immutable_reader_pass": true,
+      "old_reader_rejection": "closed read-only input database binding failed",
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/code-reward-reconciled-20261205-v3/candidate_index.sqlite",
+      "rows": 5464,
+      "shm_bytes": 32768,
+      "wal_bytes": 0
+    },
+    {
+      "main_and_sidecar_stat_unchanged": true,
+      "main_sha256": "a6b5010fe0df471dfe636a501e9c380853f1ed4f2575de08706c07b47bd57074",
+      "new_closed_immutable_reader_pass": true,
+      "old_reader_rejection": "closed read-only input database binding failed",
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/taco-reconciled-20261205-v4/candidate_index.sqlite",
+      "rows": 24835,
+      "shm_bytes": 32768,
+      "wal_bytes": 0
+    }
+  ],
+  "status": "PASS_ACTUAL_TWO_CLOSED_CODE_INPUTS_AND_OLD_EMPTY_WAL_FALSE_REJECTION_REPRODUCED",
+  "total_code_source_records": 30299
+}

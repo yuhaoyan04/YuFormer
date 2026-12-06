@@ -1542,6 +1542,24 @@
         "report/metrics/posttrain_cache_helper_preflight_failure_20261206_v14.json",
         "report/metrics/posttrain_closed_v4_selection_cache_advice_20261206_v15.json"
       ]
+    },
+    {
+      "id": "P057",
+      "stage": "data-audit",
+      "title": "新独立来源审计误拒已关闭空WAL代码源",
+      "status": "FIXED_INPUT_READER_QUALIFIED_FULL_REAUDIT_RUNNING",
+      "symptom": "实际5054602 global输入后首次code SQLite被拒，原family父和两个后续诊断父失败；all15仍独立运行。",
+      "root_cause": "新readonly_database拒绝任何sidecar，遗漏旧reward-source reader已支持的checkpointed WAL0/SHM状态。两个实际主DB SHA均匹配且无FD/maps。",
+      "action": "原all15实际exit0且四旧父1/0/1/1后才集成，旧源码/config/失败capsule与Git940a536保留；新family30、reader22分开统计，变更闭包12/15重验、review16未变复用，新family-only全池重扫与两个新诊断队列已启动。",
+      "validation": "30项38.10s与独立22项7.87s、实际两code源30299行只读count通过；原契约/全15实际code/config仍匹配、1634598条90文件全15零review。新full family仍RUNNING，未签release。",
+      "reusable_rule": "空WAL同时要求关闭FD/maps、主SHA/stat和无别名；不删除sidecar或把工具/前缀/接口当整池PASS。",
+      "evidence": [
+        "report/metrics/posttrain_closed_sqlite_input_cpu_20261206_v1.json",
+        "report/metrics/posttrain_actual_closed_code_inputs_20261206_v1.json",
+        "report/metrics/posttrain_selected_family_audit_cpu_20261206_v3.json",
+        "report/metrics/posttrain_selected_all15_full_20261206_v1.json",
+        "report/metrics/posttrain_selected_family_failure_20261206_v1.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

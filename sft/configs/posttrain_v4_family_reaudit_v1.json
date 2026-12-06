@@ -1,0 +1,162 @@
+{
+  "bound_files": [
+    "data/posttrain/qualifications/all-reference-audit-controls-20261206-v4.json",
+    "data/posttrain/qualifications/closed-sqlite-input-controls-20261206-v1.json",
+    "data/posttrain/qualifications/posttrain-curated-all15-wrapper-controls-20261206-v4.json",
+    "data/posttrain/qualifications/posttrain-family-curation-controls-20261206-v3.json",
+    "data/posttrain/qualifications/posttrain-review-stage-controls-20261206-v1.json",
+    "data/posttrain/qualifications/posttrain-selected-audit-stage-controls-20261206-v3.json",
+    "data/posttrain/qualifications/posttrain-selected-family-audit-controls-20261206-v3.json",
+    "sft/configs/posttrain_cpu_pipeline_v2.json",
+    "sft/configs/posttrain_curation_v4.json",
+    "sft/configs/posttrain_near_review_v1.json",
+    "sft/configs/posttrain_science_all_benchmarks_v1.json",
+    "sft/schemas/posttrain_curated.schema.json",
+    "sft/scripts/audit_curated_candidates.py",
+    "sft/scripts/audit_dataset.py",
+    "sft/scripts/build_question_reservations.py",
+    "sft/scripts/curate_posttrain_dataset.py",
+    "sft/scripts/download_posttrain_sources.py",
+    "sft/scripts/launch_torchtitan_sft.py",
+    "sft/scripts/materialize_curated_packs.py",
+    "sft/scripts/merge_posttrain_corpus.py",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py",
+    "sft/scripts/orchestrate_posttrain_workers.py",
+    "sft/scripts/prepare_infinity_addon.py",
+    "sft/scripts/prepare_longwriter_addon.py",
+    "sft/scripts/prepare_posttrain_corpus.py",
+    "sft/scripts/prepare_science_addon.py",
+    "sft/scripts/qualify_distributed_sft_cpu.py",
+    "sft/scripts/run_cpu_sft_smoke.py",
+    "sft/scripts/science_parquet_reader.py",
+    "sft/scripts/science_resume_prefix.py",
+    "sft/src/yuformer_sft/__init__.py",
+    "sft/src/yuformer_sft/canonical_benchmarks.py",
+    "sft/src/yuformer_sft/curated_reader.py",
+    "sft/src/yuformer_sft/curation.py",
+    "sft/src/yuformer_sft/data_contract.py",
+    "sft/src/yuformer_sft/decontamination.py",
+    "sft/src/yuformer_sft/generation.py",
+    "sft/src/yuformer_sft/global_corpus.py",
+    "sft/src/yuformer_sft/governance.py",
+    "sft/src/yuformer_sft/offline_dataset.py",
+    "sft/src/yuformer_sft/packed_attention.py",
+    "sft/src/yuformer_sft/packing.py",
+    "sft/src/yuformer_sft/question_reservation.py",
+    "sft/src/yuformer_sft/reward_sources.py",
+    "sft/src/yuformer_sft/training.py",
+    "sft/tests/test_global_corpus.py",
+    "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+    "tools/audit_all_posttrain_benchmarks.py",
+    "tools/audit_curated_all_benchmarks.py",
+    "tools/audit_science_benchmark_overlaps.py",
+    "tools/audit_selected_family_policy.py",
+    "tools/build_posttrain_family_review_ledger.py",
+    "tools/closed_sqlite_input.py",
+    "tools/curate_posttrain_with_family_policy.py",
+    "tools/index_science_canonical_references.py",
+    "tools/posttrain_family_policy.py",
+    "tools/prepare_science_benchmark_catalog.py",
+    "tools/profile_curated_supervision.py",
+    "tools/review_posttrain_components.py",
+    "tools/review_posttrain_near_duplicates.py",
+    "tools/run_posttrain_candidate_stages.py",
+    "tools/run_posttrain_review_stages.py",
+    "tools/run_selected_posttrain_audit_stages.py",
+    "tools/stream_jsonl_questions.py",
+    "tools/tests/test_all_posttrain_benchmarks.py",
+    "tools/tests/test_closed_sqlite_input.py",
+    "tools/tests/test_curated_all_benchmarks.py",
+    "tools/tests/test_family_policy_curation.py",
+    "tools/tests/test_posttrain_component_review.py",
+    "tools/tests/test_posttrain_family_policy.py",
+    "tools/tests/test_posttrain_family_review_ledger.py",
+    "tools/tests/test_posttrain_near_review.py",
+    "tools/tests/test_posttrain_review_stages.py",
+    "tools/tests/test_posttrain_supervision_profile.py",
+    "tools/tests/test_science_benchmark_audit.py",
+    "tools/tests/test_science_benchmark_catalog.py",
+    "tools/tests/test_selected_family_payload_fidelity.py",
+    "tools/tests/test_selected_family_policy_audit.py",
+    "tools/tests/test_selected_posttrain_audit_stages.py",
+    "tools/tests/test_stream_jsonl_questions.py"
+  ],
+  "memory_policy_config": "sft/configs/posttrain_cpu_pipeline_v2.json",
+  "revision_note": "P057 actual code-input empty-WAL false rejection repaired after all old bound consumers exited. Fresh30 auditor controls plus separate unchanged22 reader controls; original complete contract/all15 retained with exact identity. Full all-input scan restarted in new attempt, no prefix-only release.",
+  "stages": [
+    {
+      "args": [
+        "--corpus",
+        "{root}/data/posttrain/curated-20261206-v4",
+        "--contract",
+        "{root}/data/posttrain/curated-20261206-v4.contract-audit.json",
+        "--config",
+        "{root}/sft/configs/posttrain_curation_v4.json",
+        "--out",
+        "{root}/data/posttrain/curated-v4-family-audit-20261206-v2",
+        "--scratch",
+        "{scratch}/v4-selected-audits-20261206-v3/family"
+      ],
+      "artifact": "data/posttrain/curated-v4-family-audit-20261206-v2/family_audit_status.json",
+      "dependencies": [
+        {
+          "expected": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-contract-family-audits-20261206-v2/controller_status.json",
+          "path": "data/posttrain/curated-20261206-v4.contract-audit.json"
+        },
+        {
+          "expected": "PASS_FULL_FAMILY_CURATION_CANDIDATE_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/curated-20261206-v4.controller.json",
+          "path": "data/posttrain/curated-20261206-v4.controller.json"
+        },
+        {
+          "expected": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/curated-20261206-v4.controller.json",
+          "path": "data/posttrain/curated-20261206-v4/curation_status.json"
+        },
+        {
+          "expected": "PASS_EXPANDED_CANDIDATE_PREPARATION_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json",
+          "path": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json"
+        },
+        {
+          "expected": "ALL_DECLARED_BENCHMARK_SELECTED_TEXT_REVIEW_COMPUTED_NOT_TRAINING_RELEASE",
+          "owner": "data/posttrain/v4-all15-selected-audit-20261206-v2/controller_status.json",
+          "path": "data/posttrain/curated-v4-all15-audit-20261206-v1/all_reference_selected_status.json"
+        },
+        {
+          "expected": "PASS_SELECTED_FAMILY_AUDIT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-selected-family-audit-controls-20261206-v3.json"
+        },
+        {
+          "expected": "PASS_CLOSED_SQLITE_INPUT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/closed-sqlite-input-controls-20261206-v1.json"
+        },
+        {
+          "expected": "PASS_CURATED_ALL15_WRAPPER_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-curated-all15-wrapper-controls-20261206-v4.json"
+        },
+        {
+          "expected": "PASS_SELECTED_AUDIT_STAGE_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-selected-audit-stage-controls-20261206-v3.json"
+        },
+        {
+          "expected": "PASS_POSTTRAIN_REVIEW_STAGE_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-review-stage-controls-20261206-v1.json"
+        },
+        {
+          "expected": "PASS_FAMILY_POLICY_CURATION_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/posttrain-family-curation-controls-20261206-v3.json"
+        },
+        {
+          "expected": "PASS_ALL_REFERENCE_AND_SCIENCE_AUDIT_CPU_CONTROLS",
+          "path": "data/posttrain/qualifications/all-reference-audit-controls-20261206-v4.json"
+        }
+      ],
+      "expected": "PASS_SELECTED_PAYLOAD_IDENTITY_ALL_INPUT_SPLIT_AND_FAMILY_HOLD_AUDIT_NOT_RELEASE",
+      "name": "v4_family_payload_splits_reaudit",
+      "script": "audit_selected_family_policy.py"
+    }
+  ],
+  "status_scope": "CANDIDATES_ONLY_NO_PACK_OR_GPU_RELEASE"
+}

@@ -891,3 +891,16 @@ P031后续（2026-12-06 V4整池结束后的原内存准入）：6683957输入�
 可复用规则：launch receipt、progress heartbeat和terminal admission分别消费真实schema，不能因为同为JSON就互换字段；先绑定身份与结果再使用路径。故障在预检退出也要记录，不能把此前成功流程的回执结构继承到新控制器。
 
 证据：[v14预检失败](../../report/metrics/posttrain_cache_helper_preflight_failure_20261206_v14.json)、[新v15实际执行](../../report/metrics/posttrain_closed_v4_selection_cache_advice_20261206_v15.json)。
+
+
+## P057 新独立审计将已关闭的空WAL代码源一律拒绝
+
+真实V4契约1634598选中通过后，family审计14:38在完整5054602 global输入后、首个code SQLite前失败：readonly_database拒绝任何-wal/-shm。两实际来源主DB完整SHA分别与原curation manifest一致、无活跃FD/maps，均为WAL0/SHM32768；代码既有reward-source reader已支持该checkpointed边界，本次独立新reader遗漏这一合法状态。原full-input重新扫描尚未覆盖code/science与选中集，不能把5054602前缀当PASS；两后续诊断父因依赖失败实际退出，全15 lane继续原闭包运行。
+
+先保留失败attempt/源代码与所有输入，不删WAL、不改数据。新独立closed_sqlite_input.py的22项7.87秒通过：真实WAL模式checkpoint后保留空WAL/SHM的闭合副本可只读，活writer/任意FD/无FD映射、非空WAL/journal、路径/sidecar别名、SHA/stat变化均拒绝；显式close复核stat与关闭，绝不checkpoint或打开可写。再对两个原始代码DB实际只读计数5464+24835=30299，原reader的拒绝重现、新reader接口通过且主DB/sidecar stat保留。仅工具与真实接口资格，不是full audit成功；必须等仍运行的all15闭包真实结束后才能集成原auditor、重新资格并用新attempt完整重审。
+
+一次辅助诊断首次漏配声明PYTHONPATH，import既有helper时ModuleNotFoundError: yuformer_sft，在目标哈希/修改之前退出；按声明依赖路径重发后实际诊断完成，作为P054后续记录保留在诊断回执。
+
+可复用规则：独立审计须复现真实输入的合法持久化边界；空WAL不是仍有未提交页，也不证明writer已退出。同时绑定主文件SHA/stat、无活跃FD/maps、sidecar/路径无别名；只读immutable与最终完整输入复核并用。修复已被另一运行任务绑定的reader时等待其实际终态，保留原失败并新建闭包，不能以修复为由热改活跃源码。
+
+P057后续（2026-12-06T15:46UTC）：原all15实际15:30终态1634598条/90文件，matched/review/budget全0，原A/B/C/D四个父实际退出1/0/1/1并核验旧source SHA后才集成；契约原实际代码/config5项和all15实际22项均未变，原完整结果保留，无重跑或继承失败family前缀。原checker代码/测试/四旧配置与失败回执已存capsule，修复前Git940a536可还原该reader。新checker绑定closed_sqlite_input源码，并在发布成功marker前关闭/验证held/raw源连接；30项38.10秒含旧29+真实checkpointed WAL整合路线，reader22项7.87秒独立、未重复计入30。入口12项.25秒/调度15项.59秒按变化闭包重新资格，review16源未变而复用。新family-only完整重扫父847106/子847107已RUNNING，两个新诊断父847119/847133 WAITING；新80/81项绑定冻结，尚无真实full family PASS。

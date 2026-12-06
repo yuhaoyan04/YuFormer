@@ -33,6 +33,7 @@ def module(name, path):
 
 
 io = module('selected_family_audit_io', ROOT/'tools/review_posttrain_components.py')
+closed_sqlite = module('selected_family_closed_sqlite_input', ROOT/'tools/closed_sqlite_input.py')
 STATUS = 'PASS_SELECTED_PAYLOAD_IDENTITY_ALL_INPUT_SPLIT_AND_FAMILY_HOLD_AUDIT_NOT_RELEASE'
 MAX_INPUTS = 8000000
 IMMUTABLE_ROOT_FIELDS = ('source', 'source_revision', 'license')
@@ -151,12 +152,7 @@ def check_selected(db, holds, record, raw_references, ledger_sha):
 
 
 def readonly_database(path, expected_sha, pins):
-    if (any(p.is_symlink() for p in (path, *path.parents))
-            or any(Path(str(path)+suffix).exists() for suffix in ('-wal', '-shm', '-journal'))
-            or io.sha(path) != expected_sha):raise ValueError('closed read-only input database binding failed')
-    pins[str(path)] = expected_sha
-    db = sqlite3.connect(path.resolve().as_uri()+'?mode=ro&immutable=1', uri=True)
-    db.execute('PRAGMA cache_size=-32768');return db
+    return closed_sqlite.connect_closed_database(path, expected_sha, pins)
 
 
 def audit(corpus, contract_path, config_path, out, scratch, *, root=ROOT, admission=None):
@@ -211,7 +207,7 @@ def audit(corpus, contract_path, config_path, out, scratch, *, root=ROOT, admiss
             raise ValueError('complete bound family/raw-reference inputs required')
         pins = {str(p): io.sha(p) for p in [marker, controller_path, contract_path, config_path, ledger_marker, canonical_marker,
             ROOT/'sft/schemas/posttrain_curated.schema.json', root/config['tokenizer'],
-            Path(__file__).resolve(), ROOT/'tools/review_posttrain_components.py', *sorted((ROOT/'sft/src').rglob('*.py'))]}
+            Path(__file__).resolve(), ROOT/'tools/closed_sqlite_input.py', ROOT/'tools/review_posttrain_components.py', *sorted((ROOT/'sft/src').rglob('*.py'))]}
         for p, digest in selection['source_pins'].items():pins[str(ROOT/p)] = digest
         holds = readonly_database(Path(ledger['database']['path']), ledger['database']['sha256'], pins)
         raw = readonly_database(Path(canonical_state['database']['path']), canonical_state['database']['sha256'], pins)
@@ -288,6 +284,10 @@ def audit(corpus, contract_path, config_path, out, scratch, *, root=ROOT, admiss
                         or cohorts[f'{branch}.{split}'] != selection['counts'].get(f'selected_{branch}_{split}', 0)):
                     raise ValueError('selected full cohort count differs')
         if any(io.sha(Path(p)) != digest for p, digest in pins.items()):raise ValueError('audit parent/source/input changed')
+        # Source close validates main and sidecar stats/no live users. Complete
+        # these checks before publishing a successful audit artifact.
+        holds.close();holds = None
+        raw.close();raw = None
         db.commit();db.close();db = None;io.rss_guard()
         state.update(status=STATUS, phase='complete', source_and_input_pins=pins, cohort_rows=dict(cohorts),
             curation_status_sha256=io.sha(marker), contract_audit_sha256=io.sha(contract_path),
