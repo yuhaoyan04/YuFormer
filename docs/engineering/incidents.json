@@ -1,417 +1,409 @@
 {
-  "schema_version": 1,
-  "historical_source": "docs/research/工程经验记录.md",
-  "historical_source_sha256": "19712c0b6b3c47aef070f1ae2764460c7539e17fd5f97874fb46277588f8f1b0",
-  "historical_notes": "Original E identifiers include duplicates; H identifiers disambiguate records without rewriting original history. Historical measurements retain their original scope.",
+  "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending.",
   "historical": [
     {
       "id": "H001",
       "original_heading": "E-1 多进程 Pool 的静默挂死",
+      "record": "- **现象**：worker 被 OOM killer 杀死后，`mp.Pool.imap_unordered` 丢失在飞任务且迭代器永不返回——进程不退出、不报错、日志停更。\n- **根因**：CPython multiprocessing.pool 已知行为：`_maintain_pool` 只补 worker，不重发丢失任务。\n- **处置**：driver 加停滞守卫（每 30 分钟无分片完成 → `os._exit(3)` 硬退出，断点幂等保证重启无损）。\n- **规则**：所有长时多进程任务必须有\"心跳超时硬退出\"兜底；**任何静默超过预期的事情都是 bug**。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 8,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：worker 被 OOM killer 杀死后，`mp.Pool.imap_unordered` 丢失在飞任务且迭代器永不返回——进程不退出、不报错、日志停更。\n- **根因**：CPython multiprocessing.pool 已知行为：`_maintain_pool` 只补 worker，不重发丢失任务。\n- **处置**：driver 加停滞守卫（每 30 分钟无分片完成 → `os._exit(3)` 硬退出，断点幂等保证重启无损）。\n- **规则**：所有长时多进程任务必须有\"心跳超时硬退出\"兜底；**任何静默超过预期的事情都是 bug**。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H002",
       "original_heading": "E-2 停滞守卫的生命周期 bug（修复者引入的新 bug）",
+      "record": "- **现象**：守卫 v1 每 stage 装一个线程但永不停止——s0 的守卫在 s1 运行 30 分钟后误杀整个进程。\n- **根因**：stage 结束时没有停掉旧守卫线程；`os._exit` 不回收子进程（还留下 160 个孤儿 worker）。\n- **处置**：守卫返回 (beat, stop)，stage 结束 `finally: stop.set()`；清理孤儿用 `pkill -f 'pattern[.]literal'`（bracket 技巧防自匹配——普通 pkill 会匹配到自己的命令行把查询 shell 杀掉）。\n- **规则**：守护线程/协程必须成对管理生命周期；`os._exit` 后立即确认子进程回收；pkill 模式用 `[.]` 防自匹配。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 14,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：守卫 v1 每 stage 装一个线程但永不停止——s0 的守卫在 s1 运行 30 分钟后误杀整个进程。\n- **根因**：stage 结束时没有停掉旧守卫线程；`os._exit` 不回收子进程（还留下 160 个孤儿 worker）。\n- **处置**：守卫返回 (beat, stop)，stage 结束 `finally: stop.set()`；清理孤儿用 `pkill -f 'pattern[.]literal'`（bracket 技巧防自匹配——普通 pkill 会匹配到自己的命令行把查询 shell 杀掉）。\n- **规则**：守护线程/协程必须成对管理生命周期；`os._exit` 后立即确认子进程回收；pkill 模式用 `[.]` 防自匹配。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H003",
       "original_heading": "E-3 流式写出器的隐形内存积累",
+      "record": "- **现象**：BatchWriter 只按行数 flush；单行 MB 级的分片（books/code）×160 worker 缓冲可达数百 GB。\n- **规则**：流式写出器必须按**字节数**设 flush 上限，不能只看行数。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 20,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：BatchWriter 只按行数 flush；单行 MB 级的分片（books/code）×160 worker 缓冲可达数百 GB。\n- **规则**：流式写出器必须按**字节数**设 flush 上限，不能只看行数。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H004",
       "original_heading": "E-4 数据静默丢失的字段回退语义",
+      "record": "- **现象**：`_first_str` 遇到空串返回空串、遇到非字符串返回 None，阻断后续候选字段回退——`{\"text\": \"\", \"content\": \"有效\"}` 这类行静默丢失。\n- **规则**：字段回退只接受\"非空且类型正确\"，其他一律 continue 到下一个候选；**测试断言要覆盖语义变更**（H2 修复连带改了三处测试期望）。\n\n## 2026-09-20 批次：S3 候选集内存事故（本日最大教训）",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 24,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：`_first_str` 遇到空串返回空串、遇到非字符串返回 None，阻断后续候选字段回退——`{\"text\": \"\", \"content\": \"有效\"}` 这类行静默丢失。\n- **规则**：字段回退只接受\"非空且类型正确\"，其他一律 continue 到下一个候选；**测试断言要覆盖语义变更**（H2 修复连带改了三处测试期望）。\n\n## 2026-09-20 批次：S3 候选集内存事故（本日最大教训）"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H005",
       "original_heading": "E-5 内存护栏三级撞顶：阈值问题 vs 病理实现",
+      "record": "- **现象**：`MemoryCapExceeded` 连续在 4GiB→12GiB→64GiB 三档上限处触发，`needs` 显示值恰好每次都等于上限。\n- **处置轨迹**：前两轮按\"阈值贴脸\"上调（错误路径）；第三轮发现 driver RSS 2.5 小时涨到 745GB 且仍线性增长——**这是病理实现，调阈值救不了**。\n- **根因**：候选集构建把\"逐文件 unique 数组\"全量驻留内存再 concat；同一文档出现在 N 个 pair 文件就被计 N 次，内存按文件数线性膨胀（真实需求 ~5GB，病理占用 >1TB）。\n- **处置**：改分块归并——每 64 个文件做块内 `np.unique` 合并，峰值 ≈ 真实 unique 规模。修复后同阶段 **7.6GB**（~100×）。\n- **规则**：**护栏告警第二次触发时，必须停止上调阈值，转而诊断增长曲线**（RSS 随时间线性 = 病理实现；阶跃后平稳 = 真峰值）。分块归并（k-way merge 的内存版）是流式大状态的标准解法。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 30,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：`MemoryCapExceeded` 连续在 4GiB→12GiB→64GiB 三档上限处触发，`needs` 显示值恰好每次都等于上限。\n- **处置轨迹**：前两轮按\"阈值贴脸\"上调（错误路径）；第三轮发现 driver RSS 2.5 小时涨到 745GB 且仍线性增长——**这是病理实现，调阈值救不了**。\n- **根因**：候选集构建把\"逐文件 unique 数组\"全量驻留内存再 concat；同一文档出现在 N 个 pair 文件就被计 N 次，内存按文件数线性膨胀（真实需求 ~5GB，病理占用 >1TB）。\n- **处置**：改分块归并——每 64 个文件做块内 `np.unique` 合并，峰值 ≈ 真实 unique 规模。修复后同阶段 **7.6GB**（~100×）。\n- **规则**：**护栏告警第二次触发时，必须停止上调阈值，转而诊断增长曲线**（RSS 随时间线性 = 病理实现；阶跃后平稳 = 真峰值）。分块归并（k-way merge 的内存版）是流式大状态的标准解法。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H006",
       "original_heading": "E-6 防护阈值设定规则（由 E-5 总结）",
+      "record": "- 内存上限按\"预估峰值的 3-5 倍\"设，贴脸设必撞（4/12/64 三连撞）。\n- 护栏的价值是\"干净报错可重启\"，不是\"把上限当目标\"。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 37,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- 内存上限按\"预估峰值的 3-5 倍\"设，贴脸设必撞（4/12/64 三连撞）。\n- 护栏的价值是\"干净报错可重启\"，不是\"把上限当目标\"。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H007",
       "original_heading": "E-11 全局物化操作的隐藏内存翻倍（2026-09-20 OOM killer 实录）",
+      "record": "- **现象**：候选集分块归并修复后（RSS 123GB 健康），driver 仍在 web 域 `_write_pairs_bydoc` 被 OOM killer SIGKILL（exit 137）——该函数 `np.concatenate(全部 pairs) + argsort`，web 域 pairs 内存态 0.5-1TB，复制+排序再翻 2-3 倍，越过 2TB。\n- **处置**：改流式分桶——按 key 首字节分 256 桶，每桶缓冲 20 万行即落盘 chunk；调用方同步去掉 pair 全量驻留。消费端本来就按桶 glob+过滤，无需全局有序。\n- **规则**：**任何\"accumulate-all-then-process\"模式在数据规模未知时一律视为高危**；分区/分桶必须前移到数据到达时刻（stream-and-bucket），不能等攒齐再分。改全局物化函数后必须用真实规模的分布特征压测（单元测试的合成数据太小抓不到这个）。\n- **教训补遗**：重写后第一版把 `np.stack`（适用于一维标量列表）错用于二维行数组（应为 `np.concatenate`），7 项回归测试当场抓住——证明这套测试值得维护。\n\n## 跨批次通用经验",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 41,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：候选集分块归并修复后（RSS 123GB 健康），driver 仍在 web 域 `_write_pairs_bydoc` 被 OOM killer SIGKILL（exit 137）——该函数 `np.concatenate(全部 pairs) + argsort`，web 域 pairs 内存态 0.5-1TB，复制+排序再翻 2-3 倍，越过 2TB。\n- **处置**：改流式分桶——按 key 首字节分 256 桶，每桶缓冲 20 万行即落盘 chunk；调用方同步去掉 pair 全量驻留。消费端本来就按桶 glob+过滤，无需全局有序。\n- **规则**：**任何\"accumulate-all-then-process\"模式在数据规模未知时一律视为高危**；分区/分桶必须前移到数据到达时刻（stream-and-bucket），不能等攒齐再分。改全局物化函数后必须用真实规模的分布特征压测（单元测试的合成数据太小抓不到这个）。\n- **教训补遗**：重写后第一版把 `np.stack`（适用于一维标量列表）错用于二维行数组（应为 `np.concatenate`），7 项回归测试当场抓住——证明这套测试值得维护。\n\n## 跨批次通用经验"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H008",
       "original_heading": "E-7 断点幂等是所有激进修复的前提",
+      "record": "- 本会话中 driver 被杀了 6+ 次（守卫误杀、护栏触发、手动修码），每次总损失 <10 分钟——因为\"输出+summary 齐在才 skip\"的幂等语义。\n- **规则**：长时任务实现幂等之后再谈优化；每次重启先确认孤儿进程清干净再点火（否则两个 driver 抢同一批分片输出）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 49,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- 本会话中 driver 被杀了 6+ 次（守卫误杀、护栏触发、手动修码），每次总损失 <10 分钟——因为\"输出+summary 齐在才 skip\"的幂等语义。\n- **规则**：长时任务实现幂等之后再谈优化；每次重启先确认孤儿进程清干净再点火（否则两个 driver 抢同一批分片输出）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H009",
       "original_heading": "E-8 防御性守卫反向抓实现 bug",
+      "record": "- S2/S3 的\"输入指纹守卫\"在冒烟时抓到两个真 bug：verify 阶段 uint8 溢出、决定文件被误 skip。\n- **规则**：写防护代码时把它当成会真的触发来设计——它真触发时给出的信息要足够定位问题。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 53,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- S2/S3 的\"输入指纹守卫\"在冒烟时抓到两个真 bug：verify 阶段 uint8 溢出、决定文件被误 skip。\n- **规则**：写防护代码时把它当成会真的触发来设计——它真触发时给出的信息要足够定位问题。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H010",
       "original_heading": "E-9 共享存储是全文扫描的隐形瓶颈",
+      "record": "- 微基准 sha256 >100MB/s/核，生产实测聚合只有 0.3-0.5GB/s——SFS 的元数据/小文件 IO 吃掉一个数量级。\n- **规则**：所有\"过一遍全量\"的阶段按 0.3-0.5GB/s 聚合估算工期；能少一次全量扫描就少一次（中间产物复用）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 57,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- 微基准 sha256 >100MB/s/核，生产实测聚合只有 0.3-0.5GB/s——SFS 的元数据/小文件 IO 吃掉一个数量级。\n- **规则**：所有\"过一遍全量\"的阶段按 0.3-0.5GB/s 聚合估算工期；能少一次全量扫描就少一次（中间产物复用）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H011",
       "original_heading": "E-10 工具命令的自我保护",
+      "record": "- `pkill -f <关键字>` 会匹配到自己的 shell（命令行里有关键字）导致 exit -1 / 自杀；`pgrep -c` 同理多计 1。\n- **规则**：自查询/自杀模式用正则 bracket（`'scale[.]driver'`）；看到\"诡异 exit -1\"先怀疑自匹配。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 61,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- `pkill -f <关键字>` 会匹配到自己的 shell（命令行里有关键字）导致 exit -1 / 自杀；`pgrep -c` 同理多计 1。\n- **规则**：自查询/自杀模式用正则 bracket（`'scale[.]driver'`）；看到\"诡异 exit -1\"先怀疑自匹配。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H012",
       "original_heading": "E-16 静默失败比崩溃更危险：S1 的 76% 分片失败潜伏两天（2026-09-22，本项目最严重流程事故）",
+      "record": "- **现象**：S1 报\"42,218/42,218 完成\"两天后，S3 崩溃暴露 s3_sig/math 不存在 → 追查发现 **32,181/42,218（76%）S1 分片其实失败了**（7 个源几乎全灭：automathtext/proof-pile-2/pes2o/c4/github-code/arxiv-latex/starcoderdata），S2/S3 一直在残缺的 10,037 个分片上跑，且下游统计（S2 keep 3.37B）看起来\"合理\"。\n- **根因链**：① v1 规则时代的某 bug 让这批源每个分片第一行 ValueError（具体 bug 已不可考——代码已被修复，现重跑同文件完全通过）；② driver 的\"完成\"口径是**任务尝试数**而非**成功数**，fatal summary 也算完成；③ summary 里有 `shard_errors` 字段但**从未有人看**；④ per_source 聚合把文件数和文档数混排，审计时被\"大数\"淹没。\n- **处置**：c4 弃用（CC 覆盖已由 fineweb+dclm 提供，避免其加入导致 web 域 S2/S3 全部作废）；其余 6 源 S0/S1 回补后单独走 math/academic/code 域去重；csig 对缺席领域容缺。\n- **规则**：**任何\"N/N 完成\"的进度语义必须区分尝试/成功，dashboard 顶部必须放失败计数**；阶段完成时的验收清单第一条是 shard_errors 是否为 0；下游阶段的输入量与上游产物量必须有**对账断言**（如 S2 任务数 ≠ S1 任务数应 fail-fast）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 65,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：S1 报\"42,218/42,218 完成\"两天后，S3 崩溃暴露 s3_sig/math 不存在 → 追查发现 **32,181/42,218（76%）S1 分片其实失败了**（7 个源几乎全灭：automathtext/proof-pile-2/pes2o/c4/github-code/arxiv-latex/starcoderdata），S2/S3 一直在残缺的 10,037 个分片上跑，且下游统计（S2 keep 3.37B）看起来\"合理\"。\n- **根因链**：① v1 规则时代的某 bug 让这批源每个分片第一行 ValueError（具体 bug 已不可考——代码已被修复，现重跑同文件完全通过）；② driver 的\"完成\"口径是**任务尝试数**而非**成功数**，fatal summary 也算完成；③ summary 里有 `shard_errors` 字段但**从未有人看**；④ per_source 聚合把文件数和文档数混排，审计时被\"大数\"淹没。\n- **处置**：c4 弃用（CC 覆盖已由 fineweb+dclm 提供，避免其加入导致 web 域 S2/S3 全部作废）；其余 6 源 S0/S1 回补后单独走 math/academic/code 域去重；csig 对缺席领域容缺。\n- **规则**：**任何\"N/N 完成\"的进度语义必须区分尝试/成功，dashboard 顶部必须放失败计数**；阶段完成时的验收清单第一条是 shard_errors 是否为 0；下游阶段的输入量与上游产物量必须有**对账断言**（如 S2 任务数 ≠ S1 任务数应 fail-fast）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H013",
       "original_heading": "E-17 知道什么时候该止损：web 近重聚类的 40 天陷阱（2026-09-22）",
+      "record": "- **现象**：union-find 单字节桶实测 4.6-5.7 亿条边、单桶 4-5 小时 → 256 桶预估 40-55 天。候选边爆炸的根因：多个\"已上游去重的 CC 派生源\"之间的近重主要是共享 boilerplate 模板，前缀 Jaccard 验证（2048 字符）无法区分\"模板相似\"和\"内容重复\"，几乎全量放行。\n- **止损决策**：web 域近重聚类跳过（决策记全 keep + 审计标记），S3 以 S2 精度收官。依据：① S2 已去 45.7% 跨源精确重复；② 工业先例（FineWeb/Dolma）只做源内去重，跨源近重无标准做法；③ 边际收益（可能 5-15% 的 boilerplate 重叠）远小于 40 天工期对研究主线的挤出。\n- **规则**：**长流水线中的单阶段必须有\"止损预算\"**——预估超预算 10 倍时停止调优，评估\"已完成的 90%\"是否足够好，把剩余 10% 记为 scope 决策而非死磕。工程上完美的去重不值得用实验季的一个月来换。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 71,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：union-find 单字节桶实测 4.6-5.7 亿条边、单桶 4-5 小时 → 256 桶预估 40-55 天。候选边爆炸的根因：多个\"已上游去重的 CC 派生源\"之间的近重主要是共享 boilerplate 模板，前缀 Jaccard 验证（2048 字符）无法区分\"模板相似\"和\"内容重复\"，几乎全量放行。\n- **止损决策**：web 域近重聚类跳过（决策记全 keep + 审计标记），S3 以 S2 精度收官。依据：① S2 已去 45.7% 跨源精确重复；② 工业先例（FineWeb/Dolma）只做源内去重，跨源近重无标准做法；③ 边际收益（可能 5-15% 的 boilerplate 重叠）远小于 40 天工期对研究主线的挤出。\n- **规则**：**长流水线中的单阶段必须有\"止损预算\"**——预估超预算 10 倍时停止调优，评估\"已完成的 90%\"是否足够好，把剩余 10% 记为 scope 决策而非死磕。工程上完美的去重不值得用实验季的一个月来换。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H014",
       "original_heading": "E-17b/E-18 止损被逆转之后：把 40 天的坑改成一天内的活（2026-09-26，ndv2）",
+      "record": "- **背景**：E-17 对 web/code 近重聚类止损（全 keep 占位）。用户裁定逆转：必须工业级精度补齐。复盘发现 E-17 的\"40 天\"其实是**两个正交死因叠加**，每个都有标准解法，止损时把它们混成了一个不可分割的成本：\n  - 死因①验证精度：2048 字符前缀 Jaccard 对共享 boilerplate 的 CC 派生页面失效（模板对全量放行）→ 换成全文 5-gram shingle Jaccard（100k 截断与签名一致，flat byte bin 布局——见 E-20），boilerplate 对的真实 J 远低于 0.8，被正确拒绝；\n  - 死因②聚类实现：纯 Python union-find → scipy.sparse.csgraph.connected_components（C 实现），survivor 选取向量化 lexsort，逐簇零 Python 循环。\n- **新杠杆（止损时没看见）**：128 排列 MinHash 签名（s3_csig 现成 1.8TB）做**预筛**——J_est<0.65 ⇒ 真实 J≥0.8 概率 ~1e-5（4.2σ），把 boilerplate 远邻对挡在全文 intersect 之外，验证成本从\"每对一次 intersect\"降到\"每对一次 512B 签名比较\"。廉价预筛 + 精确全文复核是工业标准结构（text-dedup/Dolma 同款）。\n- **规则**：止损评审必须把\"成本爆炸\"拆成\"精度死因 / 实现死因 / 算法杠杆\"三栏分别评估——E-17 止损时把 web 去重整体记为 40 天，实际上死因②换成 scipy 后是分钟级、死因①换成全文 + 预筛后是按小时的核时。止损预算规则（E-17）仍然有效，但**拆解动作必须在写下\"跳过\"之前做完**。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 76,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **背景**：E-17 对 web/code 近重聚类止损（全 keep 占位）。用户裁定逆转：必须工业级精度补齐。复盘发现 E-17 的\"40 天\"其实是**两个正交死因叠加**，每个都有标准解法，止损时把它们混成了一个不可分割的成本：\n  - 死因①验证精度：2048 字符前缀 Jaccard 对共享 boilerplate 的 CC 派生页面失效（模板对全量放行）→ 换成全文 5-gram shingle Jaccard（100k 截断与签名一致，flat byte bin 布局——见 E-20），boilerplate 对的真实 J 远低于 0.8，被正确拒绝；\n  - 死因②聚类实现：纯 Python union-find → scipy.sparse.csgraph.connected_components（C 实现），survivor 选取向量化 lexsort，逐簇零 Python 循环。\n- **新杠杆（止损时没看见）**：128 排列 MinHash 签名（s3_csig 现成 1.8TB）做**预筛**——J_est<0.65 ⇒ 真实 J≥0.8 概率 ~1e-5（4.2σ），把 boilerplate 远邻对挡在全文 intersect 之外，验证成本从\"每对一次 intersect\"降到\"每对一次 512B 签名比较\"。廉价预筛 + 精确全文复核是工业标准结构（text-dedup/Dolma 同款）。\n- **规则**：止损评审必须把\"成本爆炸\"拆成\"精度死因 / 实现死因 / 算法杠杆\"三栏分别评估——E-17 止损时把 web 去重整体记为 40 天，实际上死因②换成 scipy 后是分钟级、死因①换成全文 + 预筛后是按小时的核时。止损预算规则（E-17）仍然有效，但**拆解动作必须在写下\"跳过\"之前做完**。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H015",
       "original_heading": "E-20 行组粒度放大：布局决定点查成本（2026-09-26，ndv2 实测）",
+      "record": "- **现象**：全文验证第一版直接复用 runs2 DocStore 取伙伴正文，7k 候选对的小桶跑 10 分钟读 12GB（faulthandler 栈定位在 `read_row_group`）。根因：parquet 最小读粒度是行组（8192 行 × text 列 ≈ 40MB/组），b 侧伙伴点查每点触发 1 个行组读；单桶任务的伙伴侧覆盖全语料 ⇒ 单任务 IO = 全语料级（code 全量验证将读 ~100TB 级 page cache IO）。\n- **处置**：按 doc_id 首字节预物化 flat bin（ids V16 排序 + srcs u2 + offs u8 + texts 拼接，memmap，`s3_v2/ctext/<domain>/<byte>/`）——稠密消费 = 顺序切片，稀疏点查 = searchsorted + 精确字节切片，均零放大；逐 byte 全量入内存归并（峰值 ≤28GB × 8 并发，E-13 核算 224GB）。一次性构建顺序读 1×，verify/decide 全链换用。\n- **规则**：**点查密集型负载不许落在行组粒度存储上**（列存对扫描友好、对点查是毒药）；评估\"复用现有布局\"时，先算最小读粒度 × 点查次数，再决定要不要为新访问模式物化专用布局。排序键驱动的物化（E-12 家族）仍是解法核心。\n- 其余账本规则在 ndv2 全链复用：E-11（复用 bydoc 存量桶零搬运）、E-12（块内计算即弃 + b 侧 FIFO 缓存字节账）、E-13（verify 48 worker × ~8GB 峰值核算；flat 归并 8 × 28GB）、E-16（失败桶落 error summary，decide 对失败桶 fail-fast 拒跑，拒绝半成品聚类）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 82,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：全文验证第一版直接复用 runs2 DocStore 取伙伴正文，7k 候选对的小桶跑 10 分钟读 12GB（faulthandler 栈定位在 `read_row_group`）。根因：parquet 最小读粒度是行组（8192 行 × text 列 ≈ 40MB/组），b 侧伙伴点查每点触发 1 个行组读；单桶任务的伙伴侧覆盖全语料 ⇒ 单任务 IO = 全语料级（code 全量验证将读 ~100TB 级 page cache IO）。\n- **处置**：按 doc_id 首字节预物化 flat bin（ids V16 排序 + srcs u2 + offs u8 + texts 拼接，memmap，`s3_v2/ctext/<domain>/<byte>/`）——稠密消费 = 顺序切片，稀疏点查 = searchsorted + 精确字节切片，均零放大；逐 byte 全量入内存归并（峰值 ≤28GB × 8 并发，E-13 核算 224GB）。一次性构建顺序读 1×，verify/decide 全链换用。\n- **规则**：**点查密集型负载不许落在行组粒度存储上**（列存对扫描友好、对点查是毒药）；评估\"复用现有布局\"时，先算最小读粒度 × 点查次数，再决定要不要为新访问模式物化专用布局。排序键驱动的物化（E-12 家族）仍是解法核心。\n- 其余账本规则在 ndv2 全链复用：E-11（复用 bydoc 存量桶零搬运）、E-12（块内计算即弃 + b 侧 FIFO 缓存字节账）、E-13（verify 48 worker × ~8GB 峰值核算；flat 归并 8 × 28GB）、E-16（失败桶落 error summary，decide 对失败桶 fail-fast 拒跑，拒绝半成品聚类）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H016",
       "original_heading": "E-19 fasttext 训练 NaN 三连击的根因链（2026-09-26 全解密）",
+      "record": "- 表象：`Encountered NaN` 在 ova→softmax→去重后仍复发。**真因是学习率 0.5 下发散**（softmax + dim50 + 93 万样本），与 loss 类型和重复行均无关（去重 19,627 行是卫生改进但不是根因）。lr 0.1 一次通过（in-sample AUC 0.998）。\n- 规则：fasttext NaN 排查顺序固定为 **lr 减半 → loss 换 softmax → 训练数据去重**（本次从后往前试，浪费了两个小时）；fasttext 默认 lr 0.5 只适用于亿级样本，百万级一律 0.05-0.2 起步。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 88,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- 表象：`Encountered NaN` 在 ova→softmax→去重后仍复发。**真因是学习率 0.5 下发散**（softmax + dim50 + 93 万样本），与 loss 类型和重复行均无关（去重 19,627 行是卫生改进但不是根因）。lr 0.1 一次通过（in-sample AUC 0.998）。\n- 规则：fasttext NaN 排查顺序固定为 **lr 减半 → loss 换 softmax → 训练数据去重**（本次从后往前试，浪费了两个小时）；fasttext 默认 lr 0.5 只适用于亿级样本，百万级一律 0.05-0.2 起步。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H017",
       "original_heading": "E-20 打分器的生产/研究分工裁定（2026-09-26，用户标准驱动）",
+      "record": "- **事实**：BERT 全池推理实测 4.5-6k docs/s（30k 是 skip 计数污染的假读数），全池需 2-3 周——不可接受。fasttext 同任务 ~260k docs/s，快 50 倍。\n- **裁定**：生产配比选取用 **fasttext + 上游分**（composite 双轨，DCLM/OLMo 同款工业配方）；**BERT 转为消融角色**——只对实验子集（E3 各臂 ~10-20B tokens/臂，数小时可完成）打分，用 E3-Q3 量化它对 fasttext 的边际贡献。 composite_v2 的 bert 缺轨自动降级已预置，无代码债。\n- 规则：**最贵的组件必须证明边际价值才准进生产路径**；基准测试要防 skip 计数污染（docs/s 只信实处理段）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 92,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **事实**：BERT 全池推理实测 4.5-6k docs/s（30k 是 skip 计数污染的假读数），全池需 2-3 周——不可接受。fasttext 同任务 ~260k docs/s，快 50 倍。\n- **裁定**：生产配比选取用 **fasttext + 上游分**（composite 双轨，DCLM/OLMo 同款工业配方）；**BERT 转为消融角色**——只对实验子集（E3 各臂 ~10-20B tokens/臂，数小时可完成）打分，用 E3-Q3 量化它对 fasttext 的边际贡献。 composite_v2 的 bert 缺轨自动降级已预置，无代码债。\n- 规则：**最贵的组件必须证明边际价值才准进生产路径**；基准测试要防 skip 计数污染（docs/s 只信实处理段）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H018",
       "original_heading": "E-21 goldset 采样单线程瓶颈（2026-09-26）",
+      "record": "- **现象**：scorer_train.build_goldset 逐行 Python 水库抽样扫 ~2 亿行，~8k 行/秒 → 5+ 小时，卡住 S6 前关键路径（且这是第三次调参重跑，每次全量重建）。\n- **规则**：① 离线采样/过滤任务默认按\"行数×预期速率\"估算工期，>30 分钟的一律先并行化再上线；② 确定性并行采样的标准模式 = 每分片子流 rng（blake2b(seed|rule|shard_idx)）+ 分片 reservoir 按序 merge——等概率且可复现，禁止用全局随机并行采样（不可复现）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 97,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：scorer_train.build_goldset 逐行 Python 水库抽样扫 ~2 亿行，~8k 行/秒 → 5+ 小时，卡住 S6 前关键路径（且这是第三次调参重跑，每次全量重建）。\n- **规则**：① 离线采样/过滤任务默认按\"行数×预期速率\"估算工期，>30 分钟的一律先并行化再上线；② 确定性并行采样的标准模式 = 每分片子流 rng（blake2b(seed|rule|shard_idx)）+ 分片 reservoir 按序 merge——等概率且可复现，禁止用全局随机并行采样（不可复现）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H019",
       "original_heading": "E-21 RSS 高水位 ≠ 活动集：分配器驻留在 cgroup 口径下是计费内存（2026-09-26，ndv2 实测）",
+      "record": "- **现象**：verify 单任务（活动数据 ~8GB：pairs 1GB + b 缓存 6GB + 正文窗口）实测 `ru_maxrss` **143GB**。根因：任务内数万次\"分配 32MB 正文窗口 → 释放\"的churn，glibc 主 arena 只增不还（brk 收缩保守），释放内存以 arena 形式驻留 RSS。\n- **风险**：E-13 的\"任务上限 × 并发\"核算若按活动集算，48 并发 × 143GB = 6.9TB ≫ 1TB cgroup——**OOM 会在 RSS 口径下发生，而你的所有数据结构都\"合规\"**。\n- **处置**：分块/批量边界调 `malloc_trim(0)` 归还 arena 空闲页（代价 ~ms 级）；监测口径从\"我的结构加总\"改为 `ru_maxrss`。\n- **规则**：**长时churn型任务（反复分配/释放大块内存），E-13 核算必须用 ru_maxrss 实测值，不能用结构体加总**；\"内存安全\"的两个独立判据——活动集有界（防病理）与 RSS 驻留有界（防计费），后者只在分配器层失守。\n\n## 2026-09-26 批次：全链审计（守恒对账 / decontam 事故 / S5 压测）",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 101,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：verify 单任务（活动数据 ~8GB：pairs 1GB + b 缓存 6GB + 正文窗口）实测 `ru_maxrss` **143GB**。根因：任务内数万次\"分配 32MB 正文窗口 → 释放\"的churn，glibc 主 arena 只增不还（brk 收缩保守），释放内存以 arena 形式驻留 RSS。\n- **风险**：E-13 的\"任务上限 × 并发\"核算若按活动集算，48 并发 × 143GB = 6.9TB ≫ 1TB cgroup——**OOM 会在 RSS 口径下发生，而你的所有数据结构都\"合规\"**。\n- **处置**：分块/批量边界调 `malloc_trim(0)` 归还 arena 空闲页（代价 ~ms 级）；监测口径从\"我的结构加总\"改为 `ru_maxrss`。\n- **规则**：**长时churn型任务（反复分配/释放大块内存），E-13 核算必须用 ru_maxrss 实测值，不能用结构体加总**；\"内存安全\"的两个独立判据——活动集有界（防病理）与 RSS 驻留有界（防计费），后者只在分配器层失守。\n\n## 2026-09-26 批次：全链审计（守恒对账 / decontam 事故 / S5 压测）"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H020",
       "original_heading": "E-22 词缓存 clear 时序 bug：decontam 4,689 分片确定性失败（本日最大事故）",
+      "record": "- **现象**：decontam 首轮\"完成\"后审计发现 4,668/7,115 summary 是 error（fineweb 3,769/3,987 几乎全灭），error_message 全是 KeyError + 高频词（'the'/'a'/'november'）。失败点集中在分片处理 ~32 万行处。\n- **根因**：`word_hashes` 先算 missing（老词命中缓存不进 missing），填充前发现缓存超 CAP(4M) 触发 `clear()`——老词被清但不在 missing，随后 `__getitem__` 必 KeyError。**每 worker 进程独立、单线程内确定性触发**（fineweb 词汇丰富先撞线）；多进程隔离排除了竞态假设，加速定位。\n- **处置**：判定改为\"填充后超容\"→ clear 同时把 missing 扩为全批词，查询必命中；回归测试锚定\"clear 后缓存=本批词 + 哈希与无缓存语义一致 + 全命中批不 KeyError\"。error 分片无 parquet 产物，重启 driver 自动重试（幂等语义兜底）。\n- **规则**：**容量化缓存（cache + CAP + clear）必须在 clear 时刻保证\"本批查询集合\"与\"缓存内容\"一致**——先算增量再 clear 是经典时序洞；error summary 必须带 error_message（本次 5 分钟定位全靠它，E-8 的正面案例）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 109,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：decontam 首轮\"完成\"后审计发现 4,668/7,115 summary 是 error（fineweb 3,769/3,987 几乎全灭），error_message 全是 KeyError + 高频词（'the'/'a'/'november'）。失败点集中在分片处理 ~32 万行处。\n- **根因**：`word_hashes` 先算 missing（老词命中缓存不进 missing），填充前发现缓存超 CAP(4M) 触发 `clear()`——老词被清但不在 missing，随后 `__getitem__` 必 KeyError。**每 worker 进程独立、单线程内确定性触发**（fineweb 词汇丰富先撞线）；多进程隔离排除了竞态假设，加速定位。\n- **处置**：判定改为\"填充后超容\"→ clear 同时把 missing 扩为全批词，查询必命中；回归测试锚定\"clear 后缓存=本批词 + 哈希与无缓存语义一致 + 全命中批不 KeyError\"。error 分片无 parquet 产物，重启 driver 自动重试（幂等语义兜底）。\n- **规则**：**容量化缓存（cache + CAP + clear）必须在 clear 时刻保证\"本批查询集合\"与\"缓存内容\"一致**——先算增量再 clear 是经典时序洞；error summary 必须带 error_message（本次 5 分钟定位全靠它，E-8 的正面案例）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H021",
       "original_heading": "E-23 S5 长文域批处理病态：行数驱动 batch 的 33 倍内存爆炸（压测抓出）",
+      "record": "- **现象**：dclm/fineweb 分片白盒压测健康（RSS 2.2-2.3GB、575-1,464 行/s），dolma-books 分片（24k 行 × 300KB）65 分钟跑不完；micro-bench 定位 `iter_batches(batch_size=2048)` 跨行组拼批 = 765MB 文本/批（RSS 4.6GB），`encode_batch` 同样按行数吃 600MB 输入。\n- **根因**：E-3 的行数驱动 flush 问题在\"读批 + 编码批\"两处重演；books 单分片 7.3GB 文本 × 1.3MB/s/核编码吞吐 = ~94min/分片是**吞吐本质**（非挂死），但内存病态必须修。\n- **处置**：① `_encode_counts` 字节自适应子批（ENCODE_CHAR_CAP=16MB）；② `process_shard_s5` 读批按分片均行字节自适应（books 2048→88 行/批，RSS 4.6→1.44GB）。books 只有 2 分片不拖累全池墙钟（160 workers 饱和在其他 12,826 分片上）。\n- **规则**：**任何按行数分批的 IO/计算路径，压测清单必须含\"最肥分片\"**（按 bytes/row 排序取 top-1）；行数驱动 + 字节上限双约束才是完备护栏（E-3 的推广）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 115,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：dclm/fineweb 分片白盒压测健康（RSS 2.2-2.3GB、575-1,464 行/s），dolma-books 分片（24k 行 × 300KB）65 分钟跑不完；micro-bench 定位 `iter_batches(batch_size=2048)` 跨行组拼批 = 765MB 文本/批（RSS 4.6GB），`encode_batch` 同样按行数吃 600MB 输入。\n- **根因**：E-3 的行数驱动 flush 问题在\"读批 + 编码批\"两处重演；books 单分片 7.3GB 文本 × 1.3MB/s/核编码吞吐 = ~94min/分片是**吞吐本质**（非挂死），但内存病态必须修。\n- **处置**：① `_encode_counts` 字节自适应子批（ENCODE_CHAR_CAP=16MB）；② `process_shard_s5` 读批按分片均行字节自适应（books 2048→88 行/批，RSS 4.6→1.44GB）。books 只有 2 分片不拖累全池墙钟（160 workers 饱和在其他 12,826 分片上）。\n- **规则**：**任何按行数分批的 IO/计算路径，压测清单必须含\"最肥分片\"**（按 bytes/row 排序取 top-1）；行数驱动 + 字节上限双约束才是完备护栏（E-3 的推广）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H022",
       "original_heading": "E-24 顺序敏感的派生物：S5/S6 对 ndv2 的隐性过期（护栏补齐）",
+      "record": "- **现象**：审计发现 `s3_lookup/web/lookup.ids.bin` 为 0 字节（与 E-17 占位 decisions 语义一致），但 S5 原硬前置只查 decontam 覆盖——若 S5 先于 ndv2 跑，web/code 近重全部按 keep 计长；ndv2 decide 后 lookup 重建，**S5 幂等 skip 不会重算，产物静默过期**。ndv2 decide 本身会重建 lookup（设计已有），缺的是 S5 侧的顺序校验。\n- **处置**：① S5 driver 硬前置加 ndv2 policy gate（web/code 的 s3_decisions policy ≠ E-17 占位）；② S5 分片 summary 记 lookup 指纹，指纹变化自动重算（覆盖\"S5 已跑、ndv2 又重跑\"场景）。\n- **规则**：**凡消费\"可重建派生物\"（lookup/索引/决策表）的阶段，产物必须记录所消费版本的指纹，幂等 skip 以指纹一致为前提**——否则上游任何重算都会造成下游静默过期，且无法从\"完成\"状态中发现。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 121,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：审计发现 `s3_lookup/web/lookup.ids.bin` 为 0 字节（与 E-17 占位 decisions 语义一致），但 S5 原硬前置只查 decontam 覆盖——若 S5 先于 ndv2 跑，web/code 近重全部按 keep 计长；ndv2 decide 后 lookup 重建，**S5 幂等 skip 不会重算，产物静默过期**。ndv2 decide 本身会重建 lookup（设计已有），缺的是 S5 侧的顺序校验。\n- **处置**：① S5 driver 硬前置加 ndv2 policy gate（web/code 的 s3_decisions policy ≠ E-17 占位）；② S5 分片 summary 记 lookup 指纹，指纹变化自动重算（覆盖\"S5 已跑、ndv2 又重跑\"场景）。\n- **规则**：**凡消费\"可重建派生物\"（lookup/索引/决策表）的阶段，产物必须记录所消费版本的指纹，幂等 skip 以指纹一致为前提**——否则上游任何重算都会造成下游静默过期，且无法从\"完成\"状态中发现。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H023",
       "original_heading": "E-25 打分器质量门的三个连环坑（2026-09-27，S4 收尾复盘）",
+      "record": "- **坑① 阈值脱离数据实际分布**：`edu-low-tail: upstream_max=1.0` 配置看似合理（0-5 分制底部 20%），但 fineweb-edu 是 edu≥3 筛选子集、**实际分数下限 2.5**——规则匹配 0 行，goldset 静默缺 20 万硬负样本（goldset summary 的 sampled=0 是唯一线索）。\n- **坑② 负样本语言结构与目标域不匹配**：负样本全英文（dclm/edu 尾部）+ 中文负样本只有 audit 垃圾 → 分类器学\"英文风格=质量\"，zh fold CV 0.624、cci3-hq（中文）fasttext p50=0.002。修复：cci3-hq raw upstream（3-4.5 制）尾部加中文硬负样本 + dclm 中段分层。\n- **坑③ 打分产物无模型指纹**：s4 打分幂等 skip 只看 bert_joined 标志——重训模型后旧分片全部 skip、**静默沿用旧分数**（E-24 同族第三例）。修复：summary 记 `scorer_md5`，指纹不一致自动重算（旧产物无此字段 → 全量重打，无需手工清理）。\n- **规则**：**阈值型采样规则必须用真实分布分位数标定**（写配置前先 `np.percentile` 抽一分片）；goldset 的 `sampled=0` 必须是 fail 级告警而非静默通过；凡消费模型的阶段产物都要记模型指纹（E-24 规则的推广：派生物指纹 = 输入数据指纹 + 模型指纹）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 127,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **坑① 阈值脱离数据实际分布**：`edu-low-tail: upstream_max=1.0` 配置看似合理（0-5 分制底部 20%），但 fineweb-edu 是 edu≥3 筛选子集、**实际分数下限 2.5**——规则匹配 0 行，goldset 静默缺 20 万硬负样本（goldset summary 的 sampled=0 是唯一线索）。\n- **坑② 负样本语言结构与目标域不匹配**：负样本全英文（dclm/edu 尾部）+ 中文负样本只有 audit 垃圾 → 分类器学\"英文风格=质量\"，zh fold CV 0.624、cci3-hq（中文）fasttext p50=0.002。修复：cci3-hq raw upstream（3-4.5 制）尾部加中文硬负样本 + dclm 中段分层。\n- **坑③ 打分产物无模型指纹**：s4 打分幂等 skip 只看 bert_joined 标志——重训模型后旧分片全部 skip、**静默沿用旧分数**（E-24 同族第三例）。修复：summary 记 `scorer_md5`，指纹不一致自动重算（旧产物无此字段 → 全量重打，无需手工清理）。\n- **规则**：**阈值型采样规则必须用真实分布分位数标定**（写配置前先 `np.percentile` 抽一分片）；goldset 的 `sampled=0` 必须是 fail 级告警而非静默通过；凡消费模型的阶段产物都要记模型指纹（E-24 规则的推广：派生物指纹 = 输入数据指纹 + 模型指纹）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H024",
       "original_heading": "E-26 问答域的隐形 HTML 残留（2026-09-27 质量抽检）",
+      "record": "- **现象**：stack-exchange 正文含 `<p>`/`<a href>`/HTML 实体——`html_tag_ratio` 检测（标签 >5% drop）对\"每段一个 `<p>`\"的低密度残留永远不触发，web 域检测器对 qa 域是盲区。\n- **修复**：`detectors.clean_for_domain`（qa 域 strip inline 标签 + 实体 unescape；code/math 域不动——`&amp;` 在代码/公式里是语义内容）；检测与写出同源于清洗后文本；398 分片 S1→S2→S3 重刷（趁 decontam 未跑到，下游零波及——**修改数据内容的时机窗口 = 下游未跑时**）。\n- **规则**：**清洗规则的域特异性优先于全局规则**；分域抽检（不只分源）是发现这类\"域检测器盲区\"的唯一手段；重刷成本与下游进度成正比，发现问题要趁早。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 133,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：stack-exchange 正文含 `<p>`/`<a href>`/HTML 实体——`html_tag_ratio` 检测（标签 >5% drop）对\"每段一个 `<p>`\"的低密度残留永远不触发，web 域检测器对 qa 域是盲区。\n- **修复**：`detectors.clean_for_domain`（qa 域 strip inline 标签 + 实体 unescape；code/math 域不动——`&amp;` 在代码/公式里是语义内容）；检测与写出同源于清洗后文本；398 分片 S1→S2→S3 重刷（趁 decontam 未跑到，下游零波及——**修改数据内容的时机窗口 = 下游未跑时**）。\n- **规则**：**清洗规则的域特异性优先于全局规则**；分域抽检（不只分源）是发现这类\"域检测器盲区\"的唯一手段；重刷成本与下游进度成正比，发现问题要趁早。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H025",
       "original_heading": "E-27 分位表与打分补齐的竞态（2026-09-30 审计发现，未爆发即修复）",
+      "record": "- **风险**：driver s4 无条件构建分位表——若打分 pass 有 error 分片（重跑会补齐），首次运行会用**不完整 pairs 建出坏表**，且 `_build.summary.json` 幂等 skip 使坏表永久生效（重启补齐打分也不刷表），S6 的 top-k 阈值静默错误。\n- **修复**：打分 error>0 时跳过表构建（打 warning，下次完整跑刷新）。\n- **规则**：**\"聚合产物构建\"必须以\"输入完整性\"为前置**——输入有缺口时聚合即污染，且幂等 skip 会把污染固化。与 E-24（lookup 过期）同族：派生物的 skip 条件必须包含输入新鲜度。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 138,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **风险**：driver s4 无条件构建分位表——若打分 pass 有 error 分片（重跑会补齐），首次运行会用**不完整 pairs 建出坏表**，且 `_build.summary.json` 幂等 skip 使坏表永久生效（重启补齐打分也不刷表），S6 的 top-k 阈值静默错误。\n- **修复**：打分 error>0 时跳过表构建（打 warning，下次完整跑刷新）。\n- **规则**：**\"聚合产物构建\"必须以\"输入完整性\"为前置**——输入有缺口时聚合即污染，且幂等 skip 会把污染固化。与 E-24（lookup 过期）同族：派生物的 skip 条件必须包含输入新鲜度。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H026",
       "original_heading": "E-28 tokenize 物化的随机序 IO 灾难（2026-09-30 审计发现，未爆发即修复）",
+      "record": "- **风险**：materialize_tokens 旧 pass2 按 position 序取正文——stage2 的 position 序 = doc_id 均匀随机 → 每批触发 ~BATCH 个行组整读（text 列 ~10-40MB/组）+ 64 条 FIFO 缓存对随机序零命中——**IO 放大 ~5000×**（E0-Q2 的 10B 子集实测推算 35h，100B 全量理论 14 天）。E-20 的行组放大问题在\"消费顺序=随机\"场景的极端形态。\n- **修复**：两阶段行组序——pass2a 按 (file, row_group) 顺序扫（连续段切分 O(N)，每行组至多读 1 次），2000 行组/聚合 part（块内 position 排序，避免千万小文件）；pass2b heapq k 路归并 → 顺序拼接。IO 降为全池每行组 ≤1 次顺序读（与 S4/S5 同量级）。\n- **规则**：**正文类随机访问必须重排为\"存储序扫描 + 逻辑序重放\"**（两阶段物化）；FIFO 缓存对均匀随机访问零价值，设计时先算访问序的局部性。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 143,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **风险**：materialize_tokens 旧 pass2 按 position 序取正文——stage2 的 position 序 = doc_id 均匀随机 → 每批触发 ~BATCH 个行组整读（text 列 ~10-40MB/组）+ 64 条 FIFO 缓存对随机序零命中——**IO 放大 ~5000×**（E0-Q2 的 10B 子集实测推算 35h，100B 全量理论 14 天）。E-20 的行组放大问题在\"消费顺序=随机\"场景的极端形态。\n- **修复**：两阶段行组序——pass2a 按 (file, row_group) 顺序扫（连续段切分 O(N)，每行组至多读 1 次），2000 行组/聚合 part（块内 position 排序，避免千万小文件）；pass2b heapq k 路归并 → 顺序拼接。IO 降为全池每行组 ≤1 次顺序读（与 S4/S5 同量级）。\n- **规则**：**正文类随机访问必须重排为\"存储序扫描 + 逻辑序重放\"**（两阶段物化）；FIFO 缓存对均匀随机访问零价值，设计时先算访问序的局部性。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H027",
       "original_heading": "E-23 GPU 显存僵尸泄漏锁死训练窗口（2026-10-15）",
+      "record": "- **现象**：09-25 OOM 杀死的 BERT worker 的 ~60GB/卡显存在死进程后三周未回收（容器级 vGPU 无 gpu-reset，fuser 显示设备被其它容器命名空间的进程持有）→ 每卡可用从 80GB 缩到 ~19GB，\"等 4 卡 60GB 空窗\"的启动条件永远无法满足（空窗看守白等 3 周）。\n- **处置**：激活检查点 + micro_batch 1 + grad_accum 64 保全局 batch（0.5B 模型 12GB 内跑满，实测 99% GPU util、~0.5s/iter）；E0 四臂改单卡串行链。\n- **规则**：① GPU 显存泄漏按\"永久损失\"做预案——关键路径训练必须有 ≤可用显存/2 的配置档；② 空窗看守类启动器必须定期审计\"窗口条件是否可达\"（60GB×4 在 19GB 现实下 = 死等），把不可达条件降级为次优窗口（单卡 19GB）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 148,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：09-25 OOM 杀死的 BERT worker 的 ~60GB/卡显存在死进程后三周未回收（容器级 vGPU 无 gpu-reset，fuser 显示设备被其它容器命名空间的进程持有）→ 每卡可用从 80GB 缩到 ~19GB，\"等 4 卡 60GB 空窗\"的启动条件永远无法满足（空窗看守白等 3 周）。\n- **处置**：激活检查点 + micro_batch 1 + grad_accum 64 保全局 batch（0.5B 模型 12GB 内跑满，实测 99% GPU util、~0.5s/iter）；E0 四臂改单卡串行链。\n- **规则**：① GPU 显存泄漏按\"永久损失\"做预案——关键路径训练必须有 ≤可用显存/2 的配置档；② 空窗看守类启动器必须定期审计\"窗口条件是否可达\"（60GB×4 在 19GB 现实下 = 死等），把不可达条件降级为次优窗口（单卡 19GB）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H028",
       "original_heading": "E-24 ndv2 阶段性止损（2026-10-15；已于 2026-10-18 撤销）",
+      "record": "- **当时决策**：暂停 web/code 跨源近重去重（ndv2），S3 暂以\"S2 精确去重 + 各源上游源内去重\"收官。该决定在新的低成本验证路径完成后撤销，不再是当前发布标准。\n- **证据链**：① E-17 候选边爆炸（17B 对，前缀 Jaccard 把 boilerplate 相似误判为重复）→ ② v2 修正设计（全文 shingle 重验证）会正确拒绝 boilerplate 对，真正删除的\"改写重复\"规模小 → ③ 工业先例反转：FineWeb/Dolma/OLMo 均只做源内去重，跨源近重无标准做法 → ④ S4 质量打分 + top-k 选取已把 boilerplate 重文档低分滤除 → ⑤ 连锁成本：ndv2 将作废已物化的 92B 实验子集与 185GB token 流（+2 天）→ ⑥ 用户观察\"它一直出 bug 一直没跑完\"是项目自己的信号。\n- **规则**：scope 决策的完整证据链 ≥ 做完它的价值；对照实验的科学结论不依赖绝对数据干净度的边际改善。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 153,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **当时决策**：暂停 web/code 跨源近重去重（ndv2），S3 暂以\"S2 精确去重 + 各源上游源内去重\"收官。该决定在新的低成本验证路径完成后撤销，不再是当前发布标准。\n- **证据链**：① E-17 候选边爆炸（17B 对，前缀 Jaccard 把 boilerplate 相似误判为重复）→ ② v2 修正设计（全文 shingle 重验证）会正确拒绝 boilerplate 对，真正删除的\"改写重复\"规模小 → ③ 工业先例反转：FineWeb/Dolma/OLMo 均只做源内去重，跨源近重无标准做法 → ④ S4 质量打分 + top-k 选取已把 boilerplate 重文档低分滤除 → ⑤ 连锁成本：ndv2 将作废已物化的 92B 实验子集与 185GB token 流（+2 天）→ ⑥ 用户观察\"它一直出 bug 一直没跑完\"是项目自己的信号。\n- **规则**：scope 决策的完整证据链 ≥ 做完它的价值；对照实验的科学结论不依赖绝对数据干净度的边际改善。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H029",
       "original_heading": "E-30 ndv2 的可运行终局：压缩验证、精度门与直接边决策（2026-10-18）",
+      "record": "- **根因**：旧路径把每个候选对变成共享存储上的随机正文读取，随后对近似边做传递闭包；前者造成不可接受的 I/O，后者让少量假阳性桥产生级联误删。\n- **处置**：将候选文档的 128 维 MinHash 压成 4-bit/维（64B/doc）并按首字节分桶，验证变成连续内存比较；从通过边确定性抽取 1,024 对回读全文，以精确 5-gram Jaccard 检查点估计与 Wilson 下界；决定阶段改为 16 路外排 direct-edge dominance，每篇文档只有直接输掉一条已验证边才删除。\n- **生产证据（code）**：81,231,306 篇候选文档，241,133,778 条候选边，103,099,673 条通过边；全文审计 995/1,024，precision=97.17%，Wilson lower=95.96%；直接边策略删除 39,220,532 篇，比 connected-components 少删 993,548 篇，峰值内存由 18.4GB 降至 3.3GB。\n- **规则**：近似判重必须同时约束单边精度和聚合策略。生产可接受性由真实全文抽审门禁、可复现指纹和有界资源共同定义；任一项失效都不得发布 decision 或让 S5 继续。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 158,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **根因**：旧路径把每个候选对变成共享存储上的随机正文读取，随后对近似边做传递闭包；前者造成不可接受的 I/O，后者让少量假阳性桥产生级联误删。\n- **处置**：将候选文档的 128 维 MinHash 压成 4-bit/维（64B/doc）并按首字节分桶，验证变成连续内存比较；从通过边确定性抽取 1,024 对回读全文，以精确 5-gram Jaccard 检查点估计与 Wilson 下界；决定阶段改为 16 路外排 direct-edge dominance，每篇文档只有直接输掉一条已验证边才删除。\n- **生产证据（code）**：81,231,306 篇候选文档，241,133,778 条候选边，103,099,673 条通过边；全文审计 995/1,024，precision=97.17%，Wilson lower=95.96%；直接边策略删除 39,220,532 篇，比 connected-components 少删 993,548 篇，峰值内存由 18.4GB 降至 3.3GB。\n- **规则**：近似判重必须同时约束单边精度和聚合策略。生产可接受性由真实全文抽审门禁、可复现指纹和有界资源共同定义；任一项失效都不得发布 decision 或让 S5 继续。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H030",
       "original_heading": "E-23b 假死诊断与险些双开（2026-10-15 续）",
+      "record": "- **假死**：训练在 iter-1500 的 val 评估窗口（~3.7 分钟，GPU util 0%）+ Python 日志缓冲叠加，被误判为\"SIGABRT 死亡\"并执行了重启。重启因 MASTER_PORT 被占静默失败（侥幸防住双开同 out_dir 的灾难）。\n- **规则**：① 判定训练死亡必须三重确认（进程表 + GPU util 采样 ≥3 次间隔 + 日志 mtime），val 窗口的 0% util 是典型陷阱；② 重启前先 pgrep 精确匹配 + 检查端口/锁占用，重启脚本本身应有 fail-fast 防双开（现在靠端口冲突侥幸，应显式化）；③ save_every 5000→500 保留（正确的小改进，与本次误判无关）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 164,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **假死**：训练在 iter-1500 的 val 评估窗口（~3.7 分钟，GPU util 0%）+ Python 日志缓冲叠加，被误判为\"SIGABRT 死亡\"并执行了重启。重启因 MASTER_PORT 被占静默失败（侥幸防住双开同 out_dir 的灾难）。\n- **规则**：① 判定训练死亡必须三重确认（进程表 + GPU util 采样 ≥3 次间隔 + 日志 mtime），val 窗口的 0% util 是典型陷阱；② 重启前先 pgrep 精确匹配 + 检查端口/锁占用，重启脚本本身应有 fail-fast 防双开（现在靠端口冲突侥幸，应显式化）；③ save_every 5000→500 保留（正确的小改进，与本次误判无关）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H031",
       "original_heading": "E-25 SFS 目录 rename 禁令：8 连崩的终极根因（2026-10-16，本项目最昂贵的一行代码）",
+      "record": "- **现象**：E0 训练 8 次尝试全部在 iter 250-500 处崩溃归零（\"训练极慢\"的表象），期间依次误判为：GPU OOM → val 尖峰 OOM → 邻居负载 → save 时序。最终崩溃现场：`os.replace(tmp_ckpt_dir, final_dir)` 抛 **EPERM**。\n- **根因**：共享文件系统（SFS）**禁止目录 rename**（文件 rename 正常——数据管线 42 万文件级 rename 从未踩雷；checkpoint 是首个目录级 rename 场景）。checkpoint 内容完整写入临时目录后 finalize 一步失败 → 训练自杀 → 无 latest.json → 监督器只能 fresh_start → 无限循环。8 次尝试 ≈ 22 小时算力全灭。\n- **修复**：finalize 改为\"建正式目录 + 逐文件 os.replace + complete.json 哨兵\"（SFS 兼容，原子语义等价：崩溃在中间步无 marker，resume 不认可）；save_every 250 先于 val@500 尖峰。V1 断点续训回归 5/5 全绿，首次保存成功。\n- **规则**：**新存储上的原子写协议必须先验证\"目录 rename\"假设**（一行探针测试）；崩溃循环的排查必须拿到完整 traceback（elastic 包装会吞细节，要翻原始日志）；同一症状反复出现时，先怀疑\"每次都死在同一 iter\"这种确定性模式背后的单一根因，而不是逐个排查猜测项。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 168,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：E0 训练 8 次尝试全部在 iter 250-500 处崩溃归零（\"训练极慢\"的表象），期间依次误判为：GPU OOM → val 尖峰 OOM → 邻居负载 → save 时序。最终崩溃现场：`os.replace(tmp_ckpt_dir, final_dir)` 抛 **EPERM**。\n- **根因**：共享文件系统（SFS）**禁止目录 rename**（文件 rename 正常——数据管线 42 万文件级 rename 从未踩雷；checkpoint 是首个目录级 rename 场景）。checkpoint 内容完整写入临时目录后 finalize 一步失败 → 训练自杀 → 无 latest.json → 监督器只能 fresh_start → 无限循环。8 次尝试 ≈ 22 小时算力全灭。\n- **修复**：finalize 改为\"建正式目录 + 逐文件 os.replace + complete.json 哨兵\"（SFS 兼容，原子语义等价：崩溃在中间步无 marker，resume 不认可）；save_every 250 先于 val@500 尖峰。V1 断点续训回归 5/5 全绿，首次保存成功。\n- **规则**：**新存储上的原子写协议必须先验证\"目录 rename\"假设**（一行探针测试）；崩溃循环的排查必须拿到完整 traceback（elastic 包装会吞细节，要翻原始日志）；同一症状反复出现时，先怀疑\"每次都死在同一 iter\"这种确定性模式背后的单一根因，而不是逐个排查猜测项。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H032",
       "original_heading": "E-75 E0-Q2 点火实录：调度器同卡堆叠竞态 + E-23 残配置 9 天工期（2026-10-16 接手首跑）",
+      "record": "- **现象①**：调度器一轮把 4 臂堆到 2 张卡（GPU0/1 各 2 臂）——launch 后 trainer 建模型/FSDP 期间 ~60-90s 卡上无显存，30s -spacing 的 free_gpus 采样重复选中同卡；6 张空卡闲置。\n- **处置①**：调度器加本轮 CLAIMED 互斥 + `YUFORMER_SCHED_FREE_MB` 阈值（收紧 75000MB = 每卡一臂独占）；杀多余臂由调度器下轮补位（臂龄分钟级、无 checkpoint，杀零成本）。\n- **现象②**：四臂按接手的 mbs1+accum64+全层重算配置实跑 21.9s/iter（12k tok/s，~0.5% MFU）——E-23 时代\"每卡 19GB\"的残配置，新机器 8×80GB 全空仍被继承；照此 E0-Q2 需 ~9 天。\n- **根因②**：配置注释自述\"约束已消失但四臂同构保可比\"——把事故时代的应急约束当成了实验设计的一部分；接手清单的验收口径\"0.3-0.6s/iter\"是 mbs1 微步口径，掩盖了逐 token 吞吐的 3 倍差距。\n- **处置②**：按 E-48/49/51 已验证组合改四臂（四臂同改，tokens/step 不变、数据序不变、loss 曲线可比性保持）：mbs8+accum8 + torch.compile(default) + selective_recompute=mlp + 关全层重算（两者互斥，config.py 有守卫）。GPU4 一次性 30-iter 实测先行验证：6.75s/iter（38.8k tok/s，**3.25×**），iter1 loss 与 mbs1 配置差 1e-4，显存 44GB。四臂重启，E0-Q2 工期 9 天→~3 天。Muon 保留（E-51：0.5B 档 AdamW 胜，但 e0q2 四臂同构优先，optimizer 不是本实验变量）。\n- **规则**：①接手他机配置时，先问\"每条约束还成立吗\"——注释里的事故上下文（E-23 zombie）随机器消亡，约束要重验不要继承；②调度器给卡必须\"内存判据 + 本轮认领\"双保险，启动期显存滞后是确定性竞态；③实验臂提速只许\"四臂同改 + tokens/step 不变\"，单臂加速 = 毁可比性；④速度验收看 tokens/s（或 s/固定 tokens），per-iter 口径必须绑定 micro 分解才可比。\n- **账本外处置**：128k 臂配置从 _holding 重建（10-14 重建的满覆盖流 9.61B tokens，E-73 同型钳 36662 iters/budget 9,610,723,328，容量余量 61 样本）；今晨旧机残臂（进度≤0.65%、SIGABRT 死于交接停机）逐文件归档 `_archive_20261016/`（SFS 禁目录 rename，E-25）；旧 results 已归档防 tracker append 混曲线。\n- **点火验收（2026-10-16 14:00 实测）**：三臂 ckpt-250/500 全部 complete.json 哨兵齐（E-25 生产验证）；断点续训验收——杀 32k 臂（iter 601）→ RESUME_ITER=500 重启 → marker 守卫通过、consumed=32000 游标恢复、**iter 521 loss=4.8114 与杀前逐位一致**（同卡同 compile cache，优于 E-51 的 1e-2 run-to-run 带）。\n- **长跑进程变慢现象（观察中）**：原始进程运行 1-2h 后两臂步速漂移 +16%/+33%（32k 6.74→7.85s、64k 6.85→9.12s），128k 稳定；GPU 时钟/温度/负载全部正常（排除硬件）；32k 重启后恢复 6.74s——指向进程级状态劣化（allocator/cudnn autotune 类）。处置：等 64k 落 ckpt-750 后杀进程由调度器补位（复用续训协议）；若重启后再次漂移则升级深挖。**14:24 补位后续观测（第二轮漂移实锤）**：64k 重启后 6.87s@981 → 9.12s@1101（仅 120 iters 再 drift），32k 重启后 6.74s@981 → 7.85s@1101 同步再 drift；时钟满载（GPU1 1980MHz 无 throttle 仍 +16%）排除降频。**新相关假设：两臂减速均发生在各自 val@1000+ckpt@1000 之后（128k val 较晚待验）**——eval() 的异形状批可能扰动后续训练步（cudnn autotune/allocator 语义）；下次 val@1500 窗口复核。**止损裁定（E-17）**：±20-30% 吞吐波动不值得继续深挖（臂完成 3→3.9 天可接受），转入观察项；若某臂 step_time 突破 12s（+75%）才升级处置。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 174,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象①**：调度器一轮把 4 臂堆到 2 张卡（GPU0/1 各 2 臂）——launch 后 trainer 建模型/FSDP 期间 ~60-90s 卡上无显存，30s -spacing 的 free_gpus 采样重复选中同卡；6 张空卡闲置。\n- **处置①**：调度器加本轮 CLAIMED 互斥 + `YUFORMER_SCHED_FREE_MB` 阈值（收紧 75000MB = 每卡一臂独占）；杀多余臂由调度器下轮补位（臂龄分钟级、无 checkpoint，杀零成本）。\n- **现象②**：四臂按接手的 mbs1+accum64+全层重算配置实跑 21.9s/iter（12k tok/s，~0.5% MFU）——E-23 时代\"每卡 19GB\"的残配置，新机器 8×80GB 全空仍被继承；照此 E0-Q2 需 ~9 天。\n- **根因②**：配置注释自述\"约束已消失但四臂同构保可比\"——把事故时代的应急约束当成了实验设计的一部分；接手清单的验收口径\"0.3-0.6s/iter\"是 mbs1 微步口径，掩盖了逐 token 吞吐的 3 倍差距。\n- **处置②**：按 E-48/49/51 已验证组合改四臂（四臂同改，tokens/step 不变、数据序不变、loss 曲线可比性保持）：mbs8+accum8 + torch.compile(default) + selective_recompute=mlp + 关全层重算（两者互斥，config.py 有守卫）。GPU4 一次性 30-iter 实测先行验证：6.75s/iter（38.8k tok/s，**3.25×**），iter1 loss 与 mbs1 配置差 1e-4，显存 44GB。四臂重启，E0-Q2 工期 9 天→~3 天。Muon 保留（E-51：0.5B 档 AdamW 胜，但 e0q2 四臂同构优先，optimizer 不是本实验变量）。\n- **规则**：①接手他机配置时，先问\"每条约束还成立吗\"——注释里的事故上下文（E-23 zombie）随机器消亡，约束要重验不要继承；②调度器给卡必须\"内存判据 + 本轮认领\"双保险，启动期显存滞后是确定性竞态；③实验臂提速只许\"四臂同改 + tokens/step 不变\"，单臂加速 = 毁可比性；④速度验收看 tokens/s（或 s/固定 tokens），per-iter 口径必须绑定 micro 分解才可比。\n- **账本外处置**：128k 臂配置从 _holding 重建（10-14 重建的满覆盖流 9.61B tokens，E-73 同型钳 36662 iters/budget 9,610,723,328，容量余量 61 样本）；今晨旧机残臂（进度≤0.65%、SIGABRT 死于交接停机）逐文件归档 `_archive_20261016/`（SFS 禁目录 rename，E-25）；旧 results 已归档防 tracker append 混曲线。\n- **点火验收（2026-10-16 14:00 实测）**：三臂 ckpt-250/500 全部 complete.json 哨兵齐（E-25 生产验证）；断点续训验收——杀 32k 臂（iter 601）→ RESUME_ITER=500 重启 → marker 守卫通过、consumed=32000 游标恢复、**iter 521 loss=4.8114 与杀前逐位一致**（同卡同 compile cache，优于 E-51 的 1e-2 run-to-run 带）。\n- **长跑进程变慢现象（观察中）**：原始进程运行 1-2h 后两臂步速漂移 +16%/+33%（32k 6.74→7.85s、64k 6.85→9.12s），128k 稳定；GPU 时钟/温度/负载全部正常（排除硬件）；32k 重启后恢复 6.74s——指向进程级状态劣化（allocator/cudnn autotune 类）。处置：等 64k 落 ckpt-750 后杀进程由调度器补位（复用续训协议）；若重启后再次漂移则升级深挖。**14:24 补位后续观测（第二轮漂移实锤）**：64k 重启后 6.87s@981 → 9.12s@1101（仅 120 iters 再 drift），32k 重启后 6.74s@981 → 7.85s@1101 同步再 drift；时钟满载（GPU1 1980MHz 无 throttle 仍 +16%）排除降频。**新相关假设：两臂减速均发生在各自 val@1000+ckpt@1000 之后（128k val 较晚待验）**——eval() 的异形状批可能扰动后续训练步（cudnn autotune/allocator 语义）；下次 val@1500 窗口复核。**止损裁定（E-17）**：±20-30% 吞吐波动不值得继续深挖（臂完成 3→3.9 天可接受），转入观察项；若某臂 step_time 突破 12s（+75%）才升级处置。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H033",
       "original_heading": "E-76 unigram 臂数据性 NaN：前向有限、反向全员 NaN 的确定性样本中毒（2026-10-16，E0-Q2 首跑实抓）",
+      "record": "- **现象**：e0q2_yf-64k-unigram 臂 iter2 起 loss=NaN（两种 micro 分解、跨两次启动逐位复现）；同配置 BPE 三臂全程健康；iter1 loss 11.3029 有限。\n- **定位链**：流级 max_id=65535 < 65536（u2 流不可能越界，排除 OOV/索引假设）→ 逐样本前向+反向二分：**样本 45 前向有限（11.3119）但反向梯度全网络 NaN**，其余 127 样本干净 → NaN 仅存在于 layers.0-3 的梯度（37 参数 = embed + 4 层×9），layer4+ 干净 → 起源层 3 内部反向 → **fp32 关闭 autocast 仍 NaN（排除 bf16）；ce_chunk=0/8192 都 NaN（排除分块 CE）；math/mem_efficient 两种 SDPA 后端都 NaN（排除注意力 kernel）**。\n- **根因**：未最终定位（data-dependent、backend-independent、backward-only 的模型自定义路径数值边界——SWA/门控/QK-norm 组合在特定 token 序列上的反向边界，遗留为开放 finding；毒样本与 NaN ckpt 已归档 `_archive_20261016/yf-64k-unigram-E76-nan/` 供复查）。触发样本特征：token id 0-11 超高频（id0×50、id1×172），疑似 sentencepiece 字节级碎片序列触发某算子反向边界。\n- **处置**：unigram 臂移出队列（env/yaml → configs/_holding/），E0-Q2 按实验设计原始矩阵（BBPE 三档）继续。该臂本就 2026-09-25 因训练器 Rust 崩溃取消过一次，sentencepiece 复活的第四臂为 nice-to-have，不为它阻塞 3 天主实验。\n- **规则**：①\"前向有限+反向 NaN\"先做逐样本二分（一轮前向+反向 ~1.3s/样本，比查算子快 10 倍），再用 开关/后端/精度三维矩阵（autocast off、CE 新旧路径、SDPA 后端）缩小算子面——每步都要留对照（同模型同种子换 BPE 流=干净，证明数据相关而非模型常数坏）；②实验臂出现确定性数值病理时，先问\"这臂在不在原始实验矩阵里\"——不在就归档证据弃臂，调试好奇心不值 3 天工期；③token 流物化后必须做 max_id/vocab 校验（本次 u2 天然免疫，u4 流 128k 就未必）——建议把 `max_id < vocab_size` 纳入物化验收（追加进 materialize_tokens.py 的 meta 校验）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 185,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：e0q2_yf-64k-unigram 臂 iter2 起 loss=NaN（两种 micro 分解、跨两次启动逐位复现）；同配置 BPE 三臂全程健康；iter1 loss 11.3029 有限。\n- **定位链**：流级 max_id=65535 < 65536（u2 流不可能越界，排除 OOV/索引假设）→ 逐样本前向+反向二分：**样本 45 前向有限（11.3119）但反向梯度全网络 NaN**，其余 127 样本干净 → NaN 仅存在于 layers.0-3 的梯度（37 参数 = embed + 4 层×9），layer4+ 干净 → 起源层 3 内部反向 → **fp32 关闭 autocast 仍 NaN（排除 bf16）；ce_chunk=0/8192 都 NaN（排除分块 CE）；math/mem_efficient 两种 SDPA 后端都 NaN（排除注意力 kernel）**。\n- **根因**：未最终定位（data-dependent、backend-independent、backward-only 的模型自定义路径数值边界——SWA/门控/QK-norm 组合在特定 token 序列上的反向边界，遗留为开放 finding；毒样本与 NaN ckpt 已归档 `_archive_20261016/yf-64k-unigram-E76-nan/` 供复查）。触发样本特征：token id 0-11 超高频（id0×50、id1×172），疑似 sentencepiece 字节级碎片序列触发某算子反向边界。\n- **处置**：unigram 臂移出队列（env/yaml → configs/_holding/），E0-Q2 按实验设计原始矩阵（BBPE 三档）继续。该臂本就 2026-09-25 因训练器 Rust 崩溃取消过一次，sentencepiece 复活的第四臂为 nice-to-have，不为它阻塞 3 天主实验。\n- **规则**：①\"前向有限+反向 NaN\"先做逐样本二分（一轮前向+反向 ~1.3s/样本，比查算子快 10 倍），再用 开关/后端/精度三维矩阵（autocast off、CE 新旧路径、SDPA 后端）缩小算子面——每步都要留对照（同模型同种子换 BPE 流=干净，证明数据相关而非模型常数坏）；②实验臂出现确定性数值病理时，先问\"这臂在不在原始实验矩阵里\"——不在就归档证据弃臂，调试好奇心不值 3 天工期；③token 流物化后必须做 max_id/vocab 校验（本次 u2 天然免疫，u4 流 128k 就未必）——建议把 `max_id < vocab_size` 纳入物化验收（追加进 materialize_tokens.py 的 meta 校验）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H034",
       "original_heading": "E-77 val 评估的显存永久驻留：每轮 +14~28GB、四轮 OOM（2026-10-16 16:12 实抓）",
+      "record": "- **现象**：128k 臂在 val@1500 处 CUDA OOM（77.2GB allocated / 79.3GB 上限），同刻前后 32k/64k 步速呈阶梯劣化（6.7→7.85→9.0s / 6.85→9.12s）——两症状同根因。此前 15:05 已不明原因崩过一次（同为 OOM，当时未拿到 traceback）。\n- **定位**：metrics.jsonl 的 gpu_mem_mb_all 时间序列显示**每轮 val（500 步交点）后显存永久上台阶**（32k：42GB→55.8GB@val1000→70.3GB@val1500；64k：49→77.4GB@val1000；步速阶梯与台阶一一对应）——val 用异形状批（14 条流 × 50 样本 × 变长组装）在 expandable_segments 池里开辟新段，训练形状复用不到这些段，池只增不还；128k val 的流最多（词表最大、全 15 条流可评估），涨幅最大，四轮即触顶。\n- **处置**：trainer val 块末尾加 `torch.cuda.empty_cache()`（E-77 注释）；补丁后必跑 V1-V6 验证套件；三臂全部重启（停调度器→杀臂→补丁→验证→手动重燃→复挂调度器）。empty_cache 只归还空闲段，不影响数值与断点语义。\n- **规则**：①**凡周期性评估/评测的循环，评估后必须显式归还显存**（empty_cache 或独立 mempool）——expandable_segments 对\"周期性异形状批\"会只增不还；②监控数据就在 metrics.jsonl 里（gpu_mem_mb_all），步速异常时先看显存台阶，别再猜硬件；③共享存储/进程操作前先写下模式——**本次处置中作者踩了自家 E-2/E-10 规则：pgrep -f 用无 bracket 模式匹配到自己 shell 把它杀了（exit -1）**。规则补机械化条款：**任何 pgrep/pkill -f 的参数，字面量里凡会在自己命令行出现的字符串必须用 [.] bracket 或正则转义——写成肌肉记忆，不因\"这次只是查一下\"而豁免**（E-30 同族：疲劳失误只有机械流程能防）。\n- **根因终定位（2026-10-16 19:20，隔离实验实锤）**：每轮 val **+13~14GB 且逐轮累积**（隔离 run：val@50 +13.2GB、val@100 再 +14GB）→ 隔离 run 只开 val 关 save 复现 → **元凶是 torch.compile 的 dynamo 重编译**：评估批 50 条 = 6×mbs8 + 残批 2 条，残批形状 (2,4096) 触发按新形状重编译；`cache_size_limit=8` 打满后**每轮 val 重编译一次**，inductor 工件（kernel/工作区）逐轮永久驻留；步速阶梯（6.77→7.87→9.0s）与重编译一一对应（日志 dynamo cache_size_limit 警告三连为证）。128k 此前\"补丁有效\"是假象——它的评估形状恰好与训练同形状复用了编译图（其流组合无残批差异），非 empty_cache 之功。\n- **修复（根因级，一行）**：`eval_val_loss` 把评估样本数 `n -= n % mbs`（丢弃残批）——评估形状与训练完全一致 → 命中同一编译图 → 零重编译、零驻留。保留三重 empty_cache 作为 save 期收集缓冲的保险。修复的隔离复验（val@50/100 显存平底）+ V1-V6 27/27 后三臂重启。**规则升级：凡经 torch.compile 的训练循环，任何辅助路径（eval/采样/导出）的批形状必须与训练形状对齐（整除 mbs），残批是重编译炸弹**——写 eval 函数时先问\"这个批形状训练时编译过吗\"。\n- **生产终验（2026-10-16 20:57，E-77 关闭）**：val@3000 三臂全部平底——32k 42.565GB / 64k 50.0GB（修复前 +27.6GB）/ 128k 58.2GB（修复前 +13~14GB），步速贴地板无扰动。三臂 7.5h 内零异常，OOM 风险解除，2.7-2.9 天/臂工期无中断预期。\n- **幽灵日志线（2026-10-16 22:15 巡检发现，无影响，记录备查）**：scheduler.log 出现两行 21:42 的旧格式 launch 行（无 out=、指向 GPU2）——**当时及之后全系统审计干净**（单一调度器 39912、每卡单一 CUDA 进程、臂日志 21:42 无任何启动/守卫痕迹、无残留进程）。判定：编辑脚本文件时某旧实例的 bash 仍持有脚本 fd，文件偏移被改动打乱后误执行并立即死亡（死无对证）；其 launch 未产生任何进程或文件。**巡检规程补充：每次例行检查必须数两样东西——调度器进程数==1、每 GPU 的 CUDA 进程数==1（E-25 三方混战的低成本哨兵）**；今后维护调度器采用\"杀→改→启\"的停机窗口，不让任何实例在文件被编辑期间存活（脚本语言编辑即生效的风险）。\n\n## 研究发现（非事故，但同样入账）",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 192,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：128k 臂在 val@1500 处 CUDA OOM（77.2GB allocated / 79.3GB 上限），同刻前后 32k/64k 步速呈阶梯劣化（6.7→7.85→9.0s / 6.85→9.12s）——两症状同根因。此前 15:05 已不明原因崩过一次（同为 OOM，当时未拿到 traceback）。\n- **定位**：metrics.jsonl 的 gpu_mem_mb_all 时间序列显示**每轮 val（500 步交点）后显存永久上台阶**（32k：42GB→55.8GB@val1000→70.3GB@val1500；64k：49→77.4GB@val1000；步速阶梯与台阶一一对应）——val 用异形状批（14 条流 × 50 样本 × 变长组装）在 expandable_segments 池里开辟新段，训练形状复用不到这些段，池只增不还；128k val 的流最多（词表最大、全 15 条流可评估），涨幅最大，四轮即触顶。\n- **处置**：trainer val 块末尾加 `torch.cuda.empty_cache()`（E-77 注释）；补丁后必跑 V1-V6 验证套件；三臂全部重启（停调度器→杀臂→补丁→验证→手动重燃→复挂调度器）。empty_cache 只归还空闲段，不影响数值与断点语义。\n- **规则**：①**凡周期性评估/评测的循环，评估后必须显式归还显存**（empty_cache 或独立 mempool）——expandable_segments 对\"周期性异形状批\"会只增不还；②监控数据就在 metrics.jsonl 里（gpu_mem_mb_all），步速异常时先看显存台阶，别再猜硬件；③共享存储/进程操作前先写下模式——**本次处置中作者踩了自家 E-2/E-10 规则：pgrep -f 用无 bracket 模式匹配到自己 shell 把它杀了（exit -1）**。规则补机械化条款：**任何 pgrep/pkill -f 的参数，字面量里凡会在自己命令行出现的字符串必须用 [.] bracket 或正则转义——写成肌肉记忆，不因\"这次只是查一下\"而豁免**（E-30 同族：疲劳失误只有机械流程能防）。\n- **根因终定位（2026-10-16 19:20，隔离实验实锤）**：每轮 val **+13~14GB 且逐轮累积**（隔离 run：val@50 +13.2GB、val@100 再 +14GB）→ 隔离 run 只开 val 关 save 复现 → **元凶是 torch.compile 的 dynamo 重编译**：评估批 50 条 = 6×mbs8 + 残批 2 条，残批形状 (2,4096) 触发按新形状重编译；`cache_size_limit=8` 打满后**每轮 val 重编译一次**，inductor 工件（kernel/工作区）逐轮永久驻留；步速阶梯（6.77→7.87→9.0s）与重编译一一对应（日志 dynamo cache_size_limit 警告三连为证）。128k 此前\"补丁有效\"是假象——它的评估形状恰好与训练同形状复用了编译图（其流组合无残批差异），非 empty_cache 之功。\n- **修复（根因级，一行）**：`eval_val_loss` 把评估样本数 `n -= n % mbs`（丢弃残批）——评估形状与训练完全一致 → 命中同一编译图 → 零重编译、零驻留。保留三重 empty_cache 作为 save 期收集缓冲的保险。修复的隔离复验（val@50/100 显存平底）+ V1-V6 27/27 后三臂重启。**规则升级：凡经 torch.compile 的训练循环，任何辅助路径（eval/采样/导出）的批形状必须与训练形状对齐（整除 mbs），残批是重编译炸弹**——写 eval 函数时先问\"这个批形状训练时编译过吗\"。\n- **生产终验（2026-10-16 20:57，E-77 关闭）**：val@3000 三臂全部平底——32k 42.565GB / 64k 50.0GB（修复前 +27.6GB）/ 128k 58.2GB（修复前 +13~14GB），步速贴地板无扰动。三臂 7.5h 内零异常，OOM 风险解除，2.7-2.9 天/臂工期无中断预期。\n- **幽灵日志线（2026-10-16 22:15 巡检发现，无影响，记录备查）**：scheduler.log 出现两行 21:42 的旧格式 launch 行（无 out=、指向 GPU2）——**当时及之后全系统审计干净**（单一调度器 39912、每卡单一 CUDA 进程、臂日志 21:42 无任何启动/守卫痕迹、无残留进程）。判定：编辑脚本文件时某旧实例的 bash 仍持有脚本 fd，文件偏移被改动打乱后误执行并立即死亡（死无对证）；其 launch 未产生任何进程或文件。**巡检规程补充：每次例行检查必须数两样东西——调度器进程数==1、每 GPU 的 CUDA 进程数==1（E-25 三方混战的低成本哨兵）**；今后维护调度器采用\"杀→改→启\"的停机窗口，不让任何实例在文件被编辑期间存活（脚本语言编辑即生效的风险）。\n\n## 研究发现（非事故，但同样入账）"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H035",
       "original_heading": "R-1 web 域近重候选密度超预期",
+      "record": "- S3 候选对量远超 FineWeb/DCLM 文献隐含规模。根因假设：池子混了多个 CC 派生源（fineweb/dclm/c4），各自上游去重但**互不去重**——这个跨源重叠在文献中无人量化。\n- S3 的 domain 内跨源去重恰好补上；去重率数据出来后对比文献值写进报告。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 204,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- S3 候选对量远超 FineWeb/DCLM 文献隐含规模。根因假设：池子混了多个 CC 派生源（fineweb/dclm/c4），各自上游去重但**互不去重**——这个跨源重叠在文献中无人量化。\n- S3 的 domain 内跨源去重恰好补上；去重率数据出来后对比文献值写进报告。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H036",
       "original_heading": "R-2 fasttext 小数据退化",
+      "record": "- fasttext `ova` loss 在退化重复小数据上 epoch≥2 必现 NaN（测试踩坑）；minCount/wordNgrams 配方可规避。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 208,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- fasttext `ova` loss 在退化重复小数据上 epoch≥2 必现 NaN（测试踩坑）；minCount/wordNgrams 配方可规避。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H037",
       "original_heading": "E-12 纯 Python 归并 × 全局物化 = 慢死 + OOM（2026-09-21 实录，S3 内存病理 round 3）",
+      "record": "- **现象**：docstore 全局归并 `heapq.merge(11,500 个 parquet 迭代器)` 实测 ~17k 行/秒（web 域 12 亿候选要 19+ 小时），且写出 2TB 单文件走 page cache 触发 cgroup OOM SIGKILL（RSS 仅 7.8GB——cgroup 计数含 cache）。\n- **正确解法（run 区间化）**：runs 已按 doc_id 排序 ⇒ 按 doc_id 首字节分桶的取值 = 每个 run 的连续区间（searchsorted 定位），消费端按需读区间，根本不需要全局归并物化。消灭慢和 OOM 的同时，12 亿候选的正文存储从\"2TB 单文件物化\"变成\"0 构建\"。\n- **规则**：排序键驱动的分桶消费永远优先\"区间读\"而非\"全局物化\"；凡是 accumulate-then-process，先问数据量翻 10 倍会怎样。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 211,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：docstore 全局归并 `heapq.merge(11,500 个 parquet 迭代器)` 实测 ~17k 行/秒（web 域 12 亿候选要 19+ 小时），且写出 2TB 单文件走 page cache 触发 cgroup OOM SIGKILL（RSS 仅 7.8GB——cgroup 计数含 cache）。\n- **正确解法（run 区间化）**：runs 已按 doc_id 排序 ⇒ 按 doc_id 首字节分桶的取值 = 每个 run 的连续区间（searchsorted 定位），消费端按需读区间，根本不需要全局归并物化。消灭慢和 OOM 的同时，12 亿候选的正文存储从\"2TB 单文件物化\"变成\"0 构建\"。\n- **规则**：排序键驱动的分桶消费永远优先\"区间读\"而非\"全局物化\"；凡是 accumulate-then-process，先问数据量翻 10 倍会怎样。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H038",
       "original_heading": "E-13 聚合内存 = 任务上限 × 并发数（2026-09-22 实录）",
+      "record": "- **现象**：verify 单任务上限 32GB 看似安全，但 64 worker 同跑 = 2TB → 系统 OOM（exit 137）。\n- **规则**：并发任务的内存上限必须按 **上限 × 并发数 << 机器内存** 核算（E-6 的余量规则要乘上并发数）。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 216,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：verify 单任务上限 32GB 看似安全，但 64 worker 同跑 = 2TB → 系统 OOM（exit 137）。\n- **规则**：并发任务的内存上限必须按 **上限 × 并发数 << 机器内存** 核算（E-6 的余量规则要乘上并发数）。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H039",
       "original_heading": "E-14 page cache 是 cgroup OOM 的隐形杀手（2026-09-22 实录，S3 第四次）",
+      "record": "- **现象**：worker RSS 全部在上限内、聚合 602GB 远低于 2TB，driver 仍被 SIGKILL——长时间大文件读（TB 级）积累的 page cache 计入容器内存限额，kernel OOM 选最大进程杀。RSS 诊断完全失效（dmesg 无权限时几乎不可查）。\n- **处置**：root 权限旁路——`cache_janitor` 每 8 分钟 `sync + drop_caches`，把 page cache 压力导出。\n- **规则**：**cgroup 环境下的长时大数据作业，page cache 必须纳入预算并配清道夫**；排查 OOM 时先看累计读放量再看 RSS。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 220,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：worker RSS 全部在上限内、聚合 602GB 远低于 2TB，driver 仍被 SIGKILL——长时间大文件读（TB 级）积累的 page cache 计入容器内存限额，kernel OOM 选最大进程杀。RSS 诊断完全失效（dmesg 无权限时几乎不可查）。\n- **处置**：root 权限旁路——`cache_janitor` 每 8 分钟 `sync + drop_caches`，把 page cache 压力导出。\n- **规则**：**cgroup 环境下的长时大数据作业，page cache 必须纳入预算并配清道夫**；排查 OOM 时先看累计读放量再看 RSS。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H040",
       "original_heading": "E-15 S3 内存病理全景（存档，教训密度最高的一个阶段）| 爆点 | 根因模式 | 修复模式 |",
+      "record": "|---|---|---|\n| 候选集 745GB 线性增长 | 逐文件数组全量驻留 | 分块归并（E-5） |\n| bydoc OOM | 全局 concat+argsort | 流式分桶（E-11） |\n| docstore 19h+OOM | 全局物化+纯 Python 归并 | 排序键区间化消费（E-12） |\n| verify 聚合 OOM | 上限×并发未核算 | 并发核算（E-13） |\n| verify cache OOM | page cache 未预算 | 清道夫（E-14） |\n- **元规则**：单机数据密集管线的每个\"攒齐再处理\"环节，都要默认按 10 倍数据规模做一遍内存模式审查。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 225,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "|---|---|---|\n| 候选集 745GB 线性增长 | 逐文件数组全量驻留 | 分块归并（E-5） |\n| bydoc OOM | 全局 concat+argsort | 流式分桶（E-11） |\n| docstore 19h+OOM | 全局物化+纯 Python 归并 | 排序键区间化消费（E-12） |\n| verify 聚合 OOM | 上限×并发未核算 | 并发核算（E-13） |\n| verify cache OOM | page cache 未预算 | 清道夫（E-14） |\n- **元规则**：单机数据密集管线的每个\"攒齐再处理\"环节，都要默认按 10 倍数据规模做一遍内存模式审查。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H041",
       "original_heading": "E-29 双 IO 大户互抢是双输：S4 打分 × ndv2 verify 的调度账（2026-10-01）",
+      "record": "- **现象**：S4（160w 顺序大 IO）与 ndv2 verify（48w 含 b 侧随机点查）并行后双双恶化——S4 0.09→0.03 shards/s（eta 69h），ndv2 code verify 21h 零新桶完成；计数器显示单桶 95% 耗时在 t_fetch_b（b 侧点查是 4KB 级随机 IO，被 S4 顺序流挤到 SFS IOPS 饥饿）。\n- **处置**：串行化——PAUSE_S4 标志 + 编排器自管理（ndv2 code 独占完成后自动解除）；b_cache 6→16GB（命中率 45%→预期 70%+）。算账：串行 11h+26h=37h ≪ 互抢 60-80h。\n- **规则**：**\"并行总比串行快\"对 IO 型任务不成立**——顺序流与随机点查混跑会让后者饥饿 5× 以上；调度前先算 IO 模式（顺序/随机、大块/小块），随机点查型任务要么独占窗口要么配大缓存。E-9（SFS 聚合带宽）的细化。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 234,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：S4（160w 顺序大 IO）与 ndv2 verify（48w 含 b 侧随机点查）并行后双双恶化——S4 0.09→0.03 shards/s（eta 69h），ndv2 code verify 21h 零新桶完成；计数器显示单桶 95% 耗时在 t_fetch_b（b 侧点查是 4KB 级随机 IO，被 S4 顺序流挤到 SFS IOPS 饥饿）。\n- **处置**：串行化——PAUSE_S4 标志 + 编排器自管理（ndv2 code 独占完成后自动解除）；b_cache 6→16GB（命中率 45%→预期 70%+）。算账：串行 11h+26h=37h ≪ 互抢 60-80h。\n- **规则**：**\"并行总比串行快\"对 IO 型任务不成立**——顺序流与随机点查混跑会让后者饥饿 5× 以上；调度前先算 IO 模式（顺序/随机、大块/小块），随机点查型任务要么独占窗口要么配大缓存。E-9（SFS 聚合带宽）的细化。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H042",
       "original_heading": "E-30 账本作者踩了账本里的规则：b_cache 扩容忘了乘并发数（2026-10-01，未爆发即回滚）",
+      "record": "- **现象**：为压 fetch_b 随机点查把 b_cache 6→16GB，重启后巡检发现 **16+8=24GB × 48 workers = 1,152GB > 953GiB cgroup**——E-13（聚合内存=上限×并发）的直接违反，b_cache 涨满即全员 OOM。幸好 b_cache 填充需要时间，20 分钟内 RSS 仅 56GB，回滚零损失。\n- **规则**：**调任何\"单 worker 上限\"类参数前，强制先算 ×并发数——写在配置变更的注释里再改**。经验账本不能防止疲劳失误，只有机械核算流程能。checklist 第 2 条（内存三算）必须逐次执行，不因\"熟悉规则\"而豁免。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 239,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：为压 fetch_b 随机点查把 b_cache 6→16GB，重启后巡检发现 **16+8=24GB × 48 workers = 1,152GB > 953GiB cgroup**——E-13（聚合内存=上限×并发）的直接违反，b_cache 涨满即全员 OOM。幸好 b_cache 填充需要时间，20 分钟内 RSS 仅 56GB，回滚零损失。\n- **规则**：**调任何\"单 worker 上限\"类参数前，强制先算 ×并发数——写在配置变更的注释里再改**。经验账本不能防止疲劳失误，只有机械核算流程能。checklist 第 2 条（内存三算）必须逐次执行，不因\"熟悉规则\"而豁免。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H043",
       "original_heading": "E-31 code verify 的二次止损：预算估算必须用\"最慢桶 × 总对数\"而非平均（2026-10-01）",
+      "record": "- **现象**：ndv2 code verify 实测单桶 20-40h（code/01 桶 23h 才到 chunk 14/27），全域 254 桶/48 并发 ≈ **4-9 天**——README 的\"8-12h\"估算基于 0xc0 小桶样本 + 空闲机器，失准 20×。根因：b 侧缓存的是 shingle 集（全域总量 ~1.2TB），worker 级缓存（6→9→16GB）覆盖率永远 <1%，fetch_b 的 4KB 随机点查（SFS 单点 ~44ms）是物理瓶颈，扩缓存无效。\n- **处置**：E-17 式止损——code 域纳入 fast track 豁免（`allow_e17_code`，与 web 同待遇）；S5/S6 gate、编排器、mix 配置全链支持；S4 立即恢复独占。v1.0 重攻方案（backlog）：b 侧 shingle 预物化为 flat bin（memmap 直读 shingle，跳过\"取正文→算 shingle\"两步）——与 E-20a 的 ctext 同构。\n- **规则**：**长尾分布下的预算估算必须用 p99 桶（最慢桶）外推**，平均桶样本会低估一个数量级；\"缓存提速\"方案先算**数据总量/缓存容量**的覆盖率，<10% 时缓存路线直接判死，换布局物化。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 243,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：ndv2 code verify 实测单桶 20-40h（code/01 桶 23h 才到 chunk 14/27），全域 254 桶/48 并发 ≈ **4-9 天**——README 的\"8-12h\"估算基于 0xc0 小桶样本 + 空闲机器，失准 20×。根因：b 侧缓存的是 shingle 集（全域总量 ~1.2TB），worker 级缓存（6→9→16GB）覆盖率永远 <1%，fetch_b 的 4KB 随机点查（SFS 单点 ~44ms）是物理瓶颈，扩缓存无效。\n- **处置**：E-17 式止损——code 域纳入 fast track 豁免（`allow_e17_code`，与 web 同待遇）；S5/S6 gate、编排器、mix 配置全链支持；S4 立即恢复独占。v1.0 重攻方案（backlog）：b 侧 shingle 预物化为 flat bin（memmap 直读 shingle，跳过\"取正文→算 shingle\"两步）——与 E-20a 的 ctext 同构。\n- **规则**：**长尾分布下的预算估算必须用 p99 桶（最慢桶）外推**，平均桶样本会低估一个数量级；\"缓存提速\"方案先算**数据总量/缓存容量**的覆盖率，<10% 时缓存路线直接判死，换布局物化。"
+      "stage": "historical_pipeline_or_training"
     },
     {
       "id": "H044",
       "original_heading": "E-33 监控者的第一课：处置动作必须有双判据 + 最小间隔（2026-10-04，watchdog 首跑误杀 S4）",
+      "record": "- **现象**：hourly_watchdog 首跑即触发 A2 停滞处置杀掉健康运行的 S4——根因：状态对比无最小间隔（30s 前的快照 done 相同即判停滞）+ 单一判据（progress 行每 50 片才打一条，大分片处理 1h+ 无新行是常态）。\n- **自愈验证**：编排器 6min 内检测到 driver 缺失并幂等重启——三层守护（watchdog/编排器/keepalive）的冗余设计第一次实战闭环（watchdog 闯祸、编排器兜底）。\n- **修复**：停滞判定 = 与 ≥50min 前快照 done 无变化 **且** 55min 内无新 summary 产物（双判据）；\"done 未变但有新产物\"降级为 NOTE 不处置。\n- **规则**：**任何自动处置动作（杀进程/删文件）上线前必须过\"误触发演练\"**——构造健康长任务验证不误伤；单判据的自动杀伤是事故放大器。与 E-2（守卫生命周期）同族：防护代码的风险不低于业务代码。",
+      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
       "source": "docs/research/工程经验记录.md",
       "source_line": 248,
-      "stage": "historical_pipeline_or_training",
-      "scope": "HISTORICAL_RECORD_NOT_NEW_PRODUCTION_PROOF",
-      "record": "- **现象**：hourly_watchdog 首跑即触发 A2 停滞处置杀掉健康运行的 S4——根因：状态对比无最小间隔（30s 前的快照 done 相同即判停滞）+ 单一判据（progress 行每 50 片才打一条，大分片处理 1h+ 无新行是常态）。\n- **自愈验证**：编排器 6min 内检测到 driver 缺失并幂等重启——三层守护（watchdog/编排器/keepalive）的冗余设计第一次实战闭环（watchdog 闯祸、编排器兜底）。\n- **修复**：停滞判定 = 与 ≥50min 前快照 done 无变化 **且** 55min 内无新 summary 产物（双判据）；\"done 未变但有新产物\"降级为 NOTE 不处置。\n- **规则**：**任何自动处置动作（杀进程/删文件）上线前必须过\"误触发演练\"**——构造健康长任务验证不误伤；单判据的自动杀伤是事故放大器。与 E-2（守卫生命周期）同族：防护代码的风险不低于业务代码。"
+      "stage": "historical_pipeline_or_training"
     }
   ],
+  "historical_notes": "Original E identifiers include duplicates; H identifiers disambiguate records without rewriting original history. Historical measurements retain their original scope.",
+  "historical_source": "docs/research/工程经验记录.md",
+  "historical_source_sha256": "19712c0b6b3c47aef070f1ae2764460c7539e17fd5f97874fb46277588f8f1b0",
   "recent": [
     {
-      "id": "P001",
-      "stage": "data",
-      "title": "校准样本与筛选哈希相关",
-      "status": "FIXED_AND_REVALIDATED",
-      "symptom": "warmup全量web中fineweb-edu约19.59%，校准前缀33.60%；全阶段配比掩盖偏差。",
-      "root_cause": "筛选、tie-break、截断和校准复用doc_id顺序，样本非独立。",
       "action": "用独立文档rank覆盖完整已选集合，核对实际域计数并绑定同一打开FD。",
-      "validation": "独立校准及完整实际消费配比验收通过；pilot区间不替代全流审计。",
-      "reusable_rule": "校准抽样与训练排序使用独立随机化，估算和实际消费分别对账。",
       "evidence": [
         "report/E133_E134_DATA_ORDER_REMEDIATION_20261114.md"
       ],
@@ -420,226 +412,226 @@
         "真实后训练curation995000条SFT train中，Alpaca/BELLE合计145000条，但目标token仅13987317；8K份额1.4143%、加入32K后0.95385%。行数配额不是有效监督token配额；5%/10%只作待测目标情景，不自动重复低质量数据或宣称中文退化已经发生。",
         "Infinity目录级en/zh不等于选中config的语言配比：完整0625仅8077/659808上游中文标签1.224%，Gen306149/1456927约21.01%，7M_core89233/1483097约6.02%。已下载两额外config并保留独立source_id；上游行标签与真实assistant目标token比例继续分开。",
         "2026-12-06实际V4监督盘点：1605665 SFT train行/2193792033 targets；science100000行6.228%而占26.520582% targets，zh标签整条目标4.274799%（8K5.982116%、32K.678118%）、code任务7.286452%。固定两stage不改内部配方时，32K要达到假设5% zh标签目标需81.48348%短target replay，10%不可达；不是精确中文token、推荐阈值或最终配方。新near/component隔离后再重盘点与冻结。"
-      ]
+      ],
+      "id": "P001",
+      "reusable_rule": "校准抽样与训练排序使用独立随机化，估算和实际消费分别对账。",
+      "root_cause": "筛选、tie-break、截断和校准复用doc_id顺序，样本非独立。",
+      "stage": "data",
+      "status": "FIXED_AND_REVALIDATED",
+      "symptom": "warmup全量web中fineweb-edu约19.59%，校准前缀33.60%；全阶段配比掩盖偏差。",
+      "title": "校准样本与筛选哈希相关",
+      "validation": "独立校准及完整实际消费配比验收通过；pilot区间不替代全流审计。"
     },
     {
-      "id": "P002",
-      "stage": "dataloader",
-      "title": "全量配比正确但时间切片漂移",
-      "status": "FIXED_AND_REVALIDATED",
-      "symptom": "warmup连续十段web由72.70%降至49.90%，目标60%。",
-      "root_cause": "质量选择与训练顺序相关，总计数无法发现时间漂移。",
       "action": "保留token/ledger和因果目标集合，独立B8块置换；绑定完整双射及manifest SHA。",
-      "validation": "首末样本、阶段转换、拓扑恢复、换索引拒绝和实际时间切片审计通过。",
-      "reusable_rule": "配比要同时检查全程守恒、实际前缀与时间切片；恢复必须绑定排序身份。",
       "evidence": [
         "report/E133_E134_DATA_ORDER_REMEDIATION_20261114.md",
         "pretrain/backends/torchtitan/yuformer_ext/block_permutation.py"
-      ]
+      ],
+      "id": "P002",
+      "reusable_rule": "配比要同时检查全程守恒、实际前缀与时间切片；恢复必须绑定排序身份。",
+      "root_cause": "质量选择与训练顺序相关，总计数无法发现时间漂移。",
+      "stage": "dataloader",
+      "status": "FIXED_AND_REVALIDATED",
+      "symptom": "warmup连续十段web由72.70%降至49.90%，目标60%。",
+      "title": "全量配比正确但时间切片漂移",
+      "validation": "首末样本、阶段转换、拓扑恢复、换索引拒绝和实际时间切片审计通过。"
     },
     {
-      "id": "P003",
-      "stage": "qualification",
-      "title": "旧前缀不能证明生产数据质量",
-      "status": "FIXED_AND_REQUALIFIED",
-      "symptom": "旧研究前缀约92.53% web、1.58%中文，不能代表生产warmup。",
-      "root_cause": "研究配置、样本前缀与当前正式配方身份不相同。",
       "action": "从真实生产配置派生数值/恢复/持续控制，绑定最终模型、seed、batch、数据和源码。",
-      "validation": "最终同样本0.530B/1.5166B控制及扩大验证通过；旧实验保持原范围。",
-      "reusable_rule": "资格必须覆盖实际生产执行闭包，不能按名称复用旧PASS。",
       "evidence": [
         "experiments/e2_architecture/results/model-scale-scientific-assessment.json",
         "pretrain/scripts/qualification_identity.py"
-      ]
+      ],
+      "id": "P003",
+      "reusable_rule": "资格必须覆盖实际生产执行闭包，不能按名称复用旧PASS。",
+      "root_cause": "研究配置、样本前缀与当前正式配方身份不相同。",
+      "stage": "qualification",
+      "status": "FIXED_AND_REQUALIFIED",
+      "symptom": "旧研究前缀约92.53% web、1.58%中文，不能代表生产warmup。",
+      "title": "旧前缀不能证明生产数据质量",
+      "validation": "最终同样本0.530B/1.5166B控制及扩大验证通过；旧实验保持原范围。"
     },
     {
-      "id": "P004",
-      "stage": "attention",
-      "title": "Flex自动decode tile不兼容GQA",
-      "status": "FIXED_IN_QUALIFICATION",
-      "symptom": "短GQA路径AUTO decode在tile128与BLOCK_M512之间失败。",
-      "root_cause": "自动kernel选择与实际GQA布局不匹配。",
       "action": "显式采用经过验证的TRITON路径，对实际head/layout执行输出与梯度对拍。",
-      "validation": "八卡operator及集成模型资格通过；这不替代最终模型能力。",
-      "reusable_rule": "attention优化同时验证语义、梯度、短长序列和真实布局。",
       "evidence": [
         "experiments/e2_architecture/results/flex_swa_20261114",
         "pretrain/backends/torchtitan/flex_module_parity.py"
-      ]
+      ],
+      "id": "P004",
+      "reusable_rule": "attention优化同时验证语义、梯度、短长序列和真实布局。",
+      "root_cause": "自动kernel选择与实际GQA布局不匹配。",
+      "stage": "attention",
+      "status": "FIXED_IN_QUALIFICATION",
+      "symptom": "短GQA路径AUTO decode在tile128与BLOCK_M512之间失败。",
+      "title": "Flex自动decode tile不兼容GQA",
+      "validation": "八卡operator及集成模型资格通过；这不替代最终模型能力。"
     },
     {
-      "id": "P005",
-      "stage": "long_context",
-      "title": "64K重计算与保存策略失效",
-      "status": "SUPPORTED_PATH_QUALIFIED",
-      "symptom": "整层重计算出现非有限梯度，另一MLP配置在最终保存出现NCCL/CUDA错误。",
-      "root_cause": "64K显存、重计算与异步保存组合超出已验证执行路径。",
       "action": "采用实际通过的MLP重计算、32路loss chunk、GC策略及rank-bound stager。",
-      "validation": "真实16K/64K训练、验证、最终保存和两阶段全状态SIGKILL恢复通过。",
-      "reusable_rule": "必须测到最终保存与恢复，4K smoke不能外推64K。",
       "evidence": [
         "midtrain/README.md",
         "data/health/midtrain-actual-eight-gpu-stage-qualification.json"
-      ]
+      ],
+      "id": "P005",
+      "reusable_rule": "必须测到最终保存与恢复，4K smoke不能外推64K。",
+      "root_cause": "64K显存、重计算与异步保存组合超出已验证执行路径。",
+      "stage": "long_context",
+      "status": "SUPPORTED_PATH_QUALIFIED",
+      "symptom": "整层重计算出现非有限梯度，另一MLP配置在最终保存出现NCCL/CUDA错误。",
+      "title": "64K重计算与保存策略失效",
+      "validation": "真实16K/64K训练、验证、最终保存和两阶段全状态SIGKILL恢复通过。"
     },
     {
-      "id": "P006",
-      "stage": "checkpoint",
-      "title": "CPU保存线程在GPU0建多余context",
-      "status": "FIXED_FOR_LONG_STAGES",
-      "symptom": "NVML观察15个context，GPU0多占约3.55GiB。",
-      "root_cause": "异步DCP CPU进程反序列化CUDA状态，默认设备未按rank绑定。",
       "action": "长阶段使用显式rank-bound eager stager；不热改正在跑的4K源码。",
-      "validation": "真实HOST PID/UUID核对15→8，长阶段保存和恢复通过。4K额外context作为已知且容得下的限制保留。",
-      "reusable_rule": "CPU路径也检查CUDA反序列化和rank设备映射；用NVML核对实际进程。",
       "evidence": [
         "midtrain/docs/SOURCE_PROVENANCE.md",
         "midtrain/src/yuformer_midtrain/checkpoint.py"
-      ]
+      ],
+      "id": "P006",
+      "reusable_rule": "CPU路径也检查CUDA反序列化和rank设备映射；用NVML核对实际进程。",
+      "root_cause": "异步DCP CPU进程反序列化CUDA状态，默认设备未按rank绑定。",
+      "stage": "checkpoint",
+      "status": "FIXED_FOR_LONG_STAGES",
+      "symptom": "NVML观察15个context，GPU0多占约3.55GiB。",
+      "title": "CPU保存线程在GPU0建多余context",
+      "validation": "真实HOST PID/UUID核对15→8，长阶段保存和恢复通过。4K额外context作为已知且容得下的限制保留。"
     },
     {
-      "id": "P007",
-      "stage": "long_data",
-      "title": "短replay的books供给不足",
-      "status": "FIXED_RELEASE_V2",
-      "symptom": "V1完整窗口准入发现短books可用文档不足。",
-      "root_cause": "将短replay源限制在不够的anneal集合。",
       "action": "V2采用有界稳定短文档和已记录的配比调整，不动主4K数据。",
-      "validation": "两长阶段完整窗口release独立审计PASS；V1失败保留。",
-      "reusable_rule": "先以唯一文档/窗口容量证明供给，再发布阶段配方。",
       "evidence": [
         "data/health/long-production-window-release-v2.json"
-      ]
+      ],
+      "id": "P007",
+      "reusable_rule": "先以唯一文档/窗口容量证明供给，再发布阶段配方。",
+      "root_cause": "将短replay源限制在不够的anneal集合。",
+      "stage": "long_data",
+      "status": "FIXED_RELEASE_V2",
+      "symptom": "V1完整窗口准入发现短books可用文档不足。",
+      "title": "短replay的books供给不足",
+      "validation": "两长阶段完整窗口release独立审计PASS；V1失败保留。"
     },
     {
-      "id": "P008",
-      "stage": "lr",
-      "title": "下一步LR与调度器虚拟终点差一",
-      "status": "FIXED_OBSERVER_CONTRACT",
-      "symptom": "按表面cosine公式推导的保存LR可能与上游实际next-update不符。",
-      "root_cause": "已完成step、下一次更新、total+1虚拟终点与日志时机混用。",
       "action": "用独立公式与锁定TorchTitan实际调度器边界、真实标量及原生LR对拍。",
-      "validation": "warmup/stable/decay边界与四个实际长阶段资格轨迹通过；正式LR持续校验。",
-      "reusable_rule": "恢复验收分别对账scheduler step和保存的next optimizer LR。",
       "evidence": [
         "pretrain/backends/torchtitan/lr_schedule_contract.py",
         "report/PRETRAIN_HALF_DAY_REVIEW_20261117T0046.md"
-      ]
+      ],
+      "id": "P008",
+      "reusable_rule": "恢复验收分别对账scheduler step和保存的next optimizer LR。",
+      "root_cause": "已完成step、下一次更新、total+1虚拟终点与日志时机混用。",
+      "stage": "lr",
+      "status": "FIXED_OBSERVER_CONTRACT",
+      "symptom": "按表面cosine公式推导的保存LR可能与上游实际next-update不符。",
+      "title": "下一步LR与调度器虚拟终点差一",
+      "validation": "warmup/stable/decay边界与四个实际长阶段资格轨迹通过；正式LR持续校验。"
     },
     {
-      "id": "P009",
-      "stage": "monitoring",
-      "title": "TensorBoard事件快照名称未被识别",
-      "status": "FIXED_BEFORE_FORMAL_ADMISSION",
-      "symptom": "已复制的events-0前缀不能被EventAccumulator识别。",
-      "root_cause": "读取器依赖events.out.tfevents命名约定。",
       "action": "用标准命名保存不可变前缀并独立重读。",
-      "validation": "第2000步原始及复制事件十个tag逐值匹配；旧失败证据归档。",
-      "reusable_rule": "文件格式契约也包含发现/命名规则，复制成功不等于可读取。",
       "evidence": [
         "report/FIRST_FORMAL_VALIDATION_2000_20261115.md"
-      ]
+      ],
+      "id": "P009",
+      "reusable_rule": "文件格式契约也包含发现/命名规则，复制成功不等于可读取。",
+      "root_cause": "读取器依赖events.out.tfevents命名约定。",
+      "stage": "monitoring",
+      "status": "FIXED_BEFORE_FORMAL_ADMISSION",
+      "symptom": "已复制的events-0前缀不能被EventAccumulator识别。",
+      "title": "TensorBoard事件快照名称未被识别",
+      "validation": "第2000步原始及复制事件十个tag逐值匹配；旧失败证据归档。"
     },
     {
-      "id": "P010",
-      "stage": "monitoring",
-      "title": "step1验证和scalar reservoir边界",
-      "status": "FIXED_OBSERVERS",
-      "symptom": "验证观察器误拒绝实际step1；有限reservoir可能使最近100点P10口径失真。",
-      "root_cause": "未完整对应真实验证日程，默认scalar缓存上限不能代表全部记录。",
       "action": "保留step1/final边界并完整加载scalars；以真实轨迹验证观察器。",
-      "validation": "完整日程检查和实际多运行事件回放通过；reservoir问题在正式超过上限前修复。",
-      "reusable_rule": "监控也要用真实事件和终点/默认缓存反例验证，不能只测训练器。",
       "evidence": [
         "report/history/operations-consolidation-20261123/ACTIVE_PRETRAIN_OPERATIONS.md"
-      ]
+      ],
+      "id": "P010",
+      "reusable_rule": "监控也要用真实事件和终点/默认缓存反例验证，不能只测训练器。",
+      "root_cause": "未完整对应真实验证日程，默认scalar缓存上限不能代表全部记录。",
+      "stage": "monitoring",
+      "status": "FIXED_OBSERVERS",
+      "symptom": "验证观察器误拒绝实际step1；有限reservoir可能使最近100点P10口径失真。",
+      "title": "step1验证和scalar reservoir边界",
+      "validation": "完整日程检查和实际多运行事件回放通过；reservoir问题在正式超过上限前修复。"
     },
     {
-      "id": "P011",
-      "stage": "evaluation",
-      "title": "RULER资产未展开LFS或上下文不足",
-      "status": "FIXED_CASE_COHORT",
-      "symptom": "LFS pointer被当词库，原始案例存在低于75%context长度的输入。",
-      "root_cause": "下载成功不等于真实资产，tokenizer改变目标长度。",
       "action": "核对真实LFS对象、原始文件和tokenizer，固定候选顺序取满足长度的案例。",
-      "validation": "13任务×32案例×3长度的1248条诊断案例审计通过，非官方完整benchmark。",
-      "reusable_rule": "评测资产验证内容和几何尺寸，不能把smoke子集包装成公开成绩。",
       "evidence": [
         "eval/docs/CONTEXT_STAGE_PIPELINE.md",
         "eval/results/frozen_context_stage_cases_20261115.json"
-      ]
+      ],
+      "id": "P011",
+      "reusable_rule": "评测资产验证内容和几何尺寸，不能把smoke子集包装成公开成绩。",
+      "root_cause": "下载成功不等于真实资产，tokenizer改变目标长度。",
+      "stage": "evaluation",
+      "status": "FIXED_CASE_COHORT",
+      "symptom": "LFS pointer被当词库，原始案例存在低于75%context长度的输入。",
+      "title": "RULER资产未展开LFS或上下文不足",
+      "validation": "13任务×32案例×3长度的1248条诊断案例审计通过，非官方完整benchmark。"
     },
     {
-      "id": "P012",
-      "stage": "evaluation",
-      "title": "RepoQA gold不能被原评分器正确识别",
-      "status": "FIXED_CASE_COHORT",
-      "symptom": "C++ nested-function等gold自测可仅约0.5757 BLEU，未过0.8标准。",
-      "root_cause": "提取器和真实函数边界/注释格式相互影响。",
       "action": "保留原评分器阈值，对gold做自一致性eligibility检查后冻结案例。",
-      "validation": "48个gold实际自测和288个带/不带context案例审计通过；模型能力尚待测。",
-      "reusable_rule": "先证明评分器能识别gold，再解释模型分数；不靠降低阈值过门禁。",
       "evidence": [
         "eval/docs/CONTEXT_STAGE_PIPELINE.md",
         "eval/src/yuformer_eval/stage_scores.py"
-      ]
+      ],
+      "id": "P012",
+      "reusable_rule": "先证明评分器能识别gold，再解释模型分数；不靠降低阈值过门禁。",
+      "root_cause": "提取器和真实函数边界/注释格式相互影响。",
+      "stage": "evaluation",
+      "status": "FIXED_CASE_COHORT",
+      "symptom": "C++ nested-function等gold自测可仅约0.5757 BLEU，未过0.8标准。",
+      "title": "RepoQA gold不能被原评分器正确识别",
+      "validation": "48个gold实际自测和288个带/不带context案例审计通过；模型能力尚待测。"
     },
     {
-      "id": "P013",
-      "stage": "evaluation",
-      "title": "CRLF被审计器误归一化",
-      "status": "FIXED_AUDITOR_FALSE_ALARM",
-      "symptom": "长文原始正文核对出现字节不一致告警。",
-      "root_cause": "审计脚本read_text转换CRLF，而冻结文本保留原字节。",
       "action": "审计使用read_bytes().decode，不修改冻结案例。",
-      "validation": "独立raw重编码、UTF8字节分母与目标排除EOD检查通过。",
-      "reusable_rule": "查差异先区分生产资产变化和审计器自身转换。",
       "evidence": [
         "eval/docs/CONTEXT_STAGE_PIPELINE.md",
         "report/history/operations-consolidation-20261123/ACTIVE_PRETRAIN_OPERATIONS.md"
-      ]
+      ],
+      "id": "P013",
+      "reusable_rule": "查差异先区分生产资产变化和审计器自身转换。",
+      "root_cause": "审计脚本read_text转换CRLF，而冻结文本保留原字节。",
+      "stage": "evaluation",
+      "status": "FIXED_AUDITOR_FALSE_ALARM",
+      "symptom": "长文原始正文核对出现字节不一致告警。",
+      "title": "CRLF被审计器误归一化",
+      "validation": "独立raw重编码、UTF8字节分母与目标排除EOD检查通过。"
     },
     {
-      "id": "P014",
-      "stage": "storage",
-      "title": "共享存储rename或hardlink被拒绝",
-      "status": "FIXED_FALLBACK",
-      "symptom": "目录rename或跨目录硬链接可能EPERM，首检查点归档不能假定POSIX支持。",
-      "root_cause": "实际共享存储权限/操作语义与本地盘不同。",
       "action": "按实际错误使用受支持的逐文件复制、fsync与SHA核对。",
-      "validation": "首250步9文件独立复制及完整字节校验通过；原失败路径保留。",
-      "reusable_rule": "存储原语先在目标文件系统验证，完成标记必须最后持久化。",
       "evidence": [
         "docs/research/工程经验记录.md",
         "data/health/first-formal-checkpoint-250-admission-20261115.json"
       ],
-      "repository_rpc_followup": "2026-12-05 12:08:19 owned git-add PID787183 D/rpc_wait_bit_killable; by12:10:53 git-add/audit completed without intervention. Early publisher refused before commit/push because audit absent; retry only after actual PASS, remote71be42d verified. Exact wait bounds/server cause/pretrain impact unknown; no active lock deletion/signals."
+      "id": "P014",
+      "repository_rpc_followup": "2026-12-05 12:08:19 owned git-add PID787183 D/rpc_wait_bit_killable; by12:10:53 git-add/audit completed without intervention. Early publisher refused before commit/push because audit absent; retry only after actual PASS, remote71be42d verified. Exact wait bounds/server cause/pretrain impact unknown; no active lock deletion/signals.",
+      "reusable_rule": "存储原语先在目标文件系统验证，完成标记必须最后持久化。",
+      "root_cause": "实际共享存储权限/操作语义与本地盘不同。",
+      "stage": "storage",
+      "status": "FIXED_FALLBACK",
+      "symptom": "目录rename或跨目录硬链接可能EPERM，首检查点归档不能假定POSIX支持。",
+      "title": "共享存储rename或hardlink被拒绝",
+      "validation": "首250步9文件独立复制及完整字节校验通过；原失败路径保留。"
     },
     {
-      "id": "P015",
-      "stage": "operations",
-      "title": "外围SIGKILL而八卡仍在训练",
-      "status": "RECOVERED_SAME_LIVE_ATTEMPT",
-      "symptom": "2026-11-18主协调、租约owner和辅助守护成为zombie，旧JSON仍为RUNNING。",
-      "root_cause": "SIGKILL已确认，发送来源未知；cgroup oom_kill=0，不能归因为OOM。",
       "action": "确认原bash/torchrun/八worker身份，归档证据，显式接管原generation/token并恢复守护。",
-      "validation": "八卡未重启，92份历史控制状态、实际LR及验证重读通过，后续半日复核持续运行。",
-      "reusable_rule": "检查实际进程和启动时间；活训练不能被新租约generation误fence。",
       "evidence": [
         "report/PRETRAIN_OUTER_SUPERVISOR_RECOVERY_20261118.md",
         "data/health/live-pretrain-supervisor-recovery-admission-20261118.json"
-      ]
+      ],
+      "id": "P015",
+      "reusable_rule": "检查实际进程和启动时间；活训练不能被新租约generation误fence。",
+      "root_cause": "SIGKILL已确认，发送来源未知；cgroup oom_kill=0，不能归因为OOM。",
+      "stage": "operations",
+      "status": "RECOVERED_SAME_LIVE_ATTEMPT",
+      "symptom": "2026-11-18主协调、租约owner和辅助守护成为zombie，旧JSON仍为RUNNING。",
+      "title": "外围SIGKILL而八卡仍在训练",
+      "validation": "八卡未重启，92份历史控制状态、实际LR及验证重读通过，后续半日复核持续运行。"
     },
     {
-      "id": "P016",
-      "stage": "validation",
-      "title": "books短窗小幅回升",
-      "status": "OPEN_OBSERVATION",
-      "symptom": "第56000→60000步books 2.617864→2.621027，+0.120791%；其他八域及总体改善。",
-      "root_cause": "尚未确定原因；固定64样本点估计不能证明是噪声。",
       "action": "保留关注状态，核对配方、source、游标、LR与恢复计数，继续冻结训练并观察。",
-      "validation": "243份检查点控制记录、6080个LR标量通过，stable游标正确；不声明该质量项已恢复。",
-      "reusable_rule": "小幅单域取舍要量化并留痕，不通过改数据或抹告警制造单调曲线。",
       "evidence": [
         "data/health/books-domain-regression-followup-20261123T0046.json",
         "report/PRETRAIN_HALF_DAY_REVIEW_20261123T0046.md"
@@ -660,40 +652,66 @@
           "observation": "80000→82000→84000 books loss为2.586742878→2.588207722→2.588283300，累计+0.059551%；小幅连续回升保留观察，未改配方或确定根因。",
           "reviewed_at": "2026-11-26T00:46:28.827005+00:00"
         }
-      ]
+      ],
+      "id": "P016",
+      "reusable_rule": "小幅单域取舍要量化并留痕，不通过改数据或抹告警制造单调曲线。",
+      "root_cause": "尚未确定原因；固定64样本点估计不能证明是噪声。",
+      "stage": "validation",
+      "status": "OPEN_OBSERVATION",
+      "symptom": "第56000→60000步books 2.617864→2.621027，+0.120791%；其他八域及总体改善。",
+      "title": "books短窗小幅回升",
+      "validation": "243份检查点控制记录、6080个LR标量通过，stable游标正确；不声明该质量项已恢复。"
     },
     {
-      "id": "P017",
-      "stage": "repository",
-      "title": "旧归档进入待提交集合和远端写权限不足",
-      "status": "RESOLVED_CLEANUP_AND_REMOTE_SNAPSHOT_VERIFIED",
-      "symptom": "初次整理时约13.65GB旧检查点/归档进入待提交集合，远端仅早期代码；当时SSH和聊天连接器账号均无写权限。",
-      "root_cause": "重型运行档案未完全排除，远端账号与仓库写权限不匹配。",
       "action": "排除重型运行资产并核验391份冻结依赖未变，保留本地提交与bundle。用户完成GitHub官方设备授权，以隔离CLI登录yuhaoyan04；仅配置本仓库HTTPS pushurl及credential helper，非强制推送后核对远端main。",
-      "validation": "清理961文件/13,661,559,135字节；实际账号yuhaoyan04、push=true；2026-11-23T04:46:22.980598+00:00远端main核验等于b41084f4d14565b1449f59f482d63c507ea12b8b。聊天连接器与原SSH身份未改；后续提交需单独核验。",
-      "reusable_rule": "分离重型资产与轻量结果；提交身份、SSH身份、连接器身份和CLI身份分别核验，仓库级隔离凭据避免改全局环境；以实际远端SHA确认发布。",
       "evidence": [
         "docs/engineering/REPOSITORY_MAINTENANCE.md",
         "report/REPOSITORY_MAINTENANCE_20261123.md",
         "report/metrics/repository_publication_20261123.json"
       ],
+      "id": "P017",
       "initial_blocked_validation": "远端只读检查与推送dry-run确认阻塞；最终发布结果以维护记录为准。",
-      "repository_rpc_followup": "2026-12-05 12:08:19 owned git-add PID787183 D/rpc_wait_bit_killable; by12:10:53 git-add/audit completed without intervention. Early publisher refused before commit/push because audit absent; retry only after actual PASS, remote71be42d verified. Exact wait bounds/server cause/pretrain impact unknown; no active lock deletion/signals."
+      "repository_rpc_followup": "2026-12-05 12:08:19 owned git-add PID787183 D/rpc_wait_bit_killable; by12:10:53 git-add/audit completed without intervention. Early publisher refused before commit/push because audit absent; retry only after actual PASS, remote71be42d verified. Exact wait bounds/server cause/pretrain impact unknown; no active lock deletion/signals.",
+      "reusable_rule": "分离重型资产与轻量结果；提交身份、SSH身份、连接器身份和CLI身份分别核验，仓库级隔离凭据避免改全局环境；以实际远端SHA确认发布。",
+      "root_cause": "重型运行档案未完全排除，远端账号与仓库写权限不匹配。",
+      "stage": "repository",
+      "status": "RESOLVED_CLEANUP_AND_REMOTE_SNAPSHOT_VERIFIED",
+      "symptom": "初次整理时约13.65GB旧检查点/归档进入待提交集合，远端仅早期代码；当时SSH和聊天连接器账号均无写权限。",
+      "title": "旧归档进入待提交集合和远端写权限不足",
+      "validation": "清理961文件/13,661,559,135字节；实际账号yuhaoyan04、push=true；2026-11-23T04:46:22.980598+00:00远端main核验等于b41084f4d14565b1449f59f482d63c507ea12b8b。聊天连接器与原SSH身份未改；后续提交需单独核验。"
     },
     {
-      "id": "P018",
-      "stage": "validation",
-      "title": "多域短窗回升与比较基准不一致",
-      "status": "OPEN_OBSERVATION",
-      "symptom": "64000相对60000的code/math/multilingual分别回升0.179529%/0.112315%/0.046690%；聚合相对60000下降0.106300%，却相对62000上升0.123285%。",
-      "root_cause": "质量变化根因未定。不同窗口参照导致方向不同；已检查source pins、LR、游标及断点控制状态，未找到对应配置错误，不能凭此排除真实质量变化或宣称只是噪声。",
       "action": "保留原attention状态，同时报告前一次点和三点窗口参照；展示所有九域近期曲线，继续冻结训练并在下一12小时复核重新评估。",
-      "validation": "259份原生控制记录、6482个实际LR标量和最新三次固定heldout事件前缀通过；九域64000均低于54000，books已低于56000，但短窗域回升仍为开放观察。固定64样本无此处置信区间，最终能力未测。",
-      "reusable_rule": "趋势报告必须写明参照step；总均值改善不能消除单域退步，后续点变好不等于根因已修复。",
+      "additional_read_only_diagnostics": [
+        {
+          "books_relative_to_stage_percent": [
+            -5.694954,
+            1.349497
+          ],
+          "books_weights_percent": [
+            0.3759363770484925,
+            0.4040182828903198
+          ],
+          "bound_review_at": "2026-12-05T12:46:45.960533+00:00",
+          "evidence": "report/metrics/live_domain_window_census_20261205T1246.json",
+          "labels_per_window": 8388608000,
+          "maximum_absolute_difference_percentage_points": 0.046283542550040746,
+          "scope": "Rehashed cached count matrix/runtime permutation, not repeated raw token scan, within-domain quality or new PT/GPU review. Original half-day receipt unchanged.",
+          "status": "COUNTED_NO_POSTHOC_MIXING_PASS_CAUSE_STILL_UNKNOWN",
+          "steps": [
+            156000,
+            158000,
+            160000
+          ]
+        }
+      ],
       "evidence": [
         "report/PRETRAIN_HALF_DAY_REVIEW_20261123T1246.md",
         "report/PRETRAIN_DOMAIN_VALIDATION_FOLLOWUP_20261123T1246.md",
         "report/metrics/domain_validation_followup_20261123T1246.json"
+      ],
+      "follow_up_notes": [
+        "2026-12-05T00:46:29.871053+00:00 review: aggregate152000/154000/156000=2.227047682/2.223893166/2.223504543 (-0.159096%window), math1.805971622/1.808230042/1.806513667 (+0.030014%vs152000, below154000); causeunknown, noCI/no causalrepairclaim. Code/multilingual/QA endsbelow152000; historicalrisesretained.626nativecontrols/15664LRsourcecursorchecksPASS;fixedrecipe unchanged. Forecast30.6803days/remain11.0817days. Next2026-12-05T12:46:12.619001UTC."
       ],
       "followups": [
         {
@@ -762,27 +780,15 @@
           "reviewed_at": "2026-12-04T12:46:41.290133+00:00"
         }
       ],
-      "follow_up_notes": [
-        "2026-12-05T00:46:29.871053+00:00 review: aggregate152000/154000/156000=2.227047682/2.223893166/2.223504543 (-0.159096%window), math1.805971622/1.808230042/1.806513667 (+0.030014%vs152000, below154000); causeunknown, noCI/no causalrepairclaim. Code/multilingual/QA endsbelow152000; historicalrisesretained.626nativecontrols/15664LRsourcecursorchecksPASS;fixedrecipe unchanged. Forecast30.6803days/remain11.0817days. Next2026-12-05T12:46:12.619001UTC."
-      ],
       "half_day_followups": [
         {
-          "reviewed_at": "2026-12-05T12:46:45.960533+00:00",
+          "aggregate_latest_relative_percent": 0.06311477643059504,
           "evidence": "data/health/assistant-half-day-pretrain-review-20261205T1246.json",
           "evidence_sha256": "2a89930dd3fd17966343b0e36bffdd96c1fcd9ec20cbca5547ff573d64aaf6a9",
+          "inputs_or_thresholds_changed": false,
           "latest_step": 160600,
-          "window_start": 156000,
-          "recent_reference": 158000,
           "latest_validation": 160000,
-          "aggregate_latest_relative_percent": 0.06311477643059504,
-          "regressed_domains_vs_window_start": {
-            "validation_metrics/domain/books/loss": 0.2344526770237998,
-            "validation_metrics/domain/chinese/loss": 0.081515274701216,
-            "validation_metrics/domain/code/loss": 0.06646585126497406,
-            "validation_metrics/domain/encyclopedia/loss": 0.05269469991251441,
-            "validation_metrics/domain/math/loss": 0.05233555065993212,
-            "validation_metrics/domain/multilingual/loss": 0.03510579447743023
-          },
+          "new_consumed_domain_census_performed": false,
           "rebound_domains_vs_recent": {
             "validation_metrics/domain/academic/loss": 0.011365158097587091,
             "validation_metrics/domain/books/loss": 0.2381851065946572,
@@ -792,99 +798,98 @@
             "validation_metrics/domain/math/loss": 0.06002783612717444,
             "validation_metrics/domain/qa/loss": 0.07099494388367322
           },
+          "recent_reference": 158000,
+          "regressed_domains_vs_window_start": {
+            "validation_metrics/domain/books/loss": 0.2344526770237998,
+            "validation_metrics/domain/chinese/loss": 0.081515274701216,
+            "validation_metrics/domain/code/loss": 0.06646585126497406,
+            "validation_metrics/domain/encyclopedia/loss": 0.05269469991251441,
+            "validation_metrics/domain/math/loss": 0.05233555065993212,
+            "validation_metrics/domain/multilingual/loss": 0.03510579447743023
+          },
+          "reviewed_at": "2026-12-05T12:46:45.960533+00:00",
+          "scope": "Fixed64 samples/domain; no CI or public capability conclusion. Controls/LR/cursor passed, not a causal repair.",
           "status": "OPEN_UNEXPLAINED_POINT_ESTIMATE_REBOUNDS",
-          "new_consumed_domain_census_performed": false,
-          "inputs_or_thresholds_changed": false,
-          "scope": "Fixed64 samples/domain; no CI or public capability conclusion. Controls/LR/cursor passed, not a causal repair."
+          "window_start": 156000
         },
         {
-          "reviewed_at": "2026-12-06T00:47:01.164876+00:00",
+          "aggregate_latest_relative_percent": -0.016228887161717775,
           "evidence": "data/health/assistant-half-day-pretrain-review-20261206T0046.json",
           "evidence_sha256": "4560648cdcf6cd9135c7f42ec99768f04051f67bce08221af2e5ec80b6b6f758",
+          "inputs_or_thresholds_changed": false,
           "latest_step": 164600,
-          "window_start": 160000,
-          "recent_reference": 162000,
           "latest_validation": 164000,
-          "aggregate_latest_relative_percent": -0.016228887161717775,
+          "new_consumed_domain_census": "report/metrics/live_domain_window_census_20261206T0046.json",
+          "recent_reference": 162000,
           "regressed_domains_vs_window_start": {
             "validation_metrics/domain/academic/loss": 0.042796511451226316,
             "validation_metrics/domain/multilingual/loss": 0.24483220604336609
           },
+          "reviewed_at": "2026-12-06T00:47:01.164876+00:00",
+          "scope": "Fixed64samples/domain point estimates, no CI/public capability/causal repair; exact coarse-domain counts do not prove within-domain language or quality balance.",
           "status": "OPEN_UNKNOWN_CAUSE_MULTILINGUAL_CONTINUOUS_REBOUND_ACADEMIC_REGRESSION",
-          "new_consumed_domain_census": "report/metrics/live_domain_window_census_20261206T0046.json",
-          "inputs_or_thresholds_changed": false,
-          "scope": "Fixed64samples/domain point estimates, no CI/public capability/causal repair; exact coarse-domain counts do not prove within-domain language or quality balance."
+          "window_start": 160000
         },
         {
-          "reviewed_at": "2026-12-06T12:46:26.033604+00:00",
           "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261206T1246.md",
           "observation": "半日独立解读（2026-12-06T12:46:26.033604+00:00）：本次运行复核PASS，168580步/707075768320labels（73.176978%），同c5bc attempt/sourceAF54、4K stable、原source/config/环境/游标未变。674份原生结构/完整控制验收及16860个实际LR标量重新检查通过，不是新全浮点finite扫描。训练单batch loss2.3062较上次不同，不用不同batch端点判断能力退化。固定九域宏CE164000→166000→168000为2.222387552→2.220750093→2.218900442；相对164000所有九域端点降低（宏CE-0.156908%，multilingual-0.614775%，academic-0.066013%，中文-0.086817%）。books在166000单点2.533056259仍高于164000的2.532018185，168000降至2.531390905；不能说每域所有点单调改善。此前多语言/academic回升事实保留，P018未知根因仍OPEN，未改LR/配方/质量阈值，不把后续降低称作因果修复。exp宏CE=9.197212437为九域PPL几何平均，非token加权corpus PPL；每域64样本无逐文档CI，P019最终/公开能力仍OPEN。八卡98–99%/59–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未扩大，failcnt历史4未增。90%duty预测总30.510653天、剩余9.412215天，ETA2026-12-15T22:39:40.152043+00:00，包含尚未实际完成16K/64K，非工期保证。没有新增域回退，不重复运行粗域census；旧census160000–164000不外推新窗口。机器证据SHA a1b0aaca4a652bc50cb340aa01250519214baf7140d70f9d9b6b607a83e901fb。",
+          "reviewed_at": "2026-12-06T12:46:26.033604+00:00",
           "status_unchanged": "OPEN_OBSERVATION"
         },
         {
-          "reviewed_at": "2026-12-07T00:46:39.553664+00:00",
-          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261207T0046.md",
-          "review_sha256": "bb4d5a741d5da3bd5c84cb123cdfa347f3cd0a8f4483a3c3814d865deb794fef",
-          "observation": "半日独立解读（2026-12-07T00:46:39.553664+00:00）：运行控制/数值观测通过，验证质量状态为ATTENTION，不能统称全部符合预期。实际172580步/723852984320labels（74.913293%），同c5bc attempt/sourceAF54、4K stable、实际LR1e-4；690份原生结构/完整控制及17260个实际LR标量通过，六计数/164Adam/8rank RNG/source/cursor一致，非新全浮点finite扫描。单batch loss2.28533/gradnorm.2937不能同不同batch端点比较整体能力。固定九域宏CE168k→170k→172k=2.218900442→2.217616796→2.222693443，相对168k+0.170941%、相对170k+0.228924%；多语言2.398107767→2.398614168→2.439335108，连续两个点回升，较168k+1.719161%（PPL相对+4.208899%）；code+0.217233%、math+0.022375%。另外六域相对168k端点降低，但books/encyclopedia/qa等相对170k也回升，不能以较早参照掩盖最近上升。exp宏CE9.232163717为域PPL几何平均，非corpus PPL；固定64样本/域，无逐文档CI或新公开能力成绩，P019继续OPEN。新一次只读实际消费域计数已完成：168000–170000及170000–172000各8388608000labels，完整重新绑定实际permutation/count矩阵及warmup/sourceoffset，3项显式unittest loader边界控制真实通过。多语言目标份额1.994516%→1.981221%，对应全stable参考差+0.001347/-0.011947个百分点；code12.091745%→12.012340%，math3.939973%→3.991780%。九域窗口对stage参考最大绝对差约0.062969个百分点，未发现粗域大幅错配；该统计不能解释域内语言/质量或验证回升因果，也不构成事后放宽混合准入阈值。P018根因仍UNKNOWN_OPEN，不称随机噪声、已修复或据此热改LR/配方。八卡100%/61–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未增，failcnt历史4未增。90%duty预测总30.453162天、余8.854469天、ETA2026-12-15T21:16:52.941986UTC，包含尚未执行16K/64K，非工期保证。正式后训练三套pack/六来源审计已完整结束，但模型能力、最终batch/目标LR/课程与GPU资格仍独立OPEN。下一完整复核2026-12-07T12:46:12.619001UTC，期间不继续轮询训练/GPU。机器证据SHA bb4d5a741d5da3bd5c84cb123cdfa347f3cd0a8f4483a3c3814d865deb794fef。",
           "actual_new_consumed_domain_census": "report/metrics/live_domain_window_census_20261207T0046.json",
           "census_step_range": [
             168000,
             172000
           ],
-          "status_unchanged": "OPEN_UNKNOWN_CAUSE",
-          "runtime_inputs_or_thresholds_changed": false
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261207T0046.md",
+          "observation": "半日独立解读（2026-12-07T00:46:39.553664+00:00）：运行控制/数值观测通过，验证质量状态为ATTENTION，不能统称全部符合预期。实际172580步/723852984320labels（74.913293%），同c5bc attempt/sourceAF54、4K stable、实际LR1e-4；690份原生结构/完整控制及17260个实际LR标量通过，六计数/164Adam/8rank RNG/source/cursor一致，非新全浮点finite扫描。单batch loss2.28533/gradnorm.2937不能同不同batch端点比较整体能力。固定九域宏CE168k→170k→172k=2.218900442→2.217616796→2.222693443，相对168k+0.170941%、相对170k+0.228924%；多语言2.398107767→2.398614168→2.439335108，连续两个点回升，较168k+1.719161%（PPL相对+4.208899%）；code+0.217233%、math+0.022375%。另外六域相对168k端点降低，但books/encyclopedia/qa等相对170k也回升，不能以较早参照掩盖最近上升。exp宏CE9.232163717为域PPL几何平均，非corpus PPL；固定64样本/域，无逐文档CI或新公开能力成绩，P019继续OPEN。新一次只读实际消费域计数已完成：168000–170000及170000–172000各8388608000labels，完整重新绑定实际permutation/count矩阵及warmup/sourceoffset，3项显式unittest loader边界控制真实通过。多语言目标份额1.994516%→1.981221%，对应全stable参考差+0.001347/-0.011947个百分点；code12.091745%→12.012340%，math3.939973%→3.991780%。九域窗口对stage参考最大绝对差约0.062969个百分点，未发现粗域大幅错配；该统计不能解释域内语言/质量或验证回升因果，也不构成事后放宽混合准入阈值。P018根因仍UNKNOWN_OPEN，不称随机噪声、已修复或据此热改LR/配方。八卡100%/61–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未增，failcnt历史4未增。90%duty预测总30.453162天、余8.854469天、ETA2026-12-15T21:16:52.941986UTC，包含尚未执行16K/64K，非工期保证。正式后训练三套pack/六来源审计已完整结束，但模型能力、最终batch/目标LR/课程与GPU资格仍独立OPEN。下一完整复核2026-12-07T12:46:12.619001UTC，期间不继续轮询训练/GPU。机器证据SHA bb4d5a741d5da3bd5c84cb123cdfa347f3cd0a8f4483a3c3814d865deb794fef。",
+          "review_sha256": "bb4d5a741d5da3bd5c84cb123cdfa347f3cd0a8f4483a3c3814d865deb794fef",
+          "reviewed_at": "2026-12-07T00:46:39.553664+00:00",
+          "runtime_inputs_or_thresholds_changed": false,
+          "status_unchanged": "OPEN_UNKNOWN_CAUSE"
+        },
+        {
+          "actual_new_consumed_domain_census": "report/metrics/live_domain_window_census_20261207T1246.json",
+          "census_step_range": [
+            172000,
+            176000
+          ],
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261207T1246.md",
+          "observation": "半日独立解读（2026-12-07T12:46:42.425683+00:00）：运行控制通过，验证质量继续ATTENTION。176580步/740630200320labels（76.649607%），同c5bc attempt/sourceAF54，4K stable/LR1e-4。706份原生结构/完整控制、17660实际LR标量及六计数/164Adam/8rank RNG/source/cursor一致，非新全浮点扫描。九域宏CE172k→174k→176k=2.222693443→2.218169689→2.217945099，相对172k−0.213630%；Chinese相对172k+0.068297%，encyclopedia+0.090826%。多语2.439335108→2.405721903→2.401052475，虽相对172k−1.569388%，仍高于168k的2.398107767，历史回升不称因果修复；code/math/qa等相对174k仍回升，不能混用参照。exp宏CE=9.188430138仅为域PPL几何均值，非corpus PPL；固定64/域，无逐文档CI或新公开能力成绩，P019继续OPEN。额外census首次被原raw16/effective32GiB门槛拒绝，未启动NumPy child；轻量队列等待后仅在原guard准入才运行，未降低门槛或回收训练/当前/计划输入cache。新实际172000–174000及174000–176000各8388608000labels，重新绑定实际permutation/count矩阵与warmup/sourceoffset；3项offset/bounds控制来自未改source的00:46实际执行，此次只重验SHA、不声称新测试。中文目标份额3.507169%→3.501380%，百科0.501242%→0.500931%，多语1.992529%→2.005785%；九域对全stable参考最大绝对差0.023402个百分点。粗域计数不证明域内语言/质量正常或解释验证因果，不事后签混合PASS。P018根因UNKNOWN_OPEN，配方/LR/门槛未改。八卡99–100%/55–69C/ECC0，CUDA峰67.46GiB、历史failcnt4及GPU0 NVML差3700MiB未增。90%duty预测总30.402115天、余8.303524天、ETA2026-12-15T20:03:22.439292UTC，含尚未完成16K/64K，非保证。SFT三套250M完整记录数据/六phase来源审计及当前369 CPU检查已完成，最终配方/模型能力/完整1.52B GPU资格与PT全链交接仍OPEN；GPU后训练未开始。下一完整复核2026-12-08T00:46:12.619001+00:00，之前不轮询PT/GPU。机器证据SHA 33f3c18a42b8720e29705041d17204d3193e165f0b32f365a2ece13bbb33550e。",
+          "review_sha256": "33f3c18a42b8720e29705041d17204d3193e165f0b32f365a2ece13bbb33550e",
+          "reviewed_at": "2026-12-07T12:46:42.425683+00:00",
+          "runtime_inputs_or_thresholds_changed": false,
+          "status_unchanged": "OPEN_UNKNOWN_CAUSE"
         }
       ],
-      "additional_read_only_diagnostics": [
-        {
-          "evidence": "report/metrics/live_domain_window_census_20261205T1246.json",
-          "bound_review_at": "2026-12-05T12:46:45.960533+00:00",
-          "steps": [
-            156000,
-            158000,
-            160000
-          ],
-          "labels_per_window": 8388608000,
-          "maximum_absolute_difference_percentage_points": 0.046283542550040746,
-          "books_weights_percent": [
-            0.3759363770484925,
-            0.4040182828903198
-          ],
-          "books_relative_to_stage_percent": [
-            -5.694954,
-            1.349497
-          ],
-          "status": "COUNTED_NO_POSTHOC_MIXING_PASS_CAUSE_STILL_UNKNOWN",
-          "scope": "Rehashed cached count matrix/runtime permutation, not repeated raw token scan, within-domain quality or new PT/GPU review. Original half-day receipt unchanged."
-        }
-      ]
+      "id": "P018",
+      "reusable_rule": "趋势报告必须写明参照step；总均值改善不能消除单域退步，后续点变好不等于根因已修复。",
+      "root_cause": "质量变化根因未定。不同窗口参照导致方向不同；已检查source pins、LR、游标及断点控制状态，未找到对应配置错误，不能凭此排除真实质量变化或宣称只是噪声。",
+      "stage": "validation",
+      "status": "OPEN_OBSERVATION",
+      "symptom": "64000相对60000的code/math/multilingual分别回升0.179529%/0.112315%/0.046690%；聚合相对60000下降0.106300%，却相对62000上升0.123285%。",
+      "title": "多域短窗回升与比较基准不一致",
+      "validation": "259份原生控制记录、6482个实际LR标量和最新三次固定heldout事件前缀通过；九域64000均低于54000，books已低于56000，但短窗域回升仍为开放观察。固定64样本无此处置信区间，最终能力未测。"
     },
     {
-      "id": "P019",
-      "stage": "evaluation",
-      "title": "低验证PPL尚不能证明公开下游能力达标",
-      "status": "OPEN_EVALUATION_COVERAGE_GAP",
-      "symptom": "正式训练超过500B labels，固定九域CE/PPL长期改善，但未完成当前生产模型的公开下游任务评测及逐样本CI；不能判断相对同规模模型的能力水平。",
-      "root_cause": "周期验证只输出64窗口/域聚合CE；公开任务adapter/数据准入和独立计算尚未完成，不能用预启动资格或未来长阶段计划填补真实能力结果。",
       "action": "以OLMo2/SmolLM2/DCLM原文对照，计算真实CE→PPL及日志尖峰代理；明确局部回退和8个梯度标记，提出保留100000/120000checkpoint的同协议独立补测。未抢占GPU、未改配方或冻结门禁。",
-      "validation": "61个固定验证点重算等域宏平均；120000 CE2.24268055/PPL9.418544，九域相对100000均改善。日志前缀绑定SHA、去除rank重复，训练loss7sigma代理0/4498，梯度8/4498；两个裁剪前梯度点>1并后续回到范围，根因未定。公开任务成绩和逐文档CI仍未测。",
-      "reusable_rule": "分别核对优化、语言建模、下游任务和系统可靠性；PPL是exp自然对数CE，跨tokenizer不可直接排名；使用真实文本bytes计算BPB。记录空缺，不用loss替代准确率或代码通过率。",
       "evidence": [
         "report/INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md",
         "report/metrics/industry_quality_comparison_20261130.json",
         "report/metrics/downstream_diagnostic_plan_20261130.json"
-      ]
+      ],
+      "id": "P019",
+      "reusable_rule": "分别核对优化、语言建模、下游任务和系统可靠性；PPL是exp自然对数CE，跨tokenizer不可直接排名；使用真实文本bytes计算BPB。记录空缺，不用loss替代准确率或代码通过率。",
+      "root_cause": "周期验证只输出64窗口/域聚合CE；公开任务adapter/数据准入和独立计算尚未完成，不能用预启动资格或未来长阶段计划填补真实能力结果。",
+      "stage": "evaluation",
+      "status": "OPEN_EVALUATION_COVERAGE_GAP",
+      "symptom": "正式训练超过500B labels，固定九域CE/PPL长期改善，但未完成当前生产模型的公开下游任务评测及逐样本CI；不能判断相对同规模模型的能力水平。",
+      "title": "低验证PPL尚不能证明公开下游能力达标",
+      "validation": "61个固定验证点重算等域宏平均；120000 CE2.24268055/PPL9.418544，九域相对100000均改善。日志前缀绑定SHA、去除rank重复，训练loss7sigma代理0/4498，梯度8/4498；两个裁剪前梯度点>1并后续回到范围，根因未定。公开任务成绩和逐文档CI仍未测。"
     },
     {
-      "id": "P020",
-      "stage": "posttrain_download",
-      "title": "受限数据源401与候选下载完成量混淆",
-      "status": "AUTHORIZED_PINNED_SOURCE_DOWNLOADED_ORIGINAL_FAILURE_PRESERVED",
-      "symptom": "首批67文件中Infinity的7个数据文件401；元数据/README可读不能证明数据文件可下载。",
-      "root_cause": "源要求获授权的HuggingFace账号。",
       "action": "保留原attempt INCOMPLETE与7条错误，继续其他60文件并单独锁定中文替代4文件；未接受账号条款或索取聊天token。",
-      "validation": "其余60文件与替代4文件完整校验尺寸及源hash；原缺失7文件不计入完成数。",
-      "reusable_rule": "同时核对清单/字节/hash和授权；替代源使用新版本清单，不通过删失败行制造原始成功。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/docs/PREPARATION_20261204.md",
@@ -894,18 +899,18 @@
       "follow_up_notes": [
         "官方HF device网页流程未成功：隔离auth子进程剔除SOCKS代理以绕过缺失SOCKSio，未改活跃环境；5分钟code过期，等待用户准备好刷新。下载器只向官方HF源发bearer，跨源重定向剥离授权；损坏partial隔离后重新下载，3项本地HTTP/缓存反例通过。",
         "2026-12-04用户官方网页授权成功，隔离OAuth账户Yuhao04；初次auth_check403，稍后显式token的同revision HEAD200，授权传播/隐式token原因未分离。新attempt补齐7parquet+README共1235209015bytes全部验证，原60/67 INCOMPLETE及401证据保留。凭据只在隔离HF_HOME，未入Git/聊天。"
-      ]
+      ],
+      "id": "P020",
+      "reusable_rule": "同时核对清单/字节/hash和授权；替代源使用新版本清单，不通过删失败行制造原始成功。",
+      "root_cause": "源要求获授权的HuggingFace账号。",
+      "stage": "posttrain_download",
+      "status": "AUTHORIZED_PINNED_SOURCE_DOWNLOADED_ORIGINAL_FAILURE_PRESERVED",
+      "symptom": "首批67文件中Infinity的7个数据文件401；元数据/README可读不能证明数据文件可下载。",
+      "title": "受限数据源401与候选下载完成量混淆",
+      "validation": "其余60文件与替代4文件完整校验尺寸及源hash；原缺失7文件不计入完成数。"
     },
     {
-      "id": "P021",
-      "stage": "posttrain_schema",
-      "title": "上游system与thinking标记、逐回答正确性数组边界",
-      "status": "ADAPTER_FIXED_CPU_TESTED_SOURCE_REPROCESSING",
-      "symptom": "OpenThoughts独立system和四个思考/解答标记不等同常见think标签；OpenR1正确性是generation数组，数据源名称220k不等于当前子集行数。",
-      "root_cause": "不同数据源的元信息和回答选择语义不同。",
       "action": "保留system，严格拆分思考/答案；逐字匹配选中generation并绑定对应完整/正确性；归档旧adapter，停止仅OpenThoughts旧worker并以v2重做。",
-      "validation": "新增反例测试通过；所选OpenR1数据子集全93733行处理完成，64913结构候选，28619明确drop，201adapter review。不称为本地已验证正确。",
-      "reusable_rule": "先查看真实schema/行，再实现适配；数组验证标记必须绑定实际回答，旧source worker/源码快照保留。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/docs/PREPARATION_20261204.md",
@@ -914,118 +919,118 @@
       ],
       "follow_up_notes": [
         "最终curation对所有instruction/output来源再次规范thinking/CRLF并留转换记录；变更后重算token；reasoning-only、残留控制标记和未闭合Python fence进入review。88项CPU测试覆盖。"
-      ]
+      ],
+      "id": "P021",
+      "reusable_rule": "先查看真实schema/行，再实现适配；数组验证标记必须绑定实际回答，旧source worker/源码快照保留。",
+      "root_cause": "不同数据源的元信息和回答选择语义不同。",
+      "stage": "posttrain_schema",
+      "status": "ADAPTER_FIXED_CPU_TESTED_SOURCE_REPROCESSING",
+      "symptom": "OpenThoughts独立system和四个思考/解答标记不等同常见think标签；OpenR1正确性是generation数组，数据源名称220k不等于当前子集行数。",
+      "title": "上游system与thinking标记、逐回答正确性数组边界",
+      "validation": "新增反例测试通过；所选OpenR1数据子集全93733行处理完成，64913结构候选，28619明确drop，201adapter review。不称为本地已验证正确。"
     },
     {
+      "action": "锁标BLOCKED，保存旧记录及实际pyproject SHA；独立设计原生CPU验证与后续GPU环境，不改活跃驱动/训练环境。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "sft/docs/PREPARATION_20261204.md",
+        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ],
       "id": "P022",
+      "reusable_rule": "锁定版本名称不是资格，环境/框架/推理engine/driver要实际统一验证。",
+      "root_cause": "手工锁未按同一上游源码闭包核对，latest异步文档也不自动适用旧V0。",
       "stage": "rl_backend",
-      "title": "RL锁版本与真实上游依赖/CUDA不一致",
       "status": "BLOCKED_PRODUCTION_BACKEND_UNQUALIFIED",
       "symptom": "旧记录Torch2.13/SGLang0.5.20，实际锁定verl commit pyproject规定Torch2.11/cu130/SGLang0.5.12；README还存在CUDA12.6说法。",
-      "root_cause": "手工锁未按同一上游源码闭包核对，latest异步文档也不自动适用旧V0。",
-      "action": "锁标BLOCKED，保存旧记录及实际pyproject SHA；独立设计原生CPU验证与后续GPU环境，不改活跃驱动/训练环境。",
-      "validation": "已读取锁定commit pyproject并存证；当前没有签发正式RL GPU兼容PASS。",
-      "reusable_rule": "锁定版本名称不是资格，环境/框架/推理engine/driver要实际统一验证。",
+      "title": "RL锁版本与真实上游依赖/CUDA不一致",
+      "validation": "已读取锁定commit pyproject并存证；当前没有签发正式RL GPU兼容PASS。"
+    },
+    {
+      "action": "递归bind并逐子挂载只读；bootstrap直接清空并核对caps、设no_new_privs及seccomp；通过独立就绪pipe判定setup，进入用户代码前关闭该FD。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/docs/PREPARATION_20261204.md",
         "rl/docs/INDUSTRIAL_PLAN_20261204.md",
         "report/metrics/posttrain_preparation_20261204.json"
-      ]
-    },
-    {
+      ],
       "id": "P023",
+      "reusable_rule": "grader infra与答案错误分开，可靠状态不能来自待测代码的输出；先测环境本身再跑候选代码。",
+      "root_cause": "源目录含锁定子挂载，capability工具依赖运行环境；不可信输出不能充当trusted readiness。",
       "stage": "rl_verifier",
-      "title": "容器子挂载与代码grader基础设施状态伪造边界",
       "status": "FIXED_WITH_LOCAL_ISOLATION_TESTS",
       "symptom": "普通bind /usr失败，随后setpriv因受限root缺少proc信息失败；仅检查stderr/退出99会被待测程序伪造infra_error。",
-      "root_cause": "源目录含锁定子挂载，capability工具依赖运行环境；不可信输出不能充当trusted readiness。",
-      "action": "递归bind并逐子挂载只读；bootstrap直接清空并核对caps、设no_new_privs及seccomp；通过独立就绪pipe判定setup，进入用户代码前关闭该FD。",
-      "validation": "正常stdin、宿主文件/环境隔离、禁网/禁fork、只读runtime、超时/输出上限与stderr/退出码spoof测试通过。只测试本地Python stdlib隔离，不声称正式安全认证或下载题目正确率。",
-      "reusable_rule": "grader infra与答案错误分开，可靠状态不能来自待测代码的输出；先测环境本身再跑候选代码。",
+      "title": "容器子挂载与代码grader基础设施状态伪造边界",
+      "validation": "正常stdin、宿主文件/环境隔离、禁网/禁fork、只读runtime、超时/输出上限与stderr/退出码spoof测试通过。只测试本地Python stdlib隔离，不声称正式安全认证或下载题目正确率。"
+    },
+    {
+      "action": "原生cached policy使用绝对位置mask、分块prefill、SWA有限历史及参数version守卫；group queue要求所有worker确认权重SHA/version。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/docs/PREPARATION_20261204.md",
         "rl/docs/INDUSTRIAL_PLAN_20261204.md",
         "report/metrics/posttrain_preparation_20261204.json"
-      ]
-    },
-    {
+      ],
       "id": "P024",
+      "reusable_rule": "同权重逐token概率对拍先于性能优化；异步计算不等于严格online，必须定义滞后与旧group处理。",
+      "root_cause": "prefill与decode几何、全局/SWA缓存和策略版本语义不同。",
       "stage": "rl_rollout",
-      "title": "非方形decode因果对齐与旧策略KVcache边界",
       "status": "CPU_PARITY_BOUNDARIES_QUALIFIED_GPU_PENDING",
       "symptom": "增量decode的query长度1、key为历史长度，直接复用is_causal可能对齐到首key；权重更新后复用旧cache会混合策略。",
-      "root_cause": "prefill与decode几何、全局/SWA缓存和策略版本语义不同。",
-      "action": "原生cached policy使用绝对位置mask、分块prefill、SWA有限历史及参数version守卫；group queue要求所有worker确认权重SHA/version。",
-      "validation": "真实tiny YuFormer full-prefix对逐次decode、window1、GQA/QKnorm/部分RoPE/门控SWA与采样behavior logprob均通过CPU对拍；更新权重后cache拒绝。正式H800速度/worker权重传输未测。",
-      "reusable_rule": "同权重逐token概率对拍先于性能优化；异步计算不等于严格online，必须定义滞后与旧group处理。",
-      "evidence": [
-        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
-        "sft/docs/PREPARATION_20261204.md",
-        "rl/docs/INDUSTRIAL_PLAN_20261204.md",
-        "report/metrics/posttrain_preparation_20261204.json"
-      ]
+      "title": "非方形decode因果对齐与旧策略KVcache边界",
+      "validation": "真实tiny YuFormer full-prefix对逐次decode、window1、GQA/QKnorm/部分RoPE/门控SWA与采样behavior logprob均通过CPU对拍；更新权重后cache拒绝。正式H800速度/worker权重传输未测。"
     },
     {
-      "id": "P025",
-      "stage": "sft_attention",
-      "title": "Flex CPU反向不支持与SFT候选资格边界",
-      "status": "CPU_FORWARD_AND_SDPA_GRADIENT_PARITY_GPU_BACKWARD_PENDING",
-      "symptom": "对packed Flex做CPU梯度对拍时报NotImplementedError；不能把CPU前向PASS当成GPU训练合格。",
-      "root_cause": "所锁PyTorch明确不支持Flex CPU backward。另一个测试fixture初始使用untied模型却用embedding作lm_head，已改为按实际权重绑定选择。",
       "action": "CPU对拍真实SDPA梯度和分块CE；Flex只做CPU前向。GPU路径显式compile，八卡反向/吞吐/恢复保留独立门禁。",
-      "validation": "62项CPU测试通过，含真实TorchTitan候选model/loader/config和分块CE对拍；GPU未运行。",
-      "reusable_rule": "分别证明设备/精度/前向/反向/编译/吞吐；测试头部权重必须对应实际tied/untied配置。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_tests_20261204_v2.json",
         "report/metrics/posttrain_preparation_20261204.json"
-      ]
+      ],
+      "id": "P025",
+      "reusable_rule": "分别证明设备/精度/前向/反向/编译/吞吐；测试头部权重必须对应实际tied/untied配置。",
+      "root_cause": "所锁PyTorch明确不支持Flex CPU backward。另一个测试fixture初始使用untied模型却用embedding作lm_head，已改为按实际权重绑定选择。",
+      "stage": "sft_attention",
+      "status": "CPU_FORWARD_AND_SDPA_GRADIENT_PARITY_GPU_BACKWARD_PENDING",
+      "symptom": "对packed Flex做CPU梯度对拍时报NotImplementedError；不能把CPU前向PASS当成GPU训练合格。",
+      "title": "Flex CPU反向不支持与SFT候选资格边界",
+      "validation": "62项CPU测试通过，含真实TorchTitan候选model/loader/config和分块CE对拍；GPU未运行。"
     },
     {
-      "id": "P026",
-      "stage": "posttrain_split",
-      "title": "RL包装问题与SFT裸问题的哈希隔离缺口",
-      "status": "FIXED_DECLARED_WRAPPER_FULL_BODY_POLICY_SEMANTIC_PARAPHRASE_REVIEW_OPEN",
-      "symptom": "DAPO在问题前后添加Solve.../Answer...指令，整个first-user哈希与同题SFT裸问题不同。",
-      "root_cause": "第一用户题族哈希只防system和答案变体，不能覆盖已知提示包装或完整问题嵌入。",
       "action": "全局v1保持结构候选；最终curation强制增加已知包装规范化与RL完整题目保留索引，完成前不发训练release。",
-      "validation": "真实2470244输入完成curation；已对1018347条最终选中记录独立做schema/hash/message/split/保留索引审计，通过。995000条SFT train在声明的完整正文/包装匹配策略下不命中保留题；curation累计21332条SFT回答内命中进入review。任意语义改写/更宽近重复仍未证明无污染，保留独立门禁。",
-      "reusable_rule": "跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_tests_20261204_v2.json",
         "report/metrics/posttrain_preparation_20261204.json",
         "report/metrics/posttrain_candidate_contract_audit_20261204_v1.json"
-      ]
+      ],
+      "id": "P026",
+      "reusable_rule": "跨SFT/RL隔离要绑定真实任务正文，不能只哈希完整聊天请求；不凭单个split字段认定无泄漏。",
+      "root_cause": "第一用户题族哈希只防system和答案变体，不能覆盖已知提示包装或完整问题嵌入。",
+      "stage": "posttrain_split",
+      "status": "FIXED_DECLARED_WRAPPER_FULL_BODY_POLICY_SEMANTIC_PARAPHRASE_REVIEW_OPEN",
+      "symptom": "DAPO在问题前后添加Solve.../Answer...指令，整个first-user哈希与同题SFT裸问题不同。",
+      "title": "RL包装问题与SFT裸问题的哈希隔离缺口",
+      "validation": "真实2470244输入完成curation；已对1018347条最终选中记录独立做schema/hash/message/split/保留索引审计，通过。995000条SFT train在声明的完整正文/包装匹配策略下不命中保留题；curation累计21332条SFT回答内命中进入review。任意语义改写/更宽近重复仍未证明无污染，保留独立门禁。"
     },
     {
-      "id": "P027",
-      "stage": "rl_verifier",
-      "title": "下载的代码测试覆盖不足与gold校准失败边界",
-      "status": "FILTERED_LOCAL_GOLD_CALIBRATED_POOL_GLOBAL_GATES_PENDING",
-      "symptom": "Codeforces official_tests_complete常为false，generated_tests可能只是整数；APPS大量题仅一个样例或不受当前stdio适配支持。",
-      "root_cause": "来源名称和测试字段存在不能证明测试完备/可评分；特殊checker、交互、函数调用和stdlib约束各不相同。",
       "action": "要求3..256实际独立输入与至少两类输出，完整gold通过并拒绝三类负对照；Python命名空间隔离，期望答案留父进程，基础设施错误不给负奖励。",
-      "validation": "APPS5000+MBPP464共5464行，701条局部候选、4763条review；这不是模型成绩，仍待全局污染/题族扫描。TACO补充已启动。",
-      "reusable_rule": "reward可用性须实跑gold和攻击/负对照；例子数/生成测试计数不能冒充完整测试。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_tests_20261204_v2.json",
         "report/metrics/posttrain_preparation_20261204.json"
-      ]
+      ],
+      "id": "P027",
+      "reusable_rule": "reward可用性须实跑gold和攻击/负对照；例子数/生成测试计数不能冒充完整测试。",
+      "root_cause": "来源名称和测试字段存在不能证明测试完备/可评分；特殊checker、交互、函数调用和stdlib约束各不相同。",
+      "stage": "rl_verifier",
+      "status": "FILTERED_LOCAL_GOLD_CALIBRATED_POOL_GLOBAL_GATES_PENDING",
+      "symptom": "Codeforces official_tests_complete常为false，generated_tests可能只是整数；APPS大量题仅一个样例或不受当前stdio适配支持。",
+      "title": "下载的代码测试覆盖不足与gold校准失败边界",
+      "validation": "APPS5000+MBPP464共5464行，701条局部候选、4763条review；这不是模型成绩，仍待全局污染/题族扫描。TACO补充已启动。"
     },
     {
-      "id": "P028",
-      "stage": "online_rl",
-      "title": "零滞后预取产生大量必弃旧组",
-      "status": "FIXED_CPU_PROTOCOL_GPU_QUALIFICATION_PENDING",
-      "symptom": "旧60更新在线CPU实验丢弃292组旧版本rollout。",
-      "root_cause": "strict lag0下actor更新期间无版本预算的异步生产无法被下一版本消费，仅队列容量不能限制累计浪费。",
       "action": "每版本generation credits、整batch原子领取/完成、全部worker实际权重SHA ACK及线程取消等待；最终版本预算0。",
-      "validation": "60更新2worker/G8/2组每更新，过期组0、ACK60；合成多任务准确率25%→18.75%近随机，正对照类别概率.240243→.638636，仅协议/优化机制合格。",
-      "reusable_rule": "按版本发生产预算并计过期组与实际端到端耗时；吞吐与能力分别证明。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
@@ -1033,55 +1038,64 @@
       ],
       "follow_up_notes": [
         "后续静态审阅一度误判队列capacity小于batch会死锁；实际capacity只计pending而非leased，因此移除多余限制。真实capacity1/groups_per_update2跑3次更新成功；小数/布尔几何在启动前拒绝。不要把未经复现的怀疑写成生产事故。"
-      ]
+      ],
+      "id": "P028",
+      "reusable_rule": "按版本发生产预算并计过期组与实际端到端耗时；吞吐与能力分别证明。",
+      "root_cause": "strict lag0下actor更新期间无版本预算的异步生产无法被下一版本消费，仅队列容量不能限制累计浪费。",
+      "stage": "online_rl",
+      "status": "FIXED_CPU_PROTOCOL_GPU_QUALIFICATION_PENDING",
+      "symptom": "旧60更新在线CPU实验丢弃292组旧版本rollout。",
+      "title": "零滞后预取产生大量必弃旧组",
+      "validation": "60更新2worker/G8/2组每更新，过期组0、ACK60；合成多任务准确率25%→18.75%近随机，正对照类别概率.240243→.638636，仅协议/优化机制合格。"
     },
     {
+      "action": "生产准入比较完整模型语义、容量、tokenizer、checkpoint metadata与最终训练链回执SHA。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
+        "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
+        "report/metrics/posttrain_preparation_20261204.json"
+      ],
       "id": "P029",
+      "reusable_rule": "权重交接绑定已训练配置及产物链，不能仅凭state_dict shape。",
+      "root_cause": "RoPE/窗口/层分布等配置未必持久化在权重张量里；同形模型可有不同语义。",
       "stage": "sft_base_handoff",
-      "title": "同形权重的RoPE语义交接风险",
       "status": "GUARDED_NEGATIVE_FIXTURE_NOT_ACTUAL_PRODUCTION_INCIDENT",
       "symptom": "只核对张量形状和runtime hash，仍可能以错误RoPE base解释预训练权重。",
-      "root_cause": "RoPE/窗口/层分布等配置未必持久化在权重张量里；同形模型可有不同语义。",
-      "action": "生产准入比较完整模型语义、容量、tokenizer、checkpoint metadata与最终训练链回执SHA。",
-      "validation": "错误RoPE同形模型负对照被拒绝，88CPU测试通过；没有在生产发生错误加载。",
-      "reusable_rule": "权重交接绑定已训练配置及产物链，不能仅凭state_dict shape。",
+      "title": "同形权重的RoPE语义交接风险",
+      "validation": "错误RoPE同形模型负对照被拒绝，88CPU测试通过；没有在生产发生错误加载。"
+    },
+    {
+      "action": "保存失败attempt和源码，v2显式review不可保留题；所有其它源行逐条对账。低频64字符anchor定位后验证完整题，限制规范文本总量512MiB。",
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
         "report/metrics/posttrain_preparation_20261204.json"
-      ]
-    },
-    {
+      ],
       "id": "P030",
+      "reusable_rule": "索引失败必须计入完整源行守恒；无法安全隔离的题不进入训练，不能忽略后宣称全量成功。",
+      "root_cause": "去除adapter包装后该题正文少于8字符，无法可靠作为全文保留键。",
       "stage": "rl_task_reservation",
-      "title": "保留索引的短题解析失败与有界全文匹配",
       "status": "ROSTER_COMPLETE_ONE_UNRESERVABLE_REVIEW_FULL_SCAN_PENDING",
       "symptom": "首轮task roster在Codeforces一个过短description失败，未签发成功回执。",
-      "root_cause": "去除adapter包装后该题正文少于8字符，无法可靠作为全文保留键。",
-      "action": "保存失败attempt和源码，v2显式review不可保留题；所有其它源行逐条对账。低频64字符anchor定位后验证完整题，限制规范文本总量512MiB。",
-      "validation": "58282行=52063 canonical题+6218别名+1不可保留review；该题不得进入RL训练。未实际发生OOM，不把内存预防写成故障恢复。",
-      "reusable_rule": "索引失败必须计入完整源行守恒；无法安全隔离的题不进入训练，不能忽略后宣称全量成功。",
-      "evidence": [
-        "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
-        "report/metrics/posttrain_cpu_qualification_20261204_v3.json",
-        "report/metrics/posttrain_preparation_20261204.json"
-      ]
+      "title": "保留索引的短题解析失败与有界全文匹配",
+      "validation": "58282行=52063 canonical题+6218别名+1不可保留review；该题不得进入RL训练。未实际发生OOM，不把内存预防写成故障恢复。"
     },
     {
-      "id": "P031",
-      "stage": "posttrain_cpu_resources",
-      "title": "把全量page cache当成不可用内存导致新任务一直等待",
-      "status": "RAW_PLUS_BOUNDED_CLEAN_INACTIVE_CREDIT_TESTED_NEW_ATTEMPT_REQUIRED",
-      "symptom": "global归并完成后CPU pipeline v1从11:30等待至11:47，所有子任务PENDING，raw headroom低于32GiB。",
-      "root_cause": "cgroup v1 limit约1.95TB、usage约1.93TB包含约1.85TB cache；clean inactive file约244GB，单看limit-usage无法区分工作集和可回收缓存。并非实际OOM，oom_kill0，failcnt4延续旧值。",
       "action": "先停止无子任务的owner并保存源码/配置/诊断；V2要求raw16GiB、effective32GiB，最多16GiB信用来自clean inactive file四分之一，扣除dirty/writeback/shmem；不计active file，不写drop_caches，不改变生产训练。",
-      "validation": "5项CPU边界测试通过：clean inactive信用、有cache但raw不足、dirty/active不抵扣、under_oom拒绝、v2 shmem及unbounded拒绝。真实诊断raw19859099648/effective37038968832字节可准入；新attempt执行情况见动态报告。 2026-12-05 v6仅已完成且无fd/maps/非保护inode的旧V2选中JSONL，fincore11506757632→0、文件/stat保留。v7辅助脚本误引用旧V2 controller，在SHA断言处拒绝，未fsync/fadvise或发信号；失败保留，不假称回收。随后自然余量在原门槛下准入。 正确核对新V3完整controller/scratch参数后v8实际关闭SQLite缓存28589981696→0，文件/stat不变。helper沿用旧public_v7文件名，发布前同字节更名为public_v8；原private v8/动作及失败v7不回写。",
-      "reusable_rule": "内存准入同时看raw margin、可回收边界、脏页和OOM计数；RSS不能简单相加，kernel缓存不能全当可用或全当不可用；限制信用并保留独立raw floor。",
+      "additional_evidence": [
+        "report/metrics/posttrain_completed_cache_advice_20261205_v9.json",
+        "report/metrics/posttrain_completed_cache_advice_20261205_v10.json"
+      ],
       "evidence": [
         "report/POSTTRAIN_PREPARATION_STATUS_20261204.md",
         "sft/tests/test_cpu_pipeline_resources.py",
         "https://docs.kernel.org/admin-guide/cgroup-v1/memory.html",
         "report/metrics/posttrain_completed_cache_advice_20261205_v6.json"
+      ],
+      "follow_up_notes": [
+        "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。",
+        "18:20DAG曾因raw8.76GB等待；拟对已完成Core/Gen输出做额外cache advice，但18:22原门槛自然满足，global子进程已开始。helper在idle边界检查即拒绝，尚未发SIGSTOP或做fsync/fadvise；明确SKIPPED无动作、不重试。运行状态变化后不能继续沿用旧“已无consumer”的结论。",
+        "21UTC微型近重复复核仍遵守原floor，先被raw16.52GB(低于16GiB)守卫暂缓。核实旧curated-v1全部49JSONL已完成、无fd/保护inode，且与所有global-v2当前与后续curation-v2输入目录不相交，才逐文件fsync+DONTNEED。fincore resident9108709376→0，stat不变、文件保留，无信号/暂停、未触及当前输入。usage1935242125312→1926117801984含并发影响；随后原准入raw23799357440/effective40979226624自然通过，CPU控制实验v2完成。"
       ],
       "followups": [
         {
@@ -1090,93 +1104,84 @@
           "observation": "curation完成后其18,463,838,208字节本机scratch SQLite缓存使raw余量仅12.15GB，继续保持原门槛。验证worker退出0后仅对该文件fsync+POSIX_FADV_DONTNEED，文件stat不变；cgroup usage1937853763584→1918987018240（含并发影响），failcnt4/oom_kill0不变。独立audit随后启动。不写drop_caches、不触及生产训练mmap。"
         },
         {
-          "observed_at": "2026-12-06T05:22:23+00:00",
-          "scope": "all15 selected-audit test admission; tests not started",
-          "raw_headroom_bytes": 16959291392,
-          "effective_headroom_bytes": 34139160576,
-          "shortfall_bytes": 220577792,
-          "under_oom": false,
           "action": "v13 only closed published science SQLite after final SQL canary and exclusion from actual/planned input graph, whole SHA/no fd/maps/sidecar/protected inode; fsync+DONTNEED",
-          "resident_before_bytes": 44436283392,
-          "resident_after_bytes": 0,
-          "raw_after_bytes": 58785427456,
-          "effective_after_bytes": 75965296640,
-          "files_retained": true,
-          "thresholds_unchanged": true,
           "cgroup_difference_includes_concurrent_work": true,
-          "evidence": "report/metrics/posttrain_closed_published_science_cache_advice_20261206_v13.json"
+          "effective_after_bytes": 75965296640,
+          "effective_headroom_bytes": 34139160576,
+          "evidence": "report/metrics/posttrain_closed_published_science_cache_advice_20261206_v13.json",
+          "files_retained": true,
+          "observed_at": "2026-12-06T05:22:23+00:00",
+          "raw_after_bytes": 58785427456,
+          "raw_headroom_bytes": 16959291392,
+          "resident_after_bytes": 0,
+          "resident_before_bytes": 44436283392,
+          "scope": "all15 selected-audit test admission; tests not started",
+          "shortfall_bytes": 220577792,
+          "thresholds_unchanged": true,
+          "under_oom": false
         }
       ],
-      "follow_up_notes": [
-        "16:52新增worker准入时raw约5.14GB，未放宽floor。对确认已退出且无打开fd、不在391保护inode集合的旧posttrain train pack二进制和0625已完成输出JSONL逐文件fsync+DONTNEED，NFS上fincore前后实际验证目标resident→0，stat全部不变、文件保留；cgroupusage1931706806272→1917509799936含并发影响。未处理pretrain mmap或系统cache；随后两新CPU源按原raw16/effective32GiB守卫准入。",
-        "18:20DAG曾因raw8.76GB等待；拟对已完成Core/Gen输出做额外cache advice，但18:22原门槛自然满足，global子进程已开始。helper在idle边界检查即拒绝，尚未发SIGSTOP或做fsync/fadvise；明确SKIPPED无动作、不重试。运行状态变化后不能继续沿用旧“已无consumer”的结论。",
-        "21UTC微型近重复复核仍遵守原floor，先被raw16.52GB(低于16GiB)守卫暂缓。核实旧curated-v1全部49JSONL已完成、无fd/保护inode，且与所有global-v2当前与后续curation-v2输入目录不相交，才逐文件fsync+DONTNEED。fincore resident9108709376→0，stat不变、文件保留，无信号/暂停、未触及当前输入。usage1935242125312→1926117801984含并发影响；随后原准入raw23799357440/effective40979226624自然通过，CPU控制实验v2完成。"
-      ],
-      "additional_evidence": [
-        "report/metrics/posttrain_completed_cache_advice_20261205_v9.json",
-        "report/metrics/posttrain_completed_cache_advice_20261205_v10.json"
-      ]
+      "id": "P031",
+      "reusable_rule": "内存准入同时看raw margin、可回收边界、脏页和OOM计数；RSS不能简单相加，kernel缓存不能全当可用或全当不可用；限制信用并保留独立raw floor。",
+      "root_cause": "cgroup v1 limit约1.95TB、usage约1.93TB包含约1.85TB cache；clean inactive file约244GB，单看limit-usage无法区分工作集和可回收缓存。并非实际OOM，oom_kill0，failcnt4延续旧值。",
+      "stage": "posttrain_cpu_resources",
+      "status": "RAW_PLUS_BOUNDED_CLEAN_INACTIVE_CREDIT_TESTED_NEW_ATTEMPT_REQUIRED",
+      "symptom": "global归并完成后CPU pipeline v1从11:30等待至11:47，所有子任务PENDING，raw headroom低于32GiB。",
+      "title": "把全量page cache当成不可用内存导致新任务一直等待",
+      "validation": "5项CPU边界测试通过：clean inactive信用、有cache但raw不足、dirty/active不抵扣、under_oom拒绝、v2 shmem及unbounded拒绝。真实诊断raw19859099648/effective37038968832字节可准入；新attempt执行情况见动态报告。 2026-12-05 v6仅已完成且无fd/maps/非保护inode的旧V2选中JSONL，fincore11506757632→0、文件/stat保留。v7辅助脚本误引用旧V2 controller，在SHA断言处拒绝，未fsync/fadvise或发信号；失败保留，不假称回收。随后自然余量在原门槛下准入。 正确核对新V3完整controller/scratch参数后v8实际关闭SQLite缓存28589981696→0，文件/stat不变。helper沿用旧public_v7文件名，发布前同字节更名为public_v8；原private v8/动作及失败v7不回写。"
     },
     {
-      "id": "P032",
-      "stage": "sft_source_quality",
-      "title": "统一字符长度阈值误丢有效短中文指令",
-      "status": "FIXED_SHARED_LENGTH_ONLY_REVIEW_LEGACY_RECOVERY_REMAINS_REVIEW_ONLY",
-      "symptom": "LongWriter首轮6000行中6条只有长度不足8字符而drop，包括写一本玄幻小说/写一部英雄史诗等有效中文请求。旧7源决策中另有1932条sole-length drops（有效性未逐条判断）。",
-      "root_cause": "以字符数替代语言/上下文有效性，忽略中文短句可表达完整指令。",
       "action": "V2 DAG退出0后共享quality将sole-length drop改review，保留未知许可理由；NUL/control/空回答等其它问题仍drop。旧1932条和LongWriter6条继续review，不自动promote；旧attempt/来源/Git证据保留。",
-      "validation": "163项完整CPU测试v15通过（54.96s），包含新增4项共享规则反例及3个中英短提示subtests（不另加计数）。原LongWriter实际5971candidate/22drop/7review及candidate分片SHA不变的历史验证保留。",
-      "reusable_rule": "长度启发式不等于质量；有语言语义但信息不足的短指令先review。只重建有行号和SHA证据的记录，不因修复筛选器而把全部短请求直接promote。",
       "evidence": [
         "report/metrics/posttrain_short_prompt_length_fix_20261204_v1.json",
         "report/metrics/posttrain_short_prompt_drop_census_20261204_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261204_v7.json",
         "report/metrics/posttrain_short_prompt_review_recovery_20261204_v1.json"
-      ]
+      ],
+      "id": "P032",
+      "reusable_rule": "长度启发式不等于质量；有语言语义但信息不足的短指令先review。只重建有行号和SHA证据的记录，不因修复筛选器而把全部短请求直接promote。",
+      "root_cause": "以字符数替代语言/上下文有效性，忽略中文短句可表达完整指令。",
+      "stage": "sft_source_quality",
+      "status": "FIXED_SHARED_LENGTH_ONLY_REVIEW_LEGACY_RECOVERY_REMAINS_REVIEW_ONLY",
+      "symptom": "LongWriter首轮6000行中6条只有长度不足8字符而drop，包括写一本玄幻小说/写一部英雄史诗等有效中文请求。旧7源决策中另有1932条sole-length drops（有效性未逐条判断）。",
+      "title": "统一字符长度阈值误丢有效短中文指令",
+      "validation": "163项完整CPU测试v15通过（54.96s），包含新增4项共享规则反例及3个中英短提示subtests（不另加计数）。原LongWriter实际5971candidate/22drop/7review及candidate分片SHA不变的历史验证保留。"
     },
     {
-      "id": "P033",
-      "stage": "rl_checkpoint",
-      "title": "静止边界在线RL恢复与原子完成marker故障注入",
-      "status": "CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING",
-      "symptom": "新增CPU故障注入：保存state完成但marker未发布就SIGKILL，应拒绝当成完整checkpoint；恢复还必须保持sampler/prompt/策略身份，而非仅载actor。并非生产pretrain故障。",
-      "root_cause": "仅存在state文件或权重形状相同不足以证明事务完成与同一在线RL协议。",
       "action": "固定LR CPU参考在全部worker SHA ACK、credit0、无在途队列边界保存actor/Adam/reference/全部RNG和游标。state及marker分步fsync/rename；运行源码、reward函数/闭包、不可变prompt/config均绑定，加载失败fence引擎。",
-      "validation": "真实自有CPU子进程在无marker/完整marker两边SIGKILL；前者拒载，后者恢复4并继续至版本6。控制下一groups一致、下一参数更新差0，周期保存2/4。当前源码v4两个60更新控制过期组0，多任务准确率仍25%，正对照概率.240243→.648941。",
-      "reusable_rule": "原子发布marker最后写；所有优化器、采样状态与协议身份一起验收。静止CPU恢复不能外推GPU分片、在途队列重放或自然语言能力。",
       "evidence": [
         "report/metrics/online_rl_durable_cpu_20261204_v2.json",
         "report/metrics/online_grpo_cpu_20261204_v4.json",
         "report/metrics/online_grpo_positive_control_cpu_20261204_v4.json",
         "rl/src/yuformer_rl/online_checkpoint.py"
-      ]
+      ],
+      "id": "P033",
+      "reusable_rule": "原子发布marker最后写；所有优化器、采样状态与协议身份一起验收。静止CPU恢复不能外推GPU分片、在途队列重放或自然语言能力。",
+      "root_cause": "仅存在state文件或权重形状相同不足以证明事务完成与同一在线RL协议。",
+      "stage": "rl_checkpoint",
+      "status": "CPU_DURABLE_PROTOCOL_QUALIFIED_GPU_AND_INFLIGHT_PENDING",
+      "symptom": "新增CPU故障注入：保存state完成但marker未发布就SIGKILL，应拒绝当成完整checkpoint；恢复还必须保持sampler/prompt/策略身份，而非仅载actor。并非生产pretrain故障。",
+      "title": "静止边界在线RL恢复与原子完成marker故障注入",
+      "validation": "真实自有CPU子进程在无marker/完整marker两边SIGKILL；前者拒载，后者恢复4并继续至版本6。控制下一groups一致、下一参数更新差0，周期保存2/4。当前源码v4两个60更新控制过期组0，多任务准确率仍25%，正对照概率.240243→.648941。"
     },
     {
-      "id": "P034",
-      "stage": "rl_verifier_test",
-      "title": "全套CPU测试中一次代码校准返回review，单项暂未复现",
-      "status": "OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED",
-      "symptom": "首轮新增141项CPU检查140通过，MBPP简单加法gold预期candidate却返回review；旧断言未输出底层原因。",
-      "root_cause": "未知；并发CPU负载仅是现场条件，未证实超时或资源竞争。",
       "action": "保留完整失败日志SHA与轻量失败回执，断言补metadata诊断；不放宽sandbox timeout/资源/负对照，不热改活跃TACO闭包。单项及五次直接校准通过，完整套件再次运行。",
-      "validation": "失败attempt明确FAIL而非发布PASS；重测通过也不能称根因已修复，后续若复现读取具体gold/negative-control状态。 后续完整v11为141pass/53.82s；根因仍未知，保留OPEN。",
-      "reusable_rule": "grader基础设施或预算异常保留review并拒绝训练准入；测试必须保留底层诊断，偶发失败不能靠单项重跑掩盖。",
       "evidence": [
         "report/metrics/posttrain_cpu_failure_20261204_v10.json",
         "rl/tests/test_code_reward_preparation.py",
         "report/metrics/posttrain_cpu_qualification_20261204_v11.json"
-      ]
+      ],
+      "id": "P034",
+      "reusable_rule": "grader基础设施或预算异常保留review并拒绝训练准入；测试必须保留底层诊断，偶发失败不能靠单项重跑掩盖。",
+      "root_cause": "未知；并发CPU负载仅是现场条件，未证实超时或资源竞争。",
+      "stage": "rl_verifier_test",
+      "status": "OPEN_INTERMITTENT_CALIBRATION_CAUSE_UNDETERMINED",
+      "symptom": "首轮新增141项CPU检查140通过，MBPP简单加法gold预期candidate却返回review；旧断言未输出底层原因。",
+      "title": "全套CPU测试中一次代码校准返回review，单项暂未复现",
+      "validation": "失败attempt明确FAIL而非发布PASS；重测通过也不能称根因已修复，后续若复现读取具体gold/negative-control状态。 后续完整v11为141pass/53.82s；根因仍未知，保留OPEN。"
     },
     {
-      "id": "P035",
-      "stage": "posttrain_benchmark_coverage",
-      "title": "原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠",
-      "status": "RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY",
-      "symptom": "新增27960条MMLU/MMLU-Pro含dev/validation/test参考；旧候选池前2万记录已发现52条重叠（50RL训练DAPO、2SFT训练OpenR1），之后全池扫描继续。",
-      "root_cause": "去污染只覆盖清单内基准；原11类清单未含MMLU/MMLU-Pro，契约计数和packing PASS不能证明更宽评测无泄漏。",
       "action": "下载固定revision7文件，仅benchmark_reference；新增question adapter与负对照测试。全1018347选中记录独立只读扫描，保存命中来源/样本ID/参考ID，禁止旧pack准入。V2源归并/curation配置纳入两基准及TACO，再做独立完整审计；原candidate产物不回写伪造旧门禁。",
-      "validation": "5条跨RL/SFT的命中逐一从原parquet行与curated JSONL重读，所有参考完整规范问题都出现在实际消息内，不只anchor误判。145SFT/RL CPU测试55.25s通过，新增两参考question反例；全49文件1018347选中记录扫描已完成，11506条策略命中需复核/隔离：11411SFT train、50RL train、45heldout；不能将全部保守规则命中称作已确认语义污染。新V2治理/独立审计尚未完成，不称修复通过。独立CPU候选controller6项实际子进程/错误门禁测试通过。 2026-12-05T08:03:20 V3全量筛选及独立13类声明基准契约审计实际完成；1558716条选中记录，SFT train1529958、RL train19150。全部19519条RL再查原93条ID和blocked代码族，剩余0。旧V1/V2与旧pack仍不准入；完整语义/关系组件/配方/pack/GPU release单独OPEN。",
-      "reusable_rule": "冻结训练release同时冻结完整heldout覆盖清单；新增评测任务必须回查全训练候选，已pack不等于可训练。扩展覆盖发现命中要新建候选并复审，不能仅更新参考清单后继承旧PASS。",
       "evidence": [
         "report/metrics/expanded_benchmark_overlap_confirmation_20261204_v1.json",
         "report/metrics/posttrain_expanded_heldout_blocker_20261204_v1.json",
@@ -1189,51 +1194,51 @@
       "follow_up_notes": [
         "全池扫描完成17:05:59，命中11506；原11类PASS与新13类范围区分。V2候选controller3684945按完成依赖/内存门槛自动排队，禁止自动pack/GPU/release。"
       ],
-      "historical_status": "BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED"
+      "historical_status": "BLOCKED_DATA_RELEASE_EXPANDED_RECURATION_RUNNING_OR_QUEUED",
+      "id": "P035",
+      "reusable_rule": "冻结训练release同时冻结完整heldout覆盖清单；新增评测任务必须回查全训练候选，已pack不等于可训练。扩展覆盖发现命中要新建候选并复审，不能仅更新参考清单后继承旧PASS。",
+      "root_cause": "去污染只覆盖清单内基准；原11类清单未含MMLU/MMLU-Pro，契约计数和packing PASS不能证明更宽评测无泄漏。",
+      "stage": "posttrain_benchmark_coverage",
+      "status": "RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY",
+      "symptom": "新增27960条MMLU/MMLU-Pro含dev/validation/test参考；旧候选池前2万记录已发现52条重叠（50RL训练DAPO、2SFT训练OpenR1），之后全池扫描继续。",
+      "title": "原基准清单缺少MMLU/MMLU-Pro，候选训练题与新增heldout重叠",
+      "validation": "5条跨RL/SFT的命中逐一从原parquet行与curated JSONL重读，所有参考完整规范问题都出现在实际消息内，不只anchor误判。145SFT/RL CPU测试55.25s通过，新增两参考question反例；全49文件1018347选中记录扫描已完成，11506条策略命中需复核/隔离：11411SFT train、50RL train、45heldout；不能将全部保守规则命中称作已确认语义污染。新V2治理/独立审计尚未完成，不称修复通过。独立CPU候选controller6项实际子进程/错误门禁测试通过。 2026-12-05T08:03:20 V3全量筛选及独立13类声明基准契约审计实际完成；1558716条选中记录，SFT train1529958、RL train19150。全部19519条RL再查原93条ID和blocked代码族，剩余0。旧V1/V2与旧pack仍不准入；完整语义/关系组件/配方/pack/GPU release单独OPEN。"
     },
     {
-      "id": "P036",
-      "stage": "posttrain_near_review",
-      "title": "近重复哈希碰撞、数学表示归一化与预算截断的审查边界",
-      "status": "GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING",
-      "symptom": "新增负对照：LSH签名碰撞不能证明相似；仅一个数字改变的题可有很高Jaccard，NFKC也能把x²与x2映射相同；热门bucket触顶后仅审当前记录会漏掉此前成员。是预防性资格反例，并非已发生GPU训练事故。",
-      "root_cause": "检索、规范化文本相似和语义等价是不同命题；预算限流可能造成未比较关系，不能把缺结果当成无重复。",
       "action": "独立只读review graph用32模素数仿射hash/8x4分带找候选，原始规范shingle集合精算Jaccard。所有边只review，保留源数据；热门bucket全部前后成员及长/短/候选预算异常输出unresolved，绑定完整语料SHA/行数/stat/源码和配置。",
-      "validation": "16项near反例+6项候选DAG测试通过，和145SFT/RL主测试分开计数。固定MMLU/MMLU-Pro各500文本构造1字符扰动，独立Jaccard合格1000/1000均检回；全资格3.4059s，索引/检索1.1907s，Python3.12.16/NumPy2.5.4/SQLite3.53.1。只是该控制集经验召回，无语义/真实改写或百万级性能保证；全V2池图与语义/分量split门禁未完成。",
-      "reusable_rule": "候选哈希与最终文本度量分层，热门桶的历史成员也要追溯。保守review优先于自动去掉条件不同的题；评测检索效率与LLM下游能力分开。",
       "evidence": [
         "tools/review_posttrain_near_duplicates.py",
         "sft/docs/LEXICAL_NEAR_REVIEW_20261204.md",
         "report/metrics/posttrain_auxiliary_cpu_qualification_20261204_v1.json",
         "report/metrics/posttrain_lexical_near_retrieval_control_20261204_v2.json"
-      ]
+      ],
+      "id": "P036",
+      "reusable_rule": "候选哈希与最终文本度量分层，热门桶的历史成员也要追溯。保守review优先于自动去掉条件不同的题；评测检索效率与LLM下游能力分开。",
+      "root_cause": "检索、规范化文本相似和语义等价是不同命题；预算限流可能造成未比较关系，不能把缺结果当成无重复。",
+      "stage": "posttrain_near_review",
+      "status": "GUARDED_CPU_LEXICAL_REVIEW_FULL_POOL_AND_SEMANTIC_PENDING",
+      "symptom": "新增负对照：LSH签名碰撞不能证明相似；仅一个数字改变的题可有很高Jaccard，NFKC也能把x²与x2映射相同；热门bucket触顶后仅审当前记录会漏掉此前成员。是预防性资格反例，并非已发生GPU训练事故。",
+      "title": "近重复哈希碰撞、数学表示归一化与预算截断的审查边界",
+      "validation": "16项near反例+6项候选DAG测试通过，和145SFT/RL主测试分开计数。固定MMLU/MMLU-Pro各500文本构造1字符扰动，独立Jaccard合格1000/1000均检回；全资格3.4059s，索引/检索1.1907s，Python3.12.16/NumPy2.5.4/SQLite3.53.1。只是该控制集经验召回，无语义/真实改写或百万级性能保证；全V2池图与语义/分量split门禁未完成。"
     },
     {
-      "id": "P037",
-      "stage": "repository_document_generation",
-      "title": "半日导出覆盖手工追加的后训练实验索引",
-      "status": "FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS",
-      "symptom": "半日发布8db350c后，metrics/README由导出模板重建，之前手工添加的后训练CPU/数据/近重复回执入口被覆盖；实际实验文件未丢失。",
-      "root_cause": "将手工追加内容写进自动生成文件，未将新模块链接纳入同一生成源。",
       "action": "export_pretrain_report.py按存在的后训练回执及实际时间生成模块索引；按时间选v12而非字典序v9。export_posttrain_progress.py复用同一函数，只替换模块段并保持原预训练索引，不触发新训练检查。",
-      "validation": "真实预训练导出后包含CPUv12/近重复v2入口；模块索引重复生成结果相同。随后真实后训练导出后同一模块段只出现一次，保留预训练入口。仓库现有链接/体积/凭据形状审计验证全部目标。低影响文档修复，没有重跑训练或修改冻结输入。",
-      "reusable_rule": "生成文件的新增内容应写入生成规则，模块共用文档明确唯一生成来源；链接版本按实际回执时间选择，避免v9/v12字典序陷阱。",
       "evidence": [
         "tools/export_pretrain_report.py",
         "tools/export_posttrain_progress.py",
         "report/metrics/README.md"
-      ]
+      ],
+      "id": "P037",
+      "reusable_rule": "生成文件的新增内容应写入生成规则，模块共用文档明确唯一生成来源；链接版本按实际回执时间选择，避免v9/v12字典序陷阱。",
+      "root_cause": "将手工追加内容写进自动生成文件，未将新模块链接纳入同一生成源。",
+      "stage": "repository_document_generation",
+      "status": "FIXED_SHARED_GENERATOR_AND_CROSS_EXPORT_LINK_CHECKS",
+      "symptom": "半日发布8db350c后，metrics/README由导出模板重建，之前手工添加的后训练CPU/数据/近重复回执入口被覆盖；实际实验文件未丢失。",
+      "title": "半日导出覆盖手工追加的后训练实验索引",
+      "validation": "真实预训练导出后包含CPUv12/近重复v2入口；模块索引重复生成结果相同。随后真实后训练导出后同一模块段只出现一次，保留预训练入口。仓库现有链接/体积/凭据形状审计验证全部目标。低影响文档修复，没有重跑训练或修改冻结输入。"
     },
     {
-      "id": "P038",
-      "stage": "rl_reward_source_variants",
-      "title": "代码奖励源按prompt去重遗漏测试及判定变体",
-      "status": "RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY",
-      "symptom": "TACO25443原始处理事件对应SQLite24835唯一对话，相差608。534个重复prompt组中440组有效测试序列化不同，44组candidate/review判定不同。V2已选涉及90条RL train、3条validation，其中19/1条来自混合判定组；尚无正式RL训练。",
-      "root_cause": "prepare_code_rewards.py对完整messages设UNIQUE并INSERT OR IGNORE，但逐行输出保留所有原始事件；下游只消费SQLite首条，未携带其它重复记录的reward asset、判定与来源。相同prompt不足以证明奖励测试等价；不同测试也不自动证明语义矛盾。",
       "action": "源重建保留全部变体；TACO24835唯一中440组review，99原candidate降review，最终3122candidate/21713review；APPS/MBPP5464唯一，701candidate不变。consumer强制重建marker/DB和输出SHA/计数；有效contract包含stdio tests或MBPP assertions+setup。跨源canonical不同奖励和已有冲突族也隔离，审计独立从全部来源重建索引及复核选中asset。V3新curation+audit已启动，不自动release。",
-      "validation": "12项CPU反例通过，包括测试冲突、判定冲突、仅reference不同不误当测试冲突、完整来源保留、旧SQLite与原始输出身份/计数、文件/path/预算及WAL检查。真实重建PID749097/startticks1165404764于04:18启动，结果待核验。早期影响诊断错误地仅按file-local source_row联接，发现mixed计数超过组上限后作废v1；v2以source_file+row及asset核验得到93条。第一次worker在输出前保守拒绝0字节WAL，旧源码及失败日志保留；非空WAL仍拒绝，空WAL也绑定stat并重核源数据库SHA。 v3在171条处误把8MiB行限制用于外部asset而失败；盘点43个asset超8MiB，最大49033960字节，新v4分开64MiB外部asset与8MiB记录预算，RSS2GiB/原内存门槛/代码执行限制不变。 当前最终163项SFT/RL v15通过，含14项源/选中/跨源门禁；14项独立重建工具控制另计，旧9/10/12不累计。TACO真实源04:31完成，旧源码Git b316383绑定09a971；APPS首attempt因漏MBPP assertions/setup格式失败，保留后新v3于04:48完成。新共享helper绑定两类contract，独立全源25517canonical族/452隔离。V3 owner758333、curation758335于04:56启动，终态审计待完成。 2026-12-05T08:03:20 V3全量筛选及独立13类声明基准契约审计实际完成；1558716条选中记录，SFT train1529958、RL train19150。全部19519条RL再查原93条ID和blocked代码族，剩余0。旧V1/V2与旧pack仍不准入；完整语义/关系组件/配方/pack/GPU release单独OPEN。",
-      "reusable_rule": "分别对账raw事件、唯一记录和最终选中记录。RL同prompt去重要显式保留reward定义、判定及来源变体；冲突先隔离。行号必须与source file/revision组合，禁止仅凭局部row id跨分片联接。",
       "evidence": [
         "report/metrics/taco_duplicate_reward_variants_20261205_v2.json",
         "report/metrics/code_reward_variant_cpu_20261205_v4.json",
@@ -1245,7 +1250,15 @@
         "sft/src/yuformer_sft/reward_sources.py",
         "report/metrics/repaired_v3_code_reward_resolution_20261205_v1.json"
       ],
-      "historical_status": "SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING"
+      "historical_status": "SOURCE_CONFLICTS_QUARANTINED_FRESH_CURATION_AND_AUDIT_RUNNING",
+      "id": "P038",
+      "reusable_rule": "分别对账raw事件、唯一记录和最终选中记录。RL同prompt去重要显式保留reward定义、判定及来源变体；冲突先隔离。行号必须与source file/revision组合，禁止仅凭局部row id跨分片联接。",
+      "root_cause": "prepare_code_rewards.py对完整messages设UNIQUE并INSERT OR IGNORE，但逐行输出保留所有原始事件；下游只消费SQLite首条，未携带其它重复记录的reward asset、判定与来源。相同prompt不足以证明奖励测试等价；不同测试也不自动证明语义矛盾。",
+      "stage": "rl_reward_source_variants",
+      "status": "RESOLVED_FOR_REPAIRED_V3_CANDIDATE_CONTRACT_ONLY",
+      "symptom": "TACO25443原始处理事件对应SQLite24835唯一对话，相差608。534个重复prompt组中440组有效测试序列化不同，44组candidate/review判定不同。V2已选涉及90条RL train、3条validation，其中19/1条来自混合判定组；尚无正式RL训练。",
+      "title": "代码奖励源按prompt去重遗漏测试及判定变体",
+      "validation": "12项CPU反例通过，包括测试冲突、判定冲突、仅reference不同不误当测试冲突、完整来源保留、旧SQLite与原始输出身份/计数、文件/path/预算及WAL检查。真实重建PID749097/startticks1165404764于04:18启动，结果待核验。早期影响诊断错误地仅按file-local source_row联接，发现mixed计数超过组上限后作废v1；v2以source_file+row及asset核验得到93条。第一次worker在输出前保守拒绝0字节WAL，旧源码及失败日志保留；非空WAL仍拒绝，空WAL也绑定stat并重核源数据库SHA。 v3在171条处误把8MiB行限制用于外部asset而失败；盘点43个asset超8MiB，最大49033960字节，新v4分开64MiB外部asset与8MiB记录预算，RSS2GiB/原内存门槛/代码执行限制不变。 当前最终163项SFT/RL v15通过，含14项源/选中/跨源门禁；14项独立重建工具控制另计，旧9/10/12不累计。TACO真实源04:31完成，旧源码Git b316383绑定09a971；APPS首attempt因漏MBPP assertions/setup格式失败，保留后新v3于04:48完成。新共享helper绑定两类contract，独立全源25517canonical族/452隔离。V3 owner758333、curation758335于04:56启动，终态审计待完成。 2026-12-05T08:03:20 V3全量筛选及独立13类声明基准契约审计实际完成；1558716条选中记录，SFT train1529958、RL train19150。全部19519条RL再查原93条ID和blocked代码族，剩余0。旧V1/V2与旧pack仍不准入；完整语义/关系组件/配方/pack/GPU release单独OPEN。"
     },
     {
       "action": "保留失败目录及旧源码SHA dd97013d9e96a5aef26ec627f96e060bb3bf7cd9548a49e5ef8b9d80e09a1f22，仅修正资格调用以显式复用已确认静止状态，不放宽核心API。",
@@ -1267,33 +1280,25 @@
       "validation": "真实v2两种actor边界各包含worker提交前/后及actor故障，共6次自有CPU子进程SIGKILL；参数差0、Adam状态精确一致。主CPU184项59.37s通过；目标52项是其子集。持久单机SQLite WAL需本机FS和>=3.51.3，实际3.53.1。不是生产长期online服务/GPU/native DCP/断电/非零lag资格。 新持续CPU runner另有8更新普通重启及4次自有子进程强杀，参数/Adam/采样计数精确相同；13项专项反例独立通过。此轨迹零方差0，定向分支仍待验证；不是长期RPC/GPU资格。 后续额外定向4更新实测10个零方差组，2次真实自有CPU SIGKILL恢复模型/Adam/采样计数精确一致。预算1耗尽和verifier三次失败实际不step，分别保留READY/FAILED，无模型/Adam/采样计数变化，不把infra错当reward0。"
     },
     {
-      "id": "P040",
-      "stage": "posttrain_component_split_review",
-      "title": "全池词面近邻出现跨切分及跨SFT/RL关系",
-      "status": "COMPONENT_REVIEW_FENCES_COMPLETE_SEMANTIC_AND_NEW_RELEASE_PENDING",
-      "symptom": "1558716条候选的全池词面图48310条边，1440跨train/validation/test、470跨SFT/RL。只是词面相似，不自动称为同题或已证实污染。",
-      "root_cause": "规范题目哈希及声明基准匹配有明确覆盖范围，不能覆盖全部局部改写；传递组件还可能跨split/branch。语义关系和实际内容正确性尚未确认。",
       "action": "全图绑定原候选与源码，新增独立组件审查工具，按传递组件和检索未覆盖成员全体标review，不自动删除/移split。之后显式物化审查决策、新候选重审与pack，旧候选未获准入。",
-      "validation": "near全池终态48310边/3705379实际候选比较；组件工具22项CPU控制0.36s通过，含伪造关系/丢失成员/计数与SHA/传递和预算反例，真实组件扫描待执行。与184主CPU、既有22辅助分开。 实际全池组件08:54终态：64859组件/91922成员review，336组件跨split、421跨branch；未标记补集不是训练release。",
-      "reusable_rule": "先保护完整关系组件再审具体语义；跨split词面边既不能静默忽略，也不能直接自动合并题目。未检回与未超阈值不证明没有语义近重。",
       "evidence": [
         "report/metrics/posttrain_lexical_near_full_20261205_v1.json",
         "report/metrics/posttrain_component_review_cpu_20261205_v1.json",
         "sft/docs/COMPONENT_REVIEW_20261205.md",
         "tools/review_posttrain_components.py",
         "report/metrics/posttrain_component_review_full_20261205_v1.json"
-      ]
+      ],
+      "id": "P040",
+      "reusable_rule": "先保护完整关系组件再审具体语义；跨split词面边既不能静默忽略，也不能直接自动合并题目。未检回与未超阈值不证明没有语义近重。",
+      "root_cause": "规范题目哈希及声明基准匹配有明确覆盖范围，不能覆盖全部局部改写；传递组件还可能跨split/branch。语义关系和实际内容正确性尚未确认。",
+      "stage": "posttrain_component_split_review",
+      "status": "COMPONENT_REVIEW_FENCES_COMPLETE_SEMANTIC_AND_NEW_RELEASE_PENDING",
+      "symptom": "1558716条候选的全池词面图48310条边，1440跨train/validation/test、470跨SFT/RL。只是词面相似，不自动称为同题或已证实污染。",
+      "title": "全池词面近邻出现跨切分及跨SFT/RL关系",
+      "validation": "near全池终态48310边/3705379实际候选比较；组件工具22项CPU控制0.36s通过，含伪造关系/丢失成员/计数与SHA/传递和预算反例，真实组件扫描待执行。与184主CPU、既有22辅助分开。 实际全池组件08:54终态：64859组件/91922成员review，336组件跨split、421跨branch；未标记补集不是训练release。"
     },
     {
-      "id": "P041",
-      "stage": "rl_group_prefill_compute_reuse",
-      "title": "重复prefill优化必须保护每个回答的可写KV与运行身份",
-      "status": "PREVENTIVE_CPU_PARITY_PRIVATE_CACHE_AND_RECOVERY_CONTROLS_PASS_GPU_PENDING",
-      "symptom": "原生全局KV预分配并在decode原地写入，直接将单份KV expand到G条回答会产生别名/重叠写风险；这是预防性反例，不是已发生生产训练故障。",
-      "root_cause": "只读prefix计算可共享，不代表后续KV可写buffer也能共享；prefill耗时改善也不等同整个rollout倍数。",
       "action": "相同prompt只计算一次prefill，再复制已初始化prefix到每回答私有全局KV，SWA历史独立clone；异prompt回退。显式默认关闭的开关、policy源码和driver参数绑定run/native checkpoint并冻结，恢复切换拒绝。",
-      "validation": "14项policy CPU控制2.50s；当前15项driver专项6.03s；820480参数FP32单CPU实测5设置prefill耗时比旧/复用2.82–12.49、32token整段1.08–3.36，固定seed回答一致，max logit差5.96e-7/logprob差4.77e-7。开启复用8更新/普通重启及4次真实自有CPU SIGKILL后参数差0/Adam/采样计数一致；当前关闭路径另4更新/10零方差/2次强杀及预期不step控制通过。非GPU/BF16/1.52B或长期服务资格，旧版不累加。",
-      "reusable_rule": "区分计算复用、内存共享与可写cache所有权；验证独立decode及身份，再用真实生成总时延作选择，GPU另测。",
       "evidence": [
         "rl/docs/GROUP_PREFILL_REUSE_20261205.md",
         "report/metrics/group_prefill_reuse_benchmark_cpu_20261205_v1.json",
@@ -1301,36 +1306,37 @@
         "report/metrics/rl_durable_online_cpu_20261205_v2.json",
         "report/metrics/rl_durable_online_unit_cpu_20261205_v2.json",
         "report/metrics/rl_durable_zero_infra_cpu_20261205_v2.json"
-      ]
+      ],
+      "id": "P041",
+      "reusable_rule": "区分计算复用、内存共享与可写cache所有权；验证独立decode及身份，再用真实生成总时延作选择，GPU另测。",
+      "root_cause": "只读prefix计算可共享，不代表后续KV可写buffer也能共享；prefill耗时改善也不等同整个rollout倍数。",
+      "stage": "rl_group_prefill_compute_reuse",
+      "status": "PREVENTIVE_CPU_PARITY_PRIVATE_CACHE_AND_RECOVERY_CONTROLS_PASS_GPU_PENDING",
+      "symptom": "原生全局KV预分配并在decode原地写入，直接将单份KV expand到G条回答会产生别名/重叠写风险；这是预防性反例，不是已发生生产训练故障。",
+      "title": "重复prefill优化必须保护每个回答的可写KV与运行身份",
+      "validation": "14项policy CPU控制2.50s；当前15项driver专项6.03s；820480参数FP32单CPU实测5设置prefill耗时比旧/复用2.82–12.49、32token整段1.08–3.36，固定seed回答一致，max logit差5.96e-7/logprob差4.77e-7。开启复用8更新/普通重启及4次真实自有CPU SIGKILL后参数差0/Adam/采样计数一致；当前关闭路径另4更新/10零方差/2次强杀及预期不step控制通过。非GPU/BF16/1.52B或长期服务资格，旧版不累加。"
     },
     {
-      "id": "P042",
-      "stage": "rl_sampling_reproducibility",
-      "title": "任务seed受未参与采样的checkpoint容器身份影响",
-      "status": "FIXED_EXPLICIT_SAMPLING_SEED_FRESH_CPU_TRAJECTORY_AND_RECOVERY_VERIFIED",
-      "symptom": "同actor/prompt/native worker seeds与游标，Python/NumPy基线RNG11或22改变完整checkpoint/run SHA，下一task seed分别8355170976747533463/1618985308436149221。未正式训练。",
-      "root_cause": "任务seed派生混入run SHA，run SHA含完整base marker/tensor身份，包括未参与当前task-seeded采样的Python/NumPy RNG。",
       "action": "sampling_seed显式绑定run/native checkpoint，采样仅由seed与逻辑上下文派生，task ID仍绑定完整run。参数冻结及换seed恢复拒绝。旧精确实现/反例在Git c417c62及source快照保留。",
-      "validation": "两份真实native CPU初始化actor SHA完全相同6ea81f6d...，prompt相同24838fef...，worker seeds与游标相同，task seed确实不同。 当前21项driver7.02s；8更新开启复用、普通恢复、4次强杀及不同无关全局RNG容器fresh对照通过，模型/Adam/采样计数精确一致（30.5078s）。当前默认关闭路径定向4更新/11零方差/2次强杀和预期不step边界通过（14.0026s）。不声称两份故意不同的全局RNG本身相同。",
-      "reusable_rule": "随机性显式控制，内容/运行身份用于隔离任务，非采样容器字节变化不应改变预定随机流。",
       "evidence": [
         "report/metrics/rl_task_seed_container_counterexample_20261205_v1.json",
         "rl/scripts/durable_cpu_online.py",
         "report/metrics/rl_task_seed_container_resolution_20261205_v1.json",
         "report/metrics/rl_durable_online_cpu_20261205_v3.json",
         "report/metrics/rl_durable_online_unit_cpu_20261205_v3.json"
-      ]
+      ],
+      "id": "P042",
+      "reusable_rule": "随机性显式控制，内容/运行身份用于隔离任务，非采样容器字节变化不应改变预定随机流。",
+      "root_cause": "任务seed派生混入run SHA，run SHA含完整base marker/tensor身份，包括未参与当前task-seeded采样的Python/NumPy RNG。",
+      "stage": "rl_sampling_reproducibility",
+      "status": "FIXED_EXPLICIT_SAMPLING_SEED_FRESH_CPU_TRAJECTORY_AND_RECOVERY_VERIFIED",
+      "symptom": "同actor/prompt/native worker seeds与游标，Python/NumPy基线RNG11或22改变完整checkpoint/run SHA，下一task seed分别8355170976747533463/1618985308436149221。未正式训练。",
+      "title": "任务seed受未参与采样的checkpoint容器身份影响",
+      "validation": "两份真实native CPU初始化actor SHA完全相同6ea81f6d...，prompt相同24838fef...，worker seeds与游标相同，task seed确实不同。 当前21项driver7.02s；8更新开启复用、普通恢复、4次强杀及不同无关全局RNG容器fresh对照通过，模型/Adam/采样计数精确一致（30.5078s）。当前默认关闭路径定向4更新/11零方差/2次强杀和预期不step边界通过（14.0026s）。不声称两份故意不同的全局RNG本身相同。"
     },
     {
-      "id": "P043",
-      "stage": "science_source_reference_and_empty_pool_contract",
-      "title": "坏teacher仍须保留参考契约，零记录汇总不能缺键",
-      "status": "SOURCE_REFERENCE_CONTROLS_REPASSED_CURRENT_MAIN_FULL_SOURCE_RECOVERY_PENDING",
-      "symptom": "合成unreservable参考/无可用records反例中，reconcile Counter没有unique_records键，目标套件40pass/1fail。另检查发现只索引适配成功的teacher会遗漏格式/预算失败行的参考冲突。不是生产数据或训练报错。",
-      "root_cause": "Counter只在遍历非空records时创建汇总键；参考契约提取放在teacher适配之后会使无效回答携带的gold被忽略。",
       "action": "明确初始化0计数；每个raw行先记录最小prompt/reference契约，不能定位的行显式unreservable；格式/超预算失败仍保留source_failure，所有原始字节保留。参考冲突在整个prompt族隔离，exact dialogue判定冲突也review，跨不同回答的普通质量差异不误杀好teacher。独立内容review ledger绑定raw行SHA并传播到同对话重复项。",
-      "validation": "保留失败v2/旧源码，补0后47项控制0.40s通过，全部已计入当前主231项59.84s；真实8行tokenizer/schema/ledger含row1显式内容review。全1600812行worker已启动，只有实际终态后才报完成；不是全源正确性或训练release。",
-      "reusable_rule": "参考定义、teacher质量与来源失败分层记账。坏teacher不能遮蔽同题gold冲突；空集合返回完整契约。仅reference-final一致不证明科学正确；已知内容风险按原始SHA显式review，不能被后来的精确重复重新引入。",
+      "cross_source_followup": "跨来源工具25项CPU合成控制1.08s及真实已关闭8行prefix SHA/题族/system变换接口通过；源候选/参考冲突及内部决策不一致拒绝。已用完成依赖+原内存门槛排队审查，27辅助含16近重/11阶段（0.90s）。活跃整源DB未读，真实全池传播/curation/pack/release仍OPEN。",
       "evidence": [
         "sft/scripts/prepare_science_addon.py",
         "sft/tests/test_science_addon.py",
@@ -1340,19 +1346,19 @@
         "report/metrics/science_real_prefix_controls_20261205_v3.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v19.json"
       ],
-      "cross_source_followup": "跨来源工具25项CPU合成控制1.08s及真实已关闭8行prefix SHA/题族/system变换接口通过；源候选/参考冲突及内部决策不一致拒绝。已用完成依赖+原内存门槛排队审查，27辅助含16近重/11阶段（0.90s）。活跃整源DB未读，真实全池传播/curation/pack/release仍OPEN。",
+      "full_source_followup": "原v1失败/P045/P046保留。source v3已实际完整通过，cross v2全池0 overlay；新增基准与新全局curation/final release仍独立。",
+      "id": "P043",
+      "reusable_rule": "参考定义、teacher质量与来源失败分层记账。坏teacher不能遮蔽同题gold冲突；空集合返回完整契约。仅reference-final一致不证明科学正确；已知内容风险按原始SHA显式review，不能被后来的精确重复重新引入。",
+      "root_cause": "Counter只在遍历非空records时创建汇总键；参考契约提取放在teacher适配之后会使无效回答携带的gold被忽略。",
       "source_recovery_followup": "原整源13:01触发8GiB失败，旧cross依赖拒绝；P045/P046独立修复与恢复，未完成全池。",
-      "full_source_followup": "原v1失败/P045/P046保留。source v3已实际完整通过，cross v2全池0 overlay；新增基准与新全局curation/final release仍独立。"
+      "stage": "science_source_reference_and_empty_pool_contract",
+      "status": "SOURCE_REFERENCE_CONTROLS_REPASSED_CURRENT_MAIN_FULL_SOURCE_RECOVERY_PENDING",
+      "symptom": "合成unreservable参考/无可用records反例中，reconcile Counter没有unique_records键，目标套件40pass/1fail。另检查发现只索引适配成功的teacher会遗漏格式/预算失败行的参考冲突。不是生产数据或训练报错。",
+      "title": "坏teacher仍须保留参考契约，零记录汇总不能缺键",
+      "validation": "保留失败v2/旧源码，补0后47项控制0.40s通过，全部已计入当前主231项59.84s；真实8行tokenizer/schema/ledger含row1显式内容review。全1600812行worker已启动，只有实际终态后才报完成；不是全源正确性或训练release。"
     },
     {
-      "id": "P044",
-      "stage": "native_rl_actor_cpu_qualification",
-      "status": "RESOLVED_CANDIDATE_CPU_SCOPE_GPU_AND_ONLINE_INTEGRATION_OPEN",
-      "symptom": "新actor v2反例原地给移位target填-100后input词表校验报错（20pass/1fail）；v1 tiny词表48不满足64倍数模型约束（11pass/10fail）。非生产训练事故。",
-      "root_cause": "S+1 input与target来自同一token tensor的重叠view，修改target会覆盖input。v1是新增fixture配置错误。另主套件v20新basetemp未创建父目录导致150pass/103setup errors，是资格脚本错误。",
       "action": "target clone独立存储并新增输入不变反例；fixture改为64；测试脚本显式先创建新本地临时目录父级。显式DP mean/sum除数、整个累积窗口的动作token计数、dummy全参数图和全局零不step。",
-      "validation": "专项v3 22项9.41s及主v21 253项66.98s通过，22已包含且3subtests不额外累计。真实双CPU Gloo/DDP与串行目标最大参数差3.725290298e-9、累积划分差4.603061825e-7，低于事先2e-6门槛；同步原生DCP恢复后下一步差0且Adam精确一致。保留所有失败回执、源码快照及日志。 新资格脚本漏warnings字段使报告导出拒绝；仅补实际已观察的1条Flex警告元数据，保留原回执字节及SHA，未重写测试测量或伪刷新checked_at。",
-      "reusable_rule": "移位labels与input不得共享可变存储；token全局归一化显式绑定实际梯度归约语义。局部零保留collective，全局零不执行weight-decay更新。分块projection检查重算及梯度，GPU显存/通信/吞吐须另测。",
       "evidence": [
         "rl/backends/torchtitan/yuformer_rl_ext/actor.py",
         "rl/tests/test_torchtitan_actor_candidate.py",
@@ -1364,219 +1370,218 @@
         "report/metrics/posttrain_cpu_qualification_20261205_v20.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v21.json"
       ],
-      "title": "原生RL actor的移位target别名与全局目标资格"
+      "id": "P044",
+      "reusable_rule": "移位labels与input不得共享可变存储；token全局归一化显式绑定实际梯度归约语义。局部零保留collective，全局零不执行weight-decay更新。分块projection检查重算及梯度，GPU显存/通信/吞吐须另测。",
+      "root_cause": "S+1 input与target来自同一token tensor的重叠view，修改target会覆盖input。v1是新增fixture配置错误。另主套件v20新basetemp未创建父目录导致150pass/103setup errors，是资格脚本错误。",
+      "stage": "native_rl_actor_cpu_qualification",
+      "status": "RESOLVED_CANDIDATE_CPU_SCOPE_GPU_AND_ONLINE_INTEGRATION_OPEN",
+      "symptom": "新actor v2反例原地给移位target填-100后input词表校验报错（20pass/1fail）；v1 tiny词表48不满足64倍数模型约束（11pass/10fail）。非生产训练事故。",
+      "title": "原生RL actor的移位target别名与全局目标资格",
+      "validation": "专项v3 22项9.41s及主v21 253项66.98s通过，22已包含且3subtests不额外累计。真实双CPU Gloo/DDP与串行目标最大参数差3.725290298e-9、累积划分差4.603061825e-7，低于事先2e-6门槛；同步原生DCP恢复后下一步差0且Adam精确一致。保留所有失败回执、源码快照及日志。 新资格脚本漏warnings字段使报告导出拒绝；仅补实际已观察的1条Flex警告元数据，保留原回执字节及SHA，未重写测试测量或伪刷新checked_at。"
     },
     {
-      "id": "P045",
-      "stage": "science_parquet_memory_and_durable_resume",
-      "title": "小输出batch未约束Parquet预缓冲，失败遥测不是提交游标",
-      "status": "REAL_FULL_RESUMED_SOURCE_SCHEMA_PUBLICATION_AND_CROSS_REVIEW_PASS_GLOBAL_RELEASE_PENDING",
-      "symptom": "science v1 13:01在观测800400行触发8GiB RSS；15:58才发现，旧快照误报继续已更正。SQLite实际durable800000，需重放400。",
-      "root_cause": "原生IO实际复现跨row-group Arrow live分配累积，输出batch4不约束列块/默认pre_buffer；遥测在commit之前增加。",
       "action": "显式关闭pre_buffer、1MiB缓冲、逐组reader生命周期；仅闭合源全量绑定后复制新scratch续处理，原故障不回写。保持原内存守卫。",
-      "validation": "实际1600812行210.357秒/峰值241987584bytes；800000 raw SHA逐条一致及完整raw SHA通过。主292项79.11s包含16reader/23resume，非完整source/GPU/release。",
-      "reusable_rule": "完整最大row-group实测底层内存，恢复使用持久连续前缀而非遥测；新用户回合对外报运行前读终态marker。",
       "evidence": [
         "sft/docs/SCIENCE_READER_RECOVERY_20261205.md",
         "report/metrics/science_reader_memory_resolution_20261205_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261205_v23.json"
       ],
-      "full_source_resolution": "22:10 source v3真实1600812 raw/refs/variants、1599056保留输出全schema及SHA；最终candidate1585753/review13303，92冲突族185原candidate转review。400尾行已重放，原失败证据保留。22:20 cross V3全1558716条overlay0，仅声明策略。"
+      "full_source_resolution": "22:10 source v3真实1600812 raw/refs/variants、1599056保留输出全schema及SHA；最终candidate1585753/review13303，92冲突族185原candidate转review。400尾行已重放，原失败证据保留。22:20 cross V3全1558716条overlay0，仅声明策略。",
+      "id": "P045",
+      "reusable_rule": "完整最大row-group实测底层内存，恢复使用持久连续前缀而非遥测；新用户回合对外报运行前读终态marker。",
+      "root_cause": "原生IO实际复现跨row-group Arrow live分配累积，输出batch4不约束列块/默认pre_buffer；遥测在commit之前增加。",
+      "stage": "science_parquet_memory_and_durable_resume",
+      "status": "REAL_FULL_RESUMED_SOURCE_SCHEMA_PUBLICATION_AND_CROSS_REVIEW_PASS_GLOBAL_RELEASE_PENDING",
+      "symptom": "science v1 13:01在观测800400行触发8GiB RSS；15:58才发现，旧快照误报继续已更正。SQLite实际durable800000，需重放400。",
+      "title": "小输出batch未约束Parquet预缓冲，失败遥测不是提交游标",
+      "validation": "实际1600812行210.357秒/峰值241987584bytes；800000 raw SHA逐条一致及完整raw SHA通过。主292项79.11s包含16reader/23resume，非完整source/GPU/release。"
     },
     {
-      "id": "P046",
-      "stage": "science_resume_audit_query_plan",
-      "title": "恢复审计按无索引source_row重复扫描全variant表",
-      "status": "FIXED_INDEXED_QUERY_ACTUAL_DURABLE_PREFIX_AND_FULL_SOURCE_RECOVERY_COMPLETE",
-      "symptom": "首次只读审计rchar超1TB而read_bytes约21.24GB，反复缓存扫描；不是实际同量磁盘流量。",
-      "root_cause": "每decision按source_row查询，实际EXPLAIN SCAN；百万行variant表没有该索引。",
       "action": "停止自有只读审计和无child等待controller并保留失败源码；先验证稳定id，再走已有主键SEARCH。旧SQLite不加索引不修改。",
-      "validation": "新query-plan反例验证逐事件查账不走全扫，23resume包含当前292main。实际新恢复资格仍须终态。",
-      "reusable_rule": "百万行逐记录SQL先核对EXPLAIN与复杂度，小fixture逻辑PASS不证明可扩展。",
+      "actual_resolution": "新prefix v2实际800000 contiguous通过，重放400后source v3完整1600812行及1599056 schema输出通过；无旧DB修改。",
       "evidence": [
         "sft/scripts/science_resume_prefix.py",
         "sft/tests/test_science_resume_prefix.py",
         "sft/docs/SCIENCE_READER_RECOVERY_20261205.md"
       ],
-      "actual_resolution": "新prefix v2实际800000 contiguous通过，重放400后source v3完整1600812行及1599056 schema输出通过；无旧DB修改。"
+      "id": "P046",
+      "reusable_rule": "百万行逐记录SQL先核对EXPLAIN与复杂度，小fixture逻辑PASS不证明可扩展。",
+      "root_cause": "每decision按source_row查询，实际EXPLAIN SCAN；百万行variant表没有该索引。",
+      "stage": "science_resume_audit_query_plan",
+      "status": "FIXED_INDEXED_QUERY_ACTUAL_DURABLE_PREFIX_AND_FULL_SOURCE_RECOVERY_COMPLETE",
+      "symptom": "首次只读审计rchar超1TB而read_bytes约21.24GB，反复缓存扫描；不是实际同量磁盘流量。",
+      "title": "恢复审计按无索引source_row重复扫描全variant表",
+      "validation": "新query-plan反例验证逐事件查账不走全扫，23resume包含当前292main。实际新恢复资格仍须终态。"
     },
     {
-      "id": "P047",
-      "stage": "technical_report_generation",
-      "title": "跨函数漏传新增census_text使报告导出NameError",
-      "status": "FIXED_EXPLICIT_ARGUMENT_NINE_REPORT_MAINTENANCE_CHECKS_PASS",
-      "symptom": "现有6测试4通过/2errors，实际export同处NameError；局部报表已生成但整体导出失败，尚未发布。",
-      "root_cause": "变量定义在export，write_docs使用时未通过参数传递。",
       "action": "保存失败源/回执，显式keyword参数；依赖步骤用退出码串行检查。",
-      "validation": "9项报告/仓库维护0.035秒通过，随后重新实际导出及staged审计才能发布；生产输入未改。",
-      "reusable_rule": "跨函数传值显式；整体导出成功与部分文件写出区分，前序测试失败不继续依赖或发布。",
       "evidence": [
         "tools/export_pretrain_report.py",
         "tools/tests/test_report_export.py",
         "tools/tests/test_repository_maintenance.py"
-      ]
+      ],
+      "id": "P047",
+      "reusable_rule": "跨函数传值显式；整体导出成功与部分文件写出区分，前序测试失败不继续依赖或发布。",
+      "root_cause": "变量定义在export，write_docs使用时未通过参数传递。",
+      "stage": "technical_report_generation",
+      "status": "FIXED_EXPLICIT_ARGUMENT_NINE_REPORT_MAINTENANCE_CHECKS_PASS",
+      "symptom": "现有6测试4通过/2errors，实际export同处NameError；局部报表已生成但整体导出失败，尚未发布。",
+      "title": "跨函数漏传新增census_text使报告导出NameError",
+      "validation": "9项报告/仓库维护0.035秒通过，随后重新实际导出及staged审计才能发布；生产输入未改。"
     },
     {
-      "id": "P048",
-      "stage": "science_new_benchmark_admission",
-      "title": "新增科学源12个回答版本匹配同一个HLE规范题面",
-      "status": "BLOCK_NEW_SCIENCE_MERGE_UNTIL_FAMILY_QUARANTINE_AND_INDEPENDENT_REAUDIT",
-      "symptom": "实际1599056条/6文件全源扫描12条train命中，原candidate4/review8，均同一HLE引用；budget0。未开始相应后训练。",
-      "root_cause": "新增来源与基准覆盖扩展，旧V3零匹配和源格式/参考检查不覆盖新增数据的HLE题面重叠。只声明文本匹配，不推断复制/语义/科学正确或PT污染。",
       "action": "保留原源和12个sample IDs/引用SHA overlay，不回写candidate；新curation隔离整个受影响canonical族，并独立审查实际选中数据及全部原13类+GPQA/HLE参考。",
-      "validation": "新完整扫描真实终态；新curation/独立重审尚未完成，不发布新science训练或pack准入。",
-      "reusable_rule": "同一参考多个回答/变体按题族隔离；工具PASS/旧池零命中不继承到新增来源，schema不替代评测隔离。",
       "evidence": [
         "report/metrics/science_benchmark_audit_source_full_20261205_v2.json",
         "report/metrics/science_benchmark_source_admission_blocker_20261205_v2.json",
         "sft/docs/SCIENCE_BENCHMARKS_20261205.md"
       ],
-      "image_scope": "唯一HLE引用contains_image=true；只匹配文本stem，不证明同图同题/复制或图像污染，先保守隔离文本题族。",
       "full_all15_followup": {
-        "review_records": 111094,
+        "family_ledger_held_families": 203262,
+        "new_curation_consumed": false,
         "original_candidate": 110487,
         "original_review": 607,
         "reference_ids_recorded": 294,
-        "family_ledger_held_families": 203262,
-        "new_curation_consumed": false
-      }
+        "review_records": 111094
+      },
+      "id": "P048",
+      "image_scope": "唯一HLE引用contains_image=true；只匹配文本stem，不证明同图同题/复制或图像污染，先保守隔离文本题族。",
+      "reusable_rule": "同一参考多个回答/变体按题族隔离；工具PASS/旧池零命中不继承到新增来源，schema不替代评测隔离。",
+      "root_cause": "新增来源与基准覆盖扩展，旧V3零匹配和源格式/参考检查不覆盖新增数据的HLE题面重叠。只声明文本匹配，不推断复制/语义/科学正确或PT污染。",
+      "stage": "science_new_benchmark_admission",
+      "status": "BLOCK_NEW_SCIENCE_MERGE_UNTIL_FAMILY_QUARANTINE_AND_INDEPENDENT_REAUDIT",
+      "symptom": "实际1599056条/6文件全源扫描12条train命中，原candidate4/review8，均同一HLE引用；budget0。未开始相应后训练。",
+      "title": "新增科学源12个回答版本匹配同一个HLE规范题面",
+      "validation": "新完整扫描真实终态；新curation/独立重审尚未完成，不发布新science训练或pack准入。"
     },
     {
-      "id": "P049",
-      "stage": "all_reference_science_review",
-      "title": "有命中后检索预算触顶未计budget",
-      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
-      "root_cause": "旧逻辑以无references代替预算状态；合成17pass/1fail。",
       "action": "按状态计budget，与matched允许重叠；失败launcher另保留，correct guarded runner重测。",
-      "validation": "全工具63项包含新版science18，旧0budget从闭合overlay重算未改变。",
-      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
       "evidence": [
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
         "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
-      ]
+      ],
+      "id": "P049",
+      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
+      "root_cause": "旧逻辑以无references代替预算状态；合成17pass/1fail。",
+      "stage": "all_reference_science_review",
+      "status": "FIXED_CPU_CONTROLS_PASS_ACTUAL_FULL_ALL15_SCAN_PENDING",
+      "title": "有命中后检索预算触顶未计budget",
+      "validation": "全工具63项包含新版science18，旧0budget从闭合overlay重算未改变。"
     },
     {
-      "id": "P050",
-      "stage": "all_reference_science_review",
-      "title": "参考用途枚举旧值未被新适配器接受",
-      "status": "FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE",
-      "root_cause": "synthetic仅benchmark_reference；实际117原资产为decontamination_only，v1预检拒绝。",
       "action": "两个明确reference-only用途别名，拒绝训练用途，不改原锁/revision/SHA。",
-      "validation": "新版63项2.92秒；actual全15类参考预检及1599056输出/6文件03:40终态，111094规则review/budget0；新curation准入仍待消费隔离。",
-      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
       "evidence": [
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
         "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
-      ]
-    },
-    {
-      "id": "P051",
+      ],
+      "id": "P050",
+      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
+      "root_cause": "synthetic仅benchmark_reference；实际117原资产为decontamination_only，v1预检拒绝。",
       "stage": "all_reference_science_review",
-      "title": "APPS参考JSONL物理行超过64MiB",
       "status": "FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE",
-      "root_cause": "新整行reader预检上限被实际资产触发，v2退出。",
+      "title": "参考用途枚举旧值未被新适配器接受",
+      "validation": "新版63项2.92秒；actual全15类参考预检及1599056输出/6文件03:40终态，111094规则review/budget0；新curation准入仍待消费隔离。"
+    },
+    {
       "action": "64K字符流式校验JSON，仅保留题干；不扩大RSS/原准入，完整校验尾部和预算。",
-      "validation": "新版63项2.92秒；actual全15类参考预检及1599056输出/6文件03:40终态，111094规则review/budget0；新curation准入仍待消费隔离。",
-      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
       "evidence": [
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md",
         "report/metrics/posttrain_all_reference_audit_cpu_20261206_v4.json"
-      ]
+      ],
+      "id": "P051",
+      "reusable_rule": "按真实冻结manifest建立适配与反例；采样/预算/内存/出处范围分开，不继承旧池PASS。",
+      "root_cause": "新整行reader预检上限被实际资产触发，v2退出。",
+      "stage": "all_reference_science_review",
+      "status": "FIXED_CPU_CONTROLS_AND_ACTUAL_ALL15_FULL_REVIEW_PASS_NOT_RELEASE",
+      "title": "APPS参考JSONL物理行超过64MiB",
+      "validation": "新版63项2.92秒；actual全15类参考预检及1599056输出/6文件03:40终态，111094规则review/budget0；新curation准入仍待消费隔离。"
     },
     {
-      "id": "P052",
-      "stage": "science_reference_canonical_curation",
-      "title": "严格参考族PASS不覆盖较宽canonical选择身份",
-      "status": "DETECTED_FULL_SOURCE_CANONICAL_INDEX_PASS_NEW_CURATION_ADMISSION_BLOCKED",
-      "root_cause": "源strict NFKC/空白题族与curation casefold/空白/LaTeX canonical身份不同，后者新增参考分歧；不判断科学或语义真伪。",
       "action": "新独立完整原始参考索引，保留两个identity与全部raw行；383现存candidate禁止未隔离合入。原源不回写。",
-      "validation": "20项CPU1.18s；actual1600812行/原92strict集合复现，canonical283族578行；终态records点查candidate383/review195，189族含candidate。",
-      "reusable_rule": "按最终选择identity核对完整原始参考冲突传播，不继承更窄identity的PASS。",
       "evidence": [
         "sft/docs/SCIENCE_CANONICAL_REFERENCES_20261206.md",
         "report/metrics/science_canonical_reference_cpu_20261206_v1.json",
         "report/metrics/science_canonical_reference_full_20261206_v1.json"
-      ]
+      ],
+      "id": "P052",
+      "reusable_rule": "按最终选择identity核对完整原始参考冲突传播，不继承更窄identity的PASS。",
+      "root_cause": "源strict NFKC/空白题族与curation casefold/空白/LaTeX canonical身份不同，后者新增参考分歧；不判断科学或语义真伪。",
+      "stage": "science_reference_canonical_curation",
+      "status": "DETECTED_FULL_SOURCE_CANONICAL_INDEX_PASS_NEW_CURATION_ADMISSION_BLOCKED",
+      "title": "严格参考族PASS不覆盖较宽canonical选择身份",
+      "validation": "20项CPU1.18s；actual1600812行/原92strict集合复现，canonical283族578行；终态records点查candidate383/review195，189族含candidate。"
     },
     {
-      "id": "P053",
-      "stage": "benchmark_matching_specificity",
-      "title": "短规范题干子串命中集中不能解释为真实污染率",
-      "status": "IDENTIFIED_KEEP_EXISTING_HOLDS_NO_OPTION_AWARE_RECOVERY_RELEASE",
-      "root_cause": "primary短题整消息约束与canonical8+子串策略不同；最集中引用8字符/59679记录，选项分离与通用题干可能引入保守命中，尚未逐条确认false positives。",
       "action": "保留全部111094规则记录对应题族隔离；只公布hash/长度/出处/计数，不放松阈值。如恢复，需题干+选项/上下文特异性资格与独立审计。",
-      "validation": "完整overlay重算96879条只记录8–31字符canonical引用，14215条32–159字符exact引用，32-ID截断行0。",
-      "reusable_rule": "区分检索召回、特异性和真实污染；包装短题fence不能继承primary全消息匹配的语义。",
       "evidence": [
         "report/metrics/science_benchmark_reference_specificity_20261206_v1.json",
         "sft/docs/ALL_REFERENCE_REVIEW_20261206.md"
-      ]
+      ],
+      "id": "P053",
+      "reusable_rule": "区分检索召回、特异性和真实污染；包装短题fence不能继承primary全消息匹配的语义。",
+      "root_cause": "primary短题整消息约束与canonical8+子串策略不同；最集中引用8字符/59679记录，选项分离与通用题干可能引入保守命中，尚未逐条确认false positives。",
+      "stage": "benchmark_matching_specificity",
+      "status": "IDENTIFIED_KEEP_EXISTING_HOLDS_NO_OPTION_AWARE_RECOVERY_RELEASE",
+      "title": "短规范题干子串命中集中不能解释为真实污染率",
+      "validation": "完整overlay重算96879条只记录8–31字符canonical引用，14215条32–159字符exact引用，32-ID截断行0。"
     },
     {
-      "id": "P054",
-      "stage": "family_policy_curation_entrypoint",
-      "title": "新selector动态导入缺tools路径导致资格收集中止",
-      "status": "FIXED_21_CPU_CONTROLS_AND_REAL8_CANARY_PASS_FULL_CURATION_RUNNING_NOT_RELEASED",
-      "root_cause": "只加sft/src，importlib加载与CLI脚本目录语义不同，找不到posttrain_family_policy。",
       "action": "新selector显式加tools路径；旧selector/共享源码保留。失败v1/源码/日志保存，v3新增独立schema和SFT完整重编码断言。",
-      "validation": "当前21项2.00s，含18政策子集不重复加；actual8条schema/重编码/raw canonical一致，7candidate/1review不提升，RSS高水1668669440bytes。6683957条完整V4仅启动未终态。",
-      "reusable_rule": "CLI、动态导入、真实小接口、整池与独立release各自验证并保留实际终态。",
       "evidence": [
         "sft/docs/FAMILY_POLICY_CURATION_20261206.md",
         "report/metrics/posttrain_family_curation_cpu_20261206_v1.json",
         "report/metrics/posttrain_family_curation_cpu_20261206_v3.json",
         "report/metrics/posttrain_real_family_curation_prefix_20261206_v1.json"
       ],
+      "id": "P054",
       "maintenance_followups": [
         {
-          "reviewed_at": "2026-12-07T00:46:39.553664+00:00",
-          "evidence": "data/health/half-day-doc-update-nameerror-20261207T0046.json",
-          "error": "NameError missing import re after valid history writes, before AGENTS write",
           "action": "Keep original evidence, resume only unmodified guide, check current followup unique; prepare/import all helpers before multi-file writes",
+          "error": "NameError missing import re after valid history writes, before AGENTS write",
+          "evidence": "data/health/half-day-doc-update-nameerror-20261207T0046.json",
+          "reviewed_at": "2026-12-07T00:46:39.553664+00:00",
           "training_or_data_modified": false
         }
-      ]
+      ],
+      "reusable_rule": "CLI、动态导入、真实小接口、整池与独立release各自验证并保留实际终态。",
+      "root_cause": "只加sft/src，importlib加载与CLI脚本目录语义不同，找不到posttrain_family_policy。",
+      "stage": "family_policy_curation_entrypoint",
+      "status": "FIXED_21_CPU_CONTROLS_AND_REAL8_CANARY_PASS_FULL_CURATION_RUNNING_NOT_RELEASED",
+      "title": "新selector动态导入缺tools路径导致资格收集中止",
+      "validation": "当前21项2.00s，含18政策子集不重复加；actual8条schema/重编码/raw canonical一致，7candidate/1review不提升，RSS高水1668669440bytes。6683957条完整V4仅启动未终态。"
     },
     {
-      "id": "P055",
-      "stage": "selected_payload_fidelity",
-      "title": "有真实源SHA回指仍可接受改写回答或许可",
-      "status": "FIXED_29_CONTROLS_PASS_WAITING_V2_ACTUAL_SELECTED_AUDITS_NOT_RELEASED",
-      "root_cause": "v1仅绑定sample/source_sha/family/branch，未比对实际输出messages及不可变归属；两实际合成变形通过新鲜旧schema/token契约而被v1漏过。",
       "action": "独立保存canonical SFT/完全原样RL messages SHA和来源/许可/upstream/reward等投影SHA，并查license cohort一致；先停止两个无worker的自有等待父，保留旧闭包再重新资格与v2队列。",
-      "validation": "旧反例2 failed/2.01s符合预期；当前29项11.39s含旧24，合法think及RL换行变形控制。新闭包12项.27s/15项.54s；实际新整池审计仍等待V4。",
-      "reusable_rule": "源回指、schema与token数正确不能替代实际负载/归属保真；不得热改排队闭包。",
       "evidence": [
         "report/metrics/selected_family_fidelity_negative_20261206_v1.json",
         "report/metrics/posttrain_selected_family_audit_cpu_20261206_v2.json",
         "sft/docs/SELECTED_AUDIT_CHAIN_20261206.md"
-      ]
+      ],
+      "id": "P055",
+      "reusable_rule": "源回指、schema与token数正确不能替代实际负载/归属保真；不得热改排队闭包。",
+      "root_cause": "v1仅绑定sample/source_sha/family/branch，未比对实际输出messages及不可变归属；两实际合成变形通过新鲜旧schema/token契约而被v1漏过。",
+      "stage": "selected_payload_fidelity",
+      "status": "FIXED_29_CONTROLS_PASS_WAITING_V2_ACTUAL_SELECTED_AUDITS_NOT_RELEASED",
+      "title": "有真实源SHA回指仍可接受改写回答或许可",
+      "validation": "旧反例2 failed/2.01s符合预期；当前29项11.39s含旧24，合法think及RL换行变形控制。新闭包12项.27s/15项.54s；实际新整池审计仍等待V4。"
     },
     {
-      "id": "P056",
-      "stage": "operations",
-      "title": "维护helper混用终态controller与launch回执字段",
-      "status": "FIXED_AUXILIARY_PREFLIGHT_AND_ACTUAL_RETRY_COMPLETED",
-      "symptom": "v14维护脚本KeyError: command，目标完整SHA/fsync/fadvise前退出，无缓存建议或文件内容修改。",
-      "root_cause": "错误继承另一source controller的schema，实际V4 argv在独立process launch receipt。",
       "action": "原helper/失败回执保留，独立v15绑定launch PID/ticks、资格/canary/launcher及终态result SHA后提取scratch路径。",
-      "validation": "实际v15单文件缓存建议74512543744→0 bytes，stat/文件保留；原内存守卫重新准入843976契约worker。非新增core算法或GPU资格。",
-      "reusable_rule": "不同控制器JSON角色分别验证，不能混用launch/progress/terminal字段；身份/result先绑定，失败预检也留证据。",
       "evidence": [
         "report/metrics/posttrain_cache_helper_preflight_failure_20261206_v14.json",
         "report/metrics/posttrain_closed_v4_selection_cache_advice_20261206_v15.json"
-      ]
+      ],
+      "id": "P056",
+      "reusable_rule": "不同控制器JSON角色分别验证，不能混用launch/progress/terminal字段；身份/result先绑定，失败预检也留证据。",
+      "root_cause": "错误继承另一source controller的schema，实际V4 argv在独立process launch receipt。",
+      "stage": "operations",
+      "status": "FIXED_AUXILIARY_PREFLIGHT_AND_ACTUAL_RETRY_COMPLETED",
+      "symptom": "v14维护脚本KeyError: command，目标完整SHA/fsync/fadvise前退出，无缓存建议或文件内容修改。",
+      "title": "维护helper混用终态controller与launch回执字段",
+      "validation": "实际v15单文件缓存建议74512543744→0 bytes，stat/文件保留；原内存守卫重新准入843976契约worker。非新增core算法或GPU资格。"
     },
     {
-      "id": "P057",
-      "stage": "data-audit",
-      "title": "新独立来源审计误拒已关闭空WAL代码源",
-      "status": "FIXED_AND_ACTUAL_COMPLETE_INDEPENDENT_REAUDIT_PASS",
-      "symptom": "实际5054602 global输入后首次code SQLite被拒，原family父和两个后续诊断父失败；all15仍独立运行。",
-      "root_cause": "新readonly_database拒绝任何sidecar，遗漏旧reward-source reader已支持的checkpointed WAL0/SHM状态。两个实际主DB SHA均匹配且无FD/maps。",
       "action": "原all15实际exit0且四旧父1/0/1/1后才集成，旧源码/config/失败capsule与Git940a536保留；新family30、reader22分开统计，变更闭包12/15重验、review16未变复用，新family-only全池重扫与两个新诊断队列已启动。",
-      "validation": "16:20新family真实exit0/PASS：6683957完整输入、1600812 raw参考、1634598选中保真/归属/split/holds通过。原完整契约/全15不回写；30 auditor及独立22 reader、真实30299 code源接口通过。near/配方/pack/GPU仍独立。",
-      "reusable_rule": "空WAL同时要求关闭FD/maps、主SHA/stat和无别名；不删除sidecar或把工具/前缀/接口当整池PASS。",
       "evidence": [
         "report/metrics/posttrain_closed_sqlite_input_cpu_20261206_v1.json",
         "report/metrics/posttrain_actual_closed_code_inputs_20261206_v1.json",
@@ -1584,35 +1589,35 @@
         "report/metrics/posttrain_selected_all15_full_20261206_v1.json",
         "report/metrics/posttrain_selected_family_failure_20261206_v1.json",
         "report/metrics/posttrain_selected_family_full_20261206_v2.json"
-      ]
+      ],
+      "id": "P057",
+      "reusable_rule": "空WAL同时要求关闭FD/maps、主SHA/stat和无别名；不删除sidecar或把工具/前缀/接口当整池PASS。",
+      "root_cause": "新readonly_database拒绝任何sidecar，遗漏旧reward-source reader已支持的checkpointed WAL0/SHM状态。两个实际主DB SHA均匹配且无FD/maps。",
+      "stage": "data-audit",
+      "status": "FIXED_AND_ACTUAL_COMPLETE_INDEPENDENT_REAUDIT_PASS",
+      "symptom": "实际5054602 global输入后首次code SQLite被拒，原family父和两个后续诊断父失败；all15仍独立运行。",
+      "title": "新独立来源审计误拒已关闭空WAL代码源",
+      "validation": "16:20新family真实exit0/PASS：6683957完整输入、1600812 raw参考、1634598选中保真/归属/split/holds通过。原完整契约/全15不回写；30 auditor及独立22 reader、真实30299 code源接口通过。near/配方/pack/GPU仍独立。"
     },
     {
-      "id": "P058",
-      "stage": "data-audit",
-      "title": "零关系near图Counter序列化后component直接索引缺省计数",
-      "status": "FIXED_AND_REAL_FULL_ZERO_RELATION_RESCAN_PASS",
-      "symptom": "实际2行near→component无关系、无关系但有未决singleton两例均KeyError review_edges；原正关系数据流程未触发。",
-      "root_cause": "稀疏Counter JSON未保存零键，消费者直接索引且原22控制缺少真实无边整链路。",
       "action": "原消费者已退出且活跃V5流水线不绑定该源后，缺省关系数0、显式零组件/review成员计数；IO/身份/hash/path/RSS AST未变。所有受影响当前全module源码闭包重新资格，历史全池结果不回写。",
-      "validation": "原两实际near→component负对照及修复component24通过；新V5真实1626453条同几何复扫+组件17:39全部零关系/零未决、子/外层进程exit0。当前来源闭包重验，原数据证明保持历史版本，最终配方/完整编码/pack/GPU独立。",
-      "reusable_rule": "测试真实零命中producer→consumer与未决单点；Counter零键序列化、源版本和实际数据范围分别对账。",
       "evidence": [
         "report/metrics/posttrain_component_zero_edge_negative_20261206_v2.json",
         "report/metrics/posttrain_component_review_cpu_20261206_v2.json",
         "sft/docs/REVIEW_PRUNED_CANDIDATES_20261206.md",
         "report/metrics/posttrain_v5_zero_component_full_20261206_v1.json"
-      ]
+      ],
+      "id": "P058",
+      "reusable_rule": "测试真实零命中producer→consumer与未决单点；Counter零键序列化、源版本和实际数据范围分别对账。",
+      "root_cause": "稀疏Counter JSON未保存零键，消费者直接索引且原22控制缺少真实无边整链路。",
+      "stage": "data-audit",
+      "status": "FIXED_AND_REAL_FULL_ZERO_RELATION_RESCAN_PASS",
+      "symptom": "实际2行near→component无关系、无关系但有未决singleton两例均KeyError review_edges；原正关系数据流程未触发。",
+      "title": "零关系near图Counter序列化后component直接索引缺省计数",
+      "validation": "原两实际near→component负对照及修复component24通过；新V5真实1626453条同几何复扫+组件17:39全部零关系/零未决、子/外层进程exit0。当前来源闭包重验，原数据证明保持历史版本，最终配方/完整编码/pack/GPU独立。"
     },
     {
-      "id": "P059",
-      "stage": "sft_pack_source_identity",
-      "title": "Pack内部一致性和自有ID数据库未独立证明原始对话保真",
-      "status": "FIXED_REAL_ALL_SIX_ORIGINAL_SOURCE_AND_BINARY_AUDITS_PASS_NOT_RECIPE_RELEASE",
-      "symptom": "真实合成payload+labels/文件SHA或mapping+自有SQLite ID/audit SHA同时重绑后，内部accounting仍PASS；新原始来源比较拒绝。没有实际V5被改写证据。",
-      "root_cause": "所有内部资产由同一producer生成，自洽不蕴含与原始curated记录相等；旧内部检查证明范围不能扩大解释。",
       "action": "新完整原始记录重编码与逐ID/顺序/input/label span/边界/source目标窗口比较，绑定原始与输出SHA及stat；自身read-only mmap PTE释放约束读者RSS，不向全局文件缓存发送回收请求。",
-      "validation": "14项2.68秒CPU控制。真实全1608542 SFT records于20:29完成六阶段原始记录重新编码与所有pack spans/IDs/order/labels/source窗口精确比对，六worker和外层真实exit0；全部训练目标2169058854。自然stage资产非最终混合/短回放或GPU release。历史Git自洽重绑两反例保留。",
-      "reusable_rule": "内部accounting与独立来源保真分别验证；用自洽重绑反例核对原始records到完整packed span及监督窗口，保留旧执行范围和新实际完成边界。",
       "evidence": [
         "report/metrics/posttrain_pack_origin_cpu_20261206_v2.json",
         "report/metrics/posttrain_v5_pack_origin_lane_20261206_v1.json",
@@ -1620,47 +1625,47 @@
         "sft/docs/PACK_ORIGIN_AUDIT_20261206.md",
         "report/metrics/posttrain_p059_historical_pack_scope_negative_20261206_v2.json",
         "report/metrics/posttrain_p059_helper_alias_preflight_failure_20261206_v1.json"
-      ]
+      ],
+      "id": "P059",
+      "reusable_rule": "内部accounting与独立来源保真分别验证；用自洽重绑反例核对原始records到完整packed span及监督窗口，保留旧执行范围和新实际完成边界。",
+      "root_cause": "所有内部资产由同一producer生成，自洽不蕴含与原始curated记录相等；旧内部检查证明范围不能扩大解释。",
+      "stage": "sft_pack_source_identity",
+      "status": "FIXED_REAL_ALL_SIX_ORIGINAL_SOURCE_AND_BINARY_AUDITS_PASS_NOT_RECIPE_RELEASE",
+      "symptom": "真实合成payload+labels/文件SHA或mapping+自有SQLite ID/audit SHA同时重绑后，内部accounting仍PASS；新原始来源比较拒绝。没有实际V5被改写证据。",
+      "title": "Pack内部一致性和自有ID数据库未独立证明原始对话保真",
+      "validation": "14项2.68秒CPU控制。真实全1608542 SFT records于20:29完成六阶段原始记录重新编码与所有pack spans/IDs/order/labels/source窗口精确比对，六worker和外层真实exit0；全部训练目标2169058854。自然stage资产非最终混合/短回放或GPU release。历史Git自洽重绑两反例保留。"
     },
     {
-      "id": "P060",
-      "stage": "report_generation",
-      "title": "后训练导出metrics列表多余右括号且旧测试未覆盖入口",
-      "status": "FIXED_DUAL_EXPORTER_COMPILE_AND_ACTUAL_EXPORT_PASS",
-      "symptom": "实际posttrain CLI SyntaxError/exit1，旧6项pretrain export+3项maintenance仍PASS；未执行报告写入或触及训练/数据worker。",
-      "root_cause": "新增metrics tuple列表多余右括号，既有测试未编译或执行posttrain exporter。",
       "action": "修复括号，新增同时编译两个真实exporter的用例，保留失败源capsule及旧9项资格。",
-      "validation": "当前7项导出+3项维护共10项；修复后实际posttrain CLI成功导出真实本地证据，原32K1/6来源审计/8K编码partial边界保留，PT仅用旧半日复核不新轮询。",
-      "reusable_rule": "测试真实每个入口的语法/import/执行；测试数量不能代替覆盖，失败源码/回执和新资格分别保留。",
       "evidence": [
         "report/metrics/posttrain_report_export_syntax_failure_20261206_v1.json",
         "report/metrics/posttrain_report_generation_controls_20261206_v3.json"
-      ]
+      ],
+      "id": "P060",
+      "reusable_rule": "测试真实每个入口的语法/import/执行；测试数量不能代替覆盖，失败源码/回执和新资格分别保留。",
+      "root_cause": "新增metrics tuple列表多余右括号，既有测试未编译或执行posttrain exporter。",
+      "stage": "report_generation",
+      "status": "FIXED_DUAL_EXPORTER_COMPILE_AND_ACTUAL_EXPORT_PASS",
+      "symptom": "实际posttrain CLI SyntaxError/exit1，旧6项pretrain export+3项maintenance仍PASS；未执行报告写入或触及训练/数据worker。",
+      "title": "后训练导出metrics列表多余右括号且旧测试未覆盖入口",
+      "validation": "当前7项导出+3项维护共10项；修复后实际posttrain CLI成功导出真实本地证据，原32K1/6来源审计/8K编码partial边界保留，PT仅用旧半日复核不新轮询。"
     },
     {
-      "id": "P061",
-      "stage": "rl_verifier_diagnostics",
-      "title": "Grader裁掉sandbox失败原因，calibration失败裁掉negative_controls",
-      "status": "FIXED_CURRENT_CORE319_AND_CURRENT_NATIVE_DURABILITY_REQUALIFIED_P034_CAUSE_OPEN",
-      "symptom": "stdio/callable失败只剩status/reward/case，gold通过但负对照失败时except只保留gold_trials，已有退出码/耗时/stderr和负对照结果丢失。",
-      "root_cause": "两个结果投影未向下游传递已获得的错误证据；原P034历史主机失败原因未知，不能由此作因果认定。",
       "action": "失败结果保留已有status/returncode/wall_seconds/reason、stderr SHA/最多1024字符摘要与截断标志；review校准保留已执行负对照结果。状态/奖励/成功输出与sandbox预算不变。",
-      "validation": "21项9.65秒定向包含新增11项；完整当前319项85.64秒及3 subtests通过，11项不额外相加。实际历史Git三个合成infra丢失/新传递已复现。当前native8更新/4 SIGKILL37.443秒、research online4 SIGKILL31.514秒、zero/infra2 SIGKILL13.080秒及runner21项7秒通过，当前2-rank Gloo/DDP/DCP使用该次319真实产物。P034历史主机原因仍未知，非GPU或能力release。",
-      "reusable_rule": "从底层执行结果到grader、校准metadata逐层保留有界失败证据；合成链路反例不能冒充历史主机因果根因。",
       "evidence": [
         "rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md"
-      ]
+      ],
+      "id": "P061",
+      "reusable_rule": "从底层执行结果到grader、校准metadata逐层保留有界失败证据；合成链路反例不能冒充历史主机因果根因。",
+      "root_cause": "两个结果投影未向下游传递已获得的错误证据；原P034历史主机失败原因未知，不能由此作因果认定。",
+      "stage": "rl_verifier_diagnostics",
+      "status": "FIXED_CURRENT_CORE319_AND_CURRENT_NATIVE_DURABILITY_REQUALIFIED_P034_CAUSE_OPEN",
+      "symptom": "stdio/callable失败只剩status/reward/case，gold通过但负对照失败时except只保留gold_trials，已有退出码/耗时/stderr和负对照结果丢失。",
+      "title": "Grader裁掉sandbox失败原因，calibration失败裁掉negative_controls",
+      "validation": "21项9.65秒定向包含新增11项；完整当前319项85.64秒及3 subtests通过，11项不额外相加。实际历史Git三个合成infra丢失/新传递已复现。当前native8更新/4 SIGKILL37.443秒、research online4 SIGKILL31.514秒、zero/infra2 SIGKILL13.080秒及runner21项7秒通过，当前2-rank Gloo/DDP/DCP使用该次319真实产物。P034历史主机原因仍未知，非GPU或能力release。"
     },
     {
-      "id": "P062",
-      "stage": "qualification_result_collection",
-      "title": "将prefill --out目录当JSON文件且假设测量终态以PASS开头",
-      "status": "FIXED_EXPLICIT_RESULT_CONTRACT15_AND_ACTUAL_ARTIFACT_COLLECTION_NO_EXPERIMENT_RERUN",
-      "symptom": "prefill实际child已exit0，原collector对prefill.json目录read_text触发IsADirectoryError/outer exit1。其之后未执行的分支还错误假设所有终态以PASS开头。",
-      "root_cause": "只读了argparse --out参数声明，没有核对producer实际mkdir/benchmark_status.json写入及MEASURED终态；文件后缀被当输出类型。",
       "action": "保留原failed owner/代码/日志，新增显式output_root+direct artifact filename+exact expected status+actual zero exit+source/stat/budget合同工具；正确收集原目录benchmark_status.json并保持MEASURED，不改写旧失败或重跑已过实验。",
-      "validation": "15项0.37秒控制通过；实际已结束prefill child stdout/产物/status/elapsed/source SHA互证，5组种子tokens一致，已有四项PASS/current core319 2-rank真实产物完整保留，恢复汇总6份当前证据。原始outer1与实际child0同时记录。",
-      "reusable_rule": "每个CLI分别声明输出kind/相对artifact路径/精确terminal状态；目录名.json不证明文件，MEASURED不能改作训练准入PASS。区分实验失败和完成后的collector失败。",
       "evidence": [
         "tools/collect_cpu_stage_result.py",
         "tools/tests/test_collect_cpu_stage_result.py",
@@ -1670,53 +1675,54 @@
         "data/posttrain/qualifications/cache-v18-preflight-status-assumption-failure-20261206-v1.json",
         "data/posttrain/qualifications/closed-failed-family-index-cache-advice-20261206-v18.json"
       ],
-      "maintenance_followup": "v18维护helper再次错误假设替代候选汇总状态以PASS_开头，真实为ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND_ZERO_LEXICAL_CHECKS_NOT_RECIPE_PACK_GPU_RELEASE。预检exit1发生于目标full SHA/fadvise之前，未动目标。原helper字节另存-preflight-failed.py及失败回执；修复精确状态、实际两owner exit0、行数和V5 SHA后才维护闭合旧失败index。旧child RUNNING/无structured returncode及outer code1保持，缓存维护不冒充数据PASS。"
+      "id": "P062",
+      "maintenance_followup": "v18维护helper再次错误假设替代候选汇总状态以PASS_开头，真实为ACTUAL_COMPLETE_V5_BYTE_SUBSET_CONTRACT_PROFILE_AND_ZERO_LEXICAL_CHECKS_NOT_RECIPE_PACK_GPU_RELEASE。预检exit1发生于目标full SHA/fadvise之前，未动目标。原helper字节另存-preflight-failed.py及失败回执；修复精确状态、实际两owner exit0、行数和V5 SHA后才维护闭合旧失败index。旧child RUNNING/无structured returncode及outer code1保持，缓存维护不冒充数据PASS。",
+      "reusable_rule": "每个CLI分别声明输出kind/相对artifact路径/精确terminal状态；目录名.json不证明文件，MEASURED不能改作训练准入PASS。区分实验失败和完成后的collector失败。",
+      "root_cause": "只读了argparse --out参数声明，没有核对producer实际mkdir/benchmark_status.json写入及MEASURED终态；文件后缀被当输出类型。",
+      "stage": "qualification_result_collection",
+      "status": "FIXED_EXPLICIT_RESULT_CONTRACT15_AND_ACTUAL_ARTIFACT_COLLECTION_NO_EXPERIMENT_RERUN",
+      "symptom": "prefill实际child已exit0，原collector对prefill.json目录read_text触发IsADirectoryError/outer exit1。其之后未执行的分支还错误假设所有终态以PASS开头。",
+      "title": "将prefill --out目录当JSON文件且假设测量终态以PASS开头",
+      "validation": "15项0.37秒控制通过；实际已结束prefill child stdout/产物/status/elapsed/source SHA互证，5组种子tokens一致，已有四项PASS/current core319 2-rank真实产物完整保留，恢复汇总6份当前证据。原始outer1与实际child0同时记录。"
     },
     {
-      "id": "P063",
-      "stage": "experimental_packing_audit_cleanup",
-      "title": "异常路径挂起游标掩盖原始审计错误",
-      "status": "FIXED14_EXPLICIT_GENERATOR_CURSOR_CLOSE_BEFORE_IMMUTABLE_DB_CLOSE_FULL_DATA_AUDITS_SEPARATE",
-      "symptom": "新整样本pack工具首次14项CPU控制有2失败：自洽重绑mapping原应报告identity/order，但finally只关闭SQLite connection时，挂起query仍持FD，闭合检查抛出live FD并掩盖原始异常；另一fixture中文字符串替换没有改变JSON的转义字节，未真正构造源变更。",
-      "root_cause": "原始记录generator被TargetWindows包装，审计在首次yield之后异常退出；持有游标的generator仍由异常traceback引用，connection.close不能保证它已释放。fixture未验证实际字节变化。",
       "action": "selected_records显式finally关闭query、归并generator和上游streams；包装器传递close，run在DB.close前先关闭records。篡改fixture改用可见ASCII字节并断言字节真实改变；不修改冻结SFT/RL core或活跃PT。",
-      "validation": "保留pilot-record-packing-controls-20261206-v1.json：2失败/12通过；v2实际14项17.72秒全部通过。自洽重绑mapping现在保留原身份/顺序异常，失败后重新按闭合SQLite协议打开成功；完整实际3候选/6phase打包与审计另由controller记录，不由单测宣称完成。",
-      "reusable_rule": "异常路径按依赖逆序显式关闭包装generator、底层迭代器/游标、connection；不要依赖GC或with connection隐式关闭。负对照先断言输入真的改变，再要求审计拒绝，避免JSON转义导致无效变形。",
       "evidence": [
         "tools/materialize_pilot_record_packs.py",
         "tools/tests/test_materialize_pilot_record_packs.py",
         "data/posttrain/qualifications/pilot-record-packing-controls-20261206-v1.json",
         "data/posttrain/qualifications/pilot-record-packing-controls-20261206-v2.json",
         "sft/docs/WHOLE_RECORD_PILOTS_20261206.md"
-      ]
+      ],
+      "id": "P063",
+      "reusable_rule": "异常路径按依赖逆序显式关闭包装generator、底层迭代器/游标、connection；不要依赖GC或with connection隐式关闭。负对照先断言输入真的改变，再要求审计拒绝，避免JSON转义导致无效变形。",
+      "root_cause": "原始记录generator被TargetWindows包装，审计在首次yield之后异常退出；持有游标的generator仍由异常traceback引用，connection.close不能保证它已释放。fixture未验证实际字节变化。",
+      "stage": "experimental_packing_audit_cleanup",
+      "status": "FIXED14_EXPLICIT_GENERATOR_CURSOR_CLOSE_BEFORE_IMMUTABLE_DB_CLOSE_FULL_DATA_AUDITS_SEPARATE",
+      "symptom": "新整样本pack工具首次14项CPU控制有2失败：自洽重绑mapping原应报告identity/order，但finally只关闭SQLite connection时，挂起query仍持FD，闭合检查抛出live FD并掩盖原始异常；另一fixture中文字符串替换没有改变JSON的转义字节，未真正构造源变更。",
+      "title": "异常路径挂起游标掩盖原始审计错误",
+      "validation": "保留pilot-record-packing-controls-20261206-v1.json：2失败/12通过；v2实际14项17.72秒全部通过。自洽重绑mapping现在保留原身份/顺序异常，失败后重新按闭合SQLite协议打开成功；完整实际3候选/6phase打包与审计另由controller记录，不由单测宣称完成。"
     },
     {
-      "id": "P064",
-      "stage": "qualification_test_discovery",
-      "title": "直接运行无unittest.main的文件导致误填通过计数",
-      "status": "FIXED_EXPLICIT_UNITTEST_LOADER_ACTUAL10_PRIOR_CLAIM10_ACTUAL7_INVALIDATED",
-      "symptom": "pilot-report-controls-v1对两个test文件分别用python执行；第一个真实7项通过，第二个缺少unittest.main，仅导入定义即exit0。helper仍硬填passed10。",
-      "root_cause": "将进程returncode0视为测试已发现执行，未检查实际Ran计数、逐case输出及runner入口；测试通过数是手填预期值而非实际runner结果。",
       "action": "原v1完整保留且在新回执明确invalidated，不作为当前资格。改用python -m unittest -v显式加载两个模块，检查实际非零计数10和最终OK，完整保留10个case结果；报告只优先新v2，另暴露旧回执无效说明。",
-      "validation": "2026-12-06T22:41:58.987308UTC实际unittest loader运行10项，输出10个case及Ran10/OK；.183秒含启动。双exporter compile和7项报告+3项维护控制真实通过。原v1实际7/声明10并列。未改变核心319、pack14项pytest、数据样本、PT或GPU。",
-      "reusable_rule": "runpy/直接python运行文件不保证发现测试。统一显式runner并解析实际计数和终态，空结果/零发现必须拒绝；不要用预期case数替代实测，不以之后通过抹去旧资格误报。",
       "evidence": [
         "data/posttrain/qualifications/pilot-report-controls-20261206-v1.json",
         "data/posttrain/qualifications/pilot-report-controls-20261206-v2.json",
         "tools/tests/test_repository_maintenance.py",
         "tools/export_posttrain_progress.py"
-      ]
+      ],
+      "id": "P064",
+      "reusable_rule": "runpy/直接python运行文件不保证发现测试。统一显式runner并解析实际计数和终态，空结果/零发现必须拒绝；不要用预期case数替代实测，不以之后通过抹去旧资格误报。",
+      "root_cause": "将进程returncode0视为测试已发现执行，未检查实际Ran计数、逐case输出及runner入口；测试通过数是手填预期值而非实际runner结果。",
+      "stage": "qualification_test_discovery",
+      "status": "FIXED_EXPLICIT_UNITTEST_LOADER_ACTUAL10_PRIOR_CLAIM10_ACTUAL7_INVALIDATED",
+      "symptom": "pilot-report-controls-v1对两个test文件分别用python执行；第一个真实7项通过，第二个缺少unittest.main，仅导入定义即exit0。helper仍硬填passed10。",
+      "title": "直接运行无unittest.main的文件导致误填通过计数",
+      "validation": "2026-12-06T22:41:58.987308UTC实际unittest loader运行10项，输出10个case及Ran10/OK；.183秒含启动。双exporter compile和7项报告+3项维护控制真实通过。原v1实际7/声明10并列。未改变核心319、pack14项pytest、数据样本、PT或GPU。"
     },
     {
-      "id": "P065",
-      "stage": "cpu_worker_memory_admission",
-      "title": "父准入通过后子进程导入期间余量变化导致审计启动被拒绝",
-      "status": "FIXED_SERIAL_RECOVERY_ACTUAL_ALL_SIX_ORIGIN_AUDITS_AND_THREE_PACK_VARIANTS_COMPLETE_ORIGINAL_FAILURE_RETAINED",
-      "symptom": "两套8K producer及全部独立来源审计PASS、两套32K producer exit0；随后两个32K audit在main原内存守卫拒绝并各exit1，外层队列22:53:10 exit1。尚未进入run，未产生audit窗口或终态。",
-      "root_cause": "父进程通过准入不保证数秒后子进程通过；worker在main前导入Torch等依赖，两child导入与同时发生的cgroup变化可消耗边际余量。子进程拒绝时未记录具体headroom，因此不宣称唯一归因或OOM；保护守卫实际正常阻断。",
       "action": "保留原FAIL/两个child1和全部真实PASS产物。新独立serial recovery每次只开一个worker，父准入额外保留1GiB导入余量，child仍执行原raw16/effective32门槛；严格验证旧artifact/source/hash后复用，只有同源且无任何新输出的精确preflight refusal可新attempt等待重试，实际数据错误不自动重跑。",
-      "validation": "原外层exec32470已取回exit1。新recovery exec60603已启动；完整剩余audit/code20实际终态单独记录，未从调度修复宣称完成。主worker/source/14项资格和core319未改。v19最后三个selector实际exit0后registry不再有排队SQL消费者，现pack只读index_status身份且fresh原source；该916201472bytes闭合registry按完整producer SHA→fsync/DONTNEED，文件/stat保留，原planned exclusion仅对该确切文件重新审定。",
-      "reusable_rule": "准入有父子时差并含运行时导入开销；预留自身启动余量或握手后再发第二job。将preflight拒绝、数据处理失败与OOM分开；不降低原门槛，不以缓存维护重写旧失败。新的实际消费图可改变旧scratch的缓存资格，但须有最终consumer退出、无FD/maps/sidecar/别名/保护inode及完整SHA证据。",
+      "completion_followup": "2026-12-06T23:52:54.853099UTC串行recovery全部完成，外层exec60603实际取回exit0。三套候选六phase producer/independent origin audit全部actual0，overlength0，最大实测worker RSS834981888bytes<3GiB；原outer1/two child1以及6个真实旧PASS复用记录保留。v20另在实际producer/family/candidate消费者已退出后，闭合raw canonical reference DB完整producer SHA→fsync/DONTNEED，1162608640→0bytes，当前所选DB/source/pack/PT输入排除，不变动原或新增导入余量准入。局部目标窗口波动及最终batch/LR/模型能力仍不因基础设施完成而合格。",
       "evidence": [
         "data/posttrain/qualifications/pilot-pack-import-memory-refusal-20261206-v1.json",
         "sft/configs/posttrain_pilot_packing_recovery_20261206_v2.json",
@@ -1727,36 +1733,35 @@
         "report/metrics/posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json",
         "data/posttrain/qualifications/consumed-canonical-reference-cache-advice-20261206-v20.json"
       ],
-      "completion_followup": "2026-12-06T23:52:54.853099UTC串行recovery全部完成，外层exec60603实际取回exit0。三套候选六phase producer/independent origin audit全部actual0，overlength0，最大实测worker RSS834981888bytes<3GiB；原outer1/two child1以及6个真实旧PASS复用记录保留。v20另在实际producer/family/candidate消费者已退出后，闭合raw canonical reference DB完整producer SHA→fsync/DONTNEED，1162608640→0bytes，当前所选DB/source/pack/PT输入排除，不变动原或新增导入余量准入。局部目标窗口波动及最终batch/LR/模型能力仍不因基础设施完成而合格。"
+      "id": "P065",
+      "reusable_rule": "准入有父子时差并含运行时导入开销；预留自身启动余量或握手后再发第二job。将preflight拒绝、数据处理失败与OOM分开；不降低原门槛，不以缓存维护重写旧失败。新的实际消费图可改变旧scratch的缓存资格，但须有最终consumer退出、无FD/maps/sidecar/别名/保护inode及完整SHA证据。",
+      "root_cause": "父进程通过准入不保证数秒后子进程通过；worker在main前导入Torch等依赖，两child导入与同时发生的cgroup变化可消耗边际余量。子进程拒绝时未记录具体headroom，因此不宣称唯一归因或OOM；保护守卫实际正常阻断。",
+      "stage": "cpu_worker_memory_admission",
+      "status": "FIXED_SERIAL_RECOVERY_ACTUAL_ALL_SIX_ORIGIN_AUDITS_AND_THREE_PACK_VARIANTS_COMPLETE_ORIGINAL_FAILURE_RETAINED",
+      "symptom": "两套8K producer及全部独立来源审计PASS、两套32K producer exit0；随后两个32K audit在main原内存守卫拒绝并各exit1，外层队列22:53:10 exit1。尚未进入run，未产生audit窗口或终态。",
+      "title": "父准入通过后子进程导入期间余量变化导致审计启动被拒绝",
+      "validation": "原外层exec32470已取回exit1。新recovery exec60603已启动；完整剩余audit/code20实际终态单独记录，未从调度修复宣称完成。主worker/source/14项资格和core319未改。v19最后三个selector实际exit0后registry不再有排队SQL消费者，现pack只读index_status身份且fresh原source；该916201472bytes闭合registry按完整producer SHA→fsync/DONTNEED，文件/stat保留，原planned exclusion仅对该确切文件重新审定。"
     },
     {
-      "id": "P066",
-      "stage": "sft_update_geometry",
-      "title": "SFT改小global batch后尾部形成完整padding更新却通过配置",
-      "status": "FIXED_CURRENT_CORE369_AND_REAL_CANDIDATE_REPLAY_NO_PRODUCTION_GPU_RELEASE",
-      "symptom": "真实已审计natural32K候选128-pack对齐，共2048packs/1968real/80padding；改global32后原build_config接受64次更新，真实最后64pack labels全ignore，最后两次更新global targets为0。原生ChunkedLossWrapper紧凑CPU重现loss=NaN；未实际执行LLM训练或optimizer更新。",
-      "root_cause": "配置只检查num_packs可被world×micro×accum整除，未检查对齐尾部是否覆盖完整global更新。更大离线alignment可以被较小runtime batch整除，但包含全padding更新；这会在末尾触发非有限loss。已有GuardedOptimizers有限梯度守卫仍会在参数更新前拒绝非有限梯度，不能把loss重现误报为已发生生产模型损坏。",
       "action": "只在独立SFT builder增加严格整数DP/micro/accum、真实/填充计数总和与padding<globalbatch门禁，保留合法的更大alignment/短dummy尾部；不静默丢尾、不跳更新、不热改原pack。实际要换较小batch时须新身份重打包并重审。拒绝bool warmup/坏计数，数值optimizer字段有限性也在参数更新前验证。活跃PT及原upstream安装未改。",
-      "validation": "原负对照实际exit0，真实target文件完整SHA与尾部label核对，native CPU loss非有限；修复后同一真实metadata在加载数据/模型前按正确padding原因拒绝。54项定向已通过，并包含于当前完整369项/3subtests/87.73秒，不额外相加。新source双CPU-rank SFT原生DCP next-update delta0，RL actor2-rank也来自该次主套件。当前原global128三候选仍安全，6个完整data/origin审计的冻结依赖未变。",
-      "reusable_rule": "pack数可整除实际global batch不足以保证每次更新有监督目标。让完整padding尾部小于一个实际optimizer更新；检查源计数/类型与全部真实预算，不通过静默跳过改变LR、cursor和预算。模拟真实拓扑改变，并核对实际mask与全局归一化分母。",
       "evidence": [
         "sft/backends/torchtitan/yuformer_sft_ext/config.py",
         "sft/tests/test_torchtitan_sft_candidate.py",
         "report/metrics/posttrain_sft_padding_geometry_negative_20261207_v1.json",
         "report/metrics/posttrain_sft_fixed_geometry_lr_replay_20261207_v1.json",
         "report/metrics/posttrain_cpu_qualification_20261207_v27.json"
-      ]
+      ],
+      "id": "P066",
+      "reusable_rule": "pack数可整除实际global batch不足以保证每次更新有监督目标。让完整padding尾部小于一个实际optimizer更新；检查源计数/类型与全部真实预算，不通过静默跳过改变LR、cursor和预算。模拟真实拓扑改变，并核对实际mask与全局归一化分母。",
+      "root_cause": "配置只检查num_packs可被world×micro×accum整除，未检查对齐尾部是否覆盖完整global更新。更大离线alignment可以被较小runtime batch整除，但包含全padding更新；这会在末尾触发非有限loss。已有GuardedOptimizers有限梯度守卫仍会在参数更新前拒绝非有限梯度，不能把loss重现误报为已发生生产模型损坏。",
+      "stage": "sft_update_geometry",
+      "status": "FIXED_CURRENT_CORE369_AND_REAL_CANDIDATE_REPLAY_NO_PRODUCTION_GPU_RELEASE",
+      "symptom": "真实已审计natural32K候选128-pack对齐，共2048packs/1968real/80padding；改global32后原build_config接受64次更新，真实最后64pack labels全ignore，最后两次更新global targets为0。原生ChunkedLossWrapper紧凑CPU重现loss=NaN；未实际执行LLM训练或optimizer更新。",
+      "title": "SFT改小global batch后尾部形成完整padding更新却通过配置",
+      "validation": "原负对照实际exit0，真实target文件完整SHA与尾部label核对，native CPU loss非有限；修复后同一真实metadata在加载数据/模型前按正确padding原因拒绝。54项定向已通过，并包含于当前完整369项/3subtests/87.73秒，不额外相加。新source双CPU-rank SFT原生DCP next-update delta0，RL actor2-rank也来自该次主套件。当前原global128三候选仍安全，6个完整data/origin审计的冻结依赖未变。"
     },
     {
-      "id": "P067",
-      "stage": "sft_actual_lr_and_resume_contract",
-      "title": "短SFT阶段没有显式区分实际末次更新与虚拟末步LR",
-      "status": "EXPLICIT_ACTUAL_UPDATE_SFT_POLICY_CURRENT_CORE369_NATIVE_RESUME_VERIFIED",
-      "symptom": "16-update/warmup1诊断按原SFT构造stock TorchTitan cosine：首更新2e-5，末次真实更新2.1966715933957493e-6（factor .10983358），随后未被使用的下一LR才为2e-6。此为stock有意设置virtual extra step的语义，不能称upstream算法本身错误；短阶段原配置没有显式声明采用哪种执行端点政策。",
-      "root_cause": "min_lr_factor是stock调度下限，不自动等于有限离线数据最后一次实际optimizer更新的LR。只看scheduler事后state/日志或恢复last_epoch，不能证明实际首/末更新、warmup/decay边界与optimizer group LR符合意图。",
       "action": "独立SFT新增sft-actual-update-warmup-cosine-v1策略：warmup末真实更新到peak、有限预算最后真实更新到min，不隐含stable/virtual step；零warmup首更新peak，单更新不同peak/min拒绝。配置显式选择策略并绑定实际pack-derived horizon，不自动clamp；checkpoint保存schedule/horizon/warmup/min身份和counter，恢复时验证并写回实际optimizer group LR。拒绝NaN/Inf/boolean等非法optimizer字段。未改pretrain或TorchTitan安装。",
-      "validation": "原stock16-step标量CPU实测完整记录；修复后真实候选global128/16steps与假设warmup1上实际native scalar AdamW首2e-5/末2e-6。原模板warmup20用于16updates仍启动前拒绝，未替用户静默缩短。真实AdamW中断/恢复参数与moment精确相同、当前双Gloo-rank native DCP optimizer/LR/cursor/RNG next update delta0；54项定向包含于369项/3subtests，不夸为GPU或模型质量资格。",
-      "reusable_rule": "明确LR在optimizer更新前使用还是更新后记录，比较每次真正使用的值与warmup/首衰减/最后端点；horizon由实际完整数据更新数推导。断点续训同时校验策略身份、counter、实际optimizer LR和参数下一更新；保留upstream默认与项目显式政策的区别。",
       "evidence": [
         "sft/backends/torchtitan/yuformer_sft_ext/lr.py",
         "sft/configs/sft_torchtitan_candidate_v1.json",
@@ -1764,8 +1769,16 @@
         "report/metrics/posttrain_sft_stock_lr_endpoint_20261207_v1.json",
         "report/metrics/posttrain_sft_fixed_geometry_lr_replay_20261207_v1.json",
         "report/metrics/sft_native_distributed_cpu_20261207_v3.json"
-      ]
+      ],
+      "id": "P067",
+      "reusable_rule": "明确LR在optimizer更新前使用还是更新后记录，比较每次真正使用的值与warmup/首衰减/最后端点；horizon由实际完整数据更新数推导。断点续训同时校验策略身份、counter、实际optimizer LR和参数下一更新；保留upstream默认与项目显式政策的区别。",
+      "root_cause": "min_lr_factor是stock调度下限，不自动等于有限离线数据最后一次实际optimizer更新的LR。只看scheduler事后state/日志或恢复last_epoch，不能证明实际首/末更新、warmup/decay边界与optimizer group LR符合意图。",
+      "stage": "sft_actual_lr_and_resume_contract",
+      "status": "EXPLICIT_ACTUAL_UPDATE_SFT_POLICY_CURRENT_CORE369_NATIVE_RESUME_VERIFIED",
+      "symptom": "16-update/warmup1诊断按原SFT构造stock TorchTitan cosine：首更新2e-5，末次真实更新2.1966715933957493e-6（factor .10983358），随后未被使用的下一LR才为2e-6。此为stock有意设置virtual extra step的语义，不能称upstream算法本身错误；短阶段原配置没有显式声明采用哪种执行端点政策。",
+      "title": "短SFT阶段没有显式区分实际末次更新与虚拟末步LR",
+      "validation": "原stock16-step标量CPU实测完整记录；修复后真实候选global128/16steps与假设warmup1上实际native scalar AdamW首2e-5/末2e-6。原模板warmup20用于16updates仍启动前拒绝，未替用户静默缩短。真实AdamW中断/恢复参数与moment精确相同、当前双Gloo-rank native DCP optimizer/LR/cursor/RNG next update delta0；54项定向包含于369项/3subtests，不夸为GPU或模型质量资格。"
     }
   ],
-  "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."
+  "schema_version": 1
 }
