@@ -6779,11 +6779,11 @@
       "sft/tests",
       "rl/tests",
       "--basetemp",
-      "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261206-v26/pytest"
+      "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261207-v27/pytest"
     ],
-    "duration_seconds": 85.64,
-    "passed": 319,
-    "qualification_sha256": "36778acd3edfc1b243adb8096ce6b199e5360f3e13997995aa77c0208d5f9623",
+    "duration_seconds": 87.73,
+    "passed": 369,
+    "qualification_sha256": "165b927fd143c36543ef3274f5d32f70cddcce9225594d8f6f30ca787110c3b4",
     "warnings": [
       "CPU-only mechanisms; full-size GPU/FSDP/NCCL/RPC/long-duration and capability qualification remain pending.",
       "Original P034 cause is still unknown; new diagnostic preservation does not explain the historical event."
@@ -7977,7 +7977,7 @@
   },
   "current_report_and_maintenance_controls": {
     "actual_tests_run": 10,
-    "checked_at": "2026-12-06T23:00:44.979017+00:00",
+    "checked_at": "2026-12-07T01:36:47.542043+00:00",
     "command": [
       "/opt/yuformer-torchtitan/bin/python",
       "-m",
@@ -7986,31 +7986,237 @@
       "tools.tests.test_report_export",
       "tools.tests.test_repository_maintenance"
     ],
-    "duration_seconds": 0.20940809324383736,
-    "invalidated_prior_receipt": "data/posttrain/qualifications/pilot-report-controls-20261206-v1.json",
+    "duration_seconds": 0.41516536101698875,
     "memory_admission": {
       "admitted": true,
-      "clean_inactive_file_bytes": 183680954368,
+      "clean_inactive_file_bytes": 180740780032,
       "conservative_reclaim_credit_bytes": 17179869184,
-      "effective_headroom_bytes": 37851320320,
+      "effective_headroom_bytes": 37084463104,
       "limit_bytes": 1949999996928,
-      "raw_headroom_bytes": 20671451136,
+      "raw_headroom_bytes": 19904593920,
       "under_oom": false,
-      "usage_bytes": 1929328545792,
+      "usage_bytes": 1930095403008,
       "version": 1
     },
     "passed": 10,
     "returncode": 0,
-    "scope": "Actual explicit unittest discovery7 report/compile+3 maintenance. Current exporters add P065 recovery/v19 receipts and enforce current report source pins. Previous v2 actual10 belongs to preceding generator version, not cumulative. Original v1 claimed10/actual7 invalid. No model/GPU/core or large inputs.",
+    "scope": "Actual7 report/dual-exporter compile+3 maintenance guards with explicit unittest loader. Current generators expose core369/new SFT LR/geometry/fresh native proofs and old five unchanged RL source experiments. Both implementations imported by tests pinned including maintainer; staged audit implementation pinned and separately executed at publication. Old10 versions not cumulative; original v1 claimed10/actual7 stays invalid. No model/GPU/large data or new PT review.",
     "source_pins": {
-      "tools/export_posttrain_progress.py": "2e3e2212f6084d922c0d511a0bba4257bca1997dd5d2b7b06f8a96dfb3fe1156",
-      "tools/export_pretrain_report.py": "5213ebfa6cd67c0b25503adf59ffc1e45c01d2c1400c03769463de469541ce95",
+      "tools/audit_repository.py": "c3a59406ff69c874abf67e68011a9e26ff8cdb91547cc60308d6713ef66f15c1",
+      "tools/export_posttrain_progress.py": "7c8f58239c0b91796c9daa92d734710033471b8536206c2b790ac9ab193ecf9c",
+      "tools/export_pretrain_report.py": "900a39b7f1d1cb9261ae2c1ecd9d86f58e13a5dce8d63d7db8ca914afb8a3772",
+      "tools/maintain_pretrain_repository.py": "a0895b2bca8e1f8f409db34fd2c142e8c7acf54b17c06d22c0dc01f4eabdb946",
       "tools/tests/test_report_export.py": "954b870292f23a2e1b952fb638557682a822ecf7c9cbf8a14789c84ac9934bb7",
       "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
     },
-    "status": "PASS_ACTUAL_DISCOVERED_REPORT_AND_MAINTENANCE_CONTROLS",
-    "stderr": "test_attention_remains_visible_and_frozen_inputs_unchanged (tools.tests.test_report_export.ExportTests.test_attention_remains_visible_and_frozen_inputs_unchanged) ... ok\ntest_both_report_exporters_compile (tools.tests.test_report_export.ExportTests.test_both_report_exporters_compile) ... ok\ntest_different_attempt_cannot_publish (tools.tests.test_report_export.ExportTests.test_different_attempt_cannot_publish) ... ok\ntest_missing_domain_rejected (tools.tests.test_report_export.ExportTests.test_missing_domain_rejected) ... ok\ntest_nonfinite_and_inconsistent_aggregate_rejected (tools.tests.test_report_export.ExportTests.test_nonfinite_and_inconsistent_aggregate_rejected) ... ok\ntest_recent_rebound_visible_despite_improvement_over_window_start (tools.tests.test_report_export.ExportTests.test_recent_rebound_visible_despite_improvement_over_window_start) ... ok\ntest_wrong_metric_step_rejected (tools.tests.test_report_export.ExportTests.test_wrong_metric_step_rejected) ... ok\ntest_attention_cannot_publish_without_current_analysis (tools.tests.test_repository_maintenance.PublicationGuards.test_attention_cannot_publish_without_current_analysis) ... ok\ntest_unexpected_source_frozen_path_and_symlink_escape_rejected (tools.tests.test_repository_maintenance.PublicationGuards.test_unexpected_source_frozen_path_and_symlink_escape_rejected) ... ok\ntest_unrecognized_failure_is_not_an_observation (tools.tests.test_repository_maintenance.PublicationGuards.test_unrecognized_failure_is_not_an_observation) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.046s\n\nOK\n",
+    "status": "PASS_CURRENT_REPORT_AND_MAINTENANCE_ACTUAL_DISCOVERY",
+    "stderr": "test_attention_remains_visible_and_frozen_inputs_unchanged (tools.tests.test_report_export.ExportTests.test_attention_remains_visible_and_frozen_inputs_unchanged) ... ok\ntest_both_report_exporters_compile (tools.tests.test_report_export.ExportTests.test_both_report_exporters_compile) ... ok\ntest_different_attempt_cannot_publish (tools.tests.test_report_export.ExportTests.test_different_attempt_cannot_publish) ... ok\ntest_missing_domain_rejected (tools.tests.test_report_export.ExportTests.test_missing_domain_rejected) ... ok\ntest_nonfinite_and_inconsistent_aggregate_rejected (tools.tests.test_report_export.ExportTests.test_nonfinite_and_inconsistent_aggregate_rejected) ... ok\ntest_recent_rebound_visible_despite_improvement_over_window_start (tools.tests.test_report_export.ExportTests.test_recent_rebound_visible_despite_improvement_over_window_start) ... ok\ntest_wrong_metric_step_rejected (tools.tests.test_report_export.ExportTests.test_wrong_metric_step_rejected) ... ok\ntest_attention_cannot_publish_without_current_analysis (tools.tests.test_repository_maintenance.PublicationGuards.test_attention_cannot_publish_without_current_analysis) ... ok\ntest_unexpected_source_frozen_path_and_symlink_escape_rejected (tools.tests.test_repository_maintenance.PublicationGuards.test_unexpected_source_frozen_path_and_symlink_escape_rejected) ... ok\ntest_unrecognized_failure_is_not_an_observation (tools.tests.test_repository_maintenance.PublicationGuards.test_unrecognized_failure_is_not_an_observation) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.104s\n\nOK\n",
     "stdout": ""
+  },
+  "current_rl_closures_after_sft_only_update": {
+    "actual_benchmark_artifact_sha256": "6345820f45d279976180d3c499d0bd6b8f201b70a670eadb3ef0ea3316f63a70",
+    "actual_benchmark_child_exitcode": 0,
+    "actual_benchmark_stdout_sha256": "a2f80d5fef3869ab1dbaf30b44008a5a3d1c99ab5e6f222413badef144065bc8",
+    "artifact_filename": "benchmark_status.json",
+    "artifact_output_kind": "directory",
+    "checked_at": "2026-12-07T01:26:31.864746+00:00",
+    "collector_controls_sha256": "d3f4819032d47ccefeb47937025c8f35b331c55ba4cddbebcd088b7454422eb3",
+    "current_native_actor_refreshed_from_main_not_rerun_separately": true,
+    "exact_terminal_status_preserved": "MEASURED_CPU_GROUP_PREFILL_REUSE_NOT_GPU_OR_RUNTIME_RELEASE",
+    "original_controller_exitcode": 1,
+    "original_controller_sha256": "1a75c252b0029e3fb5c9ba3154ae599f28c8e8d225e5d7702ff5fa7a0c28419a",
+    "other_five_auxiliary_measurements_source_rechecked_not_rerun": true,
+    "prior_collection_receipt_sha256": "40c78f23bb2354b296445feea540253c825df3900b88222dabf12e3553ce0bad",
+    "proofs": {
+      "group-prefill-reuse-benchmark-20261206-v2.json": {
+        "path": "data/posttrain/qualifications/group-prefill-reuse-benchmark-20261206-v2.json",
+        "sha256": "34db46e0071ee0b3fc59f948c50366410ff7f4bff38cecb1fbef027bb7ee864a",
+        "status": "MEASURED_CPU_GROUP_PREFILL_REUSE_NOT_GPU_OR_RUNTIME_RELEASE"
+      },
+      "native-rl-actor-two-rank-20261207-v3.json": {
+        "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/native-rl-actor-two-rank-20261207-v3.json",
+        "sha256": "00573a7be296d6169a168c97a86d06084862c75e06e41f7fbfaccbee807d1096",
+        "status": "PASS_NATIVE_RL_ACTOR_TWO_RANK_CPU_ONLY"
+      },
+      "native-rl-online-20261206-v3.json": {
+        "path": "data/posttrain/qualifications/native-rl-online-20261206-v3.json",
+        "sha256": "c84493ed8a9576719029463666c2f289adfd8ddaa62e62ad1686720a98a25eb9",
+        "status": "PASS_NATIVE_KEY_CPU_JOURNALED_ONLINE_RESTART_NOT_GPU_RELEASE"
+      },
+      "rl-durable-online-20261206-v4.json": {
+        "path": "data/posttrain/qualifications/rl-durable-online-20261206-v4.json",
+        "sha256": "3b5cb32fa05926b640f70626fbe58867c141b8213b21fa101db809bd92f5a87b",
+        "status": "PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE"
+      },
+      "rl-durable-online-unit-controls-20261206-v4.json": {
+        "path": "data/posttrain/qualifications/rl-durable-online-unit-controls-20261206-v4.json",
+        "sha256": "11b4fa708de88d26a57d1c2daab95cb57a17268d1ae7f423fd441a52f0a7e1c9",
+        "status": "PASS_DURABLE_CPU_ONLINE_UNIT_CONTROLS"
+      },
+      "rl-durable-zero-infra-20261206-v4.json": {
+        "path": "data/posttrain/qualifications/rl-durable-zero-infra-20261206-v4.json",
+        "sha256": "578babcde5cc44910e389857eaa2766bc928565375f089d14cda61e866dc50b4",
+        "status": "PASS_CPU_DIRECTED_ZERO_VARIANCE_RECOVERY_AND_VERIFIER_INFRA_CONTROLS_NOT_GPU_RELEASE"
+      }
+    },
+    "qualifying_full_suite_sha256": "165b927fd143c36543ef3274f5d32f70cddcce9225594d8f6f30ca787110c3b4",
+    "qualifying_full_suite_tests": 369,
+    "scope": "New current actor2CPU-rank artifact from actual core369; other five already completed native-online/durability/unit/prefill artifacts reused only after current declared dependency SHA verification. No repeats of SIGKILL/prefill experiments, old checked_at and actual measurements retained. Original collector outer1/benchmark child0 remain historical facts; SFT-only backend edits do not change those five declared dependency sets. No GPU/full-size/capability/old P034 causal release.",
+    "source_pins": {
+      "/opt/yuformer-build/collect_completed_rl_closures_20261206_v2.py": "58fece54aceed8b1afa7cd9496f93d532ecb9f5d834f93f2ecb29103643dd0cd",
+      "tools/collect_cpu_stage_result.py": "03ae6eae052f1237a9188c18ba9076b7cd2763c947ea0aff0ccf10b3d4724d31"
+    },
+    "status": "CURRENT_RL_SOURCE_CLOSURES_REVALIDATED_AFTER_SFT_ONLY_FIX_NATIVE_ACTOR_FROM_ACTUAL_CORE369"
+  },
+  "current_sft_real_candidate_geometry_lr_replay": {
+    "accepted_demonstration_global_batch": 128,
+    "accepted_demonstration_steps": 16,
+    "actual_manifest_sha256": "3d5dff3d6583056154c502dd89f09380ada4fee5324caa3503f26a26c0d7ca43",
+    "actual_used_lr_trace": [
+      {
+        "actual_update": 1,
+        "optimizer_lr_used": 2e-05
+      },
+      {
+        "actual_update": 2,
+        "optimizer_lr_used": 1.9803328406604252e-05
+      },
+      {
+        "actual_update": 3,
+        "optimizer_lr_used": 1.922190911878341e-05
+      },
+      {
+        "actual_update": 4,
+        "optimizer_lr_used": 1.8281152949374527e-05
+      },
+      {
+        "actual_update": 5,
+        "optimizer_lr_used": 1.7022175457229726e-05
+      },
+      {
+        "actual_update": 6,
+        "optimizer_lr_used": 1.55e-05
+      },
+      {
+        "actual_update": 7,
+        "optimizer_lr_used": 1.3781152949374527e-05
+      },
+      {
+        "actual_update": 8,
+        "optimizer_lr_used": 1.1940756169408882e-05
+      },
+      {
+        "actual_update": 9,
+        "optimizer_lr_used": 1.005924383059112e-05
+      },
+      {
+        "actual_update": 10,
+        "optimizer_lr_used": 8.218847050625476e-06
+      },
+      {
+        "actual_update": 11,
+        "optimizer_lr_used": 6.500000000000003e-06
+      },
+      {
+        "actual_update": 12,
+        "optimizer_lr_used": 4.977824542770279e-06
+      },
+      {
+        "actual_update": 13,
+        "optimizer_lr_used": 3.7188470506254746e-06
+      },
+      {
+        "actual_update": 14,
+        "optimizer_lr_used": 2.778090881216592e-06
+      },
+      {
+        "actual_update": 15,
+        "optimizer_lr_used": 2.1966715933957493e-06
+      },
+      {
+        "actual_update": 16,
+        "optimizer_lr_used": 2.0000000000000003e-06
+      }
+    ],
+    "checked_at": "2026-12-07T01:21:34.382998+00:00",
+    "demonstration_warmup_steps": 1,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 180343238656,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 37647339520,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 20467470336,
+      "under_oom": false,
+      "usage_bytes": 1929532526592,
+      "version": 1
+    },
+    "original_negative_proof_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/sft-padding-geometry-negative-20261207-v1.json",
+    "original_negative_proof_sha256": "0267848eeddc3e8cbc3ccec5840aa53084a03a405bd7d3ac9c9bbd68749e8832",
+    "post_final_lr": 2.0000000000000003e-06,
+    "rejected_global32_padding_contract_reason": "SFT contains a wholly padding optimizer update; repack for the actual global batch",
+    "rejected_warmup20_actual16_updates_reason": "invalid SFT step/warmup budget",
+    "scheduler_checkpoint_state": {
+      "last_epoch": 16,
+      "sft_lr_schedule": {
+        "min_lr_factor": 0.1,
+        "schedule": "sft-actual-update-warmup-cosine-v1",
+        "total_steps": 16,
+        "warmup_steps": 1
+      }
+    },
+    "scope": "Replays old real natural32K metadata with tiny qualification-only model capacity config. New builder rejects actual whole-padding global32 tail before loading data/model, preserves existing warmup20>=16 fail-fast, and explicit hypothetical warmup1/global128 gives native scalar AdamW first2e-5/final2e-6 exactly. No LLM forward, production hyperparameter approval, GPU/full-size/eight-rank training or active PT changes. Full original target bytes were checked in old negative; not reread by this replay.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "548cc4e50995e850db2e2731bcb7db3cf8400d3c7e4754a9dfc1f07ee58a8288",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13"
+    },
+    "status": "PASS_REAL_CANDIDATE_PADDING_REJECTION_WARMUP_BUDGET_AND_EXECUTED_LR_ENDPOINTS_CPU_ONLY"
+  },
+  "current_sft_update_geometry_lr_controls": {
+    "checked_at": "2026-12-07T01:18:07.847742+00:00",
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "--tb=short",
+      "sft/tests/test_torchtitan_sft_candidate.py",
+      "sft/tests/test_lr_contract.py",
+      "--basetemp",
+      "/opt/yuformer-posttrain-scratch/sft-geometry-lr-targeted-20261207-v2"
+    ],
+    "log_sha256": "097005b72c800ca98897cc0d8550e612cf041b4713077d53fe7c8dfe08f61ed3",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 180245266432,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 37788925952,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 20609056768,
+      "under_oom": false,
+      "usage_bytes": 1929390940160,
+      "version": 1
+    },
+    "output": "......................................................                                                                                                                   [100%]\n=============================================================================== warnings summary ===============================================================================\ntests/test_lr_contract.py::test_real_optimizer_state_and_next_lr_resume_exactly\n  /opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:461: UserWarning: To get the last learning rate computed by the scheduler, please use `get_last_lr()`.\n    _warn_get_lr_called_within_step(self)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n54 passed, 1 warning in 14.76s\n",
+    "passed": 54,
+    "process_wall_seconds": 16.774486891925335,
+    "returncode": 0,
+    "sampled_maximum_pytest_tree_rss_bytes": 2784587776,
+    "scope": "Actual pytest-discovered targeted controls, includes existing twoCPU-rank native SFT resume plus new padding/typed geometry and actual-update LR endpoint/identity/real AdamW continuation tests. Not additive to a later whole suite; old core319 belongs to preceding builder. No GPU/full-size or production recipe.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "548cc4e50995e850db2e2731bcb7db3cf8400d3c7e4754a9dfc1f07ee58a8288",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/sft_torchtitan_candidate_v1.json": "dc9e74b0218a5ab2bda33e793887b70dc97c340ac0176f4b7e01a0201330a520",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/qualify_distributed_sft_cpu.py": "f7e68351b273e8c38074ca98cf4fcea7640439809710508a15536a892f87c79c",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/tests/test_lr_contract.py": "05cb2201d597627a01c2a0c6c1b13df34c4760866de947b05b491822932a0001",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/tests/test_torchtitan_sft_candidate.py": "07e0c7b1f617ceeaa68f5f5607d66523a1d0a37ded640b0414efba41e5db8b5f",
+      "/opt/yuformer-build/qualify_sft_geometry_lr_targeted_20261207_v2.py": "0ad94d4335d05b13ccf84b9035be138b819d8420227f0cc9254bf80d1640e26d"
+    },
+    "status": "PASS_CURRENT_SFT_GEOMETRY_LR_TARGETED_CPU_CONTROLS"
   },
   "expanded_candidate_contract_audit": {
     "assistant_targets": {
@@ -37839,7 +38045,12 @@
     "updated_at": "2026-12-04T14:11:53.556128+00:00"
   },
   "native_distributed_sft_cpu": {
-    "checked_at": "2026-12-04T11:02:51.214973+00:00",
+    "actual_report_sha256": "38ce8395a10734db8b816d4f34017fb57fe2eeab9ab27ee70e814c8362cc7546",
+    "checked_at": "2026-12-07T01:22:01.805048+00:00",
+    "collected_at": "2026-12-07T01:26:31.810909+00:00",
+    "qualification_report_origin": "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261207-v27/pytest/test_two_real_cpu_ranks_native0/qualification/qualification.json",
+    "qualifying_full_suite_sha256": "165b927fd143c36543ef3274f5d32f70cddcce9225594d8f6f30ca787110c3b4",
+    "qualifying_full_suite_tests": 369,
     "ranks": [
       {
         "lr_scheduler_and_actual_optimizer_lr_restored": true,
@@ -37862,42 +38073,15 @@
         "torch_python_numpy_rng_exact": true
       }
     ],
-    "runtime_identity": "50a591f588ce79a27c37b349b8f1cd9b634a21014b2efa8205cd5e8ce02f9257",
-    "scope": "Two real CPU processes, actual SFTTitanModel/packed loader, unequal assistant masks, DDP global-token normalization, durable synchronous native DCP with AdamW/actual TorchTitan LR scheduler/control/data/per-rank RNG and exact next update. Not FSDP2/NCCL, GPU async save or SIGKILL qualification.",
-    "status": "PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME"
-  },
-  "native_rl_actor_two_rank_cpu": {
-    "actual_report_sha256": "2358b28255d33e817f7e603fe34326b110ce25354daa8dd170cbd30f8321b069",
-    "checked_at": "2026-12-06T20:31:47.243436+00:00",
-    "gradient_reduction": "DDP_MEAN",
-    "qualification_report_origin": "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261206-v26/pytest/test_two_actual_cpu_ranks_acti0/qualification/qualification.json",
-    "qualifying_full_suite_sha256": "36778acd3edfc1b243adb8096ce6b199e5360f3e13997995aa77c0208d5f9623",
-    "ranks": [
-      {
-        "accumulation_max_parameter_delta": 4.6030618250370026e-07,
-        "adam_exact": true,
-        "all_zero_did_not_step": true,
-        "dcp_next_update_parameter_delta": 0.0,
-        "rank": 0,
-        "restored_updated_action_tokens": 11,
-        "restored_updates": 2,
-        "serial_max_parameter_delta": 3.725290298461914e-09
-      },
-      {
-        "accumulation_max_parameter_delta": 4.6030618250370026e-07,
-        "adam_exact": true,
-        "all_zero_did_not_step": true,
-        "dcp_next_update_parameter_delta": 0.0,
-        "rank": 1,
-        "restored_updated_action_tokens": 11,
-        "restored_updates": 2,
-        "serial_max_parameter_delta": 3.725290298461914e-09
-      }
-    ],
-    "scope": "Actual current main319 CPU suite native2-rank Gloo/DDP/DCP report, not a new repeat. Tiny FP32 CPU only, no GPU/FSDP2/NCCL/RPC qualification.",
+    "runtime_identity": "ac1787ca2152d014c0bb9cfe02f4e5ebc6f2355e9e9721bfc2337bade2872418",
+    "scope": "Actual artifact from current full369 CPU suite, not an extra repeat. Tiny FP32 twoCPU-rank Gloo/DDP/native synchronous DCP, full optimizer/LR/data/RNG continuation. SFT uses explicit actual-update LR policy; no GPU/full-size/BF16/FSDP2/NCCL or async native checkpoint qualification.",
     "source_pins": {
       "/opt/yuformer-build/qualify_core_after_pack_origin_20261206_v26.py": "c175861a90f7558a3487be78eb2d0a39f6156a4c58536eeac70398c93b2984e4",
+      "/opt/yuformer-build/qualify_core_sft_geometry_lr_20261207_v27.py": "0c1c0b54479719cfc98795ef4600d2dcf5f7627a6288cd6d2a4826a408098b2d",
+      "/opt/yuformer-build/replay_fixed_sft_geometry_lr_20261207_v1.py": "ceef3e48f64d7b3daec11cce0f14726b89ce1c6da2d6091d66eb3580cda3cd3d",
       "data/posttrain/qualifications/posttrain-cpu-tests-20261205-v25.json": "400127d83fea7cfb7e2690654553d5852612deff7735c5693548183ec18cd51e",
+      "data/posttrain/qualifications/posttrain-cpu-tests-20261206-v26.json": "36778acd3edfc1b243adb8096ce6b199e5360f3e13997995aa77c0208d5f9623",
+      "data/posttrain/qualifications/sft-geometry-lr-controls-20261207-v2.json": "8c792170d1d2f43f78a62142c61331e82aed659af6c2991d2997b738e39a55ef",
       "data/posttrain/qualifications/verifier-failure-evidence-controls-20261206-v2.json": "39ebaab21ad68fc4d00e72f73bbe479a13a16f9063d9b3f933c07bc5a59af086",
       "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
       "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
@@ -37953,12 +38137,14 @@
       "rl/tests/test_verifier_failure_evidence.py": "3776bda9bfb5df2297454a805a4b6f0abbb635874b2740e85fa894ea6f701507",
       "rl/tests/test_verifiers.py": "7a1f38a9635efc9e90849a841e06d3fdefd093a0e8eeadcfe0fea9c495d4d3b0",
       "sft/backends/torchtitan/yuformer_sft_ext/__init__.py": "deafa003f474a34614a3f4142de7066ab423afbf67228de6f9b87c06f4d19478",
-      "sft/backends/torchtitan/yuformer_sft_ext/config.py": "e9418e1e81f6522520c08f83f225839b54ff0e0cbfd2f389b842712c03afba92",
+      "sft/backends/torchtitan/yuformer_sft_ext/config.py": "548cc4e50995e850db2e2731bcb7db3cf8400d3c7e4754a9dfc1f07ee58a8288",
       "sft/backends/torchtitan/yuformer_sft_ext/data.py": "57a789a813a839b110c86210b164948cd4e77ada8443243bfe006d2cbf7cef68",
+      "sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13",
       "sft/backends/torchtitan/yuformer_sft_ext/model.py": "8616ffd852a42b22bb0da6e253be943cb4cce02f8502cca32b8b0f0ae81baa2e",
       "sft/backends/torchtitan/yuformer_sft_ext/runtime.py": "31a6a2245d6123b746a7015d2bd0f1e239a3295cdfece589029b1cbc33183e22",
       "sft/backends/torchtitan/yuformer_sft_ext/validation.py": "c638c79acb0d9d31d25dfd397d94bc77182c8a05cd36b0ea685bed62d26db7fc",
       "sft/configs/posttrain_science_content_review_v1.json": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d",
+      "sft/configs/sft_torchtitan_candidate_v1.json": "dc9e74b0218a5ab2bda33e793887b70dc97c340ac0176f4b7e01a0201330a520",
       "sft/scripts/audit_curated_candidates.py": "e7f88d4308e8426eb485ba2b914adf680d171aeb46d8ee0443398850122c7090",
       "sft/scripts/audit_dataset.py": "96ae60be6fe0742b056cf8166f2a266538a71be19c3e4f58af28449d61767b78",
       "sft/scripts/build_question_reservations.py": "673a79c6752e7975d0279d9a42fa733563adf91cde426e64853529971357c23b",
@@ -38007,6 +38193,7 @@
       "sft/tests/test_governance.py": "1eb7b653a0bc2ffbf13ceffcf35499a74ac801d78f8f74eb1089bff780f278ab",
       "sft/tests/test_infinity_adapter.py": "141d58ceafcac61cc299b54fa834334062dad62da9059c62a71d603df075a11e",
       "sft/tests/test_longwriter_adapter.py": "1c082fb9d8e7ea15e2fe96e594513b87b0777195c09b07717988ba0d084b30f2",
+      "sft/tests/test_lr_contract.py": "05cb2201d597627a01c2a0c6c1b13df34c4760866de947b05b491822932a0001",
       "sft/tests/test_offline_dataset.py": "9d64da5b6062477a96f281ccf9fc6d3b7bfb900b1d682d015d6a2a91719909ec",
       "sft/tests/test_packed_attention.py": "74ea4d5910a0475958fb768c2ed52015cedeb39242f4870b4bdd4cf632436c72",
       "sft/tests/test_packing.py": "063546b01db09fe27cfa269d2c7cfeb35aa09d642963bca532d6038f4e818b7c",
@@ -38017,7 +38204,174 @@
       "sft/tests/test_science_resume_prefix.py": "ca6bf2d3c0ddd14913e443c84d9679ebc58940c48baa4bf823cbf51d05a6c226",
       "sft/tests/test_source_download_auth.py": "1b7b77e18cf2f95512efaf116aca9438cf3bd7a91f2c4cc3c770ac99f243c87f",
       "sft/tests/test_streaming_sources.py": "0fbbb0f408122d25f8db9b614ce4e917c51edee8600c6b5b7c367d7d6d4d0184",
-      "sft/tests/test_torchtitan_sft_candidate.py": "e344b94fdefc09e5b2b54250620b4725c4ec44cb97ffb6af1953064d415ca209",
+      "sft/tests/test_torchtitan_sft_candidate.py": "07e0c7b1f617ceeaa68f5f5607d66523a1d0a37ded640b0414efba41e5db8b5f",
+      "sft/tests/test_training.py": "86e5d9f061c2a0cf0888425f4b28231f8df54f47fd90fcd7b9eb6784be369f72",
+      "tools/qualify_native_rl_online.py": "59c578a30749084eab84123325c822604cddf6c378833b0bf829dac7dbd24d62",
+      "tools/qualify_rl_durable_delivery.py": "39b6fb276ff1d0f8ca6ed032661b232eb11c041d917b37a91666f4a9e3a149d9"
+    },
+    "status": "PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME"
+  },
+  "native_rl_actor_two_rank_cpu": {
+    "actual_report_sha256": "7c8f423be68f1f26d71b13627d62f29f2c977d194dc9247c507ea1854060bcae",
+    "checked_at": "2026-12-07T01:22:52.424505+00:00",
+    "collected_at": "2026-12-07T01:26:31.834863+00:00",
+    "gradient_reduction": "DDP_MEAN",
+    "qualification_report_origin": "/opt/yuformer-posttrain-scratch/posttrain-cpu-tests-20261207-v27/pytest/test_two_actual_cpu_ranks_acti0/qualification/qualification.json",
+    "qualifying_full_suite_sha256": "165b927fd143c36543ef3274f5d32f70cddcce9225594d8f6f30ca787110c3b4",
+    "qualifying_full_suite_tests": 369,
+    "ranks": [
+      {
+        "accumulation_max_parameter_delta": 4.6030618250370026e-07,
+        "adam_exact": true,
+        "all_zero_did_not_step": true,
+        "dcp_next_update_parameter_delta": 0.0,
+        "rank": 0,
+        "restored_updated_action_tokens": 11,
+        "restored_updates": 2,
+        "serial_max_parameter_delta": 3.725290298461914e-09
+      },
+      {
+        "accumulation_max_parameter_delta": 4.6030618250370026e-07,
+        "adam_exact": true,
+        "all_zero_did_not_step": true,
+        "dcp_next_update_parameter_delta": 0.0,
+        "rank": 1,
+        "restored_updated_action_tokens": 11,
+        "restored_updates": 2,
+        "serial_max_parameter_delta": 3.725290298461914e-09
+      }
+    ],
+    "scope": "Actual artifact from current full369 CPU suite, not an extra repeat. Tiny FP32 twoCPU-rank Gloo/DDP/native synchronous DCP, full optimizer/LR/data/RNG continuation. SFT uses explicit actual-update LR policy; no GPU/full-size/BF16/FSDP2/NCCL or async native checkpoint qualification.",
+    "source_pins": {
+      "/opt/yuformer-build/qualify_core_after_pack_origin_20261206_v26.py": "c175861a90f7558a3487be78eb2d0a39f6156a4c58536eeac70398c93b2984e4",
+      "/opt/yuformer-build/qualify_core_sft_geometry_lr_20261207_v27.py": "0c1c0b54479719cfc98795ef4600d2dcf5f7627a6288cd6d2a4826a408098b2d",
+      "/opt/yuformer-build/replay_fixed_sft_geometry_lr_20261207_v1.py": "ceef3e48f64d7b3daec11cce0f14726b89ce1c6da2d6091d66eb3580cda3cd3d",
+      "data/posttrain/qualifications/posttrain-cpu-tests-20261205-v25.json": "400127d83fea7cfb7e2690654553d5852612deff7735c5693548183ec18cd51e",
+      "data/posttrain/qualifications/posttrain-cpu-tests-20261206-v26.json": "36778acd3edfc1b243adb8096ce6b199e5360f3e13997995aa77c0208d5f9623",
+      "data/posttrain/qualifications/sft-geometry-lr-controls-20261207-v2.json": "8c792170d1d2f43f78a62142c61331e82aed659af6c2991d2997b738e39a55ef",
+      "data/posttrain/qualifications/verifier-failure-evidence-controls-20261206-v2.json": "39ebaab21ad68fc4d00e72f73bbe479a13a16f9063d9b3f933c07bc5a59af086",
+      "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+      "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+      "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+      "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+      "pretrain/backends/torchtitan/yuformer_ext/__init__.py": "3aec1c582c2472f6f28a25f2653e8c114d905ca653c9ce189c7469fcce9ae8e1",
+      "pretrain/backends/torchtitan/yuformer_ext/block_permutation.py": "e7dc1b5a52d886bea0d45f89bcb60f0a6d25a84b9ad7770d8c4880ee38a27389",
+      "pretrain/backends/torchtitan/yuformer_ext/checkpoint.py": "f2bba2765b97015a1f971588915b9aca0ccba275bffcd23b74e4fb8f92d18101",
+      "pretrain/backends/torchtitan/yuformer_ext/config_registry.py": "28a21c4ae8c8cac7c4455122d47969369b8c48e7934023cf4db995389aefd6e5",
+      "pretrain/backends/torchtitan/yuformer_ext/data.py": "10c0b052b7010eab808c8a351e9e09a24589fc8456ee39cc891e79b6eb92cfb0",
+      "pretrain/backends/torchtitan/yuformer_ext/metrics.py": "fec8133f078cfc6b823db5423d7208ae8e8738bb8e1151ecfc38e52cb8fbd3df",
+      "pretrain/backends/torchtitan/yuformer_ext/model.py": "89ff67e34fc5bd9f89568ec2ea23bbd748d493cd82b6920b14e051cf9a22d83d",
+      "pretrain/backends/torchtitan/yuformer_ext/optim.py": "8ce0fb51f3238683ac5a4f57c70c67c6d0b194abf9084d3efdcb9027c10f98d0",
+      "pretrain/backends/torchtitan/yuformer_ext/parallelize.py": "00f29ab04bb880db76d8b2e340bf0189176d9226be07718335f3eacd23727d1d",
+      "pretrain/backends/torchtitan/yuformer_ext/runtime.py": "40b3ff8d6c5d7914fa261694955f684e17ec4fc636e309a5fbf236f5d1ef8073",
+      "pretrain/backends/torchtitan/yuformer_ext/stream_math.py": "920b23d7d6b9788e084c90a0058d89369dc9e3737cc574c3dfeb04c444842cf5",
+      "pretrain/backends/torchtitan/yuformer_ext/validation.py": "837b3134dc34e11407ec103b077289717f2fdfa2f90b66d13de22d8d638ab495",
+      "rl/backends/torchtitan/yuformer_rl_ext/__init__.py": "c951e5773349900c03ae4a0e7c6ed5525298c28af4fe793fde54c47fbd1a729d",
+      "rl/backends/torchtitan/yuformer_rl_ext/actor.py": "76139d9db8cae714568fd1374513ba51d3f69ef78be73fad4c7133256e9d66b7",
+      "rl/backends/torchtitan/yuformer_rl_ext/online_cpu.py": "d907a530464185270d0c68b3db5908adb242b9b3aacf5c9d25e11191aa1e6a1f",
+      "rl/configs/native_online_cpu_tiny.yaml": "38902edc796566a7cd63c8aa9f99966baede0e68d0d9cac4b2b69cba3ca89dbf",
+      "rl/experiments/group_prefill_reuse_v1.py": "6d1c403047cd1b148becadf1018e70fbba2447f2b047fb0884517099d5b75fd4",
+      "rl/scripts/audit_rollouts.py": "f2f1069681dd15be058d680c3f25c5b6679e286c4cf0d1dacced3739f6e23fc4",
+      "rl/scripts/durable_cpu_online.py": "495a0e59926e8fcb29e2696128bf3422edaabd08f227b2484c5a687554c46a5a",
+      "rl/scripts/prepare_code_rewards.py": "0f9fc7de34644533f53fd09f008ab1570d79a507db6621f394a86b249367d5f2",
+      "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+      "rl/scripts/qualify_torchtitan_actor_cpu.py": "0a5befe801b6602d25fa21f31166e830885ea43c22dae8016f6983c81dee1192",
+      "rl/scripts/run_cpu_async_grpo_smoke.py": "0e297ec3cbabc15459f383ad152545a0bdbf71fe4ff4b1808f298019a6b344f3",
+      "rl/scripts/run_cpu_grpo_smoke.py": "2adaa37eca57928b4a4d4bc11802701394841eef358213dea4782290075f6aa0",
+      "rl/scripts/run_cpu_online_positive_control.py": "4669370ed9ce33db3e94de98311d1bb14df31f07ef9b54f782c4d732bb669e86",
+      "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+      "rl/src/yuformer_rl/cached_policy.py": "50b49f1e9df1bae37b7028aaf7da2535506de72116084362480c6f9b25ba6242",
+      "rl/src/yuformer_rl/diagnostics.py": "bbfebcda165578da96bead92cae43347a6b12e993a527aa3a1138004c9111690",
+      "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+      "rl/src/yuformer_rl/objectives.py": "d553d4f7831f172ea8aa4248c704845a44b4d14dc8c1715991bcab0507cdb997",
+      "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+      "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+      "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+      "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+      "rl/src/yuformer_rl/verifiers.py": "7e834048e543b2f9c91542eb8409b340ba0fa919bdc169bf458ba829d1dd6a68",
+      "rl/tests/test_cached_policy.py": "c3cc910f41e432922b890189a3f68f4c67f2ce0ae156388ae781fbffd001dd4e",
+      "rl/tests/test_code_reward_preparation.py": "d550457558cf5ddfad2953e8831ce363dd2f8b66778c607d0611fba3d4dda24f",
+      "rl/tests/test_diagnostics.py": "612dc2ff15852eda429ce724f35c193936354816f7df7b81df105bf7550221fc",
+      "rl/tests/test_durable_rollouts.py": "b17cc80d9cbf2f62c59cccbcfd027f0b308be716cc0bb3c6b80c9975037ab498",
+      "rl/tests/test_objectives_and_queue.py": "8fa24cc16947b32d6fa33380e703c6dfb6ac3717808bb7d67bfd011a1bc4bdf1",
+      "rl/tests/test_online_checkpoint.py": "b834ddbd807fbefedf939dea2105f22f7583025c74633e2b034336a54c92a14e",
+      "rl/tests/test_online_training.py": "d30135427376607295badb0845c1f81aeb2a0a760d599e4f5d7c2ec286c060aa",
+      "rl/tests/test_python_sandbox.py": "8fe6048687b37066f4a6175f92c27deb609b9e65f74f0c02fe5aff105abeeee8",
+      "rl/tests/test_torchtitan_actor_candidate.py": "9f40dffb84cf7d6d34076b40f440ab4d5d52862e7aa3fcc95e739cce94257b94",
+      "rl/tests/test_torchtitan_online_cpu.py": "4e24680461bc017bc02806e10d384ebfd93aefbee3569f61b7c9ffe5369ff533",
+      "rl/tests/test_verifier_failure_evidence.py": "3776bda9bfb5df2297454a805a4b6f0abbb635874b2740e85fa894ea6f701507",
+      "rl/tests/test_verifiers.py": "7a1f38a9635efc9e90849a841e06d3fdefd093a0e8eeadcfe0fea9c495d4d3b0",
+      "sft/backends/torchtitan/yuformer_sft_ext/__init__.py": "deafa003f474a34614a3f4142de7066ab423afbf67228de6f9b87c06f4d19478",
+      "sft/backends/torchtitan/yuformer_sft_ext/config.py": "548cc4e50995e850db2e2731bcb7db3cf8400d3c7e4754a9dfc1f07ee58a8288",
+      "sft/backends/torchtitan/yuformer_sft_ext/data.py": "57a789a813a839b110c86210b164948cd4e77ada8443243bfe006d2cbf7cef68",
+      "sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13",
+      "sft/backends/torchtitan/yuformer_sft_ext/model.py": "8616ffd852a42b22bb0da6e253be943cb4cce02f8502cca32b8b0f0ae81baa2e",
+      "sft/backends/torchtitan/yuformer_sft_ext/runtime.py": "31a6a2245d6123b746a7015d2bd0f1e239a3295cdfece589029b1cbc33183e22",
+      "sft/backends/torchtitan/yuformer_sft_ext/validation.py": "c638c79acb0d9d31d25dfd397d94bc77182c8a05cd36b0ea685bed62d26db7fc",
+      "sft/configs/posttrain_science_content_review_v1.json": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d",
+      "sft/configs/sft_torchtitan_candidate_v1.json": "dc9e74b0218a5ab2bda33e793887b70dc97c340ac0176f4b7e01a0201330a520",
+      "sft/scripts/audit_curated_candidates.py": "e7f88d4308e8426eb485ba2b914adf680d171aeb46d8ee0443398850122c7090",
+      "sft/scripts/audit_dataset.py": "96ae60be6fe0742b056cf8166f2a266538a71be19c3e4f58af28449d61767b78",
+      "sft/scripts/build_question_reservations.py": "673a79c6752e7975d0279d9a42fa733563adf91cde426e64853529971357c23b",
+      "sft/scripts/curate_posttrain_dataset.py": "7674c39cbd9162e39ae129243a3f0e52429de63c831e850fce0a70890675f9f0",
+      "sft/scripts/download_posttrain_sources.py": "7511aaca6cb35faca756b493e4bd298c73140b4133b0c04bcfa34380ecc5d22d",
+      "sft/scripts/encode_candidate_baselines.py": "9f2ad32c8d294cb3fb5400dd08005f730d3e0ad91396febe2d242fc518839873",
+      "sft/scripts/launch_torchtitan_sft.py": "1c05c5563e2295b49dda87d7a259ee95a4e1dde83c0b468bcc2b8940a2cc8a84",
+      "sft/scripts/materialize_curated_packs.py": "96f966df5c246e7d8f822d073ccc7c4c52ef02013b41084c2f543afe62f20ba8",
+      "sft/scripts/merge_posttrain_corpus.py": "243d9cf6e3562925e9374c1e34b9388935ae888a4a2ad2f4402430c582b18497",
+      "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "sft/scripts/orchestrate_posttrain_workers.py": "bd078bbdd8e8636d9bafa4d6bf81da5af5404e6012c4c308ca791482c51fd9ea",
+      "sft/scripts/prepare_infinity_addon.py": "1376970d8441e74de5c1fddcdad59a9bedc158a736e2860296623c059e6f854d",
+      "sft/scripts/prepare_longwriter_addon.py": "5790aa76672b62df387e2e68c9a0e783f6f5a8626cd5004f6b8e63d57396110b",
+      "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad",
+      "sft/scripts/prepare_science_addon.py": "fe669e4299e1699a766314bf8f2e8f5554a2d2ddbc81953788092e09ca2b1144",
+      "sft/scripts/qualify_distributed_sft_cpu.py": "f7e68351b273e8c38074ca98cf4fcea7640439809710508a15536a892f87c79c",
+      "sft/scripts/run_cpu_sft_smoke.py": "f9448e5b0ca47ab9d048b51b68c9b040d5cc80dc7ed0784c5b7c2ad3b195ec1d",
+      "sft/scripts/science_parquet_reader.py": "7314e8fdecd67530bc85c09f2f288a3b2eb82b43004d448bd2d933d8e860a5c1",
+      "sft/scripts/science_resume_prefix.py": "d134920d6e43c782d2fc6e9f16c98efd35c909bf655291f823f6d5ec599fe41e",
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+      "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+      "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+      "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+      "sft/src/yuformer_sft/packing.py": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+      "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+      "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+      "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+      "sft/tests/test_candidate_audit.py": "00d1a079941527775b773ee94ee28c1c22e50dde8776cfb297ad1bd36ff56edf",
+      "sft/tests/test_canonical_benchmarks.py": "2801a6651c57448e1bd0d93cef1a6e852e2f15a6958a4404a2f731dc38f10cb2",
+      "sft/tests/test_cpu_pipeline_resources.py": "7271db0cf36c9eae1a3499485cb36973d8579239e9109d260bb03428eed028bb",
+      "sft/tests/test_curated_reader.py": "19d9d0dc0bd815ab24a3bf9a0ab3ce0a474f3753e92f496c25184c858dd43dba",
+      "sft/tests/test_curation.py": "83a683ea7f349beb467aa8d40cad3d856074b1cedce54c837ba5694ea9027fd5",
+      "sft/tests/test_curation_pipeline.py": "dd1730babdf94032eea21efc5eb2dfb14557ceb545478dcae2ff230e9ba5dc01",
+      "sft/tests/test_data_contract.py": "5f368b92cb6b5c7bc6f54e6f64cd9493e0c90af6dda88392752f24b42b19a184",
+      "sft/tests/test_decontamination.py": "58045ad4802caaae81756a00015055b157a3a095909763f930e77c494acdae94",
+      "sft/tests/test_full_pack_audit.py": "55b1c525a9b06927661a1a920fd7e4d8bf775415a52cbccb3d176c3cbd0354e2",
+      "sft/tests/test_generation.py": "3ec3f1afbc6429e82acdbb994cd550173b8490dc0eec5dd97f1dcfed7adadb4f",
+      "sft/tests/test_global_corpus.py": "6361844548e7a3760340238627f8327a18fea0a4c1a7dd255830fb511455d2dd",
+      "sft/tests/test_governance.py": "1eb7b653a0bc2ffbf13ceffcf35499a74ac801d78f8f74eb1089bff780f278ab",
+      "sft/tests/test_infinity_adapter.py": "141d58ceafcac61cc299b54fa834334062dad62da9059c62a71d603df075a11e",
+      "sft/tests/test_longwriter_adapter.py": "1c082fb9d8e7ea15e2fe96e594513b87b0777195c09b07717988ba0d084b30f2",
+      "sft/tests/test_lr_contract.py": "05cb2201d597627a01c2a0c6c1b13df34c4760866de947b05b491822932a0001",
+      "sft/tests/test_offline_dataset.py": "9d64da5b6062477a96f281ccf9fc6d3b7bfb900b1d682d015d6a2a91719909ec",
+      "sft/tests/test_packed_attention.py": "74ea4d5910a0475958fb768c2ed52015cedeb39242f4870b4bdd4cf632436c72",
+      "sft/tests/test_packing.py": "063546b01db09fe27cfa269d2c7cfeb35aa09d642963bca532d6038f4e818b7c",
+      "sft/tests/test_question_reservation.py": "29979aff0a6990608647b4348589a8d7abc0ccb0d65fef35f8cd52183d26b238",
+      "sft/tests/test_reward_sources.py": "76f078881714abd51c19c0691ead2ca9a69525a0064406efc6637db6f909e71b",
+      "sft/tests/test_science_addon.py": "aa60f64cd99d3ec8d7dfb293decbea5c2145fe936885513f6278f59385d34b87",
+      "sft/tests/test_science_parquet_reader.py": "1338fd649bb3f027efa1ef98a31cc75c26e0f7a974dd3d53e62557720adb8c7d",
+      "sft/tests/test_science_resume_prefix.py": "ca6bf2d3c0ddd14913e443c84d9679ebc58940c48baa4bf823cbf51d05a6c226",
+      "sft/tests/test_source_download_auth.py": "1b7b77e18cf2f95512efaf116aca9438cf3bd7a91f2c4cc3c770ac99f243c87f",
+      "sft/tests/test_streaming_sources.py": "0fbbb0f408122d25f8db9b614ce4e917c51edee8600c6b5b7c367d7d6d4d0184",
+      "sft/tests/test_torchtitan_sft_candidate.py": "07e0c7b1f617ceeaa68f5f5607d66523a1d0a37ded640b0414efba41e5db8b5f",
       "sft/tests/test_training.py": "86e5d9f061c2a0cf0888425f4b28231f8df54f47fd90fcd7b9eb6784be369f72",
       "tools/qualify_native_rl_online.py": "59c578a30749084eab84123325c822604cddf6c378833b0bf829dac7dbd24d62",
       "tools/qualify_rl_durable_delivery.py": "39b6fb276ff1d0f8ca6ed032661b232eb11c041d917b37a91666f4a9e3a149d9"
@@ -42366,6 +42720,132 @@
     "status": "ACTUAL_ORIGINAL_PARENT_PASS_CHILD_MEMORY_PREFLIGHT_REFUSAL_NO_DATA_WORK",
     "worker_sha256": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf"
   },
+  "p066_historical_sft_padding_counterexample": {
+    "accepted_steps": 64,
+    "actual_final_wholly_padding_updates": 2,
+    "actual_manifest": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/packs/manifest.json",
+    "actual_manifest_sha256": "3d5dff3d6583056154c502dd89f09380ada4fee5324caa3503f26a26c0d7ca43",
+    "actual_padding_packs": 80,
+    "actual_real_packs": 1968,
+    "actual_targets_sha256": "2985d4c8dfabc347668cd7e08fb61588080d6b123beebd677d3b45440fe8a535",
+    "checked_at": "2026-12-07T00:59:51.274526+00:00",
+    "declared_global_batch": 32,
+    "loss_value_repr": "nan",
+    "maximum_worker_rss_bytes": 894304256,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 183104425984,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 35064340480,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17884471296,
+      "under_oom": false,
+      "usage_bytes": 1932115525632,
+      "version": 1
+    },
+    "native_chunked_loss_compact_cpu_reproduction_finite": false,
+    "native_loss_source_sha256": "1257c86275f061dc66a8ffca2928c86ad00217553e30ba253f66aef57a189d94",
+    "negative_contract_path": "/opt/yuformer-posttrain-scratch/sft-padding-geometry-negative-20261207-v1/accepted-negative-contract.json",
+    "negative_contract_sha256": "af4459f37543aba50624f4a6d3a9bfa627d1f3c555b13056c1fb212c90dde4cb",
+    "scope": "Existing builder accepts real audited natural32K packs aligned128 under hypothetical constant-input-token global32. Fresh full target-file SHA and actual last64pack labels allignored. Actual native ChunkedLossWrapper on compact two-token CPU allignored/zero-global-target fixture returns nonfinite. No training/optimizer update, full-size/GPU/eight-rank run, production release or mutation of actual candidate/active PT. Current declared global128 candidate is safe; changed global batch requires early geometry rejection/repacking.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "e9418e1e81f6522520c08f83f225839b54ff0e0cbfd2f389b842712c03afba92",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/runtime.py": "31a6a2245d6123b746a7015d2bd0f1e239a3295cdfece589029b1cbc33183e22",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2"
+    },
+    "status": "ACTUAL_EXISTING_SFT_CONFIG_ACCEPTS_FULL_PADDING_UPDATE_TAIL_NATIVE_CPU_LOSS_NONFINITE",
+    "tail_actual_supervised_targets": 0
+  },
+  "p067_stock_lr_executed_endpoint_measurement": {
+    "actual_last_update_factor": 0.10983357966978746,
+    "checked_at": "2026-12-07T01:07:33.516455+00:00",
+    "declared_min_lr_ratio": 0.1,
+    "declared_peak_lr": 2e-05,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 183293300736,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 34942210048,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 17762340864,
+      "under_oom": false,
+      "usage_bytes": 1932237656064,
+      "version": 1
+    },
+    "post_final_unused_optimizer_lr": 2.0000000000000003e-06,
+    "scope": "Diagnostic16-update/warmup1 native scheduler matching current SFT cosine construction. Actual used LR recorded before each AdamW step; no LLM/model/GPU or production recipe. Stock intentional virtual extra step reaches min floor after final update, an executed-endpoint policy to make explicit for SFT; not a claim generic upstream semantics are broken. Active PT frozen verified schedule untouched.",
+    "source_pins": {
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "d1bf62b1869670affb43b2e610c8a7fb53859a367f89ae8feae3a209243ee969",
+      "/opt/torchtitan-v0.3.0/torchtitan/components/optimizer/lr_scheduler.py": "b76299da76a222db0980ad0cbd5d9c2e2a938a3dcb34dbad1ebfd69c7b2da146"
+    },
+    "status": "MEASURED_STOCK_SFT_VIRTUAL_LAST_STEP_EXECUTED_ENDPOINT_DIFFERS_FROM_MIN_FLOOR",
+    "trace": [
+      {
+        "actual_update": 1,
+        "optimizer_lr_used": 2e-05
+      },
+      {
+        "actual_update": 2,
+        "optimizer_lr_used": 2e-05
+      },
+      {
+        "actual_update": 3,
+        "optimizer_lr_used": 1.9803328406604252e-05
+      },
+      {
+        "actual_update": 4,
+        "optimizer_lr_used": 1.922190911878341e-05
+      },
+      {
+        "actual_update": 5,
+        "optimizer_lr_used": 1.8281152949374527e-05
+      },
+      {
+        "actual_update": 6,
+        "optimizer_lr_used": 1.7022175457229726e-05
+      },
+      {
+        "actual_update": 7,
+        "optimizer_lr_used": 1.55e-05
+      },
+      {
+        "actual_update": 8,
+        "optimizer_lr_used": 1.3781152949374527e-05
+      },
+      {
+        "actual_update": 9,
+        "optimizer_lr_used": 1.1940756169408882e-05
+      },
+      {
+        "actual_update": 10,
+        "optimizer_lr_used": 1.005924383059112e-05
+      },
+      {
+        "actual_update": 11,
+        "optimizer_lr_used": 8.218847050625476e-06
+      },
+      {
+        "actual_update": 12,
+        "optimizer_lr_used": 6.500000000000003e-06
+      },
+      {
+        "actual_update": 13,
+        "optimizer_lr_used": 4.977824542770279e-06
+      },
+      {
+        "actual_update": 14,
+        "optimizer_lr_used": 3.7188470506254746e-06
+      },
+      {
+        "actual_update": 15,
+        "optimizer_lr_used": 2.778090881216592e-06
+      },
+      {
+        "actual_update": 16,
+        "optimizer_lr_used": 2.1966715933957493e-06
+      }
+    ]
+  },
   "packed_full_accounting": {
     "auditor_sha256": "f735b00c615be2fb43c91f78b45efadcd3ad2ce7f1b03a0cdf1d7f97e7d75d11",
     "checked_at": "2026-12-04T16:11:20.646741+00:00",
@@ -45433,7 +45913,7 @@
     },
     "status": "PASS_CPU_DURABLE_DELIVERY_AND_ACTOR_TRANSACTION_CONTROLS_NOT_GPU_RELEASE"
   },
-  "sampled_at": "2026-12-06T23:58:09.643903+00:00",
+  "sampled_at": "2026-12-07T01:40:06.178232+00:00",
   "science_adapter_cpu_controls": {
     "checked_at": "2026-12-05T10:13:28.615311+00:00",
     "command": [

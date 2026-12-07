@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-05：V3完整候选筛选及独立契约审计完成，SFT训练1,529,958条、RL训练19,150条；231项主CPU检查通过（含47项科学源控制），包含双Gloo rank原生SFT恢复等机制。全池监督盘点完成，近邻/关系组件与内容质量继续审查，最终配方/pack及1.52B八卡SFT仍待资格。最新事实以[动态报告](../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)为准，旧候选pack未获训练准入。
+> 2026-12-07：V5完整候选与全部自然stage编码/来源审计已完成，SFT训练1,597,636条、RL训练17,571条；三套约250M监督目标实验pack及六phase独立来源审计完整通过。当前主CPU369项/3subtests（含新增50项SFT geometry/LR/optimizer控制）通过，54项定向包含于主套件；双CPU-rank native DCP恢复有当前源码实证。正式数据配方、完整模型GPU/八卡恢复与能力仍待资格，训练入口继续等待完整PT context/能力/资源交接。最新事实以[动态报告](../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)为准。
 
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
@@ -47,3 +47,5 @@ TorchTitan SFT 使用 assistant-only loss mask 与 packed block-causal attention
 
 
 全池词面关系和监督盘点分别见[组件审查](docs/COMPONENT_REVIEW_20261205.md)与[监督权重](docs/SUPERVISION_PROFILE_20261205.md)。新增科学源仅独立下载候选，不直接合入V3或继承其PASS。
+
+实际global batch、padding尾部与LR执行端点协议见[启动几何与LR](docs/UPDATE_GEOMETRY_AND_LR_20261207.md)。当前模板需要显式optim.schedule，20步warmup不能直接用于只有16次更新的长阶段；门禁前置拒绝，不自动缩短。

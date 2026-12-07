@@ -2,12 +2,12 @@
 import hashlib
 import importlib.util
 import json
+import math
 from pathlib import Path
 import sys
 import torch
 
 from torchtitan.components.loss import ChunkedLossWrapper, CrossEntropyLoss
-from torchtitan.components.optimizer import LRSchedulersContainer
 from torchtitan.components.tokenizer import HuggingFaceTokenizer
 from torchtitan.config import CompileConfig, DebugConfig, ParallelismConfig, TrainingConfig
 from torchtitan.distributed.activation_checkpoint import FullAC
@@ -22,6 +22,7 @@ from yuformer_model.config import ModelConfig
 
 from .data import PackedSFTDataLoader
 from .model import SFTTitanModel
+from .lr import SCHEDULE, SFTLRSchedulersContainer, schedule_contract
 from .runtime import SFTTrainer
 from .validation import SFTValidator
 
@@ -54,10 +55,29 @@ def build_config(contract):
     manifest=json.loads(Path(data['train_manifest']).read_text())
     if manifest['split']!='train':raise ValueError('SFT train manifest is not a train split')
     world=parallel['world_size'];micro=train['micro_batch_size'];accum=train['grad_accum']
+    if any(type(v) is not int or v<1 for v in (world,micro,accum)):
+        raise ValueError('SFT DP/microbatch/accumulation geometry requires positive integers')
     global_batch=world*micro*accum
-    if world<1 or micro<1 or accum<1 or manifest['num_packs']%global_batch:raise ValueError('pack budget not divisible by complete global updates')
+    counts=manifest['counts'];real=counts['real_packs'];padding=counts['padding_packs'];total=manifest['num_packs']
+    if (any(type(v) is not int or v<0 for v in (real,padding,total))
+            or real<1 or real+padding!=total):
+        raise ValueError('invalid SFT real/padding pack accounting')
+    if total%global_batch:raise ValueError('pack budget not divisible by complete global updates')
+    if padding>=global_batch:
+        raise ValueError('SFT contains a wholly padding optimizer update; repack for the actual global batch')
     steps=manifest['num_packs']//global_batch
-    if steps<1 or not 0<=optim['warmup_steps']<steps:raise ValueError('invalid SFT step/warmup budget')
+    if steps<1 or type(optim['warmup_steps']) is not int or not 0<=optim['warmup_steps']<steps:raise ValueError('invalid SFT step/warmup budget')
+    if optim.get('schedule')!=SCHEDULE:raise ValueError('SFT requires an explicit actual-update LR schedule contract')
+    schedule_contract(steps,optim['warmup_steps'],optim['min_lr_ratio'])
+    for name,value,positive in [('lr',optim['lr'],True),('clip_grad',optim['clip_grad'],True),
+            ('weight_decay',optim.get('weight_decay',.1),False),('adam_eps',optim.get('adam_eps',1e-8),True)]:
+        if (isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value)
+                or (value<=0 if positive else value<0)):
+            raise ValueError('invalid finite SFT optimizer field: '+name)
+    betas=optim.get('adam_betas',(.9,.95))
+    if (not isinstance(betas,(tuple,list)) or len(betas)!=2 or any(isinstance(v,bool)
+            or not isinstance(v,(int,float)) or not math.isfinite(v) or not 0<=v<1 for v in betas)):
+        raise ValueError('invalid finite SFT optimizer field: adam_betas')
     if file_sha(data['tokenizer'])!=manifest['tokenizer_sha256']:raise ValueError('SFT tokenizer mismatch')
     model_config=ModelConfig.from_preset(c['model']['preset'],c['model']['configs'])
     if (model_config.vocab_size!=c['model']['vocab_size'] or model_config.max_seq_len<manifest['seq_len']
@@ -101,8 +121,8 @@ def build_config(contract):
         dataloader=PackedSFTDataLoader.Config(manifest=data['train_manifest'],manifest_sha256=file_sha(data['train_manifest']),
             qualification_only=c['mode']=='qualification',release_manifest=data.get('release_manifest','')),
         loss=ChunkedLossWrapper.Config(num_chunks=c['loss']['num_chunks'],loss_fn=CrossEntropyLoss.Config(global_vocab_size=c['model']['vocab_size'])),
-        optimizer=adamw_config(optim),lr_scheduler=LRSchedulersContainer.Config(warmup_steps=optim['warmup_steps'],
-            total_steps=steps,decay_ratio=(steps-optim['warmup_steps'])/steps,decay_type='cosine',min_lr_factor=optim['min_lr_ratio']),
+        optimizer=adamw_config(optim),lr_scheduler=SFTLRSchedulersContainer.Config(warmup_steps=optim['warmup_steps'],
+            total_steps=steps,decay_type='cosine',min_lr_factor=optim['min_lr_ratio']),
         training=TrainingConfig(local_batch_size=micro,global_batch_size=global_batch,seq_len=manifest['seq_len'],steps=steps,
             max_norm=optim['clip_grad'],dtype='float32',mixed_precision_param='bfloat16',mixed_precision_reduce='float32',disable_cuda_graphs=True),
         parallelism=ParallelismConfig(data_parallel_replicate_degree=parallel['replicate_degree'],

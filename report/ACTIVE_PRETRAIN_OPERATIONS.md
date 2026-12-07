@@ -50,7 +50,7 @@ After a completed review, prefer `GH_CONFIG_DIR=/opt/yuformer-build/github-auth-
 
 Cleanup20261123 removed961files/13,661,559,135bytes from52obsolete caches/retired pre-calibration canary directories.391frozen dependencies unchanged; machine proof `report/metrics/cleanup_dependency_verification.json`, manifest `report/metrics/cleanup_20261123.json`. Training/weights/token streams/active releases untouched. Avoid broad deletion of data/ or all historical configs. Historical failure cases and referenced fixtures have a retention purpose.
 
-Current docs: `report/TECHNICAL_REPORT.md`, `report/metrics/README.md`, `docs/engineering/PLAYBOOK.md`, `docs/engineering/INCIDENTS.md`, `docs/engineering/REPOSITORY_MAINTENANCE.md`. Registry has44historical+65recent cases; append new facts with evidence and unresolved causes, do not invent completed SFT/RL results. User wants transferable full-pipeline engineering experience across future projects.
+Current docs: `report/TECHNICAL_REPORT.md`, `report/metrics/README.md`, `docs/engineering/PLAYBOOK.md`, `docs/engineering/INCIDENTS.md`, `docs/engineering/REPOSITORY_MAINTENANCE.md`. Registry has44historical+67recent cases; append new facts with evidence and unresolved causes, do not invent completed SFT/RL results. User wants transferable full-pipeline engineering experience across future projects.
 
 
 ### 2026-11-23T12:51:56.040119+00:00 —12h review HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION

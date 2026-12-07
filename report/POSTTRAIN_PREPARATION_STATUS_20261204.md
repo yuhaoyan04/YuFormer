@@ -1,6 +1,6 @@
 # 后训练并行准备进度
 
-采样时间：2026-12-06T23:58:09.643903+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-07T01:40:06.178232+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 当前候选为V5：1626453条，完整原字节子集/契约/来源题族与15类参考、剪除后零词面关系检查已完成；最终配方、数据release及GPU SFT/RL尚未准入。
 全SFT编码：PASS_FULL_SFT_REENCODING_NATURAL_BASELINES_NOT_RECIPE_OR_TRAINING_RELEASE，当前32k_test；独立原始来源pack审计已完成6/6。下面旧attempt及历史控制保留原执行范围，不能覆盖本次实际进度。
@@ -10,7 +10,7 @@
 
 按repo/revision/file去重的资产覆盖：259/259，尚未验证0。这仅去掉重复文件清单，不代表内容/行级去重；历史失败分片由独立授权attempt补齐。
 
-**319项CPU测试通过**（85.64秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
+**369项CPU测试通过**（87.73秒）。真实tiny SFT20更新/精确恢复、tiny GRPO80更新的早期结果继续有效；新增全局切分/污染扫描、真实下载代码gold和三类负对照、二进制打包游标与TorchTitan SFT候选adapter对拍。
 
 ## 数据处理快照
 
@@ -72,13 +72,13 @@ Gen结构处理：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 
 扩展V2独立契约审计：PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE。该审计不代替语义质量、token配方与GPU门禁。
 
-独立近重/候选DAG辅助工具27项CPU控制通过；按P058变化后的完整来源闭包重新资格，历史版本不重复累计。与319项SFT/RL检查分别统计，不从缺省subtotal字段推测子项数量。
+独立近重/候选DAG辅助工具27项CPU控制通过；按P058变化后的完整来源闭包重新资格，历史版本不重复累计。与369项SFT/RL检查分别统计，不从缺省subtotal字段推测子项数量。
 
-监督权重盘点工具：21项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池结果见后文；它们与319项SFT/RL及22项既有辅助检查分别统计。
+监督权重盘点工具：21项CPU合成控制通过；源码SHA绑定回执，分别对账curation和独立契约审计。真实修复版全池结果见后文；它们与369项SFT/RL及22项既有辅助检查分别统计。
 
 **P038历史阻塞：** TACO raw25443→SQLite唯一24835，608条差额；440组有效测试不同、44组candidate/review判定不同。V2选中影响RL train 90条、validation 3条，未正式训练。不同测试不等于已证实语义矛盾，仍需保留来源并先隔离；原V2契约审计不能代替此门禁。
 
-奖励变体工具14项CPU控制通过；对应的14项SFT source/selected/cross-source反例已计入319，不能再加一次。同prompt的有效测试/判定/split不同则review，完整保留来源；stdio和MBPP assertions/setup分别定义有效契约，不拼接未校准tests或自动promote。最终准入须真实重建及新curation的完整终态证据。
+奖励变体工具14项CPU控制通过；对应的14项SFT source/selected/cross-source反例已计入369，不能再加一次。同prompt的有效测试/判定/split不同则review，完整保留来源；stdio和MBPP assertions/setup分别定义有效契约，不拼接未校准tests或自动promote。最终准入须真实重建及新curation的完整终态证据。
 
 TACO奖励变体重建：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE；计数{"candidate_to_review": 99, "conflict_groups": 440, "duplicate_groups": 534, "duplicate_rows": 608, "emitted_candidate": 3122, "emitted_review": 21713, "raw_input_rows": 25443, "source_rows": 25443, "unique_dialogues": 24835}。旧source及失败attempt保留。
 
@@ -98,13 +98,13 @@ P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计�
 
 真实全V3池词面关系审查快照：LEXICAL_REVIEW_GRAPH_COMPUTED_NOT_TRAINING_RELEASE；计数{"BODY_BYTE_BUDGET_REVIEW": 36, "HOT_BUCKET_REVIEW": 32073, "candidate_pairs_checked": 3705379, "cross_branch_edges": 470, "cross_split_edges": 1440, "records": 1558716, "review_edges": 48310}，时间2026-12-05T08:47:34.775055+00:00。非终态只报前缀，所有边和预算未覆盖成员均review，不自动删除/合并/签发训练release。
 
-新增词面组件审查工具：24项CPU反例通过，与319主检查及近重/候选DAG辅助分别计数，原22组件项已包含在当前24中；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。
+新增词面组件审查工具：24项CPU反例通过，与369主检查及近重/候选DAG辅助分别计数，原22组件项已包含在当前24中；覆盖传递组件、切分伪造、缺失ID/源变化和资源预算。不会按相似度自动删题或移动heldout。
 
 真实全池关系组件：COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE；当前计数{"components": 64859, "components.CROSS_SPLIT_FENCE_REVIEW": 336, "components.LEXICAL_COMPONENT_REVIEW": 20340, "components.RETRIEVAL_UNRESOLVED_REVIEW": 44861, "components.SFT_RL_FENCE_REVIEW": 421, "cross_branch_edges": 470, "cross_split_edges": 1440, "review_edges": 48310, "review_member_rows": 91922, "rows_scanned": 1558716, "unresolved_reason_rows": 77828}。跨split/branch传递组件及检索未解决成员一并review；未标记补集也不是可训练release，仍需语义/内容/许可判断、新候选物化和独立审计。
 
 科学推理补充候选OpenScienceReasoning-2：VERIFIED_ALL_DOWNLOADS，已验证2/2资产，revision174b02c9cdf231f220765b2a1d5ece4550921894、CC-BY-4.0。声明1600812行的三列input/output/expected_answer；完整字节已验证，整源处理/学科与reasoning正确性不等于通过，不自动合入V3。见[源审查](../sft/docs/SCIENCE_SOURCE_REVIEW_20261205.md)。
 
-科学源47项适配/ledger/参考一致性反例在当前319主套件中重新通过，不再额外累加。旧专项/8行校准回执保留其原源码身份；读取修复后的当前资格见主套件与完整读取/持久前缀回执。所有raw参考在teacher格式/大小检查前记账；同prompt参考差异或exact-dialogue判定差异先review，完整variants和source failures分别对账。实际零记录Counter缺键失败保留后补明确零值，不改测试弱化断言。
+科学源47项适配/ledger/参考一致性反例在当前369主套件中重新通过，不再额外累加。旧专项/8行校准回执保留其原源码身份；读取修复后的当前资格见主套件与完整读取/持久前缀回执。所有raw参考在teacher格式/大小检查前记账；同prompt参考差异或exact-dialogue判定差异先review，完整variants和source failures分别对账。实际零记录Counter缺键失败保留后补明确零值，不改测试弱化断言。
 
 真实已验证科学源前8行已完成正式tokenizer/shifted targets/schema及ledger校准，非全量质量证明。独立内容review ledger已绑定一个观察到teacher自述其它可能选项的记录，raw行SHA不符即拒绝，未判断科学选项真伪。
 
@@ -120,7 +120,7 @@ P035/P038具体修复复核：V3新筛选及独立13类声明基准契约审计�
 
 GPQA/HLE现有账号实际访问已获授权，两个固定revision一字节探测均206；用户本人完成访问条件，历史403回执保留。7/7资产已校验，只作隔离参考/评测，原始题目/答案/专家信息不入Git或训练。候选与科学输出的覆盖分别由下方实际终态证明。
 
-新增参考目录：PREPARED_SCIENCE_BENCHMARK_REFERENCE_CATALOG_NEVER_TRAIN，3692个试题文件原始行（GPQA子集重叠不当成独立问题）、3614个题面/修订/canary文本引用、8622条文件/行/字段来源。GPQA546个upstream ID；HLE2500条中2158纯文本/342有图像，仅提供文本引用，不宣称完整多模态评测或像素去污染。独立25项catalog/17项audit/6项wrapper CPU控制与319主项、跨源25项和辅助27项分别统计。
+新增参考目录：PREPARED_SCIENCE_BENCHMARK_REFERENCE_CATALOG_NEVER_TRAIN，3692个试题文件原始行（GPQA子集重叠不当成独立问题）、3614个题面/修订/canary文本引用、8622条文件/行/字段来源。GPQA546个upstream ID；HLE2500条中2158纯文本/342有图像，仅提供文本引用，不宣称完整多模态评测或像素去污染。独立25项catalog/17项audit/6项wrapper CPU控制与369主项、跨源25项和辅助27项分别统计。
 
 V3新增GPQA/HLE实际全池文本审计：SCIENCE_BENCHMARK_REVIEW_COMPUTED_NOT_TRAINING_RELEASE，2026-12-05T16:15:18.824013+00:00，计数{"budget_review_records": 0, "files": 83, "matched_records": 0, "records": 1558716, "review_required": 0}。零命中限于冻结的文本策略，非语义/图像/pretrain无污染证明。旧整体控制器因科学源失败而拒绝第二阶段，第一阶段有效结果保留。
 
@@ -144,7 +144,7 @@ TACO gold校准：STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE，已处理
 
 多轮journaled online runner：PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE，每种实际连续8次持久更新，共4次自有CPU子进程SIGKILL；普通重启及各边界与不中断控制逐参数/Adam/采样计数对拍。本次prefill_compute_reuse=True；开关和policy源码纳入run/checkpoint，切换后恢复拒绝。独立task seed是实际采样RNG，原native worker Generator保持未使用状态。当前实测回执绑定当前源码，旧版本次数不重复累加；非GPU/长期负载/能力资格。
 
-持续runner专项21项CPU检查通过（7.0秒），包含可选prefill真实前向工作量、配置冻结、显式sampling_seed及切换后恢复拒绝；与319主检查、14项独立prefill policy控制分别统计。
+持续runner专项21项CPU检查通过（7.0秒），包含可选prefill真实前向工作量、配置冻结、显式sampling_seed及切换后恢复拒绝；与369主检查、14项独立prefill policy控制分别统计。
 
 P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采样，task ID仍绑定run。真实两份无关Python/NumPy RNG不同的base容器，actor相同而run SHA不同，8更新后参数/Adam/采样计数仍精确一致；这不声称故意不同的全局RNG状态也相同。当前实测绑定版本替代历史证明，旧次数不累加。
 
@@ -168,7 +168,7 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 
 原生core.* actor已接入cached rollout及strict-lag0持久journal：PASS_NATIVE_KEY_CPU_JOURNALED_ONLINE_RESTART_NOT_GPU_RELEASE，实际8次连续durable更新、4次自有CPU子进程SIGKILL，37.443秒；正常/fresh-RNG/强杀场景参数差0、Adam和采样计数精确一致。CPU reference torch.save保存原生权重键，不是DCP/GPU/FSDP或长期RPC资格。见[原生在线接口](../rl/docs/NATIVE_ONLINE_20261205.md)。
 
-科学源跨来源review工具：25项合成CPU控制（1.08秒）独立于319主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，实际全池结果见下方；未完成的扫描不继承工具PASS，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。
+科学源跨来源review工具：25项合成CPU控制（1.08秒）独立于369主项；真实已关闭8行prefix重新绑定raw/record SHA、题族及system变化匹配。只接受完整终态源DB，实际全池结果见下方；未完成的扫描不继承工具PASS，不自动合入curation/pack或发release。见[跨来源说明](../sft/docs/SCIENCE_CROSS_SOURCE_REVIEW_20261205.md)。
 
 真实跨来源全池审查：SCIENCE_CROSS_SOURCE_REVIEW_COMPUTED_NOT_TRAINING_RELEASE，2026-12-05T22:20:15.277189+00:00，计数{"review_rows": 0, "rows_scanned": 1558716, "source_conflict_families": 92, "source_reference_rows": 1600812, "source_review_teachers": 13303, "source_unreservable_rows": 0}。覆盖原始1600812参考和13303待审teacher对，扫描冻结V3全1558716条，review overlay为0；仅声明完整prompt/参考族/exact teacher策略，不是改写/语义或科学真伪认证。
 
@@ -176,7 +176,7 @@ P042已修复：显式sampling_seed=20261205仅与逻辑任务上下文派生采
 
 新增基准worker曾被原内存守卫拒绝。已确认原source退出、local clone无fd/maps/sidecar且非保护inode，完整SHA匹配后仅对该本地副本发送缓存建议：44436283392→0驻留bytes，所有文件/stat保留；published NFS为不同inode且是审查输入。原门槛重新准入后实际启动扫描，未改生产缓存或放宽守卫。
 
-完整参考扩展工具当前63项/2.89秒（独立319核心，含18 science审查/19组合元数据/26stream；旧17/37/38是历史或子集）。修复已命中后budget漏计，legacy reference-only枚举及大JSONL整行边界均保留失败。原raw16/effective32GiB与3GiB RSS不变，流式题干读取不保留巨大无关测试字段，见[全参考审查](../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。
+完整参考扩展工具当前63项/2.89秒（独立369核心，含18 science审查/19组合元数据/26stream；旧17/37/38是历史或子集）。修复已命中后budget漏计，legacy reference-only枚举及大JSONL整行边界均保留失败。原raw16/effective32GiB与3GiB RSS不变，流式题干读取不保留巨大无关测试字段，见[全参考审查](../sft/docs/ALL_REFERENCE_REVIEW_20261206.md)。
 
 实际全15类科学源审查：PASS_ALL15_REFERENCE_SCIENCE_REVIEW_NOT_TRAINING_RELEASE，2026-12-06T03:40:04.008429+00:00，计数{"budget_review_records": 0, "files": 6, "matched_records": 111094, "records": 1599056, "review_required": 111094}。运行期计数仅前缀，须真正all_reference_status及父终态；startup receipt不是健康。与旧仅GPQA/HLE的12条终态结果分开，新curation仍须消费所有overlay并独立重审后才可准入。
 
@@ -252,7 +252,7 @@ P056：首次缓存维护helper假设终态controller含command，实际argv在�
 
 完整自然stage编码与原始来源审计：1608542 SFT records、全部split 2198454191目标、train 2169058854目标，六项producer及独立auditor真实exit0；共享冻结chat定义，所有原始ID/顺序/input/labels/边界/source窗口精确一致。P059完整实际验证通过，最终混合/短回放与GPU仍需单独准入。
 
-P061异常证据传递：21项定向通过，新增11项已包含在当前319主套件内；stdio/callable失败保留有界退出码/耗时/stderr摘要和SHA，校准review保留实际负对照结果，分类/奖励/成功结果/预算不变。原Git三条合成故障旧丢失/新传递已复现，P034历史主机原因仍未知。见[诊断与复验](../rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md)。
+P061异常证据传递：21项定向通过，新增11项已包含在当前369主套件内；stdio/callable失败保留有界退出码/耗时/stderr摘要和SHA，校准review保留实际负对照结果，分类/奖励/成功结果/预算不变。原Git三条合成故障旧丢失/新传递已复现，P034历史主机原因仍未知。见[诊断与复验](../rl/docs/VERIFIER_FAILURE_EVIDENCE_20261206.md)。
 
 P062恢复汇总：原生在线/持久在线/零方差与infra/专项unit都已实际PASS，prefill子进程exit0并生成--out目录下benchmark_status.json，其状态为MEASURED。原collector把目录当文件，实际IsADirectoryError且外层exit1保留；新15项显式文件/目录/终态/退出码/来源合同控制后只收集已完成原产物，不重复实验、不改写原失败，也不把MEASURED升级为生产PASS。
 
@@ -270,10 +270,16 @@ P062恢复汇总：原生在线/持久在线/零方差与infra/专项unit都已�
 
 v18缓存维护：仅对已退出且被新审计替代的旧失败private scratch索引核验完整维护SHA后逐文件fsync/DONTNEED，驻留3736985600→0bytes，stat/原文件/失败状态保留；无FD/maps/sidecar/别名/391保护inode，当前及排队输入排除。旧child marker仍RUNNING且无structured returncode，outer error记录code1，不修写为PASS。原内存门槛不变，维护身份非语义资格，内存变化含并发；预检误用PASS前缀的失败也单独保留，修复为精确实际ACTUAL终态后才执行建议。
 
-P064报告资格纠正：pilot-report-controls-v1直接运行一个缺少unittest.main的文件，实际只执行7项却硬填10项，该旧回执无效并保留。当前报告资格以显式unittest loader真实运行两模块并核验实际执行计数的新回执为准，不从进程exit0推断测试已发现或已通过；不影响原SFT/RL core319及新pack14项pytest资格。
+P064报告资格纠正：pilot-report-controls-v1直接运行一个缺少unittest.main的文件，实际只执行7项却硬填10项，该旧回执无效并保留。当前报告资格以显式unittest loader真实运行两模块并核验实际执行计数的新回执为准，不从进程exit0推断测试已发现或已通过；该错误未改变当时core319或pack14项的实际执行，当前源码资格另由最新主套件给出。
 
 P065原队列外层exit1及两个32K审计main内存preflight exit1保留；两套8K审计和32K producer原实际PASS不重写。父检查通过不保证导入后的子检查通过，拒绝时无具体子headroom，不称OOM或唯一归因。新串行恢复仅复用hash/source匹配的实际结果，父准入增加1GiB导入余量，child原16/32GiB门槛不变；只有精确原preflight且尚无新输出才可新attempt等待重试，实际数据错误立即停止。
 
 v19最后SQL消费者完成后重新审定registry缓存资格：三个selector实际exit0，当前及排队pack仅读index_status身份、所选数据库和原V5 source，registry大DB不再打开。对这一个闭合本机文件完整核验producer SHA后fsync/DONTNEED，驻留916201472→0bytes，stat/文件保留；所选DB、source/pack/PT输入继续排除，无后置重hash。str传Path-only SHA函数的预检失败保留，未触及目标后才修复。
 
 三套实验候选的两个phase pack及全部六项独立原始来源审计已实际完成；原队列失败与恢复证据并列。完整记录与目标窗口可行性不等于模型收益、正式配方或GPU资格，正式release仍独立阻塞。
+
+当前SFT启动/实际LR修复：54项定向包含于完整369项，不额外相加。真实natural32K从128-pack对齐改global32时原builder虽可整除却产生最后2个全padding更新，实际native CPU loss NaN；新门禁按真实计数/类型、padding<globalbatch提前拒绝，不丢尾或跳步。optimizer数值也在参数更新前验证有限性。原三候选global128仍安全，冻结编码依赖未变。
+
+SFT现在显式选择sft-actual-update-warmup-cosine-v1：真实warmup末更新到peak、真实最后更新到min；checkpoint绑定策略/horizon/warmup/min与counter，恢复实际optimizer group LR。stock虚拟末步是上游有意语义，16更新/warmup1原末LR约2.19667e-6、下一未使用值才2e-6；新政策的16次原生标量AdamW示范更新首2e-5/末2e-6，未执行LLM训练。模板warmup20用于16updates仍拒绝，不替用户自动缩短；这不是已批准生产超参。见[SFT启动几何与LR](../sft/docs/UPDATE_GEOMETRY_AND_LR_20261207.md)。
+
+当前native SFT和RL actor双CPU-rank恢复来自本次实际完整369套件，原生DCP下一更新delta0，非另外重复实验。其余五份native在线/持久化/zero-infra/unit/prefill实验依赖SHA未变，只重验后复用原测量与时间；新closure收集和旧P062恢复/失败并列，不把全树源码变更误当旧actor证明仍覆盖当前builder，也不把CPU机制升级成GPU/完整模型/能力PASS。

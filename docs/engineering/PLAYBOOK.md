@@ -140,3 +140,5 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 实际测试资格必须使用明确runner入口并保存非零发现计数、逐case/最终状态；直接python运行没有unittest.main的文件可静默exit0，不能证明任何case执行。新资格明确废止误报版本并保留原声明/实际差异，不用硬填预期case数生成PASS。见[P064](INCIDENTS.md#p064-直接运行无unittestmain的文件导致误填通过计数)。
 
 监督目标预算相同不保证输入计算量、optimizer更新数或长阶段更新粒度相同。由实际pack数和每阶段global batch推导更新数后，再冻结warmup/decay及课程阶段；128 packs/update下50M长目标可能只有16次更新，80/20目标比例不能当作80/20更新比例。几何改变时复查dummy padding与全局零目标更新，不以旧对齐资产签发新运行门禁。
+
+实际pack数整除global batch仍可能在缩小batch后留下整次纯padding更新，产生全局零目标分母；前置要求dummy尾部小于一个实际更新，不静默跳step。短阶段LR要明确最后一次真实optimizer更新与stock virtual末步的区别，并在恢复时验证策略身份/实际group LR。禁止用当前CPU端点与同步恢复通过替代GPU/FSDP2/异步或模型能力。见[SFT启动与LR](../../sft/docs/UPDATE_GEOMETRY_AND_LR_20261207.md)。

@@ -15,14 +15,14 @@
 [动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261206_v26.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261207_v27.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261206_v3.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
 - [新增基准全池匹配审计（规则命中需复核）](posttrain_additional_benchmark_audit_20261204_v1.json)。
 - [原候选的扩展基准准入阻塞记录](posttrain_expanded_heldout_blocker_20261204_v1.json)。
 - [pack标签/边界/ID计数（非质量release）](posttrain_packed_full_accounting_20261204_v1.json)。
-- [双CPU rank原生SFT恢复](sft_native_distributed_cpu_20261204_v2.json)。
+- [双CPU rank原生SFT恢复](sft_native_distributed_cpu_20261207_v3.json)。
 - [在线RL静止边界CPU持久恢复](online_rl_durable_cpu_20261204_v2.json)。
 - [真实CPU任务投递与actor更新事务强杀恢复](rl_durable_delivery_cpu_20261205_v2.json)。
 - [修复版V3选中RL奖励冲突排除复核](repaired_v3_code_reward_resolution_20261205_v1.json)。
@@ -38,7 +38,7 @@
 - [P042采样seed容器耦合的真实反例（历史问题）](rl_task_seed_container_counterexample_20261205_v1.json)。
 - [P042显式seed/fresh容器轨迹修复证据](rl_task_seed_container_resolution_20261205_v1.json)。
 - [原生RL actor概率/梯度/边界CPU控制（计入主套件）](rl_native_actor_cpu_20261205_v3.json)。
-- [原生RL actor双CPU rank全局目标与同步DCP恢复](rl_native_actor_two_rank_cpu_20261206_v2.json)。
+- [原生RL actor双CPU rank全局目标与同步DCP恢复](rl_native_actor_two_rank_cpu_20261207_v3.json)。
 - [科学源适配/完整参考ledger控制（已计入主套件）](science_adapter_cpu_controls_20261205_v4.json)。
 - [真实科学源前缀tokenizer/schema校准（非整源质量）](science_real_prefix_controls_20261205_v3.json)。
 - [跨来源参考/teacher审查工具控制（独立于主套件）](science_cross_source_cpu_controls_20261205_v3.json)。
@@ -93,7 +93,7 @@
 - [P059实际历史Git源码对自洽重绑pack的接受及新原始来源拒绝](posttrain_p059_historical_pack_scope_negative_20261206_v2.json)。
 - [P059辅助复现脚本误匹配pytest current软链的预检失败](posttrain_p059_helper_alias_preflight_failure_20261206_v1.json)。
 - [P060新增后训练导出段落括号错误及既有测试覆盖缺口](posttrain_report_export_syntax_failure_20261206_v1.json)。
-- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261206_v5.json)。
+- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261207_v6.json)。
 - [V5全部SFT六阶段完整编码及原始来源到二进制审计](posttrain_v5_all_sft_encoding_origin_full_20261206_v1.json)。
 - [完整SFT训练记录与原始已审计编码位置索引CPU控制](posttrain_record_encoding_index_cpu_20261206_v1.json)。
 - [完整记录不重复选择与联合实际目标约束CPU控制](posttrain_pilot_selection_cpu_20261206_v3.json)。
@@ -109,6 +109,11 @@
 - [最后SQL消费者结束后registry缓存资格重审与字节保留](posttrain_consumed_record_registry_cache_advice_20261206_v19.json)。
 - [registry维护helper路径类型在建议前失败证据](posttrain_cache_v19_path_preflight_failure_20261206_v1.json)。
 - [全部三套实验pack及六phase独立来源审计完整实际证明](posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json)。
+- [SFT padding/update整数、有限optimizer及真实LR/恢复定向控制（包含于主套件）](posttrain_sft_geometry_lr_cpu_20261207_v2.json)。
+- [P066真实已审计pack改global batch后全padding更新及原loss非有限反例](posttrain_sft_padding_geometry_negative_20261207_v1.json)。
+- [P067 stock虚拟末步与实际使用LR端点差异实测](posttrain_sft_stock_lr_endpoint_20261207_v1.json)。
+- [真实候选新门禁、warmup预算与实际首末LR重放（非生产参数）](posttrain_sft_fixed_geometry_lr_replay_20261207_v1.json)。
+- [SFT独立更新后的当前actor主套件证据与其余五份未变依赖重验](rl_current_closure_after_sft_update_20261207_v3.json)。
 - [Grader与gold/negative校准失败证据传递（含主套件新11项）](rl_verifier_failure_evidence_cpu_20261206_v2.json)。
 - [P061真实历史Git模块的三条诊断丢失与新传递反例](rl_verifier_evidence_historical_negative_20261206_v1.json)。
 - [显式输出目录/文件/终态/退出码及来源合同CPU控制](posttrain_cpu_result_contract_controls_20261206_v1.json)。

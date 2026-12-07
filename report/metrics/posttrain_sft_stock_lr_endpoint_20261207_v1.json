@@ -1,0 +1,90 @@
+{
+  "actual_last_update_factor": 0.10983357966978746,
+  "checked_at": "2026-12-07T01:07:33.516455+00:00",
+  "declared_min_lr_ratio": 0.1,
+  "declared_peak_lr": 2e-05,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 183293300736,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 34942210048,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 17762340864,
+    "under_oom": false,
+    "usage_bytes": 1932237656064,
+    "version": 1
+  },
+  "post_final_unused_optimizer_lr": 2.0000000000000003e-06,
+  "scope": "Diagnostic16-update/warmup1 native scheduler matching current SFT cosine construction. Actual used LR recorded before each AdamW step; no LLM/model/GPU or production recipe. Stock intentional virtual extra step reaches min floor after final update, an executed-endpoint policy to make explicit for SFT; not a claim generic upstream semantics are broken. Active PT frozen verified schedule untouched.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "d1bf62b1869670affb43b2e610c8a7fb53859a367f89ae8feae3a209243ee969",
+    "/opt/torchtitan-v0.3.0/torchtitan/components/optimizer/lr_scheduler.py": "b76299da76a222db0980ad0cbd5d9c2e2a938a3dcb34dbad1ebfd69c7b2da146"
+  },
+  "status": "MEASURED_STOCK_SFT_VIRTUAL_LAST_STEP_EXECUTED_ENDPOINT_DIFFERS_FROM_MIN_FLOOR",
+  "trace": [
+    {
+      "actual_update": 1,
+      "optimizer_lr_used": 2e-05
+    },
+    {
+      "actual_update": 2,
+      "optimizer_lr_used": 2e-05
+    },
+    {
+      "actual_update": 3,
+      "optimizer_lr_used": 1.9803328406604252e-05
+    },
+    {
+      "actual_update": 4,
+      "optimizer_lr_used": 1.922190911878341e-05
+    },
+    {
+      "actual_update": 5,
+      "optimizer_lr_used": 1.8281152949374527e-05
+    },
+    {
+      "actual_update": 6,
+      "optimizer_lr_used": 1.7022175457229726e-05
+    },
+    {
+      "actual_update": 7,
+      "optimizer_lr_used": 1.55e-05
+    },
+    {
+      "actual_update": 8,
+      "optimizer_lr_used": 1.3781152949374527e-05
+    },
+    {
+      "actual_update": 9,
+      "optimizer_lr_used": 1.1940756169408882e-05
+    },
+    {
+      "actual_update": 10,
+      "optimizer_lr_used": 1.005924383059112e-05
+    },
+    {
+      "actual_update": 11,
+      "optimizer_lr_used": 8.218847050625476e-06
+    },
+    {
+      "actual_update": 12,
+      "optimizer_lr_used": 6.500000000000003e-06
+    },
+    {
+      "actual_update": 13,
+      "optimizer_lr_used": 4.977824542770279e-06
+    },
+    {
+      "actual_update": 14,
+      "optimizer_lr_used": 3.7188470506254746e-06
+    },
+    {
+      "actual_update": 15,
+      "optimizer_lr_used": 2.778090881216592e-06
+    },
+    {
+      "actual_update": 16,
+      "optimizer_lr_used": 2.1966715933957493e-06
+    }
+  ]
+}

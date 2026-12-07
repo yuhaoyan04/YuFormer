@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-12-07T01:18:07.847742+00:00",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "sft/tests/test_torchtitan_sft_candidate.py",
+    "sft/tests/test_lr_contract.py",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/sft-geometry-lr-targeted-20261207-v2"
+  ],
+  "log_sha256": "097005b72c800ca98897cc0d8550e612cf041b4713077d53fe7c8dfe08f61ed3",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 180245266432,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37788925952,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 20609056768,
+    "under_oom": false,
+    "usage_bytes": 1929390940160,
+    "version": 1
+  },
+  "output": "......................................................                                                                                                                   [100%]\n=============================================================================== warnings summary ===============================================================================\ntests/test_lr_contract.py::test_real_optimizer_state_and_next_lr_resume_exactly\n  /opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:461: UserWarning: To get the last learning rate computed by the scheduler, please use `get_last_lr()`.\n    _warn_get_lr_called_within_step(self)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n54 passed, 1 warning in 14.76s\n",
+  "passed": 54,
+  "process_wall_seconds": 16.774486891925335,
+  "returncode": 0,
+  "sampled_maximum_pytest_tree_rss_bytes": 2784587776,
+  "scope": "Actual pytest-discovered targeted controls, includes existing twoCPU-rank native SFT resume plus new padding/typed geometry and actual-update LR endpoint/identity/real AdamW continuation tests. Not additive to a later whole suite; old core319 belongs to preceding builder. No GPU/full-size or production recipe.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "548cc4e50995e850db2e2731bcb7db3cf8400d3c7e4754a9dfc1f07ee58a8288",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/sft_torchtitan_candidate_v1.json": "dc9e74b0218a5ab2bda33e793887b70dc97c340ac0176f4b7e01a0201330a520",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/qualify_distributed_sft_cpu.py": "f7e68351b273e8c38074ca98cf4fcea7640439809710508a15536a892f87c79c",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/tests/test_lr_contract.py": "05cb2201d597627a01c2a0c6c1b13df34c4760866de947b05b491822932a0001",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/tests/test_torchtitan_sft_candidate.py": "07e0c7b1f617ceeaa68f5f5607d66523a1d0a37ded640b0414efba41e5db8b5f",
+    "/opt/yuformer-build/qualify_sft_geometry_lr_targeted_20261207_v2.py": "0ad94d4335d05b13ccf84b9035be138b819d8420227f0cc9254bf80d1640e26d"
+  },
+  "status": "PASS_CURRENT_SFT_GEOMETRY_LR_TARGETED_CPU_CONTROLS"
+}

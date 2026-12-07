@@ -1,0 +1,104 @@
+{
+  "accepted_demonstration_global_batch": 128,
+  "accepted_demonstration_steps": 16,
+  "actual_manifest_sha256": "3d5dff3d6583056154c502dd89f09380ada4fee5324caa3503f26a26c0d7ca43",
+  "actual_used_lr_trace": [
+    {
+      "actual_update": 1,
+      "optimizer_lr_used": 2e-05
+    },
+    {
+      "actual_update": 2,
+      "optimizer_lr_used": 1.9803328406604252e-05
+    },
+    {
+      "actual_update": 3,
+      "optimizer_lr_used": 1.922190911878341e-05
+    },
+    {
+      "actual_update": 4,
+      "optimizer_lr_used": 1.8281152949374527e-05
+    },
+    {
+      "actual_update": 5,
+      "optimizer_lr_used": 1.7022175457229726e-05
+    },
+    {
+      "actual_update": 6,
+      "optimizer_lr_used": 1.55e-05
+    },
+    {
+      "actual_update": 7,
+      "optimizer_lr_used": 1.3781152949374527e-05
+    },
+    {
+      "actual_update": 8,
+      "optimizer_lr_used": 1.1940756169408882e-05
+    },
+    {
+      "actual_update": 9,
+      "optimizer_lr_used": 1.005924383059112e-05
+    },
+    {
+      "actual_update": 10,
+      "optimizer_lr_used": 8.218847050625476e-06
+    },
+    {
+      "actual_update": 11,
+      "optimizer_lr_used": 6.500000000000003e-06
+    },
+    {
+      "actual_update": 12,
+      "optimizer_lr_used": 4.977824542770279e-06
+    },
+    {
+      "actual_update": 13,
+      "optimizer_lr_used": 3.7188470506254746e-06
+    },
+    {
+      "actual_update": 14,
+      "optimizer_lr_used": 2.778090881216592e-06
+    },
+    {
+      "actual_update": 15,
+      "optimizer_lr_used": 2.1966715933957493e-06
+    },
+    {
+      "actual_update": 16,
+      "optimizer_lr_used": 2.0000000000000003e-06
+    }
+  ],
+  "checked_at": "2026-12-07T01:21:34.382998+00:00",
+  "demonstration_warmup_steps": 1,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 180343238656,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37647339520,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 20467470336,
+    "under_oom": false,
+    "usage_bytes": 1929532526592,
+    "version": 1
+  },
+  "original_negative_proof_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/sft-padding-geometry-negative-20261207-v1.json",
+  "original_negative_proof_sha256": "0267848eeddc3e8cbc3ccec5840aa53084a03a405bd7d3ac9c9bbd68749e8832",
+  "post_final_lr": 2.0000000000000003e-06,
+  "rejected_global32_padding_contract_reason": "SFT contains a wholly padding optimizer update; repack for the actual global batch",
+  "rejected_warmup20_actual16_updates_reason": "invalid SFT step/warmup budget",
+  "scheduler_checkpoint_state": {
+    "last_epoch": 16,
+    "sft_lr_schedule": {
+      "min_lr_factor": 0.1,
+      "schedule": "sft-actual-update-warmup-cosine-v1",
+      "total_steps": 16,
+      "warmup_steps": 1
+    }
+  },
+  "scope": "Replays old real natural32K metadata with tiny qualification-only model capacity config. New builder rejects actual whole-padding global32 tail before loading data/model, preserves existing warmup20>=16 fail-fast, and explicit hypothetical warmup1/global128 gives native scalar AdamW first2e-5/final2e-6 exactly. No LLM forward, production hyperparameter approval, GPU/full-size/eight-rank training or active PT changes. Full original target bytes were checked in old negative; not reread by this replay.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/config.py": "548cc4e50995e850db2e2731bcb7db3cf8400d3c7e4754a9dfc1f07ee58a8288",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13"
+  },
+  "status": "PASS_REAL_CANDIDATE_PADDING_REJECTION_WARMUP_BUDGET_AND_EXECUTED_LR_ENDPOINTS_CPU_ONLY"
+}

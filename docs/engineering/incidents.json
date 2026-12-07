@@ -1728,6 +1728,43 @@
         "data/posttrain/qualifications/consumed-canonical-reference-cache-advice-20261206-v20.json"
       ],
       "completion_followup": "2026-12-06T23:52:54.853099UTC串行recovery全部完成，外层exec60603实际取回exit0。三套候选六phase producer/independent origin audit全部actual0，overlength0，最大实测worker RSS834981888bytes<3GiB；原outer1/two child1以及6个真实旧PASS复用记录保留。v20另在实际producer/family/candidate消费者已退出后，闭合raw canonical reference DB完整producer SHA→fsync/DONTNEED，1162608640→0bytes，当前所选DB/source/pack/PT输入排除，不变动原或新增导入余量准入。局部目标窗口波动及最终batch/LR/模型能力仍不因基础设施完成而合格。"
+    },
+    {
+      "id": "P066",
+      "stage": "sft_update_geometry",
+      "title": "SFT改小global batch后尾部形成完整padding更新却通过配置",
+      "status": "FIXED_CURRENT_CORE369_AND_REAL_CANDIDATE_REPLAY_NO_PRODUCTION_GPU_RELEASE",
+      "symptom": "真实已审计natural32K候选128-pack对齐，共2048packs/1968real/80padding；改global32后原build_config接受64次更新，真实最后64pack labels全ignore，最后两次更新global targets为0。原生ChunkedLossWrapper紧凑CPU重现loss=NaN；未实际执行LLM训练或optimizer更新。",
+      "root_cause": "配置只检查num_packs可被world×micro×accum整除，未检查对齐尾部是否覆盖完整global更新。更大离线alignment可以被较小runtime batch整除，但包含全padding更新；这会在末尾触发非有限loss。已有GuardedOptimizers有限梯度守卫仍会在参数更新前拒绝非有限梯度，不能把loss重现误报为已发生生产模型损坏。",
+      "action": "只在独立SFT builder增加严格整数DP/micro/accum、真实/填充计数总和与padding<globalbatch门禁，保留合法的更大alignment/短dummy尾部；不静默丢尾、不跳更新、不热改原pack。实际要换较小batch时须新身份重打包并重审。拒绝bool warmup/坏计数，数值optimizer字段有限性也在参数更新前验证。活跃PT及原upstream安装未改。",
+      "validation": "原负对照实际exit0，真实target文件完整SHA与尾部label核对，native CPU loss非有限；修复后同一真实metadata在加载数据/模型前按正确padding原因拒绝。54项定向已通过，并包含于当前完整369项/3subtests/87.73秒，不额外相加。新source双CPU-rank SFT原生DCP next-update delta0，RL actor2-rank也来自该次主套件。当前原global128三候选仍安全，6个完整data/origin审计的冻结依赖未变。",
+      "reusable_rule": "pack数可整除实际global batch不足以保证每次更新有监督目标。让完整padding尾部小于一个实际optimizer更新；检查源计数/类型与全部真实预算，不通过静默跳过改变LR、cursor和预算。模拟真实拓扑改变，并核对实际mask与全局归一化分母。",
+      "evidence": [
+        "sft/backends/torchtitan/yuformer_sft_ext/config.py",
+        "sft/tests/test_torchtitan_sft_candidate.py",
+        "report/metrics/posttrain_sft_padding_geometry_negative_20261207_v1.json",
+        "report/metrics/posttrain_sft_fixed_geometry_lr_replay_20261207_v1.json",
+        "report/metrics/posttrain_cpu_qualification_20261207_v27.json"
+      ]
+    },
+    {
+      "id": "P067",
+      "stage": "sft_actual_lr_and_resume_contract",
+      "title": "短SFT阶段没有显式区分实际末次更新与虚拟末步LR",
+      "status": "EXPLICIT_ACTUAL_UPDATE_SFT_POLICY_CURRENT_CORE369_NATIVE_RESUME_VERIFIED",
+      "symptom": "16-update/warmup1诊断按原SFT构造stock TorchTitan cosine：首更新2e-5，末次真实更新2.1966715933957493e-6（factor .10983358），随后未被使用的下一LR才为2e-6。此为stock有意设置virtual extra step的语义，不能称upstream算法本身错误；短阶段原配置没有显式声明采用哪种执行端点政策。",
+      "root_cause": "min_lr_factor是stock调度下限，不自动等于有限离线数据最后一次实际optimizer更新的LR。只看scheduler事后state/日志或恢复last_epoch，不能证明实际首/末更新、warmup/decay边界与optimizer group LR符合意图。",
+      "action": "独立SFT新增sft-actual-update-warmup-cosine-v1策略：warmup末真实更新到peak、有限预算最后真实更新到min，不隐含stable/virtual step；零warmup首更新peak，单更新不同peak/min拒绝。配置显式选择策略并绑定实际pack-derived horizon，不自动clamp；checkpoint保存schedule/horizon/warmup/min身份和counter，恢复时验证并写回实际optimizer group LR。拒绝NaN/Inf/boolean等非法optimizer字段。未改pretrain或TorchTitan安装。",
+      "validation": "原stock16-step标量CPU实测完整记录；修复后真实候选global128/16steps与假设warmup1上实际native scalar AdamW首2e-5/末2e-6。原模板warmup20用于16updates仍启动前拒绝，未替用户静默缩短。真实AdamW中断/恢复参数与moment精确相同、当前双Gloo-rank native DCP optimizer/LR/cursor/RNG next update delta0；54项定向包含于369项/3subtests，不夸为GPU或模型质量资格。",
+      "reusable_rule": "明确LR在optimizer更新前使用还是更新后记录，比较每次真正使用的值与warmup/首衰减/最后端点；horizon由实际完整数据更新数推导。断点续训同时校验策略身份、counter、实际optimizer LR和参数下一更新；保留upstream默认与项目显式政策的区别。",
+      "evidence": [
+        "sft/backends/torchtitan/yuformer_sft_ext/lr.py",
+        "sft/configs/sft_torchtitan_candidate_v1.json",
+        "sft/tests/test_lr_contract.py",
+        "report/metrics/posttrain_sft_stock_lr_endpoint_20261207_v1.json",
+        "report/metrics/posttrain_sft_fixed_geometry_lr_replay_20261207_v1.json",
+        "report/metrics/sft_native_distributed_cpu_20261207_v3.json"
+      ]
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."

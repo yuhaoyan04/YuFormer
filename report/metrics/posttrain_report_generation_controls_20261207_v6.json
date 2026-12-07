@@ -1,0 +1,38 @@
+{
+  "actual_tests_run": 10,
+  "checked_at": "2026-12-07T01:36:47.542043+00:00",
+  "command": [
+    "/opt/yuformer-torchtitan/bin/python",
+    "-m",
+    "unittest",
+    "-v",
+    "tools.tests.test_report_export",
+    "tools.tests.test_repository_maintenance"
+  ],
+  "duration_seconds": 0.41516536101698875,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 180740780032,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37084463104,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 19904593920,
+    "under_oom": false,
+    "usage_bytes": 1930095403008,
+    "version": 1
+  },
+  "passed": 10,
+  "returncode": 0,
+  "scope": "Actual7 report/dual-exporter compile+3 maintenance guards with explicit unittest loader. Current generators expose core369/new SFT LR/geometry/fresh native proofs and old five unchanged RL source experiments. Both implementations imported by tests pinned including maintainer; staged audit implementation pinned and separately executed at publication. Old10 versions not cumulative; original v1 claimed10/actual7 stays invalid. No model/GPU/large data or new PT review.",
+  "source_pins": {
+    "tools/audit_repository.py": "c3a59406ff69c874abf67e68011a9e26ff8cdb91547cc60308d6713ef66f15c1",
+    "tools/export_posttrain_progress.py": "7c8f58239c0b91796c9daa92d734710033471b8536206c2b790ac9ab193ecf9c",
+    "tools/export_pretrain_report.py": "900a39b7f1d1cb9261ae2c1ecd9d86f58e13a5dce8d63d7db8ca914afb8a3772",
+    "tools/maintain_pretrain_repository.py": "a0895b2bca8e1f8f409db34fd2c142e8c7acf54b17c06d22c0dc01f4eabdb946",
+    "tools/tests/test_report_export.py": "954b870292f23a2e1b952fb638557682a822ecf7c9cbf8a14789c84ac9934bb7",
+    "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
+  },
+  "status": "PASS_CURRENT_REPORT_AND_MAINTENANCE_ACTUAL_DISCOVERY",
+  "stderr": "test_attention_remains_visible_and_frozen_inputs_unchanged (tools.tests.test_report_export.ExportTests.test_attention_remains_visible_and_frozen_inputs_unchanged) ... ok\ntest_both_report_exporters_compile (tools.tests.test_report_export.ExportTests.test_both_report_exporters_compile) ... ok\ntest_different_attempt_cannot_publish (tools.tests.test_report_export.ExportTests.test_different_attempt_cannot_publish) ... ok\ntest_missing_domain_rejected (tools.tests.test_report_export.ExportTests.test_missing_domain_rejected) ... ok\ntest_nonfinite_and_inconsistent_aggregate_rejected (tools.tests.test_report_export.ExportTests.test_nonfinite_and_inconsistent_aggregate_rejected) ... ok\ntest_recent_rebound_visible_despite_improvement_over_window_start (tools.tests.test_report_export.ExportTests.test_recent_rebound_visible_despite_improvement_over_window_start) ... ok\ntest_wrong_metric_step_rejected (tools.tests.test_report_export.ExportTests.test_wrong_metric_step_rejected) ... ok\ntest_attention_cannot_publish_without_current_analysis (tools.tests.test_repository_maintenance.PublicationGuards.test_attention_cannot_publish_without_current_analysis) ... ok\ntest_unexpected_source_frozen_path_and_symlink_escape_rejected (tools.tests.test_repository_maintenance.PublicationGuards.test_unexpected_source_frozen_path_and_symlink_escape_rejected) ... ok\ntest_unrecognized_failure_is_not_an_observation (tools.tests.test_repository_maintenance.PublicationGuards.test_unrecognized_failure_is_not_an_observation) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.104s\n\nOK\n",
+  "stdout": ""
+}

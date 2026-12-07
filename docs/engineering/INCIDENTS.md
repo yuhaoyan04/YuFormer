@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 65 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 67 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -71,6 +71,8 @@
 | P063 | experimental_packing_audit_cleanup | 异常路径挂起游标掩盖原始审计错误 | FIXED14_EXPLICIT_GENERATOR_CURSOR_CLOSE_BEFORE_IMMUTABLE_DB_CLOSE_FULL_DATA_AUDITS_SEPARATE |
 | P064 | qualification_test_discovery | 直接运行无unittest.main的文件导致误填通过计数 | FIXED_EXPLICIT_UNITTEST_LOADER_ACTUAL10_PRIOR_CLAIM10_ACTUAL7_INVALIDATED |
 | P065 | cpu_worker_memory_admission | 父准入通过后子进程导入期间余量变化导致审计启动被拒绝 | FIXED_SERIAL_RECOVERY_ACTUAL_ALL_SIX_ORIGIN_AUDITS_AND_THREE_PACK_VARIANTS_COMPLETE_ORIGINAL_FAILURE_RETAINED |
+| P066 | sft_update_geometry | SFT改小global batch后尾部形成完整padding更新却通过配置 | FIXED_CURRENT_CORE369_AND_REAL_CANDIDATE_REPLAY_NO_PRODUCTION_GPU_RELEASE |
+| P067 | sft_actual_lr_and_resume_contract | 短SFT阶段没有显式区分实际末次更新与虚拟末步LR | EXPLICIT_ACTUAL_UPDATE_SFT_POLICY_CURRENT_CORE369_NATIVE_RESUME_VERIFIED |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -1052,3 +1054,27 @@ P065实际完成跟进：2026-12-06T23:52:54.853099UTC串行recovery全部完成
 半日独立解读（2026-12-07T00:46:39.553664+00:00）：运行控制/数值观测通过，验证质量状态为ATTENTION，不能统称全部符合预期。实际172580步/723852984320labels（74.913293%），同c5bc attempt/sourceAF54、4K stable、实际LR1e-4；690份原生结构/完整控制及17260个实际LR标量通过，六计数/164Adam/8rank RNG/source/cursor一致，非新全浮点finite扫描。单batch loss2.28533/gradnorm.2937不能同不同batch端点比较整体能力。固定九域宏CE168k→170k→172k=2.218900442→2.217616796→2.222693443，相对168k+0.170941%、相对170k+0.228924%；多语言2.398107767→2.398614168→2.439335108，连续两个点回升，较168k+1.719161%（PPL相对+4.208899%）；code+0.217233%、math+0.022375%。另外六域相对168k端点降低，但books/encyclopedia/qa等相对170k也回升，不能以较早参照掩盖最近上升。exp宏CE9.232163717为域PPL几何平均，非corpus PPL；固定64样本/域，无逐文档CI或新公开能力成绩，P019继续OPEN。新一次只读实际消费域计数已完成：168000–170000及170000–172000各8388608000labels，完整重新绑定实际permutation/count矩阵及warmup/sourceoffset，3项显式unittest loader边界控制真实通过。多语言目标份额1.994516%→1.981221%，对应全stable参考差+0.001347/-0.011947个百分点；code12.091745%→12.012340%，math3.939973%→3.991780%。九域窗口对stage参考最大绝对差约0.062969个百分点，未发现粗域大幅错配；该统计不能解释域内语言/质量或验证回升因果，也不构成事后放宽混合准入阈值。P018根因仍UNKNOWN_OPEN，不称随机噪声、已修复或据此热改LR/配方。八卡100%/61–75C/ECC0，CUDA峰67.46GiB、GPU0历史NVML差额3700MiB未增，failcnt历史4未增。90%duty预测总30.453162天、余8.854469天、ETA2026-12-15T21:16:52.941986UTC，包含尚未执行16K/64K，非工期保证。正式后训练三套pack/六来源审计已完整结束，但模型能力、最终batch/目标LR/课程与GPU资格仍独立OPEN。下一完整复核2026-12-07T12:46:12.619001UTC，期间不继续轮询训练/GPU。机器证据SHA bb4d5a741d5da3bd5c84cb123cdfa347f3cd0a8f4483a3c3814d865deb794fef。 [本次完整报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261207T0046.md)，[实际消费域计数](../../report/metrics/live_domain_window_census_20261207T0046.json)。
 
 P054本次文档维护跟进：独立解读和案例历史已正确写入后，inline helper在AGENTS计算前缺少import re而NameError退出；原失败及已写范围保留，仅恢复尚未写入的guide并验证P018本次时间唯一，没有回滚或重复追加实测记录。正式训练/数据/源码未动。
+
+## P066 SFT改小global batch后尾部形成完整padding更新却通过配置
+
+真实已审计natural32K候选128-pack对齐，共2048packs/1968real/80padding；改global32后原build_config接受64次更新，真实最后64pack labels全ignore，最后两次更新global targets为0。原生ChunkedLossWrapper紧凑CPU重现loss=NaN；未实际执行LLM训练或optimizer更新。
+
+配置只检查num_packs可被world×micro×accum整除，未检查对齐尾部是否覆盖完整global更新。更大离线alignment可以被较小runtime batch整除，但包含全padding更新；这会在末尾触发非有限loss。已有GuardedOptimizers有限梯度守卫仍会在参数更新前拒绝非有限梯度，不能把loss重现误报为已发生生产模型损坏。
+
+只在独立SFT builder增加严格整数DP/micro/accum、真实/填充计数总和与padding<globalbatch门禁，保留合法的更大alignment/短dummy尾部；不静默丢尾、不跳更新、不热改原pack。实际要换较小batch时须新身份重打包并重审。拒绝bool warmup/坏计数，数值optimizer字段有限性也在参数更新前验证。活跃PT及原upstream安装未改。
+
+原负对照实际exit0，真实target文件完整SHA与尾部label核对，native CPU loss非有限；修复后同一真实metadata在加载数据/模型前按正确padding原因拒绝。54项定向已通过，并包含于当前完整369项/3subtests/87.73秒，不额外相加。新source双CPU-rank SFT原生DCP next-update delta0，RL actor2-rank也来自该次主套件。当前原global128三候选仍安全，6个完整data/origin审计的冻结依赖未变。
+
+pack数可整除实际global batch不足以保证每次更新有监督目标。让完整padding尾部小于一个实际optimizer更新；检查源计数/类型与全部真实预算，不通过静默跳过改变LR、cursor和预算。模拟真实拓扑改变，并核对实际mask与全局归一化分母。
+
+## P067 短SFT阶段没有显式区分实际末次更新与虚拟末步LR
+
+16-update/warmup1诊断按原SFT构造stock TorchTitan cosine：首更新2e-5，末次真实更新2.1966715933957493e-6（factor .10983358），随后未被使用的下一LR才为2e-6。此为stock有意设置virtual extra step的语义，不能称upstream算法本身错误；短阶段原配置没有显式声明采用哪种执行端点政策。
+
+min_lr_factor是stock调度下限，不自动等于有限离线数据最后一次实际optimizer更新的LR。只看scheduler事后state/日志或恢复last_epoch，不能证明实际首/末更新、warmup/decay边界与optimizer group LR符合意图。
+
+独立SFT新增sft-actual-update-warmup-cosine-v1策略：warmup末真实更新到peak、有限预算最后真实更新到min，不隐含stable/virtual step；零warmup首更新peak，单更新不同peak/min拒绝。配置显式选择策略并绑定实际pack-derived horizon，不自动clamp；checkpoint保存schedule/horizon/warmup/min身份和counter，恢复时验证并写回实际optimizer group LR。拒绝NaN/Inf/boolean等非法optimizer字段。未改pretrain或TorchTitan安装。
+
+原stock16-step标量CPU实测完整记录；修复后真实候选global128/16steps与假设warmup1上实际native scalar AdamW首2e-5/末2e-6。原模板warmup20用于16updates仍启动前拒绝，未替用户静默缩短。真实AdamW中断/恢复参数与moment精确相同、当前双Gloo-rank native DCP optimizer/LR/cursor/RNG next update delta0；54项定向包含于369项/3subtests，不夸为GPU或模型质量资格。
+
+明确LR在optimizer更新前使用还是更新后记录，比较每次真正使用的值与warmup/首衰减/最后端点；horizon由实际完整数据更新数推导。断点续训同时校验策略身份、counter、实际optimizer LR和参数下一更新；保留upstream默认与项目显式政策的区别。

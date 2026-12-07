@@ -37,7 +37,7 @@ def fixture_contract(tmp_path):
             'validation_manifests':[str(tmp_path/'validation/manifest.json')],'validation_cohorts':['fixture']},
         'parallel':{'world_size':2,'replicate_degree':1,'shard_degree':2},
         'train':{'micro_batch_size':1,'grad_accum':1,'activation_checkpointing':False,'save_every':2,'keep_every':10,'eval_every':2,'log_every':1},
-        'optim':{'lr':1e-4,'warmup_steps':1,'min_lr_ratio':.1,'weight_decay':.01,'clip_grad':1.},
+        'optim':{'schedule':'sft-actual-update-warmup-cosine-v1','lr':1e-4,'warmup_steps':1,'min_lr_ratio':.1,'weight_decay':.01,'clip_grad':1.},
         'attention':{'backend':'sdpa'},'compile':{'enable':False},'loss':{'num_chunks':2},
         'hardware':{'gpu_name':'NVIDIA H800','bf16_dense_peak_flops_per_device':989e12}}
 
@@ -97,3 +97,71 @@ def test_formal_base_handoff_rejects_same_weight_shapes_with_wrong_rope(tmp_path
     checks['base_checkpoint_admission']['model_contract']=contract
     Path(c['production_gate']).write_text(json.dumps({'status':'PASS','checks':checks,'runtime_identity':runtime_identity(c)}))
     with pytest.raises(ValueError,match='semantics/RoPE'):build_config(c)
+
+
+def overaligned_contract(tmp_path, count):
+    c=fixture_contract(tmp_path)
+    tokenizer=Tokenizer.from_file(c['data']['tokenizer'])
+    records=[{'sample_id':f'overaligned-{i}','split':'train',
+        'messages':[{'role':'user','content':'q'}, {'role':'assistant','content':'a '*15}],
+        'metadata':{'use':'sft','quality':{'decision':'candidate'}}} for i in range(count)]
+    from yuformer_sft.packing import encode_chat
+    assert 16<len(encode_chat(records[0]['messages'],tokenizer).input_ids)<=33
+    out=tmp_path/'overaligned'
+    build_packs(records,out,tokenizer=tokenizer,tokenizer_sha256=file_sha(c['data']['tokenizer']),
+        input_identity={'fixture':'overaligned'},seq_len=32,alignment_packs=8,split='train')
+    c['data']['train_manifest']=str(out/'manifest.json')
+    return c
+
+
+def test_actual_complete_padding_updates_are_rejected_before_model_or_training(tmp_path):
+    c=overaligned_contract(tmp_path,1)
+    m=json.loads(Path(c['data']['train_manifest']).read_text())
+    assert m['num_packs']==8 and m['counts']['real_packs']==1 and m['counts']['padding_packs']==7
+    with pytest.raises(ValueError,match='wholly padding optimizer update'):
+        build_config(c)
+
+
+def test_larger_alignment_with_a_real_pack_in_every_global_update_is_allowed(tmp_path):
+    c=overaligned_contract(tmp_path,7)
+    cfg=build_config(c)
+    assert cfg.training.global_batch_size==2 and cfg.training.steps==4
+
+
+@pytest.mark.parametrize('field,value',[('real_packs',True),('padding_packs',-1),('padding_packs',0),('num_packs',8.0)])
+def test_pack_accounting_cannot_hide_or_misdeclare_the_padding_tail(tmp_path,field,value):
+    c=overaligned_contract(tmp_path,7);path=Path(c['data']['train_manifest']);m=json.loads(path.read_text())
+    if field=='num_packs':m[field]=value
+    else:m['counts'][field]=value
+    path.write_text(json.dumps(m))
+    with pytest.raises(ValueError,match='pack accounting'):
+        build_config(c)
+
+
+@pytest.mark.parametrize('section,field,value',[('parallel','world_size',True),('train','micro_batch_size',1.0),('train','grad_accum',False)])
+def test_sft_update_geometry_rejects_booleans_and_fractional_counts(tmp_path,section,field,value):
+    c=fixture_contract(tmp_path);c[section][field]=value
+    with pytest.raises(ValueError,match='positive integers'):
+        build_config(c)
+
+
+def test_boolean_warmup_does_not_silently_become_one_update(tmp_path):
+    c=fixture_contract(tmp_path);c['optim']['warmup_steps']=True
+    with pytest.raises(ValueError,match='step/warmup budget'):
+        build_config(c)
+
+
+def test_missing_explicit_schedule_cannot_reuse_an_implicit_old_lr_contract(tmp_path):
+    c=fixture_contract(tmp_path);del c['optim']['schedule']
+    with pytest.raises(ValueError,match='explicit actual-update LR'):
+        build_config(c)
+
+
+@pytest.mark.parametrize('field,value',[('lr',0),('lr',True),('lr',float('inf')),('lr',float('nan')),
+    ('clip_grad',0),('clip_grad',float('nan')),('weight_decay',-1),('weight_decay',float('inf')),
+    ('adam_eps',0),('adam_eps',float('inf')),('adam_betas',[1,.95]),('adam_betas',[.9,float('nan')]),
+    ('adam_betas',[True,.95]),('adam_betas',[.9])])
+def test_invalid_optimizer_numbers_fail_before_any_parameter_update(tmp_path,field,value):
+    c=fixture_contract(tmp_path);c['optim'][field]=value
+    with pytest.raises(ValueError,match='finite SFT optimizer field'):
+        build_config(c)
