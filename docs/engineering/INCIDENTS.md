@@ -70,7 +70,7 @@
 | P062 | qualification_result_collection | 将prefill --out目录当JSON文件且假设测量终态以PASS开头 | FIXED_EXPLICIT_RESULT_CONTRACT15_AND_ACTUAL_ARTIFACT_COLLECTION_NO_EXPERIMENT_RERUN |
 | P063 | experimental_packing_audit_cleanup | 异常路径挂起游标掩盖原始审计错误 | FIXED14_EXPLICIT_GENERATOR_CURSOR_CLOSE_BEFORE_IMMUTABLE_DB_CLOSE_FULL_DATA_AUDITS_SEPARATE |
 | P064 | qualification_test_discovery | 直接运行无unittest.main的文件导致误填通过计数 | FIXED_EXPLICIT_UNITTEST_LOADER_ACTUAL10_PRIOR_CLAIM10_ACTUAL7_INVALIDATED |
-| P065 | cpu_worker_memory_admission | 父准入通过后子进程导入期间余量变化导致审计启动被拒绝 | SERIAL_RECOVERY_WITH_EXTRA_IMPORT_RESERVE_ORIGINAL_FAILED_QUEUE_RETAINED_REMAINING_AUDITS_PENDING |
+| P065 | cpu_worker_memory_admission | 父准入通过后子进程导入期间余量变化导致审计启动被拒绝 | FIXED_SERIAL_RECOVERY_ACTUAL_ALL_SIX_ORIGIN_AUDITS_AND_THREE_PACK_VARIANTS_COMPLETE_ORIGINAL_FAILURE_RETAINED |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -1043,3 +1043,5 @@ runpy/直接python运行文件不保证发现测试。统一显式runner并解�
 准入有父子时差并含运行时导入开销；预留自身启动余量或握手后再发第二job。将preflight拒绝、数据处理失败与OOM分开；不降低原门槛，不以缓存维护重写旧失败。新的实际消费图可改变旧scratch的缓存资格，但须有最终consumer退出、无FD/maps/sidecar/别名/保护inode及完整SHA证据。
 
 v19维护helper一次把JSON中的str路径传给要求Path的sha函数，在目标full hash/建议前AttributeError退出。原helper字节与预检失败回执保留，转Path后才完成registry维护；没有修改原数据、失败状态或准入门槛。
+
+P065实际完成跟进：2026-12-06T23:52:54.853099UTC串行recovery全部完成，外层exec60603实际取回exit0。三套候选六phase producer/independent origin audit全部actual0，overlength0，最大实测worker RSS834981888bytes<3GiB；原outer1/two child1以及6个真实旧PASS复用记录保留。v20另在实际producer/family/candidate消费者已退出后，闭合raw canonical reference DB完整producer SHA→fsync/DONTNEED，1162608640→0bytes，当前所选DB/source/pack/PT输入排除，不变动原或新增导入余量准入。局部目标窗口波动及最终batch/LR/模型能力仍不因基础设施完成而合格。 [六phase完整实测](../../report/metrics/posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json)。

@@ -39,3 +39,23 @@
 原队列已完成两套8K producer与全部来源审计、两套32K producer，随后32K审计在原main内存preflight拒绝并退出1；外层失败保留。父准入与child导入/并发cgroup有时差，拒绝时没有具体child headroom，不称OOM或唯一归因。恢复采用[单任务配置](../configs/posttrain_pilot_packing_recovery_20261206_v2.json)，父准入额外留1GiB启动余量，child仍执行原16/32GiB守卫；真实PASS通过完整源/产物SHA绑定复用，只对尚无新输出的精确preflight拒绝等待新attempt，不自动重试数据错误。[P065依据](../../report/metrics/posttrain_p065_parent_child_memory_refusal_20261206_v1.json)与[原失败](../../report/metrics/posttrain_p065_original_pack_queue_failure_20261206_v1.json)并列。
 
 实际进度以恢复controller的各child退出和独立审计终态为准；[报告快照](../../report/metrics/posttrain_v5_whole_record_pilot_pack_lane_20261206_v1.json)有明确观测时间，非实时服务。选样PASS不等于pack完成。正式SFT/RL仍等待最终数据/配方/能力审查、完整pretrain各context阶段与GPU资源交接，以及完整模型的GPU数值、吞吐和恢复资格。
+
+## 已完成候选的窗口观察（23:17后）
+
+自然与code15两套候选的两个phase均已实际通过全部来源审计；code20仍有阶段未结束。对这四组1,048,576目标窗口重新核验source/task/语言标签/原长度桶四维总数，并排除terminal partial窗口计算分布。code15的zh标签份额：8K完整窗口范围7.275%–13.615%，32K为5.781%–14.943%；code标签分别12.377%–20.417%和9.493%–22.341%。阶段整体仍分别通过zh≥10%、code≥15%。长阶段某个完整窗口单source最高约48.030%，阶段整体source cap仍≤35%。这些是独立shuffle后实际局部波动，不能将全阶段约束误报为每窗口保证，也没有据此变更阈值或宣布模型质量合格。原自然对照32K zh窗口约0.860%–4.670%，code约1.689%–7.316%；后续能力消融需要同时观察长短任务与这些顺序分布。
+
+局部份额是否需要进一步约束仍是待检验的配方设计选择；当前没有工业界统一窗口阈值或能力增益结论。实际优化器update的监督目标数会随packing变化，固定目标窗口也不等同于每个update。局部统计只读取已完成独立审计的metadata窗口，不读取活跃SQLite、大二进制、原题或GPU。
+
+## 三套候选全部完成（23:52实测）
+
+串行recovery于2026-12-06T23:52:54.853099UTC全部结束，外层真实exit0。六个phase的producer与独立来源审计均完整通过，最大实际worker RSS834,981,888bytes；原outer1及两个main内存preflight exit1保留，没有把原失败改为PASS。完整窗口诊断现也覆盖code20；[完整机器证明](../../report/metrics/posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json)保存每个来源审计SHA、计数、窗口与恢复来源。
+
+| 候选 | 8K packs/更新数 | 32K packs/更新数 | 一遍padding后输入位置 |
+|---|---:|---:|---:|
+| natural | 34304 / 268 | 2048 / 16 | 348127232 |
+| code15 | 34560 / 270 | 2048 / 16 | 350224384 |
+| code20 | 34816 / 272 | 2048 / 16 | 352321536 |
+
+更新数仅按本实验声明的128 packs/update计算，未执行模型更新。相近2.5亿assistant目标不等于完全相同的输入token、FLOPs、优化器更新数或实测工期；实际长注意力成本仍须GPU实测。80/20目标比例也不代表80/20更新比例：本几何下长阶段仅16次更新，不能未经计划就套用阶段warmup/decay或宣称长度课程已经训练验证。128对齐目前是实验资产几何；正式各阶段global batch、累计目标/LR视界、是否恒定输入token/update及尾部处理须在GPU资格后明确冻结。改变拓扑/累积更新几何时重新审核padding与完整更新边界，不能沿用旧运行门禁。
+
+code20完整目标窗口zh标签份额8K约8.399%–13.345%、32K约7.683%–13.200%；code标签约16.900%–24.272%和13.726%–29.297%。32K某窗口单source最高约51.306%，全阶段单source仍≤35%。这是数据顺序的实测诊断，不是窗口质量阈值或模型收益证明。source、task、language标签统计仍有原适用边界；后续应按真实模型能力选择生产配方。

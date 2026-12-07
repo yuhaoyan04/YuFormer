@@ -1,6 +1,6 @@
 # 后训练并行准备进度
 
-采样时间：2026-12-06T23:01:33.810515+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
+采样时间：2026-12-06T23:58:09.643903+00:00。正式pretrain继续运行；未启动正式SFT/RL，所有准备worker隐藏CUDA。
 
 当前候选为V5：1626453条，完整原字节子集/契约/来源题族与15类参考、剪除后零词面关系检查已完成；最终配方、数据release及GPU SFT/RL尚未准入。
 全SFT编码：PASS_FULL_SFT_REENCODING_NATURAL_BASELINES_NOT_RECIPE_OR_TRAINING_RELEASE，当前32k_test；独立原始来源pack审计已完成6/6。下面旧attempt及历史控制保留原执行范围，不能覆盖本次实际进度。
@@ -266,7 +266,7 @@ P062恢复汇总：原生在线/持久在线/零方差与infra/专项unit都已�
 
 语言/任务/来源门槛是待比较的实验假设；不能据供给通过直接签正式配方。见[完整记录实验](../sft/docs/WHOLE_RECORD_PILOTS_20261206.md)。
 
-实验混合pack与独立来源审计：RUNNING_SERIAL_EXPERIMENTAL_PHASE_NO_TRAINING，观测2026-12-06T23:01:08.510576+00:00，实际已结束独立phase审计1/6。冻结原tokenizer/packer重新编码、全局原shuffle归并、128-pack更新对齐与实际source/task/语言标签/短桶目标窗口；最多两个CPU worker，原内存准入不变，不占GPU。新增14项17.72秒控制通过；首次2失败/12通过及P063修复保留，不改写旧失败。完整实际完成只按各child退出及审计终态判断，当前snapshot不证明最终recipe、语义质量或GPU资格。
+实验混合pack与独立来源审计：PASS_THREE_EXPERIMENTAL_PACK_VARIANTS_AND_ALL_SIX_SOURCE_AUDITS_AFTER_SERIAL_RECOVERY_NOT_RELEASE，观测2026-12-06T23:52:54.853099+00:00，实际已结束独立phase审计6/6。冻结原tokenizer/packer重新编码、全局原shuffle归并、128-pack更新对齐与实际source/task/语言标签/短桶目标窗口；最多两个CPU worker，原内存准入不变，不占GPU。新增14项17.72秒控制通过；首次2失败/12通过及P063修复保留，不改写旧失败。完整实际完成只按各child退出及审计终态判断，当前snapshot不证明最终recipe、语义质量或GPU资格。
 
 v18缓存维护：仅对已退出且被新审计替代的旧失败private scratch索引核验完整维护SHA后逐文件fsync/DONTNEED，驻留3736985600→0bytes，stat/原文件/失败状态保留；无FD/maps/sidecar/别名/391保护inode，当前及排队输入排除。旧child marker仍RUNNING且无structured returncode，outer error记录code1，不修写为PASS。原内存门槛不变，维护身份非语义资格，内存变化含并发；预检误用PASS前缀的失败也单独保留，修复为精确实际ACTUAL终态后才执行建议。
 
@@ -275,3 +275,5 @@ P064报告资格纠正：pilot-report-controls-v1直接运行一个缺少unittes
 P065原队列外层exit1及两个32K审计main内存preflight exit1保留；两套8K审计和32K producer原实际PASS不重写。父检查通过不保证导入后的子检查通过，拒绝时无具体子headroom，不称OOM或唯一归因。新串行恢复仅复用hash/source匹配的实际结果，父准入增加1GiB导入余量，child原16/32GiB门槛不变；只有精确原preflight且尚无新输出才可新attempt等待重试，实际数据错误立即停止。
 
 v19最后SQL消费者完成后重新审定registry缓存资格：三个selector实际exit0，当前及排队pack仅读index_status身份、所选数据库和原V5 source，registry大DB不再打开。对这一个闭合本机文件完整核验producer SHA后fsync/DONTNEED，驻留916201472→0bytes，stat/文件保留；所选DB、source/pack/PT输入继续排除，无后置重hash。str传Path-only SHA函数的预检失败保留，未触及目标后才修复。
+
+三套实验候选的两个phase pack及全部六项独立原始来源审计已实际完成；原队列失败与恢复证据并列。完整记录与目标窗口可行性不等于模型收益、正式配方或GPU资格，正式release仍独立阻塞。

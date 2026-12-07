@@ -108,6 +108,7 @@
 - [父子准入时差与额外导入余量串行恢复依据](posttrain_p065_parent_child_memory_refusal_20261206_v1.json)。
 - [最后SQL消费者结束后registry缓存资格重审与字节保留](posttrain_consumed_record_registry_cache_advice_20261206_v19.json)。
 - [registry维护helper路径类型在建议前失败证据](posttrain_cache_v19_path_preflight_failure_20261206_v1.json)。
+- [全部三套实验pack及六phase独立来源审计完整实际证明](posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json)。
 - [Grader与gold/negative校准失败证据传递（含主套件新11项）](rl_verifier_failure_evidence_cpu_20261206_v2.json)。
 - [P061真实历史Git模块的三条诊断丢失与新传递反例](rl_verifier_evidence_historical_negative_20261206_v1.json)。
 - [显式输出目录/文件/终态/退出码及来源合同CPU控制](posttrain_cpu_result_contract_controls_20261206_v1.json)。

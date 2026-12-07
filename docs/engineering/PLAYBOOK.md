@@ -138,3 +138,5 @@ launch/progress/terminal回执不共享默认schema。消费启动argv时先绑�
 CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能是目录，MEASURED不等于PASS。明确output_root、direct filename、actual exit0与source SHA/stat。实验exit0后的collector失败保留两种状态，从原产物和stdout恢复收集，不重复已过实验、不覆盖原失败。tools/collect_cpu_stage_result.py的15项控制覆盖这些边界；文档索引同样先校验旧记录完整schema，再生成/原子写入，避免字段缺失导致多文件部分更新。
 
 实际测试资格必须使用明确runner入口并保存非零发现计数、逐case/最终状态；直接python运行没有unittest.main的文件可静默exit0，不能证明任何case执行。新资格明确废止误报版本并保留原声明/实际差异，不用硬填预期case数生成PASS。见[P064](INCIDENTS.md#p064-直接运行无unittestmain的文件导致误填通过计数)。
+
+监督目标预算相同不保证输入计算量、optimizer更新数或长阶段更新粒度相同。由实际pack数和每阶段global batch推导更新数后，再冻结warmup/decay及课程阶段；128 packs/update下50M长目标可能只有16次更新，80/20目标比例不能当作80/20更新比例。几何改变时复查dummy padding与全局零目标更新，不以旧对齐资产签发新运行门禁。

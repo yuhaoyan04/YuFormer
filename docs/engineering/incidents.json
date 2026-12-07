@@ -1689,7 +1689,7 @@
       "id": "P065",
       "stage": "cpu_worker_memory_admission",
       "title": "父准入通过后子进程导入期间余量变化导致审计启动被拒绝",
-      "status": "SERIAL_RECOVERY_WITH_EXTRA_IMPORT_RESERVE_ORIGINAL_FAILED_QUEUE_RETAINED_REMAINING_AUDITS_PENDING",
+      "status": "FIXED_SERIAL_RECOVERY_ACTUAL_ALL_SIX_ORIGIN_AUDITS_AND_THREE_PACK_VARIANTS_COMPLETE_ORIGINAL_FAILURE_RETAINED",
       "symptom": "两套8K producer及全部独立来源审计PASS、两套32K producer exit0；随后两个32K audit在main原内存守卫拒绝并各exit1，外层队列22:53:10 exit1。尚未进入run，未产生audit窗口或终态。",
       "root_cause": "父进程通过准入不保证数秒后子进程通过；worker在main前导入Torch等依赖，两child导入与同时发生的cgroup变化可消耗边际余量。子进程拒绝时未记录具体headroom，因此不宣称唯一归因或OOM；保护守卫实际正常阻断。",
       "action": "保留原FAIL/两个child1和全部真实PASS产物。新独立serial recovery每次只开一个worker，父准入额外保留1GiB导入余量，child仍执行原raw16/effective32门槛；严格验证旧artifact/source/hash后复用，只有同源且无任何新输出的精确preflight refusal可新attempt等待重试，实际数据错误不自动重跑。",
@@ -1700,8 +1700,12 @@
         "sft/configs/posttrain_pilot_packing_recovery_20261206_v2.json",
         "data/posttrain/qualifications/consumed-record-registry-cache-advice-20261206-v19.json",
         "data/posttrain/qualifications/cache-v19-preflight-path-type-failure-20261206-v1.json",
-        "data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json"
-      ]
+        "data/posttrain/v5-pilot-record-packs-20261206-v1/controller_status.json",
+        "data/posttrain/qualifications/v5-pilot-packs-complete-20261206-v1.json",
+        "report/metrics/posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json",
+        "data/posttrain/qualifications/consumed-canonical-reference-cache-advice-20261206-v20.json"
+      ],
+      "completion_followup": "2026-12-06T23:52:54.853099UTC串行recovery全部完成，外层exec60603实际取回exit0。三套候选六phase producer/independent origin audit全部actual0，overlength0，最大实测worker RSS834981888bytes<3GiB；原outer1/two child1以及6个真实旧PASS复用记录保留。v20另在实际producer/family/candidate消费者已退出后，闭合raw canonical reference DB完整producer SHA→fsync/DONTNEED，1162608640→0bytes，当前所选DB/source/pack/PT输入排除，不变动原或新增导入余量准入。局部目标窗口波动及最终batch/LR/模型能力仍不因基础设施完成而合格。"
     }
   ],
   "future_scope": "CPU mechanisms and actual qualification retain stated scope; full-pool data release, full-size GPU SFT/RL and downstream qualification are pending."
