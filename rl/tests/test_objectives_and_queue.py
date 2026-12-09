@@ -17,6 +17,11 @@ class ObjectiveTests(unittest.TestCase):
         torch.testing.assert_close(advantage,torch.tensor([-1.,1.,0.,0.]))
         self.assertEqual(eligible.tolist(),[True,True,False,False])
 
+    def test_finite_float64_rewards_that_overflow_float32_fail_closed(self):
+        rewards=torch.tensor([1e100,1e100+1.],dtype=torch.float64)
+        with self.assertRaisesRegex(ValueError,'float32'):
+            grouped_advantages(rewards,group_size=2)
+
     def test_unclipped_update_increases_rewarded_action_probability(self):
         theta=torch.tensor([0.,0.],requires_grad=True)
         old=theta.log_softmax(-1).detach()[None]

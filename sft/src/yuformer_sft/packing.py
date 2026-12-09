@@ -111,6 +111,8 @@ def validate_tokenizer_contract(tokenizer: TokenizerLike) -> dict[str, int]:
         ids[token] = int(token_id)
     if len(set(ids.values())) != len(ids):
         raise ValueError("required special tokens do not have distinct IDs")
+    if ids[EOS_TOKEN] != 0:
+        raise ValueError("the frozen YuFormer tokenizer contract requires EOS token ID 0")
     return ids
 
 

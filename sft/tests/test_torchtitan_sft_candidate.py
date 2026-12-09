@@ -16,7 +16,7 @@ from yuformer_sft_ext.config import build_config, runtime_identity
 from yuformer_sft_ext.data import PackedSFTDataLoader
 
 
-def fixture_contract(tmp_path):
+def fixture_contract(tmp_path,train_count=24):
     vocab={word:i for i,word in enumerate([*REQUIRED_SPECIAL_TOKENS,'[UNK]','user','assistant','q','a'])}
     tokenizer=Tokenizer(models.WordLevel(vocab,unk_token='[UNK]'));tokenizer.pre_tokenizer=pre_tokenizers.WhitespaceSplit()
     tokenizer.add_special_tokens([AddedToken(t,special=True) for t in REQUIRED_SPECIAL_TOKENS])
@@ -24,7 +24,7 @@ def fixture_contract(tmp_path):
     def rows(split,count):
         return [{'sample_id':f'{split}-{i}','split':split,'messages':[{'role':'user','content':'q '+str(i)},
             {'role':'assistant','content':'a '+str(i)}],'metadata':{'use':'sft','quality':{'decision':'candidate'}}} for i in range(count)]
-    for split,n in [('train',24),('validation',4)]:build_packs(rows(split,n),tmp_path/split,tokenizer=tokenizer,
+    for split,n in [('train',train_count),('validation',4)]:build_packs(rows(split,n),tmp_path/split,tokenizer=tokenizer,
         tokenizer_sha256=file_sha(token_path),input_identity={'fixture':True},seq_len=32,alignment_packs=2,split=split)
     model_path=tmp_path/'model.yaml';model_path.write_text(yaml.safe_dump({'presets':{'tiny':{
         'vocab_size':64,'hidden_size':32,'intermediate_size':64,'num_layers':2,'num_heads':4,'num_kv_heads':2,
@@ -74,7 +74,9 @@ def test_actual_titan_sft_model_chunked_loss_and_gradients_match_full_logits(tmp
 def test_two_real_cpu_ranks_native_dcp_optimizer_rng_and_pack_cursor_resume(tmp_path):
     import os
     import subprocess
-    c=fixture_contract(tmp_path);path=tmp_path/'contract.json';path.write_text(json.dumps(c))
+    c=fixture_contract(tmp_path,train_count=48);c['train']['grad_accum']=2
+    c['optim']['warmup_steps']=2;c['optim']['clip_grad']=.25
+    path=tmp_path/'contract.json';path.write_text(json.dumps(c))
     result=subprocess.run([sys.executable,'-m','torch.distributed.run','--standalone','--nproc_per_node=2',
         str(ROOT/'sft/scripts/qualify_distributed_sft_cpu.py'),'--contract',str(path),'--out',str(tmp_path/'qualification')],
         env={**os.environ,'CUDA_VISIBLE_DEVICES':'','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'},capture_output=True,text=True,timeout=100)
@@ -82,7 +84,32 @@ def test_two_real_cpu_ranks_native_dcp_optimizer_rng_and_pack_cursor_resume(tmp_
     report=json.loads((tmp_path/'qualification/qualification.json').read_text())
     assert report['status']=='PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME'
     assert all(r['native_resume_next_update_max_parameter_delta']==0 for r in report['ranks'])
-
+    assert all(r['gradient_accumulation_microbatches_per_rank']==2 for r in report['ranks'])
+    assert all(r['chunked_wrapper_vs_serial_global_loss_abs_delta']<=1e-6 for r in report['ranks'])
+    assert all(r['serial_objective_max_parameter_delta']<=1e-6 for r in report['ranks'])
+    assert all(r['preclip_gradient_allclose'] is True for r in report['ranks'])
+    assert all(r['gradient_rtol']==5e-4 and r['gradient_atol']==3e-6 for r in report['ranks'])
+    assert all(r['half_scale_probe_detected'] is True and r['half_scale_probe_mismatch_names'] for r in report['ranks'])
+    assert 'does not invoke TorchTitan Trainer.train_step' in report['scope']
+    receipt=report['ranks'][0]
+    counts=receipt['rank_microbatch_target_counts']
+    assert len(counts)==2 and all(len(values)==2 for values in counts)
+    assert counts[0][0]>counts[0][1] and counts[1][0]>counts[1][1]
+    assert sum(sum(values) for values in counts)==receipt['global_assistant_target_count']>0
+    assert sum(counts[0])!=sum(counts[1])
+    assert len(report['qualifier_source_sha256'])==64
+    assert report['clip_grad_max_norm']==pytest.approx(.25)
+    assert report['optimizer_implementation'].startswith('for-loop CPU compatibility')
+    groups=report['optimizer_groups']
+    assert len(groups)==2
+    assert groups[0]['weight_decay']==0.
+    assert groups[1]['weight_decay']==pytest.approx(.01)
+    assert all(g['betas']==[.9,.95] and g['eps']==pytest.approx(1e-8) for g in groups)
+    first_lrs=receipt['first_update_optimizer_group_lrs'][0]
+    assert first_lrs==pytest.approx([5e-5,5e-5])
+    eos=receipt['rank_microbatch_eos_target_counts'];ignored=receipt['rank_microbatch_ignored_positions']
+    assert any(eos[r][m]>0 and ignored[r][m]>0 for r in range(2) for m in range(2))
+    assert all(len(set(counts[r]))==2 for r in range(2))
 
 def test_formal_base_handoff_rejects_same_weight_shapes_with_wrong_rope(tmp_path):
     from yuformer_model.config import ModelConfig
@@ -164,4 +191,64 @@ def test_missing_explicit_schedule_cannot_reuse_an_implicit_old_lr_contract(tmp_
 def test_invalid_optimizer_numbers_fail_before_any_parameter_update(tmp_path,field,value):
     c=fixture_contract(tmp_path);c['optim'][field]=value
     with pytest.raises(ValueError,match='finite SFT optimizer field'):
+        build_config(c)
+
+
+def test_sft_requires_tokenizer_and_model_eos_zero_to_match(tmp_path):
+    c=fixture_contract(tmp_path)
+    model_path=Path(c['model']['configs'])
+    import yaml
+    model=yaml.safe_load(model_path.read_text())
+    model['presets']['tiny']['eos_token_id']=1
+    model_path.write_text(yaml.safe_dump(model))
+    with pytest.raises(ValueError,match='share the frozen EOS token ID 0'):
+        build_config(c)
+
+
+def test_sft_rejects_nonzero_eos_even_when_manifest_tokenizer_hash_is_rebound(tmp_path):
+    c=fixture_contract(tmp_path)
+    token_path=Path(c['data']['tokenizer'])
+    order=[*REQUIRED_SPECIAL_TOKENS[1:],REQUIRED_SPECIAL_TOKENS[0],'[UNK]','user','assistant','q','a']
+    vocab={word:i for i,word in enumerate(order)}
+    tokenizer=Tokenizer(models.WordLevel(vocab,unk_token='[UNK]'))
+    tokenizer.pre_tokenizer=pre_tokenizers.WhitespaceSplit()
+    tokenizer.add_special_tokens([AddedToken(t,special=True) for t in REQUIRED_SPECIAL_TOKENS])
+    tokenizer.save(str(token_path))
+    manifest_path=Path(c['data']['train_manifest'])
+    manifest=json.loads(manifest_path.read_text())
+    manifest['tokenizer_sha256']=file_sha(token_path)
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError,match='requires EOS token ID 0'):
+        build_config(c)
+
+
+def test_distributed_local_loss_contributions_use_one_global_assistant_target_denominator():
+    from torchtitan.components.loss import CrossEntropyLoss
+    torch.manual_seed(31)
+    loss_fn=CrossEntropyLoss.Config(global_vocab_size=64).build()
+    left=torch.randn(1,4,64,requires_grad=True);right=torch.randn(1,4,64,requires_grad=True)
+    left_labels=torch.tensor([[4,-100,-100,-100]])
+    right_labels=torch.tensor([[5,6,7,-100]])
+    total=(left_labels!=-100).sum()+(right_labels!=-100).sum()
+    left_loss,_=loss_fn(left,left_labels,total)
+    right_loss,_=loss_fn(right,right_labels,total)
+    (left_loss+right_loss).backward()
+    combined=torch.cat((left.detach(),right.detach()),dim=0).requires_grad_()
+    labels=torch.cat((left_labels,right_labels),dim=0)
+    expected=torch.nn.functional.cross_entropy(combined.flatten(0,1),labels.flatten(),
+        ignore_index=-100,reduction='sum')/total
+    expected.backward()
+    torch.testing.assert_close(torch.cat((left.grad,right.grad),dim=0),combined.grad,rtol=1e-6,atol=1e-7)
+
+
+@pytest.mark.parametrize('chunks',[0,3,True])
+def test_chunked_loss_geometry_is_rejected_during_preflight(tmp_path,chunks):
+    c=fixture_contract(tmp_path);c['loss']['num_chunks']=chunks
+    with pytest.raises(ValueError,match='chunk count'):
+        build_config(c)
+
+
+def test_unknown_segment_attention_backend_is_rejected_during_preflight(tmp_path):
+    c=fixture_contract(tmp_path);c['attention']['backend']='dense-unmasked'
+    with pytest.raises(ValueError,match='attention backend'):
         build_config(c)

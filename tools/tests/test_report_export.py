@@ -19,7 +19,7 @@ def receipt():
 
 class ExportTests(unittest.TestCase):
     def test_both_report_exporters_compile(self):
-        for name in ('export_posttrain_progress.py', 'export_pretrain_report.py'):
+        for name in ('export_posttrain_progress.py', 'export_pretrain_report.py', 'export_parallel_posttrain_progress.py'):
             path = Path(__file__).resolve().parents[1] / name
             compile(path.read_text(), str(path), 'exec')
 
@@ -53,7 +53,13 @@ class ExportTests(unittest.TestCase):
             root = self.fixture(Path(directory))
             frozen = root/'experiments/e4_curriculum/results/effective_total_training_budget.json'
             before = frozen.read_bytes()
+            (root/'report').mkdir(exist_ok=True)
+            (root/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('historical')
+            (root/'report/POSTTRAIN_PREPARATION_STATUS_20261209.md').write_text('current')
             result = EXPORT.export(root)
+            technical = (root/'report/TECHNICAL_REPORT.md').read_text()
+            self.assertIn('](POSTTRAIN_PREPARATION_STATUS_20261209.md)', technical)
+            self.assertNotIn('](POSTTRAIN_PREPARATION_STATUS_20261204.md)', technical)
             self.assertEqual(result['validation_rows'], 1)
             snapshot = json.loads((root/'report/metrics/latest_pretrain_status.json').read_text())
             self.assertEqual(snapshot['status'], 'HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION')

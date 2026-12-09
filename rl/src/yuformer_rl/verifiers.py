@@ -1,6 +1,7 @@
 """Deterministic final-answer and isolated stdio graders with explicit failures."""
 import ast
 import hashlib
+import math
 import re
 import time
 
@@ -53,13 +54,18 @@ def validate_stdio_tests(tests):
 
 def grade_stdio(source,tests,*,wall_seconds=3,total_wall_seconds=120):
     validate_stdio_tests(tests)
-    if not 1<=wall_seconds<=15 or not 1<=total_wall_seconds<=3600:
-        raise ValueError('invalid grader time budget')
-    start=time.monotonic();passed=0
+    wall_seconds=_time_budget(wall_seconds,'wall_seconds',maximum=15)
+    total_wall_seconds=_time_budget(total_wall_seconds,'total_wall_seconds',maximum=3600)
+    deadline=time.monotonic()+total_wall_seconds;passed=0
     for i,test in enumerate(tests):
-        if time.monotonic()-start>=total_wall_seconds:
-            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(tests)}
-        result=run_python(source,test['input'],wall_seconds=wall_seconds)
+        remaining=deadline-time.monotonic()
+        if remaining<=0:
+            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(tests),
+                    'reason':'total deadline elapsed before the next sandbox case'}
+        result=run_python(source,test['input'],wall_seconds=min(wall_seconds,remaining))
+        if time.monotonic()>=deadline:
+            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(tests),
+                    'reason':'sandbox returned at or after the total deadline'}
         if result['status']=='INFRA_ERROR':
             return {'status':'INFRA_ERROR','reward':None,'passed':passed,'total':len(tests),'case':i,
                     'sandbox_diagnostics':sandbox_diagnostics(result)}
@@ -96,9 +102,25 @@ def literal_call_cases(assertions):
     return cases
 
 
-def grade_literal_calls(source,cases,*,setup='',wall_seconds=3):
+def _time_budget(value, name, *, maximum):
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value) or not 1 <= value <= maximum):
+        raise ValueError(f'invalid {name}; expected a finite number in [1, {maximum}]')
+    return float(value)
+
+
+def grade_literal_calls(source,cases,*,setup='',wall_seconds=3,total_wall_seconds=120):
     if not isinstance(cases,list) or not 3<=len(cases)<=256:raise ValueError('invalid callable test roster')
+    case_budget=_time_budget(wall_seconds,'wall_seconds',maximum=15)
+    total_budget=_time_budget(total_wall_seconds,'total_wall_seconds',maximum=3600)
+    deadline=time.monotonic()+total_budget
+    passed=0
     for i,case in enumerate(cases):
+        remaining=deadline-time.monotonic()
+        if remaining<=0:
+            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(cases),
+                    'reason':'total deadline elapsed before the next sandbox case'}
+        case_timeout=min(case_budget,remaining)
         # Expected answers stay in this parent, outside the sandbox. There is no
         # appended hidden assert that a submitted sys.exit(0) could bypass.
         if not re.fullmatch(r'[A-Za-z_]\w*',case['function']):raise ValueError('invalid function identifier')
@@ -107,7 +129,10 @@ def grade_literal_calls(source,cases,*,setup='',wall_seconds=3):
             f"exec(compile({payload!r},'<candidate>','exec'),_yf_scope)\n"+
             f"_yf_result=_yf_scope[{case['function']!r}](*{case['args']!r},**{case['kwargs']!r})\n"+
             "_yf_write(1,('\\nYF_RETURN:'+_yf_repr(_yf_result)+'\\n').encode())\n")
-        result=run_python(harness,wall_seconds=wall_seconds)
+        result=run_python(harness,wall_seconds=case_timeout)
+        if time.monotonic()>=deadline:
+            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(cases),
+                    'reason':'sandbox returned at or after the total deadline'}
         if result['status']=='INFRA_ERROR':return {'status':'INFRA_ERROR','reward':None,'case':i,'sandbox_diagnostics':sandbox_diagnostics(result)}
         if result['status']!='OK':return {'status':'INCORRECT_'+result['status'],'reward':0.,'case':i,'sandbox_diagnostics':sandbox_diagnostics(result)}
         try:
@@ -117,5 +142,6 @@ def grade_literal_calls(source,cases,*,setup='',wall_seconds=3):
             if value!=case['expected']:raise ValueError('incorrect result')
         except (ValueError,SyntaxError,IndexError,RecursionError,TypeError):
             return {'status':'INCORRECT_OUTPUT','reward':0.,'case':i}
+        passed+=1
     return {'status':'ALL_DECLARED_TESTS_PASS','reward':1.,'passed':len(cases),'total':len(cases),
             'grader':'isolated_python_literal_calls_v1'}

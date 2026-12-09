@@ -1,0 +1,65 @@
+{
+  "actual_tests_run": 19,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 116237012992,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37225316352,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 20045447168,
+    "under_oom": false,
+    "usage_bytes": 1929954549760,
+    "version": 1
+  },
+  "returncode": 0,
+  "scope": "Current report/publication controls plus additive real metadata export; no raw data or GPU polling, no historical audit mutation. Nice15/CUDAhidden/OMP1/raw16-effective32 plus1GiB import reserve; own tree sampledRSS<=1GiB.",
+  "source_pins": {
+    "/opt/yuformer-build/qualify_parallel_report_20261209_v4.py": "5baa5e546360e37b805857f39f8e18237fc3ce95c4f65e478b0b7a1bfb6a682b",
+    "sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "tools/export_parallel_posttrain_progress.py": "16b7283628b1aa6aaa9c15b8f10f882ba8f9991b1f5e8c08408cf8cb39109d94",
+    "tools/export_posttrain_progress.py": "7c8f58239c0b91796c9daa92d734710033471b8536206c2b790ac9ab193ecf9c",
+    "tools/export_pretrain_report.py": "836a9598f07c8b1b0a58f6f3201b93319a6e5acf156d7fdb3ae225fa442073c6",
+    "tools/maintain_pretrain_repository.py": "a0895b2bca8e1f8f409db34fd2c142e8c7acf54b17c06d22c0dc01f4eabdb946",
+    "tools/tests/test_parallel_posttrain_report.py": "e89c0230eef9c0a247a181d27220723b55afcaf4e5f9a0090b677a37f0931bdf",
+    "tools/tests/test_report_export.py": "76b1898288c23d8c9287c658099883f1edf5e8c2907430d690ef81ac8bb936f0",
+    "tools/tests/test_repository_maintenance.py": "876d734088d9a36a0033d6f3524ab1c071a44b3cb1eb6e653305ef1b48cff6c6"
+  },
+  "stages": {
+    "REAL_RECEIPT_EXPORT": {
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "tools/export_parallel_posttrain_progress.py"
+      ],
+      "elapsed_seconds": 1.9842809867113829,
+      "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/parallel-report-20261209-v4/real_receipt_export.log",
+      "log_sha256": "f94fb6bb4cef88fb916e0ca64557104255a49cf59bd4383d4ce25e4ab4b59bf2",
+      "returncode": 0,
+      "sampled_tree_rss_bytes": 18456576,
+      "status": "PASS_ACTUAL_CHILD_EXIT0"
+    },
+    "REPORT_AND_MAINTENANCE_TESTS": {
+      "command": [
+        "/opt/yuformer-cpu-tests/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "--tb=short",
+        "tools/tests/test_parallel_posttrain_report.py",
+        "tools/tests/test_report_export.py",
+        "tools/tests/test_repository_maintenance.py"
+      ],
+      "elapsed_seconds": 1.1488312035799026,
+      "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/parallel-report-20261209-v4/report_and_maintenance_tests.log",
+      "log_sha256": "949593f44c3089a89e08b96efdd61e1f7b4b28e2b18d38e719a7a1f0fe276980",
+      "returncode": 0,
+      "sampled_tree_rss_bytes": 44064768,
+      "status": "PASS_ACTUAL_CHILD_EXIT0"
+    }
+  },
+  "started_at": "2026-12-09T07:54:34.916791+00:00",
+  "status": "PASS_CURRENT_REPORT_CONTROLS_AND_REAL_RECEIPT_EXPORT_NOT_MODEL_RELEASE",
+  "updated_at": "2026-12-09T08:09:39.612136+00:00"
+}

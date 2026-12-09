@@ -4,13 +4,22 @@ import torch
 
 
 def grouped_advantages(rewards, *, group_size, epsilon=1e-8):
-    if rewards.ndim!=1 or group_size<2 or rewards.numel()%group_size:
+    if (not torch.is_tensor(rewards) or rewards.ndim!=1 or rewards.is_complex() or type(group_size) is not int
+            or group_size<2 or rewards.numel()%group_size):
         raise ValueError('rewards require complete contiguous prompt groups')
-    if not torch.isfinite(rewards).all() or not math.isfinite(epsilon) or epsilon<=0:raise ValueError('invalid rewards/epsilon')
+    if (not torch.isfinite(rewards).all() or isinstance(epsilon,bool)
+            or not isinstance(epsilon,(int,float)) or not math.isfinite(epsilon) or epsilon<=0):
+        raise ValueError('invalid rewards/epsilon')
     groups=rewards.detach().float().reshape(-1,group_size)
+    if not torch.isfinite(groups).all():
+        raise ValueError('rewards exceed the finite float32 objective range')
     std=groups.std(dim=1,unbiased=False)
+    if not torch.isfinite(std).all():
+        raise ValueError('reward group scale is not finite in float32')
     eligible=std>epsilon
     adv=(groups-groups.mean(dim=1,keepdim=True))/(std[:,None]+epsilon)
+    if not torch.isfinite(adv).all():
+        raise ValueError('group-normalized advantages are nonfinite')
     adv[~eligible]=0
     return adv.reshape(-1),eligible.repeat_interleave(group_size)
 

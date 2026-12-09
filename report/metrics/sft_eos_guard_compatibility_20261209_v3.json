@@ -1,0 +1,162 @@
+{
+  "baseline": {
+    "git_revision": "a9b74161a6c3f117e48447a8901d18f5211f64ec",
+    "path": "sft/src/yuformer_sft/packing.py",
+    "sha256": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab"
+  },
+  "current_packing": {
+    "ast_proof": {
+      "baseline_ast_sha256": "8d695cd8a40d162bdfe74c0074e2488c63c16e2de6f884f536af72d03fe751de",
+      "current_ast_sha256": "784c2985e7ca30e6e52651d0ad635f95105e2560085bd6722b9b93fbe9cd576d",
+      "guard": "If(test=Compare(left=Subscript(value=Name(id='ids', ctx=Load()), slice=Name(id='EOS_TOKEN', ctx=Load()), ctx=Load()), ops=[NotEq()], comparators=[Constant(value=0)]), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='the frozen YuFormer tokenizer contract requires EOS token ID 0')], keywords=[]))], orelse=[])",
+      "only_added_guard": true
+    },
+    "path": "sft/src/yuformer_sft/packing.py",
+    "sha256": "be7e0b77916b4de66ab132ff4f7b07aeb34d6039f471109dd0d44ef697835b0e"
+  },
+  "pilot_history": {
+    "historical_packing_sha256": "6e9e28b5d6560f87135e46c3fa2c2fce6d71f400ec74e8e37d0efe77c3d9d2ab",
+    "index_path": "data/posttrain/qualifications/v5-pilot-packs-complete-20261206-v1.json",
+    "index_sha256": "20e788ea0ca28c660091e3e10b5822511891e1849b21394649e0969941649120",
+    "other_historical_sources_verified": {
+      "sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+      "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+      "tools/audit_candidate_pack_origin.py": "b049bfbc5911e6a19484e2b21079a0a379e7f2103d687fdef3af05b84bf97ae3",
+      "tools/audit_posttrain_packs.py": "395142ddff33ccc890e2db7ffa0fbd7b7f67b8e5aa1f6f69ed6c81438f0cd5c9",
+      "tools/closed_sqlite_input.py": "381b1d6502627cbf9a2ed70704e6666c290c27ee1db5017f4a75235c7b3a8f8e",
+      "tools/materialize_pilot_record_packs.py": "c18ff191761caf1125ec77c8a0dca903ff30e7098bdac82a02707ee412f090cf",
+      "tools/plan_supervision_token_budget.py": "2f88387696a490499bb72a66ffff90e17a37634d59b9c95ec9c248dba634fd2f",
+      "tools/profile_curated_supervision.py": "aabada7e3e3c201d34b0b8b4fa4b78a7850c7193dcdeb0aff1d33f090c5afe60",
+      "tools/select_sft_pilot_records.py": "2dbce70df743f7014450a69a22c9a2c2aac8be164db259025195309ae2f22f04"
+    },
+    "receipt_count": 12,
+    "receipts": [
+      {
+        "identity": "balanced_code15_250m/32k",
+        "kind": "producer",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/32k/materialization_status.json",
+        "sha256": "deab00f1e3cf6b2ae7074f047d4daea40ce6399832e543f0aa9acaa6d1e3747b",
+        "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+      },
+      {
+        "identity": "balanced_code15_250m/32k",
+        "kind": "independent_audit",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/32k/origin_audit_status.json",
+        "sha256": "5be1e9a553705c1db8f7cde0e495b161463e3318fd0a0ac32719bc4eb7e662fc",
+        "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+      },
+      {
+        "identity": "balanced_code15_250m/8k",
+        "kind": "producer",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k/materialization_status.json",
+        "sha256": "33816612e7e93016b1d97fdbad43e68fc82716549dae0176da557c68d6358a70",
+        "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+      },
+      {
+        "identity": "balanced_code15_250m/8k",
+        "kind": "independent_audit",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code15_250m/8k/origin_audit_status.json",
+        "sha256": "48922164a5fddf0d53f28b0c713511286b2aac482df4d558c0ca69f11b7c4154",
+        "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+      },
+      {
+        "identity": "balanced_code20_250m/32k",
+        "kind": "producer",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code20_250m/32k/materialization_status.json",
+        "sha256": "646d9824b92d117c0314c277ce15c32f92fdf48741878dd29ec867d612210b89",
+        "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+      },
+      {
+        "identity": "balanced_code20_250m/32k",
+        "kind": "independent_audit",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code20_250m/32k/origin_audit_status.json",
+        "sha256": "27bfc888d6345bc558382e751e8e3eedb509593af8fbfa360d4cb583533cb34a",
+        "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+      },
+      {
+        "identity": "balanced_code20_250m/8k",
+        "kind": "producer",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code20_250m/8k/materialization_status.json",
+        "sha256": "2d8beb474328a754201b012597c20d1c8faf98e84289026bfd4145d452c3e4bc",
+        "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+      },
+      {
+        "identity": "balanced_code20_250m/8k",
+        "kind": "independent_audit",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/balanced_code20_250m/8k/origin_audit_status.json",
+        "sha256": "766d8bf14e805f1bf95e1da096e20c0a055b513015ffdd7f6e41b9f9c50bc996",
+        "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+      },
+      {
+        "identity": "natural_control_250m/32k",
+        "kind": "producer",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/materialization_status.json",
+        "sha256": "496910750e4811c118c856d20041d3546bcc69e01539b1f74372bf4cce25ef90",
+        "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+      },
+      {
+        "identity": "natural_control_250m/32k",
+        "kind": "independent_audit",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/32k/origin_audit_status.json",
+        "sha256": "0e27ee896b3f469863cee510415a98c2ca6c5c36f47da7d35e5864786bcbd42c",
+        "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+      },
+      {
+        "identity": "natural_control_250m/8k",
+        "kind": "producer",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/materialization_status.json",
+        "sha256": "81de487f9c27e18b96399c071873f89a098dd53be45338aad225b494cea2d9f1",
+        "status": "PACKED_EXPERIMENTAL_WHOLE_RECORD_PHASE_NOT_RECIPE_OR_RELEASE"
+      },
+      {
+        "identity": "natural_control_250m/8k",
+        "kind": "independent_audit",
+        "path": "/opt/yuformer-posttrain-scratch/v5-pilot-record-packs-20261206-v1/natural_control_250m/8k/origin_audit_status.json",
+        "sha256": "2c97936544bf61f12c6f00927f8b0c4562492ce4e73ac9c0789d1bc93c4348ab",
+        "status": "PASS_EXPERIMENTAL_PHASE_ACCOUNTING_AND_EVERY_SOURCE_REENCODING_NOT_RELEASE"
+      }
+    ]
+  },
+  "receipt_publisher": {
+    "api": "publish_partial_once(partial_path, destination_path) -> str",
+    "contract": "same-directory regular partial; persistent per-destination flock; recheck and never overwrite an existing destination; hardlink first, atomic replace fallback for unsupported-link errors including EPERM; cooperating writers only",
+    "path": "sft/src/yuformer_sft/publication.py",
+    "sha256": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "test_path": "sft/tests/test_publication.py",
+    "test_sha256": "294d5fd74553f79e2817d4ca8a0cdc253afd3ee3d2172274e447bf09147f37c2"
+  },
+  "schema_version": 1,
+  "scope": "Only the pinned current tokenizer's required special-token IDs, atomic encodings, uniqueness and EOS=0 are checked under the current packing module. The historical pilot receipts remain bound to their old packing.py SHA; no old pack bytes, databases, or arrays are rescanned or re-encoded.",
+  "status": "PASS_EOS_GUARD_COMPATIBILITY_NARROW_NOT_REENCODING",
+  "test": {
+    "path": "tools/tests/test_sft_eos_guard_compatibility.py",
+    "sha256": "3a3737f61d7f887aa7a3475bf5c53213a3d1b8c63991088e90fe9c08c19aeff6"
+  },
+  "tokenizer_probe": {
+    "api": "tokenizers.Tokenizer.from_file (Rust-backed)",
+    "eos_id": 0,
+    "packing_module_sha256": "be7e0b77916b4de66ab132ff4f7b07aeb34d6039f471109dd0d44ef697835b0e",
+    "required_special_ids": {
+      "<|endoftext|>": 0,
+      "<|im_end|>": 3,
+      "<|im_start|>": 2,
+      "<|think_end|>": 5,
+      "<|think_start|>": 4,
+      "<|tool_call_end|>": 7,
+      "<|tool_call_start|>": 6
+    },
+    "rust_extension_path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/tokenizers/tokenizers.abi3.so",
+    "rust_extension_sha256": "4b1458a379296762a034d3bc89299c0c35b4eefb0577acca922f481b262c65a1",
+    "tokenizer_json": "tokenizer/tokenizers/m3_20261020/yf-64k-bpe/tokenizer.json",
+    "tokenizer_json_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+    "tokenizers_version": "0.23.3"
+  },
+  "tool": {
+    "path": "tools/qualify_sft_eos_guard_compatibility.py",
+    "sha256": "6bb13faf9fbdfd188debb9b68907df949f1e135585aabce29271882385bf2abd"
+  }
+}

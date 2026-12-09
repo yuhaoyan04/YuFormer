@@ -14,6 +14,7 @@ class CacheState:
     policy_version: int
     cursor: int
     batch_size: int
+    max_tokens: int
     layers: list
 
 
@@ -24,9 +25,13 @@ class CachedYuFormerPolicy:
         if model.training:raise ValueError('cached policy requires eval mode')
         if self.config.attn_impl!='sdpa':raise ValueError('reference cached path qualifies SDPA model semantics only')
 
-    def new_cache(self,batch_size):
-        if batch_size<1:raise ValueError('batch size must be positive')
-        return CacheState(self.version,0,batch_size,[None]*len(self.model.layers))
+    def new_cache(self,batch_size,*,max_tokens=None):
+        capacity=self.config.max_seq_len if max_tokens is None else max_tokens
+        if (type(batch_size) is not int or batch_size<1 or type(capacity) is not int
+                or not 1<=capacity<=self.config.max_seq_len):
+            raise ValueError('invalid cache batch/capacity')
+        return CacheState(policy_version=self.version,cursor=0,batch_size=batch_size,
+                          max_tokens=capacity,layers=[None]*len(self.model.layers))
 
     @torch.inference_mode()
     def forward_chunk(self,input_ids,cache):
@@ -36,7 +41,10 @@ class CachedYuFormerPolicy:
         if input_ids.ndim!=2 or input_ids.shape[0]!=cache.batch_size or input_ids.shape[1]<1:
             raise ValueError('cache/input batch geometry mismatch')
         batch,length=input_ids.shape;start=cache.cursor;end=start+length
-        if end>self.config.max_seq_len:raise ValueError('incremental context budget exceeded')
+        capacity=cache.max_tokens
+        if type(capacity) is not int or not 1<=capacity<=self.config.max_seq_len:
+            raise ValueError('invalid cache capacity')
+        if end>capacity:raise ValueError('incremental context budget exceeded')
         positions=torch.arange(start,end,device=input_ids.device)[None].expand(batch,-1)
         hidden=self.model.embed_tokens(input_ids)
         for index,layer in enumerate(self.model.layers):
@@ -55,9 +63,9 @@ class CachedYuFormerPolicy:
                 k=apply_rope(k,self.model.rope_cos,self.model.rope_sin,positions)
             if attention.is_full:
                 if cache.layers[index] is None:
-                    capacity=(batch,attention.num_kv_heads,self.config.max_seq_len,attention.head_dim)
-                    cache.layers[index]=(torch.empty(capacity,dtype=k.dtype,device=k.device),
-                                         torch.empty(capacity,dtype=v.dtype,device=v.device))
+                    kv_shape=(batch,attention.num_kv_heads,capacity,attention.head_dim)
+                    cache.layers[index]=(torch.empty(kv_shape,dtype=k.dtype,device=k.device),
+                                         torch.empty(kv_shape,dtype=v.dtype,device=v.device))
                 stored_k,stored_v=cache.layers[index]
                 stored_k[:,:,start:end]=k;stored_v[:,:,start:end]=v
                 keys,values=stored_k[:,:,:end],stored_v[:,:,:end];first_key=0
@@ -90,9 +98,11 @@ class CachedYuFormerPolicy:
         return F.linear(hidden,weight).float()[:,0]
 
     @torch.inference_mode()
-    def prefill(self,input_ids,*,chunk_size=128):
-        if chunk_size<1:raise ValueError('prefill chunk size must be positive')
-        cache=self.new_cache(input_ids.shape[0]);logits=None
+    def prefill(self,input_ids,*,chunk_size=128,max_tokens=None):
+        if type(chunk_size) is not int or chunk_size<1:raise ValueError('prefill chunk size must be positive')
+        capacity=self.config.max_seq_len if max_tokens is None else max_tokens
+        if type(capacity) is not int or capacity<input_ids.shape[1]:raise ValueError('cache capacity is shorter than the prefill')
+        cache=self.new_cache(input_ids.shape[0],max_tokens=capacity);logits=None
         for offset in range(0,input_ids.shape[1],chunk_size):
             logits=self.forward_chunk(input_ids[:,offset:offset+chunk_size],cache)
         if logits is None:raise ValueError('empty prompt')
@@ -102,7 +112,10 @@ class CachedYuFormerPolicy:
     def generate(self,prompt_ids,*,max_new_tokens,eos_token_id,generator=None):
         if max_new_tokens<1 or prompt_ids.shape[1]+max_new_tokens>self.config.max_seq_len:
             raise ValueError('prompt/output budget exceeds context')
-        logits,cache=self.prefill(prompt_ids)
+        capacity=prompt_ids.shape[1]+max_new_tokens
+        logits,cache=self.prefill(prompt_ids,max_tokens=capacity)
+        if cache.max_tokens!=capacity:
+            raise ValueError('prefill cache capacity differs from the requested generation budget')
         active=torch.ones(prompt_ids.shape[0],dtype=torch.bool,device=prompt_ids.device)
         responses=[[] for _ in range(len(active))];scores=[[] for _ in range(len(active))]
         for step in range(max_new_tokens):

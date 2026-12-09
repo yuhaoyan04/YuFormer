@@ -1086,3 +1086,153 @@ min_lr_factor是stock调度下限，不自动等于有限离线数据最后一�
 ### P018半日跟进 2026-12-08T00:46:51.743502+00:00
 
 半日独立解读（2026-12-08T00:46:51.743502+00:00）：运行控制通过，验证质量继续ATTENTION。180580步/757407416320labels（78.385922%），同c5bc attempt/sourceAF54，4K stable/LR1e-4。722份原生结构/完整控制、18060实际LR标量及六计数/164Adam/8rank RNG/source/cursor一致，非新全浮点扫描。九域宏CE176k→178k→180k=2.217945099→2.216269493→2.216385603，相对176k-0.070313%，相对178k+0.005239%，不能称持续单调下降。相对176k回升域%={"books": 0.0580978551108835, "qa": 0.0008417786463210675, "web": 0.002169004035446065}。中文/百科/代码本窗口端点降低，原回升历史与未知因果保留；相对178k仍回升%={"validation_metrics/domain/academic/loss": 0.042925172298202696, "validation_metrics/domain/books/loss": 0.09833650168153962, "validation_metrics/domain/chinese/loss": 0.024435284550894387, "validation_metrics/domain/math/loss": 0.0647350229001864, "validation_metrics/domain/qa/loss": 0.04431386110286262, "validation_metrics/domain/web/loss": 0.04716272835147972, "validation_metrics/loss": 0.0052389769558125465}，不能混用参照。exp宏CE=9.174111986仅为域PPL几何均值，非corpus PPL；固定64/域，无逐文档CI或新公开能力成绩，P019继续OPEN。本次额外census在原raw16/effective32GiB guard未准入时只排队，不启动NumPy child；准入后才运行一个低优先级单线程CPU child，未降阈值或回收训练/当前/计划输入cache。新实际176000–178000及178000–180000各8388608000labels，重新绑定实际permutation/count矩阵与warmup/sourceoffset；3项offset/bounds控制复用未改source的12-07T0046实际执行，此次只重验SHA、不声称新测试。books目标份额0.390152%→0.389867%，QA0.100071%→0.099128%，web73.958467%→74.070728%；九域对全stable参考最大绝对差0.064617个百分点。小绝对差不能掩盖小域相对变化；粗域计数不证明域内语言/质量正常或解释验证因果，不事后签混合PASS。P018根因UNKNOWN_OPEN，配方/LR/门槛未改。八卡99–100%/60–74C/ECC0，CUDA峰67.46GiB、历史failcnt4及GPU0 NVML差3700MiB未增。90%duty预测总30.350952天、余7.752112天、ETA2026-12-15T18:49:42.016893+00:00，含尚未完成16K/64K，非保证。SFT三套250M完整记录数据/六phase来源审计及当前369 CPU检查已完成，最终配方/模型能力/完整1.52B GPU资格与PT全链交接仍OPEN；GPU后训练未开始。下一完整复核2026-12-08T12:46:12.619001+00:00，之前不轮询PT/GPU。机器证据SHA da3b47088e0e601dfe50eb3fafba8cba5ad5d6be59b2a688c023caa7bbb7d898。 [本次完整报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261208T0046.md)，[实际消费域计数](../../report/metrics/live_domain_window_census_20261208T0046.json)。
+
+### P054发布准备跟进 2026-12-09：历史索引范围与等待队列过期
+
+46 cached reviews but canonical publication list has29 entries and omits15older legacy records. Set difference alone misclassifies legacy reviews as current backlog. Preparation check caught this before finalizer, metadata writes, staging or push. Own waitingv1 publisher was intentionally SIGTERM with childnull; actual outer1/FAIL marker/trace retained; v2 additionally requires tag>latest canonical published cutoff and skips already published reports. Current cutoff20261208T0046 yields exactly2new pending reviews. Original12-08 waitingpublisher also intentionally superseded before new12hreview; neither signal touched PT or diagnostics.
+
+复用规则：Publication indexes may describe only part of historical provenance. Validate temporal boundary and actual backlog before any writes; preserve intentional cancellation evidence and do not count it as a model experiment failure.
+
+### P018半日跟进 2026-12-08T12:46:34.771025+00:00
+
+独立半日解读（2026-12-08T12:46:34.771025+00:00）：184560步/774100746240labels，4Kdecay、实际LR9.93954672595e-05与原曲线一致；738结构/完整控制及18458LR标量/六计数/164Adam/8rank RNG/source/cursor通过，非新全浮点扫描。固定九域宏CE[180000, 182000, 184000]=[2.21638560295105, 2.215562343597412, 2.2144503593444824]，相对窗口起点-0.087315%；回升域%={"validation_metrics/domain/code/loss": 0.8062887846730371, "validation_metrics/domain/encyclopedia/loss": 0.04856085434337132, "validation_metrics/domain/multilingual/loss": 1.107914612425076, "validation_metrics/domain/web/loss": 1.3800149008260432}，相对最近点回升%={"validation_metrics/domain/code/loss": 0.6469508674057156, "validation_metrics/domain/encyclopedia/loss": 0.043160540302755734, "validation_metrics/domain/multilingual/loss": 1.0835940678073808, "validation_metrics/domain/web/loss": 1.4044776426811012}，不混用基准。exp宏CE9.156375012仅域PPL几何均值非corpus PPL；64/域无逐文档CI/新公开能力，P019 OPEN。实际域计数覆盖[180000, 182000, 184000]，每窗8388608000labels，在182691真实sample边界拆分，每phase独立SHA-bound矩阵/permutation/sourceoffset，对实际segment labels加权reference最大绝对差0.054800个百分点。7项新CPU边界/完整auditor控制实际通过，后一次仅复用未改源；两外层exec11286/15173已取回actual0，不能把计数或很小百分点差当域内质量/因果或事后混合PASS。web份额在stable约74%→跨阶段窗口约64.54%→anneal约59.56%，code约12.02%→13.41%→14.1%，multilingual约2%保持；这是实际计划内阶段变化，但不能直接解释验证回升。P018根因UNKNOWN_OPEN，不称噪声/修复或热改LR/混合。八卡ECC0，历史failcnt4/NVML差3700MiB未增（只指该review观测）；预测总30.334606天余7.235833天ETA2026-12-15T18:26:09.682210+00:00，含未执行长阶段不保证。后训练3Luna已获授权并改动源码，原369/旧RL与编码源回执仅历史范围，当前fresh资格待实际执行；正式SFT/RL/GPU能力仍OPEN。下一PT/GPU复核2026-12-09T00:46:12.619001+00:00，本次解读不新增PT/GPU轮询。
+
+### P018半日跟进 2026-12-09T00:47:05.098359+00:00
+
+独立半日解读（2026-12-09T00:47:05.098359+00:00）：188540步/790794076160labels，4Kdecay、实际LR9.41912730923e-05与原曲线一致；754结构/完整控制及18856LR标量/六计数/164Adam/8rank RNG/source/cursor通过，非新全浮点扫描。固定九域宏CE[184000, 186000, 188000]=[2.2144503593444824, 2.2158873081207275, 2.2149410247802734]，相对窗口起点+0.022157%；回升域%={"validation_metrics/domain/code/loss": 0.3098053383973509, "validation_metrics/domain/multilingual/loss": 1.3824782014794756, "validation_metrics/domain/web/loss": 1.1289613804448928}，相对最近点回升%={"validation_metrics/domain/multilingual/loss": 0.43031375637543334, "validation_metrics/domain/web/loss": 0.3209926602872226}，不混用基准。exp宏CE9.160868831仅域PPL几何均值非corpus PPL；64/域无逐文档CI/新公开能力，P019 OPEN。实际域计数覆盖[184000, 186000, 188000]，每窗8388608000labels，在182691真实sample边界拆分，每phase独立SHA-bound矩阵/permutation/sourceoffset，对实际segment labels加权reference最大绝对差0.035139个百分点。7项新CPU边界/完整auditor控制实际通过，后一次仅复用未改源；两外层exec11286/15173已取回actual0，不能把计数或很小百分点差当域内质量/因果或事后混合PASS。web份额在stable约74%→跨阶段窗口约64.54%→anneal约59.56%，code约12.02%→13.41%→14.1%，multilingual约2%保持；这是实际计划内阶段变化，但不能直接解释验证回升。P018根因UNKNOWN_OPEN，不称噪声/修复或热改LR/混合。八卡ECC0，历史failcnt4/NVML差3700MiB未增（只指该review观测）；预测总30.268857天余6.669762天ETA2026-12-15T16:51:28.970639+00:00，含未执行长阶段不保证。后训练3Luna已获授权并改动源码，原369/旧RL与编码源回执仅历史范围，当前fresh资格待实际执行；正式SFT/RL/GPU能力仍OPEN。下一PT/GPU复核2026-12-09T12:46:12.619001+00:00，本次解读不新增PT/GPU轮询。
+
+## P068 本机fixture未覆盖共享文件系统hardlink不支持
+
+2026-12-09 v28原guard准入，23个小数据/AST测试实际PASS1.06s，随后actual Rust compatibility child在写receipt时os.link返回EPERM、child2/outer1，正式receipt未生成，未进入完整SFT/RL或下载阶段。
+
+根因：writer假设同目录hardlink处处可用；本机scratch测试通过不等于workspace文件系统支持link。工具轨迹output/receipt writer也有相同环境假设。
+
+处置：原v28controller/source/log和23测试receipt保留；修共享publication helper：所有本项目producer使用同一持久排他发布锁，拒绝已有目标/别名，unsupported link时锁内重查后atomic replace并fsync；明确cooperating-writer协议，不夸称绕过锁的writer也受保护。增加模拟EPERM和实际workspace probe，修后新版本执行，不覆盖v28失败。
+
+验证边界：原23只覆盖原source，不代表新writer或当前RL/SFT源码。新helper/模拟/实际FSprobe及真实tokenizer重跑均待执行；没有真实模型/GPU/数据release PASS。
+
+复用规则：文件系统原语属于运行合同。先在实际目标FS验证小文件发布与不覆盖语义，再运行大转换；临时目录测试不能签发共享存储资格，失败必须保留真实exit/log与部分写入范围。
+
+P068实际复核：v29新31项1.15秒通过；actual workspace publish/no-overwrite与actual Rust窄兼容分别child0，真实发布方法replace_fallback，适用cooperating-writer协议。原v28失败保留；后续full collection的独立错误不抹掉该窄验证，也不构成模型PASS。
+
+## P069 py_compile不能验证参数化decorator顶层名称
+
+v29 full SFT/RL pytest在收集rl/tests/test_verifiers.py时math.nan/math.inf NameError，child2/outer1；1error6.54s，测试体未执行，原31数据/AST/publication与actual FS/Rust步骤已先真实通过。
+
+根因：新增参数化测试用了math但遗漏import；语法编译不求值module decorator，不能代替collection或运行。
+
+处置：Luna只添加import math与空行，其他code未改；源码重建去除此精确前缀后与v29 prior hash一致。保留原v29脚本/失败日志/marker，v30完整重跑；31/FS/Rust窄依赖无改动，显式source recheck复用原实验/原时间，不额外重跑或伪刷新。
+
+验证：import修复已compile，完整suite与模型机制仍待v30实际运行；没有新GPU/1.52B能力结果。
+
+复用规则：语法检查、模块导入/collection、测试执行是不同资格。状态必须标记实际失败阶段；不将通过的独立窄证据重写或把未运行的suite当通过。
+
+P069后续：v30已真实完成collection并执行417项，391 passed / 26 failed / 3 subtests，actualchild1、pytest82.25s。只关闭原测试导入/collection问题；新运行失败分别保留，未签发完整suite资格。
+
+## P070 新增生产verifier运行路径缺少math导入
+
+现象：v30完整suite可收集并执行，但grade_stdio/grade_literal_calls在_time_budget调用math.isfinite时NameError，传播到代码校准和故障证据测试。
+
+根因：只补测试模块的math导入不能补生产模块的名字绑定；py_compile并不执行函数体。
+
+处置：Luna检查生产verifier导入与各实际失败，保留v30失败；新source闭包下重跑完整suite及native/durable资格。
+
+验证：v30实际391pass/26fail中有该类失败，尚无修后runtime PASS；native prefill-reuse retry单独排查，不能全部归此根因。
+
+复用规则：生产模块与测试模块各自显式导入依赖；语法、collection、真实函数路径分别验证，不以修复一个NameError推定所有失败消失。
+
+
+## P071 增强双rank诊断误将iterable dataloader当iterator
+
+现象：v30两个真实rank都在next(loader)抛TypeError，尚未达到梯度/optimizer/DCP对照；另一个EOS负例正确拒绝但测试regex不匹配实际tokenizer守卫。
+
+根因：PackedSFTDataLoader提供__iter__返回持有cursor而无__next__；脚本增强时改变了调用协议。
+
+处置：修为next(iter(loader))，继续同一有状态PackedCursor消费；EOS测试匹配正确tokenizer原因，model EOS使用独立原因；不改梯度或数值容差。
+
+验证：Luna修复已compile并冻结，尚待新完整suite实际双rank运行。原v30日志/source保留。
+
+复用规则：诊断harness也要按真实数据接口运行；未到达数值检查不能称梯度失败或梯度通过；负例应验证正确拒绝原因，不能仅匹配任意ValueError。
+
+
+## P072 KV容量接口变更未同步内部共享prefill适配器
+
+现象：v30普通native durable恢复通过，prefill_reuse=True同一用例却耗尽task retry，journal仅记录WORKER_ERROR每task三次。
+
+根因：静态调用链定位：基类generate新增prefill(max_tokens=...)，GroupPrefillReusePolicy覆写未接收该参数；其4位置参数CacheState构造也未同步必需容量字段。错误被worker重试抽象掩盖，尚待修后实际路径复验。
+
+处置：显式将max_tokens贯穿内部子类与base prefill；CacheState改用关键字构造并保留真实容量；不加入signature introspection/临时隐藏属性兼容层。新增同seed真实adapter生成/logprob与global/SWA容量检查。保留v30失败与journal。
+
+验证：仅compile/static；完整suite与native/durable故障资格待新source执行，不能以普通不复用分支通过签复用分支。
+
+复用规则：优化路径必须与普通路径分别跑实际端到端；更新内部接口时盘点所有子类与状态构造者，使用显式参数和source闭包。泛化重试状态不能替代真实异常根因，保留可定位证据。
+
+
+P070–P072实际复核（2026-12-09）：v31整个integration actual0、owner与子树终态，完整当前418项/3subtests89.61s通过；native/research durable各4次SIGKILL、zero/infra另2次。SFT真实双rank累积目标[[12,9],[6,3]]/global30，preclip梯度最大差1.1920929e-7、CE差2.9802322e-8、AdamW差2.3355824e-8、DCP下一更新参数差0。仅关闭对应CPU机制/接口问题；原v28-v30失败/source/evidence保留，GPU、最终数据release及能力仍未准入。
+
+## P073 sed仅限制输出行数未限制输入读取
+
+现象：ToolACE审查命令对新review JSONL执行sed -n '1,8p'而未quit，输出含原始会话且被截断；实际读入字节未instrument，不声称准确数值或bounded。
+
+根因：把打印前8行误当只读取前8行；没有在输入层落实字节/记录上限，也未先聚合成无原文诊断。
+
+处置：停止该review文件重读，保留事故；独立raw reader按bytecounter/recordcap执行100条726507B，结果不抵消初次违规。后续使用精确受限binary reader、只输出结构/哈希，并保留脚本与机器回执。
+
+验证：初次read资格不通过；独立raw前缀结果只按自身命令和scope引用，未触及PT输入。
+
+复用规则：输出截断不是输入上限；sed -n/head式展示不可代替显式累计字节预算。样本内容先在本地转成结构统计再报告，异常保留，不重新包装为bounded PASS。
+
+
+## P074 受限诊断RLIMIT_AS与ru_maxrss报告矛盾
+
+现象：额外ToolACE raw诊断实际exit0、100条726507B输入，但记录RLIMIT_AS134217728bytes、ru_maxrss747388KiB，后者高于128MiB任务目标。
+
+根因：UNKNOWN；当前回执没有启动时RSS/VmHWM或父监测器连续/抽样树RSS，不能从RLIMIT_AS或ru_maxrss单独推定真实本次分配、历史峰来源或OOM。
+
+处置：保留原脚本/JSON与异常数字，不覆盖、不继续读raw；结构计数作为范围受限的诊断，不能签RSS资格。下次独立资源核查应先在零数据tiny process记录当前/proc VmRSS/VmHWM与rusage并由独立父监测树RSS，不能拿旧数值刷新。
+
+验证：第二次诊断字节/记录上限和exit可引用，RSS目标未验证通过；不是已证实OOM、PT事故或因果修复。
+
+复用规则：地址空间限制与RSS/rusage是不同量；采样树RSS、单进程高水位及继承/exec历史须分清。保留异常、用独立观测验证，不以资源阈值配置代替实测。
+
+
+## P075 报告fixture为共用父目录重复mkdir导致测试失败
+
+现象：parallel-report-v1实际18passed/1failed，历史pack fixture第二次为同一个report/metrics父目录mkdir(exist_ok=False)抛FileExistsError，未进入真实export。
+
+根因：两个不同输出文件共享父目录，fixture把文件互斥创建错误地施加到可复用父目录。
+
+处置：仅父目录mkdir允许exist_ok，原receipt/source/文件写入不覆盖合同不变。v1日志保留；v2实际19项通过且真实metadata export child0。后追加最新报告链接检查，当前source另排v3按原guard执行。
+
+验证：v2 actual19/realexport0仅覆盖当时source；v3新链接/source尚待，未把旧19直接刷新为当前资格。SFT/RL418与raw资产不受此fixture影响。
+
+复用规则：可复用目录与不可覆盖产物是不同合同；fixture按实际目录布局构造，运行失败前未生成的产物不要声称已验证。
+
+
+## P076 动态报告链接变量定义在调用者而非渲染函数
+
+现象：parallel-report-v3实际17passed/2failed；write_docs引用posttrain_report却只在export局部定义，NameError；publication-v1看见FAIL主动停止，未进入全391、stage/commit/push。
+
+根因：新增动态报告路径时遗漏write_docs函数边界，Python局部变量不跨函数可见；compile不能捕获此运行时名称错误。
+
+处置：将两行动态路径选择移到write_docs自身作用域，保留最新链接反例；启动新v4资格，原v3与publication-v1实际失败/source/log不覆盖。
+
+验证：v4尚待当前19项及真实export；SFT/RL当前418与原v31资产资格未改。
+
+复用规则：模板渲染依赖应在渲染函数内解析或显式参数传递；新增变量沿真实调用链执行，编译通过不是运行时合同。发布必须被当前测试失败拦截。
+
+
+P075实际复核：v4当前source19项报告/发布维护控制与真实metadata export均child0；最新日期报告链接反例已包含其中，不与418或其他资格相加。原v1失败保留。
+
+## P077 显式force-stage归档后普通维护add仍被ignored目录阻断
+
+现象：publication-v2已通过当前report19/core418/phase7 source和完整391保护检查，维护命令在普通git add遇到.gitignore:58 report/history/，actual1，未运行staged audit/commit/push。此前单独git add -f成功不保证后续普通add支持同一路径。
+
+根因：归档放入明确忽略目录，流程假设先force-stage便可被后续普通add重新遍历；最终发布链未覆盖该目录合同。
+
+处置：将未改变字节的归档git mv到report/operations_archive/并更新链接，正常git add已actual0；不修改忽略规则或为全仓库启用force。新publisher-v3只重验/复用已完成的公共receipt拷贝，不覆写旧失败记录，重新全391与staged审计。
+
+验证：归档路径正常add已验证；publication-v2保留actual1/子日志，v3远端仍待实际成功。未改活跃PT来源、配置或资产。
+
+复用规则：发布路径需按最终维护命令真实执行验证。force-stage局部成功不能证明完整链路；证据归档放入正常跟踪目录，保留字节，已完成拷贝用SHA重验而非重复写入。
+

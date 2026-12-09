@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "plan_id": "industrial-async-alignment-20261209-v1",
+  "status": "RESEARCH_PLAN_BLOCKED_BACKEND_ADAPTER_ENVIRONMENT_GPU_AND_CAPABILITY",
+  "production_or_active_pretrain_modified": false,
+  "installed_new_backend": false,
+  "current_reference": "native_cpu_strict_lag0_exact_weight_sha_ack_complete_groups_durable_updates",
+  "current_source_qualification_after_20261209_changes": "PENDING_NOT_COVERED_BY_HISTORICAL_369_OR_AUX_PROOFS",
+  "stages": [
+    {"name": "current_source_sync_reference", "maximum_policy_lag": 0, "cross_version_trajectory_allowed": false, "actual_full_model_gpu_qualified": false},
+    {"name": "concurrent_requests_same_version", "maximum_policy_lag": 0, "cross_version_trajectory_allowed": false, "queue_limits": ["tasks", "tokens", "bytes"], "actual_gpu_qualified": false},
+    {"name": "separate_experimental_bounded_lag_backend", "maximum_policy_lag": null, "cross_version_trajectory_allowed": false, "requires": ["actual_behavior_logprobs", "immutable_sampler_config", "behavior_weight_sha", "staleness_and_drop_policy", "importance_correction", "matched_cost_quality_and_throughput"], "actual_gpu_qualified": false},
+    {"name": "mixed_version_partial_rollout", "cross_version_trajectory_allowed": false, "status": "UNSUPPORTED_UNTIL_SEGMENT_OR_TOKEN_PROVENANCE_AND_CACHE_RECOVERY_QUALIFIED", "current_sequence_version_schema_sufficient": false}
+  ],
+  "model_adapter_required_semantics": ["18layers_15swa128_3global", "attention_gate_and_qk_norm", "gqa40q10kv", "head_dim64_rotary_dim20", "rope_base5m", "tied_embeddings", "actual_parameter_layout", "eos0_and_frozen_chat_contract"],
+  "GPU_topology": {"world_size": 8, "actor_rollout_split": null, "select_from_actual_full_model_measurements": true, "requires_complete_PT_context_resource_handoff": true},
+  "required_metrics": ["accepted_rollout_tokens_per_second", "actual_update_target_labels_per_second", "tool_and_queue_wait", "latency_p50_p95", "weight_sync_seconds", "trainer_idle_ratio", "rollouter_idle_ratio", "KV_memory_peak", "GPU_hours", "discard_and_failure_rates", "matched_budget_capability_effects"],
+  "official_research_sources": ["https://verl.readthedocs.io/en/latest/advance/v1_async_trainer.html", "https://openrlhf.readthedocs.io/en/latest/async_training.html", "https://github.com/sgl-project/sglang/blob/main/docs/docs/advanced_features/sglang_for_rl.mdx"],
+  "dependency_revision_lock_for_new_backend": null,
+  "scope": "Planning only. Current floating upstream docs are not an installed version lock. Existing incompatible verl/SGLang gate stays blocked; no driver, production environment, GPU allocation or active runtime changes."
+}

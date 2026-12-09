@@ -1,0 +1,164 @@
+{
+  "actual_outer_returncode_reported_by_owning_agent": 0,
+  "child": {
+    "pid": 1271572,
+    "process_start_ticks": 1201084709,
+    "rss_bytes": 12288,
+    "state": "R"
+  },
+  "child_exited_at": "2026-12-09T07:24:52.178678+00:00",
+  "child_final_proc": null,
+  "child_started_at": "2026-12-09T07:24:52.076412+00:00",
+  "collected_at": "2026-12-09T08:05:31.991829+00:00",
+  "controller": {
+    "pid": 1271332,
+    "process_start_ticks": 1201066667,
+    "rss_bytes": 15355904,
+    "state": "R"
+  },
+  "current_rss_cap_bytes": 134217728,
+  "elapsed_seconds": 0.05110219307243824,
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "historical_P074_RSS_qualified": false,
+  "historical_P074_cause": "UNKNOWN_NOT_CAUSALLY_RECONSTRUCTED",
+  "internal_point_observations": [
+    {
+      "event": "child_start",
+      "mode": "child-initial",
+      "observed_at": "2026-12-09T07:24:52.114447+00:00",
+      "pid": 1271572,
+      "proc": {
+        "VmHWM_bytes": 15290368,
+        "VmRSS_bytes": 15290368,
+        "VmSize_bytes": 22093824
+      },
+      "rlimit_as_after_cap": [
+        134217728,
+        134217728
+      ],
+      "rlimit_as_before_or_current": [
+        null,
+        null
+      ],
+      "ru_maxrss_bytes": 16052224
+    },
+    {
+      "after_alloc_touch": {
+        "VmHWM_bytes": 32358400,
+        "VmRSS_bytes": 32358400,
+        "VmSize_bytes": 38875136
+      },
+      "after_release": {
+        "VmHWM_bytes": 32358400,
+        "VmRSS_bytes": 15626240,
+        "VmSize_bytes": 22093824
+      },
+      "event": "controlled_allocation_released",
+      "mode": "child-initial",
+      "observed_at": "2026-12-09T07:24:52.114447+00:00",
+      "pid": 1271572,
+      "proc": {
+        "VmHWM_bytes": 15290368,
+        "VmRSS_bytes": 15290368,
+        "VmSize_bytes": 22093824
+      },
+      "rlimit_as_after_cap": [
+        134217728,
+        134217728
+      ],
+      "rlimit_as_before_or_current": [
+        null,
+        null
+      ],
+      "ru_maxrss_after_alloc_touch_bytes": 32358400,
+      "ru_maxrss_after_release_bytes": 32358400,
+      "ru_maxrss_bytes": 16052224
+    },
+    {
+      "event": "post_exec_zero_data_observation",
+      "mode": "child-observe",
+      "observed_at": "2026-12-09T07:24:52.153642+00:00",
+      "pid": 1271572,
+      "preexec": {
+        "after_alloc_touch": {
+          "VmHWM_bytes": 32358400,
+          "VmRSS_bytes": 32358400,
+          "VmSize_bytes": 38875136
+        },
+        "after_release": {
+          "VmHWM_bytes": 32358400,
+          "VmRSS_bytes": 15626240,
+          "VmSize_bytes": 22093824
+        },
+        "mode": "child-initial",
+        "observed_at": "2026-12-09T07:24:52.114447+00:00",
+        "pid": 1271572,
+        "proc": {
+          "VmHWM_bytes": 15290368,
+          "VmRSS_bytes": 15290368,
+          "VmSize_bytes": 22093824
+        },
+        "rlimit_as_after_cap": [
+          134217728,
+          134217728
+        ],
+        "rlimit_as_before_or_current": [
+          null,
+          null
+        ],
+        "ru_maxrss_after_alloc_touch_bytes": 32358400,
+        "ru_maxrss_after_release_bytes": 32358400,
+        "ru_maxrss_bytes": 16052224
+      },
+      "proc": {
+        "VmHWM_bytes": 15327232,
+        "VmRSS_bytes": 15327232,
+        "VmSize_bytes": 22007808
+      },
+      "rlimit_as_before_or_current": [
+        134217728,
+        134217728
+      ],
+      "ru_maxrss_bytes": 32358400,
+      "same_pid_expected": true
+    }
+  ],
+  "last_child_proc_status": {
+    "VmHWM_bytes": 5169152,
+    "VmRSS_bytes": 5169152,
+    "VmSize_bytes": 12402688
+  },
+  "last_child_state": "R",
+  "log_bytes": 1881,
+  "log_sha256": "f875b7f75203e2dfac6d8698d5d80734a66f6cb5ee24c46c10fdabacaf657400",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 81772593152,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 39828336640,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 22648467456,
+    "under_oom": false,
+    "usage_bytes": 1927351529472,
+    "version": 1
+  },
+  "nice": 15,
+  "returncode": 0,
+  "sampled_max_current_rss_bytes": 5169152,
+  "sampled_max_proc_vmhwm_bytes": 5169152,
+  "sampling_interval_seconds": 0.05,
+  "scope": "Zero-data Linux process-accounting control only. No dataset, cold DB, tokenizer, model, GPU/PT, source, environment, or cache access. Original raw16/effective32 guard plus 1 GiB raw reserve; child capped at 128 MiB current RSS, <=16 MiB touched allocation.",
+  "short_interval_sampling_limit": "50ms polling may miss a transient current-RSS peak; child allocation is explicitly <=16 MiB and proc VmHWM plus ru_maxrss observations are captured in its log.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/yuformer-build/diagnose_ru_maxrss_exec_zero_data_20261209_v1.py": "74f41a58aae8024df35088e6aa03f4b9a289126e1404d9ee263fff642e3cfe5f"
+  },
+  "started_at": "2026-12-09T07:21:51.821904+00:00",
+  "status": "PASS_ZERO_DATA_EXEC_ACCOUNTING_CONTROL",
+  "updated_at": "2026-12-09T07:24:52.073396+00:00"
+}

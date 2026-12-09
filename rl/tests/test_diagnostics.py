@@ -2,6 +2,8 @@ import math
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 from yuformer_rl.diagnostics import audit_rollouts
@@ -48,3 +50,18 @@ def test_audit_rejects_duplicate_rollout_ids():
     result = audit_rollouts(rows, expected_group_size=2, max_response_tokens=32)
     assert result["status"] == "FAIL"
     assert any("globally unique" in error for item in result["errors"] for error in item["errors"])
+
+
+@pytest.mark.parametrize("epsilon", [math.nan, math.inf, -math.inf, True])
+def test_audit_rejects_nonfinite_or_boolean_variance_threshold(epsilon):
+    with pytest.raises(ValueError, match="variance_epsilon"):
+        audit_rollouts([], expected_group_size=2, max_response_tokens=32,
+                       variance_epsilon=epsilon)
+
+
+def test_zero_action_rollout_is_not_a_complete_training_sample():
+    rows = [_row("p", 0, 0.0, response_tokens=0), _row("p", 1, 1.0)]
+    result = audit_rollouts(rows, expected_group_size=2, max_response_tokens=32)
+    assert result["status"] == "FAIL"
+    assert result["valid_rows"] == 1
+    assert any("positive integer" in error for item in result["errors"] for error in item["errors"])

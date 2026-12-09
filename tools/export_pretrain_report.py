@@ -25,6 +25,7 @@ def posttrain_metric_links(root: Path) -> str:
     metrics = root/'report/metrics'
     groups = [
         ('posttrain_preparation_*.json', '后训练完整准备快照'),
+        ('posttrain_parallel_integration_*.json', '2026-12-09当前来源并行后训练集成（CPU/隔离候选，非能力PASS）'),
         ('posttrain_cpu_qualification_*.json', 'SFT/RL CPU机制资格（非GPU）'),
         ('posttrain_auxiliary_cpu_qualification_*.json', '独立辅助工具CPU资格（含DAG，避免重复计数）'),
         ('posttrain_global_merge_*.json', '扩展全局候选归并'),
@@ -308,6 +309,8 @@ def export(root: Path) -> dict:
 
 
 def write_docs(root, review, snapshot, rows, budget, scaling, canary, *, census_text=''):
+    posttrain_reports = sorted((root/'report').glob('POSTTRAIN_PREPARATION_STATUS_*.md'))
+    posttrain_report = posttrain_reports[-1].name if posttrain_reports else 'POSTTRAIN_PREPARATION_STATUS_20261204.md'
     m = review['training_metrics']
     date = review['reviewed_at'][:10]
     regression = json.dumps(review['regressed_domains'], ensure_ascii=False)
@@ -432,7 +435,7 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 4K 完成后控制器必须核对真实 terminal、完整计数和 native checkpoint，再运行 16K。实际 baseline/candidate 的 RULER、长文 BPB、固定短能力与 RepoQA 四组规则重新计算通过后，才准入64K。系统 smoke 和 gold 自测不能充当最终质量；RepoQA 公共代码有污染风险，报告 no-context control，不能称为无污染公开成绩。
 
-长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，新增[原生actor与journaled rollout CPU整合](../rl/docs/NATIVE_ONLINE_20261205.md)已实际8更新/4次自有子进程强杀，仍是CPU reference容器、非GPU/DCP。持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。正式GPU后训练、长负载与能力验收仍未完成。
+长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，新增[原生actor与journaled rollout CPU整合](../rl/docs/NATIVE_ONLINE_20261205.md)已实际8更新/4次自有子进程强杀，仍是CPU reference容器、非GPU/DCP。持续runner、数据全池审查和最新实测见[动态后训练状态]({posttrain_report})。正式GPU后训练、长负载与能力验收仍未完成。
 
 ## 复用经验与证据
 
@@ -441,9 +444,9 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 公开轻量数据见 [metrics](metrics/README.md)：CSV、当前机器快照和来源 SHA。原始语料、权重、事件前缀和完整运行证据属于外部资产，未随 Git 打包。报告以实际测量为依据，未把预测工期、未执行的后训练或准备标记写成已完成结果。
 '''
     (root/'report/TECHNICAL_REPORT.md').write_text(technical, encoding='utf-8')
-    if (root/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').exists():
+    if posttrain_reports:
         with (root/'report/TECHNICAL_REPORT.md').open('a',encoding='utf-8') as handle:
-            handle.write('\n## 并行后训练准备\n\n公开后训练数据治理、SFT/RL CPU实现及待完成资格见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)。CPU机制通过不等于正式1.52B后训练或GPU吞吐通过；正式训练完成标记继续保留为false。\n')
+            handle.write(f'\n## 并行后训练准备\n\n公开后训练数据治理、SFT/RL CPU实现及待完成资格见[动态后训练状态]({posttrain_report})。CPU机制通过不等于正式1.52B后训练或GPU吞吐通过；正式训练完成标记继续保留为false。\n')
     (root/'report/metrics/README.md').write_text('''# 轻量实验数据
 
 - [当前运行快照](latest_pretrain_status.json)：最近完整半日复核的观测，保留逐域回升和未完成项。

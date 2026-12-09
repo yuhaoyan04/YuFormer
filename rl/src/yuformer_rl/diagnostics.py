@@ -44,11 +44,13 @@ def audit_rollouts(
     when present: ``kl``, ``importance_ratio``, ``clip_low``, ``clip_high``, and
     ``truncated``.
     """
-    if expected_group_size < 2:
+    if type(expected_group_size) is not int or expected_group_size < 2:
         raise ValueError("expected_group_size must be at least 2")
-    if max_response_tokens <= 0:
+    if type(max_response_tokens) is not int or max_response_tokens <= 0:
         raise ValueError("max_response_tokens must be positive")
-    if variance_epsilon < 0:
+    if (isinstance(variance_epsilon, bool)
+            or not isinstance(variance_epsilon, (int, float))
+            or not math.isfinite(variance_epsilon) or variance_epsilon < 0):
         raise ValueError("variance_epsilon must be non-negative")
 
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -83,8 +85,8 @@ def audit_rollouts(
         elif not math.isfinite(float(reward)):
             row_errors.append("reward must be finite")
         length = record.get("response_tokens")
-        if isinstance(length, bool) or not isinstance(length, int) or length < 0:
-            row_errors.append("response_tokens must be a non-negative integer")
+        if isinstance(length, bool) or not isinstance(length, int) or length < 1:
+            row_errors.append("response_tokens must be a positive integer")
         elif length > max_response_tokens:
             row_errors.append("response_tokens exceeds max_response_tokens")
         truncated = record.get("truncated", False)

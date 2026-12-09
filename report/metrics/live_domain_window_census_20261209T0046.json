@@ -1,0 +1,209 @@
+{
+  "actual_child_exitcode": 0,
+  "attempt_id": "c5bc01ad619700958f8fdac0967605f2",
+  "current_phase_controls": {
+    "actual_tests_run": 7,
+    "existing_tests_reused_not_rerun": true,
+    "path": "data/health/phase-domain-window-controls-20261208T1246.json",
+    "sha256": "e9601382c04103d9ba75190685d21c4d3313e728eabcb22aa634f8978b9639dd"
+  },
+  "elapsed_seconds": 0.6859239414334297,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 76028121088,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37014253568,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 19834384384,
+    "under_oom": false,
+    "usage_bytes": 1930165612544,
+    "version": 1
+  },
+  "original_review_status": "HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION",
+  "phase_boundary_update_indices": [
+    11921,
+    182691,
+    218453
+  ],
+  "reviewed_at": "2026-12-09T00:47:05.098359+00:00",
+  "sampled_maximum_child_rss_bytes": 9682944,
+  "scope": "Actual4K consumed labels split by frozen native sample boundaries, SHA-bound matrices/permutations/source offsets. References weighted by actual segment labels, never a single stable reference for an anneal segment. No raw-token or weight scan, new mixing PASS, within-domain quality or causal explanation.",
+  "sources_sha256": {
+    "data/health/anneal-training-block-permutation.json": "7fc158bb8b79a7eb4835990de689a7158d61bed1e297ea577c530ab0796d6bfb",
+    "data/health/assistant-half-day-pretrain-review-20261209T0046.json": "a7a3f05cac5092d6f124cc2da783bfd6fff952de17aa8df33b6c7060f30f7765",
+    "data/processed/training_permutations/e134-11326994-v1/block-8/window-285160/anneal.block-domain-tokens.npy": "f4165ab37f3550f0794ac39a1d1b55acbb3a29296920bc5f029148eab809697b",
+    "data/processed/training_permutations/pretrain-total-runtime-966254395392-b8/anneal.window-285160.blocks.u32": "ddfada65f15327b606e946f4a90be9c42f0fba542e53e509b0da67a086ed7753",
+    "data/runs/pretrain-final-1t-8gpu/current_attempt.json": "ac3e07a68d46898a70be92fd23d811b9ca1ca6d37f0c8ab44fe81608a75bb0f6",
+    "data/runs/pretrain-final-1t-8gpu/run_identity.json": "8eeae4ac539490c01ed9987b027434fafc82d8f24df473efb3350a19cff05b5d",
+    "data/token_streams/pretrain-1t/anneal.meta.json": "6907552e614cd13ee37c88f8ca5c27baf425c0107c28b66e66685c507e79f974"
+  },
+  "status": "EXACT_READ_ONLY_PHASE_SPLIT_CONSUMED_DOMAIN_CENSUS",
+  "windows": [
+    {
+      "after_step": 184000,
+      "difference_from_label_weighted_phase_reference_percentage_points": {
+        "academic": -0.007635175341107886,
+        "books": -0.01002751678023349,
+        "chinese": -0.0030331888419395103,
+        "code": 0.03513864922740917,
+        "encyclopedia": 0.010515660216534745,
+        "math": -0.027468864644815405,
+        "multilingual": -0.005842310797214353,
+        "qa": 0.005197617304444381,
+        "web": 0.003155129656928768
+      },
+      "domain_labels": {
+        "academic": 421490496,
+        "books": 210479733,
+        "chinese": 506280203,
+        "code": 1184286982,
+        "encyclopedia": 169679191,
+        "math": 672438642,
+        "multilingual": 168347541,
+        "qa": 59521257,
+        "web": 4996083955
+      },
+      "domain_weights": {
+        "academic": 0.050245582580566404,
+        "books": 0.02509113943576813,
+        "chinese": 0.06035330331325531,
+        "code": 0.14117800974845887,
+        "encyclopedia": 0.020227335810661315,
+        "math": 0.08016093277931213,
+        "multilingual": 0.020068590760231018,
+        "qa": 0.007095486760139465,
+        "web": 0.5955796188116074
+      },
+      "label_weighted_phase_reference_weights": {
+        "academic": 0.05032193433397748,
+        "books": 0.025191414603570463,
+        "chinese": 0.0603836352016747,
+        "code": 0.14082662325618478,
+        "encyclopedia": 0.020122179208495967,
+        "math": 0.08043562142576029,
+        "multilingual": 0.02012701386820316,
+        "qa": 0.007043510587095021,
+        "web": 0.5955480675150381
+      },
+      "segments": [
+        {
+          "domain_labels": {
+            "academic": 421490496,
+            "books": 210479733,
+            "chinese": 506280203,
+            "code": 1184286982,
+            "encyclopedia": 169679191,
+            "math": 672438642,
+            "multilingual": 168347541,
+            "qa": 59521257,
+            "web": 4996083955
+          },
+          "phase": "anneal",
+          "phase_index": 2,
+          "phase_reference_domain_weights": {
+            "academic": 0.05032193433397748,
+            "books": 0.025191414603570463,
+            "chinese": 0.0603836352016747,
+            "code": 0.14082662325618478,
+            "encyclopedia": 0.020122179208495967,
+            "math": 0.08043562142576029,
+            "multilingual": 0.02012701386820316,
+            "qa": 0.007043510587095021,
+            "web": 0.5955480675150381
+          },
+          "phase_sample_range": [
+            1340416,
+            3388416
+          ],
+          "source_sample_offset": 285160,
+          "training_labels": 8388608000
+        }
+      ],
+      "through_step": 186000,
+      "training_labels": 8388608000
+    },
+    {
+      "after_step": 186000,
+      "difference_from_label_weighted_phase_reference_percentage_points": {
+        "academic": -0.019542502516248228,
+        "books": -0.029841078219747588,
+        "chinese": 0.011012693383097294,
+        "code": 0.020117575409200894,
+        "encyclopedia": -0.002340465615069051,
+        "math": 0.006696970735739494,
+        "multilingual": 0.0018131428847316389,
+        "qa": -0.0077322037099598895,
+        "web": 0.01981586764826515
+      },
+      "domain_labels": {
+        "academic": 420491637,
+        "books": 208817651,
+        "chinese": 507458457,
+        "code": 1183026923,
+        "encyclopedia": 168600741,
+        "math": 675304680,
+        "multilingual": 168989727,
+        "qa": 58436625,
+        "web": 4997481559
+      },
+      "domain_weights": {
+        "academic": 0.050126509308815,
+        "books": 0.024893003821372987,
+        "chinese": 0.060493762135505676,
+        "code": 0.1410277990102768,
+        "encyclopedia": 0.020098774552345277,
+        "math": 0.08050259113311768,
+        "multilingual": 0.020145145297050478,
+        "qa": 0.006966188549995422,
+        "web": 0.5957462261915207
+      },
+      "label_weighted_phase_reference_weights": {
+        "academic": 0.05032193433397748,
+        "books": 0.025191414603570463,
+        "chinese": 0.0603836352016747,
+        "code": 0.14082662325618478,
+        "encyclopedia": 0.020122179208495967,
+        "math": 0.08043562142576029,
+        "multilingual": 0.02012701386820316,
+        "qa": 0.007043510587095021,
+        "web": 0.5955480675150381
+      },
+      "segments": [
+        {
+          "domain_labels": {
+            "academic": 420491637,
+            "books": 208817651,
+            "chinese": 507458457,
+            "code": 1183026923,
+            "encyclopedia": 168600741,
+            "math": 675304680,
+            "multilingual": 168989727,
+            "qa": 58436625,
+            "web": 4997481559
+          },
+          "phase": "anneal",
+          "phase_index": 2,
+          "phase_reference_domain_weights": {
+            "academic": 0.05032193433397748,
+            "books": 0.025191414603570463,
+            "chinese": 0.0603836352016747,
+            "code": 0.14082662325618478,
+            "encyclopedia": 0.020122179208495967,
+            "math": 0.08043562142576029,
+            "multilingual": 0.02012701386820316,
+            "qa": 0.007043510587095021,
+            "web": 0.5955480675150381
+          },
+          "phase_sample_range": [
+            3388416,
+            5436416
+          ],
+          "source_sample_offset": 285160,
+          "training_labels": 8388608000
+        }
+      ],
+      "through_step": 188000,
+      "training_labels": 8388608000
+    }
+  ]
+}

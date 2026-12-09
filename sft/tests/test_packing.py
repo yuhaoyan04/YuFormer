@@ -132,3 +132,20 @@ def test_packing_preserves_boundaries_and_rejects_oversize():
         assert "exceeds" in str(exc)
     else:
         raise AssertionError("oversize conversation was not rejected")
+
+
+def test_frozen_eos_zero_contract_rejects_a_tokenizer_that_moves_eos():
+    class NonzeroEosTokenizer(FixtureTokenizer):
+        def __init__(self):
+            super().__init__()
+            eos = self.vocab.pop("<|endoftext|>")
+            for token, index in list(self.vocab.items()):
+                if index < eos:
+                    self.vocab[token] = index - 1
+            self.vocab["<|endoftext|>"] = self.next_id
+            self.next_id += 1
+
+    import pytest
+
+    with pytest.raises(ValueError, match="EOS token ID 0"):
+        encode_chat([{"role": "assistant", "content": "answer"}], NonzeroEosTokenizer())

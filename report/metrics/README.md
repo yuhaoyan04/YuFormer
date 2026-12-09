@@ -12,17 +12,18 @@
 
 ## 后训练数据与CPU资格
 
-[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261204.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
+[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261207_v27.json)。
+- [2026-12-09当前来源并行后训练集成（CPU/隔离候选，非能力PASS）](posttrain_parallel_integration_20261209_v31.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261209_v31.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261206_v3.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。
 - [新增基准全池匹配审计（规则命中需复核）](posttrain_additional_benchmark_audit_20261204_v1.json)。
 - [原候选的扩展基准准入阻塞记录](posttrain_expanded_heldout_blocker_20261204_v1.json)。
 - [pack标签/边界/ID计数（非质量release）](posttrain_packed_full_accounting_20261204_v1.json)。
-- [双CPU rank原生SFT恢复](sft_native_distributed_cpu_20261207_v3.json)。
+- [双CPU rank原生SFT恢复](sft_native_distributed_cpu_20261209_v4.json)。
 - [在线RL静止边界CPU持久恢复](online_rl_durable_cpu_20261204_v2.json)。
 - [真实CPU任务投递与actor更新事务强杀恢复](rl_durable_delivery_cpu_20261205_v2.json)。
 - [修复版V3选中RL奖励冲突排除复核](repaired_v3_code_reward_resolution_20261205_v1.json)。
@@ -30,15 +31,15 @@
 - [真实全池词面近邻审查（非语义准入）](posttrain_lexical_near_full_20261205_v1.json)。
 - [近邻组件隔离工具CPU反例（独立计数）](posttrain_component_review_cpu_20261206_v2.json)。
 - [真实全池词面组件审查清单（review-only）](posttrain_component_review_full_20261205_v1.json)。
-- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261206_v4.json)。
-- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261206_v4.json)。
-- [真实零方差补采样恢复及verifier失败边界](rl_durable_zero_infra_cpu_20261206_v4.json)。
+- [多轮持久在线CPU更新与重启强杀控制](rl_durable_online_cpu_20261209_v1.json)。
+- [持续CPU runner专项反例（独立计数）](rl_durable_online_unit_cpu_20261209_v2.json)。
+- [真实零方差补采样恢复及verifier失败边界](rl_durable_zero_infra_cpu_20261209_v1.json)。
 - [实验性重复prompt prefill计算复用CPU控制](group_prefill_reuse_unit_cpu_20261205_v1.json)。
-- [实验性prefill复用CPU耗时（非GPU）](group_prefill_reuse_benchmark_cpu_20261206_v2.json)。
+- [实验性prefill复用CPU耗时（非GPU）](group_prefill_reuse_benchmark_cpu_20261209_v1.json)。
 - [P042采样seed容器耦合的真实反例（历史问题）](rl_task_seed_container_counterexample_20261205_v1.json)。
 - [P042显式seed/fresh容器轨迹修复证据](rl_task_seed_container_resolution_20261205_v1.json)。
 - [原生RL actor概率/梯度/边界CPU控制（计入主套件）](rl_native_actor_cpu_20261205_v3.json)。
-- [原生RL actor双CPU rank全局目标与同步DCP恢复](rl_native_actor_two_rank_cpu_20261207_v3.json)。
+- [原生RL actor双CPU rank全局目标与同步DCP恢复](rl_native_actor_two_rank_cpu_20261209_v4.json)。
 - [科学源适配/完整参考ledger控制（已计入主套件）](science_adapter_cpu_controls_20261205_v4.json)。
 - [真实科学源前缀tokenizer/schema校准（非整源质量）](science_real_prefix_controls_20261205_v3.json)。
 - [跨来源参考/teacher审查工具控制（独立于主套件）](science_cross_source_cpu_controls_20261205_v3.json)。
@@ -93,7 +94,7 @@
 - [P059实际历史Git源码对自洽重绑pack的接受及新原始来源拒绝](posttrain_p059_historical_pack_scope_negative_20261206_v2.json)。
 - [P059辅助复现脚本误匹配pytest current软链的预检失败](posttrain_p059_helper_alias_preflight_failure_20261206_v1.json)。
 - [P060新增后训练导出段落括号错误及既有测试覆盖缺口](posttrain_report_export_syntax_failure_20261206_v1.json)。
-- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261207_v6.json)。
+- [当前双导出器编译及报告/发布维护控制（不累加旧版）](posttrain_report_generation_controls_20261209_v7.json)。
 - [V5全部SFT六阶段完整编码及原始来源到二进制审计](posttrain_v5_all_sft_encoding_origin_full_20261206_v1.json)。
 - [完整SFT训练记录与原始已审计编码位置索引CPU控制](posttrain_record_encoding_index_cpu_20261206_v1.json)。
 - [完整记录不重复选择与联合实际目标约束CPU控制](posttrain_pilot_selection_cpu_20261206_v3.json)。
@@ -138,7 +139,7 @@
 - [真实V3全池跨来源参考/teacher审查](science_cross_source_full_review_20261205_v2.json)。
 - [已关闭本地科学副本缓存建议（非生产缓存）](posttrain_completed_science_clone_cache_advice_20261205_v12.json)。
 - [原生actor与在线rollout接口CPU控制（包含新主套件）](rl_native_online_bridge_cpu_20261205_v2.json)。
-- [原生权重键在线journal实际8更新/4次强杀](rl_native_journaled_online_cpu_20261206_v3.json)。
+- [原生权重键在线journal实际8更新/4次强杀](rl_native_journaled_online_cpu_20261209_v1.json)。
 - [词面近邻检索控制（非语义或下游能力）](posttrain_lexical_near_retrieval_control_20261205_v3.json)。
 - [监督权重盘点工具CPU控制（非全池结果）](posttrain_supervision_profile_cpu_20261205_v1.json)。
 - [TACO重复奖励定义与真实选中影响（准入阻塞）](taco_duplicate_reward_variants_20261205_v2.json)。

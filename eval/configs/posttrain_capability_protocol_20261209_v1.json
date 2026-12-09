@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "protocol_id": "posttrain-capability-paired-protocol-20261209-v1",
+  "status": "DRAFT_BLOCKED_MISSING_MEASURED_BASELINE_FROZEN_ASSETS_AND_EFFECT_TARGETS",
+  "active_training_or_stage_gate_modified": false,
+  "production_gpu_work_authorized_by_this_file": false,
+  "comparison_stages": ["C0_complete_qualified_PT_chain", "C1_SFT_short_and_long_checkpoints", "C2_RL_initialized_from_exact_C1"],
+  "required_contrasts": ["C1_minus_C0", "C2_minus_C1", "C2_minus_C0"],
+  "candidate_endpoints": [
+    {"name": "instruction_en", "source": "https://github.com/google-research/google-research/tree/master/instruction_following_eval", "revision": null, "metrics": ["strict_prompt_accuracy", "strict_instruction_accuracy"]},
+    {"name": "instruction_zh", "source": null, "revision": null, "metrics": ["strict_prompt_accuracy"], "status": "ISOLATED_ZH_TASKS_AND_RULES_NOT_YET_FROZEN"},
+    {"name": "math_reasoning", "candidate_datasets": ["GSM8K_test", "MATH_500"], "revision": null, "metrics": ["pass_at_1", "exact_answer_accuracy"], "answer_equivalence_policy": null},
+    {"name": "code", "source": "https://github.com/evalplus/evalplus", "revision": null, "candidate_datasets": ["HumanEval_plus", "MBPP_plus"], "metrics": ["pass_at_1"], "sandbox_identity": null},
+    {"name": "tool_agentic", "source": "https://gorilla.cs.berkeley.edu/leaderboard.html", "revision": null, "scope": "FROZEN_OFFLINE_SUBSET_NOT_FULL_BFCL_V4", "metrics": ["ast_or_schema_validity", "correct_tool_call", "multi_turn_episode_task_success"], "external_side_effects_allowed": false},
+    {"name": "retention", "metrics": ["nine_domain_short_core", "ruler_non_needle", "long_document_bpb", "repoqa_with_controls"], "status": "PRESERVE_EXISTING_CONTEXT_GATE_AND_DECLARE_POSTTRAIN_SCOPE_SEPARATELY"}
+  ],
+  "paired_controls": ["immutable_case_ids_and_family_grouping", "prompt_and_chat_template_hash", "model_tokenizer_and_source_hashes", "dataset_and_evaluator_revisions", "decoding_and_seed_list", "thinking_mode", "actual_output_token_budget", "tool_call_and_episode_step_budgets", "sandbox_and_tool_state_identity"],
+  "statistics": {"confidence_level": 0.95, "paired_cluster_unit": "original_task_or_family_not_rollout", "bootstrap_seed": 20261209, "bootstrap_replicates": null, "minimum_practical_effect_targets": null, "multiple_comparison_policy": null, "stopping_rule": null, "freeze_before_candidate_sealed_test_results": true, "development_calibration_only": true},
+  "data_isolation": {"splits": ["train", "dev", "sealed_test"], "raw_reference_and_teacher_conflicts_preserved": true, "cross_sft_rl_family_overlap_report_required": true, "contamination_methods_and_limits_declared": true, "gpqa_hle_training_allowed": false, "semantic_zero_contamination_certified": false},
+  "per_case_artifacts": ["completion_or_tool_trajectory", "score_and_rule_version", "finish_reason", "model_vs_infrastructure_failure_type", "model_data_tool_identity", "actual_tokens_calls_latency_and_cost"],
+  "release_prerequisites": ["complete_PT_context_capability_and_resource_handoff", "immutable_final_model_and_data_identities", "current_source_numerical_and_recovery_qualification", "actual_full_size_GPU_training_and_rollout_canary", "frozen_effect_targets_and_primary_endpoints", "full_declared_test_execution_with_per_case_outputs", "paired_effects_CI_and_retention", "contamination_and_failure_sensitivity_reports"],
+  "currently_measured_model_capability_results": null,
+  "note": "This is a proposed protocol with explicit blockers, not an executed evaluator or approved numeric success threshold. Code, data quantity, synthetic CPU reward and JSON validity cannot issue a production capability PASS."
+}

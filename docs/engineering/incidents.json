@@ -874,6 +874,52 @@
           "reviewed_at": "2026-12-08T00:46:51.743502+00:00",
           "runtime_inputs_or_thresholds_changed": false,
           "status_unchanged": "OPEN_UNKNOWN_CAUSE"
+        },
+        {
+          "actual_domain_census": {
+            "actual_child_exitcode": 0,
+            "census_controller_sha256": "0678c6ea5c1ede5107e9a0e0791e421366b608bbc5c27781b18336fd01a44a3c",
+            "new_original_phase_control_tests": 7,
+            "outer_exec_actual_exitcodes_verified": [
+              0,
+              0
+            ],
+            "path": "report/metrics/live_domain_window_census_20261208T1246.json",
+            "sha256": "2468453b423f6951a0da39ffd0a09408773e7815fb4287475a28f8e2c0984eab",
+            "steps": [
+              180000,
+              182000,
+              184000
+            ]
+          },
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261208T1246.md",
+          "observation": "独立半日解读（2026-12-08T12:46:34.771025+00:00）：184560步/774100746240labels，4Kdecay、实际LR9.93954672595e-05与原曲线一致；738结构/完整控制及18458LR标量/六计数/164Adam/8rank RNG/source/cursor通过，非新全浮点扫描。固定九域宏CE[180000, 182000, 184000]=[2.21638560295105, 2.215562343597412, 2.2144503593444824]，相对窗口起点-0.087315%；回升域%={\"validation_metrics/domain/code/loss\": 0.8062887846730371, \"validation_metrics/domain/encyclopedia/loss\": 0.04856085434337132, \"validation_metrics/domain/multilingual/loss\": 1.107914612425076, \"validation_metrics/domain/web/loss\": 1.3800149008260432}，相对最近点回升%={\"validation_metrics/domain/code/loss\": 0.6469508674057156, \"validation_metrics/domain/encyclopedia/loss\": 0.043160540302755734, \"validation_metrics/domain/multilingual/loss\": 1.0835940678073808, \"validation_metrics/domain/web/loss\": 1.4044776426811012}，不混用基准。exp宏CE9.156375012仅域PPL几何均值非corpus PPL；64/域无逐文档CI/新公开能力，P019 OPEN。实际域计数覆盖[180000, 182000, 184000]，每窗8388608000labels，在182691真实sample边界拆分，每phase独立SHA-bound矩阵/permutation/sourceoffset，对实际segment labels加权reference最大绝对差0.054800个百分点。7项新CPU边界/完整auditor控制实际通过，后一次仅复用未改源；两外层exec11286/15173已取回actual0，不能把计数或很小百分点差当域内质量/因果或事后混合PASS。web份额在stable约74%→跨阶段窗口约64.54%→anneal约59.56%，code约12.02%→13.41%→14.1%，multilingual约2%保持；这是实际计划内阶段变化，但不能直接解释验证回升。P018根因UNKNOWN_OPEN，不称噪声/修复或热改LR/混合。八卡ECC0，历史failcnt4/NVML差3700MiB未增（只指该review观测）；预测总30.334606天余7.235833天ETA2026-12-15T18:26:09.682210+00:00，含未执行长阶段不保证。后训练3Luna已获授权并改动源码，原369/旧RL与编码源回执仅历史范围，当前fresh资格待实际执行；正式SFT/RL/GPU能力仍OPEN。下一PT/GPU复核2026-12-09T00:46:12.619001+00:00，本次解读不新增PT/GPU轮询。",
+          "review_sha256": "dd4861f408729e8055af633e8d805dd5a85038fc77ca6f24809f18825e91b14f",
+          "reviewed_at": "2026-12-08T12:46:34.771025+00:00",
+          "status_unchanged": "OPEN_UNKNOWN_CAUSE"
+        },
+        {
+          "actual_domain_census": {
+            "actual_child_exitcode": 0,
+            "census_controller_sha256": "2e86216a2e21c25190e9934fc8630a44fb4752d633d91aecf86a2c657de1e839",
+            "new_original_phase_control_tests": 7,
+            "outer_exec_actual_exitcodes_verified": [
+              0,
+              0
+            ],
+            "path": "report/metrics/live_domain_window_census_20261209T0046.json",
+            "sha256": "8d640563d7c778dfffeeb0a6f44b5fb2a115befeb28034427333bc94066b3d11",
+            "steps": [
+              184000,
+              186000,
+              188000
+            ]
+          },
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261209T0046.md",
+          "observation": "独立半日解读（2026-12-09T00:47:05.098359+00:00）：188540步/790794076160labels，4Kdecay、实际LR9.41912730923e-05与原曲线一致；754结构/完整控制及18856LR标量/六计数/164Adam/8rank RNG/source/cursor通过，非新全浮点扫描。固定九域宏CE[184000, 186000, 188000]=[2.2144503593444824, 2.2158873081207275, 2.2149410247802734]，相对窗口起点+0.022157%；回升域%={\"validation_metrics/domain/code/loss\": 0.3098053383973509, \"validation_metrics/domain/multilingual/loss\": 1.3824782014794756, \"validation_metrics/domain/web/loss\": 1.1289613804448928}，相对最近点回升%={\"validation_metrics/domain/multilingual/loss\": 0.43031375637543334, \"validation_metrics/domain/web/loss\": 0.3209926602872226}，不混用基准。exp宏CE9.160868831仅域PPL几何均值非corpus PPL；64/域无逐文档CI/新公开能力，P019 OPEN。实际域计数覆盖[184000, 186000, 188000]，每窗8388608000labels，在182691真实sample边界拆分，每phase独立SHA-bound矩阵/permutation/sourceoffset，对实际segment labels加权reference最大绝对差0.035139个百分点。7项新CPU边界/完整auditor控制实际通过，后一次仅复用未改源；两外层exec11286/15173已取回actual0，不能把计数或很小百分点差当域内质量/因果或事后混合PASS。web份额在stable约74%→跨阶段窗口约64.54%→anneal约59.56%，code约12.02%→13.41%→14.1%，multilingual约2%保持；这是实际计划内阶段变化，但不能直接解释验证回升。P018根因UNKNOWN_OPEN，不称噪声/修复或热改LR/混合。八卡ECC0，历史failcnt4/NVML差3700MiB未增（只指该review观测）；预测总30.268857天余6.669762天ETA2026-12-15T16:51:28.970639+00:00，含未执行长阶段不保证。后训练3Luna已获授权并改动源码，原369/旧RL与编码源回执仅历史范围，当前fresh资格待实际执行；正式SFT/RL/GPU能力仍OPEN。下一PT/GPU复核2026-12-09T12:46:12.619001+00:00，本次解读不新增PT/GPU轮询。",
+          "review_sha256": "a7a3f05cac5092d6f124cc2da783bfd6fff952de17aa8df33b6c7060f30f7765",
+          "reviewed_at": "2026-12-09T00:47:05.098359+00:00",
+          "status_unchanged": "OPEN_UNKNOWN_CAUSE"
         }
       ],
       "id": "P018",
@@ -1554,6 +1600,16 @@
           "evidence": "data/health/half-day-doc-update-nameerror-20261207T0046.json",
           "reviewed_at": "2026-12-07T00:46:39.553664+00:00",
           "training_or_data_modified": false
+        },
+        {
+          "evidence": [
+            "data/health/latest-phase-publication-v1-history-boundary-supersession.json",
+            "data/health/half-day-publication-20261208T1246-supersession-request.json"
+          ],
+          "observation": "46 cached reviews but canonical publication list has29 entries and omits15older legacy records. Set difference alone misclassifies legacy reviews as current backlog. Preparation check caught this before finalizer, metadata writes, staging or push. Own waitingv1 publisher was intentionally SIGTERM with childnull; actual outer1/FAIL marker/trace retained; v2 additionally requires tag>latest canonical published cutoff and skips already published reports. Current cutoff20261208T0046 yields exactly2new pending reviews. Original12-08 waitingpublisher also intentionally superseded before new12hreview; neither signal touched PT or diagnostics.",
+          "recorded_at": "2026-12-09T00:54:12.339377+00:00",
+          "rule": "Publication indexes may describe only part of historical provenance. Validate temporal boundary and actual backlog before any writes; preserve intentional cancellation evidence and do not count it as a model experiment failure.",
+          "scope": "PREEXECUTION_PUBLICATION_HISTORY_SCOPE_CHECK_NO_TRAINING_OR_FINALIZER_EXECUTION"
         }
       ],
       "reusable_rule": "CLI、动态导入、真实小接口、整池与独立release各自验证并保留实际终态。",
@@ -1791,6 +1847,252 @@
       "symptom": "16-update/warmup1诊断按原SFT构造stock TorchTitan cosine：首更新2e-5，末次真实更新2.1966715933957493e-6（factor .10983358），随后未被使用的下一LR才为2e-6。此为stock有意设置virtual extra step的语义，不能称upstream算法本身错误；短阶段原配置没有显式声明采用哪种执行端点政策。",
       "title": "短SFT阶段没有显式区分实际末次更新与虚拟末步LR",
       "validation": "原stock16-step标量CPU实测完整记录；修复后真实候选global128/16steps与假设warmup1上实际native scalar AdamW首2e-5/末2e-6。原模板warmup20用于16updates仍启动前拒绝，未替用户静默缩短。真实AdamW中断/恢复参数与moment精确相同、当前双Gloo-rank native DCP optimizer/LR/cursor/RNG next update delta0；54项定向包含于369项/3subtests，不夸为GPU或模型质量资格。"
+    },
+    {
+      "action": "原v28controller/source/log和23测试receipt保留；修共享publication helper：所有本项目producer使用同一持久排他发布锁，拒绝已有目标/别名，unsupported link时锁内重查后atomic replace并fsync；明确cooperating-writer协议，不夸称绕过锁的writer也受保护。增加模拟EPERM和实际workspace probe，修后新版本执行，不覆盖v28失败。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v28/controller_status.json",
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v28/actual_rust_eos_compatibility.log",
+        "data/posttrain/qualifications/parallel-data-ast-controls-20261209-v1.json",
+        "report/POSTTRAIN_PARALLEL_ITERATION_20261209.md"
+      ],
+      "followups": [
+        {
+          "actual_validation": "v29 small31 actualPASS1.15s; actual workspace data/receipt replace_fallback and duplicate refusal actualchild0; actual Rust EOS narrow compatibility receipt child0. Later unrelated full collection failed for missing math import; do not downgrade successful narrow scopes or upgrade model qualification.",
+          "checked_at": "2026-12-09T05:38:47.915098+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/parallel-data-ast-controls-20261209-v2.json",
+            "data/posttrain/qualifications/parallel-posttrain-20261209-v29/workspace-publication-probe/qualification.json",
+            "data/posttrain/qualifications/sft-eos-guard-compatibility-20261209-v2.json"
+          ]
+        }
+      ],
+      "id": "P068",
+      "reusable_rule": "文件系统原语属于运行合同。先在实际目标FS验证小文件发布与不覆盖语义，再运行大转换；临时目录测试不能签发共享存储资格，失败必须保留真实exit/log与部分写入范围。",
+      "root_cause": "writer假设同目录hardlink处处可用；本机scratch测试通过不等于workspace文件系统支持link。工具轨迹output/receipt writer也有相同环境假设。",
+      "stage": "posttrain_qualification_and_data_publication",
+      "status": "RESOLVED_COOPERATIVE_PUBLICATION_ACTUAL_WORKSPACE_SCOPE_NOT_MODEL_RELEASE",
+      "symptom": "2026-12-09 v28原guard准入，23个小数据/AST测试实际PASS1.06s，随后actual Rust compatibility child在写receipt时os.link返回EPERM、child2/outer1，正式receipt未生成，未进入完整SFT/RL或下载阶段。",
+      "title": "本机fixture未覆盖共享文件系统hardlink不支持",
+      "validation": "原23只覆盖原source，不代表新writer或当前RL/SFT源码。新helper/模拟/实际FSprobe及真实tokenizer重跑均待执行；没有真实模型/GPU/数据release PASS。"
+    },
+    {
+      "action": "Luna只添加import math与空行，其他code未改；源码重建去除此精确前缀后与v29 prior hash一致。保留原v29脚本/失败日志/marker，v30完整重跑；31/FS/Rust窄依赖无改动，显式source recheck复用原实验/原时间，不额外重跑或伪刷新。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v29/full_current_sft_rl_cpu_suite.log",
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v29/controller_status.json",
+        "rl/tests/test_verifiers.py"
+      ],
+      "followups": [
+        {
+          "actual_validation": "v30 completed collection and executed417 test cases:391passed26failed plus3subtests; actualchild1; pytest82.25s/outer83.93s, sampled tree RSS3214065664bytes. This closes only prior test-module import/collection issue. Production verifier missingmath, SFT harness iterable API and wrong assertion reason, and native prefill-reuse retry exhaustion remain separate failures.",
+          "checked_at": "2026-12-09T06:05:22.385110+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/parallel-posttrain-20261209-v30/controller_status.json",
+            "data/posttrain/qualifications/parallel-posttrain-20261209-v30/full_current_sft_rl_cpu_suite.log"
+          ]
+        }
+      ],
+      "id": "P069",
+      "reusable_rule": "语法检查、模块导入/collection、测试执行是不同资格。状态必须标记实际失败阶段；不将通过的独立窄证据重写或把未运行的suite当通过。",
+      "root_cause": "新增参数化测试用了math但遗漏import；语法编译不求值module decorator，不能代替collection或运行。",
+      "stage": "posttrain_test_collection",
+      "status": "COLLECTION_IMPORT_FIX_VERIFIED_BY_V30_EXECUTION_SEPARATE_RUNTIME_FAILURES_OPEN",
+      "symptom": "v29 full SFT/RL pytest在收集rl/tests/test_verifiers.py时math.nan/math.inf NameError，child2/outer1；1error6.54s，测试体未执行，原31数据/AST/publication与actual FS/Rust步骤已先真实通过。",
+      "title": "py_compile不能验证参数化decorator顶层名称",
+      "validation": "import修复已compile，完整suite与模型机制仍待v30实际运行；没有新GPU/1.52B能力结果。"
+    },
+    {
+      "action": "Luna检查生产verifier导入与各实际失败，保留v30失败；新source闭包下重跑完整suite及native/durable资格。",
+      "evidence": [
+        "rl/src/yuformer_rl/verifiers.py",
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v30/full_current_sft_rl_cpu_suite.log"
+      ],
+      "followups": [
+        {
+          "actual_validation": "生产math导入修复在完整418/3subtests实际执行通过，verifier预算/infra语义及代码校准相关用例通过。",
+          "checked_at": "2026-12-09T06:34:58.265584+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v31.json",
+            "data/posttrain/qualifications/parallel-posttrain-20261209-v31/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P070",
+      "reusable_rule": "生产模块与测试模块各自显式导入依赖；语法、collection、真实函数路径分别验证，不以修复一个NameError推定所有失败消失。",
+      "root_cause": "只补测试模块的math导入不能补生产模块的名字绑定；py_compile并不执行函数体。",
+      "stage": "posttrain_verifier_runtime",
+      "status": "RESOLVED_CURRENT_CPU_VERIFIER_AND_INTEGRATION_SCOPE_NOT_GPU_RELEASE",
+      "symptom": "v30完整suite可收集并执行，但grade_stdio/grade_literal_calls在_time_budget调用math.isfinite时NameError，传播到代码校准和故障证据测试。",
+      "title": "新增生产verifier运行路径缺少math导入",
+      "validation": "v30实际391pass/26fail中有该类失败，尚无修后runtime PASS；native prefill-reuse retry单独排查，不能全部归此根因。"
+    },
+    {
+      "action": "修为next(iter(loader))，继续同一有状态PackedCursor消费；EOS测试匹配正确tokenizer原因，model EOS使用独立原因；不改梯度或数值容差。",
+      "evidence": [
+        "sft/scripts/qualify_distributed_sft_cpu.py",
+        "sft/tests/test_torchtitan_sft_candidate.py",
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v30/full_current_sft_rl_cpu_suite.log"
+      ],
+      "followups": [
+        {
+          "actual_validation": "实际2rank×2microcounts=[[12,9],[6,3]]，globaltargets30，CEdelta2.9802322387695312e-8、preclipgradmax1.1920928955078125e-7、AdamWdelta2.3355823941528797e-8、DCP下一更新delta0，配置LR5e-5/clip.25。显式Gloo/SUM harness，非Trainer/FSDP2/NCCL。",
+          "checked_at": "2026-12-09T06:34:58.265584+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v31.json",
+            "data/posttrain/qualifications/parallel-posttrain-20261209-v31/controller_status.json",
+            "data/posttrain/qualifications/sft-native-distributed-cpu-20261209-v4.json"
+          ]
+        }
+      ],
+      "id": "P071",
+      "reusable_rule": "诊断harness也要按真实数据接口运行；未到达数值检查不能称梯度失败或梯度通过；负例应验证正确拒绝原因，不能仅匹配任意ValueError。",
+      "root_cause": "PackedSFTDataLoader提供__iter__返回持有cursor而无__next__；脚本增强时改变了调用协议。",
+      "stage": "sft_native_distributed_objective_harness",
+      "status": "RESOLVED_CURRENT_TWO_RANK_CPU_OBJECTIVE_OPTIMIZER_DCP_SCOPE_NOT_GPU_RELEASE",
+      "symptom": "v30两个真实rank都在next(loader)抛TypeError，尚未达到梯度/optimizer/DCP对照；另一个EOS负例正确拒绝但测试regex不匹配实际tokenizer守卫。",
+      "title": "增强双rank诊断误将iterable dataloader当iterator",
+      "validation": "Luna修复已compile并冻结，尚待新完整suite实际双rank运行。原v30日志/source保留。"
+    },
+    {
+      "action": "显式将max_tokens贯穿内部子类与base prefill；CacheState改用关键字构造并保留真实容量；不加入signature introspection/临时隐藏属性兼容层。新增同seed真实adapter生成/logprob与global/SWA容量检查。保留v30失败与journal。",
+      "evidence": [
+        "rl/experiments/group_prefill_reuse_v1.py",
+        "rl/src/yuformer_rl/cached_policy.py",
+        "rl/tests/test_cached_policy.py",
+        "data/posttrain/qualifications/parallel-posttrain-20261209-v30/full_current_sft_rl_cpu_suite.log"
+      ],
+      "followups": [
+        {
+          "actual_validation": "真实共享prefill同seed生成/logprob容量与普通/复用恢复测试通过；fresh native和research durable各8updates/4SIGKILL，policy9；zero-infra另2SIGKILL。仅CPU实际资格，非GPU吞吐或mixed-version资格。",
+          "checked_at": "2026-12-09T06:34:58.265584+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v31.json",
+            "data/posttrain/qualifications/parallel-posttrain-20261209-v31/controller_status.json",
+            "data/posttrain/qualifications/native-online-20261209-v1.json",
+            "data/posttrain/qualifications/durable-online-20261209-v1.json",
+            "data/posttrain/qualifications/zero-infra-recovery-20261209-v1.json"
+          ]
+        }
+      ],
+      "id": "P072",
+      "reusable_rule": "优化路径必须与普通路径分别跑实际端到端；更新内部接口时盘点所有子类与状态构造者，使用显式参数和source闭包。泛化重试状态不能替代真实异常根因，保留可定位证据。",
+      "root_cause": "静态调用链定位：基类generate新增prefill(max_tokens=...)，GroupPrefillReusePolicy覆写未接收该参数；其4位置参数CacheState构造也未同步必需容量字段。错误被worker重试抽象掩盖，尚待修后实际路径复验。",
+      "stage": "rl_native_durable_prefill_reuse",
+      "status": "RESOLVED_CURRENT_CPU_REUSE_AND_DURABLE_FAULT_SCOPE_NOT_GPU_RELEASE",
+      "symptom": "v30普通native durable恢复通过，prefill_reuse=True同一用例却耗尽task retry，journal仅记录WORKER_ERROR每task三次。",
+      "title": "KV容量接口变更未同步内部共享prefill适配器",
+      "validation": "仅compile/static；完整suite与native/durable故障资格待新source执行，不能以普通不复用分支通过签复用分支。"
+    },
+    {
+      "action": "停止该review文件重读，保留事故；独立raw reader按bytecounter/recordcap执行100条726507B，结果不抵消初次违规。后续使用精确受限binary reader、只输出结构/哈希，并保留脚本与机器回执。",
+      "evidence": [
+        "sft/docs/TOOLACE_REAL_SAMPLE_REVIEW_20261209.md"
+      ],
+      "id": "P073",
+      "reusable_rule": "输出截断不是输入上限；sed -n/head式展示不可代替显式累计字节预算。样本内容先在本地转成结构统计再报告，异常保留，不重新包装为bounded PASS。",
+      "root_cause": "把打印前8行误当只读取前8行；没有在输入层落实字节/记录上限，也未先聚合成无原文诊断。",
+      "stage": "posttrain_bounded_sample_review",
+      "status": "PROTOCOL_VIOLATION_RECORDED_INITIAL_READ_NOT_BOUNDED",
+      "symptom": "ToolACE审查命令对新review JSONL执行sed -n '1,8p'而未quit，输出含原始会话且被截断；实际读入字节未instrument，不声称准确数值或bounded。",
+      "title": "sed仅限制输出行数未限制输入读取",
+      "validation": "初次read资格不通过；独立raw前缀结果只按自身命令和scope引用，未触及PT输入。"
+    },
+    {
+      "action": "保留原脚本/JSON与异常数字，不覆盖、不继续读raw；结构计数作为范围受限的诊断，不能签RSS资格。下次独立资源核查应先在零数据tiny process记录当前/proc VmRSS/VmHWM与rusage并由独立父监测树RSS，不能拿旧数值刷新。",
+      "evidence": [
+        "/opt/yuformer-build/diagnose_toolace_bundle_shape_20261209_v1.py",
+        "/opt/yuformer-build/diagnose_toolace_bundle_shape_20261209_v1.json",
+        "sft/docs/TOOLACE_REAL_SAMPLE_REVIEW_20261209.md"
+      ],
+      "followups": [
+        {
+          "actual_validation": "Zero-data child/owning-agent outer actual0. Internal touched allocation VmRSS32358400B, aftersamePIDexec VmRSS/HWM15327232B while ru_maxrss32358400B; parent50ms samplemax5169152B missedtransient. Demonstratesdifferentaccountingcounterhistory only, doesnotretroactivelyqualifyP074747388KiB oridentifyitsuniquecause.",
+          "checked_at": "2026-12-09T08:05:32.031807+00:00",
+          "evidence": [
+            "docs/engineering/RESOURCE_ACCOUNTING_20261209.md",
+            "report/metrics/zero_data_exec_resource_accounting_20261209_v1.json"
+          ]
+        }
+      ],
+      "id": "P074",
+      "reusable_rule": "地址空间限制与RSS/rusage是不同量；采样树RSS、单进程高水位及继承/exec历史须分清。保留异常、用独立观测验证，不以资源阈值配置代替实测。",
+      "root_cause": "UNKNOWN；当前回执没有启动时RSS/VmHWM或父监测器连续/抽样树RSS，不能从RLIMIT_AS或ru_maxrss单独推定真实本次分配、历史峰来源或OOM。",
+      "stage": "posttrain_cpu_sample_resource_measurement",
+      "status": "UNKNOWN_RESOURCE_ACCOUNTING_CAUSE_NO_RSS_BUDGET_PASS",
+      "symptom": "额外ToolACE raw诊断实际exit0、100条726507B输入，但记录RLIMIT_AS134217728bytes、ru_maxrss747388KiB，后者高于128MiB任务目标。",
+      "title": "受限诊断RLIMIT_AS与ru_maxrss报告矛盾",
+      "validation": "第二次诊断字节/记录上限和exit可引用，RSS目标未验证通过；不是已证实OOM、PT事故或因果修复。"
+    },
+    {
+      "action": "仅父目录mkdir允许exist_ok，原receipt/source/文件写入不覆盖合同不变。v1日志保留；v2实际19项通过且真实metadata export child0。后追加最新报告链接检查，当前source另排v3按原guard执行。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-report-20261209-v1/controller_status.json",
+        "data/posttrain/qualifications/parallel-report-20261209-v1/report_and_maintenance_tests.log",
+        "data/posttrain/qualifications/parallel-report-20261209-v2/controller_status.json",
+        "tools/tests/test_parallel_posttrain_report.py"
+      ],
+      "followups": [
+        {
+          "actual_validation": "v4 actual19 report/maintenance controls and real receipt export PASS under current source, latest dated report-link assertion included; no counts added to418.",
+          "checked_at": "2026-12-09T08:10:05.905402+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/parallel-report-20261209-v4/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P075",
+      "reusable_rule": "可复用目录与不可覆盖产物是不同合同；fixture按实际目录布局构造，运行失败前未生成的产物不要声称已验证。",
+      "root_cause": "两个不同输出文件共享父目录，fixture把文件互斥创建错误地施加到可复用父目录。",
+      "stage": "posttrain_report_fixture_and_publication",
+      "status": "RESOLVED_CURRENT_19_REPORT_CONTROLS_AND_REAL_METADATA_EXPORT",
+      "symptom": "parallel-report-v1实际18passed/1failed，历史pack fixture第二次为同一个report/metrics父目录mkdir(exist_ok=False)抛FileExistsError，未进入真实export。",
+      "title": "报告fixture为共用父目录重复mkdir导致测试失败",
+      "validation": "v2 actual19/realexport0仅覆盖当时source；v3新链接/source尚待，未把旧19直接刷新为当前资格。SFT/RL418与raw资产不受此fixture影响。"
+    },
+    {
+      "action": "将两行动态路径选择移到write_docs自身作用域，保留最新链接反例；启动新v4资格，原v3与publication-v1实际失败/source/log不覆盖。",
+      "evidence": [
+        "tools/export_pretrain_report.py",
+        "tools/tests/test_report_export.py",
+        "data/posttrain/qualifications/parallel-report-20261209-v3/controller_status.json",
+        "data/posttrain/qualifications/parallel-report-20261209-v3/report_and_maintenance_tests.log",
+        "data/health/parallel-posttrain-publication-20261209-v1.json"
+      ],
+      "followups": [
+        {
+          "actual_validation": "v4 report rendering scope fix: current19 report/publication tests and real metadata export passed. Originalv3 failures/publicationv1 abort preserved; no core418/GPU scope changes.",
+          "checked_at": "2026-12-09T08:10:05.905454+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/parallel-report-20261209-v4/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P076",
+      "reusable_rule": "模板渲染依赖应在渲染函数内解析或显式参数传递；新增变量沿真实调用链执行，编译通过不是运行时合同。发布必须被当前测试失败拦截。",
+      "root_cause": "新增动态报告路径时遗漏write_docs函数边界，Python局部变量不跨函数可见；compile不能捕获此运行时名称错误。",
+      "stage": "report_export_current_link_scope",
+      "status": "RESOLVED_CURRENT_19_REPORT_CONTROLS_AND_REAL_EXPORT_SCOPE",
+      "symptom": "parallel-report-v3实际17passed/2failed；write_docs引用posttrain_report却只在export局部定义，NameError；publication-v1看见FAIL主动停止，未进入全391、stage/commit/push。",
+      "title": "动态报告链接变量定义在调用者而非渲染函数",
+      "validation": "v4尚待当前19项及真实export；SFT/RL当前418与原v31资产资格未改。"
+    },
+    {
+      "action": "将未改变字节的归档git mv到report/operations_archive/并更新链接，正常git add已actual0；不修改忽略规则或为全仓库启用force。新publisher-v3只重验/复用已完成的公共receipt拷贝，不覆写旧失败记录，重新全391与staged审计。",
+      "evidence": [
+        "data/health/parallel-posttrain-publication-20261209-v2.json",
+        "data/health/parallel-posttrain-publication-20261209-v2-STAGED_AUDIT_COMMIT_PUSH_VERIFY.log",
+        "data/repository_maintenance/parallel-posttrain-20261209-v2-protected-check.json",
+        "report/operations_archive/AGENTS_OPERATIONS_BEFORE_PARALLEL_VALIDATION_20261209.md"
+      ],
+      "id": "P077",
+      "reusable_rule": "发布路径需按最终维护命令真实执行验证。force-stage局部成功不能证明完整链路；证据归档放入正常跟踪目录，保留字节，已完成拷贝用SHA重验而非重复写入。",
+      "root_cause": "归档放入明确忽略目录，流程假设先force-stage便可被后续普通add重新遍历；最终发布链未覆盖该目录合同。",
+      "stage": "repository_maintenance_staging",
+      "status": "UNIGNORED_ARCHIVE_PATH_NORMAL_ADD_VERIFIED_PUBLICATION_PENDING",
+      "symptom": "publication-v2已通过当前report19/core418/phase7 source和完整391保护检查，维护命令在普通git add遇到.gitignore:58 report/history/，actual1，未运行staged audit/commit/push。此前单独git add -f成功不保证后续普通add支持同一路径。",
+      "title": "显式force-stage归档后普通维护add仍被ignored目录阻断",
+      "validation": "归档路径正常add已验证；publication-v2保留actual1/子日志，v3远端仍待实际成功。未改活跃PT来源、配置或资产。"
     }
   ],
   "schema_version": 1

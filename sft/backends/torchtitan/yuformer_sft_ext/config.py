@@ -17,7 +17,7 @@ from yuformer_ext.optim import adamw_config
 from yuformer_ext.parallelize import parallelize_yuformer
 from yuformer_ext.metrics import YuFormerMetricsProcessor
 from yuformer_sft.offline_dataset import file_sha
-from yuformer_sft.packing import chat_contract_sha256
+from yuformer_sft.packing import chat_contract_sha256, validate_tokenizer_contract
 from yuformer_model.config import ModelConfig
 
 from .data import PackedSFTDataLoader
@@ -80,6 +80,11 @@ def build_config(contract):
         raise ValueError('invalid finite SFT optimizer field: adam_betas')
     if file_sha(data['tokenizer'])!=manifest['tokenizer_sha256']:raise ValueError('SFT tokenizer mismatch')
     model_config=ModelConfig.from_preset(c['model']['preset'],c['model']['configs'])
+    from tokenizers import Tokenizer
+    tokenizer=Tokenizer.from_file(data['tokenizer'])
+    eos_token_id=validate_tokenizer_contract(tokenizer)['<|endoftext|>']
+    if eos_token_id!=0 or model_config.eos_token_id!=eos_token_id:
+        raise ValueError('SFT tokenizer and model must share the frozen EOS token ID 0')
     if (model_config.vocab_size!=c['model']['vocab_size'] or model_config.max_seq_len<manifest['seq_len']
         or model_config.vocab_size<=manifest.get('max_token_id',model_config.vocab_size)):
         raise ValueError('SFT model/packed data geometry or token vocabulary mismatch')
@@ -90,6 +95,11 @@ def build_config(contract):
         if (validation['split']=='train' or validation['tokenizer_sha256']!=manifest['tokenizer_sha256'] or
             validation['seq_len']!=manifest['seq_len'] or validation['num_packs']%(world*micro)):
             raise ValueError('heldout SFT manifest geometry/identity mismatch')
+    chunks=c['loss']['num_chunks'];backend=c['attention']['backend']
+    if type(chunks) is not int or chunks<1 or manifest['seq_len']%chunks:
+        raise ValueError('SFT loss chunk count must be a positive divisor of packed sequence length')
+    if backend not in ('sdpa','flex'):
+        raise ValueError('SFT packed attention backend must be sdpa or flex')
     identity=runtime_identity(c)
     if c['mode']=='production':
         if not c['model'].get('base_checkpoint'):raise ValueError('formal SFT requires an admitted base checkpoint')
