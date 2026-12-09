@@ -1,0 +1,297 @@
+{
+  "benchmark_content_emitted": false,
+  "candidate_overlay": {
+    "bytes": 143060992,
+    "path": "/opt/yuformer-build/posttrain_identity_overlay_v1_1/output/identity_shadow.sqlite",
+    "physical_sqlite_read_bytes": "NOT_MEASURED",
+    "query_count": 4501,
+    "query_mode": "read_only parameterized records_family indexed lookups",
+    "query_plan": [
+      "SEARCH records USING INDEX records_family (family_id=?)",
+      "USE TEMP B-TREE FOR GROUP BY"
+    ],
+    "sha256": "71ccf833dcf0ebe09a38a6b960a67e42000e5fdbb4bd84e01b4bbf3949749202",
+    "stat_after": {
+      "st_ctime_ns": 1796815366729984943,
+      "st_dev": 193,
+      "st_ino": 36969856,
+      "st_mtime_ns": 1796815364370036093,
+      "st_size": 143060992
+    },
+    "stat_before": {
+      "st_ctime_ns": 1796815366729984943,
+      "st_dev": 193,
+      "st_ino": 36969856,
+      "st_mtime_ns": 1796815364370036093,
+      "st_size": 143060992
+    }
+  },
+  "cross_v5_contamination": "UNKNOWN_NOT_SCANNED",
+  "family_semantics": {
+    "helper": "yuformer_sft.global_corpus.family_id",
+    "meaning": "same conservative first-user prompt family under helper; not semantic, grader, or contamination proof",
+    "normalization": "NFKC then remove all Unicode whitespace; exact hash equality",
+    "reference": "turn_1_prompt JSON user.content only"
+  },
+  "heldout_contamination": "UNKNOWN_NOT_SCANNED",
+  "limits": {
+    "explicit_stream_bytes": 150463984,
+    "explicit_stream_cap_bytes": 167772160,
+    "max_indexed_queries": 4501,
+    "max_worker_tree_rss_bytes": 134217728,
+    "sqlite_cache_bytes": 4194304,
+    "sqlite_timeout_seconds": 60
+  },
+  "overlap_by_candidate_source": {
+    "team_ace_toolace": {
+      "by_language": {
+        "Chinese": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 454,
+          "repeated_exact_family_groups": 34,
+          "repeated_family_excess_rows": 34,
+          "unique_exact_first_user_families": 420
+        },
+        "English": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 909,
+          "repeated_exact_family_groups": 425,
+          "repeated_family_excess_rows": 425,
+          "unique_exact_first_user_families": 484
+        },
+        "French": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 548,
+          "repeated_exact_family_groups": 72,
+          "repeated_family_excess_rows": 72,
+          "unique_exact_first_user_families": 476
+        },
+        "Hindi": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 542,
+          "repeated_exact_family_groups": 17,
+          "repeated_family_excess_rows": 17,
+          "unique_exact_first_user_families": 525
+        },
+        "Italian": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 493,
+          "repeated_exact_family_groups": 76,
+          "repeated_family_excess_rows": 76,
+          "unique_exact_first_user_families": 417
+        },
+        "Portuguese": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 524,
+          "repeated_exact_family_groups": 93,
+          "repeated_family_excess_rows": 93,
+          "unique_exact_first_user_families": 431
+        },
+        "Russian": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 515,
+          "repeated_exact_family_groups": 27,
+          "repeated_family_excess_rows": 27,
+          "unique_exact_first_user_families": 488
+        },
+        "Spanish": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 516,
+          "repeated_exact_family_groups": 96,
+          "repeated_family_excess_rows": 96,
+          "unique_exact_first_user_families": 420
+        }
+      },
+      "case_family_sha256_max_3": [],
+      "overlap_candidate_rows": 0,
+      "overlap_reference_rows": 0,
+      "overlap_unique_families": 0
+    },
+    "ultraif_sft_175k": {
+      "by_language": {
+        "Chinese": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 454,
+          "repeated_exact_family_groups": 34,
+          "repeated_family_excess_rows": 34,
+          "unique_exact_first_user_families": 420
+        },
+        "English": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 909,
+          "repeated_exact_family_groups": 425,
+          "repeated_family_excess_rows": 425,
+          "unique_exact_first_user_families": 484
+        },
+        "French": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 548,
+          "repeated_exact_family_groups": 72,
+          "repeated_family_excess_rows": 72,
+          "unique_exact_first_user_families": 476
+        },
+        "Hindi": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 542,
+          "repeated_exact_family_groups": 17,
+          "repeated_family_excess_rows": 17,
+          "unique_exact_first_user_families": 525
+        },
+        "Italian": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 493,
+          "repeated_exact_family_groups": 76,
+          "repeated_family_excess_rows": 76,
+          "unique_exact_first_user_families": 417
+        },
+        "Portuguese": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 524,
+          "repeated_exact_family_groups": 93,
+          "repeated_family_excess_rows": 93,
+          "unique_exact_first_user_families": 431
+        },
+        "Russian": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 515,
+          "repeated_exact_family_groups": 27,
+          "repeated_family_excess_rows": 27,
+          "unique_exact_first_user_families": 488
+        },
+        "Spanish": {
+          "overlap_candidate_rows": 0,
+          "overlap_reference_rows": 0,
+          "overlap_unique_families": 0,
+          "reference_rows": 516,
+          "repeated_exact_family_groups": 96,
+          "repeated_family_excess_rows": 96,
+          "unique_exact_first_user_families": 420
+        }
+      },
+      "case_family_sha256_max_3": [],
+      "overlap_candidate_rows": 0,
+      "overlap_reference_rows": 0,
+      "overlap_unique_families": 0
+    }
+  },
+  "reference": {
+    "bytes_read": 7402992,
+    "dataset": "facebook/Multi-IF",
+    "language_counts": {
+      "Chinese": 454,
+      "English": 909,
+      "French": 548,
+      "Hindi": 542,
+      "Italian": 493,
+      "Portuguese": 524,
+      "Russian": 515,
+      "Spanish": 516
+    },
+    "license": "CC-BY-NC-2.0",
+    "revision": "0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa",
+    "rows": 4501,
+    "sha256": "6c588af031fe67b17c535b9ba0ccc14a1b9d77b4faf88c294f83aaa5a3000018",
+    "stat_after": {
+      "st_ctime_ns": 1796814815923502481,
+      "st_dev": 186,
+      "st_ino": 2305843011107871421,
+      "st_mtime_ns": 1796814815906564680,
+      "st_size": 7402992
+    },
+    "stat_before": {
+      "st_ctime_ns": 1796814815923502481,
+      "st_dev": 186,
+      "st_ino": 2305843011107871421,
+      "st_mtime_ns": 1796814815906564680,
+      "st_size": 7402992
+    },
+    "use": "evaluation/reference only; not training"
+  },
+  "reference_language_family_profile": {
+    "Chinese": {
+      "repeated_exact_family_groups": 34,
+      "repeated_family_excess_rows": 34,
+      "rows": 454,
+      "unique_exact_first_user_families": 420
+    },
+    "English": {
+      "repeated_exact_family_groups": 425,
+      "repeated_family_excess_rows": 425,
+      "rows": 909,
+      "unique_exact_first_user_families": 484
+    },
+    "French": {
+      "repeated_exact_family_groups": 72,
+      "repeated_family_excess_rows": 72,
+      "rows": 548,
+      "unique_exact_first_user_families": 476
+    },
+    "Hindi": {
+      "repeated_exact_family_groups": 17,
+      "repeated_family_excess_rows": 17,
+      "rows": 542,
+      "unique_exact_first_user_families": 525
+    },
+    "Italian": {
+      "repeated_exact_family_groups": 76,
+      "repeated_family_excess_rows": 76,
+      "rows": 493,
+      "unique_exact_first_user_families": 417
+    },
+    "Portuguese": {
+      "repeated_exact_family_groups": 93,
+      "repeated_family_excess_rows": 93,
+      "rows": 524,
+      "unique_exact_first_user_families": 431
+    },
+    "Russian": {
+      "repeated_exact_family_groups": 27,
+      "repeated_family_excess_rows": 27,
+      "rows": 515,
+      "unique_exact_first_user_families": 488
+    },
+    "Spanish": {
+      "repeated_exact_family_groups": 96,
+      "repeated_family_excess_rows": 96,
+      "rows": 516,
+      "unique_exact_first_user_families": 420
+    }
+  },
+  "schema_version": 1,
+  "scope_note": "Overlap counts are exact family-hash review signals. No candidate is removed or assigned to a split; no zero-match result would certify semantic or cross-V5 cleanliness.",
+  "split_created": false,
+  "status": "COMPLETE_EXACT_FAMILY_OVERLAP_REVIEW_SIGNAL_ONLY",
+  "training_allowed": false,
+  "upstream_grader_executed": false,
+  "v5_and_heldout_read": false
+}

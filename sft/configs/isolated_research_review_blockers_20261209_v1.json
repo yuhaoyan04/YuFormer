@@ -1,0 +1,46 @@
+{
+  "data_or_V5_changed": false,
+  "evidence": {
+    "receipt": "report/metrics/ultraif_targeted_context_review_receipt_20261209.json",
+    "receipt_sha256": "766c5adc1d1fd7a5d29830c280cacc36aa3ae1eb65b42f6ddb2a7a91c3503de6",
+    "review": "sft/docs/ULTRAIF_TARGETED_CONTEXT_REVIEW_20261209.md"
+  },
+  "not_established": [
+    "pool_error_rate",
+    "all_other_records_correct",
+    "training_or_recipe_release",
+    "executable_code_verifier_result"
+  ],
+  "recorded_at": "2026-12-09T11:54:41.763493+00:00",
+  "records": [
+    {
+      "decision": "review",
+      "external_reference": "https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf#page=28",
+      "normalized_byte_offset": 878482636,
+      "normalized_line_bytes": 6566,
+      "normalized_line_ordinal_1based": 142709,
+      "normalized_line_sha256": "200b863a084410f950fbdb1b9d3fec3b856420d7c6ad465e2f7879e23ba7c2b7",
+      "positive_supervision": "EXCLUDE_UNTIL_CORRECTED_AND_REVERIFIED",
+      "reason": "FALSE_MATHEMATICAL_PREMISE_AND_INCORRECT_TARGET_REASONING",
+      "review_method": "full-context static review; parent checked the bundle classification fact against Hatcher Example1.12",
+      "sample_id_sha256": "0000e36de11febf096a483ab483956d64a6359c88568357a74e168a8263b9a5a"
+    },
+    {
+      "decision": "review",
+      "normalized_byte_offset": 143147083,
+      "normalized_line_bytes": 7670,
+      "normalized_line_ordinal_1based": 17221,
+      "normalized_line_sha256": "9badc9d8c71c60c93206a69301baf631161e516e14737daea7fc240bbd18d659",
+      "positive_supervision": "EXCLUDE_UNTIL_CORRECTED_AND_REVERIFIED",
+      "reason": "ASSISTANT_CODE_CONTINUATION_CONFLICTS_WITH_ESTABLISHED_LIST_TYPE",
+      "review_method": "full six-message static context review; no code execution",
+      "sample_id_sha256": "0008a3788da105a1aef9a8008847cb917c7d13149a092c784165d5dcca0114c4"
+    }
+  ],
+  "registry_id": "isolated_ultraif_targeted_review_blockers_20261209_v1",
+  "release_enforcement": "Current source remains wholly unreleased; future positive-supervision curation must enforce these blockers. This metadata registry is not yet wired as a standalone packer filter.",
+  "schema_version": 1,
+  "selector": "sha256(UTF-8 sample_id), additionally bound to the exact normalized JSONL asset and row bytes",
+  "source_output_sha256": "106b66b3640f7bb1c63f740c8553c894893719e7406d57581d5bd7bf4f2156d8",
+  "status": "REVIEW_BLOCKER_ANNOTATIONS_NOT_TRAINING_RELEASE"
+}

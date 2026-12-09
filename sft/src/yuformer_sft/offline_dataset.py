@@ -12,6 +12,33 @@ import torch
 from .packing import chat_contract_sha256, encode_chat, validate_tokenizer_contract
 
 
+# The curated-record schemas distinguish these four training uses from RL and
+# review-only rows. LongWriter's adapter maps its source label to sft_bilingual.
+SFT_TRAINING_USES = frozenset({'sft', 'sft_math', 'sft_code', 'sft_bilingual'})
+_REVIEW_METADATA_FIELDS = frozenset({
+    'candidate_status',
+    'training_release_status',
+    'diagnostic_packing_status',
+    'review_status',
+    'review_registry',
+})
+
+
+def validate_pack_candidate(record):
+    """Fail closed on rows outside the canonical SFT candidate contract."""
+    meta = record.get('metadata')
+    if not isinstance(meta, dict):
+        raise ValueError('packing requires explicitly selected SFT candidates with metadata')
+    use = meta.get('use')
+    quality = meta.get('quality')
+    if (not isinstance(use, str) or use not in SFT_TRAINING_USES or not isinstance(quality, dict)
+            or quality.get('decision') != 'candidate'):
+        raise ValueError('packing requires explicitly selected SFT candidates with an allowed training use')
+    review_fields = sorted(_REVIEW_METADATA_FIELDS.intersection(meta))
+    if meta.get('canonical_task_reference_only') is True or review_fields:
+        raise ValueError('packing rejects explicit review/reference metadata: ' + ','.join(review_fields))
+
+
 def file_sha(path):
     h=hashlib.sha256()
     with Path(path).open('rb') as handle:
@@ -63,8 +90,9 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         try:ids.execute('INSERT INTO ids VALUES(?)',(record['sample_id'],))
         except sqlite3.IntegrityError:raise ValueError('duplicate SFT sample ID') from None
         meta=record['metadata']
-        if record['split']!=split or meta['quality']['decision']!='candidate' or meta['use'].startswith('rl_'):
+        if record['split']!=split:
             raise ValueError('packing requires explicitly selected SFT candidates in one split')
+        validate_pack_candidate(record)
         encoded=encode_chat(record['messages'],tokenizer);length=len(encoded.input_ids)
         maximum_token=max(maximum_token,max(encoded.input_ids))
         target_count=sum(t!=-100 for t in encoded.labels[1:])

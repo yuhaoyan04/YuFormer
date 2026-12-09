@@ -1,0 +1,201 @@
+{
+  "dataset": {
+    "bytes": 7402992,
+    "file": "multiIF_20241018.csv",
+    "git_blob_sha1": "70371c9ecca68cb2a1f2da405abfc665b19f4766",
+    "license_as_dataset_card": "CC-BY-NC-2.0",
+    "local_asset_env": "YUFORMER_MULTI_IF_CSV",
+    "repo": "facebook/Multi-IF",
+    "revision": "0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa",
+    "sha256": "6c588af031fe67b17c535b9ba0ccc14a1b9d77b4faf88c294f83aaa5a3000018"
+  },
+  "evaluator_source": {
+    "dependency_lock_frozen": false,
+    "files": {
+      "LICENSE": {
+        "bytes": 11359,
+        "git_blob_sha1": "5471dc10377b76db85a2feca7a99a7eef4980ba8",
+        "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      },
+      "README.md": {
+        "bytes": 3694,
+        "git_blob_sha1": "25e79b8a59571df46425df1b76e903e6a8385c5c",
+        "sha256": "6e75ce9ca552b67fe2496d72bbfc5f3224cc69bb1710e60680c0822c1182af9b"
+      },
+      "ifeval.py": {
+        "bytes": 89050,
+        "git_blob_sha1": "838e106ba3f313b047f6602221af9fd07657aa41",
+        "sha256": "61a56d4510a0b8cbacc511d50d4707d20ff72e521d02e29a2898dec69a5507b2"
+      },
+      "metrics.py": {
+        "bytes": 11415,
+        "git_blob_sha1": "7f36e410df70fbe1750f026163c482f112e4162a",
+        "sha256": "3aa15edc8e5f6d2f92abe0ec7ae12e9568ed6aadd1f82efc7805808fef76dc2b"
+      },
+      "multi_turn_instruct_following_eval_api.py": {
+        "bytes": 10116,
+        "git_blob_sha1": "4f808fe3efc6341cbb704219b3df43e2ada79c58",
+        "sha256": "c99acda29af9d0853f2e0f7cccc83f0ed2960ac4268f82047ed4d91957e4eed4"
+      },
+      "requirements.txt": {
+        "bytes": 120,
+        "git_blob_sha1": "e3fe87525d849a02ca7586a84c1d9bc64104106d",
+        "sha256": "18646ab880ee8adba89c983c849ff8adc637eb1d9931b8e965a1854f6a3e7c78"
+      },
+      "utils.py": {
+        "bytes": 8365,
+        "git_blob_sha1": "9a339e9781c85bf42bb5a22dcbf75b043519ecaf",
+        "sha256": "e964a3af1845247942e1a8d44bba5bbec891e6c6dd0ad761122f54c1b8cc3786"
+      }
+    },
+    "imported_or_executed": false,
+    "license_as_notice": "Apache-2.0",
+    "local_source_env": "YUFORMER_MULTI_IF_EVALUATOR_SOURCE",
+    "repo": "facebookresearch/Multi-IF",
+    "revision": "1cdb53ed18499ad729e0766e5d3099dd5344406f"
+  },
+  "isolation": {
+    "cross_V5_or_candidate_contamination_cleared": false,
+    "intended_use": "isolated evaluation and contamination reference",
+    "model_outputs_collected": false,
+    "raw_dataset_publication": false,
+    "sft_or_rl_data_added": false,
+    "training_allowed": false
+  },
+  "narrow_candidate_overlap": {
+    "ToolACE_candidate_overlap_rows": 0,
+    "UltraIF_candidate_overlap_rows": 0,
+    "V5_or_heldout_read": false,
+    "method": "existing global_corpus.family_id NFKC plus remove Unicode whitespace",
+    "multi_if_rows_checked": 4501,
+    "receipt": "report/metrics/multi_if_new_candidate_family_overlap_20261209.json",
+    "receipt_sha256": "97670dd89a2b0d1873e35c76061784e1f8da6dbe3a6711eacebfefc9749e26fb",
+    "reference_repeated_family_groups": 840,
+    "reference_unique_family_keys": 3661,
+    "semantic_or_cross_translation_contamination_cleared": false,
+    "status": "NO_EXACT_FIRST_USER_FAMILY_HASH_HIT_NOT_SEMANTIC_CLEAN_CERTIFICATION"
+  },
+  "proposed_eval_contract": {
+    "case_id": "source key plus language plus dataset revision",
+    "chinese_candidate_primary_endpoint": "Chinese turn_3 prompt_level_strict",
+    "chinese_candidate_secondary_endpoints": [
+      "instruction_level_strict_by_turn",
+      "prompt_level_strict_by_turn",
+      "complete_three_turn_all_constraints_success"
+    ],
+    "cluster_axis_candidate": "same-language exact first-prompt digest; semantic original-task and cross-translation identity unresolved",
+    "cohort_policy": "predeclare source-available cohorts and complete-chain cohort; no model-output-dependent row omission",
+    "effect_thresholds_frozen": false,
+    "grader_semantics": "preserve pinned official definition for comparable scores; any local semantic repair needs separately named result",
+    "history": "each compared model uses its own prior generated responses; do not substitute teacher/reference/model-peer history",
+    "infrastructure_policy": "grader/generator failures stay explicit and unscorable; no failure sentinel text as model answer, no hidden denominator shrink",
+    "paired_controls": [
+      "same_case_ids",
+      "model_and_tokenizer_and_template_hashes",
+      "same_decoding_and_seed_list",
+      "same_actual_token_and_context_budget",
+      "complete_PT_chain_C0_then_SFT_C1_then_RL_C2"
+    ],
+    "status": "DRAFT_NOT_SCORING_OR_RELEASE_APPROVAL"
+  },
+  "recorded_at": "2026-12-09T11:35:26.221977+00:00",
+  "reference_id": "multi_if_frozen_candidate_reference_20261209_v1",
+  "remaining_gates": [
+    "exact evaluator dependency lock in isolated environment",
+    "pinned-checker Chinese punctuation/counting/short mixed-language and error-path qualification",
+    "generation/resume completeness and per-case status contracts",
+    "source-family contamination comparison",
+    "model backend/template/context parity and GPU resource handoff",
+    "freeze effect sizes/endpoints/budgets before candidate sealed results",
+    "actual declared C0/C1/C2 model runs with paired intervals"
+  ],
+  "schema_version": 1,
+  "source_availability": {
+    "complete_three_turn_rows": 4445,
+    "exact_first_prompt_unique_contents": 3673,
+    "known_instruction_ids_observed": 24,
+    "language_cohorts": {
+      "Chinese": {
+        "rows": 454,
+        "three_turn_complete": 454,
+        "turn_1_valid": 454,
+        "turn_2_valid": 454,
+        "turn_3_valid": 454
+      },
+      "English": {
+        "rows": 909,
+        "three_turn_complete": 896,
+        "turn_1_valid": 909,
+        "turn_2_valid": 909,
+        "turn_3_valid": 896
+      },
+      "French": {
+        "rows": 548,
+        "three_turn_complete": 518,
+        "turn_1_valid": 548,
+        "turn_2_valid": 548,
+        "turn_3_valid": 518
+      },
+      "Hindi": {
+        "rows": 542,
+        "three_turn_complete": 529,
+        "turn_1_valid": 542,
+        "turn_2_valid": 542,
+        "turn_3_valid": 529
+      },
+      "Italian": {
+        "rows": 493,
+        "three_turn_complete": 493,
+        "turn_1_valid": 493,
+        "turn_2_valid": 493,
+        "turn_3_valid": 493
+      },
+      "Portuguese": {
+        "rows": 524,
+        "three_turn_complete": 524,
+        "turn_1_valid": 524,
+        "turn_2_valid": 524,
+        "turn_3_valid": 524
+      },
+      "Russian": {
+        "rows": 515,
+        "three_turn_complete": 515,
+        "turn_1_valid": 515,
+        "turn_2_valid": 515,
+        "turn_3_valid": 515
+      },
+      "Spanish": {
+        "rows": 516,
+        "three_turn_complete": 516,
+        "turn_1_valid": 516,
+        "turn_2_valid": 516,
+        "turn_3_valid": 516
+      }
+    },
+    "repeated_exact_first_prompt_groups": 828,
+    "rows": 4501,
+    "source_key_unique_rows": 4501,
+    "turn_1_rows": 4501,
+    "turn_2_rows": 4501,
+    "turn_3_rows": 4445,
+    "unknown_instruction_ids": {}
+  },
+  "static_checker_arguments": {
+    "Chinese_response_language_constraints": 0,
+    "checked_at": "2026-12-09T12:28:34.306560+00:00",
+    "compatible_constraints": 32070,
+    "constraints": 32070,
+    "model_scored": false,
+    "profile": "report/metrics/multi_if_static_grader_argument_profile_20261209.json",
+    "profile_sha256": "dfb0171f258677adb4ef30ddf4df8cddbe9bfda25f721e071067d19a7e5b0b5f",
+    "random_none_default_missing_or_null_observed": 0,
+    "response_language_all_declared_codes_supported": true,
+    "response_language_cohort": "English only",
+    "response_language_constraint_count": 144,
+    "rows": 4501,
+    "runtime_parity_qualified": false,
+    "status": "COMPLETE_STATIC_GRADER_ARGUMENT_PROFILE_NOT_RUNTIME_PARITY",
+    "unknown_registry_or_kwargs": 0
+  },
+  "status": "REFERENCE_ASSETS_FROZEN_EVALUATOR_AND_MODEL_QUALIFICATION_BLOCKED"
+}

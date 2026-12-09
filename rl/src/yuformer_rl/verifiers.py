@@ -32,10 +32,13 @@ def integer_answer(response):
 def grade_integer(response,ground_truth,*,terminated=True):
     if not isinstance(ground_truth,str) or not re.fullmatch(r'[+-]?\d{1,12}',ground_truth.strip()):
         raise ValueError('unsupported integer ground truth')
-    prediction=integer_answer(response) if terminated else None
+    if not terminated:
+        return {'status':'BUDGET_EXHAUSTED','reward':0.0,'prediction':None,
+                'grader':'strict_integer_final_v2'}
+    prediction=integer_answer(response)
     return {'status':'CORRECT' if prediction==int(ground_truth) else 'INCORRECT_OR_FORMAT',
             'reward':float(prediction==int(ground_truth)),'prediction':prediction,
-            'grader':'strict_integer_final_v1'}
+            'grader':'strict_integer_final_v2'}
 
 
 def validate_stdio_tests(tests):

@@ -1,0 +1,38 @@
+{
+  "schema": "yuformer-sft-inherited-trainer-cpu-canary-plan-v1",
+  "status": "PLAN_ONLY_NOT_EXECUTED",
+  "date_utc": "2026-12-09",
+  "target": "Invoke the installed TorchTitan v0.3.0 Trainer.train_step inherited by the repository SFTTrainer, without claiming normal Trainer construction or FSDP2 qualification.",
+  "implementation_constraints": [
+    "Run only after separate resource authorization and a fresh current-source freeze.",
+    "Use two isolated CPU processes with Gloo; do not initialize CUDA or read datasets/checkpoints/weights.",
+    "Use the actual SFTTrainer class via __new__ and invoke inherited Trainer.train_step; do not implement or mock train_step.",
+    "Use actual TT ChunkedLossWrapper and CrossEntropyLoss, actual YuFormer SFT tiny model if its CPU path supports the test, actual SFT GuardedOptimizers and SFT LR scheduler, and actual Trainer forward_backward/context methods.",
+    "Manually supply only the attributes train_step reads; clearly state Trainer.__init__, config.build, FSDP2, NCCL, and GPU setup are not under test.",
+    "Use actual DDP with explicit SUM gradient semantics matching the SFT/FSDP divide-factor contract; do not treat ordinary DDP mean reduction as equivalent.",
+    "Do not use mocked loss, optimizer, scheduler, Trainer implementation, or fabricated callback results."
+  ],
+  "fixture": {
+    "ranks": 2,
+    "local_microbatches_per_update": 2,
+    "unequal_assistant_targets_by_rank_and_microbatch": true,
+    "eos_id_zero_supervised_in_at_least_one_microbatch": true,
+    "all_ignore_microbatch_on_at_least_one_rank": true,
+    "global_target_count_zero": false,
+    "reference": "One serial concatenated global-token CE backward and the same actual optimizer contract, scheduler first-used LR, clip norm, and one update."
+  },
+  "assertions": [
+    "Actual inherited train_step receives the global SUM denominator across all ranks and all accumulation microbatches.",
+    "Per-parameter preclip gradients and post-update parameters match the serial reference under explicit tolerances.",
+    "Global all-ignore update is refused before an optimizer parameter update; record whether actual TT step has only the finite-gradient fallback or a pre-loss guard.",
+    "Clip executes once after full accumulation; optimizer and scheduler each advance once; first update uses the configured warmup LR.",
+    "Assistant-target accounting is consistent with the labels consumed by actual TT train_step."
+  ],
+  "not_qualified": [
+    "TorchTitan Trainer.__init__ or SFT config.build",
+    "production dataloader/release/checkpoint initialization",
+    "YuFormer FSDP2 wrapping and actual FSDP collectives",
+    "NCCL, CUDA, production GPU recipe, throughput, or full-scale model",
+    "production empty-target data corruption handling beyond the exercised fixture"
+  ]
+}

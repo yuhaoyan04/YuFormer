@@ -66,3 +66,41 @@ def test_final_tokenizer_counts_are_checked_during_full_materialization(tmp_path
     values=records(1);values[0]['metadata']['token_count']=1
     with pytest.raises(ValueError,match='token count differs'):
         build_packs(values,tmp_path/'bad-count',tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,input_identity={},seq_len=49,alignment_packs=1)
+
+
+@pytest.mark.parametrize('use', ['sft', 'sft_math', 'sft_code', 'sft_bilingual'])
+def test_formal_sft_training_uses_remain_packable(tmp_path, use):
+    values=records(1);values[0]['metadata']['use']=use
+    manifest=build_packs(values,tmp_path/use,tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
+        input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)
+    assert manifest['counts']['real_packs']==1
+
+
+@pytest.mark.parametrize('use', ['review_only', 'rl_math', 'rl_code', 'sft_long_bilingual', 'unknown'])
+def test_nontraining_or_unknown_use_is_rejected_even_when_promoted_to_candidate(tmp_path, use):
+    values=records(1);values[0]['metadata']['use']=use
+    with pytest.raises(ValueError,match='allowed training use'):
+        build_packs(values,tmp_path/use,tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
+            input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)
+
+
+@pytest.mark.parametrize(('key','value'), [
+    ('candidate_status','isolated_review_candidate_not_released'),
+    ('training_release_status','NOT_ISSUED'),
+    ('diagnostic_packing_status','requires_explicit_parent_authorization'),
+    ('review_status','pending'),
+    ('review_registry',{'status':'BLOCKED'}),
+])
+def test_explicit_review_metadata_is_rejected_even_if_quality_is_promoted(tmp_path, key, value):
+    values=records(1);values[0]['metadata'][key]=value
+    values[0]['metadata']['quality']['decision']='candidate'
+    with pytest.raises(ValueError,match='explicit review/reference metadata'):
+        build_packs(values,tmp_path/key,tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
+            input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)
+
+
+def test_reference_roster_flag_is_rejected_even_if_quality_is_promoted(tmp_path):
+    values=records(1);values[0]['metadata']['canonical_task_reference_only']=True
+    with pytest.raises(ValueError,match='explicit review/reference metadata'):
+        build_packs(values,tmp_path/'reference',tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
+            input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)

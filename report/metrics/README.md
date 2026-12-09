@@ -12,11 +12,11 @@
 
 ## 后训练数据与CPU资格
 
-[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209_v37.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
+[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209_v40.md)。各回执保留其输入版本、时间和范围；历史候选系统PASS不能继承为新数据或GPU准入。
 
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
-- [2026-12-09当前来源并行后训练集成（CPU/隔离候选，非能力PASS）](posttrain_parallel_integration_20261209_v37.json)。
-- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261209_v37.json)。
+- [2026-12-09当前来源并行后训练集成（CPU/隔离候选，非能力PASS）](posttrain_parallel_integration_20261209_v40.json)。
+- [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261209_v40.json)。
 - [独立辅助工具CPU资格（含DAG，避免重复计数）](posttrain_auxiliary_cpu_qualification_20261206_v3.json)。
 - [扩展全局候选归并](posttrain_global_merge_20261204_v2.json)。
 - [TACO gold/负对照源校准（非模型成绩）](taco_reward_source_preparation_20261205_v1.json)。

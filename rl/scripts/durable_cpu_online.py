@@ -16,6 +16,7 @@ sys.path[:0] = [str(ROOT/'model/src'), str(ROOT/'rl/src')]
 import torch
 
 from yuformer_rl.cached_policy import CachedYuFormerPolicy
+from yuformer_rl.diagnostics import SamplingDistributionAccumulator
 from yuformer_rl.durable_rollouts import Limits, RolloutJournal, digest, file_sha, require_local_storage
 from yuformer_rl.objectives import grouped_advantages
 from yuformer_rl.online_checkpoint import load_quiescent, save_quiescent
@@ -271,6 +272,8 @@ class DurableCPUOnline:
         virtual = {w.name: {'cursor': w.cursor, 'generated_tokens': w.generated_tokens,
             'terminated_responses': w.terminated_responses} for w in e.workers}
         accepted, all_tasks, zero, ordinal = [], [], 0, 0
+        sampling = SamplingDistributionAccumulator(max_new_tokens=e.workers[0].max_new_tokens,
+            eos_token_id=e.workers[0].eos)
         while len(accepted) < e.groups_per_update:
             plans = [self.plan(ordinal+i, virtual) for i in range(min(len(e.workers), e.groups_per_update-len(accepted))) ]
             results = await self.complete_wave(plans)
@@ -286,13 +289,17 @@ class DurableCPUOnline:
                 virtual[plan['worker']] = {key: sampler[key] for key in previous}
                 all_tasks.append(plan['task_id'])
                 _, eligible = grouped_advantages(torch.tensor([r.reward for r in rows]), group_size=len(rows))
-                if bool(eligible.any()):
+                group_accepted = bool(eligible.any())
+                sampling.observe(rows, accepted=group_accepted)
+                if group_accepted:
                     accepted.append(rows)
                 else:
                     zero += 1
                     if zero >= self.max_zero_groups:
                         raise RuntimeError('bounded zero-variance resampling exhausted; no optimizer step')
             ordinal += len(plans)
+        sampling_distribution = sampling.finalize(expected_raw_groups=len(all_tasks),
+            expected_accepted_groups=len(accepted), expected_zero_variance_groups=zero)
         binding = self.journal.begin_update(all_tasks)
         self.hook('UPDATE_PREPARED')
         delivered = []
@@ -319,7 +326,8 @@ class DurableCPUOnline:
         self.hook('UPDATE_COMMITTED')
         self.check_driver()
         return {**metrics, 'policy_version': e.version, 'zero_variance_groups': zero,
-            'durable_tasks_consumed': len(all_tasks), 'checkpoint': str(checkpoint.relative_to(self.directory))}
+            'durable_tasks_consumed': len(all_tasks), 'sampling_distribution': sampling_distribution,
+            'checkpoint': str(checkpoint.relative_to(self.directory))}
 
     async def run_updates(self, updates):
         if type(updates) is not int or not 1 <= updates <= 100000:

@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 87 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 95 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -92,7 +92,15 @@
 | P084 | posttrain_review_serialization_budget | metadata按记录扩张使固定source倍数低估序列化输出预算 | FIX_VERIFIED_EXACT_FULL_DRYRUN_AND_V37_ACTUAL_BYTES |
 | P085 | posttrain_diagnostic_controller_startup | 诊断controller局部赋值遮蔽同名source_pins函数 | FIX_VERIFIED_FRESH_CONTROLLER_ACTUAL_FULL_DRYRUN |
 | P086 | posttrain_report_manifest_producer_integration | helper fixture存在stage但实际报告manifest漏必需stage引用 | FIX_VERIFIED_32_REPORT_CONTROLS_AND_REAL_V37_EXPORT |
-| P087 | repository_publication_scope | 重复使用半天PT报告发布器处理独立后训练提交被业务门禁拒绝 | DEDICATED_POSTTRAIN_PUBLICATION_IN_PROGRESS |
+| P087 | repository_publication_scope | 重复使用半天PT报告发布器处理独立后训练提交被业务门禁拒绝 | RESOLVED_DEDICATED_POSTTRAIN_AUDIT_AND_REMOTE_VERIFIED |
+| P088 | posttrain_multi_if_reference_schema | 官方评测静态提取假设与缺失第三轮字段未被前置覆盖 | SOURCE_SCHEMA_PROFILE_RESOLVED_GRADER_AND_MODEL_QUALIFICATION_OPEN |
+| P089 | posttrain_stratified_semantic_review | 抽样助手分层数量错误、长上下文截断及过强结论 | TWO_SELECTED_FULL_CONTEXT_DEFECTS_CONFIRMED_POOL_ERROR_RATE_UNKNOWN |
+| P090 | posttrain_identity_shadow_sql | shadow index INSERT字段与placeholder数量不符 | FIX_VERIFIED_SYNTHETIC_AND_ACTUAL_NEW_CANDIDATE_SHADOW_ONLY |
+| P091 | rl_sampling_distribution_observability | 诊断候选保存所有zero-variance rollout payload有界内存设计不足 | DESIGN_RISK_FIXED_BEFORE_APPLY_CURRENT_CPU_QUALIFIED |
+| P092 | rl_observability_fixture_contract | 大payload测试fixture与结束条件矛盾触发正确生产守卫 | TEST_FIX_VERIFIED_CURRENT_FULL_AND_FRESH_RECOVERY_SCOPE |
+| P093 | sft_pack_candidate_release_boundary | review_only用途与显式隔离字段未独立进入packer拒绝条件 | PACKER_ALLOWLIST_AND_EXPLICIT_MARKERS_FIXED_REGISTRY_RELEASE_OPEN |
+| P094 | posttrain_component_snapshot_helper_import | 组件报告helper猜测不存在的模块导致启动失败 | IMPORT_FIXED_ACTUAL_COMPONENT_BINDING_EXPORT_PASSED |
+| P095 | repository_source_snapshot_whitespace | 原样测试源码快照因行尾空格被staged审计拦截 | LOSSLESS_SOURCE_ARCHIVE_FIXED_PUBLICATION_REVALIDATION_PENDING |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -1397,3 +1405,113 @@ P082后续：v9四项fixture合同不符actual28/4保留；修正真实producer�
 验证：v4 protected391 child0、publication child1且未提交；专门后训练发布链仍待实际结果。
 
 复用规则：复用通用校验而不跨业务语义绕过幂等门禁；后训练发布绑定自己的实验与数据证明，保留已发布PT观测身份。共享账户/路径/保护审计可复用，发布事件类型与真实来源必须明确。
+
+
+P087实际复核：专门posttrain publisher-v5 fresh391、staged审计、账号/旧远端SHA守卫、正常commit/push/remote核验全部actual0，远端9cff18b4d02b2df940f63157374f058751f3a033；原PT published_reviews不变。原v4拒绝保留，未放宽半天门禁。
+
+
+## P088 官方评测静态提取假设与缺失第三轮字段未被前置覆盖
+
+现象：v1 registry仅接受literal key而拒绝官方字符串前缀组合；v2随后在缺失第三轮prompt处失败，无模型或grader执行。
+
+根因：静态结构与可选字段形状被误当成固定合同；56个第三轮缺失是原资产可观测availability，不能静默改变共同评测分母。
+
+处置：保留v1/v2失败；安全AST仅组合常量字符串、不eval；v3按显式turn availability完整盘点4501行，4445完整三轮。
+
+验证：v3实际0、Chinese454三轮均完整；kwargs/language grader静态审计另行进行，未宣称grader或模型通过。
+
+复用规则：先在小型合成fixture覆盖实际AST与可选列，再读全资产；缺轮是预注册availability，不能当模型失败或成功。
+
+
+## P089 抽样助手分层数量错误、长上下文截断及过强结论
+
+现象：首次helper按每源12条而非每源6条选择，完整读完两源后失败；v2的12条投影有11条被截断，且history桶聚合重复累加；旧v2审稿对两条问题表述过强。
+
+根因：样本选择、完整上下文与聚合计数未分开验证；缺offset导致不能直接seek补齐。
+
+处置：原失败保留，v3将截断判断降为suspected；唯一获准UltraIF完整流建立持久offset索引，再核两条完整context与lineSHA，得到数学/代码静态确证。history错误计数弃用不重标。
+
+验证：v4 actual0，index1449112B/181139 offsets；两条6821B未截断，累计probe输入3367758823B；仅选定反例不能估计全池错误率，rusage/procHWM矛盾保留。
+
+复用规则：先输出稳定ordinal/offset/lineSHA及truncation标志；完整上下文前只报告疑点，私有样本不发布，不能把2个定向case当总体错误率。
+
+
+## P090 shadow index INSERT字段与placeholder数量不符
+
+现象：v1三项合成测试在15列/16placeholder错误处失败，尚未读候选资产。
+
+根因：新增SQL schema与INSERT语句未保持同一字段数。
+
+处置：保留v1原错误；新v1.1修正placeholder并先通过3项合成控制，再完整流处理新两源。
+
+验证：v1.1实际0，192438行/1142180502B，38exact duplicate groups/52excess rows；family变体全部保留，非split或train release。
+
+复用规则：SQLite schema和insert先用最小实际数据库验证；identity/family用途分离，不能按first-user family只留一个winner。
+
+
+## P091 诊断候选保存所有zero-variance rollout payload有界内存设计不足
+
+现象：pre-apply v1候选为统计raw/accepted保留全部rollout对象，内存随replacement×group×length增长；未发生真实OOM，也未作为生产修复发布。
+
+根因：只关注统计正确性，未把被拒绝组token/logprob生命周期纳入空间上界。
+
+处置：改为逐组streaming scalar/短ID累计，立即释放payload；补重复partition、EOS/cap与弱引用释放控制，reward/eligibility/replacement/journal不变。
+
+验证：v39实际targeted35、full456/7及四fresh CPU在线恢复/prefill实验0；CPU资格不替代GPU吞吐/async资格。
+
+复用规则：诊断代码也必须计算空间复杂度；区别发现的设计风险和真实运行事故，raw可评分组分母与失败尝试总成本分别定义。
+
+
+## P092 大payload测试fixture与结束条件矛盾触发正确生产守卫
+
+现象：v38实际34pass/1fail：accepted response仅3tokens但标记unfinished，max_new_tokens4096，违反budget/EOS合同；full suite未运行。
+
+根因：用于弱引用释放测试的accepted fixture忘记将短响应标为EOS。
+
+处置：保留v38实际失败；只改fixture terminated=True，不削弱生产守卫或数值奖励，v39新attempt重新完整资格。
+
+验证：v39 targeted35/full456/7、native/durable各4SIGKILL及zero-infra2SIGKILL、driver21均实际通过，计数不累加。
+
+复用规则：内存/故障fixture仍须满足真实协议；正确拦截不能通过放宽生产验证修复。
+
+
+## P093 review_only用途与显式隔离字段未独立进入packer拒绝条件
+
+现象：静态可达：quality.decision被误改candidate后，review_only或隔离metadata样本可通过旧packer；当前实际ToolACE/UltraIF仍decision=review，没有证据表明已进入训练。
+
+根因：旧判断只拒rl_前缀和非candidate，未严格使用canonical use enum或独立审核标记。
+
+处置：精确允许sft/sft_math/sft_code/sft_bilingual，出现隔离审核键或reference-only=true即拒；不修改review数据、不补造release、不冒称sidecar registry已接通。
+
+验证：v40 targeted19及full471/7、93.61s actual0；四种合法用途、十一种拒绝反例和双rank CPU原生控制实际通过。完整Trainer/FSDP2/NCCL和独立registry release接口仍OPEN。
+
+复用规则：quality标签、用途、source隔离状态与独立blocker receipt须各自形成门禁；单字段promote不能等于质量发布。
+
+
+## P094 组件报告helper猜测不存在的模块导致启动失败
+
+现象：新v40 helper实际exit1 ModuleNotFoundError:posttrain_report_bundle；未进入guard/数据核验，无输出。
+
+根因：复制既有方案时未先核正确import，py_compile只验证语法。
+
+处置：保留失败源码SHA与actual1 metadata，新v40_1使用已存在tools.export_parallel_posttrain_progress.verify_source_pins，重新真实执行全部绑定。
+
+验证：v40_1 exec7951 actual0，当前471 core/source/两stage/log/native9、原RL own pins、旧数据identity均通过；新component输出SHA可核，不称通用schema3重跑或正式release。
+
+复用规则：小工具也先核模块真实路径；编译不等于import/真实producer合同通过，失败helper另attempt保留。
+
+
+P088参数审计后续：独立profile两次因LANGUAGE_CODES AST猜测错误失败，且先读CSV后验代码结构。root实际确认MappingProxyType后，v3真实code-only预检→synthetic3→唯一额外CSV流实际通过，4501/32070参数兼容；累计CSV22,208,976B。中文response_language约束实际0，不能由code map缺zh推导已发生中文失败。size-only sentinel从规范source pins投影中分开，原回执不改写；runtime/模型资格仍OPEN。
+
+
+## P095 原样测试源码快照因行尾空格被staged审计拦截
+
+现象：publisher-v6完整391 child0，staged audit actual1定位multi_if_test_profile.py:30 trailing whitespace，尚未commit/push。
+
+根因：原始已测helper源码有行尾空格；按字节复制到Git索引也继承该格式，触发正常diff --check。
+
+处置：保留原私有已测源码与SHA不变，发布侧改为明确标记的lossless JSON source_utf8，编码还原字节与原SHA实际验证；移除仅本批新增的旧索引项，不放宽审计。新v7独立重新完整391/审计/正常push。
+
+验证：lossless还原字节与原7fd8a70e...e69fa51精确相同；v7发布尚待实际终态。原v6失败及staged证据保留。
+
+复用规则：源码取证字节与版本库格式要求分别建模；编码转换须显式声明、可还原并双绑payload/stored SHA，不能静默格式化已测源或放宽staged门禁。

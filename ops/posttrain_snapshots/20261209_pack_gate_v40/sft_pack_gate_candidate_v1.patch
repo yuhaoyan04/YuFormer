@@ -1,0 +1,91 @@
+--- a/sft/src/yuformer_sft/offline_dataset.py
++++ b/sft/src/yuformer_sft/offline_dataset.py
+@@ -12,6 +12,33 @@
+ from .packing import chat_contract_sha256, encode_chat, validate_tokenizer_contract
+ 
+ 
++# The curated-record schemas distinguish these four training uses from RL and
++# review-only rows. LongWriter's adapter maps its source label to sft_bilingual.
++SFT_TRAINING_USES = frozenset({'sft', 'sft_math', 'sft_code', 'sft_bilingual'})
++_REVIEW_METADATA_FIELDS = frozenset({
++    'candidate_status',
++    'training_release_status',
++    'diagnostic_packing_status',
++    'review_status',
++    'review_registry',
++})
++
++
++def validate_pack_candidate(record):
++    """Fail closed on rows outside the canonical SFT candidate contract."""
++    meta = record.get('metadata')
++    if not isinstance(meta, dict):
++        raise ValueError('packing requires explicitly selected SFT candidates with metadata')
++    use = meta.get('use')
++    quality = meta.get('quality')
++    if (not isinstance(use, str) or use not in SFT_TRAINING_USES or not isinstance(quality, dict)
++            or quality.get('decision') != 'candidate'):
++        raise ValueError('packing requires explicitly selected SFT candidates with an allowed training use')
++    review_fields = sorted(_REVIEW_METADATA_FIELDS.intersection(meta))
++    if meta.get('canonical_task_reference_only') is True or review_fields:
++        raise ValueError('packing rejects explicit review/reference metadata: ' + ','.join(review_fields))
++
++
+ def file_sha(path):
+     h=hashlib.sha256()
+     with Path(path).open('rb') as handle:
+@@ -63,8 +90,9 @@
+         try:ids.execute('INSERT INTO ids VALUES(?)',(record['sample_id'],))
+         except sqlite3.IntegrityError:raise ValueError('duplicate SFT sample ID') from None
+         meta=record['metadata']
+-        if record['split']!=split or meta['quality']['decision']!='candidate' or meta['use'].startswith('rl_'):
++        if record['split']!=split:
+             raise ValueError('packing requires explicitly selected SFT candidates in one split')
++        validate_pack_candidate(record)
+         encoded=encode_chat(record['messages'],tokenizer);length=len(encoded.input_ids)
+         maximum_token=max(maximum_token,max(encoded.input_ids))
+         target_count=sum(t!=-100 for t in encoded.labels[1:])
+--- a/sft/tests/test_offline_dataset.py
++++ b/sft/tests/test_offline_dataset.py
+@@ -66,3 +66,41 @@
+     values=records(1);values[0]['metadata']['token_count']=1
+     with pytest.raises(ValueError,match='token count differs'):
+         build_packs(values,tmp_path/'bad-count',tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,input_identity={},seq_len=49,alignment_packs=1)
++
++
++@pytest.mark.parametrize('use', ['sft', 'sft_math', 'sft_code', 'sft_bilingual'])
++def test_formal_sft_training_uses_remain_packable(tmp_path, use):
++    values=records(1);values[0]['metadata']['use']=use
++    manifest=build_packs(values,tmp_path/use,tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
++        input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)
++    assert manifest['counts']['real_packs']==1
++
++
++@pytest.mark.parametrize('use', ['review_only', 'rl_math', 'rl_code', 'sft_long_bilingual', 'unknown'])
++def test_nontraining_or_unknown_use_is_rejected_even_when_promoted_to_candidate(tmp_path, use):
++    values=records(1);values[0]['metadata']['use']=use
++    with pytest.raises(ValueError,match='allowed training use'):
++        build_packs(values,tmp_path/use,tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
++            input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)
++
++
++@pytest.mark.parametrize(('key','value'), [
++    ('candidate_status','isolated_review_candidate_not_released'),
++    ('training_release_status','NOT_ISSUED'),
++    ('diagnostic_packing_status','requires_explicit_parent_authorization'),
++    ('review_status','pending'),
++    ('review_registry',{'status':'BLOCKED'}),
++])
++def test_explicit_review_metadata_is_rejected_even_if_quality_is_promoted(tmp_path, key, value):
++    values=records(1);values[0]['metadata'][key]=value
++    values[0]['metadata']['quality']['decision']='candidate'
++    with pytest.raises(ValueError,match='explicit review/reference metadata'):
++        build_packs(values,tmp_path/key,tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
++            input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)
++
++
++def test_reference_roster_flag_is_rejected_even_if_quality_is_promoted(tmp_path):
++    values=records(1);values[0]['metadata']['canonical_task_reference_only']=True
++    with pytest.raises(ValueError,match='explicit review/reference metadata'):
++        build_packs(values,tmp_path/'reference',tokenizer=FixtureTokenizer(),tokenizer_sha256='a'*64,
++            input_identity={'source':'fixture'},seq_len=49,alignment_packs=1)

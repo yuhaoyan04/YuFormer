@@ -30,6 +30,196 @@ def _summary(values: list[float]) -> dict[str, float | None]:
     }
 
 
+def _sampling_group_identity(group: Iterable[Any]) -> tuple[str, ...]:
+    if not isinstance(group, (list, tuple)) or not group:
+        raise ValueError("sampling metrics require nonempty complete groups")
+    ids = [row.rollout_id for row in group]
+    prompt_ids = [row.prompt_id for row in group]
+    if (any(type(value) is not str or not value for value in ids)
+            or any(type(value) is not str or not value for value in prompt_ids)):
+        raise ValueError("sampling metric group has invalid prompt or rollout IDs")
+    versions = {(row.policy_version, row.weight_sha256) for row in group}
+    if len(set(ids)) != len(ids) or len(set(prompt_ids)) != 1 or len(versions) != 1:
+        raise ValueError("sampling metric group mixes prompt/policy identity or duplicates rollout IDs")
+    return tuple(sorted(ids))
+
+
+class SamplingDistributionAccumulator:
+    """Count complete scored groups, retaining only scalar stats and ID keys.
+
+    Failed or incomplete attempts are outside this summary.
+    """
+
+    def __init__(self, *, max_new_tokens: int, eos_token_id: int = 0):
+        if type(max_new_tokens) is not int or max_new_tokens < 1:
+            raise ValueError("max_new_tokens must be a positive integer")
+        if type(eos_token_id) is not int or eos_token_id < 0:
+            raise ValueError("eos_token_id must be a non-negative integer")
+        self.max_new_tokens, self.eos_token_id = max_new_tokens, eos_token_id
+        self._stats: dict[str, dict[str, Any]] = {}
+        self._seen_group_keys: set[tuple[str, ...]] = set()
+        self._accepted_group_keys: set[tuple[str, ...]] = set()
+        self._zero_group_keys: set[tuple[str, ...]] = set()
+        self._seen_rollout_ids: set[str] = set()
+        self._group_size: int | None = None
+        self._finalized = False
+
+    @staticmethod
+    def _new_prompt_stats() -> dict[str, Any]:
+        return {
+            "raw_groups": 0, "accepted_groups": 0, "zero_variance_groups": 0,
+            "zero_variance_reward_zero_groups": 0, "zero_variance_reward_one_groups": 0,
+            "zero_variance_other_constant_groups": 0, "zero_variance_low_variance_groups": 0,
+            "raw_rollouts": 0, "accepted_rollouts": 0,
+            "eos_terminated_rollouts": 0, "budget_exhausted_rollouts": 0,
+            "accepted_eos_terminated_rollouts": 0, "accepted_budget_exhausted_rollouts": 0,
+            "raw_response_tokens": 0, "accepted_action_tokens": 0,
+            "accepted_action_token_weight": 0.0,
+        }
+
+    def observe(self, group: Iterable[Any], *, accepted: bool) -> None:
+        """Record one group after the caller's existing eligibility decision."""
+        if self._finalized or type(accepted) is not bool:
+            raise ValueError("accumulator is finalized or group decision is not bool")
+        key = _sampling_group_identity(group)
+        if (key in self._seen_group_keys
+                or self._group_size is not None and len(group) != self._group_size
+                or any(row.rollout_id in self._seen_rollout_ids for row in group)):
+            raise ValueError("duplicate rollout or inconsistent sampling group")
+        prompt_id = group[0].prompt_id
+        rewards: list[float] = []
+        eos_count = cap_count = response_tokens = 0
+        for row in group:
+            if (type(row.reward) not in (int, float) or not math.isfinite(row.reward)
+                    or type(row.terminated) is not bool or not row.response_ids
+                    or len(row.response_ids) != len(row.behavior_logprobs)
+                    or len(row.response_ids) > self.max_new_tokens
+                    or any(type(token) is not int or token < 0 for token in row.response_ids)):
+                raise ValueError("sampling metric rollout has invalid reward, terminal state, or tokens")
+            if row.terminated:
+                if (row.response_ids[-1] != self.eos_token_id
+                        or self.eos_token_id in row.response_ids[:-1]):
+                    raise ValueError("EOS-terminated rollout must end in EOS exactly once")
+                eos_count += 1
+            else:
+                if (len(row.response_ids) != self.max_new_tokens
+                        or self.eos_token_id in row.response_ids):
+                    raise ValueError("budget-exhausted rollout must consume its cap without EOS")
+                cap_count += 1
+            rewards.append(float(row.reward))
+            response_tokens += len(row.response_ids)
+
+        self._group_size = len(group)
+        self._seen_group_keys.add(key)
+        self._seen_rollout_ids.update(row.rollout_id for row in group)
+        (self._accepted_group_keys if accepted else self._zero_group_keys).add(key)
+        row_stats = self._stats.setdefault(prompt_id, self._new_prompt_stats())
+        row_stats["raw_groups"] += 1
+        row_stats["accepted_groups"] += int(accepted)
+        row_stats["zero_variance_groups"] += int(not accepted)
+        row_stats["raw_rollouts"] += len(group)
+        row_stats["eos_terminated_rollouts"] += eos_count
+        row_stats["budget_exhausted_rollouts"] += cap_count
+        row_stats["raw_response_tokens"] += response_tokens
+        if accepted:
+            row_stats["accepted_rollouts"] += len(group)
+            row_stats["accepted_eos_terminated_rollouts"] += eos_count
+            row_stats["accepted_budget_exhausted_rollouts"] += cap_count
+            row_stats["accepted_action_tokens"] += response_tokens
+        else:
+            if all(reward == 0.0 for reward in rewards):
+                bucket = "zero_variance_reward_zero_groups"
+            elif all(reward == 1.0 for reward in rewards):
+                bucket = "zero_variance_reward_one_groups"
+            elif all(reward == rewards[0] for reward in rewards):
+                bucket = "zero_variance_other_constant_groups"
+            else:
+                bucket = "zero_variance_low_variance_groups"
+            row_stats[bucket] += 1
+
+    def finalize(self, *, expected_raw_groups: int | None = None,
+                 expected_accepted_groups: int | None = None,
+                 expected_zero_variance_groups: int | None = None) -> dict[str, Any]:
+        """Return a detached JSON-friendly summary and verify count conservation."""
+        if self._finalized:
+            raise ValueError("sampling accumulator already finalized")
+        self._finalized = True
+        raw_count = len(self._seen_group_keys)
+        accepted_count = len(self._accepted_group_keys)
+        zero_count = len(self._zero_group_keys)
+        if (self._accepted_group_keys & self._zero_group_keys
+                or self._accepted_group_keys | self._zero_group_keys != self._seen_group_keys
+                or raw_count != accepted_count + zero_count
+                or expected_raw_groups is not None and raw_count != expected_raw_groups
+                or expected_accepted_groups is not None and accepted_count != expected_accepted_groups
+                or expected_zero_variance_groups is not None and zero_count != expected_zero_variance_groups):
+            raise ValueError("sampling metric group partition/count conservation failed")
+
+        stats = {prompt: dict(values) for prompt, values in self._stats.items()}
+        accepted_action_tokens = sum(row["accepted_action_tokens"] for row in stats.values())
+        for row in stats.values():
+            row["accepted_action_token_weight"] = (
+                row["accepted_action_tokens"] / accepted_action_tokens if accepted_action_tokens else 0.0)
+        bucket_names = ("zero_variance_reward_zero_groups", "zero_variance_reward_one_groups",
+                        "zero_variance_other_constant_groups", "zero_variance_low_variance_groups")
+        totals = {name: sum(row[name] for row in stats.values()) for name in bucket_names}
+        raw_rollouts = sum(row["raw_rollouts"] for row in stats.values())
+        accepted_rollouts = sum(row["accepted_rollouts"] for row in stats.values())
+        eos_count = sum(row["eos_terminated_rollouts"] for row in stats.values())
+        cap_count = sum(row["budget_exhausted_rollouts"] for row in stats.values())
+        accepted_eos = sum(row["accepted_eos_terminated_rollouts"] for row in stats.values())
+        accepted_cap = sum(row["accepted_budget_exhausted_rollouts"] for row in stats.values())
+        raw_tokens = sum(row["raw_response_tokens"] for row in stats.values())
+        zero_tokens = sum(row["raw_response_tokens"] - row["accepted_action_tokens"] for row in stats.values())
+        weights = {prompt: stats[prompt]["accepted_action_token_weight"] for prompt in sorted(stats)}
+        if (sum(totals.values()) != zero_count or raw_rollouts != accepted_rollouts + sum(
+                row["raw_rollouts"] - row["accepted_rollouts"] for row in stats.values())
+                or eos_count + cap_count != raw_rollouts
+                or accepted_eos + accepted_cap != accepted_rollouts
+                or raw_tokens != accepted_action_tokens + zero_tokens
+                or accepted_action_tokens != sum(row["accepted_action_tokens"] for row in stats.values())
+                or (accepted_action_tokens and not math.isclose(sum(weights.values()), 1.0,
+                    rel_tol=0.0, abs_tol=1e-12))):
+            raise ValueError("sampling metric rollout/token conservation failed")
+        return {
+            "raw_groups": raw_count, "accepted_groups": accepted_count,
+            "zero_variance_groups": zero_count, **totals,
+            "raw_rollouts": raw_rollouts, "accepted_rollouts": accepted_rollouts,
+            "eos_terminated_rollouts": eos_count, "budget_exhausted_rollouts": cap_count,
+            "accepted_eos_terminated_rollouts": accepted_eos,
+            "accepted_budget_exhausted_rollouts": accepted_cap,
+            "raw_response_tokens": raw_tokens, "accepted_action_tokens": accepted_action_tokens,
+            "accepted_action_token_weight_by_prompt": weights,
+            "by_prompt": {prompt: stats[prompt] for prompt in sorted(stats)},
+            "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+            "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        }
+
+
+def summarize_sampled_groups(sampled_groups, accepted_groups, zero_variance_groups, *,
+                             max_new_tokens: int, eos_token_id: int = 0) -> dict[str, Any]:
+    """List-based convenience wrapper; production uses the streaming accumulator."""
+    accepted_identities = [_sampling_group_identity(group) for group in accepted_groups]
+    zero_identities = [_sampling_group_identity(group) for group in zero_variance_groups]
+    accepted_keys, zero_keys = set(accepted_identities), set(zero_identities)
+    if (len(accepted_keys) != len(accepted_identities) or len(zero_keys) != len(zero_identities)):
+        raise ValueError("duplicate groups in supplied sampling partition")
+    if accepted_keys & zero_keys:
+        raise ValueError("accepted and zero-variance groups overlap")
+    accumulator = SamplingDistributionAccumulator(max_new_tokens=max_new_tokens, eos_token_id=eos_token_id)
+    raw_keys = set()
+    for group in sampled_groups:
+        key = _sampling_group_identity(group)
+        if key in raw_keys or key not in accepted_keys | zero_keys:
+            raise ValueError("accepted and zero-variance groups must partition sampled groups")
+        raw_keys.add(key)
+        accumulator.observe(group, accepted=key in accepted_keys)
+    if raw_keys != accepted_keys | zero_keys:
+        raise ValueError("accepted and zero-variance groups must partition sampled groups")
+    return accumulator.finalize(expected_raw_groups=len(raw_keys),
+        expected_accepted_groups=len(accepted_keys), expected_zero_variance_groups=len(zero_keys))
+
+
 def audit_rollouts(
     records: Iterable[dict[str, Any]],
     *,

@@ -120,7 +120,17 @@ def test_real_native_actor_rollout_journal_checkpoint_and_next_update_resume_exa
     async def check():
         first = driver.DurableCPUOnline(engine(tmp_path), KW, tmp_path/'run', prefill_compute_reuse=prefill_reuse)
         await first.initialize()
-        await first.run_updates(2)
+        update_metrics = await first.run_updates(2)
+        for metrics in update_metrics:
+            sampling = metrics['sampling_distribution']
+            assert sampling['raw_groups'] == metrics['durable_tasks_consumed']
+            assert sampling['raw_groups'] == sampling['accepted_groups'] + sampling['zero_variance_groups']
+            assert sampling['accepted_groups'] == metrics['groups']
+            assert sampling['accepted_action_tokens'] == metrics['response_tokens']
+            assert sum(row['raw_groups'] for row in sampling['by_prompt'].values()) == sampling['raw_groups']
+            assert sum(row['accepted_groups'] for row in sampling['by_prompt'].values()) == sampling['accepted_groups']
+            assert sum(row['accepted_action_tokens'] for row in sampling['by_prompt'].values()) == metrics['response_tokens']
+            assert abs(sum(sampling['accepted_action_token_weight_by_prompt'].values())-1.) < 1e-12
         pointer = json.loads((tmp_path/'run/latest.json').read_text())
         state = torch.load(tmp_path/'run'/pointer['checkpoint']/'state.pt', weights_only=True)
         assert state['actor'] and all(k.startswith('core.') for k in state['actor'])
@@ -133,6 +143,7 @@ def test_real_native_actor_rollout_journal_checkpoint_and_next_update_resume_exa
             original_result = await first.run_updates(1)
             resumed_result = await resumed.run_updates(1)
             assert original_result[0]['loss'] == resumed_result[0]['loss']
+            assert original_result[0]['sampling_distribution'] == resumed_result[0]['sampling_distribution']
             assert first.engine.version == resumed.engine.version == 4
             assert weight_digest(first.engine.model) == weight_digest(resumed.engine.model)
             assert first.journal.state()['policy_version'] == resumed.journal.state()['policy_version']

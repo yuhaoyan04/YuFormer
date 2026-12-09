@@ -1,0 +1,513 @@
+{
+  "actual_report_sha256": "bcc8711f7746fe27c1d473f1ccc533cfe6261b63479d46b5651e347d7b01f122",
+  "checked_at": "2026-12-09T11:48:48.188716+00:00",
+  "clip_grad_max_norm": 0.25,
+  "collected_at": "2026-12-09T11:49:52.761412+00:00",
+  "collection_scope": "Actual included full-suite child artifact; original checked_at preserved. Not an additional model experiment.",
+  "current_integration_stage": {
+    "child": {
+      "pid": 1340243,
+      "process_start_ticks": 1202665257,
+      "rss_bytes": 12288,
+      "state": "R"
+    },
+    "command": [
+      "/opt/yuformer-cpu-tests/bin/python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "--tb=short",
+      "sft/tests",
+      "rl/tests",
+      "--basetemp",
+      "/opt/yuformer-posttrain-scratch/rl-observability-20261209-v39/full-pytest"
+    ],
+    "elapsed_seconds": 94.37915988452733,
+    "lingering_owned_descendants": [],
+    "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/rl-observability-20261209-v39/full_current_sft_rl_cpu_suite.log",
+    "log_sha256": "52c144b3f26a9b4b2f68dd19ef99a1b89deffe67e331864b41677f492d396824",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 145034178560,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 80660156416,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 63480287232,
+      "under_oom": false,
+      "usage_bytes": 1886519709696,
+      "version": 1
+    },
+    "observed_child_identities": [
+      {
+        "pid": 1340243,
+        "process_start_ticks": 1202665257
+      },
+      {
+        "pid": 1340286,
+        "process_start_ticks": 1202667620
+      },
+      {
+        "pid": 1340294,
+        "process_start_ticks": 1202667801
+      },
+      {
+        "pid": 1340295,
+        "process_start_ticks": 1202667801
+      },
+      {
+        "pid": 1340657,
+        "process_start_ticks": 1202668743
+      },
+      {
+        "pid": 1340658,
+        "process_start_ticks": 1202668744
+      },
+      {
+        "pid": 1341164,
+        "process_start_ticks": 1202668893
+      },
+      {
+        "pid": 1341559,
+        "process_start_ticks": 1202669030
+      },
+      {
+        "pid": 1341783,
+        "process_start_ticks": 1202671113
+      },
+      {
+        "pid": 1341796,
+        "process_start_ticks": 1202671539
+      },
+      {
+        "pid": 1341802,
+        "process_start_ticks": 1202671922
+      },
+      {
+        "pid": 1341881,
+        "process_start_ticks": 1202672660
+      },
+      {
+        "pid": 1341882,
+        "process_start_ticks": 1202672661
+      },
+      {
+        "pid": 1341888,
+        "process_start_ticks": 1202672661
+      },
+      {
+        "pid": 1341904,
+        "process_start_ticks": 1202672665
+      },
+      {
+        "pid": 1341994,
+        "process_start_ticks": 1202672785
+      },
+      {
+        "pid": 1341995,
+        "process_start_ticks": 1202672786
+      },
+      {
+        "pid": 1342042,
+        "process_start_ticks": 1202672797
+      },
+      {
+        "pid": 1342219,
+        "process_start_ticks": 1202672959
+      },
+      {
+        "pid": 1342228,
+        "process_start_ticks": 1202673124
+      },
+      {
+        "pid": 1342229,
+        "process_start_ticks": 1202673124
+      },
+      {
+        "pid": 1342672,
+        "process_start_ticks": 1202674404
+      },
+      {
+        "pid": 1342673,
+        "process_start_ticks": 1202674405
+      },
+      {
+        "pid": 1342721,
+        "process_start_ticks": 1202674415
+      },
+      {
+        "pid": 1342722,
+        "process_start_ticks": 1202674415
+      },
+      {
+        "pid": 1342723,
+        "process_start_ticks": 1202674415
+      }
+    ],
+    "returncode": 0,
+    "rss_limit_bytes": 8589934592,
+    "sampled_maximum_child_tree_rss_bytes": 3260788736,
+    "status": "PASS_ACTUAL_CHILD_EXIT0"
+  },
+  "optimizer_groups": [
+    {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "lr": 5e-05,
+      "parameter_count": 9,
+      "weight_decay": 0.0
+    },
+    {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "lr": 5e-05,
+      "parameter_count": 11,
+      "weight_decay": 0.01
+    }
+  ],
+  "optimizer_implementation": "for-loop CPU compatibility; config AdamW param-group contract retained",
+  "qualification_report_origin": "/opt/yuformer-posttrain-scratch/rl-observability-20261209-v39/full-pytest/test_two_real_cpu_ranks_native0/qualification/qualification.json",
+  "qualifier_source": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/qualify_distributed_sft_cpu.py",
+  "qualifier_source_sha256": "babffe13785ecf0cdc94b1c39b19488257bfae06b8d8504f05a759908bfa9007",
+  "qualifying_full_suite_path": "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v39.json",
+  "qualifying_full_suite_sha256": "671bab6e8da3ec0c119a52caa74aa7eb1ec0ba651969aa8de460fcb62d1194d2",
+  "qualifying_full_suite_tests": 456,
+  "ranks": [
+    {
+      "chunked_wrapper_global_objective_loss": 4.175123244524002,
+      "chunked_wrapper_vs_serial_global_loss_abs_delta": 2.9802322387695312e-08,
+      "first_update_optimizer_group_lrs": [
+        [
+          5e-05,
+          5e-05
+        ]
+      ],
+      "global_assistant_target_count": 30,
+      "gradient_accumulation_microbatches_per_rank": 2,
+      "gradient_atol": 3e-06,
+      "gradient_rtol": 0.0005,
+      "half_scale_probe_detected": true,
+      "half_scale_probe_max_abs_delta": 0.5206888318061829,
+      "half_scale_probe_mismatch_names": [
+        "core.embed_tokens.weight",
+        "core.layers.0.input_layernorm.weight",
+        "core.layers.0.self_attn.qkv_proj.weight",
+        "core.layers.0.self_attn.o_proj.weight",
+        "core.layers.0.self_attn.q_norm.weight",
+        "core.layers.0.self_attn.k_norm.weight",
+        "core.layers.0.post_attention_layernorm.weight",
+        "core.layers.0.mlp.gate_proj.weight",
+        "core.layers.0.mlp.up_proj.weight",
+        "core.layers.0.mlp.down_proj.weight",
+        "core.layers.1.input_layernorm.weight",
+        "core.layers.1.self_attn.qkv_proj.weight",
+        "core.layers.1.self_attn.o_proj.weight",
+        "core.layers.1.self_attn.q_norm.weight",
+        "core.layers.1.self_attn.k_norm.weight",
+        "core.layers.1.post_attention_layernorm.weight",
+        "core.layers.1.mlp.gate_proj.weight",
+        "core.layers.1.mlp.up_proj.weight",
+        "core.layers.1.mlp.down_proj.weight",
+        "core.final_norm.weight"
+      ],
+      "lr_scheduler_and_actual_optimizer_lr_restored": true,
+      "native_resume_next_update_max_parameter_delta": 0.0,
+      "next_global_pack_cursor": 12,
+      "next_step": 3,
+      "preclip_gradient_allclose": true,
+      "preclip_gradient_max_abs_delta": 1.1920928955078125e-07,
+      "preclip_gradient_mismatch_names": [],
+      "qualifier_source_sha256": "babffe13785ecf0cdc94b1c39b19488257bfae06b8d8504f05a759908bfa9007",
+      "rank": 0,
+      "rank_microbatch_eos_target_counts": [
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "rank_microbatch_ignored_positions": [
+        [
+          20,
+          23
+        ],
+        [
+          26,
+          29
+        ]
+      ],
+      "rank_microbatch_target_counts": [
+        [
+          12,
+          9
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "restored_step": 2,
+      "serial_global_objective_loss": 4.17512321472168,
+      "serial_objective_max_parameter_delta": 2.3355823941528797e-08,
+      "torch_python_numpy_rng_exact": true
+    },
+    {
+      "chunked_wrapper_global_objective_loss": 4.175123244524002,
+      "chunked_wrapper_vs_serial_global_loss_abs_delta": 2.9802322387695312e-08,
+      "first_update_optimizer_group_lrs": [
+        [
+          5e-05,
+          5e-05
+        ]
+      ],
+      "global_assistant_target_count": 30,
+      "gradient_accumulation_microbatches_per_rank": 2,
+      "gradient_atol": 3e-06,
+      "gradient_rtol": 0.0005,
+      "half_scale_probe_detected": true,
+      "half_scale_probe_max_abs_delta": 0.5206888318061829,
+      "half_scale_probe_mismatch_names": [
+        "core.embed_tokens.weight",
+        "core.layers.0.input_layernorm.weight",
+        "core.layers.0.self_attn.qkv_proj.weight",
+        "core.layers.0.self_attn.o_proj.weight",
+        "core.layers.0.self_attn.q_norm.weight",
+        "core.layers.0.self_attn.k_norm.weight",
+        "core.layers.0.post_attention_layernorm.weight",
+        "core.layers.0.mlp.gate_proj.weight",
+        "core.layers.0.mlp.up_proj.weight",
+        "core.layers.0.mlp.down_proj.weight",
+        "core.layers.1.input_layernorm.weight",
+        "core.layers.1.self_attn.qkv_proj.weight",
+        "core.layers.1.self_attn.o_proj.weight",
+        "core.layers.1.self_attn.q_norm.weight",
+        "core.layers.1.self_attn.k_norm.weight",
+        "core.layers.1.post_attention_layernorm.weight",
+        "core.layers.1.mlp.gate_proj.weight",
+        "core.layers.1.mlp.up_proj.weight",
+        "core.layers.1.mlp.down_proj.weight",
+        "core.final_norm.weight"
+      ],
+      "lr_scheduler_and_actual_optimizer_lr_restored": true,
+      "native_resume_next_update_max_parameter_delta": 0.0,
+      "next_global_pack_cursor": 12,
+      "next_step": 3,
+      "preclip_gradient_allclose": true,
+      "preclip_gradient_max_abs_delta": 1.1920928955078125e-07,
+      "preclip_gradient_mismatch_names": [],
+      "qualifier_source_sha256": "babffe13785ecf0cdc94b1c39b19488257bfae06b8d8504f05a759908bfa9007",
+      "rank": 1,
+      "rank_microbatch_eos_target_counts": [
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "rank_microbatch_ignored_positions": [
+        [
+          20,
+          23
+        ],
+        [
+          26,
+          29
+        ]
+      ],
+      "rank_microbatch_target_counts": [
+        [
+          12,
+          9
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "restored_step": 2,
+      "serial_global_objective_loss": 4.17512321472168,
+      "serial_objective_max_parameter_delta": 2.3355823941528797e-08,
+      "torch_python_numpy_rng_exact": true
+    }
+  ],
+  "runtime_identity": "4bde4a19ac4f4729a50efc78114ee2aaec078df78d566a72c2438332f254e5ba",
+  "scope": "Two real CPU processes, actual SFTTitanModel/packed loader and TorchTitan ChunkedLossWrapper, 2 local microbatches per rank, unequal assistant-target counts by rank and microbatch, one all-reduced global denominator, DDP no_sync local accumulation plus explicit SUM all-reduce (to model gradient_divide_factor=1), serial concatenated global CE/AdamW update comparison, durable synchronous native DCP with LR/control/data/per-rank RNG and exact next update. Harness does not invoke TorchTitan Trainer.train_step and does not qualify FSDP2/NCCL, GPU async save or SIGKILL recovery.",
+  "source_pins": {
+    "/opt/yuformer-build/probe_workspace_publication_20261209_v1.py": "013aa534813a369818cdac6b63f36c99db8dea6b4432375b1219f9054fe22c79",
+    "/opt/yuformer-build/qualify_core_after_pack_origin_20261206_v26.py": "c175861a90f7558a3487be78eb2d0a39f6156a4c58536eeac70398c93b2984e4",
+    "/opt/yuformer-build/qualify_core_sft_geometry_lr_20261207_v27.py": "0c1c0b54479719cfc98795ef4600d2dcf5f7627a6288cd6d2a4826a408098b2d",
+    "/opt/yuformer-build/qualify_parallel_posttrain_20261209_v31.py": "0d7d4d598739a6dd4ad7eaa5f378f215819568de49e29954ce012ae61dcec162",
+    "/opt/yuformer-build/qualify_posttrain_research_data_20261209_v33.py": "47b26846d5472ec2c29470c9194cb4b557f979b54ac7cabe8e4f6bad2ec6364f",
+    "/opt/yuformer-build/qualify_posttrain_research_data_20261209_v37.py": "b46a9d28a922c111ef204603e69a2fb042a9c7f76fa530ec12fe10edbb8d6c64",
+    "/opt/yuformer-build/qualify_rl_observability_20261209_v39.py": "3296036eae3762db490875f85bf0d34853693baa0e73c52f784378d7fc4bb4b3",
+    "/opt/yuformer-build/recheck_toolace_v2_20261209_v35.py": "54bb320f2f4df0c12c74996f9b3c2916c7ea5d4c9ced10d2cdccc6898d8ebd51",
+    "/opt/yuformer-build/replay_fixed_sft_geometry_lr_20261207_v1.py": "ceef3e48f64d7b3daec11cce0f14726b89ce1c6da2d6091d66eb3580cda3cd3d",
+    "/opt/yuformer-build/ultraif_output_budget_v37_1_result.json": "e701ce0c77c5f1211410de4d74c6607f1afadb7c231f371b2fffc48a74273af2",
+    "data/posttrain/qualifications/parallel-data-next-20261209-v33/isolated_download_execution_config.json": "d9a79daa5b193560aac5632c100b7dd0acf74bd5c578b0e65f0e24b4685afde6",
+    "data/posttrain/qualifications/parallel-data-qualified-20261209-v37/isolated_download_execution_config.json": "d9a79daa5b193560aac5632c100b7dd0acf74bd5c578b0e65f0e24b4685afde6",
+    "data/posttrain/qualifications/parallel-posttrain-20261209-v31/isolated_download_execution_config.json": "d9a79daa5b193560aac5632c100b7dd0acf74bd5c578b0e65f0e24b4685afde6",
+    "data/posttrain/qualifications/posttrain-cpu-tests-20261205-v25.json": "400127d83fea7cfb7e2690654553d5852612deff7735c5693548183ec18cd51e",
+    "data/posttrain/qualifications/posttrain-cpu-tests-20261206-v26.json": "36778acd3edfc1b243adb8096ce6b199e5360f3e13997995aa77c0208d5f9623",
+    "data/posttrain/qualifications/sft-geometry-lr-controls-20261207-v2.json": "8c792170d1d2f43f78a62142c61331e82aed659af6c2991d2997b738e39a55ef",
+    "data/posttrain/qualifications/verifier-failure-evidence-controls-20261206-v2.json": "39ebaab21ad68fc4d00e72f73bbe479a13a16f9063d9b3f933c07bc5a59af086",
+    "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+    "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+    "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+    "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+    "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+    "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+    "pretrain/backends/torchtitan/yuformer_ext/__init__.py": "3aec1c582c2472f6f28a25f2653e8c114d905ca653c9ce189c7469fcce9ae8e1",
+    "pretrain/backends/torchtitan/yuformer_ext/block_permutation.py": "e7dc1b5a52d886bea0d45f89bcb60f0a6d25a84b9ad7770d8c4880ee38a27389",
+    "pretrain/backends/torchtitan/yuformer_ext/checkpoint.py": "f2bba2765b97015a1f971588915b9aca0ccba275bffcd23b74e4fb8f92d18101",
+    "pretrain/backends/torchtitan/yuformer_ext/config_registry.py": "28a21c4ae8c8cac7c4455122d47969369b8c48e7934023cf4db995389aefd6e5",
+    "pretrain/backends/torchtitan/yuformer_ext/data.py": "10c0b052b7010eab808c8a351e9e09a24589fc8456ee39cc891e79b6eb92cfb0",
+    "pretrain/backends/torchtitan/yuformer_ext/metrics.py": "fec8133f078cfc6b823db5423d7208ae8e8738bb8e1151ecfc38e52cb8fbd3df",
+    "pretrain/backends/torchtitan/yuformer_ext/model.py": "89ff67e34fc5bd9f89568ec2ea23bbd748d493cd82b6920b14e051cf9a22d83d",
+    "pretrain/backends/torchtitan/yuformer_ext/optim.py": "8ce0fb51f3238683ac5a4f57c70c67c6d0b194abf9084d3efdcb9027c10f98d0",
+    "pretrain/backends/torchtitan/yuformer_ext/parallelize.py": "00f29ab04bb880db76d8b2e340bf0189176d9226be07718335f3eacd23727d1d",
+    "pretrain/backends/torchtitan/yuformer_ext/runtime.py": "40b3ff8d6c5d7914fa261694955f684e17ec4fc636e309a5fbf236f5d1ef8073",
+    "pretrain/backends/torchtitan/yuformer_ext/stream_math.py": "920b23d7d6b9788e084c90a0058d89369dc9e3737cc574c3dfeb04c444842cf5",
+    "pretrain/backends/torchtitan/yuformer_ext/validation.py": "837b3134dc34e11407ec103b077289717f2fdfa2f90b66d13de22d8d638ab495",
+    "rl/backends/torchtitan/yuformer_rl_ext/__init__.py": "c951e5773349900c03ae4a0e7c6ed5525298c28af4fe793fde54c47fbd1a729d",
+    "rl/backends/torchtitan/yuformer_rl_ext/actor.py": "76139d9db8cae714568fd1374513ba51d3f69ef78be73fad4c7133256e9d66b7",
+    "rl/backends/torchtitan/yuformer_rl_ext/agentic_masks.py": "3b60483cc96ad0961f9450825a0b0abf458bf48839886300cd09987f0c8adff7",
+    "rl/backends/torchtitan/yuformer_rl_ext/online_cpu.py": "d907a530464185270d0c68b3db5908adb242b9b3aacf5c9d25e11191aa1e6a1f",
+    "rl/configs/native_online_cpu_tiny.yaml": "38902edc796566a7cd63c8aa9f99966baede0e68d0d9cac4b2b69cba3ca89dbf",
+    "rl/experiments/group_prefill_reuse_v1.py": "1d861ff8b9b05f4fadbac29d0b900c10629770485df0c9258f62db8861546d42",
+    "rl/scripts/audit_rollouts.py": "f2f1069681dd15be058d680c3f25c5b6679e286c4cf0d1dacced3739f6e23fc4",
+    "rl/scripts/durable_cpu_online.py": "617628fb9cf4fb4cf016feef2e62ebbe4761b75e7fd6f98a45ecf198aeb7b7f3",
+    "rl/scripts/prepare_code_rewards.py": "0f9fc7de34644533f53fd09f008ab1570d79a507db6621f394a86b249367d5f2",
+    "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+    "rl/scripts/qualify_torchtitan_actor_cpu.py": "0a5befe801b6602d25fa21f31166e830885ea43c22dae8016f6983c81dee1192",
+    "rl/scripts/run_cpu_async_grpo_smoke.py": "0e297ec3cbabc15459f383ad152545a0bdbf71fe4ff4b1808f298019a6b344f3",
+    "rl/scripts/run_cpu_grpo_smoke.py": "2adaa37eca57928b4a4d4bc11802701394841eef358213dea4782290075f6aa0",
+    "rl/scripts/run_cpu_online_positive_control.py": "4669370ed9ce33db3e94de98311d1bb14df31f07ef9b54f782c4d732bb669e86",
+    "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+    "rl/src/yuformer_rl/cached_policy.py": "5230aa29f691f00ab8643916630ed803abce9d9680e5874c505209674495adc1",
+    "rl/src/yuformer_rl/diagnostics.py": "b121747148de825b5aaf0ab65b8fc0c68d8ceadd5e50d23950b2851c161ff988",
+    "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+    "rl/src/yuformer_rl/objectives.py": "5d767b918f9270ecefcfa828cd0225eb00457683b212a4029058f93543b149b1",
+    "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+    "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+    "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+    "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "rl/src/yuformer_rl/verifiers.py": "08bd711c07e3af8ec9226f67c0eedb7c3351eb839d93bd0991ecf2dfb278f4bd",
+    "rl/tests/test_cached_policy.py": "fdb21a0f7bf8ecce78b4aa0e4b17d9f8c166a3bf2a3307ea0abb213b8510d74e",
+    "rl/tests/test_code_reward_preparation.py": "d550457558cf5ddfad2953e8831ce363dd2f8b66778c607d0611fba3d4dda24f",
+    "rl/tests/test_diagnostics.py": "9bef491fb9f53c5692eb910cea65c543353de0558eae62ec60a4603eef5ab2b3",
+    "rl/tests/test_durable_rollouts.py": "b17cc80d9cbf2f62c59cccbcfd027f0b308be716cc0bb3c6b80c9975037ab498",
+    "rl/tests/test_objectives_and_queue.py": "f38eae5e52b164fe324a1cdaf2c579d9336bb74fd2153e1d730d1ede9f95e438",
+    "rl/tests/test_online_checkpoint.py": "b834ddbd807fbefedf939dea2105f22f7583025c74633e2b034336a54c92a14e",
+    "rl/tests/test_online_training.py": "d30135427376607295badb0845c1f81aeb2a0a760d599e4f5d7c2ec286c060aa",
+    "rl/tests/test_python_sandbox.py": "8fe6048687b37066f4a6175f92c27deb609b9e65f74f0c02fe5aff105abeeee8",
+    "rl/tests/test_sampling_distribution_diagnostics.py": "689b56187ad96337b4c993304d09fa4ddf493404ea74ff4527e9451908042523",
+    "rl/tests/test_torchtitan_actor_candidate.py": "9f40dffb84cf7d6d34076b40f440ab4d5d52862e7aa3fcc95e739cce94257b94",
+    "rl/tests/test_torchtitan_agentic_masks.py": "5cf0a4e53f83e5f403c3f08a066b863e8235c0861647450c783abaa9a7526a98",
+    "rl/tests/test_torchtitan_online_cpu.py": "cdc750a7b365060c0f09ec0eb81c94468f9a5ab1a037d4d20835466f1a292f36",
+    "rl/tests/test_verifier_failure_evidence.py": "3776bda9bfb5df2297454a805a4b6f0abbb635874b2740e85fa894ea6f701507",
+    "rl/tests/test_verifiers.py": "c7b17aeba4648b7324f711ee203e8b09cd9964be7061cf19d9f96a438ea3e5bd",
+    "sft/backends/torchtitan/yuformer_sft_ext/__init__.py": "deafa003f474a34614a3f4142de7066ab423afbf67228de6f9b87c06f4d19478",
+    "sft/backends/torchtitan/yuformer_sft_ext/config.py": "c59eaf8c534ec6b1ec92f393ddd5c5874e2e7f3a7b54c75e2b4b1be23d6430bf",
+    "sft/backends/torchtitan/yuformer_sft_ext/data.py": "57a789a813a839b110c86210b164948cd4e77ada8443243bfe006d2cbf7cef68",
+    "sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13",
+    "sft/backends/torchtitan/yuformer_sft_ext/model.py": "8616ffd852a42b22bb0da6e253be943cb4cce02f8502cca32b8b0f0ae81baa2e",
+    "sft/backends/torchtitan/yuformer_sft_ext/runtime.py": "31a6a2245d6123b746a7015d2bd0f1e239a3295cdfece589029b1cbc33183e22",
+    "sft/backends/torchtitan/yuformer_sft_ext/validation.py": "c638c79acb0d9d31d25dfd397d94bc77182c8a05cd36b0ea685bed62d26db7fc",
+    "sft/configs/data_research_20261209_v1.json": "4e9897a2d1d85a133c79ec66116ca8c405369d0e10042786da40af96ba9c3d5a",
+    "sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "sft/configs/posttrain_science_content_review_v1.json": "01cd6d5380c78afc96058736ad96c815c25f43763d6f675e92cf5dd738f2c01d",
+    "sft/configs/sft_torchtitan_candidate_v1.json": "dc9e74b0218a5ab2bda33e793887b70dc97c340ac0176f4b7e01a0201330a520",
+    "sft/scripts/audit_curated_candidates.py": "e7f88d4308e8426eb485ba2b914adf680d171aeb46d8ee0443398850122c7090",
+    "sft/scripts/audit_dataset.py": "96ae60be6fe0742b056cf8166f2a266538a71be19c3e4f58af28449d61767b78",
+    "sft/scripts/audit_instruction_agentic_samples.py": "61d07f76ed53622c63072f4dd0e2dbf9d9b9207a2784dcdc0fb3630e7ef714f3",
+    "sft/scripts/build_question_reservations.py": "673a79c6752e7975d0279d9a42fa733563adf91cde426e64853529971357c23b",
+    "sft/scripts/curate_posttrain_dataset.py": "7674c39cbd9162e39ae129243a3f0e52429de63c831e850fce0a70890675f9f0",
+    "sft/scripts/download_posttrain_sources.py": "7511aaca6cb35faca756b493e4bd298c73140b4133b0c04bcfa34380ecc5d22d",
+    "sft/scripts/encode_candidate_baselines.py": "9f2ad32c8d294cb3fb5400dd08005f730d3e0ad91396febe2d242fc518839873",
+    "sft/scripts/launch_torchtitan_sft.py": "1c05c5563e2295b49dda87d7a259ee95a4e1dde83c0b468bcc2b8940a2cc8a84",
+    "sft/scripts/materialize_curated_packs.py": "96f966df5c246e7d8f822d073ccc7c4c52ef02013b41084c2f543afe62f20ba8",
+    "sft/scripts/merge_posttrain_corpus.py": "243d9cf6e3562925e9374c1e34b9388935ae888a4a2ad2f4402430c582b18497",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "sft/scripts/orchestrate_posttrain_workers.py": "bd078bbdd8e8636d9bafa4d6bf81da5af5404e6012c4c308ca791482c51fd9ea",
+    "sft/scripts/prepare_infinity_addon.py": "1376970d8441e74de5c1fddcdad59a9bedc158a736e2860296623c059e6f854d",
+    "sft/scripts/prepare_longwriter_addon.py": "5790aa76672b62df387e2e68c9a0e783f6f5a8626cd5004f6b8e63d57396110b",
+    "sft/scripts/prepare_posttrain_corpus.py": "ee7da81770b5717bc34167c61033f9138e52ced9ff0923a1b2eb5b8e21683aad",
+    "sft/scripts/prepare_science_addon.py": "fe669e4299e1699a766314bf8f2e8f5554a2d2ddbc81953788092e09ca2b1144",
+    "sft/scripts/qualify_distributed_sft_cpu.py": "babffe13785ecf0cdc94b1c39b19488257bfae06b8d8504f05a759908bfa9007",
+    "sft/scripts/run_cpu_sft_smoke.py": "f9448e5b0ca47ab9d048b51b68c9b040d5cc80dc7ed0784c5b7c2ad3b195ec1d",
+    "sft/scripts/science_parquet_reader.py": "7314e8fdecd67530bc85c09f2f288a3b2eb82b43004d448bd2d933d8e860a5c1",
+    "sft/scripts/science_resume_prefix.py": "d134920d6e43c782d2fc6e9f16c98efd35c909bf655291f823f6d5ec599fe41e",
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "sft/src/yuformer_sft/curated_reader.py": "bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4",
+    "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "sft/src/yuformer_sft/generation.py": "4f589a4ec7f3218d451c5b00c3235353f0155ebb9667f4c00a4cf03f0b5c3e91",
+    "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "sft/src/yuformer_sft/governance.py": "78a2f8b9628df669afaaf9431716c0fc10af0681f5639a022d3bfb389db30e1b",
+    "sft/src/yuformer_sft/offline_dataset.py": "d5b7c8e2d0aab07c2fe2eda7c90e6951fb5b810288941123baa9f59af8bce8f2",
+    "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "sft/src/yuformer_sft/packing.py": "be7e0b77916b4de66ab132ff4f7b07aeb34d6039f471109dd0d44ef697835b0e",
+    "sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/reward_sources.py": "d59a5d67b771aeb2a75bd722f9f5b806d9d3c4c922d5cab09bc6e7a9364bf2cf",
+    "sft/src/yuformer_sft/toolace_research.py": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1",
+    "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "sft/src/yuformer_sft/ultraif_research.py": "84ba4dd5e3c4e20dee2f94cc2fd01ade92738662c9b223bbbec90b7e2cc964d2",
+    "sft/tests/test_audit_instruction_agentic_samples.py": "ab77b9a1ac9f395ef6b6985f6f28394edde005619610717f0a4adc4a3dd12bb9",
+    "sft/tests/test_candidate_audit.py": "00d1a079941527775b773ee94ee28c1c22e50dde8776cfb297ad1bd36ff56edf",
+    "sft/tests/test_canonical_benchmarks.py": "2801a6651c57448e1bd0d93cef1a6e852e2f15a6958a4404a2f731dc38f10cb2",
+    "sft/tests/test_cpu_pipeline_resources.py": "7271db0cf36c9eae1a3499485cb36973d8579239e9109d260bb03428eed028bb",
+    "sft/tests/test_curated_reader.py": "19d9d0dc0bd815ab24a3bf9a0ab3ce0a474f3753e92f496c25184c858dd43dba",
+    "sft/tests/test_curation.py": "83a683ea7f349beb467aa8d40cad3d856074b1cedce54c837ba5694ea9027fd5",
+    "sft/tests/test_curation_pipeline.py": "dd1730babdf94032eea21efc5eb2dfb14557ceb545478dcae2ff230e9ba5dc01",
+    "sft/tests/test_data_contract.py": "5f368b92cb6b5c7bc6f54e6f64cd9493e0c90af6dda88392752f24b42b19a184",
+    "sft/tests/test_decontamination.py": "58045ad4802caaae81756a00015055b157a3a095909763f930e77c494acdae94",
+    "sft/tests/test_full_pack_audit.py": "55b1c525a9b06927661a1a920fd7e4d8bf775415a52cbccb3d176c3cbd0354e2",
+    "sft/tests/test_generation.py": "3ec3f1afbc6429e82acdbb994cd550173b8490dc0eec5dd97f1dcfed7adadb4f",
+    "sft/tests/test_global_corpus.py": "6361844548e7a3760340238627f8327a18fea0a4c1a7dd255830fb511455d2dd",
+    "sft/tests/test_governance.py": "1eb7b653a0bc2ffbf13ceffcf35499a74ac801d78f8f74eb1089bff780f278ab",
+    "sft/tests/test_infinity_adapter.py": "141d58ceafcac61cc299b54fa834334062dad62da9059c62a71d603df075a11e",
+    "sft/tests/test_longwriter_adapter.py": "1c082fb9d8e7ea15e2fe96e594513b87b0777195c09b07717988ba0d084b30f2",
+    "sft/tests/test_lr_contract.py": "05cb2201d597627a01c2a0c6c1b13df34c4760866de947b05b491822932a0001",
+    "sft/tests/test_offline_dataset.py": "9d64da5b6062477a96f281ccf9fc6d3b7bfb900b1d682d015d6a2a91719909ec",
+    "sft/tests/test_packed_attention.py": "74ea4d5910a0475958fb768c2ed52015cedeb39242f4870b4bdd4cf632436c72",
+    "sft/tests/test_packing.py": "d574ac00a2114e2dbb070e5dc7463b0477e6bf20722e9a1b890fa7bcc5c5eff5",
+    "sft/tests/test_publication.py": "294d5fd74553f79e2817d4ca8a0cdc253afd3ee3d2172274e447bf09147f37c2",
+    "sft/tests/test_question_reservation.py": "29979aff0a6990608647b4348589a8d7abc0ccb0d65fef35f8cd52183d26b238",
+    "sft/tests/test_reward_sources.py": "76f078881714abd51c19c0691ead2ca9a69525a0064406efc6637db6f909e71b",
+    "sft/tests/test_science_addon.py": "aa60f64cd99d3ec8d7dfb293decbea5c2145fe936885513f6278f59385d34b87",
+    "sft/tests/test_science_parquet_reader.py": "1338fd649bb3f027efa1ef98a31cc75c26e0f7a974dd3d53e62557720adb8c7d",
+    "sft/tests/test_science_resume_prefix.py": "ca6bf2d3c0ddd14913e443c84d9679ebc58940c48baa4bf823cbf51d05a6c226",
+    "sft/tests/test_source_download_auth.py": "1b7b77e18cf2f95512efaf116aca9438cf3bd7a91f2c4cc3c770ac99f243c87f",
+    "sft/tests/test_streaming_sources.py": "0fbbb0f408122d25f8db9b614ce4e917c51edee8600c6b5b7c367d7d6d4d0184",
+    "sft/tests/test_toolace_research.py": "804650edfae8b1eb3109eeeb5a663022bb64a9af2d4b916ade6caafa72b3193a",
+    "sft/tests/test_torchtitan_sft_candidate.py": "2de773be9a06704e8e6403a5c3b3400180e73e71e6d46e2104ee00142f7391a4",
+    "sft/tests/test_training.py": "86e5d9f061c2a0cf0888425f4b28231f8df54f47fd90fcd7b9eb6784be369f72",
+    "sft/tests/test_ultraif_research.py": "3940f2421e89af1d58c4eb49481f05dfd2b1e3bd70347e46bd81dc9ba587e272",
+    "tools/benchmark_group_prefill_reuse.py": "547dfe1c8157a51f260a66c311d56ac3fcc496377e4cf6406b8467b7bd93865a",
+    "tools/collect_cpu_stage_result.py": "03ae6eae052f1237a9188c18ba9076b7cd2763c947ea0aff0ccf10b3d4724d31",
+    "tools/qualify_native_rl_online.py": "59c578a30749084eab84123325c822604cddf6c378833b0bf829dac7dbd24d62",
+    "tools/qualify_rl_durable_delivery.py": "39b6fb276ff1d0f8ca6ed032661b232eb11c041d917b37a91666f4a9e3a149d9",
+    "tools/qualify_rl_durable_online.py": "780e1f24cc22829938fd079238706121854b7461ded2b6611d38e2ccec1cdeef",
+    "tools/qualify_rl_durable_zero_and_infra.py": "14bfbfa1bab7613d98b8b78a1dcfa5a23b2943832b7d2966dfa71016101d5e87",
+    "tools/qualify_sft_eos_guard_compatibility.py": "6bb13faf9fbdfd188debb9b68907df949f1e135585aabce29271882385bf2abd",
+    "tools/tests/test_durable_cpu_online.py": "c56b3b6169832ea5d8d51bc1e0268d6fc4246a0477ad162069bf3180501330f0",
+    "tools/tests/test_sft_eos_guard_compatibility.py": "3a3737f61d7f887aa7a3475bf5c53213a3d1b8c63991088e90fe9c08c19aeff6"
+  },
+  "status": "PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME"
+}

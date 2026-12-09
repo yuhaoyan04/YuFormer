@@ -1,0 +1,179 @@
+{
+  "checked_at": "2026-12-09T11:23:20.859512+00:00",
+  "code_sources": {
+    "ifeval.py": {
+      "bytes": 89050,
+      "sha256": "61a56d4510a0b8cbacc511d50d4707d20ff72e521d02e29a2898dec69a5507b2"
+    },
+    "metrics.py": {
+      "bytes": 11415,
+      "sha256": "3aa15edc8e5f6d2f92abe0ec7ae12e9568ed6aadd1f82efc7805808fef76dc2b"
+    },
+    "multi_turn_instruct_following_eval_api.py": {
+      "bytes": 10116,
+      "sha256": "c99acda29af9d0853f2e0f7cccc83f0ed2960ac4268f82047ed4d91957e4eed4"
+    },
+    "utils.py": {
+      "bytes": 8365,
+      "sha256": "e964a3af1845247942e1a8d44bba5bbec891e6c6dd0ad761122f54c1b8cc3786"
+    }
+  },
+  "counts": {
+    "all_three_prompts_present": 4445,
+    "all_three_turns_schema_valid": 4445,
+    "duplicate_key_and_language": 0,
+    "rows": 4501,
+    "turn_1_constraints": 6255,
+    "turn_1_empty_kwargs_objects": 2013,
+    "turn_1_null_kwarg_values": 0,
+    "turn_1_prompts_present": 4501,
+    "turn_1_schema_valid": 4501,
+    "turn_2_constraints": 10756,
+    "turn_2_empty_kwargs_objects": 3556,
+    "turn_2_null_kwarg_values": 0,
+    "turn_2_prompts_present": 4501,
+    "turn_2_schema_valid": 4501,
+    "turn_3_constraints": 15059,
+    "turn_3_empty_kwargs_objects": 4854,
+    "turn_3_instruction_id_list_placeholder": 56,
+    "turn_3_kwargs_placeholder": 56,
+    "turn_3_null_kwarg_values": 0,
+    "turn_3_prompt_placeholder": 56,
+    "turn_3_prompts_present": 4445,
+    "turn_3_schema_valid": 4445
+  },
+  "csv_columns": [
+    "turns",
+    "responses",
+    "turn_1_prompt",
+    "turn_1_instruction_id_list",
+    "turn_1_kwargs",
+    "turn_2_prompt",
+    "turn_2_instruction_id_list",
+    "turn_2_kwargs",
+    "turn_3_prompt",
+    "turn_3_instruction_id_list",
+    "turn_3_kwargs",
+    "key",
+    "turn_index",
+    "language"
+  ],
+  "dependencies_installed": false,
+  "instruction_id_occurrences": {
+    "change_case:capital_word_frequency": 191,
+    "change_case:english_capital": 210,
+    "change_case:english_lowercase": 217,
+    "combination:repeat_prompt": 1098,
+    "combination:two_responses": 1230,
+    "detectable_content:number_placeholders": 822,
+    "detectable_content:postscript": 218,
+    "detectable_format:json_format": 829,
+    "detectable_format:multiple_sections": 563,
+    "detectable_format:number_bullet_lists": 830,
+    "detectable_format:number_highlighted_sections": 1758,
+    "detectable_format:title": 3651,
+    "keywords:existence": 1941,
+    "keywords:forbidden_words": 2388,
+    "keywords:frequency": 1781,
+    "keywords:letter_frequency": 162,
+    "language:response_language": 144,
+    "length_constraints:nth_paragraph_first_word": 749,
+    "length_constraints:number_paragraphs": 1602,
+    "length_constraints:number_sentences": 2086,
+    "length_constraints:number_words": 2833,
+    "punctuation:no_comma": 1905,
+    "startend:end_checker": 2481,
+    "startend:quotation": 2381
+  },
+  "language_rows": {
+    "Chinese": 454,
+    "English": 909,
+    "French": 548,
+    "Hindi": 542,
+    "Italian": 493,
+    "Portuguese": 524,
+    "Russian": 515,
+    "Spanish": 516
+  },
+  "maximum_field_characters": 9543,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 143874002944,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 80743813120,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 63563943936,
+    "under_oom": false,
+    "usage_bytes": 1886436052992,
+    "version": 1
+  },
+  "model_evaluated": false,
+  "not_assessed": [
+    "dependency/runtime grader parity",
+    "dataset vs V5 or new training candidate overlap",
+    "semantic benchmark correctness",
+    "actual model outputs or scores"
+  ],
+  "placeholder_field_counts": {
+    "responses:empty_or_placeholder": 4501,
+    "turn_index:empty_or_placeholder": 4501,
+    "turns:empty_or_placeholder": 4501
+  },
+  "process": {
+    "memory_after": {
+      "VmHWM": 28688384,
+      "VmRSS": 26783744
+    },
+    "memory_before": {
+      "VmHWM": 25862144,
+      "VmRSS": 25862144
+    },
+    "nice": 15,
+    "pid": 1330820,
+    "start_ticks": 1202515472
+  },
+  "reference_index": {
+    "bytes": 1855493,
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_eval_research_20261209/multi_if/case-reference-hashes-v3.jsonl",
+    "scope": "Exact per-turn prompt-content and source-key hashes only; not a certified canonical-family or contamination comparison.",
+    "sha256": "f87255fa34b0ecbd31034255b4ae2e2a8dd0b322249da9c24e373d00e5fb4e80"
+  },
+  "script_sha256": "038a07d0177782dcc32afebf3cc820ba554948eb5e4c45c2128119ec78060c66",
+  "source": {
+    "bytes": 7402992,
+    "file": "multiIF_20241018.csv",
+    "git_blob_sha1": "70371c9ecca68cb2a1f2da405abfc665b19f4766",
+    "kind": "dataset",
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_eval_research_20261209/multi_if/dataset/0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa/multiIF_20241018.csv",
+    "revision": "0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa",
+    "sha256": "6c588af031fe67b17c535b9ba0ccc14a1b9d77b4faf88c294f83aaa5a3000018",
+    "url": "https://huggingface.co/datasets/facebook/Multi-IF/resolve/0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa/multiIF_20241018.csv"
+  },
+  "source_bytes_read": 7402992,
+  "source_key_groups_spanning_multiple_languages": 0,
+  "source_stat_after": {
+    "st_ctime_ns": 1796814815923502481,
+    "st_dev": 186,
+    "st_ino": 2305843011107871421,
+    "st_mtime_ns": 1796814815906564680,
+    "st_size": 7402992
+  },
+  "source_stat_before": {
+    "st_ctime_ns": 1796814815923502481,
+    "st_dev": 186,
+    "st_ino": 2305843011107871421,
+    "st_mtime_ns": 1796814815906564680,
+    "st_size": 7402992
+  },
+  "static_builtin_eval_exec_compile_calls": {
+    "ifeval.py": [],
+    "metrics.py": [],
+    "multi_turn_instruct_following_eval_api.py": [],
+    "utils.py": []
+  },
+  "status": "COMPLETE_BOUNDED_REFERENCE_SCHEMA_PROFILE_NOT_EVALUATOR_OR_CAPABILITY_QUALIFICATION",
+  "training_allowed": false,
+  "unique_source_keys": 4501,
+  "unknown_instruction_id_occurrences": {},
+  "upstream_code_executed": false
+}

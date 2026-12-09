@@ -2314,14 +2314,156 @@
         "data/repository_maintenance/parallel-posttrain-20261209-v4-protected-check.json",
         "tools/maintain_pretrain_repository.py"
       ],
+      "followups": [
+        {
+          "actual_validation": "publisher-v5 actual0：fresh391/staged audit/authenticated yuhaoyan04 normalcommit/push/main remoteSHA9cff18b4d02b2df940f63157374f058751f3a033核验；未重写半天PT published_reviews，不新增GPU/PT轮询。原v4业务门禁拒绝保留。",
+          "checked_at": "2026-12-09T11:12:21.798740+00:00",
+          "evidence": [
+            "data/health/parallel-posttrain-publication-20261209-v5.json"
+          ]
+        }
+      ],
       "id": "P087",
       "reusable_rule": "复用通用校验而不跨业务语义绕过幂等门禁；后训练发布绑定自己的实验与数据证明，保留已发布PT观测身份。共享账户/路径/保护审计可复用，发布事件类型与真实来源必须明确。",
       "root_cause": "maintain_pretrain_repository主流程限定每次新的半天PT观测只发布一次；当前PT观测已于08时发布。后训练代码/数据的新提交不等于新PT观测，不应伪造review或移除published_reviews绕过。",
       "stage": "repository_publication_scope",
-      "status": "DEDICATED_POSTTRAIN_PUBLICATION_IN_PROGRESS",
+      "status": "RESOLVED_DEDICATED_POSTTRAIN_AUDIT_AND_REMOTE_VERIFIED",
       "symptom": "publisher-v4完整391实际通过；调用maintain_pretrain_repository在stage/audit/commit/push之前被already published review has new changes拒绝，outer1。",
       "title": "重复使用半天PT报告发布器处理独立后训练提交被业务门禁拒绝",
       "validation": "v4 protected391 child0、publication child1且未提交；专门后训练发布链仍待实际结果。"
+    },
+    {
+      "action": "保留v1/v2失败；安全AST仅组合常量字符串、不eval；v3按显式turn availability完整盘点4501行，4445完整三轮。",
+      "evidence": [
+        "report/metrics/multi_if_reference_registry_probe_failure_20261209.json",
+        "report/metrics/multi_if_reference_field_probe_failure_20261209.json",
+        "report/metrics/multi_if_reference_schema_profile_20261209.json"
+      ],
+      "followups": [
+        {
+          "actual_validation": "Independent argument-profile v1/v2 assumed literal Dict then multiple literal Dict; real expression MappingProxyType(literal Dict). Both failures read full CSV first. v3 real code-only preflight before CSV, synthetic3 and actual4501/32070 compatible; original failures/22,208,976B cumulative read retained. Raw source_pins size sentinel explicitly separated in normalized binding. No runtime/model qualification.",
+          "checked_at": "2026-12-09T12:28:34.306560+00:00",
+          "evidence": [
+            "report/metrics/multi_if_static_profile_bindings_20261209.json",
+            "report/metrics/multi_if_static_grader_execution_20261209.json"
+          ]
+        }
+      ],
+      "id": "P088",
+      "reusable_rule": "先在小型合成fixture覆盖实际AST与可选列，再读全资产；缺轮是预注册availability，不能当模型失败或成功。",
+      "root_cause": "静态结构与可选字段形状被误当成固定合同；56个第三轮缺失是原资产可观测availability，不能静默改变共同评测分母。",
+      "stage": "posttrain_multi_if_reference_schema",
+      "status": "SOURCE_SCHEMA_PROFILE_RESOLVED_GRADER_AND_MODEL_QUALIFICATION_OPEN",
+      "symptom": "v1 registry仅接受literal key而拒绝官方字符串前缀组合；v2随后在缺失第三轮prompt处失败，无模型或grader执行。",
+      "title": "官方评测静态提取假设与缺失第三轮字段未被前置覆盖",
+      "validation": "v3实际0、Chinese454三轮均完整；kwargs/language grader静态审计另行进行，未宣称grader或模型通过。"
+    },
+    {
+      "action": "原失败保留，v3将截断判断降为suspected；唯一获准UltraIF完整流建立持久offset索引，再核两条完整context与lineSHA，得到数学/代码静态确证。history错误计数弃用不重标。",
+      "evidence": [
+        "sft/docs/ULTRAIF_TARGETED_CONTEXT_REVIEW_20261209.md",
+        "report/metrics/ultraif_targeted_context_review_receipt_20261209.json"
+      ],
+      "id": "P089",
+      "reusable_rule": "先输出稳定ordinal/offset/lineSHA及truncation标志；完整上下文前只报告疑点，私有样本不发布，不能把2个定向case当总体错误率。",
+      "root_cause": "样本选择、完整上下文与聚合计数未分开验证；缺offset导致不能直接seek补齐。",
+      "stage": "posttrain_stratified_semantic_review",
+      "status": "TWO_SELECTED_FULL_CONTEXT_DEFECTS_CONFIRMED_POOL_ERROR_RATE_UNKNOWN",
+      "symptom": "首次helper按每源12条而非每源6条选择，完整读完两源后失败；v2的12条投影有11条被截断，且history桶聚合重复累加；旧v2审稿对两条问题表述过强。",
+      "title": "抽样助手分层数量错误、长上下文截断及过强结论",
+      "validation": "v4 actual0，index1449112B/181139 offsets；两条6821B未截断，累计probe输入3367758823B；仅选定反例不能估计全池错误率，rusage/procHWM矛盾保留。"
+    },
+    {
+      "action": "保留v1原错误；新v1.1修正placeholder并先通过3项合成控制，再完整流处理新两源。",
+      "evidence": [
+        "report/metrics/posttrain_identity_shadow_summary_20261209.json"
+      ],
+      "id": "P090",
+      "reusable_rule": "SQLite schema和insert先用最小实际数据库验证；identity/family用途分离，不能按first-user family只留一个winner。",
+      "root_cause": "新增SQL schema与INSERT语句未保持同一字段数。",
+      "stage": "posttrain_identity_shadow_sql",
+      "status": "FIX_VERIFIED_SYNTHETIC_AND_ACTUAL_NEW_CANDIDATE_SHADOW_ONLY",
+      "symptom": "v1三项合成测试在15列/16placeholder错误处失败，尚未读候选资产。",
+      "title": "shadow index INSERT字段与placeholder数量不符",
+      "validation": "v1.1实际0，192438行/1142180502B，38exact duplicate groups/52excess rows；family变体全部保留，非split或train release。"
+    },
+    {
+      "action": "改为逐组streaming scalar/短ID累计，立即释放payload；补重复partition、EOS/cap与弱引用释放控制，reward/eligibility/replacement/journal不变。",
+      "evidence": [
+        "rl/docs/REWARD_OUTCOME_METRICS_20261209.md",
+        "report/metrics/posttrain_cpu_qualification_20261209_v39.json",
+        "report/metrics/posttrain_rl_observability_execution_20261209_v39.json"
+      ],
+      "id": "P091",
+      "reusable_rule": "诊断代码也必须计算空间复杂度；区别发现的设计风险和真实运行事故，raw可评分组分母与失败尝试总成本分别定义。",
+      "root_cause": "只关注统计正确性，未把被拒绝组token/logprob生命周期纳入空间上界。",
+      "stage": "rl_sampling_distribution_observability",
+      "status": "DESIGN_RISK_FIXED_BEFORE_APPLY_CURRENT_CPU_QUALIFIED",
+      "symptom": "pre-apply v1候选为统计raw/accepted保留全部rollout对象，内存随replacement×group×length增长；未发生真实OOM，也未作为生产修复发布。",
+      "title": "诊断候选保存所有zero-variance rollout payload有界内存设计不足",
+      "validation": "v39实际targeted35、full456/7及四fresh CPU在线恢复/prefill实验0；CPU资格不替代GPU吞吐/async资格。"
+    },
+    {
+      "action": "保留v38实际失败；只改fixture terminated=True，不削弱生产守卫或数值奖励，v39新attempt重新完整资格。",
+      "evidence": [
+        "report/metrics/posttrain_cpu_qualification_20261209_v39.json",
+        "report/metrics/posttrain_rl_observability_execution_20261209_v39.json"
+      ],
+      "id": "P092",
+      "reusable_rule": "内存/故障fixture仍须满足真实协议；正确拦截不能通过放宽生产验证修复。",
+      "root_cause": "用于弱引用释放测试的accepted fixture忘记将短响应标为EOS。",
+      "stage": "rl_observability_fixture_contract",
+      "status": "TEST_FIX_VERIFIED_CURRENT_FULL_AND_FRESH_RECOVERY_SCOPE",
+      "symptom": "v38实际34pass/1fail：accepted response仅3tokens但标记unfinished，max_new_tokens4096，违反budget/EOS合同；full suite未运行。",
+      "title": "大payload测试fixture与结束条件矛盾触发正确生产守卫",
+      "validation": "v39 targeted35/full456/7、native/durable各4SIGKILL及zero-infra2SIGKILL、driver21均实际通过，计数不累加。"
+    },
+    {
+      "action": "精确允许sft/sft_math/sft_code/sft_bilingual，出现隔离审核键或reference-only=true即拒；不修改review数据、不补造release、不冒称sidecar registry已接通。",
+      "evidence": [
+        "report/metrics/posttrain_cpu_qualification_20261209_v40.json",
+        "sft/docs/PRODUCTION_TRAIN_STEP_STATIC_AUDIT_20261209.md",
+        "sft/docs/PACK_REVIEW_GATE_AND_REGISTRY_PROPOSAL_20261209.md"
+      ],
+      "id": "P093",
+      "reusable_rule": "quality标签、用途、source隔离状态与独立blocker receipt须各自形成门禁；单字段promote不能等于质量发布。",
+      "root_cause": "旧判断只拒rl_前缀和非candidate，未严格使用canonical use enum或独立审核标记。",
+      "stage": "sft_pack_candidate_release_boundary",
+      "status": "PACKER_ALLOWLIST_AND_EXPLICIT_MARKERS_FIXED_REGISTRY_RELEASE_OPEN",
+      "symptom": "静态可达：quality.decision被误改candidate后，review_only或隔离metadata样本可通过旧packer；当前实际ToolACE/UltraIF仍decision=review，没有证据表明已进入训练。",
+      "title": "review_only用途与显式隔离字段未独立进入packer拒绝条件",
+      "validation": "v40 targeted19及full471/7、93.61s actual0；四种合法用途、十一种拒绝反例和双rank CPU原生控制实际通过。完整Trainer/FSDP2/NCCL和独立registry release接口仍OPEN。"
+    },
+    {
+      "action": "保留失败源码SHA与actual1 metadata，新v40_1使用已存在tools.export_parallel_posttrain_progress.verify_source_pins，重新真实执行全部绑定。",
+      "evidence": [
+        "report/metrics/posttrain_component_export_import_failure_20261209_v40.json",
+        "report/metrics/posttrain_parallel_integration_20261209_v40.json"
+      ],
+      "id": "P094",
+      "reusable_rule": "小工具也先核模块真实路径；编译不等于import/真实producer合同通过，失败helper另attempt保留。",
+      "root_cause": "复制既有方案时未先核正确import，py_compile只验证语法。",
+      "stage": "posttrain_component_snapshot_helper_import",
+      "status": "IMPORT_FIXED_ACTUAL_COMPONENT_BINDING_EXPORT_PASSED",
+      "symptom": "新v40 helper实际exit1 ModuleNotFoundError:posttrain_report_bundle；未进入guard/数据核验，无输出。",
+      "title": "组件报告helper猜测不存在的模块导致启动失败",
+      "validation": "v40_1 exec7951 actual0，当前471 core/source/两stage/log/native9、原RL own pins、旧数据identity均通过；新component输出SHA可核，不称通用schema3重跑或正式release。"
+    },
+    {
+      "action": "保留原私有已测源码与SHA不变，发布侧改为明确标记的lossless JSON source_utf8，编码还原字节与原SHA实际验证；移除仅本批新增的旧索引项，不放宽审计。新v7独立重新完整391/审计/正常push。",
+      "evidence": [
+        "data/health/parallel-posttrain-publication-20261209-v6.json",
+        "data/health/parallel-posttrain-publication-20261209-v6-STAGED_AUDIT_COMMIT_PUSH_VERIFY.log",
+        "ops/posttrain_snapshots/20261209_pack_gate_v40/multi_if_test_profile.py.source.json"
+      ],
+      "id": "P095",
+      "reusable_rule": "源码取证字节与版本库格式要求分别建模；编码转换须显式声明、可还原并双绑payload/stored SHA，不能静默格式化已测源或放宽staged门禁。",
+      "root_cause": "原始已测helper源码有行尾空格；按字节复制到Git索引也继承该格式，触发正常diff --check。",
+      "stage": "repository_source_snapshot_whitespace",
+      "status": "LOSSLESS_SOURCE_ARCHIVE_FIXED_PUBLICATION_REVALIDATION_PENDING",
+      "symptom": "publisher-v6完整391 child0，staged audit actual1定位multi_if_test_profile.py:30 trailing whitespace，尚未commit/push。",
+      "title": "原样测试源码快照因行尾空格被staged审计拦截",
+      "validation": "lossless还原字节与原7fd8a70e...e69fa51精确相同；v7发布尚待实际终态。原v6失败及staged证据保留。"
     }
   ],
   "schema_version": 1

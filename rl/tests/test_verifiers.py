@@ -12,7 +12,11 @@ def test_integer_format_is_not_last_number_or_eval():
                      '__import__("os").system("true")','Answer: NaN','Answer: 3.4e1']:
         assert integer_answer(response) is None
         assert grade_integer(response,'34')['reward']==0
-    assert grade_integer('Answer: 34','34',terminated=False)['reward']==0
+    cutoff=grade_integer('Answer: 34','34',terminated=False)
+    assert cutoff['status']=='BUDGET_EXHAUSTED' and cutoff['reward']==0
+    assert cutoff['grader']=='strict_integer_final_v2'
+    malformed=grade_integer('Answer: 34 or 35','34',terminated=True)
+    assert malformed['status']=='INCORRECT_OR_FORMAT' and malformed['reward']==0
     with pytest.raises(ValueError):grade_integer('34','NaN')
 
 

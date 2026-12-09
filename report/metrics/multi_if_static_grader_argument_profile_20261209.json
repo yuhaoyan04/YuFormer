@@ -1,0 +1,1312 @@
+{
+  "cross_v5_contamination": "UNKNOWN_NOT_SCANNED",
+  "dataset": {
+    "bytes": 7402992,
+    "license": "CC-BY-NC-2.0",
+    "name": "facebook/Multi-IF",
+    "revision": "0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa",
+    "rows": 4501,
+    "sha256": "6c588af031fe67b17c535b9ba0ccc14a1b9d77b4faf88c294f83aaa5a3000018",
+    "use": "evaluation/reference only; not training"
+  },
+  "dependencies_installed": false,
+  "grader_source": {
+    "bytes": 89050,
+    "checker_methods": {
+      "BulletListChecker": {
+        "accepted_keyword_names": [
+          "num_bullets"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_bullets"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "CapitalLettersEnglishChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "CapitalWordFrequencyChecker": {
+        "accepted_keyword_names": [
+          "capital_frequency",
+          "capital_relation"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "capital_frequency",
+          "capital_relation"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "CommaChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "ConstrainedResponseChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "EndChecker": {
+        "accepted_keyword_names": [
+          "end_phrase"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "end_phrase"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "ForbiddenWords": {
+        "accepted_keyword_names": [
+          "forbidden_words"
+        ],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "forbidden_words"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "HighlightSectionChecker": {
+        "accepted_keyword_names": [
+          "num_highlights"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_highlights"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "JsonFormat": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "KeywordChecker": {
+        "accepted_keyword_names": [
+          "keywords"
+        ],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "keywords"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "KeywordFrequencyChecker": {
+        "accepted_keyword_names": [
+          "frequency",
+          "keyword",
+          "relation"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "frequency",
+          "keyword",
+          "relation"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "LetterFrequencyChecker": {
+        "accepted_keyword_names": [
+          "let_frequency",
+          "let_relation",
+          "letter"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "let_frequency",
+          "let_relation",
+          "letter"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "LowercaseLettersEnglishChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "NumberOfSentences": {
+        "accepted_keyword_names": [
+          "num_sentences",
+          "relation"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_sentences",
+          "relation"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "NumberOfWords": {
+        "accepted_keyword_names": [
+          "num_words",
+          "relation"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_words",
+          "relation"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "ParagraphChecker": {
+        "accepted_keyword_names": [
+          "num_paragraphs"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_paragraphs"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "ParagraphFirstWordCheck": {
+        "accepted_keyword_names": [
+          "first_word",
+          "nth_paragraph",
+          "num_paragraphs"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "first_word",
+          "nth_paragraph",
+          "num_paragraphs"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "PlaceholderChecker": {
+        "accepted_keyword_names": [
+          "num_placeholders"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_placeholders"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "PostscriptChecker": {
+        "accepted_keyword_names": [
+          "postscript_marker"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "postscript_marker"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "QuotationChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "RepeatPromptThenAnswer": {
+        "accepted_keyword_names": [
+          "prompt_to_repeat"
+        ],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "prompt_to_repeat"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "ResponseLanguageChecker": {
+        "accepted_keyword_names": [
+          "language"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "language"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "SectionChecker": {
+        "accepted_keyword_names": [
+          "num_sections",
+          "section_spliter"
+        ],
+        "has_random_module_call": true,
+        "has_var_keyword": false,
+        "none_default_names": [
+          "num_sections",
+          "section_spliter"
+        ],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "TitleChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      },
+      "TwoResponsesChecker": {
+        "accepted_keyword_names": [],
+        "has_random_module_call": false,
+        "has_var_keyword": false,
+        "none_default_names": [],
+        "positional_only_names": [],
+        "required_keyword_names": [],
+        "var_keyword_name": null
+      }
+    },
+    "langdetect_exception_handler_count": 3,
+    "langdetect_exception_returns_true": true,
+    "language_code_assignment_count": 1,
+    "language_code_assignment_line": 1569,
+    "language_code_container": "MappingProxyType(single_positional_literal_dict_no_keywords)",
+    "language_code_keys": [
+      "ar",
+      "bg",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fa",
+      "fi",
+      "fr",
+      "gu",
+      "he",
+      "hi",
+      "it",
+      "ja",
+      "kn",
+      "ko",
+      "ml",
+      "mr",
+      "ne",
+      "pa",
+      "pl",
+      "pt",
+      "ru",
+      "sw",
+      "ta",
+      "te",
+      "th",
+      "uk",
+      "ur",
+      "vi"
+    ],
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_eval_research_20261209/multi_if/code/1cdb53ed18499ad729e0766e5d3099dd5344406f/ifeval.py",
+    "preflight_path": "/opt/yuformer-build/multi_if_grader_static_profile_v3/code_preflight.json",
+    "preflight_sha256": "af9dd7638424e4bb8c759aadf837abaabc43e3f1910684cf47d64c853bb006e6",
+    "preflight_status": "PASS_STATIC_AST_PREFLIGHT_ONLY_NO_CSV_READ",
+    "registry": {
+      "change_case:capital_word_frequency": "CapitalWordFrequencyChecker",
+      "change_case:english_capital": "CapitalLettersEnglishChecker",
+      "change_case:english_lowercase": "LowercaseLettersEnglishChecker",
+      "combination:repeat_prompt": "RepeatPromptThenAnswer",
+      "combination:two_responses": "TwoResponsesChecker",
+      "detectable_content:number_placeholders": "PlaceholderChecker",
+      "detectable_content:postscript": "PostscriptChecker",
+      "detectable_format:constrained_response": "ConstrainedResponseChecker",
+      "detectable_format:json_format": "JsonFormat",
+      "detectable_format:multiple_sections": "SectionChecker",
+      "detectable_format:number_bullet_lists": "BulletListChecker",
+      "detectable_format:number_highlighted_sections": "HighlightSectionChecker",
+      "detectable_format:title": "TitleChecker",
+      "keywords:existence": "KeywordChecker",
+      "keywords:forbidden_words": "ForbiddenWords",
+      "keywords:frequency": "KeywordFrequencyChecker",
+      "keywords:letter_frequency": "LetterFrequencyChecker",
+      "language:response_language": "ResponseLanguageChecker",
+      "length_constraints:nth_paragraph_first_word": "ParagraphFirstWordCheck",
+      "length_constraints:number_paragraphs": "ParagraphChecker",
+      "length_constraints:number_sentences": "NumberOfSentences",
+      "length_constraints:number_words": "NumberOfWords",
+      "punctuation:no_comma": "CommaChecker",
+      "startend:end_checker": "EndChecker",
+      "startend:quotation": "QuotationChecker"
+    },
+    "response_language_build_description_signature": {
+      "accepted_keyword_names": [
+        "language"
+      ],
+      "has_random_module_call": true,
+      "has_var_keyword": false,
+      "none_default_names": [
+        "language"
+      ],
+      "positional_only_names": [],
+      "required_keyword_names": [],
+      "var_keyword_name": null
+    },
+    "response_language_checker": "ResponseLanguageChecker",
+    "revision": "1cdb53ed18499ad729e0766e5d3099dd5344406f",
+    "sha256": "61a56d4510a0b8cbacc511d50d4707d20ff72e521d02e29a2898dec69a5507b2",
+    "source_bytes": 89050,
+    "source_sha256": "61a56d4510a0b8cbacc511d50d4707d20ff72e521d02e29a2898dec69a5507b2",
+    "stat_after": {
+      "st_ctime_ns": 1796814820435823707,
+      "st_dev": 186,
+      "st_ino": 2305843011107871984,
+      "st_mtime_ns": 1796814820427719599,
+      "st_size": 89050
+    },
+    "stat_before": {
+      "st_ctime_ns": 1796814820435823707,
+      "st_dev": 186,
+      "st_ino": 2305843011107871984,
+      "st_mtime_ns": 1796814820427719599,
+      "st_size": 89050
+    },
+    "static_only": true,
+    "upstream_code_executed": false
+  },
+  "heldout_contamination": "UNKNOWN_NOT_SCANNED",
+  "input_profile": {
+    "case_hashes_max_3_per_issue": {},
+    "checker_signature_compatibility": {
+      "BulletListChecker": {
+        "compatible": 830,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 830,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_bullets"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_bullets"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "CapitalLettersEnglishChecker": {
+        "compatible": 210,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 210,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "CapitalWordFrequencyChecker": {
+        "compatible": 191,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 191,
+        "signature": {
+          "accepted_keyword_names": [
+            "capital_frequency",
+            "capital_relation"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "capital_frequency",
+            "capital_relation"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "CommaChecker": {
+        "compatible": 1905,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1905,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "EndChecker": {
+        "compatible": 2481,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 2481,
+        "signature": {
+          "accepted_keyword_names": [
+            "end_phrase"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "end_phrase"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "ForbiddenWords": {
+        "compatible": 2388,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 2388,
+        "signature": {
+          "accepted_keyword_names": [
+            "forbidden_words"
+          ],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "forbidden_words"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "HighlightSectionChecker": {
+        "compatible": 1758,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1758,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_highlights"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_highlights"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "JsonFormat": {
+        "compatible": 829,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 829,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "KeywordChecker": {
+        "compatible": 1941,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1941,
+        "signature": {
+          "accepted_keyword_names": [
+            "keywords"
+          ],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "keywords"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "KeywordFrequencyChecker": {
+        "compatible": 1781,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1781,
+        "signature": {
+          "accepted_keyword_names": [
+            "frequency",
+            "keyword",
+            "relation"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "frequency",
+            "keyword",
+            "relation"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "LetterFrequencyChecker": {
+        "compatible": 162,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 162,
+        "signature": {
+          "accepted_keyword_names": [
+            "let_frequency",
+            "let_relation",
+            "letter"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "let_frequency",
+            "let_relation",
+            "letter"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "LowercaseLettersEnglishChecker": {
+        "compatible": 217,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 217,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "NumberOfSentences": {
+        "compatible": 2086,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 2086,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_sentences",
+            "relation"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_sentences",
+            "relation"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "NumberOfWords": {
+        "compatible": 2833,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 2833,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_words",
+            "relation"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_words",
+            "relation"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "ParagraphChecker": {
+        "compatible": 1602,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1602,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_paragraphs"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_paragraphs"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "ParagraphFirstWordCheck": {
+        "compatible": 749,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 749,
+        "signature": {
+          "accepted_keyword_names": [
+            "first_word",
+            "nth_paragraph",
+            "num_paragraphs"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "first_word",
+            "nth_paragraph",
+            "num_paragraphs"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "PlaceholderChecker": {
+        "compatible": 822,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 822,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_placeholders"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_placeholders"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "PostscriptChecker": {
+        "compatible": 218,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 218,
+        "signature": {
+          "accepted_keyword_names": [
+            "postscript_marker"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "postscript_marker"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "QuotationChecker": {
+        "compatible": 2381,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 2381,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "RepeatPromptThenAnswer": {
+        "compatible": 1098,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1098,
+        "signature": {
+          "accepted_keyword_names": [
+            "prompt_to_repeat"
+          ],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "prompt_to_repeat"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "ResponseLanguageChecker": {
+        "compatible": 144,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 144,
+        "signature": {
+          "accepted_keyword_names": [
+            "language"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "language"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "SectionChecker": {
+        "compatible": 563,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 563,
+        "signature": {
+          "accepted_keyword_names": [
+            "num_sections",
+            "section_spliter"
+          ],
+          "has_random_module_call": true,
+          "has_var_keyword": false,
+          "none_default_names": [
+            "num_sections",
+            "section_spliter"
+          ],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "TitleChecker": {
+        "compatible": 3651,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 3651,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      },
+      "TwoResponsesChecker": {
+        "compatible": 1230,
+        "incompatible": 0,
+        "missing_required_parameter_counts": {},
+        "occurrences": 1230,
+        "signature": {
+          "accepted_keyword_names": [],
+          "has_random_module_call": false,
+          "has_var_keyword": false,
+          "none_default_names": [],
+          "positional_only_names": [],
+          "required_keyword_names": [],
+          "var_keyword_name": null
+        },
+        "syntactic_kwargs_accepted_with_varkw": 0,
+        "unexpected_kwarg_key_counts": {},
+        "unknown_method": 0
+      }
+    },
+    "constraints_total": 32070,
+    "instruction_occurrences": {
+      "change_case:capital_word_frequency": 191,
+      "change_case:english_capital": 210,
+      "change_case:english_lowercase": 217,
+      "combination:repeat_prompt": 1098,
+      "combination:two_responses": 1230,
+      "detectable_content:number_placeholders": 822,
+      "detectable_content:postscript": 218,
+      "detectable_format:json_format": 829,
+      "detectable_format:multiple_sections": 563,
+      "detectable_format:number_bullet_lists": 830,
+      "detectable_format:number_highlighted_sections": 1758,
+      "detectable_format:title": 3651,
+      "keywords:existence": 1941,
+      "keywords:forbidden_words": 2388,
+      "keywords:frequency": 1781,
+      "keywords:letter_frequency": 162,
+      "language:response_language": 144,
+      "length_constraints:nth_paragraph_first_word": 749,
+      "length_constraints:number_paragraphs": 1602,
+      "length_constraints:number_sentences": 2086,
+      "length_constraints:number_words": 2833,
+      "punctuation:no_comma": 1905,
+      "startend:end_checker": 2481,
+      "startend:quotation": 2381
+    },
+    "language_cohorts": {
+      "Chinese": {
+        "constraints_by_turn": {
+          "1": 610,
+          "2": 1064,
+          "3": 1518
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 454,
+        "turns_missing": {},
+        "turns_present": {
+          "1": 454,
+          "2": 454,
+          "3": 454
+        }
+      },
+      "English": {
+        "constraints_by_turn": {
+          "1": 1380,
+          "2": 2289,
+          "3": 3152
+        },
+        "response_language_kwargs_value_counts": {
+          "ar": 6,
+          "bg": 6,
+          "bn": 6,
+          "de": 12,
+          "fa": 6,
+          "fi": 6,
+          "gu": 6,
+          "hi": 12,
+          "it": 6,
+          "kn": 12,
+          "ko": 6,
+          "mr": 6,
+          "ne": 3,
+          "pt": 3,
+          "ru": 6,
+          "sw": 6,
+          "ta": 6,
+          "te": 6,
+          "th": 6,
+          "ur": 6,
+          "vi": 12
+        },
+        "response_language_membership_counts": {
+          "in_LANGUAGE_CODES": 144
+        },
+        "rows": 909,
+        "turns_missing": {
+          "3": 13
+        },
+        "turns_present": {
+          "1": 909,
+          "2": 909,
+          "3": 896
+        }
+      },
+      "French": {
+        "constraints_by_turn": {
+          "1": 749,
+          "2": 1297,
+          "3": 1741
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 548,
+        "turns_missing": {
+          "3": 30
+        },
+        "turns_present": {
+          "1": 548,
+          "2": 548,
+          "3": 518
+        }
+      },
+      "Hindi": {
+        "constraints_by_turn": {
+          "1": 741,
+          "2": 1283,
+          "3": 1777
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 542,
+        "turns_missing": {
+          "3": 13
+        },
+        "turns_present": {
+          "1": 542,
+          "2": 542,
+          "3": 529
+        }
+      },
+      "Italian": {
+        "constraints_by_turn": {
+          "1": 661,
+          "2": 1154,
+          "3": 1647
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 493,
+        "turns_missing": {},
+        "turns_present": {
+          "1": 493,
+          "2": 493,
+          "3": 493
+        }
+      },
+      "Portuguese": {
+        "constraints_by_turn": {
+          "1": 711,
+          "2": 1235,
+          "3": 1759
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 524,
+        "turns_missing": {},
+        "turns_present": {
+          "1": 524,
+          "2": 524,
+          "3": 524
+        }
+      },
+      "Russian": {
+        "constraints_by_turn": {
+          "1": 697,
+          "2": 1212,
+          "3": 1727
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 515,
+        "turns_missing": {},
+        "turns_present": {
+          "1": 515,
+          "2": 515,
+          "3": 515
+        }
+      },
+      "Spanish": {
+        "constraints_by_turn": {
+          "1": 706,
+          "2": 1222,
+          "3": 1738
+        },
+        "response_language_kwargs_value_counts": {},
+        "response_language_membership_counts": {},
+        "rows": 516,
+        "turns_missing": {},
+        "turns_present": {
+          "1": 516,
+          "2": 516,
+          "3": 516
+        }
+      }
+    },
+    "max_field_characters": 9543,
+    "random_none_default_fallback_potential_counts": {
+      "BulletListChecker": {
+        "num_bullets": {
+          "non_null": 830
+        }
+      },
+      "CapitalWordFrequencyChecker": {
+        "capital_frequency": {
+          "non_null": 191
+        },
+        "capital_relation": {
+          "non_null": 191
+        }
+      },
+      "EndChecker": {
+        "end_phrase": {
+          "non_null": 2481
+        }
+      },
+      "HighlightSectionChecker": {
+        "num_highlights": {
+          "non_null": 1758
+        }
+      },
+      "KeywordFrequencyChecker": {
+        "frequency": {
+          "non_null": 1781
+        },
+        "keyword": {
+          "non_null": 1781
+        },
+        "relation": {
+          "non_null": 1781
+        }
+      },
+      "LetterFrequencyChecker": {
+        "let_frequency": {
+          "non_null": 162
+        },
+        "let_relation": {
+          "non_null": 162
+        },
+        "letter": {
+          "non_null": 162
+        }
+      },
+      "NumberOfSentences": {
+        "num_sentences": {
+          "non_null": 2086
+        },
+        "relation": {
+          "non_null": 2086
+        }
+      },
+      "NumberOfWords": {
+        "num_words": {
+          "non_null": 2833
+        },
+        "relation": {
+          "non_null": 2833
+        }
+      },
+      "ParagraphChecker": {
+        "num_paragraphs": {
+          "non_null": 1602
+        }
+      },
+      "ParagraphFirstWordCheck": {
+        "first_word": {
+          "non_null": 749
+        },
+        "nth_paragraph": {
+          "non_null": 749
+        },
+        "num_paragraphs": {
+          "non_null": 749
+        }
+      },
+      "PlaceholderChecker": {
+        "num_placeholders": {
+          "non_null": 822
+        }
+      },
+      "PostscriptChecker": {
+        "postscript_marker": {
+          "non_null": 218
+        }
+      },
+      "ResponseLanguageChecker": {
+        "language": {
+          "non_null": 144
+        }
+      },
+      "SectionChecker": {
+        "num_sections": {
+          "non_null": 563
+        },
+        "section_spliter": {
+          "non_null": 563
+        }
+      }
+    },
+    "registry_missing_instruction_counts": {},
+    "rows": 4501
+  },
+  "interpretation_limits": [
+    "AST signatures and source branches do not prove runtime parity or actual checker outcomes.",
+    "A response-language code absent from LANGUAGE_CODES is a potential source-level incompatibility; actual Chinese examples are not automatically declared failed.",
+    "LangDetectException returning true is a potential permissive exception path, not evidence that it occurred.",
+    "Missing/None kwargs to a build_description with random.* calls are only potential nondeterminism inputs; no random call was made."
+  ],
+  "model_scored": false,
+  "schema_version": 1,
+  "source_stats": {
+    "code_preflight": {
+      "canonical_sha256": "af9dd7638424e4bb8c759aadf837abaabc43e3f1910684cf47d64c853bb006e6",
+      "path": "/opt/yuformer-build/multi_if_grader_static_profile_v3/code_preflight.json",
+      "sha256": "311efdc2c6812c596d4a64fa47c97da39bfad98e2a16bb78c58b4f584d9a005d",
+      "status_path": "/opt/yuformer-build/multi_if_grader_static_profile_v3/code_preflight_status.json",
+      "status_sha256": "596ccd96520eefe19a8685c545f9aaa01fab9d586db2463684fe5da9d4c97fb5"
+    },
+    "csv": {
+      "bytes_read": 7402992,
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_eval_research_20261209/multi_if/dataset/0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa/multiIF_20241018.csv",
+      "sha256": "6c588af031fe67b17c535b9ba0ccc14a1b9d77b4faf88c294f83aaa5a3000018",
+      "stat_after": {
+        "st_ctime_ns": 1796814815923502481,
+        "st_dev": 186,
+        "st_ino": 2305843011107871421,
+        "st_mtime_ns": 1796814815906564680,
+        "st_size": 7402992
+      },
+      "stat_before": {
+        "st_ctime_ns": 1796814815923502481,
+        "st_dev": 186,
+        "st_ino": 2305843011107871421,
+        "st_mtime_ns": 1796814815906564680,
+        "st_size": 7402992
+      }
+    },
+    "grader_source": {
+      "bytes": 89050,
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_eval_research_20261209/multi_if/code/1cdb53ed18499ad729e0766e5d3099dd5344406f/ifeval.py",
+      "revision": "1cdb53ed18499ad729e0766e5d3099dd5344406f",
+      "sha256": "61a56d4510a0b8cbacc511d50d4707d20ff72e521d02e29a2898dec69a5507b2",
+      "stat_after": {
+        "st_ctime_ns": 1796814820435823707,
+        "st_dev": 186,
+        "st_ino": 2305843011107871984,
+        "st_mtime_ns": 1796814820427719599,
+        "st_size": 89050
+      },
+      "stat_before": {
+        "st_ctime_ns": 1796814820435823707,
+        "st_dev": 186,
+        "st_ino": 2305843011107871984,
+        "st_mtime_ns": 1796814820427719599,
+        "st_size": 89050
+      }
+    }
+  },
+  "split_created": false,
+  "status": "COMPLETE_STATIC_GRADER_ARGUMENT_PROFILE_NOT_RUNTIME_PARITY",
+  "training_allowed": false,
+  "upstream_code_imported_or_executed": false,
+  "v5_and_heldout_read": false
+}
