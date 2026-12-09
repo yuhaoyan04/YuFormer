@@ -1,0 +1,58 @@
+{
+  "checked_at": "2026-12-09T10:45:02.066341+00:00",
+  "child": {
+    "pid": 1318189,
+    "process_start_ticks": 1202285708,
+    "rss_bytes": 12288,
+    "state": "R"
+  },
+  "controller_returncode": 0,
+  "elapsed_seconds": 13.053434323519468,
+  "lingering_owned_descendants": [],
+  "log": "/opt/yuformer-build/ultraif_output_budget_v37_1.log",
+  "log_bytes": 2997,
+  "log_sha256": "1e9c79ffcee1f4dee38dd5ad4fc9ba8743402b52d68e6ae13a276cfd0e4a256d",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 141751521280,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 88991084544,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 71811215360,
+    "under_oom": false,
+    "usage_bytes": 1878188781568,
+    "version": 1
+  },
+  "observed_child_identities": [
+    {
+      "pid": 1318189,
+      "process_start_ticks": 1202285708
+    }
+  ],
+  "required_effective_headroom_bytes": 34359738368,
+  "required_raw_headroom_bytes": 18253611008,
+  "result_json": "/opt/yuformer-build/ultraif_output_budget_v37_1_result.json",
+  "returncode": 0,
+  "sampled_tree_rss_bytes": 20590592,
+  "sampled_tree_rss_max_bytes": 20590592,
+  "schema_version": 1,
+  "scope": "One isolated read-only exact-byte full-stream diagnostic; no sample JSONL, GPU, model, training, source mutation, or retry.",
+  "source_pins": {
+    "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37_1/controller.py": "1d39ea40792e50284f905be771e3cc0370d6159b60c49bcc19abfd8cde05975e",
+    "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37_1/plan.json": "3c1de7a9982ad8fec36ee2e8ce2b65e077ca34ccecdb930a9058f7007e9f0c71",
+    "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37_1/worker.py": "9d129e1aa3b553f237f464bdd9934632253a5c815c3cffde00f09be0b0a66298",
+    "data/raw/posttrain_research_20261209/raw/ultraif_sft_175k/1c14ef537756de2a41ee75a61c34711719f18d74/UltraIF_llama31_8B_generated_sft_175k.jsonl.receipt.json": "f24f9940052de3a11d48dac989f335a1668bcae50b8308e874235842fb6e1b0a",
+    "sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "sft/src/yuformer_sft/ultraif_research.py": "282d701d3f93d5db16e2d8a88428f7df8fd734f7a635867ab3c59dd3a724e501"
+  },
+  "status": "PASS_DIAGNOSTIC_CHILD_EXIT0",
+  "updated_at": "2026-12-09T10:45:15.122044+00:00",
+  "worker_command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37_1/worker.py"
+  ],
+  "worker_tree_rss_limit_bytes": 134217728
+}

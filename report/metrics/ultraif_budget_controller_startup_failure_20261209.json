@@ -1,0 +1,22 @@
+{
+  "attempt": "v37-controller-attempt1-startup-failure",
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/controller.py"
+  ],
+  "controller_source_path": "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/controller_attempt1_failed.py",
+  "controller_source_sha256": "452a4b9aca830b757b308b3c90b9bd7392e225c39f8a8889987d37b4d606c1ad",
+  "plan_path": "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/plan_attempt1_failed.json",
+  "plan_sha256": "c5f22c9f8f7f79c00558e8d129c3c655374fce9a66d3d6a9fd269d1e1f6fddaf",
+  "exit_code": 1,
+  "error_type": "UnboundLocalError",
+  "error": "cannot access local variable source_pins where it is not associated with a value",
+  "tool_traceback": "Traceback (most recent call last):\\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\\n  File \"<frozen runpy>\", line 88, in _run_code\\n  File \"/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/controller.py\", line 237, in <module>\\n    raise SystemExit(main())\\n                     ^^^^^^\\n  File \"/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/controller.py\", line 111, in main\\n    source_pins = source_pins()\\n                  ^^^^^^^^^^\\nUnboundLocalError: cannot access local variable 'source_pins' where it is not associated with a value",
+  "worker_started": false,
+  "guard_checked": false,
+  "source_opened_or_read": false,
+  "log_created": false,
+  "status_marker_created": false,
+  "sample_or_jsonl_outputs_written": false,
+  "classification": "controller_startup_failure_not_a_data_or_quality_result"
+}

@@ -303,7 +303,10 @@ def parse_call_bundle(content: str) -> list[dict[str, Any]] | None:
                     cursor += 1
                     continue
                 expression = text[start:cursor].strip()
-                calls.append(parse_call_expression(expression))
+                parts = _split_top_level(expression)
+                if not parts or any(not part.strip() for part in parts):
+                    raise ValueError("empty function call in bracketed bundle")
+                calls.extend(parse_call_expression(part) for part in parts)
                 cursor += 1
                 break
             cursor += 1
@@ -320,6 +323,23 @@ def _tool_result_names(content: str) -> list[str]:
     values = payload if isinstance(payload, list) else [payload]
     names = [item.get("name") for item in values if isinstance(item, dict) and isinstance(item.get("name"), str)]
     return names if len(names) == len(values) else []
+
+
+def _aggregate_review_reason_code(reason: str) -> str:
+    """Normalize known dynamic validator details for aggregate counts only."""
+    if reason.startswith("unanswered tool calls: "):
+        return "record_unanswered_tool_calls"
+    if reason.startswith("duplicate tool call id: "):
+        return "record_duplicate_tool_call_id"
+    if " appears before pending tool calls are answered: " in reason:
+        return "record_message_before_pending_tool_calls"
+    if re.fullmatch(r"messages\[\d+\]\.tool_call_id is required", reason):
+        return "record_tool_call_id_required"
+    if re.fullmatch(r"messages\[\d+\] references unknown/consumed tool_call_id", reason):
+        return "record_unknown_or_consumed_tool_call_id"
+    if re.match(r"messages\[\d+\]\.role is invalid:", reason):
+        return "record_invalid_message_role"
+    return reason
 
 
 def adapt_row(raw: Any, *, row_index: int, source_row_sha256: str,
@@ -438,7 +458,7 @@ def adapt_row(raw: Any, *, row_index: int, source_row_sha256: str,
             "source_license_url": LICENSE_URL,
             "upstream_split": "not_declared_by_downloaded_row",
             "task": "agentic",
-            "toolace_adapter_version": "toolace-review-adapter-v1",
+            "toolace_adapter_version": "toolace-review-adapter-v2",
             "source_turn_map": turn_map,
             "source_tool_schemas": raw.get("tools", raw.get("functions")),
             "upstream_tool_call_ids_present": source_call_ids_present,
@@ -495,7 +515,8 @@ def convert_asset(input_path: Path, output_path: Path, *, expected_sha256: str =
                 review_rows += int(bool(reasons))
                 issue_rows += len(reasons)
                 for reason in reasons:
-                    issues_count[reason] = issues_count.get(reason, 0) + 1
+                    code = _aggregate_review_reason_code(reason)
+                    issues_count[code] = issues_count.get(code, 0) + 1
             if rows != expected_rows:
                 raise ValueError("complete upstream row count differs from pinned ToolACE source")
             out.flush()
@@ -514,6 +535,8 @@ def convert_asset(input_path: Path, output_path: Path, *, expected_sha256: str =
             "rows": rows,
             "rows_with_review_reasons": review_rows,
             "review_reason_occurrences": issue_rows,
+            "review_reason_counts_schema_version": 1,
+            "review_reason_counts_semantics": "known_dynamic_validator_patterns_normalized_with_literal_fallback",
             "review_reason_counts": dict(sorted(issues_count.items())),
             "source_sha256": actual_sha,
             "source_bytes": after.st_size,
@@ -527,7 +550,8 @@ def convert_asset(input_path: Path, output_path: Path, *, expected_sha256: str =
             "not_established": ["tool_execution_correctness", "simulated_result_truth", "final_answer_correctness", "noncontamination", "license_applicability", "training_release"],
         }
         write_receipt_once(receipt_path, {
-            "receipt_schema_version": 1,
+            "receipt_schema_version": 2,
+            "review_reason_counts_schema_version": 1,
             "status": "ISOLATED_TOOLACE_REVIEW_CANDIDATE_NOT_TRAINING_RELEASE",
             "release_status": "REVIEW_CANDIDATE_NOT_RELEASED",
             "publication_contract": PUBLICATION_CONTRACT,

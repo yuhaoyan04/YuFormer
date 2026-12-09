@@ -159,7 +159,7 @@ def posttrain_metric_links(root: Path) -> str:
     ]
     def timestamp(path):
         value = json.loads(path.read_text())
-        stamp = value.get('sampled_at') or value.get('checked_at') or value.get('updated_at') or ''
+        stamp = value.get('sampled_at') or value.get('checked_at') or value.get('updated_at') or value.get('generated_at') or ''
         # Files named v9/v12 are ordered by actual receipt time, not name text.
         return stamp, path.name
     links = []

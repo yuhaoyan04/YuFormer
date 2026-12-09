@@ -1,0 +1,148 @@
+{
+  "bundle_id": "posttrain_research_20261209_v32",
+  "controller": {
+    "path": "data/posttrain/qualifications/posttrain_research_composed_20261209_v32.json",
+    "returncode": 0,
+    "scope_required": "New data isolated review only",
+    "terminal_status": "PASS_CURRENT_CPU_AND_COMPLETE_RESEARCH_REVIEW_CONVERSIONS_NOT_TRAINING_RELEASE"
+  },
+  "core": {
+    "minimum_actual_passed": 431,
+    "minimum_basis": "Published418 baseline plus3 ToolACE and10 UltraIF test methods; actual count still comes from the bound pytest log.",
+    "path": "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v33.json",
+    "stage": "FULL_CURRENT_SFT_RL_CPU_SUITE",
+    "status": "PASS_CPU_TESTS"
+  },
+  "historical_v31": {
+    "metrics": "report/metrics/posttrain_parallel_integration_20261209_v31.json",
+    "pack_origin": "report/metrics/posttrain_v5_pack_origin_results_20261206_v1.json",
+    "pilot_pack_origins": "report/metrics/posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json",
+    "report": "report/POSTTRAIN_PREPARATION_STATUS_20261209.md"
+  },
+  "native_current": {
+    "must_reference_current_core_receipt": true,
+    "rl": {
+      "path": "data/posttrain/qualifications/native-rl-actor-two-rank-20261209-v5.json",
+      "pytest_basetemp": "/opt/yuformer-posttrain-scratch/parallel-data-next-20261209-v33/full-pytest",
+      "status": "PASS_NATIVE_RL_ACTOR_TWO_RANK_CPU_ONLY"
+    },
+    "sft": {
+      "path": "data/posttrain/qualifications/sft-native-distributed-cpu-20261209-v5.json",
+      "pytest_basetemp": "/opt/yuformer-posttrain-scratch/parallel-data-next-20261209-v33/full-pytest",
+      "status": "PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME"
+    }
+  },
+  "outputs": {
+    "metrics": "report/metrics/posttrain_parallel_integration_20261209_v32.json",
+    "report": "report/POSTTRAIN_PREPARATION_STATUS_20261209_v32.md"
+  },
+  "qualification_attempt_id": "parallel-data-next-20261209-v33",
+  "research_data": {
+    "toolace": {
+      "bytes": 37154735,
+      "conversion_stage": "TOOLACE_V2_STREAMED_REVIEW",
+      "file": "data.json",
+      "license": "Apache-2.0",
+      "output": "data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.jsonl",
+      "receipt": "data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.status.json",
+      "release_status": "REVIEW_CANDIDATE_NOT_RELEASED",
+      "repo": "Team-ACE/ToolACE",
+      "revision": "6bda777c88d21e5a204703c1ee45597a8fa4f734",
+      "sample": "data/posttrain/qualifications/parallel-data-next-20261209-v33/toolace-v2-bounded-shape-audit.json",
+      "sample_stage": "TOOLACE_V2_BOUNDED_SHAPE",
+      "sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e",
+      "source_id": "team_ace_toolace",
+      "status": "ISOLATED_TOOLACE_REVIEW_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    "ultraif": {
+      "bytes": 503664171,
+      "conversion_stage": "ULTRAIF_V1_STREAMED_REVIEW",
+      "file": "UltraIF_llama31_8B_generated_sft_175k.jsonl",
+      "license": "CC-BY-4.0",
+      "output": "data/raw/posttrain_research_20261209/review/ultraif/ultraif-review-v1.jsonl",
+      "receipt": "data/raw/posttrain_research_20261209/review/ultraif/ultraif-review-v1.status.json",
+      "release_status": "REVIEW_CANDIDATE_NOT_RELEASED",
+      "repo": "kkk-an/UltraIF-sft-175k",
+      "revision": "1c14ef537756de2a41ee75a61c34711719f18d74",
+      "sample": "data/posttrain/qualifications/parallel-data-next-20261209-v33/ultraif-v1-bounded-shape-audit.json",
+      "sample_stage": "ULTRAIF_V1_BOUNDED_SHAPE",
+      "sha256": "a79953464e7ccdb8f83ef9b603b87532142f6cbd20c61a4b555c4ce04fe5cc9d",
+      "source_id": "ultraif_sft_175k",
+      "status": "ISOLATED_ULTRAIF_REVIEW_CANDIDATE_NOT_TRAINING_RELEASE"
+    }
+  },
+  "reused_dependencies": {
+    "eos_receipt": "data/posttrain/qualifications/sft-eos-guard-compatibility-20261209-v3.json",
+    "original_rl_auxiliaries": [
+      {
+        "path": "data/posttrain/qualifications/native-online-20261209-v1.json",
+        "status_prefix": "PASS_"
+      },
+      {
+        "path": "data/posttrain/qualifications/durable-online-20261209-v1.json",
+        "status_prefix": "PASS_"
+      },
+      {
+        "path": "data/posttrain/qualifications/zero-infra-recovery-20261209-v1.json",
+        "status_prefix": "PASS_"
+      },
+      {
+        "path": "data/posttrain/qualifications/prefill-reuse-20261209-v1.json",
+        "status_prefix": "MEASURED_"
+      }
+    ],
+    "recheck_receipt": {
+      "path": "data/posttrain/qualifications/rl-eos-dependency-recheck-20261209-v34.json",
+      "status": "VALID_FOUR_ORIGINAL_RL_PROOFS_AND_FRESH_DRIVER_CONTROL_EOS_UNCHANGED"
+    }
+  },
+  "fresh_driver_receipt": {
+    "path": "data/posttrain/qualifications/rl-durable-online-unit-controls-20261209-v3.json",
+    "status": "PASS_DURABLE_DRIVER_CURRENT_CPU_CONTROLS",
+    "passed": 21,
+    "stage": "FRESH_DURABLE_DRIVER_CONTROLS"
+  },
+  "stage_origins": {
+    "v33_failed_controller": {
+      "path": "data/posttrain/qualifications/parallel-data-next-20261209-v33/controller_status.json",
+      "sha256": "dd3df34d8d6981735734e3b393450016d587b244af6815223e05c11b4104c6c8",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE",
+      "stages": ["SMALL_CURRENT_DATA_AST_CONTROLS", "FULL_CURRENT_SFT_RL_CPU_SUITE"]
+    },
+    "v34_sealed_stages": {
+      "path": "data/posttrain/qualifications/parallel-data-recovery-20261209-v34/stage_execution_receipt.json",
+      "status": "PASS_REMAINING_DRIVER_AND_RESEARCH_REVIEW_STAGES",
+      "stages": [
+        "FRESH_DURABLE_DRIVER_CONTROLS",
+        "TOOLACE_V2_STREAMED_REVIEW",
+        "ULTRAIF_V1_STREAMED_REVIEW",
+        "TOOLACE_V2_BOUNDED_SHAPE",
+        "ULTRAIF_V1_BOUNDED_SHAPE"
+      ]
+    }
+  },
+  "prior_failed_attempts": [
+    {
+      "controller_reference_required": false,
+      "path": "data/posttrain/qualifications/parallel-data-next-20261209-v32/controller_status.json",
+      "sha256": "7018134d5e43bc7cd1c3a047216509a255ae3ed6d0efc22c409bea53ea370201",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE"
+    },
+    {
+      "controller_reference_required": true,
+      "path": "data/posttrain/qualifications/parallel-data-next-20261209-v33/controller_status.json",
+      "sha256": "dd3df34d8d6981735734e3b393450016d587b244af6815223e05c11b4104c6c8",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE"
+    }
+  ],
+  "schema_version": 2,
+  "stages": [
+    "SMALL_CURRENT_DATA_AST_CONTROLS",
+    "FULL_CURRENT_SFT_RL_CPU_SUITE",
+    "FRESH_DURABLE_DRIVER_CONTROLS",
+    "TOOLACE_V2_STREAMED_REVIEW",
+    "ULTRAIF_V1_STREAMED_REVIEW",
+    "TOOLACE_V2_BOUNDED_SHAPE",
+    "ULTRAIF_V1_BOUNDED_SHAPE"
+  ]
+}

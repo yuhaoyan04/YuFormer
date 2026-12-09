@@ -1,0 +1,98 @@
+{
+  "adapter_source": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/ultraif_research.py",
+    "sha256": "84ba4dd5e3c4e20dee2f94cc2fd01ade92738662c9b223bbbec90b7e2cc964d2",
+    "version": "ultraif-review-adapter-v2"
+  },
+  "adapter_version": "ultraif-review-adapter-v2",
+  "candidate_policy": {
+    "automatic_rl_reward": "not_emitted",
+    "canonical_alternating_user_first_history_only": true,
+    "diagnostic_packing_status": "requires_explicit_parent_authorization",
+    "final_output_only_masking_claimed": false,
+    "history_target_mask_policy_resolved": false,
+    "noncanonical_rows_in_review_output": false,
+    "status": "review_only_not_released"
+  },
+  "checked_at": "2026-12-09T10:50:53.591215+00:00",
+  "counts": {
+    "quarantine_rows_by_reason": {
+      "E_HISTORY_ROLE_ORDER": 2,
+      "E_HISTORY_VALUE_EMPTY_OR_TYPE": 6,
+      "E_OUTPUT_EMPTY_OR_TYPE": 1
+    },
+    "quarantined_rows": 9,
+    "review_plus_quarantine_equals_source": true,
+    "review_rows": 181138,
+    "source_rows_total": 181147
+  },
+  "data_contract_source": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py",
+    "sha256": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8"
+  },
+  "publication_source": {
+    "contract": "yuformer-cooperative-write-once-flock-v1",
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py",
+    "sha256": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052"
+  },
+  "quarantine_ledger": {
+    "bytes": 5698,
+    "contains_source_content": false,
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/ultraif/attempt-20261209-v37/ultraif-quarantine-v2.jsonl",
+    "publication_method": "replace_fallback",
+    "sha256": "848d67def01489b4321a93e4dee1fff718eda72b11d0d28a70658ecf8b8b3194"
+  },
+  "release_status": "REVIEW_CANDIDATE_NOT_RELEASED",
+  "resource_bounds": {
+    "max_input_bytes": 503664171,
+    "max_quarantine_bytes": 268435456,
+    "max_record_bytes": 1048576,
+    "max_review_output_bytes": 1342177280,
+    "quarantine_ledger_bytes": 5698,
+    "quarantine_rows_written": 9,
+    "review_output_bytes": 1083397819,
+    "review_rows_written": 181138,
+    "source_bytes_read": 503664171,
+    "source_rows_read": 181147
+  },
+  "review_output": {
+    "bytes": 1083397819,
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/ultraif/attempt-20261209-v37/ultraif-review-v2.jsonl",
+    "publication_method": "replace_fallback",
+    "sha256": "106b66b3640f7bb1c63f740c8553c894893719e7406d57581d5bd7bf4f2156d8"
+  },
+  "schema_version": 2,
+  "source": {
+    "bytes": 503664171,
+    "card_claimed_rows_informational_only": 181147,
+    "exact_teacher_checkpoint_or_row_identity": "not_pinned",
+    "file": "UltraIF_llama31_8B_generated_sft_175k.jsonl",
+    "file_commit": "6ccfdbf1a55585e03573587eba171a439444eab1",
+    "full_input_stream_sha256_verified": true,
+    "input_bytes_read": 503664171,
+    "input_read_budget_bytes": 503664171,
+    "license": "CC-BY-4.0",
+    "license_url": "https://huggingface.co/datasets/kkk-an/UltraIF-sft-175k/blob/1c14ef537756de2a41ee75a61c34711719f18d74/README.md",
+    "repo": "kkk-an/UltraIF-sft-175k",
+    "revision": "1c14ef537756de2a41ee75a61c34711719f18d74",
+    "rows_actually_parsed": 181147,
+    "sha256": "a79953464e7ccdb8f83ef9b603b87532142f6cbd20c61a4b555c4ce04fe5cc9d",
+    "source_rows_read": 181147,
+    "stat_after": {
+      "ctime_ns": 1796797462548498114,
+      "device": 186,
+      "inode": 2305843011106230684,
+      "mtime_ns": 1796797459981058141,
+      "size_bytes": 503664171
+    },
+    "stat_before": {
+      "ctime_ns": 1796797462548498114,
+      "device": 186,
+      "inode": 2305843011106230684,
+      "mtime_ns": 1796797459981058141,
+      "size_bytes": 503664171
+    },
+    "teacher_claim_as_published": "Upstream README states the output derives from Llama 3.1 8B Instruct; the exact checkpoint, revision, and per-row teacher identity are not pinned."
+  },
+  "status": "ISOLATED_ULTRAIF_V2_REVIEW_CANDIDATE_NOT_TRAINING_RELEASE"
+}

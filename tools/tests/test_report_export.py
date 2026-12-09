@@ -56,10 +56,17 @@ class ExportTests(unittest.TestCase):
             (root/'report').mkdir(exist_ok=True)
             (root/'report/POSTTRAIN_PREPARATION_STATUS_20261204.md').write_text('historical')
             (root/'report/POSTTRAIN_PREPARATION_STATUS_20261209.md').write_text('current')
+            (root/'report/metrics').mkdir(exist_ok=True)
+            for version, stamp in ((99, '2026-12-09T08:00:00Z'), (100, '2026-12-09T09:00:00Z')):
+                (root/f'report/metrics/posttrain_parallel_integration_20261209_v{version}.json').write_text(
+                    json.dumps({'generated_at': stamp}))
             result = EXPORT.export(root)
             technical = (root/'report/TECHNICAL_REPORT.md').read_text()
             self.assertIn('](POSTTRAIN_PREPARATION_STATUS_20261209.md)', technical)
             self.assertNotIn('](POSTTRAIN_PREPARATION_STATUS_20261204.md)', technical)
+            index = (root/'report/metrics/README.md').read_text()
+            self.assertIn('posttrain_parallel_integration_20261209_v100.json', index)
+            self.assertNotIn('posttrain_parallel_integration_20261209_v99.json', index)
             self.assertEqual(result['validation_rows'], 1)
             snapshot = json.loads((root/'report/metrics/latest_pretrain_status.json').read_text())
             self.assertEqual(snapshot['status'], 'HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION')

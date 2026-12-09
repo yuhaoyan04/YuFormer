@@ -2085,14 +2085,243 @@
         "data/repository_maintenance/parallel-posttrain-20261209-v2-protected-check.json",
         "report/operations_archive/AGENTS_OPERATIONS_BEFORE_PARALLEL_VALIDATION_20261209.md"
       ],
+      "followups": [
+        {
+          "actual_validation": "publisher-v3 actual0; normal staged size/secret/boundary/link auditPASS, freshprotected391PASS, normalcommit/push/mainSHA188ec0dab3ba5ed049ea53b9824d3886bc3ef5ecverified. Originalv2ignored-directoryfailurekept.",
+          "checked_at": "2026-12-09T08:42:21.106068+00:00",
+          "evidence": [
+            "data/health/parallel-posttrain-publication-20261209-v3.json"
+          ]
+        }
+      ],
       "id": "P077",
       "reusable_rule": "发布路径需按最终维护命令真实执行验证。force-stage局部成功不能证明完整链路；证据归档放入正常跟踪目录，保留字节，已完成拷贝用SHA重验而非重复写入。",
       "root_cause": "归档放入明确忽略目录，流程假设先force-stage便可被后续普通add重新遍历；最终发布链未覆盖该目录合同。",
       "stage": "repository_maintenance_staging",
-      "status": "UNIGNORED_ARCHIVE_PATH_NORMAL_ADD_VERIFIED_PUBLICATION_PENDING",
+      "status": "RESOLVED_NORMAL_STAGING_AUDIT_AND_VERIFIED_REMOTE_PUBLICATION",
       "symptom": "publication-v2已通过当前report19/core418/phase7 source和完整391保护检查，维护命令在普通git add遇到.gitignore:58 report/history/，actual1，未运行staged audit/commit/push。此前单独git add -f成功不保证后续普通add支持同一路径。",
       "title": "显式force-stage归档后普通维护add仍被ignored目录阻断",
       "validation": "归档路径正常add已验证；publication-v2保留actual1/子日志，v3远端仍待实际成功。未改活跃PT来源、配置或资产。"
+    },
+    {
+      "action": "只改三处测试读取metadata.source_turn_map，不向生产记录添加重复顶层字段，也不弱化角色/顺序/哈希断言。保留v32实际1/日志/source，准备全新v33目录重验。依赖native collector-v5在无core时实际1退出，无新实验/产物。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-data-next-20261209-v32/controller_status.json",
+        "data/posttrain/qualifications/parallel-data-next-20261209-v32/small_current_data_ast_controls.log",
+        "sft/tests/test_ultraif_research.py"
+      ],
+      "followups": [
+        {
+          "actual_validation": "P078: v33 small44/14subtests andfull431/17 actualPASS; P079: report-v6 actual23 unitcontrolsPASS. Component scopes only; originalfailuresretained and data/reporter final export pending.",
+          "evidence": [
+            "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v33.json",
+            "data/posttrain/qualifications/parallel-report-20261209-v6/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P078",
+      "reusable_rule": "更改规范字段时同步正反例和调用者；编译不能验证dict字段布局。小型真实fixture先于大数据转换，失败应归fixture合同而非凭空归因原始数据坏行。",
+      "root_cause": "UltraIF已按统一canonical envelope把turn map放metadata，fixture三处断言仍沿用旧非规范顶层；生产adapter符合新契约。",
+      "stage": "posttrain_research_data_fixture_contract",
+      "status": "FIX_VERIFIED_ACTUAL_CURRENT_COMPONENT_TESTS_REAL_DATA_EXPORT_PENDING",
+      "symptom": "data-v32 small实际43pass/1fail/14subtests，test_preserves_source_history_order在record[source_turn_map]抛KeyError；未进入完整core和任何新大文件转换。",
+      "title": "规范化metadata迁移后fixture仍访问旧顶层字段",
+      "validation": "修后仅compile，等待v33实际44 small与完整SFT/RL；新原始资产尚未转成当前source合格集。"
+    },
+    {
+      "action": "fixture显式遍历两个已声明lane；不以类型过滤跳过坏lane、不放松生产源绑定。保留v5实际1/日志，准备report-v6实际重跑；新增真实fixture export/不可覆盖及generated_at最新索引检查仍纳入当前测试。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-report-20261209-v5/controller_status.json",
+        "data/posttrain/qualifications/parallel-report-20261209-v5/report_and_maintenance_tests.log",
+        "tools/tests/test_parallel_posttrain_report.py"
+      ],
+      "followups": [
+        {
+          "actual_validation": "P078: v33 small44/14subtests andfull431/17 actualPASS; P079: report-v6 actual23 unitcontrolsPASS. Component scopes only; originalfailuresretained and data/reporter final export pending.",
+          "evidence": [
+            "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v33.json",
+            "data/posttrain/qualifications/parallel-report-20261209-v6/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P079",
+      "reusable_rule": "配置的控制元数据和记录集合要区分；遍历显式契约键，不能把.values默认当同型集合。报告回执按实际发现与运行数量，不从compile或部分pass推整套成功。",
+      "root_cause": "配置对象混有具名sft/rl lane和控制flag，fixture误当同型record映射。生产validator已显式只读取sft/rl。",
+      "stage": "posttrain_report_bundle_fixture",
+      "status": "FIX_VERIFIED_ACTUAL_CURRENT_COMPONENT_TESTS_REAL_DATA_EXPORT_PENDING",
+      "symptom": "report-v5实际20pass/3fail，fixture初始化对native_current所有values赋pytest_basetemp，遇到must_reference_current_core_receipt布尔值TypeError；尚未执行对应bundle验证路径。",
+      "title": "fixture把配置控制布尔值当native记录遍历",
+      "validation": "修后仅compile；不能从20项部分通过签当前报告资格，也不把fixture setup失败算成新真实数据质量结论。"
+    },
+    {
+      "action": "保留v33整体FAIL与core431原时间/源码/日志；v34只重跑21 driver控制，用四份已核RL/model依赖加unit自身42项精确子集，并继续数据转换。单独workflow pins绑定新恢复代码，model source pins保持原core33；composite逐stage绑定原v33与新sealed execution，失败parent不改PASS。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-data-next-20261209-v33/controller_status.json",
+        "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v33.json",
+        "data/posttrain/qualifications/sft-native-distributed-cpu-20261209-v5.json",
+        "data/posttrain/qualifications/native-rl-actor-two-rank-20261209-v5.json",
+        "data/posttrain/qualifications/rl-durable-online-unit-controls-20261209-v2.json"
+      ],
+      "followups": [
+        {
+          "actual_validation": "v34 fresh narrow driver21实际child0/21passed; ToolACE v2完整11300review child0。随后UltraIF source row8105 E_HISTORY_ROLE_ORDER使v34 parentactual1。只关闭过宽driver依赖问题；composite及真实新bundle export未生成，四原RL故障/性能测量未刷新。",
+          "checked_at": "2026-12-09T10:05:39.979644+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/rl-durable-online-unit-controls-20261209-v3.json",
+            "data/posttrain/qualifications/parallel-data-recovery-20261209-v34/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P080",
+      "reusable_rule": "源码覆盖与运行证据按组件记录，区分模型/算法依赖和控制器workflow代码；依赖过宽应通过新精确资格修复，不能删旧失败或放宽hash。复用已通过子阶段必须核源码、真实exit/log/artifact并保留父失败及原测量日期。",
+      "root_cause": "旧driver21回执使用整个集成树pin，而其实际只依赖RL/model/helper。四份真实RL在线/故障/zero-infra/prefill回执自己的source pins全部未变；只有driver-v2的过宽集合不匹配。不能假装旧driver-v2覆盖当前源码，也不能因此废弃已通过且当前源码仍完全匹配的431。",
+      "stage": "posttrain_component_proof_reuse",
+      "status": "NARROW_DRIVER_21_VERIFIED_DATA_RECOVERY_BLOCKED_BY_P081",
+      "symptom": "v33 small44/14subtests、完整SFT/RL431/17subtests85.49s真实通过，后续复用检查因旧driver21回执包含变化的ToolACE module/test两SHA而停止；parentactual1、未进入转换。freshnative-v5已从真实通过子进程提取actual0。",
+      "title": "全树源码pin被误当成RL控制的实际依赖闭包",
+      "validation": "431/17、44/14与fresh双rank native为实际已通过；driver重跑/数据转换/composite/新报告均待实际结果。未重新运行或刷新原SIGKILL/Rust/CPU耗时。"
+    },
+    {
+      "action": "保留v34实际失败、partial与source。候选v2将明确枚举的row schema异常写独立无正文quarantine ledger，合法交替样本保持review；资产SHA/IO/编码/JSON损坏及未知程序异常仍failfast。不改全局canonical validator或现有V5。实现与新source资格待后续实际结果。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-data-recovery-20261209-v34/controller_status.json",
+        "data/raw/posttrain_research_20261209/review/ultraif/ultraif-review-v1.jsonl.partial",
+        "/opt/yuformer-build/diagnose_ultraif_history_failure_20261209_v34.result.json",
+        "/opt/yuformer-build/diagnose_ultraif_history_failure_20261209_v34.status.json"
+      ],
+      "id": "P081",
+      "reusable_rule": "schema前缀探测是候选接口证据，完整流式统计才提供资产覆盖；将可定位的行级模式异常与资产/程序故障区分，隔离账本保留原序号/偏移/字节/哈希及计数守恒。隔离不是语义修复或训练release。",
+      "root_cause": "早期100条schema抽样为human/gpt交替，不代表全资产。只读定位raw source_row8105历史from=[human,human]，offset37313371、1086bytes、SHA8a8e0ae0c923eb9a7982d7db39f3a62824fc3b9550c8bbcd843f9f578bbf1e1e；target-only复现同错误，相邻8104/8106为human,gpt。不得重排/补造上下文。",
+      "stage": "posttrain_research_ultraif_row_schema",
+      "status": "ROOT_CAUSE_CONFIRMED_QUARANTINE_IMPLEMENTATION_PENDING",
+      "symptom": "v34 UltraIF v1转换actualchild1，E_HISTORY_ROLE_ORDER；v1.partial保留65357205bytes，最后完成source_row8104，未生成sealed输出或receipt。ToolACE v2与driver21各自已actual0，不把parent标PASS。",
+      "title": "前缀schema抽样未覆盖UltraIF连续user历史，完整转换中止",
+      "validation": "只读诊断exit0，guard前后准入；raw总读取37317476bytes，未全资产重hash，source/partial stat前后一致。worker current采样peak20357120bytes，procHWM与rusage24444928bytes；128MiB目标通过，采样非连续峰值。候选修复未运行、无全量行数或训练准入结论。"
+    },
+    {
+      "action": "只补fixture的失败时间，增加重新绑定hash后仍缺日期必须拒绝的负例；保留v7实际失败，report-v8另目录当前source实际重验。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-report-20261209-v7/controller_status.json",
+        "data/posttrain/qualifications/parallel-report-20261209-v7/report_and_maintenance_tests.log",
+        "tools/tests/test_parallel_posttrain_report.py"
+      ],
+      "followups": [
+        {
+          "actual_validation": "report-v8 current26 controls actual0, outerexec31516 actual0已取回。真实v32/v35 data export仍待当前数据与native组件，不以fixture export替代真实export。",
+          "checked_at": "2026-12-09T10:10:27.136106+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/parallel-report-20261209-v8/controller_status.json"
+          ]
+        },
+        {
+          "actual_validation": "v9新增fixture再次遗漏UltraIF实际checked_at/读写计数，同时census输出路径绝对/相对与ToolACE raw input布局不符，actual28pass4fail。test-only按真实producer修正；v10/v11各32实际通过，v11 real v37 export亦实际0。旧26不刷新为当前32。",
+          "checked_at": "2026-12-09T10:54:44.240748+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/parallel-report-20261209-v9/controller_status.json",
+            "data/posttrain/qualifications/parallel-report-20261209-v11/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P082",
+      "reusable_rule": "增强来源/日期验证时正例应构造真实合同；负例重新绑定hash以独立覆盖语义守卫，避免只因更早hash检查失败而误以为目标分支受测。",
+      "root_cause": "生产validator显式要求保留failedcontroller原updated_at，真实v33有该字段；composition fixture未提供。不能放松生产日期校验以通过测试。",
+      "stage": "posttrain_report_composition_fixture",
+      "status": "FIX_VERIFIED_32_CURRENT_REPORT_CONTROLS_AND_REAL_V37_EXPORT",
+      "symptom": "report-v7 actual1/23passed2failed，均在读取fixture v33 failedcontroller日期时被拒；真实数据export未启动。",
+      "title": "新增失败回执日期守卫后fixture未构造真实updated_at字段",
+      "validation": "当前仅源码编译通过，等待v8实际终态；无模型或数据源码变化，不刷新431资格或GPU结论。"
+    },
+    {
+      "action": "保留v35真实exit/log/marker；只修fixture为module-local adapter.os独立namespace及adapter.Path fake factory，保留精确读取预算/身份检查断言。不改生产hash守卫，不禁用pytest capture规避。新v36目录重新small/full current资格。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-data-qualified-20261209-v35/controller_status.json",
+        "data/posttrain/qualifications/parallel-data-qualified-20261209-v35/small_current_data_ast_controls.log",
+        "sft/tests/test_ultraif_research.py"
+      ],
+      "followups": [
+        {
+          "actual_validation": "v36 module-local mock隔离修复已真实通过small与完整451/7 CPU suite（87.31s）；没有pytest capture污染。整attempt随后被独立UltraIF output预算拦截，parentactual1保留，不称数据release通过。",
+          "checked_at": "2026-12-09T10:38:20.154901+00:00",
+          "evidence": [
+            "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v36.json",
+            "data/posttrain/qualifications/parallel-data-qualified-20261209-v36/controller_status.json"
+          ]
+        }
+      ],
+      "id": "P083",
+      "reusable_rule": "patch共享标准库对象会污染测试框架与其他调用者；在被测module的名称绑定层注入局部proxy，保持外部os/pathlib真实接口。运行时框架崩溃也须保留真实终态，不从进度点推通过数量。",
+      "root_cause": "adapter.os与解释器其他模块共享同一os module对象，monkeypatch adapter.os.fstat影响pytest自己的捕获描述符；同样不能通过修改共享Path.stat隔离目标path。mock目标名称不是替换共享module成员。",
+      "stage": "posttrain_hash_budget_fixture_isolation",
+      "status": "FIX_VERIFIED_ACTUAL_SMALL_AND_CORE451_DATA_BUDGET_STILL_BLOCKED",
+      "symptom": "v35 small child1/outer1；日志31个进度点后pytest capture teardown在os.fstat(fd6)命中fixture只允许fd991的断言，无有效pytest pass summary。完整suite、native新提取、driver与数据转换均未运行。",
+      "title": "fake-reader测试修改全局os.fstat和Path.stat，污染pytest捕获器",
+      "validation": "原guard准入；v35实际exit1且无当前core/data产物，不把31dots当31passed。修复仍待实际测试；未碰PT或GPU。"
+    },
+    {
+      "action": "guard原raw17GiB/effective32GiB与128MiB任务RSS下dryrun完整503664171B，不写样本；实测181147=181138review+9quarantine。仅输出预算改1.25GiB，新attempt-v37目录写一次，必须实际bytes/SHA精确等于dryrun，不覆盖原partials。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-data-qualified-20261209-v36/controller_status.json",
+        "data/posttrain/qualifications/parallel-data-qualified-20261209-v37/controller_status.json",
+        "/opt/yuformer-build/ultraif_output_budget_v37_1_result.json"
+      ],
+      "id": "P084",
+      "reusable_rule": "JSONL/metadata预算同时取决于source bytes、row count、字段/turn-map固定开销与转义；预先做同serializer精确流式计量并锁定输出SHA，写入另受物理容量上限保护。增预算不放松坏行/资产/IO门禁，也不等同数据质量通过。",
+      "root_cause": "预算按2×source+64MiB估计，没有充分计入181147条记录的共同metadata/turn-map开销。完整只读dryrun实测review1083397819B，比原上限多8960613B；不是OOM、坏JSON、训练不稳定或原始文件身份变化。",
+      "stage": "posttrain_review_serialization_budget",
+      "status": "FIX_VERIFIED_EXACT_FULL_DRYRUN_AND_V37_ACTUAL_BYTES",
+      "symptom": "v36 core451/native/driver/ToolACE均实际通过，UltraIF v2在1074437206B review预算处E_REVIEW_BYTE_CAP退出；保留1074436812B review.partial和5698B quarantine.partial，无成功数据receipt。",
+      "title": "metadata按记录扩张使固定source倍数低估序列化输出预算",
+      "validation": "dryrun child/outer0、source SHA与前后stat不变；current RSS采样/worker VmHWM/rusage各约20.59MB分别报告。v37七stage/outer0，full451/7/94.96s，实际review1083397819B SHA106b66b3640f7bb1c63f740c8553c894893719e7406d57581d5bd7bf4f2156d8；quarantine9/5698B SHA848d67def01489b4321a93e4dee1fff718eda72b11d0d28a70658ecf8b8b3194。"
+    },
+    {
+      "action": "原失败版本/plan在事后按记录SHA复原并存档，startup-failure receipt说明reconstructed原始SHA匹配；新v37_1文件/目录改变量名，真实guard/worker执行。不能把失败计为数据读取或吞吐测量。",
+      "evidence": [
+        "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/attempt1_startup_failure.json",
+        "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37/controller_attempt1_failed.py",
+        "/opt/yuformer-build/ultraif_output_budget_diagnostic_v37_1/controller_status.json"
+      ],
+      "id": "P085",
+      "reusable_rule": "控制器函数名、局部状态映射与序列化字段使用不同名字；编译、函数启动和真实worker执行分别验证。事后恢复源码要明确reconstruction及原记录SHA，不能冒充事前快照。",
+      "root_cause": "函数内赋值使source_pins被解释成局部变量，右侧调用在绑定前发生；语法编译不能发现。",
+      "stage": "posttrain_diagnostic_controller_startup",
+      "status": "FIX_VERIFIED_FRESH_CONTROLLER_ACTUAL_FULL_DRYRUN",
+      "symptom": "首次dryrun controller在source_pins = source_pins()抛UnboundLocalError，未到guard/worker、未读raw、无status/log成功产物。",
+      "title": "诊断controller局部赋值遮蔽同名source_pins函数",
+      "validation": "v37_1 actualchild/outer0、完整503664171B dryrun及before/after source stat验证通过；首次失败单独保留而不overwrite为PASS。"
+    },
+    {
+      "action": "仅补两个manifest toolace_recheck.stage=TOOLACE_V2_EXISTING_REVIEW_RECHECK；不改变真实component验证、日志或数据source。保留v10实际32/realexport1与parentFAIL，新v11重新运行。",
+      "evidence": [
+        "data/posttrain/qualifications/parallel-report-20261209-v10/controller_status.json",
+        "data/posttrain/qualifications/parallel-report-20261209-v10/real_v37_bundle_export.log",
+        "data/posttrain/qualifications/parallel-report-20261209-v11/controller_status.json",
+        "tools/configs/posttrain_iteration_20261209_v37.json"
+      ],
+      "id": "P086",
+      "reusable_rule": "部分stub端到端测试须准确标注覆盖范围；实际run receipt+manifest的metadata集成export是发布门禁。配置漏键不要用默认猜测跳过来源验证，保留失败并补足唯一配置。",
+      "root_cause": "ToolACE helper fixture提供stage，真实v36/v37 manifest遗漏；tiny build/export fixture使用research stub，只证明拼接与dispatcher，没有覆盖真实各producer子合同。",
+      "stage": "posttrain_report_manifest_producer_integration",
+      "status": "FIX_VERIFIED_32_REPORT_CONTROLS_AND_REAL_V37_EXPORT",
+      "symptom": "report-v10 current32 unit通过，但real v37 export实际1，在toolace_recheck[stage] KeyError；无成功report输出，发布被拦。",
+      "title": "helper fixture存在stage但实际报告manifest漏必需stage引用",
+      "validation": "report-v11 current32/real v37export均actualchild0、outer0已取回，成功输出新v37 metrics/markdown；无新GPU/能力资格。"
+    },
+    {
+      "action": "保留v4实际失败与391结果、保持原半天发布器业务门禁不变；独立后训练发布器核当前451/32与真实v37输出/source、重新完整391、同一staged size/secret/boundary/link审计，再核账号/分支/远端旧SHA后正常commit/push/remote verify。不新增PT/GPU轮询。",
+      "evidence": [
+        "data/health/parallel-posttrain-publication-20261209-v4.json",
+        "data/health/parallel-posttrain-publication-20261209-v4-STAGED_AUDIT_COMMIT_PUSH_VERIFY.log",
+        "data/repository_maintenance/parallel-posttrain-20261209-v4-protected-check.json",
+        "tools/maintain_pretrain_repository.py"
+      ],
+      "id": "P087",
+      "reusable_rule": "复用通用校验而不跨业务语义绕过幂等门禁；后训练发布绑定自己的实验与数据证明，保留已发布PT观测身份。共享账户/路径/保护审计可复用，发布事件类型与真实来源必须明确。",
+      "root_cause": "maintain_pretrain_repository主流程限定每次新的半天PT观测只发布一次；当前PT观测已于08时发布。后训练代码/数据的新提交不等于新PT观测，不应伪造review或移除published_reviews绕过。",
+      "stage": "repository_publication_scope",
+      "status": "DEDICATED_POSTTRAIN_PUBLICATION_IN_PROGRESS",
+      "symptom": "publisher-v4完整391实际通过；调用maintain_pretrain_repository在stage/audit/commit/push之前被already published review has new changes拒绝，outer1。",
+      "title": "重复使用半天PT报告发布器处理独立后训练提交被业务门禁拒绝",
+      "validation": "v4 protected391 child0、publication child1且未提交；专门后训练发布链仍待实际结果。"
     }
   ],
   "schema_version": 1

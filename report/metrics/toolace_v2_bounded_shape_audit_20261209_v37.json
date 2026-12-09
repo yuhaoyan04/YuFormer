@@ -1,0 +1,55 @@
+{
+  "status": "SAMPLE_AUDIT_ONLY",
+  "input_name": "toolace-review-v2.jsonl",
+  "sampled_nonblank_records": 1000,
+  "malformed_json_records": 0,
+  "sampled_bytes": 8381935,
+  "sampled_prefix_sha256": "6da939b01a839d2c35b9c2dd16339cb8ed2ad8ecb09599d90cafa6d2c20bfc5b",
+  "sampled_prefix_sha256_is_full_file_sha": false,
+  "limits": {
+    "max_records": 1000,
+    "max_bytes": 10485760
+  },
+  "byte_cap_reached": false,
+  "record_cap_reached": true,
+  "coverage": {
+    "canonical_messages_shape_valid": 942,
+    "complete_tool_cycle_records": 606,
+    "multi_call_tool_records": 464,
+    "records_with_tool_calls": 795,
+    "tool_calls": 1568,
+    "tool_results": 1367
+  },
+  "task_label_record_counts": {
+    "agentic": 1000
+  },
+  "instruction_marker_record_counts": {
+    "format": 28,
+    "length": 9,
+    "lexical": 12,
+    "ordering": 185
+  },
+  "tool_schema_issue_record_counts": {
+    "result_unknown_or_duplicate_call_id": 58,
+    "unanswered_call_interrupted": 39,
+    "unanswered_calls_at_end": 179
+  },
+  "message_shape_issue_record_counts": {
+    "tool_call_id_missing": 58
+  },
+  "metadata_presence": {
+    "records_with_any_task_label": 1000,
+    "records_with_verifier_evidence_field": 0,
+    "records_with_license": 1000,
+    "records_with_sha_revision": 1000
+  },
+  "not_assessed": [
+    "answer_truth",
+    "verifier_validity",
+    "tool_execution_semantics",
+    "benchmark_contamination",
+    "license_applicability",
+    "trainability"
+  ],
+  "content_emitted": false
+}

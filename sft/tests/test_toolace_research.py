@@ -45,6 +45,79 @@ class ToolACEResearchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mismatched delimiter"):
             parse_call_bundle('[lookup(id=[1, 2})]')
 
+    def test_parallel_outer_bundle_supports_nested_literals_and_rejects_partial_calls(self):
+        parallel = parse_call_bundle(
+            '[f(text="comma, equals= bracket ] [", '
+            'nested={"items": ["x,y", {"k": "v=]"}]}) , '
+            'g(payload={"list": [1, 2], "text": "a,b=c"})]'
+        )
+        adjacent = parse_call_bundle(
+            '[f(text="comma, equals= bracket ] [", '
+            'nested={"items": ["x,y", {"k": "v=]"}]})]'
+            '[g(payload={"list": [1, 2], "text": "a,b=c"})]'
+        )
+        self.assertEqual(parallel, adjacent)
+        self.assertEqual([call["name"] for call in parallel], ["f", "g"])
+        self.assertEqual(parallel[0]["arguments"]["nested"]["items"][1]["k"], "v=]")
+        for malformed in (
+            '[first(a=1),]',
+            '[,second(a=2)]',
+            '[first(a=1), second(b=__import__("os"))]',
+            '[first(a=1), second(b=2)] trailing',
+        ):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                parse_call_bundle(malformed)
+        self.assertIsNone(parse_call_bundle('external [first(), second()]'))
+
+    def test_adapter_keeps_same_name_parallel_call_result_pairing_ambiguous(self):
+        raw = {
+            "system": "tool definitions retained here",
+            "conversations": [
+                {"from": "user", "value": "look up two records"},
+                {"from": "assistant", "value": '[Lookup(id=1), Lookup(id=2)]'},
+                {"from": "tool", "value": '[{"name":"Lookup","results":{}}]'},
+                {"from": "assistant", "value": "done"},
+            ],
+        }
+        record, reasons = adapt_row(raw, row_index=5, source_row_sha256="e" * 64)
+        self.assertIn("tool_result_pairing_missing_or_ambiguous", reasons)
+        self.assertIn("unanswered_tool_calls", reasons)
+        self.assertEqual(len(record["messages"][2]["tool_calls"]), 2)
+        self.assertEqual(record["metadata"]["quality"]["decision"], "review")
+
+    def test_review_receipt_uses_stable_aggregate_codes_but_preserves_row_diagnostics(self):
+        raw = {"system": "s", "conversations": [
+            {"from": "user", "value": "lookup twice"},
+            {"from": "assistant", "value": '[Lookup(id=1), Lookup(id=2)]'},
+            {"from": "assistant", "value": "done"},
+        ]}
+        payload = json.dumps([raw], ensure_ascii=False).encode()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source, output = root / "source.json", root / "review.jsonl"
+            source.write_bytes(payload)
+            result = convert_asset(source, output, expected_sha256=hashlib.sha256(payload).hexdigest(),
+                                   expected_bytes=len(payload), expected_rows=1)
+            receipt = json.loads(root.joinpath("review.status.json").read_text(encoding="utf-8"))
+            emitted = json.loads(output.read_text(encoding="utf-8"))
+            reasons = emitted["metadata"]["quality"]["reasons"]
+            counts = result["review_reason_counts"]
+            self.assertTrue(any(reason.startswith("unanswered tool calls: [") for reason in reasons))
+            self.assertTrue(any(" appears before pending tool calls are answered: [" in reason
+                                for reason in reasons))
+            self.assertEqual(counts["record_unanswered_tool_calls"], 1)
+            self.assertEqual(counts["record_message_before_pending_tool_calls"], 1)
+            self.assertEqual(counts["unanswered_tool_calls"], 1)
+            self.assertFalse(any("tace_" in key for key in counts))
+            self.assertEqual(result["review_reason_counts_schema_version"], 1)
+            self.assertEqual(result["review_reason_counts_semantics"],
+                             "known_dynamic_validator_patterns_normalized_with_literal_fallback")
+            self.assertEqual(receipt["receipt_schema_version"], 2)
+            self.assertEqual(receipt["review_reason_counts_schema_version"], 1)
+            self.assertEqual(receipt["release_status"], "REVIEW_CANDIDATE_NOT_RELEASED")
+            self.assertEqual(emitted["metadata"]["quality"]["decision"], "review")
+            self.assertEqual(emitted["metadata"]["toolace_adapter_version"], "toolace-review-adapter-v2")
+
     def test_adapter_preserves_source_trace_and_marks_derived_ids_review_only(self):
         raw = {
             "system": "Functions: [Get Weather(city: string)]",
@@ -156,6 +229,8 @@ class ToolACEResearchTests(unittest.TestCase):
             stored = json.loads(receipt.read_text(encoding="utf-8"))
             self.assertEqual(stored["conversion"], result)
             self.assertEqual(stored["conversion"]["source_sha256"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(stored["receipt_schema_version"], 2)
+            self.assertEqual(stored["review_reason_counts_schema_version"], 1)
             self.assertEqual(stored["conversion"]["output_sha256"], hashlib.sha256(output.read_bytes()).hexdigest())
             self.assertEqual(stored["adapter_source_sha256"], result["adapter_source_sha256"])
             self.assertEqual(stored["release_status"], "REVIEW_CANDIDATE_NOT_RELEASED")

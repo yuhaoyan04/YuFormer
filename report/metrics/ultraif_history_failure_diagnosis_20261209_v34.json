@@ -1,0 +1,295 @@
+{
+  "adapt_row_target_only": {
+    "error_code": "E_HISTORY_ROLE_ORDER",
+    "exception_type": "ValueError",
+    "outcome": "RAISED"
+  },
+  "adjacent_row_shapes_only": [
+    {
+      "history_count": 2,
+      "history_roles": [
+        "human",
+        "gpt"
+      ],
+      "history_turn_shapes": [
+        {
+          "field_count": 2,
+          "fields": [
+            "from",
+            "value"
+          ],
+          "from_type": "string",
+          "value_type": "string"
+        },
+        {
+          "field_count": 2,
+          "fields": [
+            "from",
+            "value"
+          ],
+          "from_type": "string",
+          "value_type": "string"
+        }
+      ],
+      "instruction": {
+        "characters": 28,
+        "type": "string",
+        "utf8_bytes": 28
+      },
+      "json_type": "object",
+      "line_bytes": 1905,
+      "line_sha256": "ec804c2bf9fc7bde77e3d3d1a08a2cc8131f31ef0adab4f0433750b58d5a2f14",
+      "offset_bytes": 37311466,
+      "output": {
+        "characters": 234,
+        "type": "string",
+        "utf8_bytes": 234
+      },
+      "relation": "previous",
+      "source_row": 8104,
+      "top_level_field_types": {
+        "history": "array",
+        "instruction": "string",
+        "output": "string"
+      },
+      "top_level_keys": [
+        "history",
+        "instruction",
+        "output"
+      ]
+    },
+    {
+      "history_count": 2,
+      "history_roles": [
+        "human",
+        "human"
+      ],
+      "history_turn_shapes": [
+        {
+          "field_count": 2,
+          "fields": [
+            "from",
+            "value"
+          ],
+          "from_type": "string",
+          "value_type": "string"
+        },
+        {
+          "field_count": 2,
+          "fields": [
+            "from",
+            "value"
+          ],
+          "from_type": "string",
+          "value_type": "string"
+        }
+      ],
+      "instruction": {
+        "characters": 22,
+        "type": "string",
+        "utf8_bytes": 22
+      },
+      "json_type": "object",
+      "line_bytes": 1086,
+      "line_sha256": "8a8e0ae0c923eb9a7982d7db39f3a62824fc3b9550c8bbcd843f9f578bbf1e1e",
+      "offset_bytes": 37313371,
+      "output": {
+        "characters": 897,
+        "type": "string",
+        "utf8_bytes": 911
+      },
+      "relation": "failed_target",
+      "source_row": 8105,
+      "top_level_field_types": {
+        "history": "array",
+        "instruction": "string",
+        "output": "string"
+      },
+      "top_level_keys": [
+        "history",
+        "instruction",
+        "output"
+      ]
+    },
+    {
+      "history_count": 2,
+      "history_roles": [
+        "human",
+        "gpt"
+      ],
+      "history_turn_shapes": [
+        {
+          "field_count": 2,
+          "fields": [
+            "from",
+            "value"
+          ],
+          "from_type": "string",
+          "value_type": "string"
+        },
+        {
+          "field_count": 2,
+          "fields": [
+            "from",
+            "value"
+          ],
+          "from_type": "string",
+          "value_type": "string"
+        }
+      ],
+      "instruction": {
+        "characters": 203,
+        "type": "string",
+        "utf8_bytes": 203
+      },
+      "json_type": "object",
+      "line_bytes": 3019,
+      "line_sha256": "10202e104d20d924ceecccbc4de15bd82e0babe7017565861bdd3deef222a81c",
+      "offset_bytes": 37314457,
+      "output": {
+        "characters": 1435,
+        "type": "string",
+        "utf8_bytes": 1435
+      },
+      "relation": "next",
+      "source_row": 8106,
+      "top_level_field_types": {
+        "history": "array",
+        "instruction": "string",
+        "output": "string"
+      },
+      "top_level_keys": [
+        "history",
+        "instruction",
+        "output"
+      ]
+    }
+  ],
+  "checked_at": "2026-12-09T09:59:05.448544+00:00",
+  "failed_stage_origin": {
+    "child_pid_identity": {
+      "observed_state": null,
+      "pid": 1300829,
+      "process_start_ticks": 1201879144,
+      "still_same_live_process": false
+    },
+    "command": [
+      "/opt/yuformer-torchtitan/bin/python",
+      "-m",
+      "yuformer_sft.ultraif_research",
+      "--input",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/ultraif_sft_175k/1c14ef537756de2a41ee75a61c34711719f18d74/UltraIF_llama31_8B_generated_sft_175k.jsonl",
+      "--output",
+      "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/ultraif/ultraif-review-v1.jsonl"
+    ],
+    "controller_pid_identity": {
+      "observed_state": null,
+      "pid": 1300775,
+      "process_start_ticks": 1201877858,
+      "still_same_live_process": false
+    },
+    "controller_stat_after": {
+      "ctime_ns": 1796809037928285167,
+      "device": 186,
+      "inode": 2305843011107471748,
+      "mtime_ns": 1796809037919624707,
+      "size_bytes": 26289
+    },
+    "controller_stat_before": {
+      "ctime_ns": 1796809037928285167,
+      "device": 186,
+      "inode": 2305843011107471748,
+      "mtime_ns": 1796809037919624707,
+      "size_bytes": 26289
+    },
+    "controller_status": "FAIL_RECOVERY_PRESERVE_ACTUAL_STAGES_AND_ORIGINAL_CORE",
+    "log_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/parallel-data-recovery-20261209-v34/ultraif_v1_streamed_review.log",
+    "log_sha256_from_controller": "f8ddbab94bbf83620b1290a3b0295ce05aa7bd77b0ef4dc3d0eb7e1288c89746",
+    "returncode": 1,
+    "stage_status": "FAIL_ACTUAL_CHILD_EXIT_NONZERO"
+  },
+  "partial": {
+    "last_completed_output_row": {
+      "completed_output_line_bytes": 5194,
+      "completed_output_line_offset": 65352011,
+      "completed_output_line_sha256": "320515d5235a3a24aeb122e8165298811d7a832a01737207529b63dc6f93a5ea",
+      "partial_stat_after": {
+        "ctime_ns": 1796809037567257366,
+        "device": 186,
+        "inode": 2305843011107471702,
+        "mtime_ns": 1796809037567257366,
+        "size_bytes": 65357205
+      },
+      "partial_stat_before": {
+        "ctime_ns": 1796809037567257366,
+        "device": 186,
+        "inode": 2305843011107471702,
+        "mtime_ns": 1796809037567257366,
+        "size_bytes": 65357205
+      },
+      "source_record_sha256": "ec804c2bf9fc7bde77e3d3d1a08a2cc8131f31ef0adab4f0433750b58d5a2f14",
+      "source_row": 8104,
+      "tail_read_bytes": 2097152,
+      "tail_start_offset": 63260053
+    },
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/ultraif/ultraif-review-v1.jsonl.partial",
+    "stat_after": {
+      "ctime_ns": 1796809037567257366,
+      "device": 186,
+      "inode": 2305843011107471702,
+      "mtime_ns": 1796809037567257366,
+      "size_bytes": 65357205
+    },
+    "stat_before": {
+      "ctime_ns": 1796809037567257366,
+      "device": 186,
+      "inode": 2305843011107471702,
+      "mtime_ns": 1796809037567257366,
+      "size_bytes": 65357205
+    }
+  },
+  "prefix": {
+    "bound_bytes": 503664171,
+    "bytes_hashed": 37314457,
+    "rows_hashed": 8105,
+    "sha256": "f3546f93ae3ce48fad1e267c5737f595975440dd0b82309103a56f269212f257",
+    "target_line_bytes": 1086,
+    "target_line_sha256": "8a8e0ae0c923eb9a7982d7db39f3a62824fc3b9550c8bbcd843f9f578bbf1e1e",
+    "target_offset_bytes": 37313371,
+    "target_row_sha256_matches_partial_next_expected": true,
+    "target_source_row_1based": 8105,
+    "total_source_bytes_read_including_next_neighbor": 37317476
+  },
+  "scope": "No row content emitted. Prefix rows were byte-counted and hashed without JSON parsing; parsed only target and its immediate previous/next source rows. No source or partial outputs were modified.",
+  "source": {
+    "expected_bytes": 503664171,
+    "expected_sha256": "a79953464e7ccdb8f83ef9b603b87532142f6cbd20c61a4b555c4ce04fe5cc9d",
+    "full_asset_rehashed": false,
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/ultraif_sft_175k/1c14ef537756de2a41ee75a61c34711719f18d74/UltraIF_llama31_8B_generated_sft_175k.jsonl",
+    "sidecar_status": "VERIFIED_DOWNLOAD",
+    "stat_after": {
+      "ctime_ns": 1796797462548498114,
+      "device": 186,
+      "inode": 2305843011106230684,
+      "mtime_ns": 1796797459981058141,
+      "size_bytes": 503664171
+    },
+    "stat_before": {
+      "ctime_ns": 1796797462548498114,
+      "device": 186,
+      "inode": 2305843011106230684,
+      "mtime_ns": 1796797459981058141,
+      "size_bytes": 503664171
+    }
+  },
+  "source_adapter": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/ultraif_research.py",
+    "sha256": "07f3ecee42de77e47b54a8501ffcab84596beca6596f691dc9b1574e98f90dce",
+    "source_pins": {
+      "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+      "sft/src/yuformer_sft/ultraif_research.py": "07f3ecee42de77e47b54a8501ffcab84596beca6596f691dc9b1574e98f90dce"
+    }
+  },
+  "status": "DIAGNOSED_READ_ONLY"
+}

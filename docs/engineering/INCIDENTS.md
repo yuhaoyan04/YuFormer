@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 67 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 87 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -73,6 +73,26 @@
 | P065 | cpu_worker_memory_admission | 父准入通过后子进程导入期间余量变化导致审计启动被拒绝 | FIXED_SERIAL_RECOVERY_ACTUAL_ALL_SIX_ORIGIN_AUDITS_AND_THREE_PACK_VARIANTS_COMPLETE_ORIGINAL_FAILURE_RETAINED |
 | P066 | sft_update_geometry | SFT改小global batch后尾部形成完整padding更新却通过配置 | FIXED_CURRENT_CORE369_AND_REAL_CANDIDATE_REPLAY_NO_PRODUCTION_GPU_RELEASE |
 | P067 | sft_actual_lr_and_resume_contract | 短SFT阶段没有显式区分实际末次更新与虚拟末步LR | EXPLICIT_ACTUAL_UPDATE_SFT_POLICY_CURRENT_CORE369_NATIVE_RESUME_VERIFIED |
+| P068 | posttrain_qualification_and_data_publication | 本机fixture未覆盖共享文件系统hardlink不支持 | RESOLVED_COOPERATIVE_PUBLICATION_ACTUAL_WORKSPACE_SCOPE_NOT_MODEL_RELEASE |
+| P069 | posttrain_test_collection | py_compile不能验证参数化decorator顶层名称 | COLLECTION_IMPORT_FIX_VERIFIED_BY_V30_EXECUTION_SEPARATE_RUNTIME_FAILURES_OPEN |
+| P070 | posttrain_verifier_runtime | 新增生产verifier运行路径缺少math导入 | RESOLVED_CURRENT_CPU_VERIFIER_AND_INTEGRATION_SCOPE_NOT_GPU_RELEASE |
+| P071 | sft_native_distributed_objective_harness | 增强双rank诊断误将iterable dataloader当iterator | RESOLVED_CURRENT_TWO_RANK_CPU_OBJECTIVE_OPTIMIZER_DCP_SCOPE_NOT_GPU_RELEASE |
+| P072 | rl_native_durable_prefill_reuse | KV容量接口变更未同步内部共享prefill适配器 | RESOLVED_CURRENT_CPU_REUSE_AND_DURABLE_FAULT_SCOPE_NOT_GPU_RELEASE |
+| P073 | posttrain_bounded_sample_review | sed仅限制输出行数未限制输入读取 | PROTOCOL_VIOLATION_RECORDED_INITIAL_READ_NOT_BOUNDED |
+| P074 | posttrain_cpu_sample_resource_measurement | 受限诊断RLIMIT_AS与ru_maxrss报告矛盾 | UNKNOWN_RESOURCE_ACCOUNTING_CAUSE_NO_RSS_BUDGET_PASS |
+| P075 | posttrain_report_fixture_and_publication | 报告fixture为共用父目录重复mkdir导致测试失败 | RESOLVED_CURRENT_19_REPORT_CONTROLS_AND_REAL_METADATA_EXPORT |
+| P076 | report_export_current_link_scope | 动态报告链接变量定义在调用者而非渲染函数 | RESOLVED_CURRENT_19_REPORT_CONTROLS_AND_REAL_EXPORT_SCOPE |
+| P077 | repository_maintenance_staging | 显式force-stage归档后普通维护add仍被ignored目录阻断 | RESOLVED_NORMAL_STAGING_AUDIT_AND_VERIFIED_REMOTE_PUBLICATION |
+| P078 | posttrain_research_data_fixture_contract | 规范化metadata迁移后fixture仍访问旧顶层字段 | FIX_VERIFIED_ACTUAL_CURRENT_COMPONENT_TESTS_REAL_DATA_EXPORT_PENDING |
+| P079 | posttrain_report_bundle_fixture | fixture把配置控制布尔值当native记录遍历 | FIX_VERIFIED_ACTUAL_CURRENT_COMPONENT_TESTS_REAL_DATA_EXPORT_PENDING |
+| P080 | posttrain_component_proof_reuse | 全树源码pin被误当成RL控制的实际依赖闭包 | NARROW_DRIVER_21_VERIFIED_DATA_RECOVERY_BLOCKED_BY_P081 |
+| P081 | posttrain_research_ultraif_row_schema | 前缀schema抽样未覆盖UltraIF连续user历史，完整转换中止 | ROOT_CAUSE_CONFIRMED_QUARANTINE_IMPLEMENTATION_PENDING |
+| P082 | posttrain_report_composition_fixture | 新增失败回执日期守卫后fixture未构造真实updated_at字段 | FIX_VERIFIED_32_CURRENT_REPORT_CONTROLS_AND_REAL_V37_EXPORT |
+| P083 | posttrain_hash_budget_fixture_isolation | fake-reader测试修改全局os.fstat和Path.stat，污染pytest捕获器 | FIX_VERIFIED_ACTUAL_SMALL_AND_CORE451_DATA_BUDGET_STILL_BLOCKED |
+| P084 | posttrain_review_serialization_budget | metadata按记录扩张使固定source倍数低估序列化输出预算 | FIX_VERIFIED_EXACT_FULL_DRYRUN_AND_V37_ACTUAL_BYTES |
+| P085 | posttrain_diagnostic_controller_startup | 诊断controller局部赋值遮蔽同名source_pins函数 | FIX_VERIFIED_FRESH_CONTROLLER_ACTUAL_FULL_DRYRUN |
+| P086 | posttrain_report_manifest_producer_integration | helper fixture存在stage但实际报告manifest漏必需stage引用 | FIX_VERIFIED_32_REPORT_CONTROLS_AND_REAL_V37_EXPORT |
+| P087 | repository_publication_scope | 重复使用半天PT报告发布器处理独立后训练提交被业务门禁拒绝 | DEDICATED_POSTTRAIN_PUBLICATION_IN_PROGRESS |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -1236,3 +1256,144 @@ P075实际复核：v4当前source19项报告/发布维护控制与真实metadata
 
 复用规则：发布路径需按最终维护命令真实执行验证。force-stage局部成功不能证明完整链路；证据归档放入正常跟踪目录，保留字节，已完成拷贝用SHA重验而非重复写入。
 
+
+## P078 规范化metadata迁移后fixture仍访问旧顶层字段
+
+现象：data-v32 small实际43pass/1fail/14subtests，test_preserves_source_history_order在record[source_turn_map]抛KeyError；未进入完整core和任何新大文件转换。
+
+根因：UltraIF已按统一canonical envelope把turn map放metadata，fixture三处断言仍沿用旧非规范顶层；生产adapter符合新契约。
+
+处置：只改三处测试读取metadata.source_turn_map，不向生产记录添加重复顶层字段，也不弱化角色/顺序/哈希断言。保留v32实际1/日志/source，准备全新v33目录重验。依赖native collector-v5在无core时实际1退出，无新实验/产物。
+
+验证：修后仅compile，等待v33实际44 small与完整SFT/RL；新原始资产尚未转成当前source合格集。
+
+复用规则：更改规范字段时同步正反例和调用者；编译不能验证dict字段布局。小型真实fixture先于大数据转换，失败应归fixture合同而非凭空归因原始数据坏行。
+
+
+## P079 fixture把配置控制布尔值当native记录遍历
+
+现象：report-v5实际20pass/3fail，fixture初始化对native_current所有values赋pytest_basetemp，遇到must_reference_current_core_receipt布尔值TypeError；尚未执行对应bundle验证路径。
+
+根因：配置对象混有具名sft/rl lane和控制flag，fixture误当同型record映射。生产validator已显式只读取sft/rl。
+
+处置：fixture显式遍历两个已声明lane；不以类型过滤跳过坏lane、不放松生产源绑定。保留v5实际1/日志，准备report-v6实际重跑；新增真实fixture export/不可覆盖及generated_at最新索引检查仍纳入当前测试。
+
+验证：修后仅compile；不能从20项部分通过签当前报告资格，也不把fixture setup失败算成新真实数据质量结论。
+
+复用规则：配置的控制元数据和记录集合要区分；遍历显式契约键，不能把.values默认当同型集合。报告回执按实际发现与运行数量，不从compile或部分pass推整套成功。
+
+
+## P080 全树源码pin被误当成RL控制的实际依赖闭包
+
+现象：v33 small44/14subtests、完整SFT/RL431/17subtests85.49s真实通过，后续复用检查因旧driver21回执包含变化的ToolACE module/test两SHA而停止；parentactual1、未进入转换。freshnative-v5已从真实通过子进程提取actual0。
+
+根因：旧driver21回执使用整个集成树pin，而其实际只依赖RL/model/helper。四份真实RL在线/故障/zero-infra/prefill回执自己的source pins全部未变；只有driver-v2的过宽集合不匹配。不能假装旧driver-v2覆盖当前源码，也不能因此废弃已通过且当前源码仍完全匹配的431。
+
+处置：保留v33整体FAIL与core431原时间/源码/日志；v34只重跑21 driver控制，用四份已核RL/model依赖加unit自身42项精确子集，并继续数据转换。单独workflow pins绑定新恢复代码，model source pins保持原core33；composite逐stage绑定原v33与新sealed execution，失败parent不改PASS。
+
+验证：431/17、44/14与fresh双rank native为实际已通过；driver重跑/数据转换/composite/新报告均待实际结果。未重新运行或刷新原SIGKILL/Rust/CPU耗时。
+
+复用规则：源码覆盖与运行证据按组件记录，区分模型/算法依赖和控制器workflow代码；依赖过宽应通过新精确资格修复，不能删旧失败或放宽hash。复用已通过子阶段必须核源码、真实exit/log/artifact并保留父失败及原测量日期。
+
+
+
+P080实际复核：v34 fresh窄依赖driver21真实通过，ToolACE v2完整11,300条review通过；随后UltraIF行级角色异常导致parent actual1（P081）。只关闭driver依赖问题，不称composite或报告export成功，保留四原RL测量日期。
+
+## P081 前缀schema抽样未覆盖UltraIF连续user历史，完整转换中止
+
+现象：v34 UltraIF v1转换actualchild1，E_HISTORY_ROLE_ORDER；v1.partial保留65357205bytes，最后完成source_row8104，未生成sealed输出或receipt。ToolACE v2与driver21各自已actual0，不把parent标PASS。
+
+根因：早期100条schema抽样为human/gpt交替，不代表全资产。只读定位raw source_row8105历史from=[human,human]，offset37313371、1086bytes、SHA8a8e0ae0c923eb9a7982d7db39f3a62824fc3b9550c8bbcd843f9f578bbf1e1e；target-only复现同错误，相邻8104/8106为human,gpt。不得重排/补造上下文。
+
+处置：保留v34实际失败、partial与source。候选v2将明确枚举的row schema异常写独立无正文quarantine ledger，合法交替样本保持review；资产SHA/IO/编码/JSON损坏及未知程序异常仍failfast。不改全局canonical validator或现有V5。实现与新source资格待后续实际结果。
+
+验证：只读诊断exit0，guard前后准入；raw总读取37317476bytes，未全资产重hash，source/partial stat前后一致。worker current采样peak20357120bytes，procHWM与rusage24444928bytes；128MiB目标通过，采样非连续峰值。候选修复未运行、无全量行数或训练准入结论。
+
+复用规则：schema前缀探测是候选接口证据，完整流式统计才提供资产覆盖；将可定位的行级模式异常与资产/程序故障区分，隔离账本保留原序号/偏移/字节/哈希及计数守恒。隔离不是语义修复或训练release。
+
+
+## P082 新增失败回执日期守卫后fixture未构造真实updated_at字段
+
+现象：report-v7 actual1/23passed2failed，均在读取fixture v33 failedcontroller日期时被拒；真实数据export未启动。
+
+根因：生产validator显式要求保留failedcontroller原updated_at，真实v33有该字段；composition fixture未提供。不能放松生产日期校验以通过测试。
+
+处置：只补fixture的失败时间，增加重新绑定hash后仍缺日期必须拒绝的负例；保留v7实际失败，report-v8另目录当前source实际重验。
+
+验证：当前仅源码编译通过，等待v8实际终态；无模型或数据源码变化，不刷新431资格或GPU结论。
+
+复用规则：增强来源/日期验证时正例应构造真实合同；负例重新绑定hash以独立覆盖语义守卫，避免只因更早hash检查失败而误以为目标分支受测。
+
+
+P082实际复核：report-v8当前26项报告/发布维护控制actualchild0、outer0已取回，缺日期负例通过。真实新增数据bundle export仍待完整当前组件。
+
+
+## P083 fake-reader测试修改全局os.fstat和Path.stat，污染pytest捕获器
+
+现象：v35 small child1/outer1；日志31个进度点后pytest capture teardown在os.fstat(fd6)命中fixture只允许fd991的断言，无有效pytest pass summary。完整suite、native新提取、driver与数据转换均未运行。
+
+根因：adapter.os与解释器其他模块共享同一os module对象，monkeypatch adapter.os.fstat影响pytest自己的捕获描述符；同样不能通过修改共享Path.stat隔离目标path。mock目标名称不是替换共享module成员。
+
+处置：保留v35真实exit/log/marker；只修fixture为module-local adapter.os独立namespace及adapter.Path fake factory，保留精确读取预算/身份检查断言。不改生产hash守卫，不禁用pytest capture规避。新v36目录重新small/full current资格。
+
+验证：原guard准入；v35实际exit1且无当前core/data产物，不把31dots当31passed。修复仍待实际测试；未碰PT或GPU。
+
+复用规则：patch共享标准库对象会污染测试框架与其他调用者；在被测module的名称绑定层注入局部proxy，保持外部os/pathlib真实接口。运行时框架崩溃也须保留真实终态，不从进度点推通过数量。
+
+
+P083实际复核：v36 small与完整451/7 CPU suite实际通过，pytest capture不再被fixture污染；随后独立输出预算失败保留parentactual1，不改变本fixture修复已通过的范围。
+
+
+## P084 metadata按记录扩张使固定source倍数低估序列化输出预算
+
+现象：v36 core451/native/driver/ToolACE均实际通过，UltraIF v2在1074437206B review预算处E_REVIEW_BYTE_CAP退出；保留1074436812B review.partial和5698B quarantine.partial，无成功数据receipt。
+
+根因：预算按2×source+64MiB估计，没有充分计入181147条记录的共同metadata/turn-map开销。完整只读dryrun实测review1083397819B，比原上限多8960613B；不是OOM、坏JSON、训练不稳定或原始文件身份变化。
+
+处置：guard原raw17GiB/effective32GiB与128MiB任务RSS下dryrun完整503664171B，不写样本；实测181147=181138review+9quarantine。仅输出预算改1.25GiB，新attempt-v37目录写一次，必须实际bytes/SHA精确等于dryrun，不覆盖原partials。
+
+验证：dryrun child/outer0、source SHA与前后stat不变；current RSS采样/worker VmHWM/rusage各约20.59MB分别报告。v37七stage/outer0，full451/7/94.96s，实际review1083397819B SHA106b66b3640f7bb1c63f740c8553c894893719e7406d57581d5bd7bf4f2156d8；quarantine9/5698B SHA848d67def01489b4321a93e4dee1fff718eda72b11d0d28a70658ecf8b8b3194。
+
+复用规则：JSONL/metadata预算同时取决于source bytes、row count、字段/turn-map固定开销与转义；预先做同serializer精确流式计量并锁定输出SHA，写入另受物理容量上限保护。增预算不放松坏行/资产/IO门禁，也不等同数据质量通过。
+
+
+## P085 诊断controller局部赋值遮蔽同名source_pins函数
+
+现象：首次dryrun controller在source_pins = source_pins()抛UnboundLocalError，未到guard/worker、未读raw、无status/log成功产物。
+
+根因：函数内赋值使source_pins被解释成局部变量，右侧调用在绑定前发生；语法编译不能发现。
+
+处置：原失败版本/plan在事后按记录SHA复原并存档，startup-failure receipt说明reconstructed原始SHA匹配；新v37_1文件/目录改变量名，真实guard/worker执行。不能把失败计为数据读取或吞吐测量。
+
+验证：v37_1 actualchild/outer0、完整503664171B dryrun及before/after source stat验证通过；首次失败单独保留而不overwrite为PASS。
+
+复用规则：控制器函数名、局部状态映射与序列化字段使用不同名字；编译、函数启动和真实worker执行分别验证。事后恢复源码要明确reconstruction及原记录SHA，不能冒充事前快照。
+
+
+## P086 helper fixture存在stage但实际报告manifest漏必需stage引用
+
+现象：report-v10 current32 unit通过，但real v37 export实际1，在toolace_recheck[stage] KeyError；无成功report输出，发布被拦。
+
+根因：ToolACE helper fixture提供stage，真实v36/v37 manifest遗漏；tiny build/export fixture使用research stub，只证明拼接与dispatcher，没有覆盖真实各producer子合同。
+
+处置：仅补两个manifest toolace_recheck.stage=TOOLACE_V2_EXISTING_REVIEW_RECHECK；不改变真实component验证、日志或数据source。保留v10实际32/realexport1与parentFAIL，新v11重新运行。
+
+验证：report-v11 current32/real v37export均actualchild0、outer0已取回，成功输出新v37 metrics/markdown；无新GPU/能力资格。
+
+复用规则：部分stub端到端测试须准确标注覆盖范围；实际run receipt+manifest的metadata集成export是发布门禁。配置漏键不要用默认猜测跳过来源验证，保留失败并补足唯一配置。
+
+
+P082后续：v9四项fixture合同不符actual28/4保留；修正真实producer日期/读写计数、候选root-relative路径与raw source布局后，v11当前32项及真实v37 export actual0。测试fixture通过不能替代真实source与receipt集成。
+
+
+## P087 重复使用半天PT报告发布器处理独立后训练提交被业务门禁拒绝
+
+现象：publisher-v4完整391实际通过；调用maintain_pretrain_repository在stage/audit/commit/push之前被already published review has new changes拒绝，outer1。
+
+根因：maintain_pretrain_repository主流程限定每次新的半天PT观测只发布一次；当前PT观测已于08时发布。后训练代码/数据的新提交不等于新PT观测，不应伪造review或移除published_reviews绕过。
+
+处置：保留v4实际失败与391结果、保持原半天发布器业务门禁不变；独立后训练发布器核当前451/32与真实v37输出/source、重新完整391、同一staged size/secret/boundary/link审计，再核账号/分支/远端旧SHA后正常commit/push/remote verify。不新增PT/GPU轮询。
+
+验证：v4 protected391 child0、publication child1且未提交；专门后训练发布链仍待实际结果。
+
+复用规则：复用通用校验而不跨业务语义绕过幂等门禁；后训练发布绑定自己的实验与数据证明，保留已发布PT观测身份。共享账户/路径/保护审计可复用，发布事件类型与真实来源必须明确。

@@ -1,0 +1,175 @@
+{
+  "attempt_id": "parallel-data-qualified-20261209-v37",
+  "bundle_id": "posttrain_research_20261209_v37",
+  "bundle_type": "fresh_research_review_with_quarantine",
+  "controller": {
+    "path": "data/posttrain/qualifications/parallel-data-qualified-20261209-v37/controller_status.json",
+    "returncode": 0,
+    "scope_required": "New data isolated review only",
+    "terminal_status": "PASS_CURRENT_CPU_AND_RESEARCH_REVIEW_WITH_QUARANTINE_NOT_TRAINING_RELEASE"
+  },
+  "core": {
+    "minimum_actual_passed": 431,
+    "minimum_included_subtests": 0,
+    "path": "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v37.json",
+    "stage": "FULL_CURRENT_SFT_RL_CPU_SUITE",
+    "status": "PASS_CPU_TESTS"
+  },
+  "fresh_driver_receipt": {
+    "passed": 21,
+    "path": "data/posttrain/qualifications/rl-durable-online-unit-controls-20261209-v5.json",
+    "stage": "FRESH_DURABLE_DRIVER_CONTROLS",
+    "status": "PASS_DURABLE_DRIVER_CURRENT_CPU_CONTROLS"
+  },
+  "historical_v31": {
+    "metrics": "report/metrics/posttrain_parallel_integration_20261209_v31.json",
+    "pack_origin": "report/metrics/posttrain_v5_pack_origin_results_20261206_v1.json",
+    "pilot_pack_origins": "report/metrics/posttrain_v5_whole_record_pilot_packs_full_20261206_v1.json",
+    "report": "report/POSTTRAIN_PREPARATION_STATUS_20261209.md"
+  },
+  "native_current": {
+    "must_reference_current_core_receipt": true,
+    "rl": {
+      "path": "data/posttrain/qualifications/native-rl-actor-two-rank-20261209-v7.json",
+      "pytest_basetemp": "/opt/yuformer-posttrain-scratch/parallel-data-qualified-20261209-v37/full-pytest",
+      "status": "PASS_NATIVE_RL_ACTOR_TWO_RANK_CPU_ONLY"
+    },
+    "sft": {
+      "path": "data/posttrain/qualifications/sft-native-distributed-cpu-20261209-v7.json",
+      "pytest_basetemp": "/opt/yuformer-posttrain-scratch/parallel-data-qualified-20261209-v37/full-pytest",
+      "status": "PASS_TWO_RANK_GLOO_DDP_SFT_AND_NATIVE_DCP_CPU_RESUME"
+    }
+  },
+  "outputs": {
+    "attempt_id": "parallel-data-qualified-20261209-v37",
+    "bundle_id": "posttrain_research_20261209_v37",
+    "metrics": "report/metrics/posttrain_parallel_integration_20261209_v37.json",
+    "report": "report/POSTTRAIN_PREPARATION_STATUS_20261209_v37.md"
+  },
+  "prior_failed_attempts": [
+    {
+      "path": "data/posttrain/qualifications/parallel-data-next-20261209-v32/controller_status.json",
+      "sha256": "7018134d5e43bc7cd1c3a047216509a255ae3ed6d0efc22c409bea53ea370201",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE"
+    },
+    {
+      "path": "data/posttrain/qualifications/parallel-data-next-20261209-v33/controller_status.json",
+      "sha256": "dd3df34d8d6981735734e3b393450016d587b244af6815223e05c11b4104c6c8",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE"
+    },
+    {
+      "path": "data/posttrain/qualifications/parallel-data-recovery-20261209-v34/controller_status.json",
+      "sha256": "37322bc98eedbb69c8f02d4d6482afd00c51cd65469ec97a09fab957d8552c7e",
+      "status": "FAIL_RECOVERY_PRESERVE_ACTUAL_STAGES_AND_ORIGINAL_CORE"
+    },
+    {
+      "path": "data/posttrain/qualifications/parallel-data-qualified-20261209-v35/controller_status.json",
+      "sha256": "d98b9c995bb163cfcdfe3f4aceb8f105654c1b14cc3d1fe93397e0498a9d8956",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE"
+    },
+    {
+      "path": "data/posttrain/qualifications/parallel-data-qualified-20261209-v36/controller_status.json",
+      "sha256": "52a03afb7aada4ac55089b0ac761d324dd8ba9b1e024c6e003e94a664c8fb7a7",
+      "status": "FAIL_CURRENT_DATA_ITERATION_PRESERVE_ACTUAL_LOGS_NO_RELEASE"
+    }
+  ],
+  "required_source_pins": [
+    "sft/src/yuformer_sft/toolace_research.py",
+    "sft/src/yuformer_sft/ultraif_research.py",
+    "sft/src/yuformer_sft/data_contract.py",
+    "sft/src/yuformer_sft/publication.py",
+    "sft/tests/test_toolace_research.py",
+    "sft/tests/test_ultraif_research.py",
+    "sft/scripts/audit_instruction_agentic_samples.py",
+    "sft/tests/test_audit_instruction_agentic_samples.py",
+    "rl/backends/torchtitan/yuformer_rl_ext/agentic_masks.py",
+    "rl/tests/test_torchtitan_agentic_masks.py"
+  ],
+  "research_data": {
+    "toolace": {
+      "bytes": 37154735,
+      "conversion_stage": "TOOLACE_V2_STREAMED_REVIEW",
+      "file": "data.json",
+      "license": "Apache-2.0",
+      "output": "data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.jsonl",
+      "receipt": "data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.status.json",
+      "recheck_stage": "TOOLACE_V2_EXISTING_REVIEW_RECHECK",
+      "release_status": "REVIEW_CANDIDATE_NOT_RELEASED",
+      "repo": "Team-ACE/ToolACE",
+      "revision": "6bda777c88d21e5a204703c1ee45597a8fa4f734",
+      "sample": "data/posttrain/qualifications/parallel-data-qualified-20261209-v37/toolace-v2-bounded-shape-audit.json",
+      "sample_stage": "TOOLACE_V2_BOUNDED_SHAPE",
+      "sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e",
+      "source_id": "team_ace_toolace",
+      "status": "ISOLATED_TOOLACE_REVIEW_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    "ultraif": {
+      "bytes": 503664171,
+      "conversion_stage": "ULTRAIF_V2_STREAMED_REVIEW",
+      "file": "UltraIF_llama31_8B_generated_sft_175k.jsonl",
+      "file_commit": "6ccfdbf1a55585e03573587eba171a439444eab1",
+      "license": "CC-BY-4.0",
+      "output": "data/raw/posttrain_research_20261209/review/ultraif/attempt-20261209-v37/ultraif-review-v2.jsonl",
+      "quarantine_output": "data/raw/posttrain_research_20261209/review/ultraif/attempt-20261209-v37/ultraif-quarantine-v2.jsonl",
+      "receipt": "data/raw/posttrain_research_20261209/review/ultraif/attempt-20261209-v37/ultraif-v2.status.json",
+      "release_status": "REVIEW_CANDIDATE_NOT_RELEASED",
+      "repo": "kkk-an/UltraIF-sft-175k",
+      "revision": "1c14ef537756de2a41ee75a61c34711719f18d74",
+      "sample": "data/posttrain/qualifications/parallel-data-qualified-20261209-v37/ultraif-v2-bounded-shape-audit.json",
+      "sample_stage": "ULTRAIF_V2_BOUNDED_SHAPE",
+      "schema_version": 2,
+      "sha256": "a79953464e7ccdb8f83ef9b603b87532142f6cbd20c61a4b555c4ce04fe5cc9d",
+      "source_id": "ultraif_sft_175k",
+      "status": "ISOLATED_ULTRAIF_V2_REVIEW_CANDIDATE_NOT_TRAINING_RELEASE"
+    }
+  },
+  "reused_dependencies": {
+    "eos_receipt": "data/posttrain/qualifications/sft-eos-guard-compatibility-20261209-v3.json",
+    "original_rl_auxiliaries": [
+      {
+        "path": "data/posttrain/qualifications/native-online-20261209-v1.json",
+        "status_prefix": "PASS_"
+      },
+      {
+        "path": "data/posttrain/qualifications/durable-online-20261209-v1.json",
+        "status_prefix": "PASS_"
+      },
+      {
+        "path": "data/posttrain/qualifications/zero-infra-recovery-20261209-v1.json",
+        "status_prefix": "PASS_"
+      },
+      {
+        "path": "data/posttrain/qualifications/prefill-reuse-20261209-v1.json",
+        "status_prefix": "MEASURED_"
+      }
+    ],
+    "recheck_receipt": {
+      "path": "data/posttrain/qualifications/rl-eos-dependency-recheck-20261209-v37.json",
+      "status": "VALID_FOUR_ORIGINAL_RL_PROOFS_AND_FRESH_DRIVER_CONTROL_EOS_UNCHANGED"
+    }
+  },
+  "schema_version": 3,
+  "stages": [
+    "SMALL_CURRENT_DATA_AST_CONTROLS",
+    "FULL_CURRENT_SFT_RL_CPU_SUITE",
+    "FRESH_DURABLE_DRIVER_CONTROLS",
+    "TOOLACE_V2_EXISTING_REVIEW_RECHECK",
+    "ULTRAIF_V2_STREAMED_REVIEW",
+    "TOOLACE_V2_BOUNDED_SHAPE",
+    "ULTRAIF_V2_BOUNDED_SHAPE"
+  ],
+  "toolace_census": {
+    "json_path": "report/metrics/toolace_v2_call_prefix_census_20261209_v2.json",
+    "json_sha256": "72c6138c60843f44d393e1c7b324c0a9129ebbc49b8b18f26bde9560316102f8",
+    "markdown_path": "sft/docs/TOOLACE_V2_CALL_PREFIX_CENSUS_20261209.md",
+    "markdown_sha256": "a1f33c82fdcfda6aef60a3713b8bdc198090c5d691902c9ef04ebb13cd6d3c40",
+    "qualification_count": 0,
+    "schema": "toolace-v2-call-prefix-census-v2"
+  },
+  "toolace_recheck": {
+    "original_controller": "data/posttrain/qualifications/parallel-data-recovery-20261209-v34/controller_status.json",
+    "original_stage": "TOOLACE_V2_STREAMED_REVIEW",
+    "path": "data/posttrain/qualifications/parallel-data-qualified-20261209-v37/toolace-v2-existing-output-recheck.json",
+    "stage": "TOOLACE_V2_EXISTING_REVIEW_RECHECK"
+  }
+}

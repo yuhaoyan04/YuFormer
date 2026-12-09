@@ -1,0 +1,92 @@
+{
+  "checked_at": "2026-12-09T10:50:38.865864+00:00",
+  "execution_kind": "FRESH_CHECKSUM_AND_DEPENDENCY_RECHECK_OF_PRIOR_CONVERSION",
+  "not_established": [
+    "fresh_conversion",
+    "tool_execution_truth",
+    "semantic_quality",
+    "training_release"
+  ],
+  "original_conversion": {
+    "controller_path": "data/posttrain/qualifications/parallel-data-recovery-20261209-v34/controller_status.json",
+    "controller_sha256": "37322bc98eedbb69c8f02d4d6482afd00c51cd65469ec97a09fab957d8552c7e",
+    "controller_status": "FAIL_RECOVERY_PRESERVE_ACTUAL_STAGES_AND_ORIGINAL_CORE",
+    "controller_updated_at": "2026-12-09T09:37:17.910387+00:00",
+    "receipt_path": "data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.status.json",
+    "receipt_sha256": "e48524f437a846536249190cc085246382fa3322ca423c10212f2e65bad76185",
+    "stage": {
+      "child": {
+        "pid": 1300825,
+        "process_start_ticks": 1201878856,
+        "rss_bytes": 12288,
+        "state": "R"
+      },
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "-m",
+        "yuformer_sft.toolace_research",
+        "--input",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/team_ace_toolace/6bda777c88d21e5a204703c1ee45597a8fa4f734/data.json",
+        "--output",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.jsonl"
+      ],
+      "elapsed_seconds": 2.2847845256328583,
+      "lingering_owned_descendants": [],
+      "log": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/qualifications/parallel-data-recovery-20261209-v34/toolace_v2_streamed_review.log",
+      "log_sha256": "ed8c9d6c7be64965ece8f812e77a41466df82526f15b57f405ed0323fe9c2947",
+      "memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 133433188352,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 39560032256,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 22380163072,
+        "under_oom": false,
+        "usage_bytes": 1927619833856,
+        "version": 1
+      },
+      "observed_child_identities": [
+        {
+          "pid": 1300825,
+          "process_start_ticks": 1201878856
+        }
+      ],
+      "returncode": 0,
+      "rss_limit_bytes": 536870912,
+      "sampled_maximum_child_tree_rss_bytes": 21569536,
+      "status": "PASS_ACTUAL_CHILD_EXIT0"
+    },
+    "stage_name": "TOOLACE_V2_STREAMED_REVIEW"
+  },
+  "output": {
+    "bytes": 58782683,
+    "input_read_budget_bytes": 58782683,
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.jsonl",
+    "rows_inherited_from_conversion_receipt": 11300,
+    "sha256": "47780eb8dd89f7c0c99d893164c0f701323cad4060f554fce8e357666468ef26",
+    "stat_after": {
+      "st_ctime_ns": 1796809035466172658,
+      "st_dev": 186,
+      "st_ino": 2305843011107471578,
+      "st_mtime_ns": 1796809035396013033,
+      "st_size": 58782683
+    },
+    "stat_before": {
+      "st_ctime_ns": 1796809035466172658,
+      "st_dev": 186,
+      "st_ino": 2305843011107471578,
+      "st_mtime_ns": 1796809035396013033,
+      "st_size": 58782683
+    }
+  },
+  "recheck_source": {
+    "path": "/opt/yuformer-build/recheck_toolace_v2_20261209_v35.py",
+    "sha256": "54bb320f2f4df0c12c74996f9b3c2916c7ea5d4c9ced10d2cdccc6898d8ebd51"
+  },
+  "source_pins": {
+    "sft/src/yuformer_sft/data_contract.py": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+    "sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "sft/src/yuformer_sft/toolace_research.py": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1"
+  },
+  "status": "PASS_EXISTING_TOOLACE_V2_BYTES_AND_NARROW_DEPS_NOT_FRESH_CONVERSION"
+}
