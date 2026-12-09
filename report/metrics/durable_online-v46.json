@@ -1,0 +1,1073 @@
+{
+  "actual_artifact_sha256": "79910d940e2156b4b6223c695f43bd0feb255a561d4d8fb42f377eab19304873",
+  "actual_integration_stage": {
+    "command": [
+      "/opt/yuformer-torchtitan/bin/python",
+      "tools/qualify_rl_durable_online.py",
+      "--target",
+      "9",
+      "--prefill-compute-reuse",
+      "--out",
+      "/opt/yuformer-posttrain-scratch/rl-postintegration-20261209-v46_1/durable_online"
+    ],
+    "elapsed_seconds": 32.90881520137191,
+    "launcher": {
+      "pid": 1457688,
+      "process_start_ticks": 1205026505,
+      "rss_bytes": 12288,
+      "state": "R"
+    },
+    "launcher_returncode": 0,
+    "log": "/opt/yuformer-posttrain-scratch/rl-postintegration-20261209-v46_1/durable_online.log",
+    "log_sha256": "e017609041402471196111631d11782fe1597ab6f075b684be08a04595e3c95b",
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 316806221824,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 147045539840,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 129865670656,
+      "under_oom": false,
+      "usage_bytes": 1820134326272,
+      "version": 1
+    },
+    "owned_descendant_sample_count": 58,
+    "owned_process_identities": [
+      {
+        "pid": 1457688,
+        "process_start_ticks": 1205026505
+      },
+      {
+        "pid": 1457724,
+        "process_start_ticks": 1205027553
+      },
+      {
+        "pid": 1457733,
+        "process_start_ticks": 1205028080
+      },
+      {
+        "pid": 1457743,
+        "process_start_ticks": 1205028623
+      },
+      {
+        "pid": 1457755,
+        "process_start_ticks": 1205029181
+      }
+    ],
+    "owned_tree_no_children": true,
+    "process_group_id": 1457688,
+    "process_group_no_children": true,
+    "rss_limit_bytes": 4294967296,
+    "sampled_owned_descendant_rss_bytes": 1389608960,
+    "sampled_owned_descendants": [],
+    "sampled_process_group_members": [
+      {
+        "pid": 1457688,
+        "process_start_ticks": 1205026505,
+        "rss_bytes": 0,
+        "state": "R"
+      }
+    ],
+    "sampled_process_group_rss_bytes": 702926848,
+    "source_pin_sha256_after": "978d5a1abba5e7100a47dc14301fbfbc765e5dbb9ac6d843496689697a7b9d91",
+    "source_pin_sha256_before": "978d5a1abba5e7100a47dc14301fbfbc765e5dbb9ac6d843496689697a7b9d91",
+    "source_pins_before_after_equal": true,
+    "started_at": "2026-12-09T18:21:49.952806+00:00",
+    "status": "PASS_ACTUAL_CHILD_EXIT0",
+    "timeout_seconds": 3600
+  },
+  "actual_sigkills": 4,
+  "cases": [
+    {
+      "case": "GRACEFUL_RESTART_AFTER_THREE_DURABLE_UPDATES",
+      "journal": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 9,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 18
+        },
+        "updates": {
+          "COMMITTED": 8
+        },
+        "weight_sha256": "aeb6653b8052f6499d2ca15bc0718b8376031fa215c713d06d918ce9f4047291"
+      },
+      "optimizer_state_exact_match": true,
+      "parameter_max_delta": 0.0,
+      "policy_version": 9,
+      "sampler_and_update_counters_exact_match": true,
+      "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+      "zero_variance_groups_including_bootstrap": 2
+    },
+    {
+      "base_actor_sha256_equal": true,
+      "case": "FRESH_RUN_DIFFERENT_UNUSED_PYTHON_NUMPY_RNG_CONTAINER",
+      "explicit_sampling_seed": 20261205,
+      "journal": {
+        "ack_epoch": 1,
+        "epoch": 1,
+        "filesystem": "overlay",
+        "policy_version": 9,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 18
+        },
+        "updates": {
+          "COMMITTED": 8
+        },
+        "weight_sha256": "aeb6653b8052f6499d2ca15bc0718b8376031fa215c713d06d918ce9f4047291"
+      },
+      "journal_run_sha256_differs": true,
+      "optimizer_state_exact_match": true,
+      "parameter_max_delta": 0.0,
+      "policy_version": 9,
+      "sampler_and_update_counters_exact_match": true,
+      "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+      "zero_variance_groups_including_bootstrap": 2
+    },
+    {
+      "actual_own_child_sigkill": {
+        "boundary": "RESULT_COMMITTED",
+        "checkpoint_pointer": {
+          "checkpoint": "checkpoints/base",
+          "checkpoint_marker_sha256": "ad40bf310b808e71c07870c711f98cbf144bfee1e4fb4b0941dcea5d86e97173",
+          "rollout_binding": null
+        },
+        "journal": {
+          "ack_epoch": 2,
+          "epoch": 2,
+          "filesystem": "overlay",
+          "policy_version": 1,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "LEASED": 1,
+            "READY": 1
+          },
+          "updates": {},
+          "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+        },
+        "pid": 1457724,
+        "policy_version_in_memory": 1,
+        "process_start_ticks": 1205027553,
+        "returncode": -9
+      },
+      "case": "RESULT_COMMITTED",
+      "journal": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 9,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 18
+        },
+        "updates": {
+          "COMMITTED": 8
+        },
+        "weight_sha256": "aeb6653b8052f6499d2ca15bc0718b8376031fa215c713d06d918ce9f4047291"
+      },
+      "optimizer_state_exact_match": true,
+      "parameter_max_delta": 0.0,
+      "policy_version": 9,
+      "resume_updates_executed": 8,
+      "sampler_and_update_counters_exact_match": true,
+      "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+      "zero_variance_groups_including_bootstrap": 2
+    },
+    {
+      "actual_own_child_sigkill": {
+        "boundary": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
+        "checkpoint_pointer": {
+          "checkpoint": "checkpoints/base",
+          "checkpoint_marker_sha256": "ad40bf310b808e71c07870c711f98cbf144bfee1e4fb4b0941dcea5d86e97173",
+          "rollout_binding": null
+        },
+        "journal": {
+          "ack_epoch": 2,
+          "epoch": 2,
+          "filesystem": "overlay",
+          "policy_version": 1,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "UPDATING": 2
+          },
+          "updates": {
+            "PREPARED": 1
+          },
+          "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+        },
+        "pid": 1457733,
+        "policy_version_in_memory": 2,
+        "process_start_ticks": 1205028080,
+        "returncode": -9
+      },
+      "case": "OPTIMIZER_UPDATED_BEFORE_CHECKPOINT",
+      "journal": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 9,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 18
+        },
+        "updates": {
+          "COMMITTED": 8
+        },
+        "weight_sha256": "aeb6653b8052f6499d2ca15bc0718b8376031fa215c713d06d918ce9f4047291"
+      },
+      "optimizer_state_exact_match": true,
+      "parameter_max_delta": 0.0,
+      "policy_version": 9,
+      "resume_updates_executed": 8,
+      "sampler_and_update_counters_exact_match": true,
+      "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+      "zero_variance_groups_including_bootstrap": 2
+    },
+    {
+      "actual_own_child_sigkill": {
+        "boundary": "COMPLETE_CHECKPOINT_BEFORE_POINTER",
+        "checkpoint_pointer": {
+          "checkpoint": "checkpoints/base",
+          "checkpoint_marker_sha256": "ad40bf310b808e71c07870c711f98cbf144bfee1e4fb4b0941dcea5d86e97173",
+          "rollout_binding": null
+        },
+        "journal": {
+          "ack_epoch": 2,
+          "epoch": 2,
+          "filesystem": "overlay",
+          "policy_version": 1,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "UPDATING": 2
+          },
+          "updates": {
+            "PREPARED": 1
+          },
+          "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+        },
+        "pid": 1457743,
+        "policy_version_in_memory": 2,
+        "process_start_ticks": 1205028623,
+        "returncode": -9
+      },
+      "case": "COMPLETE_CHECKPOINT_BEFORE_POINTER",
+      "journal": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 9,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 18
+        },
+        "updates": {
+          "COMMITTED": 8
+        },
+        "weight_sha256": "aeb6653b8052f6499d2ca15bc0718b8376031fa215c713d06d918ce9f4047291"
+      },
+      "optimizer_state_exact_match": true,
+      "parameter_max_delta": 0.0,
+      "policy_version": 9,
+      "resume_updates_executed": 8,
+      "sampler_and_update_counters_exact_match": true,
+      "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+      "zero_variance_groups_including_bootstrap": 2
+    },
+    {
+      "actual_own_child_sigkill": {
+        "boundary": "POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT",
+        "checkpoint_pointer": {
+          "checkpoint": "checkpoints/update-2-7438fc2da26c4b66af2e4d200bfa3c7a",
+          "checkpoint_marker_sha256": "0a575bfe50508c7c077f2f13097a4e9890df99f4678b0ac6579547b28569216a",
+          "rollout_binding": {
+            "policy_version_after": 2,
+            "policy_version_before": 1,
+            "run_sha256": "18282bca0d2c28a3e6b5ec6b8237d8e53ee338332ef2420b878f6b7e75db602f",
+            "tasks": {
+              "1f9e5f0691cc280645d7720d4a77b05529b2afb1605dacd442d000f1b53f4896": "e90950173aab66ad0bb2a273915013f0e619fdd9cb4d8d8eda663dbd41c6a11b",
+              "e823a2058242ef61ca6a299841a28be804a9abe6c206edf626966ea5e47eec5f": "da365837ef401f2ab5952f6217175112ad556d4ce5bef8e9f0961aa2327f817f"
+            },
+            "update_id": "1e39e4eba6e62fad1432c06f77497e088f6a6ecbe8e90964ada771b674fdbc2e",
+            "weight_sha256_before": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+          }
+        },
+        "journal": {
+          "ack_epoch": 2,
+          "epoch": 2,
+          "filesystem": "overlay",
+          "policy_version": 1,
+          "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+          "sqlite_version": "3.53.1",
+          "tasks": {
+            "UPDATING": 2
+          },
+          "updates": {
+            "PREPARED": 1
+          },
+          "weight_sha256": "6ea81f6d58285807817fba889e518929a4a6cb48b10c04f7f7f290bada96551d"
+        },
+        "pid": 1457755,
+        "policy_version_in_memory": 2,
+        "process_start_ticks": 1205029181,
+        "returncode": -9
+      },
+      "case": "POINTER_PUBLISHED_BEFORE_JOURNAL_COMMIT",
+      "journal": {
+        "ack_epoch": 3,
+        "epoch": 3,
+        "filesystem": "overlay",
+        "policy_version": 9,
+        "scope": "Local bounded strict-lag0 delivery and checkpoint-coupled journal; actor restore must precede abort. Not GPU/native DCP or complete in-flight RL recovery qualification.",
+        "sqlite_version": "3.53.1",
+        "tasks": {
+          "DONE": 18
+        },
+        "updates": {
+          "COMMITTED": 8
+        },
+        "weight_sha256": "aeb6653b8052f6499d2ca15bc0718b8376031fa215c713d06d918ce9f4047291"
+      },
+      "optimizer_state_exact_match": true,
+      "parameter_max_delta": 0.0,
+      "policy_version": 9,
+      "resume_updates_executed": 7,
+      "sampler_and_update_counters_exact_match": true,
+      "task_seed_rng_mode": "STATELESS_TASK_SEED_V1_NATIVE_WORKER_GENERATORS_DORMANT",
+      "zero_variance_groups_including_bootstrap": 2
+    }
+  ],
+  "checked_at": "2026-12-09T18:22:22.132614+00:00",
+  "control_trace": [
+    {
+      "checkpoint": "checkpoints/update-2-6697973b3caa4aee98f48be16f87c95e",
+      "durable_tasks_consumed": 2,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.001207955490352343,
+      "loss": 0.04347944810336665,
+      "mean_importance_ratio": 1.0000000621961511,
+      "policy_version": 2,
+      "preclip_gradient_norm": 1.260823130607605,
+      "prompt_ids": [
+        "0+2",
+        "0+3"
+      ],
+      "response_tokens": 46,
+      "reward": 0.3125,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "0+2": 0.5217391304347826,
+          "0+3": 0.4782608695652174
+        },
+        "accepted_action_tokens": 46,
+        "accepted_budget_exhausted_rollouts": 15,
+        "accepted_eos_terminated_rollouts": 1,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 15,
+        "by_prompt": {
+          "0+2": {
+            "accepted_action_token_weight": 0.5217391304347826,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "0+3": {
+            "accepted_action_token_weight": 0.4782608695652174,
+            "accepted_action_tokens": 22,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 22,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 1,
+        "raw_groups": 2,
+        "raw_response_tokens": 46,
+        "raw_rollouts": 16,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 0,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 0
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 0
+    },
+    {
+      "checkpoint": "checkpoints/update-3-205ddfb891b94678927c8e0450eefa11",
+      "durable_tasks_consumed": 2,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0016876129022343677,
+      "loss": 0.05629425337339969,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 3,
+      "preclip_gradient_norm": 1.1779310703277588,
+      "prompt_ids": [
+        "1+0",
+        "1+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.25,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "1+0": 0.5106382978723404,
+          "1+1": 0.48936170212765956
+        },
+        "accepted_action_tokens": 47,
+        "accepted_budget_exhausted_rollouts": 15,
+        "accepted_eos_terminated_rollouts": 1,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 15,
+        "by_prompt": {
+          "1+0": {
+            "accepted_action_token_weight": 0.5106382978723404,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "1+1": {
+            "accepted_action_token_weight": 0.48936170212765956,
+            "accepted_action_tokens": 23,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 23,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 1,
+        "raw_groups": 2,
+        "raw_response_tokens": 47,
+        "raw_rollouts": 16,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 0,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 0
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 0
+    },
+    {
+      "checkpoint": "checkpoints/update-4-cddc8ba3b6c94a43b35bcefb1b2f58a5",
+      "durable_tasks_consumed": 2,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.005452489014714956,
+      "loss": 5.443890813694452e-06,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 4,
+      "preclip_gradient_norm": 1.2449133396148682,
+      "prompt_ids": [
+        "1+2",
+        "1+3"
+      ],
+      "response_tokens": 48,
+      "reward": 0.1875,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "1+2": 0.5,
+          "1+3": 0.5
+        },
+        "accepted_action_tokens": 48,
+        "accepted_budget_exhausted_rollouts": 16,
+        "accepted_eos_terminated_rollouts": 0,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 16,
+        "by_prompt": {
+          "1+2": {
+            "accepted_action_token_weight": 0.5,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "1+3": {
+            "accepted_action_token_weight": 0.5,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 0,
+        "raw_groups": 2,
+        "raw_response_tokens": 48,
+        "raw_rollouts": 16,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 0,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 0
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 0
+    },
+    {
+      "checkpoint": "checkpoints/update-5-f579ba2ebfc14c5498f7ee8a3d435e2c",
+      "durable_tasks_consumed": 2,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.0037194491596892476,
+      "loss": 3.7190814055065857e-06,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 5,
+      "preclip_gradient_norm": 1.3303141593933105,
+      "prompt_ids": [
+        "2+0",
+        "2+1"
+      ],
+      "response_tokens": 48,
+      "reward": 0.3125,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "2+0": 0.5,
+          "2+1": 0.5
+        },
+        "accepted_action_tokens": 48,
+        "accepted_budget_exhausted_rollouts": 16,
+        "accepted_eos_terminated_rollouts": 0,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 16,
+        "by_prompt": {
+          "2+0": {
+            "accepted_action_token_weight": 0.5,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "2+1": {
+            "accepted_action_token_weight": 0.5,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 0,
+        "raw_groups": 2,
+        "raw_response_tokens": 48,
+        "raw_rollouts": 16,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 0,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 0
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 0
+    },
+    {
+      "checkpoint": "checkpoints/update-6-9c56631c675449f3b07519fd0159066a",
+      "durable_tasks_consumed": 3,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.007562776819426328,
+      "loss": -0.008034272317556624,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 6,
+      "preclip_gradient_norm": 1.3680821657180786,
+      "prompt_ids": [
+        "2+2",
+        "3+0"
+      ],
+      "response_tokens": 47,
+      "reward": 0.125,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "2+2": 0.48936170212765956,
+          "2+3": 0.0,
+          "3+0": 0.5106382978723404
+        },
+        "accepted_action_tokens": 47,
+        "accepted_budget_exhausted_rollouts": 15,
+        "accepted_eos_terminated_rollouts": 1,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 23,
+        "by_prompt": {
+          "2+2": {
+            "accepted_action_token_weight": 0.48936170212765956,
+            "accepted_action_tokens": 23,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 23,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "2+3": {
+            "accepted_action_token_weight": 0.0,
+            "accepted_action_tokens": 0,
+            "accepted_budget_exhausted_rollouts": 0,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 0,
+            "accepted_rollouts": 0,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 1,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 1
+          },
+          "3+0": {
+            "accepted_action_token_weight": 0.5106382978723404,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 1,
+        "raw_groups": 3,
+        "raw_response_tokens": 71,
+        "raw_rollouts": 24,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 1,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 1
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 1
+    },
+    {
+      "checkpoint": "checkpoints/update-7-8c3d7e657d92442687fe990e829a3d83",
+      "durable_tasks_consumed": 2,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.009915245737394562,
+      "loss": -0.016423299746510685,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 7,
+      "preclip_gradient_norm": 1.7926570177078247,
+      "prompt_ids": [
+        "3+2",
+        "3+1"
+      ],
+      "response_tokens": 46,
+      "reward": 0.1875,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "3+1": 0.4782608695652174,
+          "3+2": 0.5217391304347826
+        },
+        "accepted_action_tokens": 46,
+        "accepted_budget_exhausted_rollouts": 15,
+        "accepted_eos_terminated_rollouts": 1,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 15,
+        "by_prompt": {
+          "3+1": {
+            "accepted_action_token_weight": 0.4782608695652174,
+            "accepted_action_tokens": 22,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 22,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "3+2": {
+            "accepted_action_token_weight": 0.5217391304347826,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 1,
+        "raw_groups": 2,
+        "raw_response_tokens": 46,
+        "raw_rollouts": 16,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 0,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 0
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 0
+    },
+    {
+      "checkpoint": "checkpoints/update-8-d1dd4027d1b44a70a732c5de1901fa11",
+      "durable_tasks_consumed": 3,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.012729103211313486,
+      "loss": 0.04981697350740433,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 8,
+      "preclip_gradient_norm": 1.2005219459533691,
+      "prompt_ids": [
+        "0+0",
+        "0+2"
+      ],
+      "response_tokens": 46,
+      "reward": 0.4375,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "0+0": 0.5,
+          "0+2": 0.5,
+          "3+3": 0.0
+        },
+        "accepted_action_tokens": 46,
+        "accepted_budget_exhausted_rollouts": 14,
+        "accepted_eos_terminated_rollouts": 2,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 22,
+        "by_prompt": {
+          "0+0": {
+            "accepted_action_token_weight": 0.5,
+            "accepted_action_tokens": 23,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 23,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "0+2": {
+            "accepted_action_token_weight": 0.5,
+            "accepted_action_tokens": 23,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 23,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "3+3": {
+            "accepted_action_token_weight": 0.0,
+            "accepted_action_tokens": 0,
+            "accepted_budget_exhausted_rollouts": 0,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 0,
+            "accepted_rollouts": 0,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 1,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 1
+          }
+        },
+        "eos_terminated_rollouts": 2,
+        "raw_groups": 3,
+        "raw_response_tokens": 70,
+        "raw_rollouts": 24,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 1,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 1
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 1
+    },
+    {
+      "checkpoint": "checkpoints/update-9-9db38a8674804c68a036cc45d3e523b1",
+      "durable_tasks_consumed": 2,
+      "fresh_behavior_logprob_max_delta": 4.76837158203125e-07,
+      "groups": 2,
+      "kl_estimate": 0.014179851344608245,
+      "loss": -0.016466628363482318,
+      "mean_importance_ratio": 1.0,
+      "policy_version": 9,
+      "preclip_gradient_norm": 1.23615562915802,
+      "prompt_ids": [
+        "1+0",
+        "0+1"
+      ],
+      "response_tokens": 47,
+      "reward": 0.4375,
+      "sampling_distribution": {
+        "accepted_action_token_weight_by_prompt": {
+          "0+1": 0.48936170212765956,
+          "1+0": 0.5106382978723404
+        },
+        "accepted_action_tokens": 47,
+        "accepted_budget_exhausted_rollouts": 15,
+        "accepted_eos_terminated_rollouts": 1,
+        "accepted_groups": 2,
+        "accepted_rollouts": 16,
+        "budget_exhausted_rollouts": 15,
+        "by_prompt": {
+          "0+1": {
+            "accepted_action_token_weight": 0.48936170212765956,
+            "accepted_action_tokens": 23,
+            "accepted_budget_exhausted_rollouts": 7,
+            "accepted_eos_terminated_rollouts": 1,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 7,
+            "eos_terminated_rollouts": 1,
+            "raw_groups": 1,
+            "raw_response_tokens": 23,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          },
+          "1+0": {
+            "accepted_action_token_weight": 0.5106382978723404,
+            "accepted_action_tokens": 24,
+            "accepted_budget_exhausted_rollouts": 8,
+            "accepted_eos_terminated_rollouts": 0,
+            "accepted_groups": 1,
+            "accepted_rollouts": 8,
+            "budget_exhausted_rollouts": 8,
+            "eos_terminated_rollouts": 0,
+            "raw_groups": 1,
+            "raw_response_tokens": 24,
+            "raw_rollouts": 8,
+            "zero_variance_groups": 0,
+            "zero_variance_low_variance_groups": 0,
+            "zero_variance_other_constant_groups": 0,
+            "zero_variance_reward_one_groups": 0,
+            "zero_variance_reward_zero_groups": 0
+          }
+        },
+        "eos_terminated_rollouts": 1,
+        "raw_groups": 2,
+        "raw_response_tokens": 47,
+        "raw_rollouts": 16,
+        "reward_bucket_contract": "numeric reward values only; zero/one buckets do not assert task correctness",
+        "weighting_contract": "accepted single-response action-token mean; prompt weight is accepted action tokens divided by total accepted action tokens",
+        "zero_variance_groups": 0,
+        "zero_variance_low_variance_groups": 0,
+        "zero_variance_other_constant_groups": 0,
+        "zero_variance_reward_one_groups": 0,
+        "zero_variance_reward_zero_groups": 0
+      },
+      "status": "OPTIMIZER_UPDATED",
+      "zero_variance_groups": 0
+    }
+  ],
+  "durable_optimizer_updates_per_case": 8,
+  "elapsed_seconds": 30.623037431389093,
+  "explicit_sampling_seed": 20261205,
+  "final_policy_version": 9,
+  "fresh_run_container_independence_verified": true,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 316807225344,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 146776408064,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 129596538880,
+    "under_oom": false,
+    "usage_bytes": 1820403458048,
+    "version": 1
+  },
+  "prefill_compute_reuse": true,
+  "scope": "Real tiny native cached CPU online groups, bounded dynamic resampling, actual GRPO/Adam and checkpoint-coupled consumption over eight consecutive updates. Deterministic task seeds, single-host local SQLite and strict lag0 waves. Not GPU/FSDP/DCP/RPC/multi-node/power-loss, nonzero lag, long-duration load or capability qualification.",
+  "source_pins": {
+    "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
+    "model/src/yuformer_model/attention.py": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+    "model/src/yuformer_model/config.py": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+    "model/src/yuformer_model/layers.py": "e30b21c2dc85f1b6d86f0617e375020a548b3f1ae09dbc10d10ae2186f70cb3f",
+    "model/src/yuformer_model/model.py": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220",
+    "model/src/yuformer_model/transformer.py": "4d8e13f988dddfabf9903a029fd2e60686e5f072040334dd64c1883a62f38b10",
+    "rl/experiments/group_prefill_reuse_v1.py": "1d861ff8b9b05f4fadbac29d0b900c10629770485df0c9258f62db8861546d42",
+    "rl/scripts/durable_cpu_online.py": "617628fb9cf4fb4cf016feef2e62ebbe4761b75e7fd6f98a45ecf198aeb7b7f3",
+    "rl/scripts/qualify_cpu_online_recovery.py": "23a171659aeadc3d7f30730b3ce1e0fca10f62e7351561f382fc20909b43a7dd",
+    "rl/src/yuformer_rl/__init__.py": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+    "rl/src/yuformer_rl/cached_policy.py": "5230aa29f691f00ab8643916630ed803abce9d9680e5874c505209674495adc1",
+    "rl/src/yuformer_rl/diagnostics.py": "b121747148de825b5aaf0ab65b8fc0c68d8ceadd5e50d23950b2851c161ff988",
+    "rl/src/yuformer_rl/durable_rollouts.py": "dd18ad8ed02c49af1e4f4fa9f253604a8ebf1e2bbd696bc5a5b8c924830af79f",
+    "rl/src/yuformer_rl/objectives.py": "5d767b918f9270ecefcfa828cd0225eb00457683b212a4029058f93543b149b1",
+    "rl/src/yuformer_rl/online_checkpoint.py": "808e13b362af9a3d974180a3b8fa4a75c30312d10b06c8e45718d4729dd9988f",
+    "rl/src/yuformer_rl/online_training.py": "538ca47829767925f3ef6995d9881912c966f4a2ebad8f17ed0a53b4f0d822aa",
+    "rl/src/yuformer_rl/policy_queue.py": "d9fc84e143bc88d4f525c94c96479ff52667997539fa5c31648796bd995a17e8",
+    "rl/src/yuformer_rl/python_sandbox.py": "4cabe8073041bb548ad4f440bec4d6829795209169f1154f74375b2773709dfb",
+    "rl/src/yuformer_rl/verifiers.py": "08bd711c07e3af8ec9226f67c0eedb7c3351eb839d93bd0991ecf2dfb278f4bd",
+    "tools/qualify_rl_durable_online.py": "780e1f24cc22829938fd079238706121854b7461ded2b6611d38e2ccec1cdeef"
+  },
+  "source_requalification_scope": "Fresh current-source CPU measurement; no GPU, full-size convergence or capability qualification.",
+  "status": "PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE"
+}

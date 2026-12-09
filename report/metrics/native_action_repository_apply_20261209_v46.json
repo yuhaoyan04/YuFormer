@@ -1,0 +1,45 @@
+{
+  "started_at": "2026-12-09T17:37:28.874860+00:00",
+  "status": "APPLIED_EXACT_SEVEN_QUALIFIED_MODULE_BYTES_REQUALIFICATION_PENDING",
+  "patches": [
+    {
+      "path": "/opt/yuformer-build/native_action_runtime_v5_production.patch",
+      "sha256": "3584acad1bb59913fb3c60266990d830ddcc7baf25688b00cbf7c0b0bb520c40",
+      "applied": true
+    },
+    {
+      "path": "/opt/yuformer-build/rl_trainer_cpu_method_canary_v4/seam_v2_candidate.patch",
+      "sha256": "4d417d0a0b1b12070f03a0a073f4e16f5f5fdb7d1c4d217de37482abf00a8041",
+      "applied": true
+    },
+    {
+      "path": "/opt/yuformer-build/rl_trainer_cpu_method_canary_v4/combined_seam_v2_to_v4.patch",
+      "sha256": "eb2e50837067fce33091f41c1722ee89853ac3b1d90359db683b04314d09560e",
+      "applied": true
+    },
+    {
+      "path": "/opt/yuformer-build/rl_trainer_v5_repo_regression_tests_v2/candidate.patch",
+      "sha256": "948ee4d0e5f1d6f53c3c5715f67fbff0aa3d842ad9ee35456203cfcca990af5a",
+      "applied": true
+    }
+  ],
+  "first_byte_gate_failure": {
+    "module": "native_distributed_update.py",
+    "applied_sha256": "0d1c3613e1877ee7258ea628e00155275de7f8fcb8a9180ba295486e34b68fac",
+    "expected_sha256": "58843788e7a2a17d9e4989e5315c3af69bc3b66cf7458e573c30f9216e5e4569",
+    "fixed_by_exact_qualified_source_copy": true
+  },
+  "production_patch_derivation": "/opt/yuformer-build/native_action_runtime_v5_production_v2_derivation.json",
+  "production_patch_sha256": "573217da804fd4363ea16246941eab4c18b000fbc9b27c1915ea815deb048148",
+  "module_pins": {
+    "rl/backends/torchtitan/yuformer_rl_ext/actor.py": "69fd55aad9c61abc0c5796110c27792e849e257750fa80181ebfc56b009e37df",
+    "rl/backends/torchtitan/yuformer_rl_ext/actor_input_validation.py": "e21e9805ee5eed52ae7b210639cbec4f23a2e083f72e487d66c91199461040f9",
+    "rl/backends/torchtitan/yuformer_rl_ext/config.py": "48c8ca96a222aa40db3341afa8d190437e2375d61c8293a955db6454006d5fc2",
+    "rl/backends/torchtitan/yuformer_rl_ext/model_registry.py": "e7b0be03f36d0dfba289c12a4cf87ae44f45c7d25bcb2538cdde9bc4a65b5c96",
+    "rl/backends/torchtitan/yuformer_rl_ext/native_distributed_update.py": "58843788e7a2a17d9e4989e5315c3af69bc3b66cf7458e573c30f9216e5e4569",
+    "rl/backends/torchtitan/yuformer_rl_ext/native_runtime.py": "69a3731024850a693926e6b0913c899e52a392481e82102f7ac644fb14abbc0d",
+    "rl/backends/torchtitan/yuformer_rl_ext/trainer.py": "0e3cf4a421d72562472d26d7f0fb93e8ae5dfc25b76285a07432001b8dd08969"
+  },
+  "production_package_init_unchanged": true,
+  "completed_at": "2026-12-09T17:38:52.054515+00:00"
+}

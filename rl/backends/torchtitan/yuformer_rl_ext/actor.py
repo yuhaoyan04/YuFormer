@@ -14,6 +14,7 @@ from torch.utils.checkpoint import checkpoint
 
 from yuformer_ext.model import YuFormerTitanModel
 from yuformer_rl.objectives import clipped_policy_loss
+from yuformer_rl_ext.actor_input_validation import validate_actor_inputs
 
 
 def shifted_actions(tokens, token_keep, response_tokens):
@@ -62,22 +63,9 @@ class RLTitanActor(YuFormerTitanModel):
         super().__init__(config)
 
     def forward(self, input_ids, *, next_token_ids, response_mask, attention_mask):
-        if input_ids.ndim != 2 or not input_ids.numel() or input_ids.dtype != torch.long:
-            raise ValueError('input_ids require nonempty int64 [batch, sequence]')
-        if any(t.shape != input_ids.shape or t.device != input_ids.device
-               for t in (next_token_ids, response_mask, attention_mask)):
-            raise ValueError('scoring tensors must share input shape/device')
-        if next_token_ids.dtype != torch.long or response_mask.dtype != torch.bool or attention_mask.dtype != torch.bool:
-            raise ValueError('targets must be int64 and masks must be bool')
-        if (not attention_mask[:, 0].all() or (response_mask & ~attention_mask).any()
-                or (attention_mask[:, 1:] & ~attention_mask[:, :-1]).any()):
-            raise ValueError('scoring requires right-padded nonempty inputs and visible response predictors')
-        vocab = self.model_config.vocab_size
-        if (input_ids < 0).any() or (input_ids >= vocab).any():
-            raise ValueError('input token outside vocabulary')
-        scored = next_token_ids[response_mask]
-        if (scored < 0).any() or (scored >= vocab).any():
-            raise ValueError('scored target outside vocabulary')
+        validate_actor_inputs(input_ids, next_token_ids=next_token_ids,
+                              response_mask=response_mask, attention_mask=attention_mask,
+                              vocab_size=self.model_config.vocab_size)
         hidden = super().forward(input_ids, attention_mask=attention_mask).flatten(0, 1)
         targets = torch.where(response_mask, next_token_ids, 0).flatten()
 
@@ -148,3 +136,4 @@ def global_token_denominator(local_tokens, *, gradient_reduction, process_group=
     if not math.isfinite(divisor):
         raise ValueError('nonfinite global token divisor')
     return divisor, total
+

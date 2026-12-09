@@ -1,0 +1,68 @@
+{
+  "fixture_cases": [
+    "scheduler_optimizer_object_identity_rejection",
+    "success_and_serial_global_objective",
+    "collective_should_log_mismatch_refusal_before_forward",
+    "replicated_global_action_counter_and_scalar_dcp_roundtrip",
+    "checkpoint_identity_and_loader_cursor_restore",
+    "bad_source_identity",
+    "none_item_collective_rejection",
+    "partial_fetch_exhaustion",
+    "unanimous_early_exhaustion_terminal_and_no_reuse",
+    "global_zero_terminal_noop_and_no_reuse",
+    "rank0_staging_failure_collective_preoptimizer_fence_and_no_reuse"
+  ],
+  "global_action_tokens": 18,
+  "global_action_tokens_seen_durable": 18,
+  "limitations": [
+    "manual RLActionTrainer attrs; no actual Trainer.__init__",
+    "DDP test factory substitutes for from_trainer; native CPU DDP update is real",
+    "MetricSink captures real seam values; not TT MetricsProcessor constructor/log",
+    "scalar-only torch.distributed.checkpoint roundtrip; not TT CheckpointManager or full model/optimizer DCP",
+    "no inherited train loop, FSDP, GPU, durable policy commit, or rollout source"
+  ],
+  "local_action_tokens_by_rank": [
+    14,
+    4
+  ],
+  "local_input_positions": 36,
+  "optimizer_baseline_snapshot": "inner torch.optim state_dict; avoids GuardedOptimizers.state_dict virtual step",
+  "positive_metric_clip_norm": 1.8815643787384033,
+  "positive_metric_loss": -0.24810151590241325,
+  "positive_parameter_max_delta": 0.0,
+  "positive_pre_step_lr_metrics": {
+    "lr/AdamW/0": 0.001,
+    "lr/AdamW/1": 0.001
+  },
+  "rank": 0,
+  "runtime_module_sha256": "69a3731024850a693926e6b0913c899e52a392481e82102f7ac644fb14abbc0d",
+  "runtime_overlay_v5": "fc0296b53e24c3f465e906016517dc9678d025c710fba28aa223314066db8932",
+  "scalar_dcp_file_count": 3,
+  "scalar_dcp_total_bytes": 8908,
+  "seam_base_patch_v2": "4d417d0a0b1b12070f03a0a073f4e16f5f5fdb7d1c4d217de37482abf00a8041",
+  "seam_counter_delta_patch": "a6d5942c57002ffa206ea7f7784e03d63ab3f6ada4ef986b3ddcb1d2e4a0e1a2",
+  "status": "PASS_METHOD_ONLY_CPU_DDP_SCALAR_DCP_NOT_FULL_TORCHTITAN_CHECKPOINT",
+  "v5_adam_scheduler_clock_bindings": [
+    {
+      "all_steps": [],
+      "epoch": 0,
+      "initialized_parameters": 0
+    },
+    {
+      "epoch": 1,
+      "initialized_parameters": 20,
+      "step_values_equal_epoch": true
+    },
+    {
+      "epoch": 1,
+      "initialized_parameters": 20,
+      "step_values_equal_epoch": true
+    },
+    {
+      "epoch": 1,
+      "initialized_parameters": 20,
+      "step_values_equal_epoch": true
+    }
+  ],
+  "world_size": 2
+}

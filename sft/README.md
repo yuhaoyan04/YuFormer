@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-09：当前SFT/RL完整CPU套件418项/3subtests通过；双rank×2micro全局目标、preclip梯度、实际optimizer/LR与native DCP下一更新对照均已执行。旧369/54和旧pack来源回执保留原source/日期，EOS0窄桥不等于重新编码。ToolACE/UltraIF已隔离下载，ToolACE11300条仍为review；正式GPU/能力、最终recipe与完整PT交接仍待完成。详见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
+> 2026-12-09：当前完整 SFT/RL CPU 套件 489 项/14 subtests 通过（214 source pins）。ToolACE 11,300 行身份重建完成但仍为 review；xLAM 60,000 行仅完成外层结构扫描。正式 GPU、数据 release、能力及完整 PT/context 交接仍待完成。详见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
 
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、

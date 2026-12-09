@@ -1,0 +1,119 @@
+{
+  "actual_exec_outer_exit_code": 0,
+  "all_other_fields_exactly_equal": true,
+  "artifacts": {
+    "comparison_receipt": {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/attempt-corrected-v3/toolace-review-corrected-v3-comparison.json",
+      "sha256": "f69d6ea71b22d5eb6bf6dd5b4e674a17ec2e4b9bf8e4c18e864440359b8851c9"
+    },
+    "conversion_log": {
+      "bytes": 351,
+      "path": "/opt/yuformer-build/toolace_corrected_identity_v3_2/attempt_v1/conversion.log",
+      "sha256": "87e495ca4df5e59ccec9d2886d75df6a4583baad336cfdfe255d03f311e773c8"
+    },
+    "conversion_receipt": {
+      "bytes": 2275,
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/attempt-corrected-v3/toolace-review-corrected-v3.status.json",
+      "sha256": "8bf6ef760eaa05c591355d7b40a0b4b9b07bad483584df962a82d82cba128287"
+    },
+    "corrected_review": {
+      "bytes": 58782683,
+      "conversion_receipt_sha256": "8bf6ef760eaa05c591355d7b40a0b4b9b07bad483584df962a82d82cba128287",
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/attempt-corrected-v3/toolace-review-corrected-v3.jsonl",
+      "sha256": "e6b8a23b99ca94015fba8a32dff9203d01c313989261ca7b5b82e3886f53ee15"
+    },
+    "identity_index": {
+      "bytes": 6938624,
+      "content_policy": "identifiers_and_hashes_only_no_source_text",
+      "delta_rows": 565,
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/attempt-corrected-v3/toolace-review-corrected-v3-identity.sqlite",
+      "publication_method": "replace_fallback",
+      "rows": 11300,
+      "sha256": "79cbdc0bc267b069c2d53337b7ab2efa32afaa2534d51edd5ff42933f1a699a3"
+    },
+    "old_review": {
+      "bytes": 58782683,
+      "expected_receipt_sha256": "e48524f437a846536249190cc085246382fa3322ca423c10212f2e65bad76185",
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.jsonl",
+      "sha256": "47780eb8dd89f7c0c99d893164c0f701323cad4060f554fce8e357666468ef26"
+    },
+    "source": {
+      "bytes_per_pass": 37154735,
+      "identity_stable": true,
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/team_ace_toolace/6bda777c88d21e5a204703c1ee45597a8fa4f734/data.json",
+      "sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e"
+    },
+    "supersession_receipt": {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/attempt-corrected-v3/toolace-review-v2-superseded-by-corrected-v3.json",
+      "sha256": "96c66c23d7b9b1c285ee3a2e57e240854fd2e6c2a722c730a30b3ca3cb7a7f3f"
+    }
+  },
+  "byte_ledger": {
+    "identity_index_hash_pass": {
+      "bytes": 6938624,
+      "sha256": "79cbdc0bc267b069c2d53337b7ab2efa32afaa2534d51edd5ff42933f1a699a3"
+    },
+    "new_output_hash_pass": {
+      "bytes": 58782683,
+      "sha256": "e6b8a23b99ca94015fba8a32dff9203d01c313989261ca7b5b82e3886f53ee15"
+    },
+    "new_review_comparison_read": {
+      "bytes": 58782683,
+      "sha256": "e6b8a23b99ca94015fba8a32dff9203d01c313989261ca7b5b82e3886f53ee15"
+    },
+    "old_combined_shadow_db_read_bytes": 0,
+    "old_review_comparison_read": {
+      "bytes": 58782683,
+      "sha256": "47780eb8dd89f7c0c99d893164c0f701323cad4060f554fce8e357666468ef26"
+    },
+    "raw_source_converter_reads": {
+      "bytes": 111464205,
+      "passes": 3,
+      "source_bytes_per_pass": 37154735
+    }
+  },
+  "changed_sample_id_count": 565,
+  "changed_source_record_sha256_count": 565,
+  "child": {
+    "lingering_children": [],
+    "pid": 1444301,
+    "start_ticks": 1204782631
+  },
+  "controller_returncode": 0,
+  "controller_status": "PASS_CORRECTED_REVIEW_AND_IDENTITY_OVERLAY_REVIEW_ONLY",
+  "conversion_cli_returncode": 0,
+  "projection_difference_count_excluding_sample_id_and_metadata_source_record_sha256": 0,
+  "release": {
+    "meaning": "review candidate only; tool execution correctness, observation truth, final answer correctness, and contamination clearance remain unestablished",
+    "training_release": false
+  },
+  "resources": {
+    "child_rusage_maxrss_kib": 23696,
+    "memory_admission": {
+      "admitted": true,
+      "clean_inactive_file_bytes": 315429036032,
+      "conservative_reclaim_credit_bytes": 17179869184,
+      "effective_headroom_bytes": 147876130816,
+      "limit_bytes": 1949999996928,
+      "raw_headroom_bytes": 130696261632,
+      "under_oom": false,
+      "usage_bytes": 1819303735296,
+      "version": 1
+    },
+    "rss_sample_count": 26,
+    "sampled_child_vmhwm_max_bytes": null,
+    "sampled_tree_rss_max_bytes": 43675648
+  },
+  "rows_compared": 11300,
+  "schema_version": 1,
+  "source_pins_unchanged": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/team_ace_toolace/6bda777c88d21e5a204703c1ee45597a8fa4f734/data.json.receipt.json": "1ec5670156feb8137e387465b26ba8e7f5cec374b5ecc407d2164ccfb07a599a",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/toolace/toolace-review-v2.status.json": "e48524f437a846536249190cc085246382fa3322ca423c10212f2e65bad76185",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/toolace_research.py": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5",
+    "/opt/yuformer-build/toolace_corrected_identity_v3_2/controller.py": "90499cee359a25be1344cbafc8a527d92f27c972fd8546e71f506c682284fd35",
+    "/opt/yuformer-build/toolace_corrected_identity_v3_2/plan.json": "08760f191bd0923aef852fe14d89dd2a3d92b90a962a42e8e5973c73bf825ef1"
+  },
+  "status": "ACTUAL_TOOLACE_CORRECTED_V3_REVIEW_ONLY_RESULT",
+  "tool_session_id": 76619
+}

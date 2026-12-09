@@ -154,3 +154,13 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 流式解析的decoded object、原始行范围、record SHA分别对账；buffer compaction后的pos/start必须同步，单行或首行通过不能覆盖后续行。一次有界共享输入可让旧/新解析器与独立byte oracle对比，按真实source读次数计账；源身份修复会使派生ID与索引过期，旧资产保为隔离历史，不重标PASS。见[P106](INCIDENTS.md#p106-json跨块压缩后行起点未同步导致来源哈希截短)。
 
 样本审核预算应约束实际发出的相同序列化字节；完整解析成功不证明内容已送达审阅模型，更不证明语义正确。transport失败、未保存的outer exit_code分别保留UNREVIEWED/unknown；不凭源码或status补造工具层退出证据，也不为修报告重复读取大源。辅助入口用真实temp IO/CLI验证，防止只编译后在大流末端才NameError。见P107–P108。
+
+## 2026-12-09 接线、来源与监督器规则
+
+- fresh child 在 import 前绑定正确 HF_HOME，安全保存异常类型/status/errno，不输出凭据；下载、发布和独立资产复核分别记录，不因后续恢复追认旧成功。
+- 使用真实执行解释器确认 pytest/import；同名 package attribute 可能使 dotted import 绑定函数，用 importlib 获得真正 module。静态 compile/lint、fixture、方法体与实际 constructor/GPU 资格分开。
+- optimizer container state_dict 可能虚拟初始化并推进 Adam 时钟；需要纯观察时检查底层状态，不能把副作用 snapshot 当 baseline。NaN 用位级快照比对，先验证 fixture 真正进入目标分支。
+- DCP 普通同名 scalar 持久化复制的全局计数；本地量用显式 shard/key，先做不相等 rank 反例。方法体 scalar DCP 不代表完整模型恢复。
+- git apply --check 只证明 patch 可应用；clean-base apply 后逐文件 SHA 必须等于实测源码，并保持生产 __init__ 与 staging bootstrap 的边界。
+- PGID 无法覆盖 setsid/重挂父后代；按 PID/start ticks 跟踪拥有的完整进程树，处理新 session、新生子孙及 TERM/KILL，记录实际采样数量。资源采样是离散证据，不能包装成连续 peak。
+- 大模型 online head 与 durable head 分开；异步 checkpoint 的实际完成距离才决定回退预算，保存间隔不是恢复点保证。权重安装 ACK 必须绑定 incarnation/revision/SHA。

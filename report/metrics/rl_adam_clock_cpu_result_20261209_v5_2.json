@@ -1,0 +1,443 @@
+{
+  "ranks": [
+    {
+      "fractional_adam_step_refused_pre_forward": {
+        "adam_steps": "malformed",
+        "case": "fractional_adam_step_tensor",
+        "forward_calls": 0,
+        "rank": 0,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 0,
+        "state_unchanged_after_refusal": true
+      },
+      "global_zero_exact_noop": true,
+      "immutable_runtime_contract": true,
+      "live_adam_clock_mismatch_refused_pre_forward": true,
+      "mean": {
+        "adam_steps": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "global_tokens": 18,
+        "parameter_max_delta": 0.0,
+        "preclip_gradient_max_delta": 0.0,
+        "preclip_norm": 1.8815642653066893,
+        "serial_preclip_norm": 1.8815642653066893
+      },
+      "missing_adam_state_after_epoch_advance_refused_pre_forward": {
+        "adam_steps": [],
+        "case": "missing_adam_state_after_scheduler_advance",
+        "forward_calls": 0,
+        "rank": 0,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 1,
+        "state_unchanged_after_refusal": true
+      },
+      "model_yaml_bounds_checked_preimport": true,
+      "nonfinite_adam_step_refused_pre_forward": {
+        "adam_steps": "malformed",
+        "case": "nonfinite_adam_step_tensor",
+        "forward_calls": 0,
+        "rank": 0,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 0,
+        "state_unchanged_after_refusal": true
+      },
+      "oversized_ffn_yaml_rejected_preimport": true,
+      "partial_hook_install_terminal_refusal": true,
+      "phase_hook_presence_contract_mismatch_refused": true,
+      "pre_optimizer_fence_state_snapshot_equal": true,
+      "pre_optimizer_fence_step_diagnostics": {
+        "adam_state_empty_after": true,
+        "adam_state_empty_before": true,
+        "adam_steps_after": [],
+        "adam_steps_before": [],
+        "observed_steps_equal_scheduler_epoch_after": true,
+        "observed_steps_equal_scheduler_epoch_before": true,
+        "scheduler_epoch_after": 0,
+        "scheduler_epoch_before": 0
+      },
+      "production_from_trainer": "not constructed or qualified",
+      "public_runtime_constructor_refused": true,
+      "rank": 0,
+      "rank0_pre_optimizer_hook_failure_fenced": true,
+      "rank_local_input_refusal": true,
+      "rank_local_live_snapshot_failure_refusal": true,
+      "rank_local_objective_binding_refusal": true,
+      "rank_local_positive_lp_refusals": true,
+      "ratio_overflow_refused_before_backward_terminal_actor": true,
+      "runtime_contract_mismatch_refusal": true,
+      "runtime_objects": "actual RLTitanActor, GuardedOptimizers, SFT scheduler; CPU DDP qualification adapters",
+      "source_identities": {
+        "actor": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/actor.py",
+          "sha256": "69fd55aad9c61abc0c5796110c27792e849e257750fa80181ebfc56b009e37df"
+        },
+        "agentic_masks": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/agentic_masks.py",
+          "sha256": "3b60483cc96ad0961f9450825a0b0abf458bf48839886300cd09987f0c8adff7"
+        },
+        "core": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/native_distributed_update.py",
+          "sha256": "58843788e7a2a17d9e4989e5315c3af69bc3b66cf7458e573c30f9216e5e4569"
+        },
+        "model_adapter": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/model.py",
+          "sha256": "89ff67e34fc5bd9f89568ec2ea23bbd748d493cd82b6920b14e051cf9a22d83d"
+        },
+        "model_attention": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/attention.py",
+          "sha256": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6"
+        },
+        "model_config": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/config.py",
+          "sha256": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219"
+        },
+        "model_core": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/model.py",
+          "sha256": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220"
+        },
+        "optimizer": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/optim.py",
+          "sha256": "8ce0fb51f3238683ac5a4f57c70c67c6d0b194abf9084d3efdcb9027c10f98d0"
+        },
+        "package": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/__init__.py",
+          "sha256": "9709bf4c387317158333fe84eb24d918b32132f089c8ad6356a58173dada6b73"
+        },
+        "parallelizer": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/parallelize.py",
+          "sha256": "00f29ab04bb880db76d8b2e340bf0189176d9226be07718335f3eacd23727d1d"
+        },
+        "rl_objectives": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/objectives.py",
+          "sha256": "5d767b918f9270ecefcfa828cd0225eb00457683b212a4029058f93543b149b1"
+        },
+        "runtime": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/native_runtime.py",
+          "sha256": "69a3731024850a693926e6b0913c899e52a392481e82102f7ac644fb14abbc0d"
+        },
+        "scheduler": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/lr.py",
+          "sha256": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13"
+        },
+        "torch_fsdp_apply": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_init.py",
+          "sha256": "5cecbc04b165dcefba6679b4c9e5fdef8f31906a3fd834c97dee107179480918"
+        },
+        "torch_fsdp_class": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fully_shard.py",
+          "sha256": "4536abc84dc343d83fb6f9c73272589772c17bacf340e83a5e071e24ff7b1c5e"
+        },
+        "torch_fsdp_compat": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/_composable/fsdp/__init__.py",
+          "sha256": "3c01345621af8c73bae576c87be08ce41811c7d28db152f8c54ed0454caa2fd3"
+        },
+        "torch_fsdp_compat_impl": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/_composable/fsdp/fully_shard.py",
+          "sha256": "2e08324c4c434be2d79a665e0a84a9f86be530a3a646e956bfa93868fc98b163"
+        },
+        "torch_fsdp_export": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/fsdp/__init__.py",
+          "sha256": "3bf55cf91e5c858dc81f97fdf93100e89b067aa428bc2261148c2ff9a6ed8643"
+        },
+        "validator": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/actor_input_validation.py",
+          "sha256": "e21e9805ee5eed52ae7b210639cbec4f23a2e083f72e487d66c91199461040f9"
+        }
+      },
+      "status": "CPU_DDP_RUNTIME_INTEGRATION_CANDIDATE_ACTUAL_PASS",
+      "sum": {
+        "adam_steps": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "global_tokens": 18,
+        "parameter_max_delta": 0.0,
+        "preclip_gradient_max_delta": 0.0,
+        "preclip_norm": 1.8815642653066893,
+        "serial_preclip_norm": 1.8815642653066893
+      },
+      "sum_hook_installed_after_preflight": true,
+      "virtual_adam_step_epoch_zero_refused_pre_forward": {
+        "adam_steps": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "case": "titan_state_dict_zero_lr_initialization",
+        "forward_calls": 0,
+        "rank": 0,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 0,
+        "state_unchanged_after_refusal": true
+      },
+      "world_size": 2,
+      "wrong_mean_over_sum_refused": true,
+      "wrong_optimizer_owner_refused_pre_forward": true,
+      "wrong_scheduler_optimizer_refused_pre_forward": true
+    },
+    {
+      "fractional_adam_step_refused_pre_forward": {
+        "adam_steps": "malformed",
+        "case": "fractional_adam_step_tensor",
+        "forward_calls": 0,
+        "rank": 1,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 0,
+        "state_unchanged_after_refusal": true
+      },
+      "global_zero_exact_noop": true,
+      "immutable_runtime_contract": true,
+      "live_adam_clock_mismatch_refused_pre_forward": true,
+      "mean": {
+        "adam_steps": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "global_tokens": 18,
+        "parameter_max_delta": 0.0,
+        "preclip_gradient_max_delta": 0.0,
+        "preclip_norm": 1.8815642653066893,
+        "serial_preclip_norm": 1.8815642653066893
+      },
+      "missing_adam_state_after_epoch_advance_refused_pre_forward": {
+        "adam_steps": [],
+        "case": "missing_adam_state_after_scheduler_advance",
+        "forward_calls": 0,
+        "rank": 1,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 1,
+        "state_unchanged_after_refusal": true
+      },
+      "model_yaml_bounds_checked_preimport": true,
+      "nonfinite_adam_step_refused_pre_forward": {
+        "adam_steps": "malformed",
+        "case": "nonfinite_adam_step_tensor",
+        "forward_calls": 0,
+        "rank": 1,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 0,
+        "state_unchanged_after_refusal": true
+      },
+      "oversized_ffn_yaml_rejected_preimport": true,
+      "partial_hook_install_terminal_refusal": true,
+      "phase_hook_presence_contract_mismatch_refused": true,
+      "pre_optimizer_fence_state_snapshot_equal": true,
+      "pre_optimizer_fence_step_diagnostics": {
+        "adam_state_empty_after": true,
+        "adam_state_empty_before": true,
+        "adam_steps_after": [],
+        "adam_steps_before": [],
+        "observed_steps_equal_scheduler_epoch_after": true,
+        "observed_steps_equal_scheduler_epoch_before": true,
+        "scheduler_epoch_after": 0,
+        "scheduler_epoch_before": 0
+      },
+      "production_from_trainer": "not constructed or qualified",
+      "public_runtime_constructor_refused": true,
+      "rank": 1,
+      "rank0_pre_optimizer_hook_failure_fenced": true,
+      "rank_local_input_refusal": true,
+      "rank_local_live_snapshot_failure_refusal": true,
+      "rank_local_objective_binding_refusal": true,
+      "rank_local_positive_lp_refusals": true,
+      "ratio_overflow_refused_before_backward_terminal_actor": true,
+      "runtime_contract_mismatch_refusal": true,
+      "runtime_objects": "actual RLTitanActor, GuardedOptimizers, SFT scheduler; CPU DDP qualification adapters",
+      "source_identities": {
+        "actor": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/actor.py",
+          "sha256": "69fd55aad9c61abc0c5796110c27792e849e257750fa80181ebfc56b009e37df"
+        },
+        "agentic_masks": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/agentic_masks.py",
+          "sha256": "3b60483cc96ad0961f9450825a0b0abf458bf48839886300cd09987f0c8adff7"
+        },
+        "core": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/native_distributed_update.py",
+          "sha256": "58843788e7a2a17d9e4989e5315c3af69bc3b66cf7458e573c30f9216e5e4569"
+        },
+        "model_adapter": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/model.py",
+          "sha256": "89ff67e34fc5bd9f89568ec2ea23bbd748d493cd82b6920b14e051cf9a22d83d"
+        },
+        "model_attention": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/attention.py",
+          "sha256": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6"
+        },
+        "model_config": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/config.py",
+          "sha256": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219"
+        },
+        "model_core": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/model/src/yuformer_model/model.py",
+          "sha256": "12c77312850221d6262ad3e48fbe7945d87d9abbc58526efcbadf736010c9220"
+        },
+        "optimizer": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/optim.py",
+          "sha256": "8ce0fb51f3238683ac5a4f57c70c67c6d0b194abf9084d3efdcb9027c10f98d0"
+        },
+        "package": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/__init__.py",
+          "sha256": "9709bf4c387317158333fe84eb24d918b32132f089c8ad6356a58173dada6b73"
+        },
+        "parallelizer": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/pretrain/backends/torchtitan/yuformer_ext/parallelize.py",
+          "sha256": "00f29ab04bb880db76d8b2e340bf0189176d9226be07718335f3eacd23727d1d"
+        },
+        "rl_objectives": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/src/yuformer_rl/objectives.py",
+          "sha256": "5d767b918f9270ecefcfa828cd0225eb00457683b212a4029058f93543b149b1"
+        },
+        "runtime": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/native_runtime.py",
+          "sha256": "69a3731024850a693926e6b0913c899e52a392481e82102f7ac644fb14abbc0d"
+        },
+        "scheduler": {
+          "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/backends/torchtitan/yuformer_sft_ext/lr.py",
+          "sha256": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13"
+        },
+        "torch_fsdp_apply": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_init.py",
+          "sha256": "5cecbc04b165dcefba6679b4c9e5fdef8f31906a3fd834c97dee107179480918"
+        },
+        "torch_fsdp_class": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fully_shard.py",
+          "sha256": "4536abc84dc343d83fb6f9c73272589772c17bacf340e83a5e071e24ff7b1c5e"
+        },
+        "torch_fsdp_compat": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/_composable/fsdp/__init__.py",
+          "sha256": "3c01345621af8c73bae576c87be08ce41811c7d28db152f8c54ed0454caa2fd3"
+        },
+        "torch_fsdp_compat_impl": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/_composable/fsdp/fully_shard.py",
+          "sha256": "2e08324c4c434be2d79a665e0a84a9f86be530a3a646e956bfa93868fc98b163"
+        },
+        "torch_fsdp_export": {
+          "path": "/opt/yuformer-torchtitan/lib/python3.12/site-packages/torch/distributed/fsdp/__init__.py",
+          "sha256": "3bf55cf91e5c858dc81f97fdf93100e89b067aa428bc2261148c2ff9a6ed8643"
+        },
+        "validator": {
+          "path": "/opt/yuformer-build/native_distributed_runtime_integration_candidate_v5_2/overlay/yuformer_rl_ext/actor_input_validation.py",
+          "sha256": "e21e9805ee5eed52ae7b210639cbec4f23a2e083f72e487d66c91199461040f9"
+        }
+      },
+      "status": "CPU_DDP_RUNTIME_INTEGRATION_CANDIDATE_ACTUAL_PASS",
+      "sum": {
+        "adam_steps": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "global_tokens": 18,
+        "parameter_max_delta": 0.0,
+        "preclip_gradient_max_delta": 0.0,
+        "preclip_norm": 1.8815642653066893,
+        "serial_preclip_norm": 1.8815642653066893
+      },
+      "sum_hook_installed_after_preflight": true,
+      "virtual_adam_step_epoch_zero_refused_pre_forward": {
+        "adam_steps": [],
+        "case": "titan_state_dict_zero_lr_initialization",
+        "forward_calls": 0,
+        "rank": 1,
+        "refused_all_ranks": true,
+        "scheduler_epoch": 0,
+        "state_unchanged_after_refusal": true
+      },
+      "world_size": 2,
+      "wrong_mean_over_sum_refused": true,
+      "wrong_optimizer_owner_refused_pre_forward": true,
+      "wrong_scheduler_optimizer_refused_pre_forward": true
+    }
+  ]
+}

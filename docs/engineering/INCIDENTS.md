@@ -1710,3 +1710,163 @@ P105后续：当前strict parser及精确行SHA修复已纳入真实full484/14�
 
 
 P107后续：xLAM首次offline fixture9PASS1ERROR，BytesIO没有fsync所需fileno，payload请求0；改真实临时fd后的10项通过。随后的唯一实际payload获取失败（来源文档13777B已核验），0Bpartial保留、observed_bytes未知；具体异常type被generic错误路径丢弃，未据此猜403/内存原因或宣布下载完成。见[实际失败回执](../../report/metrics/xlam_payload_acquisition_failure_20261209_v2.json)。
+
+## 2026-12-09 原生 RL 与数据接线补充
+
+P106 follow-up：ToolACE 新 11,300 行 review/index 已显式重建；565 个派生 ID 与来源 SHA 修正，其余投影差异 0。旧 combined DB 未改，review 不升级 release。
+
+### P109 · HF child environment was missing the authorized token binding
+
+A3 child with default HF_HOME received HTTP 401 although the authorized profile had a token; A4 explicitly bound HF_HOME and reached verified streaming/publication.
+
+原因：The fresh child environment did not inherit the authorized HF_HOME binding. A2 did not preserve an exception type, so its cause remains unknown.
+
+处理：Bind the authorized HF_HOME explicitly in the child, reject token environment overrides, and record only boolean token presence and non-secret environment identity.
+
+实测范围：A3 实际 HTTP401；绑定 HF_HOME 后 A4 完整流校验但发布 ESTALE，失败保留。新 V3 离线恢复与独立 60,000 行 outer profile 均实际 outer/controller/child0，官方 SHA 一致。tools 全为 string；疑似 answers 仅键指纹推断；内层未解码、参数空统计不代表没有参数，整数 ID 也未参与字符串去重，语义及训练 release OPEN。
+
+复用规则：A child process must receive the intended credential profile explicitly; never expose token contents in logs or repair by re-login.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`AUTH_FAILURE_AND_PATH_CORRECTION; LATER_SOURCE_SHA_MATCH_REPORTED; SEMANTIC_REVIEW_OPEN`。
+
+### P110 · ESTALE publication failure has unknown syscall and recovery cause
+
+A4 returned errno 116/ESTALE during publish_payload with observed_bytes=null. Failure-time and later same-path/same-inode partial sizes differ: 93,323,264 versus 96,116,570 bytes.
+
+原因：UNKNOWN. Existing publisher identity checks can themselves raise ESTALE; available receipt lacks a syscall/stage boundary sufficient to attribute cause.
+
+处理：Preserve both failure-time and later observations. Do not add ESTALE to generic replace fallback or skip inode/size/time identity checks. Any recovery must verify a stable open file against the official size/SHA and publish to a new destination without rewriting old evidence.
+
+实测范围：Separate candidate had 8 fault-injection fixtures and one 29-byte same-filesystem publication pass; these do not recover the 96MB asset or explain A4. Later V3 recovery verified a stable source and official SHA, but does not retroactively change A4. A later full xLAM profile reportedly matched the official source SHA, but that does not attribute the earlier ESTALE or explain the changed partial size. Its parse profile remains structurally incomplete: outer tool/answer values are strings, IDs are integers, and empty arguments remain pending a second decode. Actual V3 recovery and independent outer profile receipts are now published with explicit SHA locators. Neither establishes the cause of the earlier ESTALE. The candidate answers field label is an inference from its key fingerprint.
+
+复用规则：Treat ESTALE as an observation, not a diagnosis. Keep source identity checks and preserve failed partials until an independently verified recovery is complete.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`ACTUAL_A4_FAILURE_CAUSE_UNKNOWN; SEPARATE_RECOVERY_VERIFIED`。
+
+### P111 · Python dotted import resolved a package attribute instead of the module
+
+A real isolated worker failed before model construction when a dotted import bound package-exported fully_shard function rather than its same-name module. Static syntax/lint did not detect it.
+
+原因：Python package attribute resolution made the imported name a function, so later module identity inspection failed. A separate Protocol import-origin defect was also caught in source review; it was not itself an actual model failure.
+
+处理：Use importlib.import_module for module identity checks and assert the imported module __file__ matches its pinned source. Import Protocol from typing.
+
+实测范围：The failed attempt is preserved; subsequent V4.3 CPU DDP runtime canary passed its scoped import/update checks. This is candidate harness/runtime evidence, not a production pretrain defect.
+
+复用规则：Compilation and pyflakes do not establish import identity. Exercise exact import resolution in the runtime interpreter before constructing a model.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`ACTUAL_CANDIDATE_IMPORT_FAILURE_PRESERVED; FOLLOWUP_CPU_SCOPE_PASS`。
+
+### P112 · Launcher timeout cleanup left a synthetic child process alive
+
+A cleanup harness let subprocess.TimeoutExpired escape its intended handler and exited while a synthetic child remained in its own session.
+
+原因：The supervisor did not complete group/PID cleanup after launcher timeout. Launcher exit was treated as sufficient cleanup evidence.
+
+处理：Catch and preserve the original timeout, inspect the owned process group even after launcher exit, and recover only using recorded PID/start ticks/group identity; never broad-kill unrelated processes.
+
+实测范围：Corrected synthetic cleanup fixture passed. This was a harness child, not a training worker or model failure.
+
+复用规则：A closed launcher is not proof that all rank descendants exited. Record and verify every owned child and process group before marking a run terminal.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`SYNTHETIC_SUPERVISOR_FAILURE_THEN_FIXTURE_PASS; NO_MODEL_FAILURE`。
+
+### P113 · TorchTitan optimizer state snapshot materializes virtual Adam state
+
+GuardedOptimizers/OptimizersContainer.state_dict calls init_optim_state and can materialize inner Adam state with a zero-learning-rate virtual step; its counter is not reset. Container state is FQN-flat, not ordinary optimizer param_groups.
+
+原因：The wrapper state_dict is not a passive snapshot: initialization has optimizer side effects, and its serialization format differs from raw torch optimizer state.
+
+处理：Before the first real update, compare pure inner optimizer state_dict snapshots. Treat container snapshots as potentially mutating; validate FQN state format and track Adam step against scheduler epoch.
+
+实测范围：V4.3 CPU DDP fence baseline and after-state both showed Adam step 1 and scheduler epoch 0 with unchanged state. V5.2 clock controls passed virtual step, NaN, fractional/missing state, and positive-update alignment cases. CPU scope only.
+
+复用规则：Do not infer “no optimizer update” from a nonempty optimizer state or take a supposedly pure snapshot through a wrapper that initializes optimizer state.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`ACTUAL_CPU_WRAPPER_SIDE_EFFECT_AND_CLOCK_CONTROLS; GPU/FSDP_SCOPE_OPEN`。
+
+### P114 · Rank-local action totals cannot be durably stored as same-name DCP scalars
+
+Two ranks had unequal valid action counts (14 and 4). Torch DCP default planning deduplicates same-name non-tensor write items, so a local Python scalar is not a reliable per-rank durable counter.
+
+原因：The state representation asked DCP to persist rank-local values under the same key even though the default planner selects a single same-name scalar item.
+
+处理：Persist a replicated global action-token count, incremented from the globally reduced update result; validate schema/source identity on load. Keep per-rank counts ephemeral metrics only.
+
+实测范围：Joint V5 method-only CPU/Gloo canary observed [14,4], global total 18, and scalar-only DCP restored 18 on both ranks (3 files, 8,908 bytes). This does not qualify full model/optimizer DCP or TT CheckpointManager.
+
+复用规则：For distributed resume, store replicated global counters or rank-specific keys; test unequal rank values through the real DCP planner.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`ACTUAL_SCALAR_DCP_METHOD_PASS; FULL_CHECKPOINT_SCOPE_OPEN`。
+
+### P115 · CPU adapter fixture lifetime caused an incomplete method canary attempt
+
+V4 attempt V1 reached positive-update and scalar-DCP sections, then a global-zero case accidentally restored the production from_trainer factory and was rejected because its model part was DDP-wrapped.
+
+原因：The harness adapter fixture was restored before all train_step cases completed. The production type gate correctly rejected an unsupported model-part type.
+
+处理：Install and restore the CPU adapter factory around the entire fixture sequence using one outer try/finally. Keep the production binding and type checks intact.
+
+实测范围：V4 V1 remains failed/incomplete. V4.1 and joint V5 passed method-only CPU DDP tests. These use actual train_step body with manually injected attributes and a CPU adapter fixture; they do not qualify Trainer construction, FSDP, or production from_trainer.
+
+复用规则：When a fixture temporarily substitutes a factory, its lifetime must cover every path in the transaction and restore reliably even on failure. Do not relax production type gates to accommodate a harness mistake.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`V4_FAILURE_PRESERVED; V4_1_AND_JOINT_V5_METHOD_SCOPE_PASS`。
+
+### P116 · Malformed numerical fixtures failed before exercising model behavior
+
+A NaN equality assertion used torch.equal (which returns false for NaN), and another malformed-state fixture inserted a string sentinel then treated it as numeric steps.
+
+原因：Fixture construction and comparison semantics were incorrect; these findings arose before model execution and must not be counted as model failures.
+
+处理：Use bitwise float snapshots or explicit equal-NaN comparison. Validate fixture schema/types before arithmetic; preserve malformed cases as separate controls.
+
+实测范围：V5.2 CPU runtime clock controls passed NaN, fractional, missing-state, and valid-clock cases. No claim is made about a production model failure from the earlier fixture defects.
+
+复用规则：Preflight test data and comparison semantics before launching a costly model process. A malformed fixture is a harness defect unless the production path actually receives it.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`FIXTURE_DEFECTS_CAUGHT_PRE_MODEL; FOLLOWUP_CLOCK_CONTROLS_PASS`。
+
+### P117 · Qualification caller used the wrong interpreter and omitted metadata state
+
+V44 targeted pytest used an interpreter without pytest and exited “No module named pytest”. A separate __new__ metadata preflight omitted .baseline and failed before model execution.
+
+原因：The caller selected the data interpreter instead of the qualified cpu-tests interpreter, and a manually constructed controller lacked a required field. These are executor/caller errors, not model failures.
+
+处理：Pin and record the intended interpreter and pytest version. Build metadata preflight objects with every required field or use the exact controller factory; classify pre-model failures separately.
+
+实测范围：V44 failures remain preserved: one pytest caller used an interpreter without pytest and a separate metadata caller omitted .baseline before model execution. The later V46.1 terminal current CPU qualification completed with outer=0, all 7 stages=0, 489 tests/14 subtests, 86.21 seconds, and 214 source pins. This establishes the current qualification result, not retroactive success of the V44 callers; retain the V44 evidence.
+
+复用规则：Qualification evidence must bind the actual interpreter, caller inputs, and terminal process status. A test command that cannot import pytest did not run the test.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`V44_CALLER_FAILURES_PRESERVED; V46_1_CURRENT_CPU_QUALIFICATION_TERMINAL_PASS`。
+
+### P118 · Patch applicability did not guarantee exact qualified source bytes
+
+A frozen patch passed git apply --check but carried an older native_distributed_update body without phase_hook_present. A post-apply seven-module SHA gate failed before tests/model execution.
+
+原因：Patch text had drifted from the exact qualified candidate source; syntactic applicability checked context, not source equivalence.
+
+处理：Generate the patch from the exact pinned candidate bytes, apply to a clean base, then compare every resulting module SHA against the manifest before any qualification. Preserve stale patch and failure evidence.
+
+实测范围：The stale V44 candidate patch and its pre-test seven-module SHA-gate failure remain preserved. The later V46.1 fresh current qualification completed all 7 stages with exit 0, 489 tests/14 subtests, and 214 source pins, including the exact runtime core SHA below. This is fresh current-source evidence; it does not relabel the stale patch as qualified or imply GPU release.
+
+复用规则：Patch apply success is not qualification. Compare post-apply source bytes to the exact candidate manifest before starting tests or workers.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`STALE_V44_PATCH_FAILURE_PRESERVED; V46_1_EXACT_SOURCE_FRESH_7_STAGE_PASS; GPU_RELEASE_OPEN`。
+
+### P119 · PGID-only supervision missed setsid descendants in resource and cleanup coverage
+
+V45 PGID-only RSS sampling and cleanup could miss setsid descendants. A standalone V46.1 fixture later demonstrated discovery/cleanup across reparenting and setsid. V46.1 full qualification then completed with descendant-aware owned-tree sampling; 153 discrete samples were taken, not continuous or stable 100ms sampling.
+
+原因：The ownership/telemetry model followed a process group rather than the full descendant tree with PID incarnation identity. A descendant that starts a new session can leave that tracking domain.
+
+处理：Track owned descendants recursively with PID incarnation checks, aggregate RSS across the owned tree, and verify cleanup even after descendants call setsid. Retain the bounded setsid/reparent fixture and its two ResourceWarnings. State monitoring claims with their actual sample count and cadence; do not claim continuous sampling.
+
+实测范围：The V46.1 full current qualification terminal PASS had outer=0, all 7 stages=0, 489 tests/14 subtests in 86.21 seconds, 214 source pins, and no owned descendants after completion. Full owned-tree sampled RSS peak was 3,260,829,696 bytes; PGID-only sampled peak was 1,695,834,112 bytes across 153 samples. Sampling was discrete, not continuous or stable 100ms. The standalone fixture independently passed one test (outer/harness 0), 12 samples, peak 63,807,488 bytes, no owned descendants; it covered setsid/reparent discovery, stale PID incarnation rejection, and TERM/KILL cleanup. Its two ResourceWarnings from unclosed fixture pipes remain visible; they are not evidence of a production FD leak. No OOM or memory-limit exceedance was reported. This qualifies the tested CPU supervisor/controller scope, not continuous-time RSS guarantees.
+
+复用规则：A process group is not a complete ownership tree. Track descendants by PID incarnation, exercise setsid/reparent behavior, and report actual sampling cadence/count. A successful discrete-sample run does not establish continuous-time peak RSS.
+
+证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`V46_1_FULL_CURRENT_CPU_QUALIFICATION_PASS; 153_DISCRETE_TREE_SAMPLES; NO_OOM_EVIDENCE; GPU_AND_CONTINUOUS_RSS_SCOPE_OPEN`。
+
+P117 发布调用补充：首轮预检误用旧 source_pins 字段访问新 SFT receipt，实际 KeyError/outer1，尚未 stage/commit/push。按真实 postintegration_source_pins 和 full-suite SHA 修正新 attempt，原失败保留。
