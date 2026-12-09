@@ -1662,3 +1662,51 @@ P095后续：v7实际391/staged audit/正常push与remote核验均0，c15766a；
 
 复用规则：资产完整性与行级review分层：重复键/非有限数须fail-fast，不能被ValueError适配兜底吞掉；常量与浮点溢出分别覆盖。
 
+
+
+P105后续：当前strict parser及精确行SHA修复已纳入真实full484/14；完整11300源流通过严格解析与源SHA/stat核对。旧review身份与语义门禁另行处理。
+
+
+## P106 JSON跨块压缩后行起点未同步导致来源哈希截短
+
+现象：精确字节反例实际14通过1失败；旧生产解析器跨chunk后部分source row SHA不等于原始完整JSON对象字节SHA。真实源一次对拍量化565/11300条。
+
+根因：fill压缩buffer并将pos归零，却保留旧start；解析值正确但buffer[start:end]已截掉行首。
+
+处置：压缩后同步start=pos；保留旧生产49150源码和原失败，新16项候选控制再纳入主仓库，全套484/14通过；独立byte framer与旧/新解析器共用唯一37MB源流。
+
+验证：11300行、新row SHA mismatch0、parsed canonical差异0，源bytes/SHA/stat通过。CLI child实际0；controller报告0且退出，工具outer字段未保留，不补造outer0。旧review及shadow ID待重建，未进入训练。
+
+复用规则：解析内容正确不证明来源字节定位正确。对跨块/后续行/UTF8独立核exact bytes，来源身份改变时重建派生IDs及索引，不能重标旧产物。
+
+
+
+## P107 辅助审计接口仅编译通过仍遗漏真实调用契约
+
+现象：APIGen v3 fixtures因引用未导出strict hook实际8 errors；ToolACE审计publisher候选加载publish却调用未定义publish_partial_once（root静态拦截）；v43汇总helper把log_path猜为log实际KeyError。
+
+根因：辅助脚本混用了模块导出、局部callable和不同controller字段schema；py_compile不解析这些运行时契约。
+
+处置：fixture显式导入真实hooks；publisher使用实际加载callable并增加真实temp发布/失败partial/CLI fixture；汇总新v43_1按实际log_path消费，保留原失败源码和metadata。
+
+验证：APIGen新6fixtures及唯一完整5000源流actual0；审计器11fixtures及37MB child0；v43_1来源绑定导出实际0。原8errors/汇总actual1保留，静态拦截不伪称一次raw失败。
+
+复用规则：用最小真实IO与CLI反例验证辅助入口，再读大资产；启动/执行/终态回执各有schema，不凭名字猜字段。
+
+
+
+## P108 上下文预算与传递链失败不能升级为样本语义审核
+
+现象：四条指定样本首轮因pretty JSON预算超限未展示；次轮compact实际82840B且完整，但functions.exec中TextEncoder不存在，stdout未送到模型；没有store可恢复。另raw审计工具outer exit_code被wrapper丢弃。
+
+根因：预算计算与实际输出序列化不同；V8 isolate被误当作有TextEncoder的环境；只转发stdout丢失独立退出码字段。
+
+处置：预算改为与实际发出的同一UTF8字节、两项合成控制；保留两次无文本receipt和累计176328B定向读，均标UNREVIEWED，不用局部内容或源SHA推断语义；未保留outer字段明确unknown。
+
+验证：第二轮worker输出完整计数与SHA通过但语义审阅0/4。总已知APIGen payload255698904B含原prefix；没有再次读取来掩盖传递失败。
+
+复用规则：分别记录源读取、解析、完整传递、模型审阅和结论；每层成功不能代替下一层。使用工具实际支持的JS能力，独立保存exit_code，传递失败保留未知。
+
+
+
+P107后续：xLAM首次offline fixture9PASS1ERROR，BytesIO没有fsync所需fileno，payload请求0；改真实临时fd后的10项通过。随后的唯一实际payload获取失败（来源文档13777B已核验），0Bpartial保留、observed_bytes未知；具体异常type被generic错误路径丢弃，未据此猜403/内存原因或宣布下载完成。见[实际失败回执](../../report/metrics/xlam_payload_acquisition_failure_20261209_v2.json)。

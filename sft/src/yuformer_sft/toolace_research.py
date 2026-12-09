@@ -34,6 +34,34 @@ ROLE_MAP = {"user": "user", "assistant": "assistant", "tool": "tool"}
 SAFE_PARAM = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
+class AssetIntegrityError(Exception):
+    """Fail-fast source JSON corruption; never classify it as row review."""
+
+    def __init__(self, code: str):
+        self.code = code
+        super().__init__(code)
+
+
+def _reject_json_constant(_token: str) -> None:
+    raise AssetIntegrityError("E_JSON_NONFINITE_NUMBER")
+
+
+def _finite_json_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise AssetIntegrityError("E_JSON_NONFINITE_NUMBER")
+    return value
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise AssetIntegrityError("E_JSON_DUPLICATE_OBJECT_KEY")
+        result[key] = value
+    return result
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -77,7 +105,12 @@ def iter_json_array(path: Path, *, chunk_chars: int = 65536,
     """Yield objects from one top-level JSON array with bounded row buffering."""
     if chunk_chars < 1 or max_record_bytes < 1:
         raise ValueError("positive JSON streaming limits required")
-    decoder = json.JSONDecoder()
+    # Strict UTF-8 text decoding is retained. JSONDecoder's hooks make duplicate
+    # keys at any nesting level and nonstandard NaN/Infinity constants fail as
+    # asset-integrity errors instead of silently normalizing ambiguous input.
+    decoder = json.JSONDecoder(object_pairs_hook=_unique_json_object,
+                               parse_constant=_reject_json_constant,
+                               parse_float=_finite_json_float)
     with path.open("r", encoding="utf-8", newline="") as handle:
         buffer = ""
         pos = 0
@@ -90,7 +123,10 @@ def iter_json_array(path: Path, *, chunk_chars: int = 65536,
             if pos:
                 buffer = buffer[pos:]
                 pos = 0
-            chunk = handle.read(chunk_chars)
+            try:
+                chunk = handle.read(chunk_chars)
+            except UnicodeDecodeError:
+                raise AssetIntegrityError("E_SOURCE_UTF8") from None
             if not chunk:
                 eof = True
                 return False
@@ -145,6 +181,10 @@ def iter_json_array(path: Path, *, chunk_chars: int = 65536,
                             raise ValueError("ToolACE JSON row exceeds configured byte cap") from None
                         if eof or not fill():
                             raise ValueError("malformed/truncated ToolACE JSON row") from None
+                        # fill() may discard the consumed buffer prefix and
+                        # reset pos to zero. Keep start in the same coordinate
+                        # system so the row digest includes the full source row.
+                        start = pos
                         continue
                     raw_record = buffer[start:end].encode("utf-8")
                     if len(raw_record) > max_record_bytes:

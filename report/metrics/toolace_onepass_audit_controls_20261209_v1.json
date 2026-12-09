@@ -1,0 +1,147 @@
+{
+  "child_pid": 1403513,
+  "child_process_start_ticks": 1203912556,
+  "child_returncode": 0,
+  "child_rusage_maxrss_kib": 26068,
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit",
+    "-p",
+    "test_onepass_rowhash_audit.py",
+    "-v"
+  ],
+  "controller_pid": 1403496,
+  "elapsed_seconds": 0.21043624728918076,
+  "guard_provenance": {
+    "config": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+    "original_guard_called_in_controller": true,
+    "required_effective_floor_bytes": 34359738368,
+    "required_raw_floor_bytes": 18253611008,
+    "script": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py"
+  },
+  "limits": {
+    "address_space_bytes": 134217728,
+    "blas_threads": 1,
+    "cuda_visible_devices": "",
+    "network": false,
+    "nice": 15,
+    "omp_threads": 1,
+    "payloads_read": false,
+    "timeout_seconds": 60,
+    "tree_rss_bytes": 134217728,
+    "workers": 1
+  },
+  "log": "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/test_attempt_v1/tests.log",
+  "max_sampled_controller_plus_child_tree_rss_bytes": 41955328,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 151233417216,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 38212308992,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 21032439808,
+    "under_oom": false,
+    "usage_bytes": 1928967557120,
+    "version": 1
+  },
+  "outer_command": "python controller.py (controller applies nice=15 before launch)",
+  "returncode": 0,
+  "rss_sample_count": 5,
+  "source_pins_before_after": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": {
+      "bytes_after": 1488,
+      "bytes_before": 1488,
+      "mtime_ns_after": 1796384990946799335,
+      "mtime_ns_before": 1796384990946799335,
+      "sha256_after": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "sha256_before": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": {
+      "bytes_after": 9788,
+      "bytes_before": 9788,
+      "mtime_ns_after": 1796384990650001148,
+      "mtime_ns_before": 1796384990650001148,
+      "sha256_after": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "sha256_before": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/data_contract.py": {
+      "bytes_after": 10260,
+      "bytes_before": 10260,
+      "mtime_ns_after": 1792308491746702557,
+      "mtime_ns_before": 1792308491746702557,
+      "sha256_after": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8",
+      "sha256_before": "ccf17cb82924b1e9114b8305c58b020c3e986d260dbd4778bff91283b7174ca8"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py": {
+      "bytes_after": 6160,
+      "bytes_before": 6160,
+      "mtime_ns_after": 1796790894597051175,
+      "mtime_ns_before": 1796790894597051175,
+      "sha256_after": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+      "sha256_before": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/toolace_research.py": {
+      "bytes_after": 30261,
+      "bytes_before": 30261,
+      "mtime_ns_after": 1796828761553929458,
+      "mtime_ns_before": 1796828761553929458,
+      "sha256_after": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5",
+      "sha256_before": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5"
+    },
+    "/opt/yuformer-build/toolace_pre_fix_source_8ed86cdb.py": {
+      "bytes_after": 28677,
+      "bytes_before": 28677,
+      "mtime_ns_after": 1796828813228012984,
+      "mtime_ns_before": 1796828813228012984,
+      "sha256_after": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1",
+      "sha256_before": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/onepass_rowhash_audit.py": {
+      "bytes_after": 20521,
+      "bytes_before": 20521,
+      "mtime_ns_after": 1796829305641322949,
+      "mtime_ns_before": 1796829305641322949,
+      "sha256_after": "e17063b8771e82308d80a89aca72939c329474a0472e8e27a17acc2662a556a6",
+      "sha256_before": "e17063b8771e82308d80a89aca72939c329474a0472e8e27a17acc2662a556a6"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/test_attempt_v1/controller.py": {
+      "bytes_after": 8464,
+      "bytes_before": 8464,
+      "mtime_ns_after": 1796829355368242412,
+      "mtime_ns_before": 1796829355368242412,
+      "sha256_after": "3cee054b7d8132aa78b55b49cbeb99ed95be56b2012472953a2d92b567bb488c",
+      "sha256_before": "3cee054b7d8132aa78b55b49cbeb99ed95be56b2012472953a2d92b567bb488c"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/test_onepass_rowhash_audit.py": {
+      "bytes_after": 9829,
+      "bytes_before": 9829,
+      "mtime_ns_after": 1796829305661322514,
+      "mtime_ns_before": 1796829305661322514,
+      "sha256_after": "3e1bbf42f4454864a0ffc7fe02f08072cb840a2f72e8c935238a0b9f375451a2",
+      "sha256_before": "3e1bbf42f4454864a0ffc7fe02f08072cb840a2f72e8c935238a0b9f375451a2"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/sft/src/yuformer_sft/__init__.py": {
+      "bytes_after": 159,
+      "bytes_before": 159,
+      "mtime_ns_after": 1796828183353690284,
+      "mtime_ns_before": 1796828183353690284,
+      "sha256_after": "36b38c3371507a7eabd2e9569d9231b68797fb160d6203412383682a4cad4cd9",
+      "sha256_before": "36b38c3371507a7eabd2e9569d9231b68797fb160d6203412383682a4cad4cd9"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/sft/src/yuformer_sft/toolace_research.py": {
+      "bytes_after": 30261,
+      "bytes_before": 30261,
+      "mtime_ns_after": 1796827969286373812,
+      "mtime_ns_before": 1796827969286373812,
+      "sha256_after": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5",
+      "sha256_before": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5"
+    }
+  },
+  "started_at_epoch": 1796829370.5445063,
+  "status": "PASS_SYNTHETIC_ONEPASS_AUDIT_FIXTURES"
+}

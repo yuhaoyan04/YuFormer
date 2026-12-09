@@ -149,3 +149,8 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 输入读取身份明确排除atime，保留dev/inode/size/mtime/ctime与完整流SHA；不重写原whole-stat误报。HTTP本地代理依赖错误与真实403分开记录，跨origin重定向移除Authorization。工具schema必须进入模型可见上下文，metadata里的schema或mask字段本身不会改变packer目标；模拟观测和schema匹配也不证明工具执行/答案真值。见P102–P103及[APIGen来源审核](../../sft/docs/APIGEN_MT_SOURCE_REVIEW_20261209.md)。
 
 有限状态协议要在所有副作用前预留event/task/result预算，拒绝必须保持状态；源码修改后重新执行资格，事后重建旧字节要显式标记。CPU串行协议与小规模持久化结果不继承为大模型异步GPU系统资格。严格JSON同时拒重复键、NaN/Infinity和浮点溢出；资产异常不降级为普通行review。见P104–P105。
+
+
+流式解析的decoded object、原始行范围、record SHA分别对账；buffer compaction后的pos/start必须同步，单行或首行通过不能覆盖后续行。一次有界共享输入可让旧/新解析器与独立byte oracle对比，按真实source读次数计账；源身份修复会使派生ID与索引过期，旧资产保为隔离历史，不重标PASS。见[P106](INCIDENTS.md#p106-json跨块压缩后行起点未同步导致来源哈希截短)。
+
+样本审核预算应约束实际发出的相同序列化字节；完整解析成功不证明内容已送达审阅模型，更不证明语义正确。transport失败、未保存的outer exit_code分别保留UNREVIEWED/unknown；不凭源码或status补造工具层退出证据，也不为修报告重复读取大源。辅助入口用真实temp IO/CLI验证，防止只编译后在大流末端才NameError。见P107–P108。

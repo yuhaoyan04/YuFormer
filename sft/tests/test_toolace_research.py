@@ -10,6 +10,7 @@ SRC_ROOT = Path(__file__).parents[1] / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 from yuformer_sft.toolace_research import (  # noqa: E402
+    AssetIntegrityError,
     adapt_row,
     convert_asset,
     iter_json_array,
@@ -181,6 +182,83 @@ class ToolACEResearchTests(unittest.TestCase):
             path.write_text('[{"system":1},]', encoding="utf-8")
             with self.assertRaises(ValueError):
                 list(iter_json_array(path, chunk_chars=4, max_record_bytes=4096))
+
+    def test_json_array_reader_rejects_duplicate_keys_and_nonfinite_constants_as_asset_errors(self):
+        invalid_payloads = [
+            (b'[{"key":1,"key":2}]', "E_JSON_DUPLICATE_OBJECT_KEY"),
+            (b'[{"nested":{"key":1,"key":2}}]', "E_JSON_DUPLICATE_OBJECT_KEY"),
+            (b'[{"value":NaN}]', "E_JSON_NONFINITE_NUMBER"),
+            (b'[{"value":Infinity}]', "E_JSON_NONFINITE_NUMBER"),
+            (b'[{"value":-Infinity}]', "E_JSON_NONFINITE_NUMBER"),
+            (b'[{"value":1e999}]', "E_JSON_NONFINITE_NUMBER"),
+            (b'[{"value":-1e999}]', "E_JSON_NONFINITE_NUMBER"),
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.json"
+            for payload, code in invalid_payloads:
+                with self.subTest(code=code, payload=payload):
+                    path.write_bytes(payload)
+                    with self.assertRaises(AssetIntegrityError) as caught:
+                        list(iter_json_array(path, chunk_chars=3, max_record_bytes=4096))
+                    self.assertEqual(caught.exception.code, code)
+                    self.assertNotIsInstance(caught.exception, ValueError)
+
+            path.write_bytes(b'[{"text":"\xff"}]')
+            with self.assertRaises(AssetIntegrityError) as caught:
+                list(iter_json_array(path, chunk_chars=2, max_record_bytes=4096))
+            self.assertEqual(caught.exception.code, "E_SOURCE_UTF8")
+            self.assertNotIsInstance(caught.exception, ValueError)
+
+    def test_json_array_reader_preserves_finite_large_exponent(self):
+        payload = b'[{"value":1e30}]'
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.json"
+            path.write_bytes(payload)
+            observed = list(iter_json_array(path, chunk_chars=1, max_record_bytes=4096))
+        self.assertEqual(observed[0][0], 1)
+        self.assertEqual(observed[0][1], {"value": 1e30})
+        self.assertEqual(observed[0][2], hashlib.sha256(b'{"value":1e30}').hexdigest())
+
+    def test_json_array_reader_rejects_outer_trailing_garbage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.json"
+            path.write_bytes(b'[{"ok":true,}]')
+            with self.assertRaisesRegex(ValueError, "malformed/truncated"):
+                list(iter_json_array(path, chunk_chars=2, max_record_bytes=4096))
+            path.write_bytes(b'[{"ok":true}] trailing')
+            with self.assertRaisesRegex(ValueError, "extra content"):
+                list(iter_json_array(path, chunk_chars=2, max_record_bytes=4096))
+
+    def test_json_array_reader_preserves_valid_nested_rows_and_row_hashes_across_chunks(self):
+        first = b'{"nested":{"items":[1,{"quoted":"] , }"}]}}'
+        second = b'{"ok":true}'
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.json"
+            path.write_bytes(b'[  ' + first + b' ,\n ' + second + b' ]')
+            observed = list(iter_json_array(path, chunk_chars=3, max_record_bytes=4096))
+        self.assertEqual([row[0] for row in observed], [1, 2])
+        self.assertEqual(observed[0][1], {"nested": {"items": [1, {"quoted": "] , }"}]}})
+        self.assertEqual(observed[1][1], {"ok": True})
+        self.assertEqual(observed[0][2], hashlib.sha256(first).hexdigest())
+        self.assertEqual(observed[1][2], hashlib.sha256(second).hexdigest())
+
+    def test_json_array_reader_row_hashes_cover_prefix_after_compaction_and_utf8(self):
+        first = '{"text":"café","nested":[{"quoted":"[ }, ]"}]}'.encode("utf-8")
+        second = b'{"values":[1,2,3],"ok":true}'
+        third = b'{"tail":"done"}'
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.json"
+            path.write_bytes(b'[ \n' + first + b',\n ' + second + b', ' + third + b' ]')
+            observed = list(iter_json_array(path, chunk_chars=2, max_record_bytes=4096))
+        self.assertEqual([row[0] for row in observed], [1, 2, 3])
+        self.assertEqual([row[2] for row in observed], [
+            hashlib.sha256(first).hexdigest(),
+            hashlib.sha256(second).hexdigest(),
+            hashlib.sha256(third).hexdigest(),
+        ])
+        self.assertEqual(observed[0][1]["text"], "café")
+        self.assertEqual(observed[1][1]["values"], [1, 2, 3])
+        self.assertEqual(observed[2][1], {"tail": "done"})
 
     def test_conversion_requires_exact_size_hash_and_complete_count_before_promotion(self):
         raw = {

@@ -2622,14 +2622,82 @@
         "report/metrics/apigen_mt5k_structure_profile_20261209_v1.json",
         "sft/docs/APIGEN_MT_SOURCE_REVIEW_20261209.md"
       ],
+      "followups": [
+        {
+          "actual_validation": "v2 strict parser16 controls及repo full484/14 actual0；11300行完整raw stream严格解析通过，source hash/stat/row SHA比独立framer一致。未将旧review或语义质量升级为训练release。",
+          "checked_at": "2026-12-09T15:35:11.097200+00:00",
+          "evidence": [
+            "report/metrics/posttrain_cpu_qualification_20261209_v43.json",
+            "report/metrics/toolace_row_digest_onepass_20261209_v1.json"
+          ]
+        }
+      ],
       "id": "P105",
       "reusable_rule": "资产完整性与行级review分层：重复键/非有限数须fail-fast，不能被ValueError适配兜底吞掉；常量与浮点溢出分别覆盖。",
       "root_cause": "JSONDecoder默认覆盖重复键，并接受NaN/Infinity；浮点1e999还可能溢出为inf，parse_constant本身覆盖不全。",
       "stage": "toolace_research_asset_integrity",
-      "status": "STATIC_GAP_CONFIRMED_ISOLATED_FIX_PENDING_EXECUTION_NO_RAW_CORRUPTION_CLAIM",
+      "status": "STRICT_ASSET_PARSER_FIXED_CURRENT_FULL484_AND_COMPLETE_RAW_STREAM_VERIFIED",
       "symptom": "适配器静态复核确认default JSONDecoder没有duplicate-key/nonfinite拒绝；这不证明冻结真实raw存在这些值。",
       "title": "ToolACE标准JSONDecoder接受重复键与非有限数",
       "validation": "APIGen完整结构扫描严格拒绝相关形态，6项offline fixtures已实际通过；ToolACE修复尚不能凭编译宣布PASS，原11300review继续隔离。"
+    },
+    {
+      "action": "压缩后同步start=pos；保留旧生产49150源码和原失败，新16项候选控制再纳入主仓库，全套484/14通过；独立byte framer与旧/新解析器共用唯一37MB源流。",
+      "evidence": [
+        "sft/docs/TOOLACE_ROW_DIGEST_FIX_20261209.md",
+        "report/metrics/toolace_row_digest_failure_20261209_v1_1.json",
+        "report/metrics/toolace_row_digest_onepass_20261209_v1.json",
+        "report/metrics/posttrain_cpu_qualification_20261209_v43.json"
+      ],
+      "id": "P106",
+      "reusable_rule": "解析内容正确不证明来源字节定位正确。对跨块/后续行/UTF8独立核exact bytes，来源身份改变时重建派生IDs及索引，不能重标旧产物。",
+      "root_cause": "fill压缩buffer并将pos归零，却保留旧start；解析值正确但buffer[start:end]已截掉行首。",
+      "stage": "toolace_cross_chunk_raw_row_identity",
+      "status": "PARSER_FIXED_FULL484_AND_ONEPASS11300_VERIFIED_REVIEW_ID_REBUILD_PENDING",
+      "symptom": "精确字节反例实际14通过1失败；旧生产解析器跨chunk后部分source row SHA不等于原始完整JSON对象字节SHA。真实源一次对拍量化565/11300条。",
+      "title": "JSON跨块压缩后行起点未同步导致来源哈希截短",
+      "validation": "11300行、新row SHA mismatch0、parsed canonical差异0，源bytes/SHA/stat通过。CLI child实际0；controller报告0且退出，工具outer字段未保留，不补造outer0。旧review及shadow ID待重建，未进入训练。"
+    },
+    {
+      "action": "fixture显式导入真实hooks；publisher使用实际加载callable并增加真实temp发布/失败partial/CLI fixture；汇总新v43_1按实际log_path消费，保留原失败源码和metadata。",
+      "evidence": [
+        "report/metrics/apigen_normalize_fixture_failure_20261209_v3.json",
+        "report/metrics/apigen_mt5k_normalize_execution_20261209_v3_1.json",
+        "report/metrics/toolace_onepass_audit_controls_20261209_v1.json",
+        "report/metrics/posttrain_component_v43_helper_failure.json"
+      ],
+      "followups": [
+        {
+          "actual_validation": "xLAM首次offline fixture9PASS1ERROR：BytesIO没有fsync所需fileno，GET尝试0；tests-only真实临时文件修复后新10PASS，随后唯一payload尝试失败且保留0Bpartial，未称下载完成。",
+          "evidence": [
+            "report/metrics/xlam_offline_fixture_failure_20261209_v1.json",
+            "report/metrics/xlam_payload_acquisition_failure_20261209_v2.json"
+          ]
+        }
+      ],
+      "id": "P107",
+      "reusable_rule": "用最小真实IO与CLI反例验证辅助入口，再读大资产；启动/执行/终态回执各有schema，不凭名字猜字段。",
+      "root_cause": "辅助脚本混用了模块导出、局部callable和不同controller字段schema；py_compile不解析这些运行时契约。",
+      "stage": "posttrain_fixture_publication_and_receipt_wiring",
+      "status": "CONCRETE_FIXES_VERIFIED_FAILURES_RETAINED_NOT_MODEL_BUG",
+      "symptom": "APIGen v3 fixtures因引用未导出strict hook实际8 errors；ToolACE审计publisher候选加载publish却调用未定义publish_partial_once（root静态拦截）；v43汇总helper把log_path猜为log实际KeyError。",
+      "title": "辅助审计接口仅编译通过仍遗漏真实调用契约",
+      "validation": "APIGen新6fixtures及唯一完整5000源流actual0；审计器11fixtures及37MB child0；v43_1来源绑定导出实际0。原8errors/汇总actual1保留，静态拦截不伪称一次raw失败。"
+    },
+    {
+      "action": "预算改为与实际发出的同一UTF8字节、两项合成控制；保留两次无文本receipt和累计176328B定向读，均标UNREVIEWED，不用局部内容或源SHA推断语义；未保留outer字段明确unknown。",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v43.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v43.md"
+      ],
+      "id": "P108",
+      "reusable_rule": "分别记录源读取、解析、完整传递、模型审阅和结论；每层成功不能代替下一层。使用工具实际支持的JS能力，独立保存exit_code，传递失败保留未知。",
+      "root_cause": "预算计算与实际输出序列化不同；V8 isolate被误当作有TextEncoder的环境；只转发stdout丢失独立退出码字段。",
+      "stage": "bounded_sample_review_context_and_tool_transport",
+      "status": "BOTH_ATTEMPTS_UNREVIEWED_NO_REREAD_OR_CONTENT_CLAIM",
+      "symptom": "四条指定样本首轮因pretty JSON预算超限未展示；次轮compact实际82840B且完整，但functions.exec中TextEncoder不存在，stdout未送到模型；没有store可恢复。另raw审计工具outer exit_code被wrapper丢弃。",
+      "title": "上下文预算与传递链失败不能升级为样本语义审核",
+      "validation": "第二轮worker输出完整计数与SHA通过但语义审阅0/4。总已知APIGen payload255698904B含原prefix；没有再次读取来掩盖传递失败。"
     }
   ],
   "schema_version": 1

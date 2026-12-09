@@ -1,0 +1,181 @@
+{
+  "child_pid": 1404829,
+  "child_returncode": 0,
+  "child_rusage_maxrss_kib": 22628,
+  "child_start_ticks": 1203940724,
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-B",
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/onepass_rowhash_audit.py",
+    "--input",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/team_ace_toolace/6bda777c88d21e5a204703c1ee45597a8fa4f734/data.json",
+    "--receipt",
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/raw_attempt_v1/onepass.status.json"
+  ],
+  "controller_pid": 1404812,
+  "controller_plus_child_tree_sampled_rss_max_bytes": 39153664,
+  "elapsed_seconds": 4.753149263560772,
+  "expected_input_bytes": 37154735,
+  "expected_input_sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e",
+  "expected_rows": 11300,
+  "guard": {
+    "called_inside_controller": true,
+    "config": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+    "required_effective_floor_bytes": 34359738368,
+    "required_raw_floor_bytes": 18253611008,
+    "script": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py"
+  },
+  "input_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/team_ace_toolace/6bda777c88d21e5a204703c1ee45597a8fa4f734/data.json",
+  "input_stat_after": {
+    "bytes": 37154735,
+    "ctime_ns": 1796797429278675417,
+    "device": 186,
+    "inode": 2305843011106240165,
+    "mode": 33188,
+    "mtime_ns": 1796797429052909218,
+    "nlink": 1
+  },
+  "input_stat_before": {
+    "bytes": 37154735,
+    "ctime_ns": 1796797429278675417,
+    "device": 186,
+    "inode": 2305843011106240165,
+    "mode": 33188,
+    "mtime_ns": 1796797429052909218,
+    "nlink": 1
+  },
+  "limits": {
+    "address_space_limit_bytes": 134217728,
+    "blas_threads": 1,
+    "cuda_visible_devices": "",
+    "nice": 15,
+    "omp_threads": 1,
+    "timeout_seconds": 180,
+    "tree_rss_limit_bytes": 134217728,
+    "worker_count": 1
+  },
+  "lingering_owned_children": [],
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 151451201536,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 37576929280,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 20397060096,
+    "under_oom": false,
+    "usage_bytes": 1929602936832,
+    "version": 1
+  },
+  "raw_rows_or_ids_emitted": false,
+  "receipt": "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/raw_attempt_v1/onepass.status.json",
+  "receipt_sha256": "c8f0c4498a479b371114895e841be2b3560f5a3aeed706d87d7872a775439133",
+  "returncode": 0,
+  "rss_sample_count": 48,
+  "source_pins_before_after": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": {
+      "bytes_after": 1488,
+      "bytes_before": 1488,
+      "mtime_ns_after": 1796384990946799335,
+      "mtime_ns_before": 1796384990946799335,
+      "sha256_after": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+      "sha256_before": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": {
+      "bytes_after": 9788,
+      "bytes_before": 9788,
+      "mtime_ns_after": 1796384990650001148,
+      "mtime_ns_before": 1796384990650001148,
+      "sha256_after": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+      "sha256_before": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py": {
+      "bytes_after": 6160,
+      "bytes_before": 6160,
+      "mtime_ns_after": 1796790894597051175,
+      "mtime_ns_before": 1796790894597051175,
+      "sha256_after": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+      "sha256_before": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052"
+    },
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/toolace_research.py": {
+      "bytes_after": 30261,
+      "bytes_before": 30261,
+      "mtime_ns_after": 1796828761553929458,
+      "mtime_ns_before": 1796828761553929458,
+      "sha256_after": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5",
+      "sha256_before": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5"
+    },
+    "/opt/yuformer-build/toolace_pre_fix_source_8ed86cdb.py": {
+      "bytes_after": 28677,
+      "bytes_before": 28677,
+      "mtime_ns_after": 1796828813228012984,
+      "mtime_ns_before": 1796828813228012984,
+      "sha256_after": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1",
+      "sha256_before": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/onepass_rowhash_audit.py": {
+      "bytes_after": 20521,
+      "bytes_before": 20521,
+      "mtime_ns_after": 1796829305641322949,
+      "mtime_ns_before": 1796829305641322949,
+      "sha256_after": "e17063b8771e82308d80a89aca72939c329474a0472e8e27a17acc2662a556a6",
+      "sha256_before": "e17063b8771e82308d80a89aca72939c329474a0472e8e27a17acc2662a556a6"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/raw_attempt_v1/controller.py": {
+      "bytes_after": 11322,
+      "bytes_before": 11322,
+      "mtime_ns_after": 1796829640490046882,
+      "mtime_ns_before": 1796829640490046882,
+      "sha256_after": "2bfecfa4264b1e531b8fad4c7c1a6b023b1d08f095354b54b3a0223cd6183c95",
+      "sha256_before": "2bfecfa4264b1e531b8fad4c7c1a6b023b1d08f095354b54b3a0223cd6183c95"
+    },
+    "/opt/yuformer-build/toolace_strict_json_candidate_20261209_v2/audit/test_onepass_rowhash_audit.py": {
+      "bytes_after": 9829,
+      "bytes_before": 9829,
+      "mtime_ns_after": 1796829305661322514,
+      "mtime_ns_before": 1796829305661322514,
+      "sha256_after": "3e1bbf42f4454864a0ffc7fe02f08072cb840a2f72e8c935238a0b9f375451a2",
+      "sha256_before": "3e1bbf42f4454864a0ffc7fe02f08072cb840a2f72e8c935238a0b9f375451a2"
+    }
+  },
+  "started_at_epoch": 1796829652.2229135,
+  "status": "PASS_ONEPASS_RAW_ROW_DIGEST_AUDIT_NOT_TRAINING_RELEASE",
+  "training_release": false,
+  "worker_summary": {
+    "byte_framer_digest_queue_high_water_bytes": 3040,
+    "candidate_module_sha256": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5",
+    "candidate_v2_row_sha_mismatch_count": 0,
+    "legacy_8ed86cdb_row_sha_mismatch_count": 565,
+    "legacy_new_parsed_canonical_mismatch_count": 0,
+    "legacy_pre_fix_production_module_sha256": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1",
+    "max_shared_cache_bytes": 4194304,
+    "raw_rows_or_ids_emitted": false,
+    "receipt_publication": {
+      "contract": "yuformer-cooperative-write-once-flock-v1",
+      "helper_sha256": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052"
+    },
+    "receipt_publication_method": "hardlink",
+    "rows": 11300,
+    "source_bytes": 37154735,
+    "source_sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e",
+    "source_stat_after": {
+      "bytes": 37154735,
+      "ctime_ns": 1796797429278675417,
+      "device": 186,
+      "inode": 2305843011106240165,
+      "mode": 33188,
+      "mtime_ns": 1796797429052909218,
+      "nlink": 1
+    },
+    "source_stat_before": {
+      "bytes": 37154735,
+      "ctime_ns": 1796797429278675417,
+      "device": 186,
+      "inode": 2305843011106240165,
+      "mode": 33188,
+      "mtime_ns": 1796797429052909218,
+      "nlink": 1
+    },
+    "status": "PASS_ONEPASS_ROW_SHA_AND_ITERATOR_COMPATIBILITY_DRYRUN_NOT_TRAINING_RELEASE",
+    "text_tee_cache_high_water_utf8_bytes": 98304
+  }
+}
