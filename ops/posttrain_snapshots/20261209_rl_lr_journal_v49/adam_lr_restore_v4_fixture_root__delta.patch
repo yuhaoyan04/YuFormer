@@ -1,0 +1,11 @@
+--- a/rl/tests/test_rl_lr_schedule_restore_guard.py
++++ b/rl/tests/test_rl_lr_schedule_restore_guard.py
+@@ -117,7 +117,7 @@
+     with pytest.raises(ValueError, match="finite and nonnegative"):
+         RLActionTrainer.load_state_dict(trainer, state)
+     assert trainer._rl_terminal is True
+-    with pytest.raises(RLWindowContractError, match="terminal"):
++    with pytest.raises(RLWindowContractError, match="failed/empty RL update"):
+         RLActionTrainer.state_dict(trainer)
+ 
+ 

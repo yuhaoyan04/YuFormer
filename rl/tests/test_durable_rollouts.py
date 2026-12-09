@@ -16,8 +16,22 @@ LIMITS = Limits(group_size=2, max_response_tokens=3, vocab_size=16,
     max_blob_bytes=1 << 18, max_total_tasks=20, max_attempts=2)
 
 
+class ManualClockJournal(RolloutJournal):
+    """Test-only private clock injection; production APIs expose no now_ns."""
+    def __init__(self, *args, **kwargs):
+        self.test_monotonic_ns = 0
+        super().__init__(*args, **kwargs)
+
+    def _monotonic_ns(self):
+        return self.test_monotonic_ns
+
+
+def set_time(store, value):
+    store.test_monotonic_ns = value
+
+
 def journal(path, coordinator=True, **changes):
-    return RolloutJournal(path, **{'run_sha256': 'c'*64, 'checkpoint_contract_sha256': digest(CONTRACT),
+    return ManualClockJournal(path, **{'run_sha256': 'c'*64, 'checkpoint_contract_sha256': digest(CONTRACT),
         'workers': ['w0', 'w1'], 'base_version': 1, 'base_weight_sha256': WEIGHT,
         'limits': LIMITS, 'coordinator': coordinator, **changes})
 
@@ -55,8 +69,10 @@ def checkpoint(path, version, weight, binding=None):
 
 def complete_one(store, n=1):
     task_id = enqueue(store, n)
-    lease = store.claim('w0', version=1, weights=WEIGHT, now_ns=100)
-    assert store.complete(lease, group(lease), sampler_state={'rng': 'opaque'}, now_ns=101)
+    set_time(store, 100)
+    lease = store.claim('w0', version=1, weights=WEIGHT)
+    set_time(store, 101)
+    assert store.complete(lease, group(lease), sampler_state={'rng': 'opaque'})
     return task_id, lease
 
 
@@ -66,11 +82,21 @@ def test_complete_groups_roundtrip_and_idempotency_without_duplicate_consumption
         ack(store)
         task_id, lease = complete_one(store)
         assert store.result(task_id) == (group(lease), {'rng': 'opaque'})
-        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'}, now_ns=102)
+        result_before = store.result(task_id)
+        row_before = store.db.execute('SELECT payload,payload_sha FROM tasks WHERE id=?',
+            (task_id,)).fetchone()
+        set_time(store, 102)
+        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'})
         changed = group(lease)
         changed[0] = replace(changed[0], reward=.5)
-        with pytest.raises(ValueError, match='conflicting payload'):
-            store.complete(lease, changed, sampler_state={'rng': 'opaque'}, now_ns=103)
+        with pytest.raises(ValueError, match='conflicting .*payload'):
+            set_time(store, 103)
+            store.complete(lease, changed, sampler_state={'rng': 'opaque'})
+        row_after = store.db.execute('SELECT payload,payload_sha FROM tasks WHERE id=?',
+            (task_id,)).fetchone()
+        assert row_after['payload_sha'] == row_before['payload_sha']
+        assert row_after['payload'] == row_before['payload']
+        assert store.result(task_id) == result_before
         assert store.state()['tasks'] == {'READY': 1}
     finally:
         store.close()
@@ -81,12 +107,16 @@ def test_expired_worker_lease_retries_with_fence_and_bounded_attempts(tmp_path):
     try:
         ack(store)
         enqueue(store, 1)
-        old = store.claim('w0', version=1, weights=WEIGHT, lease_seconds=1, now_ns=0)
-        new = store.claim('w1', version=1, weights=WEIGHT, lease_seconds=1, now_ns=1000000001)
+        set_time(store, 0)
+        old = store.claim('w0', version=1, weights=WEIGHT, lease_seconds=1)
+        set_time(store, 1000000001)
+        new = store.claim('w1', version=1, weights=WEIGHT, lease_seconds=1)
         assert new['task_id'] == old['task_id'] and new['attempt'] == 2 and new['token'] != old['token']
         with pytest.raises(StaleLease):
-            store.complete(old, group(old), now_ns=1000000002)
-        assert store.claim('w0', version=1, weights=WEIGHT, now_ns=2000000002) is None
+            set_time(store, 1000000002)
+            store.complete(old, group(old))
+        set_time(store, 2000000002)
+        assert store.claim('w0', version=1, weights=WEIGHT) is None
         assert store.state()['tasks'] == {'FAILED': 1}
     finally:
         store.close()
@@ -96,21 +126,26 @@ def test_owner_restart_requires_model_ack_and_fences_old_worker(tmp_path):
     store = journal(tmp_path/'run')
     ack(store)
     enqueue(store, 1)
-    old = store.claim('w0', version=1, weights=WEIGHT, now_ns=0)
+    set_time(store, 0)
+    old = store.claim('w0', version=1, weights=WEIGHT)
     client = journal(tmp_path/'run', coordinator=False)
     store.close()
     try:
         with pytest.raises(StaleLease, match='live exclusive coordinator'):
-            client.claim('w1', version=1, weights=WEIGHT, now_ns=1)
+            set_time(client, 1)
+            client.claim('w1', version=1, weights=WEIGHT)
         store = journal(tmp_path/'run')
         with pytest.raises(ValueError, match='ACK'):
-            store.claim('w0', version=1, weights=WEIGHT, now_ns=1)
+            set_time(store, 1)
+            store.claim('w0', version=1, weights=WEIGHT)
         with pytest.raises(StaleLease):
-            client.complete(old, group(old), now_ns=1)
+            client.complete(old, group(old))
         ack(store)
-        new = client.claim('w1', version=1, weights=WEIGHT, now_ns=2)
+        set_time(client, 2)
+        new = client.claim('w1', version=1, weights=WEIGHT)
         assert new['epoch'] != old['epoch']
-        assert client.complete(new, group(new), now_ns=3)
+        set_time(client, 3)
+        assert client.complete(new, group(new))
     finally:
         client.close()
         store.close()
@@ -135,7 +170,8 @@ def test_uncertain_update_cannot_accept_work_and_commits_only_bound_checkpoint(t
         acknowledgements = {w: (2, NEXT_WEIGHT) for w in ('w0', 'w1')}
         assert store.finalize_update(binding['update_id'], good, acknowledgements)
         assert not store.finalize_update(binding['update_id'], good, acknowledgements)
-        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'}, now_ns=200)
+        set_time(store, 200)
+        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'})
         assert store.state()['updates'] == {'COMMITTED': 1}
         assert store.state()['policy_version'] == 2
         assert store.state()['tasks'] == {'DONE': 1}
@@ -171,7 +207,8 @@ def test_invalid_or_partial_generation_never_becomes_ready(tmp_path, kind):
     try:
         ack(store)
         enqueue(store, 1)
-        lease = store.claim('w0', version=1, weights=WEIGHT, now_ns=0)
+        set_time(store, 0)
+        lease = store.claim('w0', version=1, weights=WEIGHT)
         rows = group(lease)
         if kind == 'truncated':
             rows[1] = replace(rows[1], response_ids=(2,), behavior_logprobs=(-1.,))
@@ -188,7 +225,8 @@ def test_invalid_or_partial_generation_never_becomes_ready(tmp_path, kind):
         else:
             rows[0] = replace(rows[0], policy_version=True)
         with pytest.raises(ValueError):
-            store.complete(lease, rows, now_ns=1)
+            set_time(store, 1)
+            store.complete(lease, rows)
         assert store.state()['tasks'] == {'LEASED': 1}
     finally:
         store.close()
@@ -237,10 +275,14 @@ def test_verifier_failure_retries_are_bounded_and_never_become_incorrect_rewards
     try:
         ack(store)
         task_id = enqueue(store, 1)
-        first = store.claim('w0', version=1, weights=WEIGHT, now_ns=0)
-        assert store.fail_lease(first, 'VERIFIER_INFRA_ERROR', now_ns=1) == 'QUEUED'
-        second = store.claim('w1', version=1, weights=WEIGHT, now_ns=2)
-        assert store.fail_lease(second, 'VERIFIER_INFRA_ERROR', now_ns=3) == 'FAILED'
+        set_time(store, 0)
+        first = store.claim('w0', version=1, weights=WEIGHT)
+        set_time(store, 1)
+        assert store.fail_lease(first, 'VERIFIER_INFRA_ERROR') == 'QUEUED'
+        set_time(store, 2)
+        second = store.claim('w1', version=1, weights=WEIGHT)
+        set_time(store, 3)
+        assert store.fail_lease(second, 'VERIFIER_INFRA_ERROR') == 'FAILED'
         assert store.state()['tasks'] == {'FAILED': 1}
         assert store.state()['updates'] == {}
         with pytest.raises(ValueError, match='no retained'):
@@ -257,8 +299,10 @@ def test_independent_concurrent_clients_never_lease_one_task_twice(tmp_path):
         def work(name):
             client=journal(path,coordinator=False)
             try:
-                lease=client.claim(name,version=1,weights=WEIGHT,now_ns=0)
-                assert client.complete(lease,group(lease),now_ns=1)
+                set_time(client, 0)
+                lease=client.claim(name,version=1,weights=WEIGHT)
+                set_time(client, 1)
+                assert client.complete(lease,group(lease))
                 return lease['task_id']
             finally:client.close()
         with ThreadPoolExecutor(max_workers=2) as pool:

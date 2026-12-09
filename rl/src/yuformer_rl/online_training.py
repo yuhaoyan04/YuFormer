@@ -11,14 +11,20 @@ import json
 import math
 import marshal
 from pathlib import Path
+import threading
 import time
 from types import CodeType,FunctionType,MappingProxyType
 
 import torch
 
 from .cached_policy import CachedYuFormerPolicy
+from .durable_rollouts import StaleLease, canonical
 from .objectives import clipped_policy_loss, grouped_advantages
 from .policy_queue import Rollout, VersionedGroupQueue
+from .tensor_cached_sampler import (
+    PolicyHead, SAMPLER_CONTRACT_SHA256, SamplerCancelled, SamplerLimits, TensorCachedSampler,
+    WorkerBinding, model_config_sha256,
+)
 
 
 def runtime_source_identity():
@@ -84,21 +90,230 @@ async def settled_thread(function,*args):
         raise
 
 
+class VerifierInfrastructureUnavailable(RuntimeError):
+    """Explicit unavailable verifier outcome; never a numeric reward."""
+
+
 class NativeRolloutWorker:
-    def __init__(self,name,model,*,seed,group_size,max_new_tokens,eos_token_id):
+    def __init__(self,name,model,*,seed,group_size,max_new_tokens,eos_token_id,
+            worker_incarnation=None):
         self.name=name;self.model=copy.deepcopy(model).eval();self.lock=asyncio.Lock()
         self.generator=torch.Generator(device='cpu').manual_seed(seed);self.version=-1;self.sha=None
         self.group_size=group_size;self.max_new_tokens=max_new_tokens;self.eos=eos_token_id;self.cursor=0
         self.generated_tokens=0;self.terminated_responses=0
+        self.worker_incarnation=worker_incarnation
+        self.journal_sampler=None;self.journal_binding=None;self.journal_head=None
 
     async def install(self,version,sha,state):
         async with self.lock:
+            if self.journal_sampler is not None:
+                raise ValueError('legacy (version, weight SHA) install is forbidden after sampler-journal binding')
             def load():
                 self.model.load_state_dict(state,strict=True)
                 if weight_digest(self.model)!=sha:raise ValueError('worker did not load exact actor weights')
             await settled_thread(load)
             self.version=version;self.sha=sha
             return version,sha
+
+    async def install_for_journal(self,journal,*,state,sampler_limits:SamplerLimits):
+        """Install and ACK one exact schema-v2 journal sampler head.
+
+        The caller must register this worker incarnation/sync epoch with the
+        coordinator before installation. This still accepts a complete local
+        state mapping; sharded DCP transport is a separate unqualified gate.
+        """
+        if getattr(journal,'schema_version',None)!=2:
+            raise ValueError('sampler worker refuses legacy journal schema/ACK mode')
+        if not self.worker_incarnation:
+            raise ValueError('journal sampler worker requires an explicit process incarnation')
+        async with self.lock:
+            registered=journal.worker_binding(self.name)
+            if registered['incarnation']!=self.worker_incarnation:
+                raise ValueError('worker process incarnation differs from journal registration')
+            if (self.group_size!=journal.limits.group_size
+                    or self.eos!=journal.limits.eos_token_id
+                    or self.max_new_tokens<journal.limits.max_response_tokens
+                    or sampler_limits.max_group_size<journal.limits.group_size
+                    or sampler_limits.max_new_tokens<journal.limits.max_response_tokens):
+                raise ValueError('worker/sampler limits differ from immutable journal contract')
+            sync_epoch=registered['sync_epoch']
+            fields=journal.sampler_policy_head()
+            if fields['sampler_contract_sha256']!=SAMPLER_CONTRACT_SHA256:
+                raise ValueError('journal sampler contract differs from the installed sampler source')
+            head=PolicyHead(
+                run_id=fields['run_id'],
+                trainer_incarnation=fields['trainer_incarnation'],
+                journal_epoch=fields['journal_epoch'],
+                policy_revision=fields['policy_revision'],
+                actor_weight_sha256=fields['actor_weight_sha256'],
+                model_config_sha256=fields['model_config_sha256'],
+                sampler_contract_sha256=fields['sampler_contract_sha256'],
+            )
+            if head.digest!=fields['policy_head_sha256']:
+                raise ValueError('sampler and journal canonical head digests disagree')
+            if model_config_sha256(self.model)!=head.model_config_sha256:
+                raise ValueError('worker model config differs from journal head')
+            if (self.journal_binding is not None
+                    and self.journal_binding.worker_incarnation!=self.worker_incarnation):
+                raise ValueError('worker incarnation replacement requires a new worker process object')
+            def load_and_hash():
+                self.model.load_state_dict(state,strict=True)
+                return weight_digest(self.model)
+            observed=await settled_thread(load_and_hash)
+            if observed!=head.actor_weight_sha256:
+                raise ValueError('installed worker state differs from exact journal actor SHA')
+            if self.journal_sampler is None:
+                if sync_epoch<1:
+                    raise ValueError('first sampler install sync epoch must be positive')
+                initial=WorkerBinding(self.name,self.worker_incarnation,sync_epoch-1)
+                sampler=TensorCachedSampler(self.model,binding=initial,limits=sampler_limits)
+            else:
+                sampler=self.journal_sampler
+            binding=WorkerBinding(self.name,self.worker_incarnation,sync_epoch)
+            ack=sampler.activate_after_install(
+                head,worker_binding=binding,observed_weight_sha256=observed)
+            self.journal_sampler=sampler;self.journal_binding=binding;self.journal_head=head
+            self.version=head.policy_revision;self.sha=observed
+            return {
+                'worker_id':binding.worker_id,
+                'worker_incarnation':binding.worker_incarnation,
+                'sync_epoch':binding.sync_epoch,
+                'policy_head_sha256':ack.policy_head_sha256,
+                'observed_weight_sha256':ack.observed_weight_sha256,
+                'sampler_contract_sha256':head.sampler_contract_sha256,
+            }
+
+    def _sample_journal_lease(self,journal,lease,prompt_resolver,reward_function,*,cancel_event=None):
+        spec=lease['spec'];head=self.journal_head;sampler=self.journal_sampler
+        if head is None or sampler is None or self.journal_binding is None:
+            raise ValueError('worker has no structured journal sampler ACK')
+        prompt_tokens=prompt_resolver(spec['prompt_id'])
+        if (not isinstance(prompt_tokens,(tuple,list)) or not prompt_tokens
+                or any(type(token) is not int for token in prompt_tokens)):
+            raise ValueError('prompt resolver must return immutable integer token IDs')
+        prompt_sha=hashlib.sha256(canonical(list(prompt_tokens))).hexdigest()
+        if prompt_sha!=spec['prompt_token_sha256']:
+            raise ValueError('resolved prompt token content differs from leased task digest')
+        if (spec['policy_head_sha256']!=head.digest
+                or spec['policy_version']!=head.policy_revision
+                or spec['weight_sha256']!=head.actor_weight_sha256
+                or spec['journal_epoch']!=head.journal_epoch
+                or spec['sampler_contract_sha256']!=head.sampler_contract_sha256
+                or spec['group_size']!=self.group_size
+                or spec['max_new_tokens']>self.max_new_tokens
+                or spec['action_token_budget']!=spec['group_size']*spec['max_new_tokens']):
+            raise ValueError('leased task differs from acknowledged head or worker budget')
+        group=sampler.generate_group(
+            task_id=spec['task_id'],prompt_id=spec['prompt_id'],sampling_seed=spec['seed'],
+            prompt_ids=torch.tensor(prompt_tokens,dtype=torch.int64),
+            group_size=spec['group_size'],max_new_tokens=spec['max_new_tokens'],
+            eos_token_id=self.eos,expected_head_sha256=head.digest,cancel_event=cancel_event)
+        rollouts=[];terminated=[];truncated=[];action_counts=[]
+        for member in group.members:
+            if cancel_event is not None and cancel_event.is_set():
+                raise SamplerCancelled('sampler lease was lost before verifier scoring')
+            if (member.action_mask!=(True,)*len(member.response_ids)
+                    or len(member.behavior_logprobs)!=len(member.response_ids)):
+                raise ValueError('sampler produced a non-action token or behavior-LP length mismatch')
+            if member.terminated!=(bool(member.response_ids and member.response_ids[-1]==self.eos)):
+                raise ValueError('sampler terminal flag does not match generated EOS')
+            if member.truncated!=(not member.terminated and len(member.response_ids)==spec['max_new_tokens']):
+                raise ValueError('sampler truncation flag does not match fixed output cap')
+            reward=reward_function(spec,member.response_ids,member.terminated)
+            if cancel_event is not None and cancel_event.is_set():
+                raise SamplerCancelled('sampler lease was lost during verifier scoring')
+            if reward is None:
+                raise VerifierInfrastructureUnavailable('verifier returned unavailable')
+            if isinstance(reward,bool) or not isinstance(reward,(int,float)) or not math.isfinite(reward):
+                raise ValueError('verifier returned invalid reward value')
+            rollouts.append(Rollout(
+                prompt_id=spec['prompt_id'],rollout_id=f'{spec["task_id"]}:{member.member_index}',
+                policy_version=head.policy_revision,weight_sha256=head.actor_weight_sha256,
+                response_ids=member.response_ids,behavior_logprobs=member.behavior_logprobs,
+                reward=float(reward),terminated=member.terminated))
+            terminated.append(member.terminated);truncated.append(member.truncated)
+            action_counts.append(len(member.response_ids))
+        semantic_state={
+            'schema_version':2,'task_id':spec['task_id'],
+            'prompt_token_sha256':prompt_sha,'sampling_seed':spec['seed'],
+            'group_size':spec['group_size'],'max_new_tokens':spec['max_new_tokens'],
+            'journal_epoch':head.journal_epoch,'policy_head_sha256':head.digest,
+            'policy_version':head.policy_revision,'weight_sha256':head.actor_weight_sha256,
+            'sampler_contract_sha256':head.sampler_contract_sha256,
+            'model_config_sha256':head.model_config_sha256,
+            'reward_contract_sha256':journal.config['reward_contract_sha256'],
+            'trainer_incarnation':head.trainer_incarnation,
+            'member_action_counts':action_counts,'member_terminated':terminated,
+            'member_truncated':truncated,
+        }
+        return rollouts,semantic_state
+
+    async def _sample_with_lease_renewal(self,journal,lease,*,prompt_resolver,
+            reward_function,lease_seconds):
+        cancel_event=threading.Event()
+        def sample():
+            return self._sample_journal_lease(journal,lease,prompt_resolver,reward_function,
+                cancel_event=cancel_event)
+        task=asyncio.create_task(settled_thread(sample))
+        interval=max(0.1,min(lease_seconds/3,15.0))
+        try:
+            while not task.done():
+                done,_=await asyncio.wait((task,),timeout=interval)
+                if done:
+                    break
+                # Production uses the journal's real monotonic clock. The worker
+                # entrypoint has no caller-supplied now_ns escape hatch.
+                journal.renew_lease(lease,lease_seconds=lease_seconds)
+            return await task
+        except BaseException:
+            # Lost/failed renewal fences delivery immediately and asks the
+            # sampler to stop at its next safe decode boundary. The settled
+            # thread is joined before returning so it cannot continue touching
+            # this worker model after the caller handles the stale lease.
+            cancel_event.set()
+            if not task.done():
+                try:await task
+                except BaseException:pass
+            raise
+
+    async def process_journal_once(self,journal,*,prompt_resolver,reward_function,
+            lease_seconds=30):
+        """Claim, sample and complete one durable task through the real journal."""
+        if getattr(journal,'schema_version',None)!=2 or self.journal_sampler is None:
+            raise ValueError('journal sampling requires schema v2 and structured worker install')
+        if self.journal_binding is None or self.journal_head is None:
+            raise ValueError('worker lacks a current sampler binding/head')
+        reward_sha=reward_callable_identity(reward_function)
+        if reward_sha is None or reward_sha!=journal.config.get('reward_contract_sha256'):
+            raise ValueError('verifier callable identity differs from immutable journal contract')
+        async with self.lock:
+            lease=journal.claim(
+                self.name,version=self.journal_head.policy_revision,
+                weights=self.journal_head.actor_weight_sha256,lease_seconds=lease_seconds,
+                worker_incarnation=self.journal_binding.worker_incarnation,
+                worker_sync_epoch=self.journal_binding.sync_epoch,
+                policy_head_sha256=self.journal_head.digest,
+                sampler_contract_sha256=self.journal_head.sampler_contract_sha256)
+            if lease is None:
+                return None
+            try:
+                rollouts,state=await self._sample_with_lease_renewal(
+                    journal,lease,prompt_resolver=prompt_resolver,
+                    reward_function=reward_function,lease_seconds=lease_seconds)
+            except VerifierInfrastructureUnavailable:
+                journal.fail_lease(lease,'VERIFIER_INFRA_ERROR',retryable=True)
+                return {'status':'VERIFIER_INFRA_RETRY','task_id':lease['task_id']}
+            except asyncio.CancelledError:
+                try:journal.fail_lease(lease,'GENERATION_CANCELLED',retryable=True)
+                except StaleLease:pass
+                raise
+            except Exception:
+                try:journal.fail_lease(lease,'WORKER_ERROR',retryable=False)
+                except StaleLease:pass
+                raise
+            completed=journal.complete(lease,rollouts,sampler_state=state)
+            return {'status':'GROUP_COMPLETED' if completed else 'IDEMPOTENT_DUPLICATE',
+                'task_id':lease['task_id'],'payload_sha256':journal.delivery_provenance(lease['task_id'])['payload_sha']}
 
     async def generate(self,prompt,reward_function):
         async with self.lock:

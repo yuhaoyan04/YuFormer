@@ -164,3 +164,13 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 - git apply --check 只证明 patch 可应用；clean-base apply 后逐文件 SHA 必须等于实测源码，并保持生产 __init__ 与 staging bootstrap 的边界。
 - PGID 无法覆盖 setsid/重挂父后代；按 PID/start ticks 跟踪拥有的完整进程树，处理新 session、新生子孙及 TERM/KILL，记录实际采样数量。资源采样是离散证据，不能包装成连续 peak。
 - 大模型 online head 与 durable head 分开；异步 checkpoint 的实际完成距离才决定回退预算，保存间隔不是恢复点保证。权重安装 ACK 必须绑定 incarnation/revision/SHA。
+
+## 新增恢复与资产经验（2026-12-09 V49）
+
+- 同时验证初始化保存与正步恢复：Adam step、scheduler epoch和实际group LR必须与绑定配方一致，保留Tensor原dtype算式；失败恢复后的trainer不可继续。
+- 准入零方差重采样必须发生于外层step递增之前；helper、worker或方法壳测试不代替实际生产循环接线。
+- 源码冻结后不在原目录修改；工作区overlay stub不能被生产patch意外收录。
+- 发布失败保留errno/phase/已处理行与字节数，不输出样本内容；部分索引恢复独立签发预算，逐字段声明绑定范围，不回写原失败为PASS。
+- SQLite使用本地工作索引并核对最终发布inode；网络文件系统设计风险不等于某次OSError的已证实根因。
+
+具体反例和证据见[异常案例 P133–P141](INCIDENTS.md)。

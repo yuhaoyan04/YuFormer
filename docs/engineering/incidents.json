@@ -3149,7 +3149,8 @@
         "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md"
       ],
       "follow_up_notes": [
-        "The V47 512/14 CPU qualification remains valid for its unchanged source pins; this is a publisher defect, not a model/test failure."
+        "The V47 512/14 CPU qualification remains valid for its unchanged source pins; this is a publisher defect, not a model/test failure.",
+        "Later V47 attempt2 actual exec89319 outer/controller0, fresh391 and staged audit/commit/push/remote verification passed; remote58faa09ecba03ef2cea239880d991b5a8788970a. Original failed status unchanged."
       ],
       "id": "P132",
       "reusable_rule": "Plan parent/child resource limits together: preexec can lower an inherited hard limit but cannot rely on raising it. Launcher failures before exec do not count as executed checks.",
@@ -3159,6 +3160,141 @@
       "symptom": "Root publication attempt exited 1 with SubprocessError before executing the protected391 checker. Parent AS hard limit was 128 MiB; child preexec attempted to set 1 GiB.",
       "title": "Publication child could not raise an inherited address-space hard limit",
       "validation": "Actual tool outer exit 1, Popen returned no child object, protected391 stage child returncode null, no remaining owned descendants. No checker receipt, staging, commit or push was reached."
+    },
+    {
+      "action": "RL-only container creates virgin zero moments/step0 directly, rejects foreign/partial/invalid clock state, and preserves recipe/groups.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P133",
+      "reusable_rule": "Audit checkpoint creation before first training step as carefully as positive-step resume; do not disable clock checks to accept materialization side effects.",
+      "root_cause": "Pinned upstream implementation uses a real update to initialize lazily allocated state; strict clock refusal is correct.",
+      "stage": "RL_initial_optimizer",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Initial state_dict materializes Adam by setting zero gradients and zero LR then executing a real optimizer step: Adam step1/scheduler0.",
+      "title": "TorchTitan virgin Adam materialization advances a real step",
+      "validation": "36 targeted CPU controls, then 53 LR joint controls and current Main542/14 include real TT optimizer/CheckpointManager/single-process DCP method fixtures and exact next update; no production Trainer constructor/FSDP/GPU."
+    },
+    {
+      "action": "Reject invalid LR scalars, recompute expected LR from the bound pure LambdaLR at its restored/current epoch, check base/initial/group values at save/load/factory/update; poison trainer on failed restore.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P134",
+      "reusable_rule": "Checkpoint counters alone do not define the update state. Validate actual optimizer hyperparameters against an independently computed recipe.",
+      "root_cause": "The old gate compared Adam/scheduler counters and finite values but did not bind optimizer group LR to the actual schedule. Scheduler state loading does not install LR into optimizer groups.",
+      "stage": "RL_LR_restore",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Actual old-source scalar CPU probe restored LR -0.05 at epoch0, passed clock validation and moved weight1 to1.0504999160766602 with gradient+1.",
+      "title": "Finite negative restored LR reverses a known positive-gradient update",
+      "validation": "Actual reproduction exec61638 outer/controller/child0 proves the vulnerability, not a release PASS. Target53 and fresh Main542/14 then passed on fixed source."
+    },
+    {
+      "action": "V3 multiplies original Tensor/base value first, then validates/converts; new linear-warmup and cosine resume cases compare next parameters and Adam state.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P135",
+      "reusable_rule": "Preserve dtype and operation order when reproducing scheduler/reference formulas; choose tolerance from actual arithmetic rather than a float64 rewrite.",
+      "root_cause": "Converting base_lr to Python float before lr_lambda multiplication changes the scheduler arithmetic, despite both formulas looking equivalent.",
+      "stage": "RL_LR_dtype",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Static review of LR V2 found float32 Tensor .1 times nonbinary warmup factor differs from float64-first arithmetic by around 1e-9, larger than strict comparison tolerance.",
+      "title": "Converting Tensor base LR before multiplication rejects valid float32 schedule",
+      "validation": "V2 was not run. Final V3 production plus V4 fixture-only message correction passed53 targeted and542/14 full."
+    },
+    {
+      "action": "Bind reward/sampler/head/incarnation ACK; remove caller clock injection; retain assertions that original result/READY payload is unchanged and failed restore is poisoned; keep real package init.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P136",
+      "reusable_rule": "Version interfaces and negative fixture expectations together; preserve the state invariant independently of diagnostic wording.",
+      "root_cause": "Source and negative tests were not advanced as one contract; draft overlay __init__ is a test stub, not a production replacement.",
+      "stage": "RL_worker_contract",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Drafts missed a required reward contract field, left now_ns callers after private-clock migration, or expected an old conflict/terminal error message.",
+      "title": "Worker protocol and stale fixture messages diverged across journal revisions",
+      "validation": "7PASS/1FAIL Adam target,27PASS/1FAIL journal target,52PASS/1FAIL LR target retained; fixture deltas corrected wording without weakening state assertions, then36/53 joint PASS and542 full."
+    },
+    {
+      "action": "V2 unified64MiB caps; V3 hashes/stats final published index path, uses ExitStack for failure cleanup.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P137",
+      "reusable_rule": "Derive output caps from schema and population, and bind the identity of the artifact consumers actually open.",
+      "root_cause": "Budget was chosen without deriving row count times projection size; publication may replace/copy inode.",
+      "stage": "data_classification_bounds",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Static V1 classifier minimum projected output exceeded32MiB; V2 measured SQLite identity before publication could bind a different inode/ctime.",
+      "title": "Classification projection and final index identity exceeded draft assumptions",
+      "validation": "V1/V2 not run; V3 actual12synthetic fixtures passed, then real publication failed separately."
+    },
+    {
+      "action": "Preserve failure/read_started UNKNOWN; prepare a separate local-only new-index recovery with safe phase/errno/count capsule and bounded37MB classification read. Existing index lacks two per-row counts, so bind only stored fields/codes plus aggregate counts; never call it full projection equality.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P138",
+      "reusable_rule": "Capture non-content diagnostics before cleanup. Recover useful partial work with a fresh identity-bound budget and state exactly which fields remain unbound.",
+      "root_cause": "Specific errno and cause UNKNOWN; no evidence authorizes calling it ESTALE, OOM or successful publication.",
+      "stage": "data_classification_recovery",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Real V3 classifier outer/controller/child1 emitted only E_UNEXPECTED_OSERROR. Metadata shows37MB final classification and9.88MB partial SQLite, no index/receipt final.",
+      "title": "Classification publication OSError lost precise cause and left partial artifacts",
+      "validation": "Real failure receipt retained with stable pins/no descendants/no OOM or timeout flag; recovery remains prepared, not executed. No second145MB normalized or96MB original-source scan."
+    },
+    {
+      "action": "CAS-pin current exact bytes; retain old SHA as a historical identity without recreating old bytes; no measured PASS relied on the missing version.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P139",
+      "reusable_rule": "Freeze means write-once content. All edits require a new version/manifest and must not retroactively mutate evidence.",
+      "root_cause": "Candidate directory was still being edited after the freeze boundary. Original manifest bytes are not established retained.",
+      "stage": "source_freeze",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "LR V3 manifest SHA changed from announced ed26bc... to42f077... after freeze while patch/production files remained stable.",
+      "title": "Manifest changed after LR candidate freeze announcement",
+      "validation": "Current V3 manifest and source CAS a28 preserved; exact final Main delta checked and newly tested."
+    },
+    {
+      "action": "Explicitly pin PYTHONPATH and real package init; derive production patch only from declared target modules; preserve failed attempts and actual outer results.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P140",
+      "reusable_rule": "Keep runtime paths and allowed production diffs explicit; process creation or syntax success is not an executed functional check.",
+      "root_cause": "Harness assumptions were not explicit in minimal child environment/source derivation.",
+      "stage": "qualification_harness",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "One journal run failed collection because minimal environment lacked PYTHONPATH; worktree preparation initially treated overlay __init__.py stub as a production target.",
+      "title": "Root CPU harness preparation confused Python import path and overlay stub",
+      "validation": "Journal collection error0tests/child2 retained; revised current-source model tests/full suite passed. Last LR apply outer result lost at compaction remains UNKNOWN, independently verified exact four hashes before fresh Main542/14."
+    },
+    {
+      "action": "Retain V1 CAS a29 without executing it; prepare new V2 with exact producer field names, dynamic validated row count and explicit full_projection_equal false.",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md",
+        "report/metrics/posttrain_parallel_integration_20261209_v49.json"
+      ],
+      "id": "P141",
+      "reusable_rule": "Recovery tools need the same end-to-end tiny fixture and source-schema binding as normal producers, before authorizing any real asset IO.",
+      "root_cause": "Recovery reused names from different artifact versions rather than deriving the exact original producer schema and actual validated population.",
+      "stage": "data_recovery_contract",
+      "status": "ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN",
+      "symptom": "Static recovery V1 used mismatched classifier-plan and projection keys; receipt hardcoded60000 for a tiny2-row fixture.",
+      "title": "Prepared recovery fixture/schema keys disagreed before execution",
+      "validation": "Static source review only; no recovery fixture or payload read yet."
     }
   ],
   "schema_version": 1

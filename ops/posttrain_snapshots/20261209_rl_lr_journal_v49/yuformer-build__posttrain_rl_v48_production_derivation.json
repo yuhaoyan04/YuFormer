@@ -1,0 +1,23 @@
+{
+  "base_commit": "58faa09ecba03ef2cea239880d991b5a8788970a",
+  "clean_main_apply_check_returncode": 0,
+  "patch": "/opt/yuformer-build/posttrain_rl_v48_production.patch",
+  "patch_sha256": "7be0d931a7e7e19121b3790c41bb4a706a4bbf210ef5c2a35e435b65f0fec3c9",
+  "production_package_init_sha256": "828d427b510e65f5ea9a38325ec5bd4a42b1f96ff3486f36479aac2a8d62eee4",
+  "scope": "Actual combined candidate: real CPU AdamW/TT scheduler/CheckpointManager/DCP state methods (object.__new__ Trainer shell), exact next-update resume parity, and real SQLite journal/worker/tiny sampler delivery. No production Trainer constructor/action step/sharded DCP/GPU/service/capability claim.",
+  "status": "PRODUCTION_PATCH_DERIVED_FROM_EXACT_36_PASS_COMBINED_WORKTREE_NOT_APPLIED",
+  "target_module_pins": {
+    "rl/backends/torchtitan/yuformer_rl_ext/config.py": "07a9712c05b0551c987b2b8e1d7a0479341a5cd424790d3524e49dcc398b37e5",
+    "rl/backends/torchtitan/yuformer_rl_ext/rl_clocked_optim.py": "f7eb46e5e23024e49cc928d09668954ad29a829227e6341cd7d4ea9b63928013",
+    "rl/backends/torchtitan/yuformer_rl_ext/trainer.py": "3cc9f6c9bb243ece18ba50fb72da88a0ce8863ee76fdb1a3dc6026204704fd33",
+    "rl/src/yuformer_rl/durable_rollouts.py": "6f69fbddf5af7ef7d17dee8760adaa4080b7b5115cfa4174107e894cee2921d6",
+    "rl/src/yuformer_rl/online_training.py": "b385920da8dd1ae5802c8c9b385aee321a1a7439fbbdd1c70c5e7bdea02ea744",
+    "rl/src/yuformer_rl/tensor_cached_sampler.py": "44c5fec04756de5b7fc21f6393f8994e132667fc1346e21e5d7a1eb48612cf59",
+    "rl/tests/test_durable_rollouts.py": "0a2ad7995eb5a2da85ff7b2cb219de8830f1d2d91084cb10bd8a047ef9e47f8f",
+    "rl/tests/test_durable_sampler_worker.py": "71c677e2bfa5ae66e66636803f6beade4bae99fd40963a4f91c316006987a110",
+    "rl/tests/test_rl_clocked_optimizer_dcp_method.py": "c143d1f0e90ce26a47ac4084392c01602012da27a16ef145bbb02afc37426341",
+    "rl/tests/test_torchtitan_trainer_contract.py": "7a73dd18aa80a858490bc7b5e3bea73f02b755fd1fa16a6f5f596ee133c4b29c"
+  },
+  "targeted_receipt": "/opt/yuformer-build/rl-v48-v4-combined-target-a1/status.json",
+  "targeted_receipt_sha256": "252e3765b52c0ed39189cad8fc3f9ed217fd0823a1dac16166b79883033b2f38"
+}

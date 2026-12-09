@@ -1,0 +1,70 @@
+{
+  "RSS_cap_exceeded": false,
+  "actual_tool_outer_returncode": 0,
+  "child_nice": 15,
+  "child_process": {
+    "pid": 1526048,
+    "process_start_ticks": 1206559618,
+    "rss_bytes": 4096,
+    "state": "R"
+  },
+  "child_returncode": 0,
+  "child_started": true,
+  "cleanup": {
+    "kill_signaled": [],
+    "members_after_kill": [],
+    "members_after_term": [],
+    "members_before": [],
+    "term_signaled": [],
+    "termination_complete": true
+  },
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "/opt/yuformer-build/adam_lr_restore_v1/negative_lr_probe.py"
+  ],
+  "completed_at": "2026-12-09T22:37:27.035407+00:00",
+  "controller_returncode": 0,
+  "corpus_reads_allowed": false,
+  "cwd": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer",
+  "execution_kind": "SCRIPT_PROCESS_ONLY_RECEIPT_VALIDATION_REQUIRED_BY_OUTER_CONTROLLER",
+  "gpu_allowed": false,
+  "limits": {
+    "aggregate_parent_descendant_sampled_RSS_bytes": 4294967296,
+    "each_child_output_file_bytes": 67108864,
+    "effective_headroom_bytes": 34359738368,
+    "log_bytes": 2097152,
+    "parent_hard_AS_and_child_AS_bytes": 17179869184,
+    "parent_soft_AS_bytes": 134217728,
+    "raw_headroom_bytes": 18253611008,
+    "wall_seconds": 180
+  },
+  "log_bytes": 908,
+  "log_sha256": "11a71e392474ba5e94669c667bba02f30d8880c2053ff80593025df99aad628d",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 342003650560,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 137211580416,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 120031711232,
+    "under_oom": false,
+    "usage_bytes": 1829968285696,
+    "version": 1
+  },
+  "no_descendants": true,
+  "original_receipt_path": "/opt/yuformer-build/adam-negative-lr-probe-current-main-a1/status.json",
+  "original_receipt_sha256": "90cc520560551d2c1b7cb9ba35fe2969ab9c175b8c8b791fd541e5a47122f9da",
+  "passed": 0,
+  "phase_census_ready": true,
+  "pins_stable": true,
+  "plan_sha256": "a8d7d0e5ab1b4499fbdc12838338c57e28dd3ac426c14f7acb09fa98d53f7cce",
+  "rss_samples": 54,
+  "sampled_parent_descendant_RSS_max_bytes": 890224640,
+  "schema_version": 1,
+  "scope": "Method-only single-scalar CPU diagnostic: whether poisoned finite-negative saved LR passes current optimizer load and Adam/scheduler clock check, then reverses a known positive gradient update. This is an adversarial reproduction, not training/Trainer constructor/DCP/GPU qualification.",
+  "source_pins_after_count": 277,
+  "source_pins_before_count": 277,
+  "started_at": "2026-12-09T22:37:21.165225+00:00",
+  "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+  "timed_out": false
+}

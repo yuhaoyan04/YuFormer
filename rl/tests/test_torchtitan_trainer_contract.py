@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import Protocol, get_type_hints
 
 import pytest
+import torch
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +30,8 @@ from yuformer_rl_ext.config import build_rl_trainer_config
 from yuformer_rl_ext.model_registry import model_registry
 from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
 from yuformer_rl_ext.native_runtime import ActionObjectiveConfig, NativeActionUpdateRuntime
+from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
+from torchtitan.components.optimizer import LRSchedulersContainer, ParamGroupConfig
 from yuformer_rl_ext.trainer import (
     ActionUpdateWindow,
     ActionWindowDataLoader,
@@ -38,8 +41,37 @@ from yuformer_rl_ext.trainer import (
 
 
 def _bare_trainer():
+    class OneParameterModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(1.0))
+
+    model = OneParameterModel()
+    optimizer = RLClockedGuardedOptimizers(
+        RLClockedGuardedOptimizers.Config(
+            implementation="for-loop",
+            param_groups=[ParamGroupConfig(
+                pattern=r".*",
+                optimizer_name="AdamW",
+                optimizer_kwargs={"lr": 1e-3, "betas": (0.9, 0.95), "eps": 1e-8, "weight_decay": 0.01},
+            )],
+        ),
+        model_parts=[model],
+    )
+    scheduler = LRSchedulersContainer.Config(warmup_steps=1).build(
+        optimizers=optimizer, training_steps=8
+    )
+    for _ in range(4):
+        optimizer.zero_grad(set_to_none=True)
+        model.weight.square().backward()
+        optimizer.step()
+        scheduler.step()
+
     trainer = object.__new__(RLActionTrainer)
     trainer.config = SimpleNamespace(rl_identity="a" * 64, window_source_identity="b" * 64)
+    trainer.model_parts = [model]
+    trainer.optimizers = optimizer
+    trainer.lr_schedulers = scheduler
     trainer.step = 4
     trainer.ntokens_seen = 27
     trainer._rl_terminal = False

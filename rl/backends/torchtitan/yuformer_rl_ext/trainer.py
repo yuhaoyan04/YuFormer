@@ -23,6 +23,9 @@ from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
 from yuformer_rl_ext.native_runtime import (
     ActionObjectiveConfig,
     NativeActionUpdateRuntime,
+    _scheduler_epoch,
+    _validate_adamw_clock,
+    _validate_scheduler_group_lrs,
 )
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -380,6 +383,11 @@ class RLActionTrainer(Trainer):
             raise RLWindowContractError(
                 "refusing to checkpoint after a failed/empty RL update; restore prior checkpoint"
             )
+        epoch = _scheduler_epoch(self.lr_schedulers)
+        if self.step != epoch:
+            raise RLWindowContractError("Trainer step differs from completed optimizer/scheduler clock")
+        _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
+        _validate_scheduler_group_lrs(self.lr_schedulers, self.optimizers, epoch)
         state = super().state_dict()
         state.update(
             rl_identity=self.config.rl_identity,
@@ -399,6 +407,17 @@ class RLActionTrainer(Trainer):
         action_tokens = state_dict.get("action_tokens_seen_global")
         if type(action_tokens) is not int or action_tokens < 0:
             raise ValueError("RL checkpoint global action-token counter is invalid")
-        super().load_state_dict(state_dict)
+        try:
+            super().load_state_dict(state_dict)
+            epoch = _scheduler_epoch(self.lr_schedulers)
+            if self.step != epoch:
+                raise ValueError("restored Trainer step differs from optimizer/scheduler update clock")
+            _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
+            _validate_scheduler_group_lrs(self.lr_schedulers, self.optimizers, epoch)
+        except Exception:
+            # Base DCP restore may already have mutated model/optimizer state.
+            # Refuse all reuse/save after any post-load integrity failure.
+            self._rl_terminal = True
+            raise
         self._rl_action_tokens_seen_global = action_tokens
         self._rl_terminal = False

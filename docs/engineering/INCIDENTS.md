@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 132 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 141 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -2052,3 +2052,131 @@ Root publication attempt exited 1 with SubprocessError before executing the prot
 复用规则：Plan parent/child resource limits together: preexec can lower an inherited hard limit but cannot rely on raising it. Launcher failures before exec do not count as executed checks.
 
 证据：[publisher correction](../../report/metrics/posttrain_publication_plan_20261209_v47_attempt2.json)。状态：`ACTUAL_V47_PUBLICATION_PREEXEC_FAILURE_PRESERVED; ATTEMPT2_PREPARED_NOT_YET_RUN`。
+
+### P133 · TorchTitan virgin Adam materialization advances a real step
+
+Initial state_dict materializes Adam by setting zero gradients and zero LR then executing a real optimizer step: Adam step1/scheduler0.
+
+原因：Pinned upstream implementation uses a real update to initialize lazily allocated state; strict clock refusal is correct.
+
+处理：RL-only container creates virgin zero moments/step0 directly, rejects foreign/partial/invalid clock state, and preserves recipe/groups.
+
+实测范围：36 targeted CPU controls, then 53 LR joint controls and current Main542/14 include real TT optimizer/CheckpointManager/single-process DCP method fixtures and exact next update; no production Trainer constructor/FSDP/GPU.
+
+复用规则：Audit checkpoint creation before first training step as carefully as positive-step resume; do not disable clock checks to accept materialization side effects.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P134 · Finite negative restored LR reverses a known positive-gradient update
+
+Actual old-source scalar CPU probe restored LR -0.05 at epoch0, passed clock validation and moved weight1 to1.0504999160766602 with gradient+1.
+
+原因：The old gate compared Adam/scheduler counters and finite values but did not bind optimizer group LR to the actual schedule. Scheduler state loading does not install LR into optimizer groups.
+
+处理：Reject invalid LR scalars, recompute expected LR from the bound pure LambdaLR at its restored/current epoch, check base/initial/group values at save/load/factory/update; poison trainer on failed restore.
+
+实测范围：Actual reproduction exec61638 outer/controller/child0 proves the vulnerability, not a release PASS. Target53 and fresh Main542/14 then passed on fixed source.
+
+复用规则：Checkpoint counters alone do not define the update state. Validate actual optimizer hyperparameters against an independently computed recipe.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P135 · Converting Tensor base LR before multiplication rejects valid float32 schedule
+
+Static review of LR V2 found float32 Tensor .1 times nonbinary warmup factor differs from float64-first arithmetic by around 1e-9, larger than strict comparison tolerance.
+
+原因：Converting base_lr to Python float before lr_lambda multiplication changes the scheduler arithmetic, despite both formulas looking equivalent.
+
+处理：V3 multiplies original Tensor/base value first, then validates/converts; new linear-warmup and cosine resume cases compare next parameters and Adam state.
+
+实测范围：V2 was not run. Final V3 production plus V4 fixture-only message correction passed53 targeted and542/14 full.
+
+复用规则：Preserve dtype and operation order when reproducing scheduler/reference formulas; choose tolerance from actual arithmetic rather than a float64 rewrite.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P136 · Worker protocol and stale fixture messages diverged across journal revisions
+
+Drafts missed a required reward contract field, left now_ns callers after private-clock migration, or expected an old conflict/terminal error message.
+
+原因：Source and negative tests were not advanced as one contract; draft overlay __init__ is a test stub, not a production replacement.
+
+处理：Bind reward/sampler/head/incarnation ACK; remove caller clock injection; retain assertions that original result/READY payload is unchanged and failed restore is poisoned; keep real package init.
+
+实测范围：7PASS/1FAIL Adam target,27PASS/1FAIL journal target,52PASS/1FAIL LR target retained; fixture deltas corrected wording without weakening state assertions, then36/53 joint PASS and542 full.
+
+复用规则：Version interfaces and negative fixture expectations together; preserve the state invariant independently of diagnostic wording.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P137 · Classification projection and final index identity exceeded draft assumptions
+
+Static V1 classifier minimum projected output exceeded32MiB; V2 measured SQLite identity before publication could bind a different inode/ctime.
+
+原因：Budget was chosen without deriving row count times projection size; publication may replace/copy inode.
+
+处理：V2 unified64MiB caps; V3 hashes/stats final published index path, uses ExitStack for failure cleanup.
+
+实测范围：V1/V2 not run; V3 actual12synthetic fixtures passed, then real publication failed separately.
+
+复用规则：Derive output caps from schema and population, and bind the identity of the artifact consumers actually open.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P138 · Classification publication OSError lost precise cause and left partial artifacts
+
+Real V3 classifier outer/controller/child1 emitted only E_UNEXPECTED_OSERROR. Metadata shows37MB final classification and9.88MB partial SQLite, no index/receipt final.
+
+原因：Specific errno and cause UNKNOWN; no evidence authorizes calling it ESTALE, OOM or successful publication.
+
+处理：Preserve failure/read_started UNKNOWN; prepare a separate local-only new-index recovery with safe phase/errno/count capsule and bounded37MB classification read. Existing index lacks two per-row counts, so bind only stored fields/codes plus aggregate counts; never call it full projection equality.
+
+实测范围：Real failure receipt retained with stable pins/no descendants/no OOM or timeout flag; recovery remains prepared, not executed. No second145MB normalized or96MB original-source scan.
+
+复用规则：Capture non-content diagnostics before cleanup. Recover useful partial work with a fresh identity-bound budget and state exactly which fields remain unbound.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P139 · Manifest changed after LR candidate freeze announcement
+
+LR V3 manifest SHA changed from announced ed26bc... to42f077... after freeze while patch/production files remained stable.
+
+原因：Candidate directory was still being edited after the freeze boundary. Original manifest bytes are not established retained.
+
+处理：CAS-pin current exact bytes; retain old SHA as a historical identity without recreating old bytes; no measured PASS relied on the missing version.
+
+实测范围：Current V3 manifest and source CAS a28 preserved; exact final Main delta checked and newly tested.
+
+复用规则：Freeze means write-once content. All edits require a new version/manifest and must not retroactively mutate evidence.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P140 · Root CPU harness preparation confused Python import path and overlay stub
+
+One journal run failed collection because minimal environment lacked PYTHONPATH; worktree preparation initially treated overlay __init__.py stub as a production target.
+
+原因：Harness assumptions were not explicit in minimal child environment/source derivation.
+
+处理：Explicitly pin PYTHONPATH and real package init; derive production patch only from declared target modules; preserve failed attempts and actual outer results.
+
+实测范围：Journal collection error0tests/child2 retained; revised current-source model tests/full suite passed. Last LR apply outer result lost at compaction remains UNKNOWN, independently verified exact four hashes before fresh Main542/14.
+
+复用规则：Keep runtime paths and allowed production diffs explicit; process creation or syntax success is not an executed functional check.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+### P141 · Prepared recovery fixture/schema keys disagreed before execution
+
+Static recovery V1 used mismatched classifier-plan and projection keys; receipt hardcoded60000 for a tiny2-row fixture.
+
+原因：Recovery reused names from different artifact versions rather than deriving the exact original producer schema and actual validated population.
+
+处理：Retain V1 CAS a29 without executing it; prepare new V2 with exact producer field names, dynamic validated row count and explicit full_projection_equal false.
+
+实测范围：Static source review only; no recovery fixture or payload read yet.
+
+复用规则：Recovery tools need the same end-to-end tiny fixture and source-schema binding as normal producers, before authorizing any real asset IO.
+
+证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
+
+P132 后续：V47 attempt2实际outer/controller0，fresh391/staged audit/normal commit/push/remote核验通过，远端58faa09ecba03ef2cea239880d991b5a8788970a；原失败与准备时点状态不回写。

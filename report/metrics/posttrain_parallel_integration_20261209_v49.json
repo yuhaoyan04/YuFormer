@@ -1,0 +1,162 @@
+{
+  "bundle_type": "component_status_snapshot",
+  "checked_at": "2026-12-09T23:13:29.566210+00:00",
+  "component_evidence": {
+    "driver_execution": {
+      "bytes": 2759,
+      "path": "report/metrics/driver_execution_20261209_v49.json",
+      "sha256": "4bfb858d057c968d14d33cb7cd9b4fd69bb1fcbcc6f756be0a8248b09d522dc4"
+    },
+    "lr_exact_main_apply": {
+      "bytes": 1329,
+      "path": "report/metrics/lr_exact_main_apply_20261209_v49.json",
+      "sha256": "b31860bd90a940d13908474c202b817c5ca48b73f9a65871df1c029cbf1c60a5"
+    },
+    "lr_isolated_53": {
+      "bytes": 3058,
+      "path": "report/metrics/lr_isolated_53_20261209_v49.json",
+      "sha256": "f04a44582b036c67035981f0b76d3397ecb712597b9428872aa53ed6b17c6a6a"
+    },
+    "lr_v3_fixture_wording_failure": {
+      "bytes": 3085,
+      "path": "report/metrics/lr_v3_fixture_wording_failure_20261209_v49.json",
+      "sha256": "de9b92d868f0ec995244f5a13f6bfea55145067b5e5586de571437788ac4ecd9"
+    },
+    "native_execution": {
+      "bytes": 2852,
+      "path": "report/metrics/native_execution_20261209_v49.json",
+      "sha256": "39cadceb96f1c966ca1aff3056c86a08ebd4409d100a00debc5a4654e5926c03"
+    },
+    "native_restart": {
+      "bytes": 44619,
+      "path": "report/metrics/native_restart_20261209_v49.json",
+      "sha256": "a1dd885489d4f7f167ab4eadc36c1f469ed23f34f708a8b7501d894fe8535b18"
+    },
+    "native_rl_actor_current": {
+      "bytes": 59102,
+      "path": "report/metrics/native_rl_actor_current_20261209_v49.json",
+      "sha256": "a955e58a7c4dbbf5bc5c2e8286fcc9921c90fb53d93af8ea729ad2ffee77c4d2"
+    },
+    "negative_lr_reproduction": {
+      "bytes": 2685,
+      "path": "report/metrics/negative_lr_reproduction_20261209_v49.json",
+      "sha256": "820828dc4539af2585c4c29bac8469e1016c13a6ae85f3c3e073dd8f45f41e0b"
+    },
+    "posttrain_cpu_qualification": {
+      "bytes": 50740,
+      "path": "report/metrics/posttrain_cpu_qualification_20261209_v49.json",
+      "sha256": "5c2a9eb94a88ddd9e1a9a1003f306ac96657ceb942622d70961b8a9171ac7fab"
+    },
+    "reused_own_source_controls": {
+      "bytes": 9629,
+      "path": "report/metrics/reused_own_source_controls_20261209_v49.json",
+      "sha256": "40e59714866240e0a8cda8fa63f5d3dc32d2088170d996693b9b2b950cf31a94"
+    },
+    "sft_native_distributed_current": {
+      "bytes": 56825,
+      "path": "report/metrics/sft_native_distributed_current_20261209_v49.json",
+      "sha256": "8c8032b5b494a3b34c0527dc6c0e324f4a3793ab23ec57ec94ac14cbf97d02dd"
+    },
+    "xlam_classifier_v3_failure": {
+      "bytes": 14967,
+      "path": "report/metrics/xlam_classifier_v3_failure_20261209_v49.json",
+      "sha256": "cc1096a3849cad67935fb9ff04a839410958629bcd4f8b0882e8d844191c0876"
+    }
+  },
+  "core_cpu_suite": {
+    "included_subtests": 14,
+    "outer_actual_returncode": 0,
+    "passed": 542,
+    "path": "report/metrics/posttrain_cpu_qualification_20261209_v49.json",
+    "sha256": "5c2a9eb94a88ddd9e1a9a1003f306ac96657ceb942622d70961b8a9171ac7fab",
+    "source_pin_count": 279
+  },
+  "data_release": {
+    "V5_unchanged": true,
+    "training_release": false,
+    "xlam_classifier_error_cause": "UNKNOWN",
+    "xlam_classifier_original_exit": 1,
+    "xlam_classifier_original_input_read_started": "UNKNOWN",
+    "xlam_recovery": "PREPARING_SEPARATE_BOUNDED_RECOVERY_NO_SECOND_145MB_SCAN",
+    "xlam_typed_review_rows": 60000
+  },
+  "historical_parent": "58faa09ecba03ef2cea239880d991b5a8788970a",
+  "new_PT_observation": false,
+  "producer": {
+    "path": "/opt/yuformer-build/assemble_posttrain_v49_evidence.py",
+    "sha256": "dd2fd0f9cb787cb6adadbd1a09e65a630a809f8599f96098c942c270ce5e558d"
+  },
+  "production_rl_started": false,
+  "production_sft_started": false,
+  "remaining_blockers": [
+    "actual full selected-data release evidence and content/contamination/use-rights audit",
+    "production Trainer constructor and pre-step zero-ready dispatch",
+    "V2 journal/worker trainer transaction integration and crash boundaries",
+    "native full-size sharded checkpoint/weight transport/online ACK",
+    "eight-rank SFT/RL GPU numerical/HBM/throughput/restart qualification after complete PT/context/capability handoff",
+    "held-out capability evaluation"
+  ],
+  "scope": "Current Main CPU qualification and explicit dated controls, not production Trainer/FSDP/NCCL/full-size GPU/capability release. Native v1 CPU driver does not qualify new V2 worker update admission.",
+  "source_snapshots": [
+    {
+      "bytes": 147106,
+      "origin": "/opt/yuformer-build/posttrain_rl_v48_production.patch",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/yuformer-build__posttrain_rl_v48_production.patch",
+      "sha256": "7be0d931a7e7e19121b3790c41bb4a706a4bbf210ef5c2a35e435b65f0fec3c9"
+    },
+    {
+      "bytes": 2175,
+      "origin": "/opt/yuformer-build/posttrain_rl_v48_production_derivation.json",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/yuformer-build__posttrain_rl_v48_production_derivation.json",
+      "sha256": "ce11a7610acf25e71ae10729c02306bf36760b9535f2b355d783d72e3b6c5ed7"
+    },
+    {
+      "bytes": 22513,
+      "origin": "/opt/yuformer-build/rl_lr_guard_v4_production.patch",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/yuformer-build__rl_lr_guard_v4_production.patch",
+      "sha256": "a4c9fdf23e2c9edb59fbb3f15c75b59cd054a9804c6ea4ff9e62f2975aa79dce"
+    },
+    {
+      "bytes": 1329,
+      "origin": "/opt/yuformer-build/rl_lr_guard_v4_main_apply_receipt.json",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/yuformer-build__rl_lr_guard_v4_main_apply_receipt.json",
+      "sha256": "b31860bd90a940d13908474c202b817c5ca48b73f9a65871df1c029cbf1c60a5"
+    },
+    {
+      "bytes": 22537,
+      "origin": "/opt/yuformer-build/adam_lr_restore_v3/candidate.patch",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/adam_lr_restore_v3__candidate.patch",
+      "sha256": "d28ea6890703150d98e8b096f19de8b787980de2fa1df046858361db21260fb8"
+    },
+    {
+      "bytes": 4912,
+      "origin": "/opt/yuformer-build/adam_lr_restore_v3/SCOPE.md",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/adam_lr_restore_v3__SCOPE.md",
+      "sha256": "a3da2f4a6588f33fcfc89eb86a00c01417f6a1a420b234c6699c3986005a5f01"
+    },
+    {
+      "bytes": 486,
+      "origin": "/opt/yuformer-build/adam_lr_restore_v4_fixture_root/delta.patch",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/adam_lr_restore_v4_fixture_root__delta.patch",
+      "sha256": "6b971fe50eca3b5e5eb40a165409156b4d1801845832204adfb40bf9c73796b2"
+    },
+    {
+      "bytes": 10560,
+      "origin": "/opt/yuformer-build/run_reviewed_cpu_target_v2.py",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/yuformer-build__run_reviewed_cpu_target_v2.py",
+      "sha256": "7043cd0db0219c161ede882bf7ac7c7afc8fa9065aaf0d129f4e2d073f6d7c2d"
+    },
+    {
+      "bytes": 39074,
+      "origin": "/opt/yuformer-build/xlam_call_completion_classification_v3/worker.py",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/xlam_call_completion_classification_v3__worker.py",
+      "sha256": "ef5cfae179b71e934e4b7a9961556502c42420d5935d73a938b10af16bbc0aa3"
+    },
+    {
+      "bytes": 24117,
+      "origin": "/opt/yuformer-build/xlam_call_completion_classification_v3/controller.py",
+      "path": "ops/posttrain_snapshots/20261209_rl_lr_journal_v49/xlam_call_completion_classification_v3__controller.py",
+      "sha256": "cf05d69b834aa892444d6901545277a46fb111ed696461d98cbcd6471ff94387"
+    }
+  ]
+}

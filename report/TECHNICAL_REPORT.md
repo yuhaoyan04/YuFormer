@@ -85,17 +85,13 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，新增[原生actor与journaled rollout CPU整合](../rl/docs/NATIVE_ONLINE_20261205.md)已实际8更新/4次自有子进程强杀，仍是CPU reference容器、非GPU/DCP。持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261209.md)。正式GPU后训练、长负载与能力验收仍未完成。
 
-## SFT release-evidence gate 与 V47 CPU 资格
+## 后训练恢复门禁与 V49 CPU 资格
 
-2026-12-09 的 V47 全量 SFT/RL CPU 套件实际通过 512 项及 14 个 subtests，用时 83.84 秒；代码与证据闭包共 252 项。V47 在 V46 的 214 个 baseline pins 上仅允许三项既有 SFT 文件变更和三项新文件。主套件在隔离的 CPU 环境执行，采样到的 owned-descendant RSS 峰值为 3,258,503,168 bytes（190 次采样），不是连续内核峰值。资格状态和源绑定见[当前 V47 controller receipt](metrics/sft_release_execution_20261209_v47.json)与[CPU suite receipt](metrics/posttrain_cpu_qualification_20261209_v47.json)。
+当前完整CPU资格为542项/14子测试，86.51秒；实际outer/controller/child0，代码与证据身份稳定。已修复TorchTitan初始Adam物化step1/scheduler0，以及有限负LR恢复后反向更新的真实漏洞；进一步按绑定的LambdaLR和Tensor原dtype算式核对恢复/更新LR。真实journal/sampler V2接线已测试，生产Trainer更新准入仍拒绝，等待端到端事务实现。详见[当前报告](POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)与[机器证据](metrics/posttrain_parallel_integration_20261209_v49.json)。
 
-V47 将 SFT release gate 接入实际 packer 和 production-mode loader：packer 可消费带 SHA 绑定的 blocker registry；release validator 检查 pack manifest、split/input identity、完整 record roster 及 release 声明；`qualification_only=False` 的 loader 会在加载前拒绝缺失或不匹配的 release。Release 需要六类 typed evidence：review、quarantine、teacher、history supervision、split contamination 和 use rights。每类证据绑定所选 population、方法、coverage、unresolved accounting 和来源回执。Validator 检查契约与身份，不独立判断答案是否正确、人工审查是否充分或许可是否有效；这些判断仍由签发证据的一方负责。
+完整套件同次收集双CPU rank SFT/native DCP和RL actor报告；另测native CPU driver的8次durable更新/4个SIGKILL边界、driver21控制。旧durable/zero/prefill按自身runtime pins及日志复核原日期复用，不重复计数。CPU method fixture用Trainer方法壳，没有生产constructor或FSDP/NCCL/GPU资格。V47 SFT typed release gate保持，实际数据六类签发证据、内容质量、许可、完整分片checkpoint/在线权重同步与最终能力仍OPEN。
 
-当前两行 UltraIF registry 仅包含两个已知 sample-ID hash，并绑定冻结的 normalized asset SHA；packer 和 loader 按这两个 ID hash 阻挡已知反例。当前实现不逐条重验 registry 中的 normalized line bytes。它没有估计全池错误率，也不证明其他样本正确。V47 五项 targeted CPU 测试通过，其中包括合成语料上的实际 packer、typed release 和 production-mode loader；因此只能证明接线和拒绝/加载路径，不能视为真实数据 release。ToolACE 仍为 review-only，xLAM 60,000 行 typed review 转换已完成，工具执行、语义和训练 release 仍未验证。
-
-Full suite 同一次运行收集到双 rank Gloo SFT/native DCP CPU resume 与双 rank native RL actor CPU 报告，原始 v12 artifact identity 保持不变；它们不是额外重复实验。V46.1 的五项 RL measurement 经自身 source pins、receipt 和 log hash 复核后按原日期复用，没有重跑。另行报告的 RL bounded protocol（20 项）与 tiny CPU sampler（16 项）仍属于隔离候选，尚未 main-merge，也没有 GPU 资格。
-
-以上结果不构成真实 SFT 数据 release、生产 recipe、模型训练、八卡/FSDP2、吞吐、收敛或能力资格。当前 release gate 仍等待六类实际选中集证据以及全量资产身份和质量审查。
+xLAM60000行typed review转换完成，后续分类真实执行在索引发布处失败，具体OSError原因UNKNOWN。已生成部分产物正在准备独立、有预算的本地索引恢复；原失败不回写为PASS，不以反复读整份145MB数据补证。逐行tool/call count未存入partial索引，后续只能明确限定字段绑定范围。失败和边界见[异常案例库](../docs/engineering/INCIDENTS.md)。
 
 ## 复用经验与证据
 

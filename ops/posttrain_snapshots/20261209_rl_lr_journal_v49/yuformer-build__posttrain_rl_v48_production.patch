@@ -1,0 +1,2681 @@
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/config.py b/rl/backends/torchtitan/yuformer_rl_ext/config.py
+index 21b8b63..79f9bb5 100644
+--- a/rl/backends/torchtitan/yuformer_rl_ext/config.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/config.py
+@@ -11,6 +11,7 @@ from yuformer_ext.optim import GuardedOptimizers
+ from yuformer_rl_ext.native_runtime import ActionObjectiveConfig
+ from yuformer_rl_ext.trainer import ActionWindowDataLoader, RLActionTrainer
+ from yuformer_rl_ext.model_registry import model_registry
++from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
+ 
+ 
+ def build_rl_trainer_config(
+@@ -38,6 +39,14 @@ def build_rl_trainer_config(
+         raise TypeError("base dataloader config must build a TorchTitan BaseDataLoader implementing ActionWindowDataLoader")
+     if getattr(base.optimizer, "_owner", None) is not GuardedOptimizers:
+         raise TypeError("base optimizer config must build YuFormer GuardedOptimizers")
++    # Keep the reviewed recipe values and exact parameter partition, while
++    # routing RL checkpoints through the RL-only virgin-state adapter.
++    optimizer_values = {
++        item.name: getattr(base.optimizer, item.name)
++        for item in fields(GuardedOptimizers.Config)
++        if item.init
++    }
++    rl_optimizer_config = RLClockedGuardedOptimizers.Config(**optimizer_values)
+     if not base.checkpoint.enable or base.checkpoint.last_save_model_only or base.checkpoint.load_only:
+         raise ValueError("RL training requires enabled full-state checkpoints and restore capability")
+     objective = action_objective or ActionObjectiveConfig()
+@@ -56,6 +65,7 @@ def build_rl_trainer_config(
+     values: dict[str, Any] = {item.name: getattr(base, item.name) for item in fields(Trainer.Config)}
+     values.update(
+         model_spec=model_spec,
++        optimizer=rl_optimizer_config,
+         loss=CrossEntropyLoss.Config(),
+         validator=replace(base.validator, enable=False),
+         training=replace(base.training, disable_cuda_graphs=True),
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/rl_clocked_optim.py b/rl/backends/torchtitan/yuformer_rl_ext/rl_clocked_optim.py
+new file mode 100644
+index 0000000..2cee332
+--- /dev/null
++++ b/rl/backends/torchtitan/yuformer_rl_ext/rl_clocked_optim.py
+@@ -0,0 +1,266 @@
++"""RL-only TorchTitan optimizer state handling for resumable AdamW clocks.
++
++This adapter avoids a zero-LR optimizer step when materializing virgin AdamW
++state for DCP. It supports the pinned TorchTitan v0.3.0/PyTorch 2.14 schema.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++import math
++from typing import Any
++
++import torch
++from torchtitan.components.optimizer.utils import (
++    get_flat_optim_state_dict,
++    load_flat_optim_state_dict,
++)
++from yuformer_ext.optim import GuardedOptimizers
++
++
++class RLClockedGuardedOptimizers(GuardedOptimizers):
++    """Guarded AdamW container whose virgin DCP materialization is step zero."""
++
++    @dataclass(kw_only=True, slots=True)
++    class Config(GuardedOptimizers.Config):
++        pass
++
++    def __init__(self, config: Config, *, model_parts: list[torch.nn.Module]):
++        self._rl_bf16_moments = config.implementation == "fused_opt_states_bf16"
++        super().__init__(config, model_parts=model_parts)
++
++    def _named_params_by_optimizer(self):
++        expected: dict[int, tuple[torch.optim.Optimizer, str, torch.nn.Parameter, dict]] = {}
++        names_seen: set[str] = set()
++        for inner in self.optimizers:
++            if not isinstance(inner, torch.optim.AdamW):
++                raise TypeError("RL checkpoint adapter only supports AdamW inner optimizers")
++            for group in inner.param_groups:
++                names = group.get("param_names")
++                params = group["params"]
++                if not isinstance(names, list) or len(names) != len(params):
++                    raise ValueError("AdamW param_names are required for FQN checkpoint state")
++                for name, param in zip(names, params, strict=True):
++                    if (not isinstance(name, str) or not name or name in names_seen
++                            or not param.requires_grad or id(param) in expected):
++                        raise ValueError("AdamW parameter ownership is frozen, duplicated, or invalid")
++                    names_seen.add(name)
++                    expected[id(param)] = (inner, name, param, group)
++        model_expected = {
++            id(param)
++            for part in self.model_parts
++            for param in part.parameters()
++            if param.requires_grad
++        }
++        if set(expected) != model_expected:
++            raise ValueError("AdamW state adapter does not cover every trainable model parameter")
++        return expected
++
++    def _classify_state(self, expected):
++        owners = {parameter_id: inner for parameter_id, (inner, _name, _param, _group) in expected.items()}
++        for inner in self.optimizers:
++            for param, state in inner.state.items():
++                owner = owners.get(id(param))
++                if owner is not inner:
++                    raise ValueError("AdamW state contains a foreign or stale parameter key")
++                if not isinstance(state, dict) or not state:
++                    raise ValueError("AdamW state contains an empty or malformed per-parameter mapping")
++        flags = [param in inner.state
++                 for inner, _name, param, _group in expected.values()]
++        if not flags or not any(flags):
++            return "virgin"
++        if all(flags):
++            return "complete"
++        raise ValueError("partial AdamW state cannot be checkpointed or restored")
++
++    def _materialize_virgin_state(self, expected) -> None:
++        # This code creates the AdamW state tensors directly. It never invokes
++        # optimizer.step(), so model parameters and their version counters are
++        # untouched; zero moments are established by torch.zeros_like.
++        if any(param.grad is not None for _inner, _name, param, _group in expected.values()):
++            raise RuntimeError("cannot materialize checkpoint state while gradients are pending")
++        parameter_versions = {id(param): param._version for _inner, _name, param, _group in expected.values()}
++        expected_hooks = 1 if self._rl_bf16_moments else 0
++        for inner in self.optimizers:
++            hooks = getattr(inner, "_optimizer_step_pre_hooks", {})
++            if len(hooks) != expected_hooks:
++                raise RuntimeError("unexpected AdamW step hook prevents canonical virgin state")
++            for hook in hooks.values():
++                if (getattr(hook, "__name__", None) != "_bf16_state_init_hook"
++                        or getattr(hook, "__module__", None) != "torchtitan.components.optimizer.optimizer"):
++                    raise RuntimeError("unknown AdamW step hook prevents canonical virgin state")
++
++        for inner, _name, param, group in expected.values():
++            state = inner.state.get(param)
++            if state:
++                raise ValueError("refusing to rewrite an already initialized AdamW state")
++            step_device = param.device if (group.get("capturable", False) or group.get("fused", False)) else torch.device("cpu")
++            moment_dtype = torch.bfloat16 if self._rl_bf16_moments else param.dtype
++            state = inner.state[param]
++            scalar_dtype = (
++                torch.float32
++                if self._rl_bf16_moments or group.get("fused", False)
++                else (torch.float64 if torch.get_default_dtype() == torch.float64 else torch.float32)
++            )
++            state["step"] = torch.zeros((), dtype=scalar_dtype, device=step_device)
++            state["exp_avg"] = torch.zeros_like(param, dtype=moment_dtype, memory_format=torch.preserve_format)
++            state["exp_avg_sq"] = torch.zeros_like(param, dtype=moment_dtype, memory_format=torch.preserve_format)
++            if group.get("amsgrad", False):
++                state["max_exp_avg_sq"] = torch.zeros_like(param, dtype=moment_dtype, memory_format=torch.preserve_format)
++        if any(param._version != parameter_versions[id(param)]
++               for _inner, _name, param, _group in expected.values()):
++            raise RuntimeError("virgin state materialization unexpectedly modified model parameters")
++        # Verify generated moment tensors are exactly zero. This scans the
++        # newly allocated state once at virgin checkpoint creation; no optimizer
++        # step or model-parameter copy is used.
++        zero_counts = []
++        for inner, _name, param, group in expected.values():
++            state = inner.state[param]
++            zero_counts.extend(torch.count_nonzero(state[key]) for key in (
++                "exp_avg", "exp_avg_sq", *(["max_exp_avg_sq"] if group.get("amsgrad", False) else [])
++            ))
++        if zero_counts and bool(torch.stack(zero_counts).sum().item()):
++            raise RuntimeError("virgin AdamW moments were not materialized as zero tensors")
++
++    @staticmethod
++    def _step_as_int(value: Any, label: str) -> int:
++        if isinstance(value, torch.Tensor):
++            if value.ndim != 0 or value.dtype == torch.bool or value.dtype.is_complex:
++                raise ValueError(f"{label} must be a real scalar Adam step")
++            value = value.item()
++        if isinstance(value, bool) or not isinstance(value, (int, float)):
++            raise ValueError(f"{label} must be a numeric Adam step")
++        if not math.isfinite(float(value)) or int(value) != value or value < 0:
++            raise ValueError(f"{label} must be a finite nonnegative integer Adam step")
++        return int(value)
++
++    def _validate_live_state(self, expected, *, expected_epoch: int | None = None) -> None:
++        if expected_epoch is not None and (type(expected_epoch) is not int or expected_epoch < 0):
++            raise ValueError("expected AdamW epoch must be a nonnegative integer")
++        self._classify_state(expected)
++        all_steps: set[int] = set()
++        for inner, name, param, group in expected.values():
++            state = inner.state.get(param)
++            if not state:
++                continue
++            required = {"step", "exp_avg", "exp_avg_sq"}
++            if group.get("amsgrad", False):
++                required.add("max_exp_avg_sq")
++            if set(state) != required:
++                raise ValueError(f"AdamW state fields differ from the supported schema for {name}")
++            moment_dtype = torch.bfloat16 if self._rl_bf16_moments else param.dtype
++            for field in required - {"step"}:
++                value = state[field]
++                if (not isinstance(value, torch.Tensor) or value.shape != param.shape
++                        or value.dtype != moment_dtype or value.device != param.device):
++                    raise ValueError(f"AdamW moment shape or dtype differs from the supported schema for {name}")
++            step_tensor = state["step"]
++            expected_step_dtype = (
++                torch.float32
++                if self._rl_bf16_moments or group.get("fused", False)
++                else (torch.float64 if torch.get_default_dtype() == torch.float64 else torch.float32)
++            )
++            expected_step_device = (
++                param.device
++                if group.get("capturable", False) or group.get("fused", False)
++                else torch.device("cpu")
++            )
++            if (not isinstance(step_tensor, torch.Tensor) or step_tensor.dtype != expected_step_dtype
++                    or step_tensor.device != expected_step_device):
++                raise ValueError(f"AdamW step dtype/device differs from the supported schema for {name}")
++            step = self._step_as_int(state["step"], f"AdamW step for {name}")
++            all_steps.add(step)
++            if expected_epoch is not None and step != expected_epoch:
++                raise ValueError(f"AdamW step for {name} differs from scheduler epoch")
++        if len(all_steps) > 1:
++            raise ValueError("AdamW parameter step clocks disagree")
++        if expected_epoch is not None and not all_steps and expected_epoch != 0:
++            raise ValueError("empty AdamW state is valid only at scheduler epoch zero")
++
++    def validate_rl_clock(self, epoch: int) -> None:
++        if type(epoch) is not int or epoch < 0:
++            raise ValueError("expected AdamW epoch must be a nonnegative integer")
++        expected = self._named_params_by_optimizer()
++        self._validate_live_state(expected, expected_epoch=epoch)
++
++    def _validate_flat_state(self, state_dict, expected) -> None:
++        owned_keys: set[str] = set()
++        for _inner, name, param, group in expected.values():
++            required = {"step", "exp_avg", "exp_avg_sq"}
++            if group.get("amsgrad", False):
++                required.add("max_exp_avg_sq")
++            for field in required:
++                key = f"state.{name}.{field}"
++                if key not in state_dict:
++                    raise ValueError(f"checkpoint misses required AdamW state {key}")
++                owned_keys.add(key)
++                value = state_dict[key]
++                if field == "step":
++                    step_dtype = (
++                        torch.float32
++                        if self._rl_bf16_moments or group.get("fused", False)
++                        else (torch.float64 if torch.get_default_dtype() == torch.float64 else torch.float32)
++                    )
++                    step_device = (
++                        param.device
++                        if group.get("capturable", False) or group.get("fused", False)
++                        else torch.device("cpu")
++                    )
++                    if (not isinstance(value, torch.Tensor) or value.ndim != 0
++                            or value.dtype != step_dtype or value.device != step_device):
++                        raise ValueError(f"serialized AdamW step dtype/device/schema is invalid for {name}")
++                    self._step_as_int(value, key)
++                else:
++                    moment_dtype = torch.bfloat16 if self._rl_bf16_moments else param.dtype
++                    if (not isinstance(value, torch.Tensor) or value.shape != param.shape
++                            or value.dtype != moment_dtype or value.device != param.device):
++                        raise ValueError(f"serialized AdamW moment dtype/device/shape is invalid for {name}")
++
++            for field, current in group.items():
++                if field in {"params", "param_names"}:
++                    continue
++                key = f"param_groups.{name}.{field}"
++                if key not in state_dict:
++                    raise ValueError(f"checkpoint misses optimizer group field {key}")
++                owned_keys.add(key)
++                loaded = state_dict[key]
++                if field == "lr":
++                    if isinstance(loaded, torch.Tensor):
++                        if loaded.ndim != 0 or not torch.isfinite(loaded).item():
++                            raise ValueError(f"serialized optimizer LR is invalid for {name}")
++                    elif isinstance(loaded, bool) or not isinstance(loaded, (int, float)) or not math.isfinite(float(loaded)):
++                        raise ValueError(f"serialized optimizer LR is invalid for {name}")
++                elif loaded != current:
++                    raise ValueError(f"serialized optimizer recipe field {field} differs for {name}")
++        recognized = {key for key in state_dict if key.startswith("state.") or key.startswith("param_groups.")}
++        if recognized != owned_keys:
++            raise ValueError("checkpoint contains unknown or stale flattened AdamW state keys")
++
++    def state_dict(self) -> dict[str, Any]:
++        expected = self._named_params_by_optimizer()
++        state_kind = self._classify_state(expected)
++        if state_kind == "virgin":
++            self._materialize_virgin_state(expected)
++        self._validate_live_state(expected)
++        flat: dict[str, Any] = {}
++        for inner in self.optimizers:
++            flat.update(get_flat_optim_state_dict(inner))
++        self._validate_flat_state(flat, expected)
++        # The virgin values and live tensors above are constructed independently
++        # of flat-dict aliasing. Verify that flat serialization exposes step 0.
++        if state_kind == "virgin":
++            for _inner, name, _param, _group in expected.values():
++                key = f"state.{name}.step"
++                if key not in flat or self._step_as_int(flat[key], key) != 0:
++                    raise ValueError("flat DCP state did not retain canonical virgin step zero")
++        return flat
++
++    def load_state_dict(self, state_dict: dict[str, Any]) -> None:
++        expected = self._named_params_by_optimizer()
++        state_kind = self._classify_state(expected)
++        if state_kind == "virgin":
++            self._materialize_virgin_state(expected)
++        # Validate every owned flat entry before mutating any inner optimizer.
++        self._validate_flat_state(state_dict, expected)
++        for inner in self.optimizers:
++            load_flat_optim_state_dict(inner, state_dict)
++        self._validate_live_state(expected)
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/trainer.py b/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
+index 6f49768..258238e 100644
+--- a/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
+@@ -23,6 +23,8 @@ from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
+ from yuformer_rl_ext.native_runtime import (
+     ActionObjectiveConfig,
+     NativeActionUpdateRuntime,
++    _scheduler_epoch,
++    _validate_adamw_clock,
+ )
+ 
+ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+@@ -380,6 +382,10 @@ class RLActionTrainer(Trainer):
+             raise RLWindowContractError(
+                 "refusing to checkpoint after a failed/empty RL update; restore prior checkpoint"
+             )
++        epoch = _scheduler_epoch(self.lr_schedulers)
++        if self.step != epoch:
++            raise RLWindowContractError("Trainer step differs from completed optimizer/scheduler clock")
++        _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
+         state = super().state_dict()
+         state.update(
+             rl_identity=self.config.rl_identity,
+@@ -400,5 +406,9 @@ class RLActionTrainer(Trainer):
+         if type(action_tokens) is not int or action_tokens < 0:
+             raise ValueError("RL checkpoint global action-token counter is invalid")
+         super().load_state_dict(state_dict)
++        epoch = _scheduler_epoch(self.lr_schedulers)
++        if self.step != epoch:
++            raise ValueError("restored Trainer step differs from optimizer/scheduler update clock")
++        _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
+         self._rl_action_tokens_seen_global = action_tokens
+         self._rl_terminal = False
+diff --git a/rl/src/yuformer_rl/durable_rollouts.py b/rl/src/yuformer_rl/durable_rollouts.py
+index 7ab6ed5..db516a1 100644
+--- a/rl/src/yuformer_rl/durable_rollouts.py
++++ b/rl/src/yuformer_rl/durable_rollouts.py
+@@ -86,8 +86,16 @@ class StaleLease(ValueError):
+ 
+ 
+ class RolloutJournal:
++    @staticmethod
++    def _bounded_identity(value, label, *, max_bytes=256):
++        if type(value) is not str or not value or len(value.encode()) > max_bytes:
++            raise ValueError(f'invalid {label}')
++        return value
++
+     def __init__(self, directory, *, run_sha256, checkpoint_contract_sha256, workers,
+-            base_version, base_weight_sha256, limits=Limits(), coordinator=False):
++            base_version, base_weight_sha256, limits=Limits(), coordinator=False,
++            sampler_contract_sha256=None, model_config_sha256=None,
++            trainer_incarnation=None, reward_contract_sha256=None):
+         self.directory = Path(directory)
+         self.owner = coordinator
+         self.db, self.owner_file = None, None
+@@ -97,10 +105,22 @@ class RolloutJournal:
+                 or len(set(workers)) != len(workers)
+                 or any(not isinstance(w, str) or not w or len(w.encode()) > 128 for w in workers)):
+             raise ValueError('invalid journal policy/worker roster')
+-        self.config = {'schema_version': 1, 'run_sha256': identity(run_sha256),
++        sampler_values = (sampler_contract_sha256, model_config_sha256, trainer_incarnation,
++            reward_contract_sha256)
++        if any(value is not None for value in sampler_values) and not all(value is not None for value in sampler_values):
++            raise ValueError('sampler journal v2 requires sampler/model/reward contracts and trainer incarnation together')
++        self.schema_version = 2 if all(value is not None for value in sampler_values) else 1
++        self.config = {'schema_version': self.schema_version, 'run_sha256': identity(run_sha256),
+             'checkpoint_contract_sha256': identity(checkpoint_contract_sha256),
+             'workers': sorted(workers), 'base_version': base_version,
+             'base_weight_sha256': identity(base_weight_sha256), 'limits': asdict(limits)}
++        if self.schema_version == 2:
++            self.config.update({
++                'sampler_contract_sha256': identity(sampler_contract_sha256),
++                'model_config_sha256': identity(model_config_sha256),
++                'reward_contract_sha256': identity(reward_contract_sha256),
++                'trainer_incarnation': self._bounded_identity(trainer_incarnation, 'trainer incarnation'),
++            })
+         self.storage = require_local_storage(self.directory)
+         if self.directory.is_symlink():
+             raise ValueError('journal directory must not be a symlink')
+@@ -123,22 +143,55 @@ class RolloutJournal:
+                     old = self.db.execute("SELECT value FROM meta WHERE key='config'").fetchone()
+                 except sqlite3.DatabaseError as exc:
+                     raise ValueError('existing file is not an initialized rollout journal') from exc
+-                if old is None or json.loads(old[0]) != self.config:
++                old_config=None if old is None else json.loads(old[0])
++                if old_config is not None and old_config.get('schema_version')!=self.schema_version:
++                    raise ValueError('journal schema mismatch; v1/v2 migration is not in place, use a fresh journal directory')
++                if old_config is None or old_config != self.config:
+                     raise ValueError('journal run/model/reward/prompt/sampling contract mismatch')
++                if self.schema_version == 2:
++                    required = {
++                        'tasks': {'id','spec','state','version','weights','reserved_tokens','reserved_bytes',
++                            'epoch','lease','worker','deadline','attempts','payload','payload_sha','payload_bytes',
++                            'update_id','reason','worker_incarnation','worker_sync_epoch','policy_head_sha',
++                            'sampler_contract_sha','completion_lease_sha','completion_worker',
++                            'completion_incarnation','completion_sync_epoch','completion_attempt',
++                            'delivery_provenance_sha'},
++                        'worker_bindings': {'worker','incarnation','sync_epoch','policy_head_sha',
++                            'version','weights','sampler_contract_sha','acknowledged_epoch'},
++                    }
++                    for table, columns in required.items():
++                        try:
++                            actual = {row['name'] for row in self.db.execute(f'PRAGMA table_info({table})')}
++                        except sqlite3.DatabaseError as exc:
++                            raise ValueError('incomplete v2 journal schema; use a fresh journal directory') from exc
++                        if not columns.issubset(actual):
++                            raise ValueError('incomplete v2 journal schema; in-place schema repair is disabled')
+             else:
+                 os.chmod(database, 0o600)
+             self.db.executescript('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; '
+                 'PRAGMA busy_timeout=5000; PRAGMA cache_size=-16384; PRAGMA wal_autocheckpoint=256;')
+             if coordinator:
++                task_columns = (''',worker_incarnation TEXT,worker_sync_epoch INTEGER,
++                    policy_head_sha TEXT,sampler_contract_sha TEXT,
++                    completion_lease_sha TEXT,completion_worker TEXT,completion_incarnation TEXT,
++                    completion_sync_epoch INTEGER,completion_attempt INTEGER,delivery_provenance_sha TEXT'''
++                    if self.schema_version == 2 else '')
+                 self.db.executescript('''CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);
+                     CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,spec TEXT,state TEXT,
+                         version INTEGER,weights TEXT,reserved_tokens INTEGER,reserved_bytes INTEGER,
+                         epoch INTEGER,lease TEXT,worker TEXT,deadline INTEGER,attempts INTEGER,
+-                        payload BLOB,payload_sha TEXT,payload_bytes INTEGER,update_id TEXT,reason TEXT);
++                        payload BLOB,payload_sha TEXT,payload_bytes INTEGER,update_id TEXT,reason TEXT''' +
++                    task_columns + ''');
+                     CREATE INDEX IF NOT EXISTS task_state ON tasks(state,version,deadline);
+                     CREATE TABLE IF NOT EXISTS updates(id TEXT PRIMARY KEY,binding TEXT,state TEXT,checkpoint TEXT,checkpoint_sha TEXT);
+                     CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,event TEXT,detail TEXT);
+                 ''')
++                if self.schema_version == 2:
++                    self.db.executescript('''CREATE TABLE IF NOT EXISTS worker_bindings(
++                        worker TEXT PRIMARY KEY,incarnation TEXT NOT NULL,sync_epoch INTEGER NOT NULL,
++                        policy_head_sha TEXT,version INTEGER,weights TEXT,sampler_contract_sha TEXT,
++                        acknowledged_epoch INTEGER);
++                    ''')
+             with self.transaction():
+                 rows = dict(self.db.execute('SELECT key,value FROM meta'))
+                 if not rows:
+@@ -150,13 +203,28 @@ class RolloutJournal:
+                     self.setmeta('weights', base_weight_sha256)
+                     self.setmeta('ack_epoch', -1)
+                     self.setmeta('submitted', 0)
++                    if self.schema_version == 2:
++                        self.setmeta('policy_head_sha256', None)
+                 elif self.meta('config') != self.config:
+                     raise ValueError('journal run/model/reward/prompt/sampling contract mismatch')
+                 if coordinator:
+                     self.setmeta('epoch', self.meta('epoch')+1)
+                     self.setmeta('ack_epoch', -1)
+-                    self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+-                        "lease=NULL,deadline=NULL,reason='OWNER_RECOVERY' WHERE state='LEASED'", (limits.max_attempts,))
++                    if self.schema_version == 2:
++                        self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
++                            "lease=NULL,deadline=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
++                            "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='OWNER_RECOVERY' WHERE state='LEASED'",
++                            (limits.max_attempts,))
++                        self.db.execute("UPDATE tasks SET state='DISCARDED',lease=NULL,deadline=NULL,payload=NULL,"
++                            "payload_sha=NULL,payload_bytes=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
++                            "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='JOURNAL_EPOCH_RECOVERY' "
++                            "WHERE state IN ('QUEUED','READY')")
++                        self.db.execute('UPDATE worker_bindings SET policy_head_sha=NULL,version=NULL,weights=NULL,'
++                            'sampler_contract_sha=NULL,acknowledged_epoch=NULL')
++                        self.setmeta('policy_head_sha256', None)
++                    else:
++                        self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
++                            "lease=NULL,deadline=NULL,reason='OWNER_RECOVERY' WHERE state='LEASED'", (limits.max_attempts,))
+                     self.event('OWNER_RECOVERY', {'epoch': self.meta('epoch')})
+         except BaseException:
+             self.close()
+@@ -190,9 +258,22 @@ class RolloutJournal:
+         self.check_coordinator_alive()
+         if self.meta('ack_epoch') != self.meta('epoch'):
+             raise ValueError('all workers must ACK restored exact weights before work')
++        if self.schema_version == 2:
++            if self.meta('policy_head_sha256') is None:
++                raise ValueError('sampler journal has no active canonical policy head')
++            missing = self.db.execute('SELECT count(*) FROM worker_bindings WHERE '
++                'acknowledged_epoch=? AND policy_head_sha=? AND version=? AND weights=? '
++                'AND sampler_contract_sha=?', (self.meta('epoch'), self.meta('policy_head_sha256'),
++                self.meta('version'), self.meta('weights'), self.config['sampler_contract_sha256'])).fetchone()[0]
++            if missing != len(self.config['workers']):
++                raise ValueError('all current worker incarnations must ACK the exact sampler head')
+         if self.db.execute("SELECT 1 FROM updates WHERE state='PREPARED'").fetchone():
+             raise ValueError('prepared optimizer transaction must be resolved from checkpoint')
+ 
++    def _monotonic_ns(self):
++        """Production clock. Tests may override this on a private subclass."""
++        return time.monotonic_ns()
++
+     def check_coordinator_alive(self):
+         if self.owner:
+             return
+@@ -206,6 +287,8 @@ class RolloutJournal:
+ 
+     def acknowledge_policy(self, version, weights, acknowledgements):
+         self.coordinator()
++        if self.schema_version == 2:
++            raise ValueError('legacy (version, weight SHA) ACK is forbidden for sampler journal v2')
+         with self.transaction():
+             if version != self.meta('version') or weights != self.meta('weights'):
+                 raise ValueError('ACK must match the current checkpoint-coupled policy')
+@@ -213,14 +296,114 @@ class RolloutJournal:
+             self.setmeta('ack_epoch', self.meta('epoch'))
+ 
+     def check_acks(self, version, weights, acknowledgements):
++        if self.schema_version == 2:
++            raise ValueError('legacy ACK tuples are forbidden for sampler journal v2')
+         if (set(acknowledgements) != set(self.config['workers'])
+                 or any(not isinstance(v, (list, tuple)) or len(v) != 2 or type(v[0]) is not int
+                     or tuple(v) != (version, weights) for v in acknowledgements.values())):
+             raise ValueError('every worker must ACK the exact version and weight SHA')
+ 
+-    def enqueue(self, task_id, *, prompt_id, prompt_sha256, seed, max_new_tokens=None):
++    def sampler_policy_head(self):
++        if self.schema_version != 2:
++            raise ValueError('sampler head requires journal schema v2')
++        fields = {
++            'run_id': self.config['run_sha256'],
++            'trainer_incarnation': self.config['trainer_incarnation'],
++            'journal_epoch': self.meta('epoch'),
++            'policy_revision': self.meta('version'),
++            'actor_weight_sha256': self.meta('weights'),
++            'model_config_sha256': self.config['model_config_sha256'],
++            'sampler_contract_sha256': self.config['sampler_contract_sha256'],
++        }
++        return {**fields, 'policy_head_sha256': digest(fields)}
++
++    def register_sampler_worker(self, worker, *, incarnation, sync_epoch):
++        self.coordinator()
++        if self.schema_version != 2:
++            raise ValueError('sampler worker registration requires journal schema v2')
++        self._bounded_identity(worker, 'worker ID', max_bytes=128)
++        self._bounded_identity(incarnation, 'worker incarnation')
++        if worker not in self.config['workers'] or type(sync_epoch) is not int or sync_epoch < 1:
++            raise ValueError('invalid sampler worker binding')
++        with self.transaction():
++            old = self.db.execute('SELECT incarnation,sync_epoch FROM worker_bindings WHERE worker=?',
++                (worker,)).fetchone()
++            if old is not None and sync_epoch <= old['sync_epoch']:
++                raise ValueError('worker sync epoch must increase for every registration')
++            self.db.execute('INSERT OR REPLACE INTO worker_bindings '
++                '(worker,incarnation,sync_epoch,policy_head_sha,version,weights,sampler_contract_sha,acknowledged_epoch) '
++                'VALUES(?,?,?,NULL,NULL,NULL,NULL,NULL)', (worker, incarnation, sync_epoch))
++            if old is not None:
++                self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
++                    "lease=NULL,deadline=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
++                    "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='WORKER_INCARNATION_REPLACED' "
++                    "WHERE state='LEASED' AND worker=?", (self.limits.max_attempts, worker))
++            self.setmeta('ack_epoch', -1)
++            self.setmeta('policy_head_sha256', None)
++            self.event('SAMPLER_WORKER_REGISTERED', {'worker': worker, 'incarnation': incarnation,
++                'sync_epoch': sync_epoch, 'journal_epoch': self.meta('epoch')})
++
++    def worker_binding(self, worker):
++        if self.schema_version != 2:
++            raise ValueError('worker binding requires journal schema v2')
++        row = self.db.execute('SELECT * FROM worker_bindings WHERE worker=?', (worker,)).fetchone()
++        if row is None:
++            raise ValueError('worker incarnation has not been registered')
++        return dict(row)
++
++    def acknowledge_sampler_policy(self, head, acknowledgements):
++        self.coordinator()
++        if self.schema_version != 2:
++            raise ValueError('sampler policy ACK requires journal schema v2')
++        if not isinstance(head, dict) or set(head) != {
++                'run_id','trainer_incarnation','journal_epoch','policy_revision',
++                'actor_weight_sha256','model_config_sha256','sampler_contract_sha256',
++                'policy_head_sha256'}:
++            raise ValueError('canonical sampler policy head fields required')
++        if not isinstance(acknowledgements, dict) or set(acknowledgements) != set(self.config['workers']):
++            raise ValueError('every configured worker incarnation must ACK')
++        with self.transaction():
++            expected = self.sampler_policy_head()
++            if head != expected:
++                raise ValueError('sampler policy head differs from journal version/epoch/weight/config')
++            normalized = {}
++            for worker, ack in acknowledgements.items():
++                if not isinstance(ack, dict) or set(ack) != {
++                        'worker_id','worker_incarnation','sync_epoch','policy_head_sha256',
++                        'observed_weight_sha256','sampler_contract_sha256'}:
++                    raise ValueError('structured sampler worker ACK required; legacy tuples are forbidden')
++                binding = self.worker_binding(worker)
++                if (ack['worker_id'] != worker or ack['worker_incarnation'] != binding['incarnation']
++                        or ack['sync_epoch'] != binding['sync_epoch']
++                        or ack['policy_head_sha256'] != expected['policy_head_sha256']
++                        or ack['observed_weight_sha256'] != expected['actor_weight_sha256']
++                        or ack['sampler_contract_sha256'] != expected['sampler_contract_sha256']):
++                    raise ValueError('worker ACK does not match its registered incarnation and active head')
++                normalized[worker] = ack
++            for worker, ack in normalized.items():
++                self.db.execute('UPDATE worker_bindings SET policy_head_sha=?,version=?,weights=?,'
++                    'sampler_contract_sha=?,acknowledged_epoch=? WHERE worker=?',
++                    (ack['policy_head_sha256'], expected['policy_revision'], ack['observed_weight_sha256'],
++                     ack['sampler_contract_sha256'], expected['journal_epoch'], worker))
++            self.setmeta('policy_head_sha256', expected['policy_head_sha256'])
++            self.setmeta('ack_epoch', expected['journal_epoch'])
++            self.event('SAMPLER_POLICY_ACKED', {'policy_head_sha256': expected['policy_head_sha256'],
++                'journal_epoch': expected['journal_epoch'], 'workers': sorted(normalized)})
++
++    def enqueue(self, task_id, *, prompt_id, prompt_sha256=None, prompt_token_sha256=None,
++            seed, max_new_tokens=None, group_size=None):
+         self.coordinator()
+         identity(task_id)
++        if self.schema_version == 2:
++            if prompt_sha256 is not None or prompt_token_sha256 is None:
++                raise ValueError('sampler journal v2 requires prompt_token_sha256 and refuses legacy prompt_sha256')
++            prompt_digest = identity(prompt_token_sha256)
++            if group_size != self.limits.group_size:
++                raise ValueError('task group size must equal the immutable journal group size')
++        else:
++            if prompt_token_sha256 is not None or group_size is not None:
++                raise ValueError('sampler task fields require journal schema v2')
++            prompt_digest = identity(prompt_sha256)
+         cap = self.limits.max_response_tokens if max_new_tokens is None else max_new_tokens
+         if (not isinstance(prompt_id, str) or not prompt_id or len(prompt_id.encode()) > 256
+                 or type(seed) is not int or not 0 <= seed < 2**63
+@@ -232,9 +415,23 @@ class RolloutJournal:
+             raise ValueError('requested group exceeds explicit serialized payload budget')
+         with self.transaction():
+             self.ready()
+-            spec = {'task_id': task_id, 'prompt_id': prompt_id, 'prompt_sha256': identity(prompt_sha256),
++            spec = {'task_id': task_id, 'prompt_id': prompt_id, 'prompt_sha256': prompt_digest,
+                 'seed': seed, 'max_new_tokens': cap, 'policy_version': self.meta('version'),
+                 'weight_sha256': self.meta('weights')}
++            if self.schema_version == 2:
++                if self.meta('policy_head_sha256') is None:
++                    raise ValueError('sampler policy head must be ACKed before enqueue')
++                spec.update({
++                    'prompt_token_sha256': prompt_digest,
++                    'group_size': group_size,
++                    'action_token_budget': group_size * cap,
++                    'journal_epoch': self.meta('epoch'),
++                    'policy_head_sha256': self.meta('policy_head_sha256'),
++                    'sampler_contract_sha256': self.config['sampler_contract_sha256'],
++                    'model_config_sha256': self.config['model_config_sha256'],
++                    'reward_contract_sha256': self.config['reward_contract_sha256'],
++                    'trainer_incarnation': self.config['trainer_incarnation'],
++                })
+             previous = self.db.execute('SELECT spec FROM tasks WHERE id=?', (task_id,)).fetchone()
+             if previous:
+                 if json.loads(previous[0]) != spec:
+@@ -252,35 +449,110 @@ class RolloutJournal:
+             self.setmeta('submitted', self.meta('submitted')+1)
+             return True
+ 
+-    def claim(self, worker, *, version, weights, lease_seconds=30, now_ns=None):
++    def claim(self, worker, *, version, weights, lease_seconds=30,
++            worker_incarnation=None, worker_sync_epoch=None, policy_head_sha256=None,
++            sampler_contract_sha256=None):
+         if worker not in self.config['workers'] or type(lease_seconds) is not int or not 1 <= lease_seconds <= 3600:
+             raise ValueError('invalid worker or bounded lease duration')
+-        now = time.monotonic_ns() if now_ns is None else now_ns
+-        if type(now) is not int or not 0 <= now < 2**62:
+-            raise ValueError('invalid monotonic lease clock')
++        if self.schema_version == 1 and any(value is not None for value in (worker_incarnation, worker_sync_epoch,
++                policy_head_sha256, sampler_contract_sha256)):
++            raise ValueError('sampler worker lease fields require journal schema v2')
+         with self.transaction():
++            now = self._monotonic_ns()
++            if type(now) is not int or not 0 <= now < 2**62:
++                raise ValueError('invalid monotonic lease clock')
+             self.ready()
++            if self.schema_version == 2:
++                binding = self.worker_binding(worker)
++                if (worker_incarnation != binding['incarnation']
++                        or type(worker_sync_epoch) is not int or worker_sync_epoch != binding['sync_epoch']
++                        or policy_head_sha256 != self.meta('policy_head_sha256')
++                        or sampler_contract_sha256 != self.config['sampler_contract_sha256']
++                        or binding['acknowledged_epoch'] != self.meta('epoch')
++                        or binding['policy_head_sha'] != self.meta('policy_head_sha256')
++                        or binding['version'] != self.meta('version') or binding['weights'] != self.meta('weights')
++                        or binding['sampler_contract_sha'] != self.config['sampler_contract_sha256']):
++                    raise StaleLease('worker incarnation or structured ACK does not match active sampler head')
+             if version != self.meta('version') or weights != self.meta('weights'):
+                 raise StaleLease('worker has not installed current exact weights')
+-            self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+-                "lease=NULL,reason='LEASE_EXPIRED' WHERE state='LEASED' AND deadline<=?", (self.limits.max_attempts, now))
++            if self.schema_version == 2:
++                self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
++                    "lease=NULL,deadline=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
++                    "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='LEASE_EXPIRED' "
++                    "WHERE state='LEASED' AND deadline<=?", (self.limits.max_attempts, now))
++            else:
++                self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
++                    "lease=NULL,deadline=NULL,reason='LEASE_EXPIRED' WHERE state='LEASED' AND deadline<=?",
++                    (self.limits.max_attempts, now))
+             row = self.db.execute("SELECT id,spec,attempts FROM tasks WHERE state='QUEUED' AND version=? ORDER BY rowid LIMIT 1", (version,)).fetchone()
+             if row is None:
+                 return None
++            spec=json.loads(row['spec'])
++            if self.schema_version == 2 and (
++                    spec.get('journal_epoch')!=self.meta('epoch')
++                    or spec.get('policy_head_sha256')!=self.meta('policy_head_sha256')
++                    or spec.get('sampler_contract_sha256')!=self.config['sampler_contract_sha256']
++                    or spec.get('reward_contract_sha256')!=self.config['reward_contract_sha256']):
++                raise StaleLease('queued sampler task is bound to a stale epoch/head/contract; enqueue a new immutable task')
+             token = uuid.uuid4().hex
+             epoch = self.meta('epoch')
+             deadline = now+lease_seconds*1000000000
+-            self.db.execute("UPDATE tasks SET state='LEASED',epoch=?,lease=?,worker=?,deadline=?,attempts=attempts+1 WHERE id=?",
+-                (epoch, token, worker, deadline, row['id']))
+-            return {'task_id': row['id'], 'token': token, 'epoch': epoch, 'worker': worker,
++            if deadline >= 2**62:
++                raise ValueError('lease deadline exceeds bounded monotonic clock')
++            if self.schema_version == 2:
++                self.db.execute("UPDATE tasks SET state='LEASED',epoch=?,lease=?,worker=?,deadline=?,attempts=attempts+1,"
++                    "worker_incarnation=?,worker_sync_epoch=?,policy_head_sha=?,sampler_contract_sha=? WHERE id=?",
++                    (epoch, token, worker, deadline, worker_incarnation, worker_sync_epoch,
++                     policy_head_sha256, sampler_contract_sha256, row['id']))
++            else:
++                self.db.execute("UPDATE tasks SET state='LEASED',epoch=?,lease=?,worker=?,deadline=?,attempts=attempts+1 WHERE id=?",
++                    (epoch, token, worker, deadline, row['id']))
++            lease = {'task_id': row['id'], 'token': token, 'epoch': epoch, 'worker': worker,
+                 'deadline_ns': deadline, 'attempt': row['attempts']+1, 'spec': json.loads(row['spec'])}
++            if self.schema_version == 2:
++                lease.update({'worker_incarnation': worker_incarnation,
++                    'worker_sync_epoch': worker_sync_epoch,
++                    'policy_head_sha256': policy_head_sha256,
++                    'sampler_contract_sha256': sampler_contract_sha256})
++            return lease
+ 
+     def valid_lease(self, lease, row, now):
+         self.check_coordinator_alive()
+         if (row is None or row['state'] != 'LEASED' or row['lease'] != lease['token']
+                 or row['worker'] != lease['worker'] or row['epoch'] != lease['epoch']
+-                or row['epoch'] != self.meta('epoch') or now >= row['deadline']):
++                or row['epoch'] != self.meta('epoch') or now >= row['deadline']
++                or row['attempts'] != lease.get('attempt')):
+             raise StaleLease('expired, replaced or fenced rollout lease')
++        if self.schema_version == 2:
++            binding = self.worker_binding(lease['worker'])
++            if (row['worker_incarnation'] != lease.get('worker_incarnation')
++                    or row['worker_sync_epoch'] != lease.get('worker_sync_epoch')
++                    or row['policy_head_sha'] != lease.get('policy_head_sha256')
++                    or row['sampler_contract_sha'] != lease.get('sampler_contract_sha256')
++                    or binding['incarnation'] != lease.get('worker_incarnation')
++                    or binding['sync_epoch'] != lease.get('worker_sync_epoch')
++                    or binding['policy_head_sha'] != lease.get('policy_head_sha256')
++                    or binding['acknowledged_epoch'] != self.meta('epoch')
++                    or self.meta('policy_head_sha256') != lease.get('policy_head_sha256')
++                    or self.config['sampler_contract_sha256'] != lease.get('sampler_contract_sha256')):
++                raise StaleLease('sampler worker incarnation/head binding was replaced')
++
++    def renew_lease(self, lease, *, lease_seconds=30):
++        if type(lease_seconds) is not int or not 1 <= lease_seconds <= 3600:
++            raise ValueError('invalid bounded lease renewal duration')
++        with self.transaction():
++            now = self._monotonic_ns()
++            if type(now) is not int or not 0 <= now < 2**62:
++                raise ValueError('invalid monotonic lease clock')
++            row=self.db.execute('SELECT * FROM tasks WHERE id=?',(lease['task_id'],)).fetchone()
++            self.valid_lease(lease,row,now)
++            deadline=now+lease_seconds*1000000000
++            if deadline>=2**62:
++                raise ValueError('lease deadline exceeds bounded monotonic clock')
++            self.db.execute('UPDATE tasks SET deadline=? WHERE id=? AND state=\'LEASED\' AND lease=?',
++                (deadline,lease['task_id'],lease['token']))
++            lease['deadline_ns']=deadline
++            return lease
+ 
+     def result_body(self, spec, group, sampler_state):
+         if len(group) != self.limits.group_size:
+@@ -308,25 +580,131 @@ class RolloutJournal:
+             raise ValueError('rollout payload byte budget exceeded')
+         return body
+ 
+-    def complete(self, lease, group, *, sampler_state=None, now_ns=None):
+-        now = time.monotonic_ns() if now_ns is None else now_ns
+-        if type(now) is not int or not 0 <= now < 2**62:
+-            raise ValueError('invalid monotonic lease clock')
++    def validate_sampler_completion(self, lease, spec, group, sampler_state):
++        if self.schema_version != 2:
++            return
++        keys = {
++            'schema_version','task_id','prompt_token_sha256','sampling_seed','group_size',
++            'max_new_tokens','journal_epoch','policy_head_sha256','policy_version',
++            'weight_sha256','sampler_contract_sha256','model_config_sha256',
++            'reward_contract_sha256','trainer_incarnation',
++            'member_action_counts','member_terminated','member_truncated',
++        }
++        if not isinstance(sampler_state, dict) or set(sampler_state) != keys:
++            raise ValueError('typed sampler provenance envelope required')
++        expected = {
++            'schema_version': 2,
++            'task_id': spec['task_id'],
++            'prompt_token_sha256': spec['prompt_token_sha256'],
++            'sampling_seed': spec['seed'],
++            'group_size': spec['group_size'],
++            'max_new_tokens': spec['max_new_tokens'],
++            'journal_epoch': spec['journal_epoch'],
++            'policy_head_sha256': spec['policy_head_sha256'],
++            'policy_version': spec['policy_version'],
++            'weight_sha256': spec['weight_sha256'],
++            'sampler_contract_sha256': spec['sampler_contract_sha256'],
++            'model_config_sha256': spec['model_config_sha256'],
++            'reward_contract_sha256': spec['reward_contract_sha256'],
++            'trainer_incarnation': spec['trainer_incarnation'],
++        }
++        for name, value in expected.items():
++            if sampler_state.get(name) != value:
++                raise ValueError('sampler result provenance differs from immutable task/lease: '+name)
++        if (spec['prompt_token_sha256'] != spec['prompt_sha256']
++                or spec['group_size'] != self.limits.group_size
++                or spec['action_token_budget'] != spec['group_size']*spec['max_new_tokens']
++                or spec['sampler_contract_sha256'] != self.config['sampler_contract_sha256']
++                or spec['reward_contract_sha256'] != self.config['reward_contract_sha256']):
++            raise ValueError('sampler task contract is inconsistent')
++        if (len(sampler_state['member_action_counts']) != self.limits.group_size
++                or len(sampler_state['member_terminated']) != self.limits.group_size
++                or len(sampler_state['member_truncated']) != self.limits.group_size):
++            raise ValueError('sampler member provenance is incomplete')
++        by_id = {r.rollout_id: r for r in group}
++        for index in range(self.limits.group_size):
++            rollout = by_id.get(f'{spec["task_id"]}:{index}')
++            if rollout is None:
++                raise ValueError('sampler result member identity mismatch')
++            n = len(rollout.response_ids)
++            terminated = rollout.terminated
++            truncated = not terminated and n == spec['max_new_tokens']
++            if (type(sampler_state['member_action_counts'][index]) is not int
++                    or sampler_state['member_action_counts'][index] != n
++                    or type(sampler_state['member_terminated'][index]) is not bool
++                    or sampler_state['member_terminated'][index] != terminated
++                    or type(sampler_state['member_truncated'][index]) is not bool
++                    or sampler_state['member_truncated'][index] != truncated):
++                raise ValueError('sampler action-mask/terminal provenance mismatch')
++
++    def complete(self, lease, group, *, sampler_state=None):
+         with self.transaction():
++            now = self._monotonic_ns()
++            if type(now) is not int or not 0 <= now < 2**62:
++                raise ValueError('invalid monotonic lease clock')
+             row = self.db.execute('SELECT * FROM tasks WHERE id=?', (lease['task_id'],)).fetchone()
+             if row is None:
+                 raise StaleLease('unknown task')
+-            body = self.result_body(json.loads(row['spec']), group, sampler_state)
++            spec = json.loads(row['spec'])
++            self.validate_sampler_completion(lease, spec, group, sampler_state)
++            body = self.result_body(spec, group, sampler_state)
+             sha = hashlib.sha256(body).hexdigest()
++            lease_sha = hashlib.sha256(lease['token'].encode()).hexdigest()
+             if row['payload_sha'] is not None:
+                 if row['payload_sha'] != sha:
+-                    raise ValueError('idempotent completion has a conflicting payload')
++                    raise ValueError('completed task has a conflicting semantic result payload')
++                if self.schema_version == 2:
++                    try:
++                        self.ready()
++                    except ValueError as exc:
++                        raise StaleLease('completed result ACK requires a live coordinator and complete current ACK set') from exc
++                    current_binding = self.worker_binding(lease['worker'])
++                    active_epoch = self.meta('epoch')
++                    active_head = self.meta('policy_head_sha256')
++                    if (row['epoch'] != active_epoch
++                            or self.meta('ack_epoch') != active_epoch
++                            or row['policy_head_sha'] != active_head
++                            or current_binding['incarnation'] != lease.get('worker_incarnation')
++                            or current_binding['sync_epoch'] != lease.get('worker_sync_epoch')
++                            or current_binding['acknowledged_epoch'] != active_epoch
++                            or current_binding['policy_head_sha'] != active_head
++                            or current_binding['version'] != self.meta('version')
++                            or current_binding['weights'] != self.meta('weights')
++                            or current_binding['sampler_contract_sha'] != self.config['sampler_contract_sha256']):
++                        raise StaleLease('completed result ACK is fenced by coordinator/head/worker state')
++                if (self.schema_version == 2
++                        and (row['completion_lease_sha'] != lease_sha
++                            or row['completion_worker'] != lease['worker']
++                            or row['completion_incarnation'] != lease['worker_incarnation']
++                            or row['completion_sync_epoch'] != lease['worker_sync_epoch']
++                            or row['completion_attempt'] != lease['attempt'])):
++                    raise StaleLease('a completed task may only be idempotently acknowledged by its completing lease')
+                 return False
+             self.valid_lease(lease, row, now)
+             if len(body) > row['reserved_bytes']:
+                 raise ValueError('result exceeds reserved serialization budget')
+-            self.db.execute("UPDATE tasks SET state='READY',payload=?,payload_sha=?,payload_bytes=? WHERE id=?",
+-                (body, sha, len(body), lease['task_id']))
++            if self.schema_version == 2:
++                delivery = {
++                    'task_id': lease['task_id'],
++                    'lease_token_sha256': lease_sha,
++                    'attempt': lease['attempt'],
++                    'journal_epoch': lease['epoch'],
++                    'worker_id': lease['worker'],
++                    'worker_incarnation': lease['worker_incarnation'],
++                    'worker_sync_epoch': lease['worker_sync_epoch'],
++                    'policy_head_sha256': lease['policy_head_sha256'],
++                    'semantic_result_sha256': sha,
++                }
++                delivery_sha = digest(delivery)
++                self.db.execute("UPDATE tasks SET state='READY',payload=?,payload_sha=?,payload_bytes=?,"
++                    "completion_lease_sha=?,completion_worker=?,completion_incarnation=?,completion_sync_epoch=?,"
++                    "completion_attempt=?,delivery_provenance_sha=? WHERE id=?",
++                    (body, sha, len(body), lease_sha, lease['worker'], lease['worker_incarnation'],
++                     lease['worker_sync_epoch'], lease['attempt'], delivery_sha, lease['task_id']))
++                self.event('SAMPLER_GROUP_COMPLETED', delivery)
++            else:
++                self.db.execute("UPDATE tasks SET state='READY',payload=?,payload_sha=?,payload_bytes=? WHERE id=?",
++                    (body, sha, len(body), lease['task_id']))
+             return True
+ 
+     def result(self, task_id):
+@@ -340,23 +718,53 @@ class RolloutJournal:
+             return [Rollout(**{**r, 'response_ids': tuple(r['response_ids']),
+                 'behavior_logprobs': tuple(r['behavior_logprobs'])}) for r in body['rollouts']], body['sampler_state']
+ 
+-    def fail_lease(self, lease, reason, *, retryable=True, now_ns=None):
++    def delivery_provenance(self, task_id):
++        if self.schema_version != 2:
++            raise ValueError('delivery provenance requires journal schema v2')
++        with self.lock:
++            row = self.db.execute('SELECT id,state,epoch,policy_head_sha,completion_lease_sha,'
++                'completion_worker,completion_incarnation,completion_sync_epoch,completion_attempt,'
++                'delivery_provenance_sha,payload_sha '
++                'FROM tasks WHERE id=?', (task_id,)).fetchone()
++            if row is None or row['state'] != 'READY' or row['delivery_provenance_sha'] is None:
++                raise ValueError('no completed sampler delivery provenance')
++            expected = digest({
++                'task_id': row['id'], 'lease_token_sha256': row['completion_lease_sha'],
++                'attempt': row['completion_attempt'], 'journal_epoch': row['epoch'],
++                'worker_id': row['completion_worker'],
++                'worker_incarnation': row['completion_incarnation'],
++                'worker_sync_epoch': row['completion_sync_epoch'],
++                'policy_head_sha256': row['policy_head_sha'],
++                'semantic_result_sha256': row['payload_sha'],
++            })
++            if expected != row['delivery_provenance_sha']:
++                raise ValueError('durable sampler delivery provenance checksum mismatch')
++            return dict(row)
++
++    def fail_lease(self, lease, reason, *, retryable=True):
+         if reason not in ('WORKER_ERROR', 'VERIFIER_INFRA_ERROR', 'GENERATION_CANCELLED') or type(retryable) is not bool:
+             raise ValueError('bounded infrastructure failure classification required')
+-        now = time.monotonic_ns() if now_ns is None else now_ns
+-        if type(now) is not int or not 0 <= now < 2**62:
+-            raise ValueError('invalid monotonic lease clock')
+         with self.transaction():
++            now = self._monotonic_ns()
++            if type(now) is not int or not 0 <= now < 2**62:
++                raise ValueError('invalid monotonic lease clock')
+             row = self.db.execute('SELECT * FROM tasks WHERE id=?', (lease['task_id'],)).fetchone()
+             self.valid_lease(lease, row, now)
+             state = 'QUEUED' if retryable and row['attempts'] < self.limits.max_attempts else 'FAILED'
+-            self.db.execute('UPDATE tasks SET state=?,lease=NULL,deadline=NULL,reason=? WHERE id=?',
+-                (state, reason, lease['task_id']))
++            if self.schema_version == 2:
++                self.db.execute('UPDATE tasks SET state=?,lease=NULL,deadline=NULL,worker_incarnation=NULL,'
++                    'worker_sync_epoch=NULL,policy_head_sha=NULL,sampler_contract_sha=NULL,reason=? WHERE id=?',
++                    (state, reason, lease['task_id']))
++            else:
++                self.db.execute('UPDATE tasks SET state=?,lease=NULL,deadline=NULL,reason=? WHERE id=?',
++                    (state, reason, lease['task_id']))
+             self.event('INFRASTRUCTURE_FAILURE', {'task_id': lease['task_id'], 'reason': reason, 'state': state})
+             return state
+ 
+     def begin_update(self, task_ids):
+         self.coordinator()
++        if self.schema_version == 2:
++            raise ValueError('sampler journal v2 bridge is delivery-only; zero-variance gate and optimizer integration are not qualified')
+         if not task_ids or len(set(task_ids)) != len(task_ids):
+             raise ValueError('distinct complete tasks required for update')
+         with self.transaction():
+@@ -403,6 +811,8 @@ class RolloutJournal:
+ 
+     def finalize_update(self, update_id, checkpoint_directory, acknowledgements):
+         self.coordinator()
++        if self.schema_version == 2:
++            raise ValueError('sampler journal v2 bridge does not publish optimizer/checkpoint updates')
+         manifest, marker_sha = self.checkpoint(checkpoint_directory)
+         with self.transaction():
+             row = self.db.execute('SELECT * FROM updates WHERE id=?', (update_id,)).fetchone()
+@@ -432,6 +842,8 @@ class RolloutJournal:
+ 
+     def abort_update_after_restore(self, update_id, restored_checkpoint_directory):
+         self.coordinator()
++        if self.schema_version == 2:
++            raise ValueError('sampler journal v2 bridge does not resolve optimizer/checkpoint transactions')
+         manifest, marker_sha = self.checkpoint(restored_checkpoint_directory)
+         with self.transaction():
+             row = self.db.execute('SELECT * FROM updates WHERE id=?', (update_id,)).fetchone()
+diff --git a/rl/src/yuformer_rl/online_training.py b/rl/src/yuformer_rl/online_training.py
+index 87a14da..e8ca211 100644
+--- a/rl/src/yuformer_rl/online_training.py
++++ b/rl/src/yuformer_rl/online_training.py
+@@ -11,14 +11,20 @@ import json
+ import math
+ import marshal
+ from pathlib import Path
++import threading
+ import time
+ from types import CodeType,FunctionType,MappingProxyType
+ 
+ import torch
+ 
+ from .cached_policy import CachedYuFormerPolicy
++from .durable_rollouts import StaleLease, canonical
+ from .objectives import clipped_policy_loss, grouped_advantages
+ from .policy_queue import Rollout, VersionedGroupQueue
++from .tensor_cached_sampler import (
++    PolicyHead, SAMPLER_CONTRACT_SHA256, SamplerCancelled, SamplerLimits, TensorCachedSampler,
++    WorkerBinding, model_config_sha256,
++)
+ 
+ 
+ def runtime_source_identity():
+@@ -84,15 +90,24 @@ async def settled_thread(function,*args):
+         raise
+ 
+ 
++class VerifierInfrastructureUnavailable(RuntimeError):
++    """Explicit unavailable verifier outcome; never a numeric reward."""
++
++
+ class NativeRolloutWorker:
+-    def __init__(self,name,model,*,seed,group_size,max_new_tokens,eos_token_id):
++    def __init__(self,name,model,*,seed,group_size,max_new_tokens,eos_token_id,
++            worker_incarnation=None):
+         self.name=name;self.model=copy.deepcopy(model).eval();self.lock=asyncio.Lock()
+         self.generator=torch.Generator(device='cpu').manual_seed(seed);self.version=-1;self.sha=None
+         self.group_size=group_size;self.max_new_tokens=max_new_tokens;self.eos=eos_token_id;self.cursor=0
+         self.generated_tokens=0;self.terminated_responses=0
++        self.worker_incarnation=worker_incarnation
++        self.journal_sampler=None;self.journal_binding=None;self.journal_head=None
+ 
+     async def install(self,version,sha,state):
+         async with self.lock:
++            if self.journal_sampler is not None:
++                raise ValueError('legacy (version, weight SHA) install is forbidden after sampler-journal binding')
+             def load():
+                 self.model.load_state_dict(state,strict=True)
+                 if weight_digest(self.model)!=sha:raise ValueError('worker did not load exact actor weights')
+@@ -100,6 +115,206 @@ class NativeRolloutWorker:
+             self.version=version;self.sha=sha
+             return version,sha
+ 
++    async def install_for_journal(self,journal,*,state,sampler_limits:SamplerLimits):
++        """Install and ACK one exact schema-v2 journal sampler head.
++
++        The caller must register this worker incarnation/sync epoch with the
++        coordinator before installation. This still accepts a complete local
++        state mapping; sharded DCP transport is a separate unqualified gate.
++        """
++        if getattr(journal,'schema_version',None)!=2:
++            raise ValueError('sampler worker refuses legacy journal schema/ACK mode')
++        if not self.worker_incarnation:
++            raise ValueError('journal sampler worker requires an explicit process incarnation')
++        async with self.lock:
++            registered=journal.worker_binding(self.name)
++            if registered['incarnation']!=self.worker_incarnation:
++                raise ValueError('worker process incarnation differs from journal registration')
++            if (self.group_size!=journal.limits.group_size
++                    or self.eos!=journal.limits.eos_token_id
++                    or self.max_new_tokens<journal.limits.max_response_tokens
++                    or sampler_limits.max_group_size<journal.limits.group_size
++                    or sampler_limits.max_new_tokens<journal.limits.max_response_tokens):
++                raise ValueError('worker/sampler limits differ from immutable journal contract')
++            sync_epoch=registered['sync_epoch']
++            fields=journal.sampler_policy_head()
++            if fields['sampler_contract_sha256']!=SAMPLER_CONTRACT_SHA256:
++                raise ValueError('journal sampler contract differs from the installed sampler source')
++            head=PolicyHead(
++                run_id=fields['run_id'],
++                trainer_incarnation=fields['trainer_incarnation'],
++                journal_epoch=fields['journal_epoch'],
++                policy_revision=fields['policy_revision'],
++                actor_weight_sha256=fields['actor_weight_sha256'],
++                model_config_sha256=fields['model_config_sha256'],
++                sampler_contract_sha256=fields['sampler_contract_sha256'],
++            )
++            if head.digest!=fields['policy_head_sha256']:
++                raise ValueError('sampler and journal canonical head digests disagree')
++            if model_config_sha256(self.model)!=head.model_config_sha256:
++                raise ValueError('worker model config differs from journal head')
++            if (self.journal_binding is not None
++                    and self.journal_binding.worker_incarnation!=self.worker_incarnation):
++                raise ValueError('worker incarnation replacement requires a new worker process object')
++            def load_and_hash():
++                self.model.load_state_dict(state,strict=True)
++                return weight_digest(self.model)
++            observed=await settled_thread(load_and_hash)
++            if observed!=head.actor_weight_sha256:
++                raise ValueError('installed worker state differs from exact journal actor SHA')
++            if self.journal_sampler is None:
++                if sync_epoch<1:
++                    raise ValueError('first sampler install sync epoch must be positive')
++                initial=WorkerBinding(self.name,self.worker_incarnation,sync_epoch-1)
++                sampler=TensorCachedSampler(self.model,binding=initial,limits=sampler_limits)
++            else:
++                sampler=self.journal_sampler
++            binding=WorkerBinding(self.name,self.worker_incarnation,sync_epoch)
++            ack=sampler.activate_after_install(
++                head,worker_binding=binding,observed_weight_sha256=observed)
++            self.journal_sampler=sampler;self.journal_binding=binding;self.journal_head=head
++            self.version=head.policy_revision;self.sha=observed
++            return {
++                'worker_id':binding.worker_id,
++                'worker_incarnation':binding.worker_incarnation,
++                'sync_epoch':binding.sync_epoch,
++                'policy_head_sha256':ack.policy_head_sha256,
++                'observed_weight_sha256':ack.observed_weight_sha256,
++                'sampler_contract_sha256':head.sampler_contract_sha256,
++            }
++
++    def _sample_journal_lease(self,journal,lease,prompt_resolver,reward_function,*,cancel_event=None):
++        spec=lease['spec'];head=self.journal_head;sampler=self.journal_sampler
++        if head is None or sampler is None or self.journal_binding is None:
++            raise ValueError('worker has no structured journal sampler ACK')
++        prompt_tokens=prompt_resolver(spec['prompt_id'])
++        if (not isinstance(prompt_tokens,(tuple,list)) or not prompt_tokens
++                or any(type(token) is not int for token in prompt_tokens)):
++            raise ValueError('prompt resolver must return immutable integer token IDs')
++        prompt_sha=hashlib.sha256(canonical(list(prompt_tokens))).hexdigest()
++        if prompt_sha!=spec['prompt_token_sha256']:
++            raise ValueError('resolved prompt token content differs from leased task digest')
++        if (spec['policy_head_sha256']!=head.digest
++                or spec['policy_version']!=head.policy_revision
++                or spec['weight_sha256']!=head.actor_weight_sha256
++                or spec['journal_epoch']!=head.journal_epoch
++                or spec['sampler_contract_sha256']!=head.sampler_contract_sha256
++                or spec['group_size']!=self.group_size
++                or spec['max_new_tokens']>self.max_new_tokens
++                or spec['action_token_budget']!=spec['group_size']*spec['max_new_tokens']):
++            raise ValueError('leased task differs from acknowledged head or worker budget')
++        group=sampler.generate_group(
++            task_id=spec['task_id'],prompt_id=spec['prompt_id'],sampling_seed=spec['seed'],
++            prompt_ids=torch.tensor(prompt_tokens,dtype=torch.int64),
++            group_size=spec['group_size'],max_new_tokens=spec['max_new_tokens'],
++            eos_token_id=self.eos,expected_head_sha256=head.digest,cancel_event=cancel_event)
++        rollouts=[];terminated=[];truncated=[];action_counts=[]
++        for member in group.members:
++            if cancel_event is not None and cancel_event.is_set():
++                raise SamplerCancelled('sampler lease was lost before verifier scoring')
++            if (member.action_mask!=(True,)*len(member.response_ids)
++                    or len(member.behavior_logprobs)!=len(member.response_ids)):
++                raise ValueError('sampler produced a non-action token or behavior-LP length mismatch')
++            if member.terminated!=(bool(member.response_ids and member.response_ids[-1]==self.eos)):
++                raise ValueError('sampler terminal flag does not match generated EOS')
++            if member.truncated!=(not member.terminated and len(member.response_ids)==spec['max_new_tokens']):
++                raise ValueError('sampler truncation flag does not match fixed output cap')
++            reward=reward_function(spec,member.response_ids,member.terminated)
++            if cancel_event is not None and cancel_event.is_set():
++                raise SamplerCancelled('sampler lease was lost during verifier scoring')
++            if reward is None:
++                raise VerifierInfrastructureUnavailable('verifier returned unavailable')
++            if isinstance(reward,bool) or not isinstance(reward,(int,float)) or not math.isfinite(reward):
++                raise ValueError('verifier returned invalid reward value')
++            rollouts.append(Rollout(
++                prompt_id=spec['prompt_id'],rollout_id=f'{spec["task_id"]}:{member.member_index}',
++                policy_version=head.policy_revision,weight_sha256=head.actor_weight_sha256,
++                response_ids=member.response_ids,behavior_logprobs=member.behavior_logprobs,
++                reward=float(reward),terminated=member.terminated))
++            terminated.append(member.terminated);truncated.append(member.truncated)
++            action_counts.append(len(member.response_ids))
++        semantic_state={
++            'schema_version':2,'task_id':spec['task_id'],
++            'prompt_token_sha256':prompt_sha,'sampling_seed':spec['seed'],
++            'group_size':spec['group_size'],'max_new_tokens':spec['max_new_tokens'],
++            'journal_epoch':head.journal_epoch,'policy_head_sha256':head.digest,
++            'policy_version':head.policy_revision,'weight_sha256':head.actor_weight_sha256,
++            'sampler_contract_sha256':head.sampler_contract_sha256,
++            'model_config_sha256':head.model_config_sha256,
++            'reward_contract_sha256':journal.config['reward_contract_sha256'],
++            'trainer_incarnation':head.trainer_incarnation,
++            'member_action_counts':action_counts,'member_terminated':terminated,
++            'member_truncated':truncated,
++        }
++        return rollouts,semantic_state
++
++    async def _sample_with_lease_renewal(self,journal,lease,*,prompt_resolver,
++            reward_function,lease_seconds):
++        cancel_event=threading.Event()
++        def sample():
++            return self._sample_journal_lease(journal,lease,prompt_resolver,reward_function,
++                cancel_event=cancel_event)
++        task=asyncio.create_task(settled_thread(sample))
++        interval=max(0.1,min(lease_seconds/3,15.0))
++        try:
++            while not task.done():
++                done,_=await asyncio.wait((task,),timeout=interval)
++                if done:
++                    break
++                # Production uses the journal's real monotonic clock. The worker
++                # entrypoint has no caller-supplied now_ns escape hatch.
++                journal.renew_lease(lease,lease_seconds=lease_seconds)
++            return await task
++        except BaseException:
++            # Lost/failed renewal fences delivery immediately and asks the
++            # sampler to stop at its next safe decode boundary. The settled
++            # thread is joined before returning so it cannot continue touching
++            # this worker model after the caller handles the stale lease.
++            cancel_event.set()
++            if not task.done():
++                try:await task
++                except BaseException:pass
++            raise
++
++    async def process_journal_once(self,journal,*,prompt_resolver,reward_function,
++            lease_seconds=30):
++        """Claim, sample and complete one durable task through the real journal."""
++        if getattr(journal,'schema_version',None)!=2 or self.journal_sampler is None:
++            raise ValueError('journal sampling requires schema v2 and structured worker install')
++        if self.journal_binding is None or self.journal_head is None:
++            raise ValueError('worker lacks a current sampler binding/head')
++        reward_sha=reward_callable_identity(reward_function)
++        if reward_sha is None or reward_sha!=journal.config.get('reward_contract_sha256'):
++            raise ValueError('verifier callable identity differs from immutable journal contract')
++        async with self.lock:
++            lease=journal.claim(
++                self.name,version=self.journal_head.policy_revision,
++                weights=self.journal_head.actor_weight_sha256,lease_seconds=lease_seconds,
++                worker_incarnation=self.journal_binding.worker_incarnation,
++                worker_sync_epoch=self.journal_binding.sync_epoch,
++                policy_head_sha256=self.journal_head.digest,
++                sampler_contract_sha256=self.journal_head.sampler_contract_sha256)
++            if lease is None:
++                return None
++            try:
++                rollouts,state=await self._sample_with_lease_renewal(
++                    journal,lease,prompt_resolver=prompt_resolver,
++                    reward_function=reward_function,lease_seconds=lease_seconds)
++            except VerifierInfrastructureUnavailable:
++                journal.fail_lease(lease,'VERIFIER_INFRA_ERROR',retryable=True)
++                return {'status':'VERIFIER_INFRA_RETRY','task_id':lease['task_id']}
++            except asyncio.CancelledError:
++                try:journal.fail_lease(lease,'GENERATION_CANCELLED',retryable=True)
++                except StaleLease:pass
++                raise
++            except Exception:
++                try:journal.fail_lease(lease,'WORKER_ERROR',retryable=False)
++                except StaleLease:pass
++                raise
++            completed=journal.complete(lease,rollouts,sampler_state=state)
++            return {'status':'GROUP_COMPLETED' if completed else 'IDEMPOTENT_DUPLICATE',
++                'task_id':lease['task_id'],'payload_sha256':journal.delivery_provenance(lease['task_id'])['payload_sha']}
++
+     async def generate(self,prompt,reward_function):
+         async with self.lock:
+             version,sha,cursor=self.version,self.sha,self.cursor
+diff --git a/rl/src/yuformer_rl/tensor_cached_sampler.py b/rl/src/yuformer_rl/tensor_cached_sampler.py
+new file mode 100644
+index 0000000..5a2ec5d
+--- /dev/null
++++ b/rl/src/yuformer_rl/tensor_cached_sampler.py
+@@ -0,0 +1,525 @@
++"""Same-prompt, complete-group tensor sampler.
++
++It reuses the real CachedYuFormerPolicy.prefill()/forward_chunk() and supports
++one prompt and one output cap per complete group. It does not provide model
++transport, multi-request batching, or a GPU inference service.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++import hashlib
++import json
++import re
++import threading
++from typing import Tuple
++
++import torch
++
++from yuformer_rl.cached_policy import CachedYuFormerPolicy
++
++
++_SHA256 = re.compile(r"^[0-9a-f]{64}$")
++SAMPLER_CONTRACT = {
++    "name": "yuformer_cached_full_vocab_raw_logprob_v2",
++    "distribution": "softmax(raw_logits), temperature=1, no top-k/top-p",
++    "eos_is_action": True,
++    "group_prompt": "one exact unpadded prompt shared by all group members",
++    "stop": "sample all fixed rows each step; stop after all active rows emit EOS",
++    "lease_loss": "cancel at decode boundary and discard the incomplete group",
++    "kv": "private cache per complete group; no reuse after head change",
++}
++SAMPLER_CONTRACT_SHA256 = hashlib.sha256(json.dumps(
++    SAMPLER_CONTRACT, sort_keys=True, separators=(",", ":"), allow_nan=False
++).encode()).hexdigest()
++
++
++def _canonical_sha256(value) -> str:
++    body = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
++    return hashlib.sha256(body.encode()).hexdigest()
++
++
++@dataclass(frozen=True)
++class PolicyHead:
++    """Canonical delivery-policy identity, independent of worker process ID.
++
++    Its digest schema matches the journal schema-v2 `sampler_policy_head()`
++    fields. It is not the TwoHeadMachine update/durable-checkpoint head used by
++    the trainer, and that trainer/DCP mapping remains a separate integration.
++    """
++
++    run_id: str
++    trainer_incarnation: str
++    journal_epoch: int
++    policy_revision: int
++    actor_weight_sha256: str
++    model_config_sha256: str
++    sampler_contract_sha256: str = SAMPLER_CONTRACT_SHA256
++
++    def __post_init__(self):
++        text_fields = (
++            self.run_id, self.trainer_incarnation, self.actor_weight_sha256,
++            self.model_config_sha256, self.sampler_contract_sha256,
++        )
++        if (any(type(value) is not str or not value or len(value.encode()) > 256
++                for value in text_fields)
++                or type(self.journal_epoch) is not int or self.journal_epoch < 0
++                or type(self.policy_revision) is not int or self.policy_revision < 0
++                or not _SHA256.fullmatch(self.actor_weight_sha256)
++                or not _SHA256.fullmatch(self.model_config_sha256)
++                or not _SHA256.fullmatch(self.sampler_contract_sha256)):
++            raise ValueError("invalid canonical policy-head identity")
++
++    @property
++    def digest(self) -> str:
++        return _canonical_sha256({
++            "run_id": self.run_id,
++            "trainer_incarnation": self.trainer_incarnation,
++            "journal_epoch": self.journal_epoch,
++            "policy_revision": self.policy_revision,
++            "actor_weight_sha256": self.actor_weight_sha256,
++            "model_config_sha256": self.model_config_sha256,
++            "sampler_contract_sha256": self.sampler_contract_sha256,
++        })
++
++
++@dataclass(frozen=True)
++class WorkerBinding:
++    """Local engine incarnation and its independent install/sync attempt."""
++
++    worker_id: str
++    worker_incarnation: str
++    sync_epoch: int
++
++    def __post_init__(self):
++        if (type(self.worker_id) is not str or not self.worker_id or len(self.worker_id.encode()) > 256
++                or type(self.worker_incarnation) is not str or not self.worker_incarnation
++                or len(self.worker_incarnation.encode()) > 256
++                or type(self.sync_epoch) is not int or self.sync_epoch < 0):
++            raise ValueError("invalid worker binding")
++
++
++@dataclass(frozen=True)
++class InstallAck:
++    policy_head_sha256: str
++    worker_binding: WorkerBinding
++    observed_weight_sha256: str
++
++
++@dataclass(frozen=True)
++class SamplerLimits:
++    """Explicit admission ceilings; the estimated-KV field is only nominal."""
++
++    max_group_size: int
++    max_prompt_tokens: int
++    max_new_tokens: int
++    max_group_action_tokens: int
++    max_estimated_kv_bytes: int
++    max_output_buffer_bytes: int
++
++    def __post_init__(self):
++        values = (
++            self.max_group_size, self.max_prompt_tokens, self.max_new_tokens,
++            self.max_group_action_tokens, self.max_estimated_kv_bytes,
++            self.max_output_buffer_bytes,
++        )
++        if any(type(value) is not int or value < 1 for value in values):
++            raise ValueError("sampler limits must be positive plain integers")
++        if self.max_group_size < 2:
++            raise ValueError("RL complete-group limit must permit at least two members")
++
++
++@dataclass(frozen=True)
++class SampledMember:
++    member_index: int
++    response_ids: Tuple[int, ...]
++    behavior_logprobs: Tuple[float, ...]
++    action_mask: Tuple[bool, ...]
++    terminated: bool
++    truncated: bool
++
++
++@dataclass(frozen=True)
++class SampledGroup:
++    task_id: str
++    prompt_id: str
++    sampling_seed: int
++    policy_head: PolicyHead
++    policy_head_sha256: str
++    sampler_contract_sha256: str
++    prompt_token_count: int
++    max_new_tokens: int
++    estimated_kv_bytes: int
++    members: Tuple[SampledMember, ...]
++
++
++def model_config_sha256(model) -> str:
++    """Digest the actual small config object, not a caller-supplied label."""
++    to_dict = getattr(model.config, "to_dict", None)
++    if not callable(to_dict):
++        raise TypeError("model config must expose to_dict()")
++    return _canonical_sha256(to_dict())
++
++
++def parameter_object_snapshot(model) -> tuple:
++    """Capture parameter, buffer and module-mode identity without hashing.
++
++    `data_ptr`, storage pointer, and `_version` detect common replacement and
++    in-place-update paths. This is intentionally a local mutation fence, not a
++    cryptographic weight verifier; a separately qualified installer must
++    verify actual model bytes and supply that attestation.
++    """
++    rows = []
++    try:
++        named = model.named_parameters(remove_duplicate=False)
++    except TypeError:
++        named = model.named_parameters()
++    for name, parameter in named:
++        storage = parameter.untyped_storage()
++        rows.append(("parameter", name, id(parameter), parameter.data_ptr(),
++                     storage.data_ptr(), storage.nbytes(), parameter.storage_offset(),
++                     tuple(parameter.shape), tuple(parameter.stride()), str(parameter.dtype),
++                     str(parameter.device), int(parameter._version), bool(parameter.requires_grad)))
++    try:
++        named_buffers = model.named_buffers(remove_duplicate=False)
++    except TypeError:
++        named_buffers = model.named_buffers()
++    for name, buffer in named_buffers:
++        storage = buffer.untyped_storage()
++        rows.append(("buffer", name, id(buffer), buffer.data_ptr(),
++                     storage.data_ptr(), storage.nbytes(), buffer.storage_offset(),
++                     tuple(buffer.shape), tuple(buffer.stride()), str(buffer.dtype),
++                     str(buffer.device), int(buffer._version), None))
++    if not rows:
++        raise ValueError("model has no parameters")
++    module_modes = tuple((name, module.training) for name, module in model.named_modules())
++    return tuple(rows), module_modes
++
++
++def estimate_kv_bytes(model, *, batch_size: int, prompt_tokens: int,
++                      max_new_tokens: int, prefill_chunk_size: int = 128) -> int:
++    """Nominal admission reservation before sampler allocation, not a peak bound.
++
++    Uses four bytes per K/V element even for lower precision. Counts full-attention
++    capacity, a retained-plus-current-chunk SWA allowance, and one layer's projected
++    K/V chunk. It does not account for overlapping old-cache, concatenated and cloned
++    SWA tensors; with small prefill chunks it can understate even logical K/V live
++    storage. It is not an allocator, activation, or HBM peak guarantee.
++    """
++    config = model.config
++    total_tokens = prompt_tokens + max_new_tokens
++    chunk = min(prefill_chunk_size, total_tokens)
++    kv_width = config.num_kv_heads * config.head_dim
++    bytes_per_pair_token = 2 * kv_width * 4  # K and V; nominal four-byte element assumption
++    full = (batch_size * config.num_full_attn_layers * total_tokens
++            * bytes_per_pair_token)
++    swa_live = min(total_tokens, max(0, config.window_size - 1) + chunk)
++    swa = batch_size * config.num_swa_layers * swa_live * bytes_per_pair_token
++    one_layer_projection = batch_size * chunk * bytes_per_pair_token
++    return full + swa + one_layer_projection
++
++
++class SamplerCancelled(RuntimeError):
++    """A lease was lost; partial group output is not publishable."""
++
++
++class TensorCachedSampler:
++    """Sample one complete group from one prompt and one immutable policy head.
++
++    This v4 supports only one prompt and output cap per group. It has no
++    multiple-prompt batching, per-row lengths, padding, dynamic slot admission,
++    paged KV, cross-request prefix reuse, or mixed-policy trajectories.
++    """
++
++    def __init__(self, model, *, binding: WorkerBinding, limits: SamplerLimits):
++        if not isinstance(binding, WorkerBinding) or not isinstance(limits, SamplerLimits):
++            raise TypeError("explicit worker binding and hard sampler limits required")
++        if model.training:
++            raise ValueError("sampler model must be in eval mode")
++        if not any(True for _ in model.parameters()):
++            raise ValueError("sampler model must have parameters")
++        self.model = model
++        self.binding = binding
++        self.limits = limits
++        self.device = next(model.parameters()).device
++        self.head: PolicyHead | None = None
++        self._parameter_snapshot: tuple | None = None
++        self._config_snapshot: str | None = None
++        self._busy = False
++        self._state_lock = threading.Lock()
++
++    def _assert_model_snapshot(self) -> None:
++        if (self._parameter_snapshot is None or self._config_snapshot is None
++                or parameter_object_snapshot(self.model) != self._parameter_snapshot
++                or model_config_sha256(self.model) != self._config_snapshot):
++            raise RuntimeError("installed model parameters/config changed after ACK")
++
++    def activate_after_install(self, head: PolicyHead, *, worker_binding: WorkerBinding,
++                               observed_weight_sha256: str) -> InstallAck:
++        if not self._state_lock.acquire(blocking=False):
++            raise RuntimeError("cannot activate while sampler work is active")
++        try:
++            return self._activate_after_install_locked(
++                head, worker_binding=worker_binding,
++                observed_weight_sha256=observed_weight_sha256,
++            )
++        finally:
++            self._state_lock.release()
++
++    def _activate_after_install_locked(self, head: PolicyHead, *, worker_binding: WorkerBinding,
++                                       observed_weight_sha256: str) -> InstallAck:
++        """Bind externally installed weights and snapshot local objects/config.
++
++        This function does not calculate a full model SHA. The exact active
++        model hash, sharded DCP loading, all-worker ACK barrier, and physical
++        weight transport remain external integration gates.
++        """
++        if self._busy:
++            raise RuntimeError("cannot activate a head while a group is sampling")
++        if (not isinstance(head, PolicyHead) or not isinstance(worker_binding, WorkerBinding)
++                or worker_binding.worker_id != self.binding.worker_id
++                or worker_binding.worker_incarnation != self.binding.worker_incarnation
++                or head.model_config_sha256 != model_config_sha256(self.model)
++                or head.sampler_contract_sha256 != SAMPLER_CONTRACT_SHA256
++                or observed_weight_sha256 != head.actor_weight_sha256):
++            raise ValueError("head, actual model config, worker binding, or observed SHA mismatch")
++        previous = self.head
++        if previous is not None and head == previous and worker_binding == self.binding:
++            self._assert_model_snapshot()
++            return InstallAck(head.digest, worker_binding, observed_weight_sha256)
++        if worker_binding.sync_epoch <= self.binding.sync_epoch:
++            raise ValueError("worker sync epoch must increase for a changed install")
++        if previous is not None:
++            same_trainer = head.trainer_incarnation == previous.trainer_incarnation
++            if head.run_id != previous.run_id:
++                raise ValueError("run changes require a new sampler/worker instance")
++            if same_trainer:
++                if head.journal_epoch < previous.journal_epoch:
++                    raise ValueError("journal epoch cannot move backwards")
++                if (head.journal_epoch == previous.journal_epoch
++                        and head.policy_revision < previous.policy_revision):
++                    raise ValueError("policy revision cannot move backwards within an epoch")
++                if (head.journal_epoch == previous.journal_epoch
++                        and head.policy_revision == previous.policy_revision
++                        and head != previous):
++                    raise ValueError("same journal epoch/revision cannot name another head")
++            elif head.journal_epoch <= previous.journal_epoch:
++                raise ValueError("journal epoch must increase across trainer incarnations")
++
++        # Record actual local parameter object/storage/version and config
++        # *after* external installation. Later local drift is rejected.
++        self._parameter_snapshot = parameter_object_snapshot(self.model)
++        self._config_snapshot = model_config_sha256(self.model)
++        self.head = head
++        self.binding = worker_binding
++        return InstallAck(head.digest, worker_binding, observed_weight_sha256)
++
++    def _preflight(self, *, prompt_ids: torch.Tensor, group_size: int,
++                   max_new_tokens: int, eos_token_id: int,
++                   prefill_chunk_size: int) -> tuple[torch.Tensor, int, int]:
++        if self.head is None:
++            raise ValueError("sampler has no acknowledged policy head")
++        if self._busy:
++            raise RuntimeError("one sampler instance admits only one group at a time")
++        if (type(group_size) is not int or group_size < 2
++                or group_size > self.limits.max_group_size
++                or type(max_new_tokens) is not int or max_new_tokens < 1
++                or max_new_tokens > self.limits.max_new_tokens
++                or type(eos_token_id) is not int
++                or type(prefill_chunk_size) is not int or prefill_chunk_size < 1):
++            raise ValueError("group or generation request exceeds explicit limits")
++        if not isinstance(prompt_ids, torch.Tensor) or prompt_ids.dtype != torch.int64:
++            raise TypeError("prompt_ids must be an int64 tensor")
++        if prompt_ids.ndim == 2:
++            if prompt_ids.shape[0] != 1:
++                raise ValueError("only one shared prompt per group is supported")
++            prompt_ids = prompt_ids[0]
++        if prompt_ids.ndim != 1 or prompt_ids.numel() < 1:
++            raise ValueError("one nonempty prompt token sequence is required")
++        prompt_tokens = prompt_ids.numel()
++        config = self.model.config
++        if prompt_tokens > self.limits.max_prompt_tokens:
++            raise ValueError("prompt exceeds explicit token limit")
++        if not 0 <= eos_token_id < config.vocab_size:
++            raise ValueError("EOS token outside model vocabulary")
++        if prompt_tokens + max_new_tokens > config.max_seq_len:
++            raise ValueError("prompt plus generation cap exceeds model context")
++        action_reservation = group_size * max_new_tokens
++        if action_reservation > self.limits.max_group_action_tokens:
++            raise ValueError("group action-token reservation exceeds explicit limit")
++        kv_bytes = estimate_kv_bytes(
++            self.model,
++            batch_size=group_size,
++            prompt_tokens=prompt_tokens,
++            max_new_tokens=max_new_tokens,
++            prefill_chunk_size=prefill_chunk_size,
++        )
++        if kv_bytes > self.limits.max_estimated_kv_bytes:
++            raise ValueError("nominal estimated K/V reservation exceeds explicit byte limit")
++        output_bytes = group_size * max_new_tokens * (8 + 4 + 1) + group_size * 8
++        if output_bytes > self.limits.max_output_buffer_bytes:
++            raise ValueError("device output buffers exceed explicit byte limit")
++        self._assert_model_snapshot()
++        return prompt_ids, prompt_tokens, kv_bytes
++
++    def generate_group(
++        self,
++        *,
++        task_id: str,
++        prompt_id: str,
++        sampling_seed: int,
++        prompt_ids: torch.Tensor,
++        group_size: int,
++        max_new_tokens: int,
++        eos_token_id: int,
++        expected_head_sha256: str,
++        prefill_chunk_size: int = 128,
++        cancel_event: threading.Event | None = None,
++    ) -> SampledGroup:
++        if not self._state_lock.acquire(blocking=False):
++            raise RuntimeError("one sampler instance admits only one group at a time")
++        try:
++            return self._generate_group_locked(
++                task_id=task_id,
++                prompt_id=prompt_id,
++                sampling_seed=sampling_seed,
++                prompt_ids=prompt_ids,
++                group_size=group_size,
++                max_new_tokens=max_new_tokens,
++                eos_token_id=eos_token_id,
++                expected_head_sha256=expected_head_sha256,
++                prefill_chunk_size=prefill_chunk_size,
++                cancel_event=cancel_event,
++            )
++        finally:
++            self._state_lock.release()
++
++    @torch.inference_mode()
++    def _generate_group_locked(
++        self,
++        *,
++        task_id: str,
++        prompt_id: str,
++        sampling_seed: int,
++        prompt_ids: torch.Tensor,
++        group_size: int,
++        max_new_tokens: int,
++        eos_token_id: int,
++        expected_head_sha256: str,
++        prefill_chunk_size: int = 128,
++        cancel_event: threading.Event | None = None,
++    ) -> SampledGroup:
++        if (type(task_id) is not str or not task_id or len(task_id.encode()) > 256
++                or type(prompt_id) is not str or not prompt_id or len(prompt_id.encode()) > 256):
++            raise ValueError("task and prompt identities are required")
++        if type(sampling_seed) is not int or not 0 <= sampling_seed < 2**63:
++            raise ValueError("explicit immutable task sampling seed required")
++        if self.head is None or expected_head_sha256 != self.head.digest:
++            raise ValueError("task head differs from active canonical policy head")
++        if cancel_event is not None and not isinstance(cancel_event, threading.Event):
++            raise TypeError("cancel_event must be a threading.Event")
++        if cancel_event is not None and cancel_event.is_set():
++            raise SamplerCancelled("sampler lease was lost before prefill")
++        prompt_ids, prompt_tokens, kv_bytes = self._preflight(
++            prompt_ids=prompt_ids,
++            group_size=group_size,
++            max_new_tokens=max_new_tokens,
++            eos_token_id=eos_token_id,
++            prefill_chunk_size=prefill_chunk_size,
++        )
++
++        self._busy = True
++        try:
++            # Recheck immediately before the first model/cache allocation.
++            self._assert_model_snapshot()
++            if prompt_ids.device != self.device:
++                prompt_ids = prompt_ids.to(self.device)
++            vocab_size = self.model.config.vocab_size
++            if bool(((prompt_ids < 0) | (prompt_ids >= vocab_size)).any()):
++                raise ValueError("prompt token outside model vocabulary")
++
++            # Per-task generator gives same task/head/prompt/contract/seed the
++            # same CPU fixture sequence on retry. CUDA exact determinism remains
++            # kernel/backend qualification, not assumed by this code.
++            generator = torch.Generator(device=self.device).manual_seed(sampling_seed)
++            policy = CachedYuFormerPolicy(
++                self.model, policy_version=self.head.policy_revision
++            )
++            batch_prompt = prompt_ids.unsqueeze(0).expand(group_size, -1).contiguous()
++            logits, cache = policy.prefill(
++                batch_prompt,
++                chunk_size=prefill_chunk_size,
++                max_tokens=prompt_tokens + max_new_tokens,
++            )
++            token_buffer = torch.zeros(
++                (group_size, max_new_tokens), dtype=torch.int64, device=self.device
++            )
++            logprob_buffer = torch.zeros(
++                (group_size, max_new_tokens), dtype=torch.float32, device=self.device
++            )
++            action_mask = torch.zeros(
++                (group_size, max_new_tokens), dtype=torch.bool, device=self.device
++            )
++            lengths = torch.zeros(group_size, dtype=torch.int64, device=self.device)
++            active = torch.ones(group_size, dtype=torch.bool, device=self.device)
++
++            for step in range(max_new_tokens):
++                if cancel_event is not None and cancel_event.is_set():
++                    raise SamplerCancelled("sampler lease was lost; incomplete group discarded")
++                logprobs = logits.log_softmax(dim=-1)
++                # Explicit baseline safety check: one host decision per step.
++                if not bool(torch.isfinite(logprobs).all()):
++                    raise ValueError("nonfinite rollout distribution")
++                sampled = torch.multinomial(
++                    logprobs.exp(), 1, generator=generator
++                ).squeeze(-1)
++                selected = logprobs.gather(1, sampled[:, None]).squeeze(1)
++                was_active = active
++                token_buffer[:, step].copy_(torch.where(was_active, sampled, 0))
++                logprob_buffer[:, step].copy_(torch.where(was_active, selected, 0.0))
++                action_mask[:, step].copy_(was_active)
++                lengths.add_(was_active.to(torch.int64))
++                active = was_active & sampled.ne(eos_token_id)
++                # Exact early-stop and whole-batch RNG behavior are retained.
++                if step + 1 == max_new_tokens or not bool(active.any()):
++                    break
++                logits = policy.forward_chunk(sampled[:, None], cache)
++                if cancel_event is not None and cancel_event.is_set():
++                    raise SamplerCancelled("sampler lease was lost; incomplete group discarded")
++
++            # Catch mutation on the last decode step as well as between calls.
++            self._assert_model_snapshot()
++            cpu_tokens = token_buffer.to(device="cpu")
++            cpu_logprobs = logprob_buffer.to(device="cpu")
++            cpu_mask = action_mask.to(device="cpu")
++            cpu_lengths = lengths.to(device="cpu")
++            members = []
++            for row in range(group_size):
++                length = int(cpu_lengths[row])
++                ids = tuple(int(x) for x in cpu_tokens[row, :length].tolist())
++                scores = tuple(float(x) for x in cpu_logprobs[row, :length].tolist())
++                mask = tuple(bool(x) for x in cpu_mask[row, :length].tolist())
++                terminated = bool(ids and ids[-1] == eos_token_id)
++                truncated = not terminated and length == max_new_tokens
++                members.append(SampledMember(
++                    member_index=row,
++                    response_ids=ids,
++                    behavior_logprobs=scores,
++                    action_mask=mask,
++                    terminated=terminated,
++                    truncated=truncated,
++                ))
++            self._assert_model_snapshot()
++            return SampledGroup(
++                task_id=task_id,
++                prompt_id=prompt_id,
++                sampling_seed=sampling_seed,
++                policy_head=self.head,
++                policy_head_sha256=self.head.digest,
++                sampler_contract_sha256=self.head.sampler_contract_sha256,
++                prompt_token_count=prompt_tokens,
++                max_new_tokens=max_new_tokens,
++                estimated_kv_bytes=kv_bytes,
++                members=tuple(members),
++            )
++        finally:
++            self._busy = False
+diff --git a/rl/tests/test_durable_rollouts.py b/rl/tests/test_durable_rollouts.py
+index b630671..c478587 100644
+--- a/rl/tests/test_durable_rollouts.py
++++ b/rl/tests/test_durable_rollouts.py
+@@ -16,8 +16,22 @@ LIMITS = Limits(group_size=2, max_response_tokens=3, vocab_size=16,
+     max_blob_bytes=1 << 18, max_total_tasks=20, max_attempts=2)
+ 
+ 
++class ManualClockJournal(RolloutJournal):
++    """Test-only private clock injection; production APIs expose no now_ns."""
++    def __init__(self, *args, **kwargs):
++        self.test_monotonic_ns = 0
++        super().__init__(*args, **kwargs)
++
++    def _monotonic_ns(self):
++        return self.test_monotonic_ns
++
++
++def set_time(store, value):
++    store.test_monotonic_ns = value
++
++
+ def journal(path, coordinator=True, **changes):
+-    return RolloutJournal(path, **{'run_sha256': 'c'*64, 'checkpoint_contract_sha256': digest(CONTRACT),
++    return ManualClockJournal(path, **{'run_sha256': 'c'*64, 'checkpoint_contract_sha256': digest(CONTRACT),
+         'workers': ['w0', 'w1'], 'base_version': 1, 'base_weight_sha256': WEIGHT,
+         'limits': LIMITS, 'coordinator': coordinator, **changes})
+ 
+@@ -55,8 +69,10 @@ def checkpoint(path, version, weight, binding=None):
+ 
+ def complete_one(store, n=1):
+     task_id = enqueue(store, n)
+-    lease = store.claim('w0', version=1, weights=WEIGHT, now_ns=100)
+-    assert store.complete(lease, group(lease), sampler_state={'rng': 'opaque'}, now_ns=101)
++    set_time(store, 100)
++    lease = store.claim('w0', version=1, weights=WEIGHT)
++    set_time(store, 101)
++    assert store.complete(lease, group(lease), sampler_state={'rng': 'opaque'})
+     return task_id, lease
+ 
+ 
+@@ -66,11 +82,21 @@ def test_complete_groups_roundtrip_and_idempotency_without_duplicate_consumption
+         ack(store)
+         task_id, lease = complete_one(store)
+         assert store.result(task_id) == (group(lease), {'rng': 'opaque'})
+-        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'}, now_ns=102)
++        result_before = store.result(task_id)
++        row_before = store.db.execute('SELECT payload,payload_sha FROM tasks WHERE id=?',
++            (task_id,)).fetchone()
++        set_time(store, 102)
++        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'})
+         changed = group(lease)
+         changed[0] = replace(changed[0], reward=.5)
+-        with pytest.raises(ValueError, match='conflicting payload'):
+-            store.complete(lease, changed, sampler_state={'rng': 'opaque'}, now_ns=103)
++        with pytest.raises(ValueError, match='conflicting .*payload'):
++            set_time(store, 103)
++            store.complete(lease, changed, sampler_state={'rng': 'opaque'})
++        row_after = store.db.execute('SELECT payload,payload_sha FROM tasks WHERE id=?',
++            (task_id,)).fetchone()
++        assert row_after['payload_sha'] == row_before['payload_sha']
++        assert row_after['payload'] == row_before['payload']
++        assert store.result(task_id) == result_before
+         assert store.state()['tasks'] == {'READY': 1}
+     finally:
+         store.close()
+@@ -81,12 +107,16 @@ def test_expired_worker_lease_retries_with_fence_and_bounded_attempts(tmp_path):
+     try:
+         ack(store)
+         enqueue(store, 1)
+-        old = store.claim('w0', version=1, weights=WEIGHT, lease_seconds=1, now_ns=0)
+-        new = store.claim('w1', version=1, weights=WEIGHT, lease_seconds=1, now_ns=1000000001)
++        set_time(store, 0)
++        old = store.claim('w0', version=1, weights=WEIGHT, lease_seconds=1)
++        set_time(store, 1000000001)
++        new = store.claim('w1', version=1, weights=WEIGHT, lease_seconds=1)
+         assert new['task_id'] == old['task_id'] and new['attempt'] == 2 and new['token'] != old['token']
+         with pytest.raises(StaleLease):
+-            store.complete(old, group(old), now_ns=1000000002)
+-        assert store.claim('w0', version=1, weights=WEIGHT, now_ns=2000000002) is None
++            set_time(store, 1000000002)
++            store.complete(old, group(old))
++        set_time(store, 2000000002)
++        assert store.claim('w0', version=1, weights=WEIGHT) is None
+         assert store.state()['tasks'] == {'FAILED': 1}
+     finally:
+         store.close()
+@@ -96,21 +126,26 @@ def test_owner_restart_requires_model_ack_and_fences_old_worker(tmp_path):
+     store = journal(tmp_path/'run')
+     ack(store)
+     enqueue(store, 1)
+-    old = store.claim('w0', version=1, weights=WEIGHT, now_ns=0)
++    set_time(store, 0)
++    old = store.claim('w0', version=1, weights=WEIGHT)
+     client = journal(tmp_path/'run', coordinator=False)
+     store.close()
+     try:
+         with pytest.raises(StaleLease, match='live exclusive coordinator'):
+-            client.claim('w1', version=1, weights=WEIGHT, now_ns=1)
++            set_time(client, 1)
++            client.claim('w1', version=1, weights=WEIGHT)
+         store = journal(tmp_path/'run')
+         with pytest.raises(ValueError, match='ACK'):
+-            store.claim('w0', version=1, weights=WEIGHT, now_ns=1)
++            set_time(store, 1)
++            store.claim('w0', version=1, weights=WEIGHT)
+         with pytest.raises(StaleLease):
+-            client.complete(old, group(old), now_ns=1)
++            client.complete(old, group(old))
+         ack(store)
+-        new = client.claim('w1', version=1, weights=WEIGHT, now_ns=2)
++        set_time(client, 2)
++        new = client.claim('w1', version=1, weights=WEIGHT)
+         assert new['epoch'] != old['epoch']
+-        assert client.complete(new, group(new), now_ns=3)
++        set_time(client, 3)
++        assert client.complete(new, group(new))
+     finally:
+         client.close()
+         store.close()
+@@ -135,7 +170,8 @@ def test_uncertain_update_cannot_accept_work_and_commits_only_bound_checkpoint(t
+         acknowledgements = {w: (2, NEXT_WEIGHT) for w in ('w0', 'w1')}
+         assert store.finalize_update(binding['update_id'], good, acknowledgements)
+         assert not store.finalize_update(binding['update_id'], good, acknowledgements)
+-        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'}, now_ns=200)
++        set_time(store, 200)
++        assert not store.complete(lease, group(lease), sampler_state={'rng': 'opaque'})
+         assert store.state()['updates'] == {'COMMITTED': 1}
+         assert store.state()['policy_version'] == 2
+         assert store.state()['tasks'] == {'DONE': 1}
+@@ -171,7 +207,8 @@ def test_invalid_or_partial_generation_never_becomes_ready(tmp_path, kind):
+     try:
+         ack(store)
+         enqueue(store, 1)
+-        lease = store.claim('w0', version=1, weights=WEIGHT, now_ns=0)
++        set_time(store, 0)
++        lease = store.claim('w0', version=1, weights=WEIGHT)
+         rows = group(lease)
+         if kind == 'truncated':
+             rows[1] = replace(rows[1], response_ids=(2,), behavior_logprobs=(-1.,))
+@@ -188,7 +225,8 @@ def test_invalid_or_partial_generation_never_becomes_ready(tmp_path, kind):
+         else:
+             rows[0] = replace(rows[0], policy_version=True)
+         with pytest.raises(ValueError):
+-            store.complete(lease, rows, now_ns=1)
++            set_time(store, 1)
++            store.complete(lease, rows)
+         assert store.state()['tasks'] == {'LEASED': 1}
+     finally:
+         store.close()
+@@ -237,10 +275,14 @@ def test_verifier_failure_retries_are_bounded_and_never_become_incorrect_rewards
+     try:
+         ack(store)
+         task_id = enqueue(store, 1)
+-        first = store.claim('w0', version=1, weights=WEIGHT, now_ns=0)
+-        assert store.fail_lease(first, 'VERIFIER_INFRA_ERROR', now_ns=1) == 'QUEUED'
+-        second = store.claim('w1', version=1, weights=WEIGHT, now_ns=2)
+-        assert store.fail_lease(second, 'VERIFIER_INFRA_ERROR', now_ns=3) == 'FAILED'
++        set_time(store, 0)
++        first = store.claim('w0', version=1, weights=WEIGHT)
++        set_time(store, 1)
++        assert store.fail_lease(first, 'VERIFIER_INFRA_ERROR') == 'QUEUED'
++        set_time(store, 2)
++        second = store.claim('w1', version=1, weights=WEIGHT)
++        set_time(store, 3)
++        assert store.fail_lease(second, 'VERIFIER_INFRA_ERROR') == 'FAILED'
+         assert store.state()['tasks'] == {'FAILED': 1}
+         assert store.state()['updates'] == {}
+         with pytest.raises(ValueError, match='no retained'):
+@@ -257,8 +299,10 @@ def test_independent_concurrent_clients_never_lease_one_task_twice(tmp_path):
+         def work(name):
+             client=journal(path,coordinator=False)
+             try:
+-                lease=client.claim(name,version=1,weights=WEIGHT,now_ns=0)
+-                assert client.complete(lease,group(lease),now_ns=1)
++                set_time(client, 0)
++                lease=client.claim(name,version=1,weights=WEIGHT)
++                set_time(client, 1)
++                assert client.complete(lease,group(lease))
+                 return lease['task_id']
+             finally:client.close()
+         with ThreadPoolExecutor(max_workers=2) as pool:
+diff --git a/rl/tests/test_durable_sampler_worker.py b/rl/tests/test_durable_sampler_worker.py
+new file mode 100644
+index 0000000..a1f5e1d
+--- /dev/null
++++ b/rl/tests/test_durable_sampler_worker.py
+@@ -0,0 +1,375 @@
++"""Unexecuted tiny CPU tests for the candidate's real journal/worker entrypoints.
++
++No source/data/GPU fixtures are substituted. Run only after root reviews the
++candidate and grants a bounded CPU/model ticket. This file is a fixture source,
++not evidence that the bridge or its SQLite contract has passed.
++"""
++from __future__ import annotations
++
++import hashlib
++import inspect
++import sys
++import tempfile
++import threading
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "rl/src"))
++sys.path.insert(0, str(ROOT / "model/src"))
++
++import torch
++from yuformer_model.config import ModelConfig
++from yuformer_model.model import YuFormerModel
++from yuformer_rl.durable_rollouts import Limits, RolloutJournal, StaleLease, canonical, digest
++from yuformer_rl.online_training import NativeRolloutWorker, reward_callable_identity
++from yuformer_rl.tensor_cached_sampler import (
++    SAMPLER_CONTRACT_SHA256, SamplerCancelled, SamplerLimits, model_config_sha256,
++)
++
++
++def fixed_reward(spec, response_ids, terminated):
++    # Synthetic scalar only for delivery/serialization fixtures. It is not a
++    # verifier, task truth source, or training-quality signal.
++    return float(sum(response_ids) % 2)
++
++
++def unavailable_reward(spec, response_ids, terminated):
++    return None
++
++
++def delayed_reward(spec, response_ids, terminated):
++    __import__('time').sleep(0.65)
++    return float(sum(response_ids) % 2)
++
++
++def tiny_model():
++    torch.manual_seed(731)
++    return YuFormerModel(ModelConfig(
++        vocab_size=64,
++        hidden_size=16,
++        intermediate_size=32,
++        num_layers=2,
++        num_heads=4,
++        num_kv_heads=2,
++        max_seq_len=24,
++        window_size=3,
++        attention_every=2,
++        rope_percent=0.5,
++        qk_norm=True,
++        attention_output_gate=True,
++        tie_word_embeddings=True,
++    )).eval()
++
++
++def prompt_sha(token_ids):
++    return hashlib.sha256(canonical(list(token_ids))).hexdigest()
++
++
++class DurableSamplerWorkerCandidateTests(unittest.IsolatedAsyncioTestCase):
++    def tearDown(self):
++        if getattr(self,"journal",None) is not None:
++            self.journal.close()
++        self.tmp.cleanup()
++
++    def _new_journal(self,directory,reward,coordinator=True):
++        return RolloutJournal(
++            directory,
++            run_sha256=self.run_sha,
++            checkpoint_contract_sha256=self.checkpoint_contract_sha,
++            workers=[self.worker_id],
++            base_version=0,
++            base_weight_sha256=self.weight_sha,
++            limits=Limits(group_size=2,max_response_tokens=3,vocab_size=64,eos_token_id=0,
++                max_live_groups=8,max_live_tokens=128,max_live_payload_bytes=1<<20,
++                max_blob_bytes=1<<18,max_total_tasks=32,max_attempts=3),
++            coordinator=coordinator,
++            sampler_contract_sha256=self.contract_sha,
++            model_config_sha256=self.model_sha,
++            trainer_incarnation="trainer-incarnation-0",
++            reward_contract_sha256=reward_callable_identity(reward),
++        )
++
++    def _new_legacy_journal(self,directory):
++        return RolloutJournal(
++            directory,
++            run_sha256=self.run_sha,
++            checkpoint_contract_sha256=self.checkpoint_contract_sha,
++            workers=[self.worker_id],base_version=0,base_weight_sha256=self.weight_sha,
++            limits=Limits(group_size=2,max_response_tokens=3,vocab_size=64,eos_token_id=0,
++                max_live_groups=8,max_live_tokens=128,max_live_payload_bytes=1<<20,
++                max_blob_bytes=1<<18,max_total_tasks=32,max_attempts=3),
++            coordinator=True,
++        )
++
++    def _new_worker(self,incarnation):
++        return NativeRolloutWorker(
++            self.worker_id,self.actor,seed=17,group_size=2,max_new_tokens=3,
++            eos_token_id=0,worker_incarnation=incarnation)
++
++    def _sampler_limits(self):
++        return SamplerLimits(max_group_size=2,max_prompt_tokens=8,max_new_tokens=3,
++            max_group_action_tokens=6,max_estimated_kv_bytes=1<<20,
++            max_output_buffer_bytes=1<<16)
++
++    def _enqueue(self,journal,task_id,seed,tokens):
++        return journal.enqueue(task_id,prompt_id=self.prompt_id,
++            prompt_token_sha256=prompt_sha(tokens),seed=seed,max_new_tokens=self.cap,
++            group_size=journal.limits.group_size)
++
++    def _resolver(self,token_ids=None):
++        ids=list(self.prompt_tokens if token_ids is None else token_ids)
++        return lambda prompt_id: ids
++
++    async def asyncSetUp(self):
++        # Build and ACK the real tiny CPU worker entirely inside the async fixture.
++        self.tmp=tempfile.TemporaryDirectory(prefix="durable-sampler-v2-")
++        self.actor=tiny_model()
++        self.actor_state={name:value.detach().clone() for name,value in self.actor.state_dict().items()}
++        self.weight_sha=_weight_digest(self.actor)
++        self.reward=fixed_reward
++        self.reward_sha=reward_callable_identity(self.reward)
++        self.model_sha=model_config_sha256(self.actor)
++        self.contract_sha=SAMPLER_CONTRACT_SHA256
++        self.worker_id="cpu-worker-0";self.incarnation="incarnation-A"
++        self.run_sha="1"*64;self.checkpoint_contract_sha="2"*64
++        self.journal=self._new_journal(Path(self.tmp.name)/"v2",self.reward)
++        self.journal.register_sampler_worker(self.worker_id,incarnation=self.incarnation,sync_epoch=1)
++        self.worker=self._new_worker(self.incarnation)
++        self.install_ack=await self.worker.install_for_journal(
++            self.journal,state=self.actor_state,sampler_limits=self._sampler_limits())
++        self.journal.acknowledge_sampler_policy(self.journal.sampler_policy_head(),
++            {self.worker_id:self.install_ack})
++        self.prompt_id="prompt-cpu-0";self.prompt_tokens=[1,7,3]
++        self.task_id=hashlib.sha256(b"immutable sample task").hexdigest()
++        self.seed=9127;self.cap=3
++        self._enqueue(self.journal,self.task_id,self.seed,self.prompt_tokens)
++
++    async def test_real_worker_entrypoint_claims_samples_and_completes_one_group(self):
++        result=await self.worker.process_journal_once(
++            self.journal,prompt_resolver=self._resolver(),reward_function=self.reward)
++        self.assertEqual(result["status"],"GROUP_COMPLETED")
++        rollouts,state=self.journal.result(self.task_id)
++        self.assertEqual(len(rollouts),2)
++        self.assertEqual([r.rollout_id for r in rollouts],[f"{self.task_id}:0",f"{self.task_id}:1"])
++        self.assertEqual(state["prompt_token_sha256"],prompt_sha(self.prompt_tokens))
++        self.assertEqual(state["sampling_seed"],self.seed)
++        self.assertEqual(state["reward_contract_sha256"],self.reward_sha)
++        self.assertEqual(state["policy_head_sha256"],self.journal.sampler_policy_head()["policy_head_sha256"])
++        self.assertNotIn("worker_incarnation",state)
++        delivery=self.journal.delivery_provenance(self.task_id)
++        self.assertEqual(delivery["completion_incarnation"],self.incarnation)
++        self.assertNotEqual(delivery["delivery_provenance_sha"],state["policy_head_sha256"])
++        self.assertEqual(self.journal.meta("version"),0)
++        self.assertIsNone(self.journal.pending_update())
++        self.assertNotIn("now_ns",inspect.signature(self.worker.process_journal_once).parameters)
++        with self.assertRaisesRegex(ValueError,"delivery-only"):
++            self.journal.begin_update([self.task_id])
++
++    async def test_v1_ack_is_incompatible_and_v2_rejects_legacy_tuple(self):
++        legacy=self._new_legacy_journal(Path(self.tmp.name)/"v1")
++        try:
++            legacy.acknowledge_policy(0,self.weight_sha,{self.worker_id:(0,self.weight_sha)})
++            with self.assertRaisesRegex(ValueError,"legacy journal schema/ACK"):
++                await self.worker.install_for_journal(
++                    legacy,state=self.actor_state,sampler_limits=self._sampler_limits())
++        finally:
++            legacy.close()
++        with self.assertRaisesRegex(ValueError,"schema mismatch; v1/v2 migration is not in place"):
++            RolloutJournal(Path(self.tmp.name)/"v1",run_sha256=self.run_sha,
++                checkpoint_contract_sha256=self.checkpoint_contract_sha,workers=[self.worker_id],
++                base_version=0,base_weight_sha256=self.weight_sha,
++                limits=Limits(group_size=2,max_response_tokens=3,vocab_size=64,eos_token_id=0,
++                    max_live_groups=8,max_live_tokens=128,max_live_payload_bytes=1<<20,
++                    max_blob_bytes=1<<18,max_total_tasks=32,max_attempts=3),
++                coordinator=True,sampler_contract_sha256=self.contract_sha,
++                model_config_sha256=self.model_sha,trainer_incarnation="trainer-incarnation-0",
++                reward_contract_sha256=self.reward_sha)
++        with self.assertRaisesRegex(ValueError,"legacy .* ACK is forbidden"):
++            self.journal.acknowledge_policy(0,self.weight_sha,{self.worker_id:(0,self.weight_sha)})
++
++    async def test_task_identity_is_immutable_and_prompt_drift_fails_before_sampling(self):
++        self.assertFalse(self._enqueue(self.journal,self.task_id,self.seed,self.prompt_tokens))
++        with self.assertRaisesRegex(ValueError,"task ID reused"):
++            self._enqueue(self.journal,self.task_id,self.seed+1,self.prompt_tokens)
++        with self.assertRaisesRegex(ValueError,"prompt token content differs"):
++            await self.worker.process_journal_once(
++                self.journal,prompt_resolver=self._resolver([1,7,4]),reward_function=self.reward)
++        row=self.journal.db.execute("SELECT state,reason,payload,payload_sha FROM tasks WHERE id=?",
++            (self.task_id,)).fetchone()
++        self.assertEqual(row["state"],"FAILED")
++        self.assertIsNone(row["payload"])
++        self.assertIsNone(row["payload_sha"])
++
++    async def test_worker_renews_long_generation_with_real_clock(self):
++        journal=self._new_journal(Path(self.tmp.name)/"slow",delayed_reward)
++        try:
++            journal.register_sampler_worker(self.worker_id,incarnation="slow-worker",sync_epoch=1)
++            worker=self._new_worker("slow-worker")
++            ack=await worker.install_for_journal(journal,state=self.actor_state,
++                sampler_limits=self._sampler_limits())
++            journal.acknowledge_sampler_policy(journal.sampler_policy_head(),{self.worker_id:ack})
++            task=hashlib.sha256(b"slow lease task").hexdigest()
++            journal.enqueue(task,prompt_id=self.prompt_id,prompt_token_sha256=prompt_sha(self.prompt_tokens),
++                seed=444,max_new_tokens=self.cap,group_size=2)
++            result=await worker.process_journal_once(journal,prompt_resolver=self._resolver(),
++                reward_function=delayed_reward,lease_seconds=1)
++            self.assertEqual(result["status"],"GROUP_COMPLETED")
++            self.assertIsNotNone(journal.delivery_provenance(task))
++            self.assertNotIn("now_ns",inspect.signature(worker.process_journal_once).parameters)
++        finally:
++            journal.close()
++
++    async def test_verifier_unavailable_is_infrastructure_not_reward_zero(self):
++        journal=self._new_journal(Path(self.tmp.name)/"infra",unavailable_reward)
++        try:
++            journal.register_sampler_worker(self.worker_id,incarnation="infra-worker",sync_epoch=1)
++            worker=self._new_worker("infra-worker")
++            ack=await worker.install_for_journal(journal,state=self.actor_state,
++                sampler_limits=self._sampler_limits())
++            journal.acknowledge_sampler_policy(journal.sampler_policy_head(),{self.worker_id:ack})
++            task=hashlib.sha256(b"infra task").hexdigest()
++            journal.enqueue(task,prompt_id=self.prompt_id,prompt_token_sha256=prompt_sha(self.prompt_tokens),
++                seed=123,max_new_tokens=self.cap,group_size=2)
++            result=await worker.process_journal_once(journal,prompt_resolver=self._resolver(),
++                reward_function=unavailable_reward)
++            self.assertEqual(result["status"],"VERIFIER_INFRA_RETRY")
++            row=journal.db.execute("SELECT state,reason,payload,payload_sha FROM tasks WHERE id=?",(task,)).fetchone()
++            self.assertEqual(row["state"],"QUEUED")
++            self.assertEqual(row["reason"],"VERIFIER_INFRA_ERROR")
++            self.assertIsNone(row["payload"])
++            self.assertIsNone(row["payload_sha"])
++        finally:
++            journal.close()
++
++    async def test_incarnation_retry_preserves_semantic_digest_but_fences_old_lease(self):
++        lease_a=self.journal.claim(self.worker_id,version=0,weights=self.weight_sha,
++            lease_seconds=30,worker_incarnation=self.incarnation,worker_sync_epoch=1,
++            policy_head_sha256=self.journal.sampler_policy_head()["policy_head_sha256"],
++            sampler_contract_sha256=self.contract_sha)
++        rollouts_a,state_a=self.worker._sample_journal_lease(
++            self.journal,lease_a,self._resolver(),self.reward)
++        spec=lease_a["spec"]
++        semantic_sha_a=hashlib.sha256(self.journal.result_body(spec,rollouts_a,state_a)).hexdigest()
++        self.journal.register_sampler_worker(self.worker_id,incarnation="incarnation-B",sync_epoch=2)
++        worker_b=self._new_worker("incarnation-B")
++        ack_b=await worker_b.install_for_journal(self.journal,state=self.actor_state,
++            sampler_limits=self._sampler_limits())
++        self.journal.acknowledge_sampler_policy(self.journal.sampler_policy_head(),
++            {self.worker_id:ack_b})
++        lease_b=self.journal.claim(self.worker_id,version=0,weights=self.weight_sha,
++            lease_seconds=30,worker_incarnation="incarnation-B",worker_sync_epoch=2,
++            policy_head_sha256=self.journal.sampler_policy_head()["policy_head_sha256"],
++            sampler_contract_sha256=self.contract_sha)
++        rollouts_b,state_b=worker_b._sample_journal_lease(
++            self.journal,lease_b,self._resolver(),self.reward)
++        semantic_sha_b=hashlib.sha256(self.journal.result_body(lease_b["spec"],rollouts_b,state_b)).hexdigest()
++        self.assertEqual(semantic_sha_a,semantic_sha_b)
++        self.assertEqual(rollouts_a,rollouts_b)
++        with self.assertRaises(StaleLease):
++            self.journal.complete(lease_a,rollouts_a,sampler_state=state_a)
++        self.assertTrue(self.journal.complete(lease_b,rollouts_b,sampler_state=state_b))
++        delivery_b=self.journal.delivery_provenance(self.task_id)
++        self.assertEqual(delivery_b["completion_incarnation"],"incarnation-B")
++        self.assertEqual(delivery_b["payload_sha"],semantic_sha_a)
++        self.assertNotEqual(delivery_b["delivery_provenance_sha"],digest({
++            'task_id':self.task_id,
++            'lease_token_sha256':hashlib.sha256(lease_a['token'].encode()).hexdigest(),
++            'attempt':lease_a['attempt'],'journal_epoch':lease_a['epoch'],
++            'worker_id':lease_a['worker'],'worker_incarnation':lease_a['worker_incarnation'],
++            'worker_sync_epoch':lease_a['worker_sync_epoch'],
++            'policy_head_sha256':lease_a['policy_head_sha256'],
++            'semantic_result_sha256':semantic_sha_a,
++        }))
++        self.assertFalse(self.journal.complete(lease_b,rollouts_b,sampler_state=state_b))
++        self.journal.register_sampler_worker(self.worker_id,incarnation="incarnation-C",sync_epoch=3)
++        with self.assertRaises(StaleLease):
++            self.journal.complete(lease_b,rollouts_b,sampler_state=state_b)
++        with self.assertRaises(StaleLease):
++            self.journal.complete(lease_a,rollouts_a,sampler_state=state_a)
++
++    async def test_duplicate_completion_requires_live_coordinator(self):
++        client=self._new_journal(Path(self.tmp.name)/"v2",self.reward,coordinator=False)
++        try:
++            lease=client.claim(self.worker_id,version=0,weights=self.weight_sha,
++                lease_seconds=30,worker_incarnation=self.incarnation,worker_sync_epoch=1,
++                policy_head_sha256=self.journal.sampler_policy_head()["policy_head_sha256"],
++                sampler_contract_sha256=self.contract_sha)
++            rollouts,state=self.worker._sample_journal_lease(
++                client,lease,self._resolver(),self.reward)
++            self.assertTrue(client.complete(lease,rollouts,sampler_state=state))
++            self.journal.close()
++            self.journal=None
++            with self.assertRaises(StaleLease):
++                client.complete(lease,rollouts,sampler_state=state)
++        finally:
++            client.close()
++
++    async def test_lease_renewal_rejects_expired_or_replaced_incarnation(self):
++        clock=[100_000_000_000]
++        self.journal._monotonic_ns=lambda:clock[0]
++        lease=self.journal.claim(self.worker_id,version=0,weights=self.weight_sha,
++            lease_seconds=2,worker_incarnation=self.incarnation,
++            worker_sync_epoch=1,policy_head_sha256=self.journal.sampler_policy_head()["policy_head_sha256"],
++            sampler_contract_sha256=self.contract_sha)
++        clock[0]=101_999_999_999
++        renewed=self.journal.renew_lease(lease,lease_seconds=3)
++        self.assertEqual(renewed["deadline_ns"],104_999_999_999)
++        self.assertNotIn("now_ns",inspect.signature(self.journal.claim).parameters)
++        self.assertNotIn("now_ns",inspect.signature(self.journal.renew_lease).parameters)
++        self.assertNotIn("now_ns",inspect.signature(self.journal.complete).parameters)
++        self.assertNotIn("now_ns",inspect.signature(self.journal.fail_lease).parameters)
++        clock[0]=104_999_999_999
++        with self.assertRaises(StaleLease):
++            self.journal.renew_lease(lease,lease_seconds=3)
++        self.journal.register_sampler_worker(self.worker_id,incarnation="incarnation-B",sync_epoch=2)
++        clock[0]=102_000_000_000
++        with self.assertRaises(StaleLease):
++            self.journal.renew_lease(lease,lease_seconds=3)
++
++    async def test_expired_generation_cannot_be_delivered_after_computation(self):
++        clock=[200_000_000_000]
++        self.journal._monotonic_ns=lambda:clock[0]
++        lease=self.journal.claim(self.worker_id,version=0,weights=self.weight_sha,
++            lease_seconds=1,worker_incarnation=self.incarnation,worker_sync_epoch=1,
++            policy_head_sha256=self.journal.sampler_policy_head()["policy_head_sha256"],
++            sampler_contract_sha256=self.contract_sha)
++        rollouts,state=self.worker._sample_journal_lease(
++            self.journal,lease,self._resolver(),self.reward)
++        clock[0]=lease["deadline_ns"]
++        with self.assertRaises(StaleLease):
++            self.journal.complete(lease,rollouts,sampler_state=state)
++        row=self.journal.db.execute("SELECT state,payload,payload_sha FROM tasks WHERE id=?",
++            (self.task_id,)).fetchone()
++        self.assertEqual(row["state"],"LEASED")
++        self.assertIsNone(row["payload"])
++        self.assertIsNone(row["payload_sha"])
++
++    async def test_lost_lease_cancellation_discards_partial_group(self):
++        lease=self.journal.claim(self.worker_id,version=0,weights=self.weight_sha,
++            lease_seconds=30,worker_incarnation=self.incarnation,worker_sync_epoch=1,
++            policy_head_sha256=self.journal.sampler_policy_head()["policy_head_sha256"],
++            sampler_contract_sha256=self.contract_sha)
++        self.assertEqual(lease["task_id"],self.task_id)
++        cancelled=threading.Event();cancelled.set()
++        with self.assertRaises(SamplerCancelled):
++            self.worker.journal_sampler.generate_group(
++                task_id=self.task_id,prompt_id=self.prompt_id,sampling_seed=self.seed,
++                prompt_ids=torch.tensor(self.prompt_tokens,dtype=torch.int64),group_size=2,
++                max_new_tokens=self.cap,eos_token_id=0,
++                expected_head_sha256=self.worker.journal_head.digest,cancel_event=cancelled)
++        row=self.journal.db.execute("SELECT state,payload,payload_sha FROM tasks WHERE id=?",
++            (self.task_id,)).fetchone()
++        self.assertEqual(row["state"],"LEASED")
++        self.assertIsNone(row["payload"])
++        self.assertIsNone(row["payload_sha"])
++
++
++def _weight_digest(model):
++    # Use the exact implementation called by NativeRolloutWorker.install.
++    from yuformer_rl.online_training import weight_digest
++    return weight_digest(model)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/rl/tests/test_rl_clocked_optimizer_dcp_method.py b/rl/tests/test_rl_clocked_optimizer_dcp_method.py
+new file mode 100644
+index 0000000..ad39694
+--- /dev/null
++++ b/rl/tests/test_rl_clocked_optimizer_dcp_method.py
+@@ -0,0 +1,276 @@
++"""Unrun CPU method-level DCP fixture for the RL Adam clock repair.
++
++Scope is intentionally explicit: this uses the real TT CheckpointManager,
++OptimizersContainer subclass, scheduler, and Trainer state methods, but creates
++the RLActionTrainer state shell with object.__new__. It is not a Trainer
++constructor, RLTitanActor, FSDP2, or production-GPU qualification.
++"""
++from pathlib import Path
++from types import SimpleNamespace
++import sys
++
++import pytest
++import torch
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path[:0] = [
++    str(ROOT / "model/src"),
++    str(ROOT / "rl/src"),
++    str(ROOT / "pretrain/backends/torchtitan"),
++    str(ROOT / "rl/backends/torchtitan"),
++]
++
++from torchtitan.components.checkpointer.dcp import AsyncMode, CheckpointManager
++from torchtitan.components.optimizer import LRSchedulersContainer, ParamGroupConfig
++from torchtitan.trainer import Trainer
++from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
++from yuformer_rl_ext.trainer import RLActionTrainer
++
++
++class _TinyStatefulLoader:
++    def state_dict(self):
++        return {"cursor": 0}
++
++    def load_state_dict(self, value):
++        if value != {"cursor": 0}:
++            raise ValueError("unexpected tiny fixture cursor")
++
++
++def _optimizer(model):
++    return RLClockedGuardedOptimizers(
++        RLClockedGuardedOptimizers.Config(
++            implementation="for-loop",
++            param_groups=[ParamGroupConfig(
++                pattern=r".*",
++                optimizer_name="AdamW",
++                optimizer_kwargs={
++                    "lr": 1e-3,
++                    "betas": (0.9, 0.95),
++                    "eps": 1e-8,
++                    "weight_decay": 0.01,
++                },
++            )],
++        ),
++        model_parts=[model],
++    )
++
++
++def _trainer_state_shell(model, optimizer, scheduler, *, step=0):
++    trainer = object.__new__(RLActionTrainer)
++    trainer.config = SimpleNamespace(
++        rl_identity="a" * 64,
++        window_source_identity="b" * 64,
++    )
++    trainer.model_parts = [model]
++    trainer.optimizers = optimizer
++    trainer.lr_schedulers = scheduler
++    trainer.step = step
++    trainer.ntokens_seen = 0
++    trainer._rl_action_tokens_seen_global = 0
++    trainer._rl_terminal = False
++    return trainer
++
++
++def _manager(tmp_path, model, optimizer, scheduler, trainer, *, name):
++    config = CheckpointManager.Config(
++        enable=True,
++        folder=name,
++        interval=1,
++        initial_load_model_only=False,
++        last_save_model_only=False,
++        keep_latest_k=0,
++        async_mode="disabled",
++    )
++    return CheckpointManager(
++        config,
++        dataloader=_TinyStatefulLoader(),
++        model_parts=[model],
++        optimizers=optimizer,
++        lr_schedulers=scheduler,
++        states={"train_state": trainer},
++        sd_adapter=None,
++        base_folder=str(tmp_path),
++    )
++
++
++def _save(manager, path):
++    state = manager._flattened_model_states_sd()
++    manager.dcp_save(
++        state,
++        checkpoint_id=str(path),
++        async_mode=AsyncMode.DISABLED,
++    )
++
++
++def _load(manager, path):
++    target = manager._states_to_load(model_only=False)
++    manager.dcp_load(
++        target,
++        checkpoint_id=str(path),
++        from_hf=False,
++        from_quantized=False,
++    )
++
++
++def _adam_steps(optimizer):
++    return [int(state["step"].item()) for inner in optimizer.optimizers
++            for state in inner.state.values()]
++
++
++def _take_next_update(model, optimizer, scheduler, trainer):
++    optimizer.zero_grad(set_to_none=True)
++    model(torch.ones((2, 3))).square().sum().backward()
++    optimizer.step()
++    scheduler.step()
++    trainer.step += 1
++
++
++def _assert_same_optimizer_state(left, right):
++    assert len(left.optimizers) == len(right.optimizers)
++    for left_inner, right_inner in zip(left.optimizers, right.optimizers, strict=True):
++        assert len(left_inner.param_groups) == len(right_inner.param_groups)
++        left_by_name = {}
++        right_by_name = {}
++        for left_group, right_group in zip(
++            left_inner.param_groups, right_inner.param_groups, strict=True
++        ):
++            assert left_group["param_names"] == right_group["param_names"]
++            for key in left_group.keys() - {"params", "param_names"}:
++                lhs, rhs = left_group[key], right_group[key]
++                if isinstance(lhs, torch.Tensor) or isinstance(rhs, torch.Tensor):
++                    torch.testing.assert_close(lhs, rhs, rtol=0, atol=0)
++                else:
++                    assert lhs == rhs, key
++            left_by_name.update(zip(left_group["param_names"], left_group["params"], strict=True))
++            right_by_name.update(zip(right_group["param_names"], right_group["params"], strict=True))
++        assert left_by_name.keys() == right_by_name.keys()
++        for name in left_by_name:
++            left_state = left_inner.state[left_by_name[name]]
++            right_state = right_inner.state[right_by_name[name]]
++            assert left_state.keys() == right_state.keys()
++            assert int(left_state["step"].item()) == int(right_state["step"].item())
++            for key in left_state.keys() - {"step"}:
++                torch.testing.assert_close(left_state[key], right_state[key], rtol=0, atol=0)
++
++
++def test_real_optimizer_and_dcp_virgin_save_restore_then_positive_resume(tmp_path):
++    torch.manual_seed(20261209)
++    model = torch.nn.Linear(3, 2, bias=True)
++    original = {key: value.detach().clone() for key, value in model.state_dict().items()}
++    optimizer = _optimizer(model)
++    scheduler = LRSchedulersContainer.Config(warmup_steps=1).build(
++        optimizers=optimizer, training_steps=4)
++    trainer = _trainer_state_shell(model, optimizer, scheduler)
++    first = _manager(tmp_path, model, optimizer, scheduler, trainer, name="virgin")
++    virgin_path = tmp_path / "step-virgin"
++
++    _save(first, virgin_path)
++    assert _adam_steps(optimizer) == [0, 0]
++    assert scheduler.state_dict()["last_epoch"] == trainer.step == 0
++    for key, value in model.state_dict().items():
++        torch.testing.assert_close(value, original[key], rtol=0, atol=0)
++    for inner in optimizer.optimizers:
++        for state in inner.state.values():
++            assert torch.count_nonzero(state["exp_avg"]) == 0
++            assert torch.count_nonzero(state["exp_avg_sq"]) == 0
++
++    restored_model = torch.nn.Linear(3, 2, bias=True)
++    restored_optimizer = _optimizer(restored_model)
++    restored_scheduler = LRSchedulersContainer.Config(warmup_steps=1).build(
++        optimizers=restored_optimizer, training_steps=4)
++    restored_trainer = _trainer_state_shell(
++        restored_model, restored_optimizer, restored_scheduler)
++    second = _manager(
++        tmp_path, restored_model, restored_optimizer, restored_scheduler,
++        restored_trainer, name="restore-virgin")
++    _load(second, virgin_path)
++    assert _adam_steps(restored_optimizer) == [0, 0]
++    assert restored_scheduler.state_dict()["last_epoch"] == restored_trainer.step == 0
++
++    loss = restored_model(torch.ones((2, 3))).square().sum()
++    loss.backward()
++    restored_optimizer.step()
++    restored_scheduler.step()
++    restored_trainer.step += 1
++    assert _adam_steps(restored_optimizer) == [1, 1]
++    assert restored_scheduler.state_dict()["last_epoch"] == restored_trainer.step == 1
++    positive_path = tmp_path / "step-positive"
++    _save(second, positive_path)
++
++    resumed_model = torch.nn.Linear(3, 2, bias=True)
++    resumed_optimizer = _optimizer(resumed_model)
++    resumed_scheduler = LRSchedulersContainer.Config(warmup_steps=1).build(
++        optimizers=resumed_optimizer, training_steps=4)
++    resumed_trainer = _trainer_state_shell(resumed_model, resumed_optimizer, resumed_scheduler)
++    third = _manager(tmp_path, resumed_model, resumed_optimizer, resumed_scheduler,
++                     resumed_trainer, name="resume-positive")
++    _load(third, positive_path)
++    assert _adam_steps(resumed_optimizer) == [1, 1]
++    assert resumed_scheduler.state_dict()["last_epoch"] == resumed_trainer.step == 1
++    for key, value in resumed_model.state_dict().items():
++        torch.testing.assert_close(value, restored_model.state_dict()[key], rtol=0, atol=0)
++
++    # Compare a true continuation from the pre-resume process with the DCP
++    # restore branch. Both start from identical parameters, moments, clocks,
++    # hyperparameters, and scheduler state, then take the same next update.
++    _take_next_update(restored_model, restored_optimizer, restored_scheduler, restored_trainer)
++    _take_next_update(resumed_model, resumed_optimizer, resumed_scheduler, resumed_trainer)
++    assert restored_trainer.step == resumed_trainer.step == 2
++    assert restored_scheduler.state_dict() == resumed_scheduler.state_dict()
++    assert _adam_steps(restored_optimizer) == _adam_steps(resumed_optimizer) == [2, 2]
++    for key, value in resumed_model.state_dict().items():
++        torch.testing.assert_close(value, restored_model.state_dict()[key], rtol=0, atol=0)
++    _assert_same_optimizer_state(restored_optimizer, resumed_optimizer)
++
++
++def test_invalid_virtual_step_one_at_epoch_zero_is_rejected_after_restore_method():
++    model = torch.nn.Linear(3, 2)
++    optimizer = _optimizer(model)
++    scheduler = LRSchedulersContainer.Config(warmup_steps=1).build(
++        optimizers=optimizer, training_steps=4)
++    trainer = _trainer_state_shell(model, optimizer, scheduler)
++    optimizer.state_dict()  # canonical virgin state creation, no optimizer update
++    for inner in optimizer.optimizers:
++        for state in inner.state.values():
++            state["step"].fill_(1)
++    # Use the actual TorchTitan base state payload. The RL load method must
++    # reject after restoring these trainer fields against live scheduler/Adam.
++    bad = Trainer.state_dict(trainer)
++    bad.update(
++        rl_identity="a" * 64,
++        window_source_identity="b" * 64,
++        action_tokens_seen_schema="rl-action-count-global-total-v1",
++        action_tokens_seen_global=0,
++    )
++    with pytest.raises(ValueError, match="AdamW step|update clock"):
++        RLActionTrainer.load_state_dict(trainer, bad)
++
++
++def test_partial_live_adam_state_is_refused_without_rewriting_it():
++    model = torch.nn.Linear(3, 2)
++    optimizer = _optimizer(model)
++    optimizer.state_dict()
++    first_param = next(model.parameters())
++    optimizer.optimizers[0].state[first_param].clear()
++    before_keys = [(id(inner), [id(param) for param in inner.state])
++                   for inner in optimizer.optimizers]
++    before_values = {
++        (id(inner), id(param)): dict(state)
++        for inner in optimizer.optimizers
++        for param, state in inner.state.items()
++    }
++    with pytest.raises(ValueError, match="empty or malformed per-parameter mapping|partial AdamW state"):
++        optimizer.state_dict()
++    after_keys = [(id(inner), [id(param) for param in inner.state])
++                  for inner in optimizer.optimizers]
++    assert after_keys == before_keys
++    after_values = {
++        (id(inner), id(param)): dict(state)
++        for inner in optimizer.optimizers
++        for param, state in inner.state.items()
++    }
++    assert after_values.keys() == before_values.keys()
++    for identity, old_state in before_values.items():
++        new_state = after_values[identity]
++        assert new_state.keys() == old_state.keys()
++        assert all(new_state[key] is old_state[key] for key in old_state)
+diff --git a/rl/tests/test_torchtitan_trainer_contract.py b/rl/tests/test_torchtitan_trainer_contract.py
+index 0472090..73919fd 100644
+--- a/rl/tests/test_torchtitan_trainer_contract.py
++++ b/rl/tests/test_torchtitan_trainer_contract.py
+@@ -11,6 +11,7 @@ from types import SimpleNamespace
+ from typing import Protocol, get_type_hints
+ 
+ import pytest
++import torch
+ import yaml
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+@@ -29,6 +30,8 @@ from yuformer_rl_ext.config import build_rl_trainer_config
+ from yuformer_rl_ext.model_registry import model_registry
+ from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
+ from yuformer_rl_ext.native_runtime import ActionObjectiveConfig, NativeActionUpdateRuntime
++from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
++from torchtitan.components.optimizer import LRSchedulersContainer, ParamGroupConfig
+ from yuformer_rl_ext.trainer import (
+     ActionUpdateWindow,
+     ActionWindowDataLoader,
+@@ -38,8 +41,37 @@ from yuformer_rl_ext.trainer import (
+ 
+ 
+ def _bare_trainer():
++    class OneParameterModel(torch.nn.Module):
++        def __init__(self):
++            super().__init__()
++            self.weight = torch.nn.Parameter(torch.tensor(1.0))
++
++    model = OneParameterModel()
++    optimizer = RLClockedGuardedOptimizers(
++        RLClockedGuardedOptimizers.Config(
++            implementation="for-loop",
++            param_groups=[ParamGroupConfig(
++                pattern=r".*",
++                optimizer_name="AdamW",
++                optimizer_kwargs={"lr": 1e-3, "betas": (0.9, 0.95), "eps": 1e-8, "weight_decay": 0.01},
++            )],
++        ),
++        model_parts=[model],
++    )
++    scheduler = LRSchedulersContainer.Config(warmup_steps=1).build(
++        optimizers=optimizer, training_steps=8
++    )
++    for _ in range(4):
++        optimizer.zero_grad(set_to_none=True)
++        model.weight.square().backward()
++        optimizer.step()
++        scheduler.step()
++
+     trainer = object.__new__(RLActionTrainer)
+     trainer.config = SimpleNamespace(rl_identity="a" * 64, window_source_identity="b" * 64)
++    trainer.model_parts = [model]
++    trainer.optimizers = optimizer
++    trainer.lr_schedulers = scheduler
+     trainer.step = 4
+     trainer.ntokens_seen = 27
+     trainer._rl_terminal = False

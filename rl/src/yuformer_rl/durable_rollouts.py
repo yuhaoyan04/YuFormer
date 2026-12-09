@@ -86,8 +86,16 @@ class StaleLease(ValueError):
 
 
 class RolloutJournal:
+    @staticmethod
+    def _bounded_identity(value, label, *, max_bytes=256):
+        if type(value) is not str or not value or len(value.encode()) > max_bytes:
+            raise ValueError(f'invalid {label}')
+        return value
+
     def __init__(self, directory, *, run_sha256, checkpoint_contract_sha256, workers,
-            base_version, base_weight_sha256, limits=Limits(), coordinator=False):
+            base_version, base_weight_sha256, limits=Limits(), coordinator=False,
+            sampler_contract_sha256=None, model_config_sha256=None,
+            trainer_incarnation=None, reward_contract_sha256=None):
         self.directory = Path(directory)
         self.owner = coordinator
         self.db, self.owner_file = None, None
@@ -97,10 +105,22 @@ class RolloutJournal:
                 or len(set(workers)) != len(workers)
                 or any(not isinstance(w, str) or not w or len(w.encode()) > 128 for w in workers)):
             raise ValueError('invalid journal policy/worker roster')
-        self.config = {'schema_version': 1, 'run_sha256': identity(run_sha256),
+        sampler_values = (sampler_contract_sha256, model_config_sha256, trainer_incarnation,
+            reward_contract_sha256)
+        if any(value is not None for value in sampler_values) and not all(value is not None for value in sampler_values):
+            raise ValueError('sampler journal v2 requires sampler/model/reward contracts and trainer incarnation together')
+        self.schema_version = 2 if all(value is not None for value in sampler_values) else 1
+        self.config = {'schema_version': self.schema_version, 'run_sha256': identity(run_sha256),
             'checkpoint_contract_sha256': identity(checkpoint_contract_sha256),
             'workers': sorted(workers), 'base_version': base_version,
             'base_weight_sha256': identity(base_weight_sha256), 'limits': asdict(limits)}
+        if self.schema_version == 2:
+            self.config.update({
+                'sampler_contract_sha256': identity(sampler_contract_sha256),
+                'model_config_sha256': identity(model_config_sha256),
+                'reward_contract_sha256': identity(reward_contract_sha256),
+                'trainer_incarnation': self._bounded_identity(trainer_incarnation, 'trainer incarnation'),
+            })
         self.storage = require_local_storage(self.directory)
         if self.directory.is_symlink():
             raise ValueError('journal directory must not be a symlink')
@@ -123,22 +143,55 @@ class RolloutJournal:
                     old = self.db.execute("SELECT value FROM meta WHERE key='config'").fetchone()
                 except sqlite3.DatabaseError as exc:
                     raise ValueError('existing file is not an initialized rollout journal') from exc
-                if old is None or json.loads(old[0]) != self.config:
+                old_config=None if old is None else json.loads(old[0])
+                if old_config is not None and old_config.get('schema_version')!=self.schema_version:
+                    raise ValueError('journal schema mismatch; v1/v2 migration is not in place, use a fresh journal directory')
+                if old_config is None or old_config != self.config:
                     raise ValueError('journal run/model/reward/prompt/sampling contract mismatch')
+                if self.schema_version == 2:
+                    required = {
+                        'tasks': {'id','spec','state','version','weights','reserved_tokens','reserved_bytes',
+                            'epoch','lease','worker','deadline','attempts','payload','payload_sha','payload_bytes',
+                            'update_id','reason','worker_incarnation','worker_sync_epoch','policy_head_sha',
+                            'sampler_contract_sha','completion_lease_sha','completion_worker',
+                            'completion_incarnation','completion_sync_epoch','completion_attempt',
+                            'delivery_provenance_sha'},
+                        'worker_bindings': {'worker','incarnation','sync_epoch','policy_head_sha',
+                            'version','weights','sampler_contract_sha','acknowledged_epoch'},
+                    }
+                    for table, columns in required.items():
+                        try:
+                            actual = {row['name'] for row in self.db.execute(f'PRAGMA table_info({table})')}
+                        except sqlite3.DatabaseError as exc:
+                            raise ValueError('incomplete v2 journal schema; use a fresh journal directory') from exc
+                        if not columns.issubset(actual):
+                            raise ValueError('incomplete v2 journal schema; in-place schema repair is disabled')
             else:
                 os.chmod(database, 0o600)
             self.db.executescript('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; '
                 'PRAGMA busy_timeout=5000; PRAGMA cache_size=-16384; PRAGMA wal_autocheckpoint=256;')
             if coordinator:
+                task_columns = (''',worker_incarnation TEXT,worker_sync_epoch INTEGER,
+                    policy_head_sha TEXT,sampler_contract_sha TEXT,
+                    completion_lease_sha TEXT,completion_worker TEXT,completion_incarnation TEXT,
+                    completion_sync_epoch INTEGER,completion_attempt INTEGER,delivery_provenance_sha TEXT'''
+                    if self.schema_version == 2 else '')
                 self.db.executescript('''CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);
                     CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,spec TEXT,state TEXT,
                         version INTEGER,weights TEXT,reserved_tokens INTEGER,reserved_bytes INTEGER,
                         epoch INTEGER,lease TEXT,worker TEXT,deadline INTEGER,attempts INTEGER,
-                        payload BLOB,payload_sha TEXT,payload_bytes INTEGER,update_id TEXT,reason TEXT);
+                        payload BLOB,payload_sha TEXT,payload_bytes INTEGER,update_id TEXT,reason TEXT''' +
+                    task_columns + ''');
                     CREATE INDEX IF NOT EXISTS task_state ON tasks(state,version,deadline);
                     CREATE TABLE IF NOT EXISTS updates(id TEXT PRIMARY KEY,binding TEXT,state TEXT,checkpoint TEXT,checkpoint_sha TEXT);
                     CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,event TEXT,detail TEXT);
                 ''')
+                if self.schema_version == 2:
+                    self.db.executescript('''CREATE TABLE IF NOT EXISTS worker_bindings(
+                        worker TEXT PRIMARY KEY,incarnation TEXT NOT NULL,sync_epoch INTEGER NOT NULL,
+                        policy_head_sha TEXT,version INTEGER,weights TEXT,sampler_contract_sha TEXT,
+                        acknowledged_epoch INTEGER);
+                    ''')
             with self.transaction():
                 rows = dict(self.db.execute('SELECT key,value FROM meta'))
                 if not rows:
@@ -150,13 +203,28 @@ class RolloutJournal:
                     self.setmeta('weights', base_weight_sha256)
                     self.setmeta('ack_epoch', -1)
                     self.setmeta('submitted', 0)
+                    if self.schema_version == 2:
+                        self.setmeta('policy_head_sha256', None)
                 elif self.meta('config') != self.config:
                     raise ValueError('journal run/model/reward/prompt/sampling contract mismatch')
                 if coordinator:
                     self.setmeta('epoch', self.meta('epoch')+1)
                     self.setmeta('ack_epoch', -1)
-                    self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
-                        "lease=NULL,deadline=NULL,reason='OWNER_RECOVERY' WHERE state='LEASED'", (limits.max_attempts,))
+                    if self.schema_version == 2:
+                        self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+                            "lease=NULL,deadline=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
+                            "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='OWNER_RECOVERY' WHERE state='LEASED'",
+                            (limits.max_attempts,))
+                        self.db.execute("UPDATE tasks SET state='DISCARDED',lease=NULL,deadline=NULL,payload=NULL,"
+                            "payload_sha=NULL,payload_bytes=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
+                            "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='JOURNAL_EPOCH_RECOVERY' "
+                            "WHERE state IN ('QUEUED','READY')")
+                        self.db.execute('UPDATE worker_bindings SET policy_head_sha=NULL,version=NULL,weights=NULL,'
+                            'sampler_contract_sha=NULL,acknowledged_epoch=NULL')
+                        self.setmeta('policy_head_sha256', None)
+                    else:
+                        self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+                            "lease=NULL,deadline=NULL,reason='OWNER_RECOVERY' WHERE state='LEASED'", (limits.max_attempts,))
                     self.event('OWNER_RECOVERY', {'epoch': self.meta('epoch')})
         except BaseException:
             self.close()
@@ -190,8 +258,21 @@ class RolloutJournal:
         self.check_coordinator_alive()
         if self.meta('ack_epoch') != self.meta('epoch'):
             raise ValueError('all workers must ACK restored exact weights before work')
+        if self.schema_version == 2:
+            if self.meta('policy_head_sha256') is None:
+                raise ValueError('sampler journal has no active canonical policy head')
+            missing = self.db.execute('SELECT count(*) FROM worker_bindings WHERE '
+                'acknowledged_epoch=? AND policy_head_sha=? AND version=? AND weights=? '
+                'AND sampler_contract_sha=?', (self.meta('epoch'), self.meta('policy_head_sha256'),
+                self.meta('version'), self.meta('weights'), self.config['sampler_contract_sha256'])).fetchone()[0]
+            if missing != len(self.config['workers']):
+                raise ValueError('all current worker incarnations must ACK the exact sampler head')
         if self.db.execute("SELECT 1 FROM updates WHERE state='PREPARED'").fetchone():
             raise ValueError('prepared optimizer transaction must be resolved from checkpoint')
+
+    def _monotonic_ns(self):
+        """Production clock. Tests may override this on a private subclass."""
+        return time.monotonic_ns()
 
     def check_coordinator_alive(self):
         if self.owner:
@@ -206,6 +287,8 @@ class RolloutJournal:
 
     def acknowledge_policy(self, version, weights, acknowledgements):
         self.coordinator()
+        if self.schema_version == 2:
+            raise ValueError('legacy (version, weight SHA) ACK is forbidden for sampler journal v2')
         with self.transaction():
             if version != self.meta('version') or weights != self.meta('weights'):
                 raise ValueError('ACK must match the current checkpoint-coupled policy')
@@ -213,14 +296,114 @@ class RolloutJournal:
             self.setmeta('ack_epoch', self.meta('epoch'))
 
     def check_acks(self, version, weights, acknowledgements):
+        if self.schema_version == 2:
+            raise ValueError('legacy ACK tuples are forbidden for sampler journal v2')
         if (set(acknowledgements) != set(self.config['workers'])
                 or any(not isinstance(v, (list, tuple)) or len(v) != 2 or type(v[0]) is not int
                     or tuple(v) != (version, weights) for v in acknowledgements.values())):
             raise ValueError('every worker must ACK the exact version and weight SHA')
 
-    def enqueue(self, task_id, *, prompt_id, prompt_sha256, seed, max_new_tokens=None):
+    def sampler_policy_head(self):
+        if self.schema_version != 2:
+            raise ValueError('sampler head requires journal schema v2')
+        fields = {
+            'run_id': self.config['run_sha256'],
+            'trainer_incarnation': self.config['trainer_incarnation'],
+            'journal_epoch': self.meta('epoch'),
+            'policy_revision': self.meta('version'),
+            'actor_weight_sha256': self.meta('weights'),
+            'model_config_sha256': self.config['model_config_sha256'],
+            'sampler_contract_sha256': self.config['sampler_contract_sha256'],
+        }
+        return {**fields, 'policy_head_sha256': digest(fields)}
+
+    def register_sampler_worker(self, worker, *, incarnation, sync_epoch):
+        self.coordinator()
+        if self.schema_version != 2:
+            raise ValueError('sampler worker registration requires journal schema v2')
+        self._bounded_identity(worker, 'worker ID', max_bytes=128)
+        self._bounded_identity(incarnation, 'worker incarnation')
+        if worker not in self.config['workers'] or type(sync_epoch) is not int or sync_epoch < 1:
+            raise ValueError('invalid sampler worker binding')
+        with self.transaction():
+            old = self.db.execute('SELECT incarnation,sync_epoch FROM worker_bindings WHERE worker=?',
+                (worker,)).fetchone()
+            if old is not None and sync_epoch <= old['sync_epoch']:
+                raise ValueError('worker sync epoch must increase for every registration')
+            self.db.execute('INSERT OR REPLACE INTO worker_bindings '
+                '(worker,incarnation,sync_epoch,policy_head_sha,version,weights,sampler_contract_sha,acknowledged_epoch) '
+                'VALUES(?,?,?,NULL,NULL,NULL,NULL,NULL)', (worker, incarnation, sync_epoch))
+            if old is not None:
+                self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+                    "lease=NULL,deadline=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
+                    "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='WORKER_INCARNATION_REPLACED' "
+                    "WHERE state='LEASED' AND worker=?", (self.limits.max_attempts, worker))
+            self.setmeta('ack_epoch', -1)
+            self.setmeta('policy_head_sha256', None)
+            self.event('SAMPLER_WORKER_REGISTERED', {'worker': worker, 'incarnation': incarnation,
+                'sync_epoch': sync_epoch, 'journal_epoch': self.meta('epoch')})
+
+    def worker_binding(self, worker):
+        if self.schema_version != 2:
+            raise ValueError('worker binding requires journal schema v2')
+        row = self.db.execute('SELECT * FROM worker_bindings WHERE worker=?', (worker,)).fetchone()
+        if row is None:
+            raise ValueError('worker incarnation has not been registered')
+        return dict(row)
+
+    def acknowledge_sampler_policy(self, head, acknowledgements):
+        self.coordinator()
+        if self.schema_version != 2:
+            raise ValueError('sampler policy ACK requires journal schema v2')
+        if not isinstance(head, dict) or set(head) != {
+                'run_id','trainer_incarnation','journal_epoch','policy_revision',
+                'actor_weight_sha256','model_config_sha256','sampler_contract_sha256',
+                'policy_head_sha256'}:
+            raise ValueError('canonical sampler policy head fields required')
+        if not isinstance(acknowledgements, dict) or set(acknowledgements) != set(self.config['workers']):
+            raise ValueError('every configured worker incarnation must ACK')
+        with self.transaction():
+            expected = self.sampler_policy_head()
+            if head != expected:
+                raise ValueError('sampler policy head differs from journal version/epoch/weight/config')
+            normalized = {}
+            for worker, ack in acknowledgements.items():
+                if not isinstance(ack, dict) or set(ack) != {
+                        'worker_id','worker_incarnation','sync_epoch','policy_head_sha256',
+                        'observed_weight_sha256','sampler_contract_sha256'}:
+                    raise ValueError('structured sampler worker ACK required; legacy tuples are forbidden')
+                binding = self.worker_binding(worker)
+                if (ack['worker_id'] != worker or ack['worker_incarnation'] != binding['incarnation']
+                        or ack['sync_epoch'] != binding['sync_epoch']
+                        or ack['policy_head_sha256'] != expected['policy_head_sha256']
+                        or ack['observed_weight_sha256'] != expected['actor_weight_sha256']
+                        or ack['sampler_contract_sha256'] != expected['sampler_contract_sha256']):
+                    raise ValueError('worker ACK does not match its registered incarnation and active head')
+                normalized[worker] = ack
+            for worker, ack in normalized.items():
+                self.db.execute('UPDATE worker_bindings SET policy_head_sha=?,version=?,weights=?,'
+                    'sampler_contract_sha=?,acknowledged_epoch=? WHERE worker=?',
+                    (ack['policy_head_sha256'], expected['policy_revision'], ack['observed_weight_sha256'],
+                     ack['sampler_contract_sha256'], expected['journal_epoch'], worker))
+            self.setmeta('policy_head_sha256', expected['policy_head_sha256'])
+            self.setmeta('ack_epoch', expected['journal_epoch'])
+            self.event('SAMPLER_POLICY_ACKED', {'policy_head_sha256': expected['policy_head_sha256'],
+                'journal_epoch': expected['journal_epoch'], 'workers': sorted(normalized)})
+
+    def enqueue(self, task_id, *, prompt_id, prompt_sha256=None, prompt_token_sha256=None,
+            seed, max_new_tokens=None, group_size=None):
         self.coordinator()
         identity(task_id)
+        if self.schema_version == 2:
+            if prompt_sha256 is not None or prompt_token_sha256 is None:
+                raise ValueError('sampler journal v2 requires prompt_token_sha256 and refuses legacy prompt_sha256')
+            prompt_digest = identity(prompt_token_sha256)
+            if group_size != self.limits.group_size:
+                raise ValueError('task group size must equal the immutable journal group size')
+        else:
+            if prompt_token_sha256 is not None or group_size is not None:
+                raise ValueError('sampler task fields require journal schema v2')
+            prompt_digest = identity(prompt_sha256)
         cap = self.limits.max_response_tokens if max_new_tokens is None else max_new_tokens
         if (not isinstance(prompt_id, str) or not prompt_id or len(prompt_id.encode()) > 256
                 or type(seed) is not int or not 0 <= seed < 2**63
@@ -232,9 +415,23 @@ class RolloutJournal:
             raise ValueError('requested group exceeds explicit serialized payload budget')
         with self.transaction():
             self.ready()
-            spec = {'task_id': task_id, 'prompt_id': prompt_id, 'prompt_sha256': identity(prompt_sha256),
+            spec = {'task_id': task_id, 'prompt_id': prompt_id, 'prompt_sha256': prompt_digest,
                 'seed': seed, 'max_new_tokens': cap, 'policy_version': self.meta('version'),
                 'weight_sha256': self.meta('weights')}
+            if self.schema_version == 2:
+                if self.meta('policy_head_sha256') is None:
+                    raise ValueError('sampler policy head must be ACKed before enqueue')
+                spec.update({
+                    'prompt_token_sha256': prompt_digest,
+                    'group_size': group_size,
+                    'action_token_budget': group_size * cap,
+                    'journal_epoch': self.meta('epoch'),
+                    'policy_head_sha256': self.meta('policy_head_sha256'),
+                    'sampler_contract_sha256': self.config['sampler_contract_sha256'],
+                    'model_config_sha256': self.config['model_config_sha256'],
+                    'reward_contract_sha256': self.config['reward_contract_sha256'],
+                    'trainer_incarnation': self.config['trainer_incarnation'],
+                })
             previous = self.db.execute('SELECT spec FROM tasks WHERE id=?', (task_id,)).fetchone()
             if previous:
                 if json.loads(previous[0]) != spec:
@@ -252,35 +449,110 @@ class RolloutJournal:
             self.setmeta('submitted', self.meta('submitted')+1)
             return True
 
-    def claim(self, worker, *, version, weights, lease_seconds=30, now_ns=None):
+    def claim(self, worker, *, version, weights, lease_seconds=30,
+            worker_incarnation=None, worker_sync_epoch=None, policy_head_sha256=None,
+            sampler_contract_sha256=None):
         if worker not in self.config['workers'] or type(lease_seconds) is not int or not 1 <= lease_seconds <= 3600:
             raise ValueError('invalid worker or bounded lease duration')
-        now = time.monotonic_ns() if now_ns is None else now_ns
-        if type(now) is not int or not 0 <= now < 2**62:
-            raise ValueError('invalid monotonic lease clock')
+        if self.schema_version == 1 and any(value is not None for value in (worker_incarnation, worker_sync_epoch,
+                policy_head_sha256, sampler_contract_sha256)):
+            raise ValueError('sampler worker lease fields require journal schema v2')
         with self.transaction():
+            now = self._monotonic_ns()
+            if type(now) is not int or not 0 <= now < 2**62:
+                raise ValueError('invalid monotonic lease clock')
             self.ready()
+            if self.schema_version == 2:
+                binding = self.worker_binding(worker)
+                if (worker_incarnation != binding['incarnation']
+                        or type(worker_sync_epoch) is not int or worker_sync_epoch != binding['sync_epoch']
+                        or policy_head_sha256 != self.meta('policy_head_sha256')
+                        or sampler_contract_sha256 != self.config['sampler_contract_sha256']
+                        or binding['acknowledged_epoch'] != self.meta('epoch')
+                        or binding['policy_head_sha'] != self.meta('policy_head_sha256')
+                        or binding['version'] != self.meta('version') or binding['weights'] != self.meta('weights')
+                        or binding['sampler_contract_sha'] != self.config['sampler_contract_sha256']):
+                    raise StaleLease('worker incarnation or structured ACK does not match active sampler head')
             if version != self.meta('version') or weights != self.meta('weights'):
                 raise StaleLease('worker has not installed current exact weights')
-            self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
-                "lease=NULL,reason='LEASE_EXPIRED' WHERE state='LEASED' AND deadline<=?", (self.limits.max_attempts, now))
+            if self.schema_version == 2:
+                self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+                    "lease=NULL,deadline=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
+                    "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='LEASE_EXPIRED' "
+                    "WHERE state='LEASED' AND deadline<=?", (self.limits.max_attempts, now))
+            else:
+                self.db.execute("UPDATE tasks SET state=CASE WHEN attempts<? THEN 'QUEUED' ELSE 'FAILED' END,"
+                    "lease=NULL,deadline=NULL,reason='LEASE_EXPIRED' WHERE state='LEASED' AND deadline<=?",
+                    (self.limits.max_attempts, now))
             row = self.db.execute("SELECT id,spec,attempts FROM tasks WHERE state='QUEUED' AND version=? ORDER BY rowid LIMIT 1", (version,)).fetchone()
             if row is None:
                 return None
+            spec=json.loads(row['spec'])
+            if self.schema_version == 2 and (
+                    spec.get('journal_epoch')!=self.meta('epoch')
+                    or spec.get('policy_head_sha256')!=self.meta('policy_head_sha256')
+                    or spec.get('sampler_contract_sha256')!=self.config['sampler_contract_sha256']
+                    or spec.get('reward_contract_sha256')!=self.config['reward_contract_sha256']):
+                raise StaleLease('queued sampler task is bound to a stale epoch/head/contract; enqueue a new immutable task')
             token = uuid.uuid4().hex
             epoch = self.meta('epoch')
             deadline = now+lease_seconds*1000000000
-            self.db.execute("UPDATE tasks SET state='LEASED',epoch=?,lease=?,worker=?,deadline=?,attempts=attempts+1 WHERE id=?",
-                (epoch, token, worker, deadline, row['id']))
-            return {'task_id': row['id'], 'token': token, 'epoch': epoch, 'worker': worker,
+            if deadline >= 2**62:
+                raise ValueError('lease deadline exceeds bounded monotonic clock')
+            if self.schema_version == 2:
+                self.db.execute("UPDATE tasks SET state='LEASED',epoch=?,lease=?,worker=?,deadline=?,attempts=attempts+1,"
+                    "worker_incarnation=?,worker_sync_epoch=?,policy_head_sha=?,sampler_contract_sha=? WHERE id=?",
+                    (epoch, token, worker, deadline, worker_incarnation, worker_sync_epoch,
+                     policy_head_sha256, sampler_contract_sha256, row['id']))
+            else:
+                self.db.execute("UPDATE tasks SET state='LEASED',epoch=?,lease=?,worker=?,deadline=?,attempts=attempts+1 WHERE id=?",
+                    (epoch, token, worker, deadline, row['id']))
+            lease = {'task_id': row['id'], 'token': token, 'epoch': epoch, 'worker': worker,
                 'deadline_ns': deadline, 'attempt': row['attempts']+1, 'spec': json.loads(row['spec'])}
+            if self.schema_version == 2:
+                lease.update({'worker_incarnation': worker_incarnation,
+                    'worker_sync_epoch': worker_sync_epoch,
+                    'policy_head_sha256': policy_head_sha256,
+                    'sampler_contract_sha256': sampler_contract_sha256})
+            return lease
 
     def valid_lease(self, lease, row, now):
         self.check_coordinator_alive()
         if (row is None or row['state'] != 'LEASED' or row['lease'] != lease['token']
                 or row['worker'] != lease['worker'] or row['epoch'] != lease['epoch']
-                or row['epoch'] != self.meta('epoch') or now >= row['deadline']):
+                or row['epoch'] != self.meta('epoch') or now >= row['deadline']
+                or row['attempts'] != lease.get('attempt')):
             raise StaleLease('expired, replaced or fenced rollout lease')
+        if self.schema_version == 2:
+            binding = self.worker_binding(lease['worker'])
+            if (row['worker_incarnation'] != lease.get('worker_incarnation')
+                    or row['worker_sync_epoch'] != lease.get('worker_sync_epoch')
+                    or row['policy_head_sha'] != lease.get('policy_head_sha256')
+                    or row['sampler_contract_sha'] != lease.get('sampler_contract_sha256')
+                    or binding['incarnation'] != lease.get('worker_incarnation')
+                    or binding['sync_epoch'] != lease.get('worker_sync_epoch')
+                    or binding['policy_head_sha'] != lease.get('policy_head_sha256')
+                    or binding['acknowledged_epoch'] != self.meta('epoch')
+                    or self.meta('policy_head_sha256') != lease.get('policy_head_sha256')
+                    or self.config['sampler_contract_sha256'] != lease.get('sampler_contract_sha256')):
+                raise StaleLease('sampler worker incarnation/head binding was replaced')
+
+    def renew_lease(self, lease, *, lease_seconds=30):
+        if type(lease_seconds) is not int or not 1 <= lease_seconds <= 3600:
+            raise ValueError('invalid bounded lease renewal duration')
+        with self.transaction():
+            now = self._monotonic_ns()
+            if type(now) is not int or not 0 <= now < 2**62:
+                raise ValueError('invalid monotonic lease clock')
+            row=self.db.execute('SELECT * FROM tasks WHERE id=?',(lease['task_id'],)).fetchone()
+            self.valid_lease(lease,row,now)
+            deadline=now+lease_seconds*1000000000
+            if deadline>=2**62:
+                raise ValueError('lease deadline exceeds bounded monotonic clock')
+            self.db.execute('UPDATE tasks SET deadline=? WHERE id=? AND state=\'LEASED\' AND lease=?',
+                (deadline,lease['task_id'],lease['token']))
+            lease['deadline_ns']=deadline
+            return lease
 
     def result_body(self, spec, group, sampler_state):
         if len(group) != self.limits.group_size:
@@ -308,25 +580,131 @@ class RolloutJournal:
             raise ValueError('rollout payload byte budget exceeded')
         return body
 
-    def complete(self, lease, group, *, sampler_state=None, now_ns=None):
-        now = time.monotonic_ns() if now_ns is None else now_ns
-        if type(now) is not int or not 0 <= now < 2**62:
-            raise ValueError('invalid monotonic lease clock')
+    def validate_sampler_completion(self, lease, spec, group, sampler_state):
+        if self.schema_version != 2:
+            return
+        keys = {
+            'schema_version','task_id','prompt_token_sha256','sampling_seed','group_size',
+            'max_new_tokens','journal_epoch','policy_head_sha256','policy_version',
+            'weight_sha256','sampler_contract_sha256','model_config_sha256',
+            'reward_contract_sha256','trainer_incarnation',
+            'member_action_counts','member_terminated','member_truncated',
+        }
+        if not isinstance(sampler_state, dict) or set(sampler_state) != keys:
+            raise ValueError('typed sampler provenance envelope required')
+        expected = {
+            'schema_version': 2,
+            'task_id': spec['task_id'],
+            'prompt_token_sha256': spec['prompt_token_sha256'],
+            'sampling_seed': spec['seed'],
+            'group_size': spec['group_size'],
+            'max_new_tokens': spec['max_new_tokens'],
+            'journal_epoch': spec['journal_epoch'],
+            'policy_head_sha256': spec['policy_head_sha256'],
+            'policy_version': spec['policy_version'],
+            'weight_sha256': spec['weight_sha256'],
+            'sampler_contract_sha256': spec['sampler_contract_sha256'],
+            'model_config_sha256': spec['model_config_sha256'],
+            'reward_contract_sha256': spec['reward_contract_sha256'],
+            'trainer_incarnation': spec['trainer_incarnation'],
+        }
+        for name, value in expected.items():
+            if sampler_state.get(name) != value:
+                raise ValueError('sampler result provenance differs from immutable task/lease: '+name)
+        if (spec['prompt_token_sha256'] != spec['prompt_sha256']
+                or spec['group_size'] != self.limits.group_size
+                or spec['action_token_budget'] != spec['group_size']*spec['max_new_tokens']
+                or spec['sampler_contract_sha256'] != self.config['sampler_contract_sha256']
+                or spec['reward_contract_sha256'] != self.config['reward_contract_sha256']):
+            raise ValueError('sampler task contract is inconsistent')
+        if (len(sampler_state['member_action_counts']) != self.limits.group_size
+                or len(sampler_state['member_terminated']) != self.limits.group_size
+                or len(sampler_state['member_truncated']) != self.limits.group_size):
+            raise ValueError('sampler member provenance is incomplete')
+        by_id = {r.rollout_id: r for r in group}
+        for index in range(self.limits.group_size):
+            rollout = by_id.get(f'{spec["task_id"]}:{index}')
+            if rollout is None:
+                raise ValueError('sampler result member identity mismatch')
+            n = len(rollout.response_ids)
+            terminated = rollout.terminated
+            truncated = not terminated and n == spec['max_new_tokens']
+            if (type(sampler_state['member_action_counts'][index]) is not int
+                    or sampler_state['member_action_counts'][index] != n
+                    or type(sampler_state['member_terminated'][index]) is not bool
+                    or sampler_state['member_terminated'][index] != terminated
+                    or type(sampler_state['member_truncated'][index]) is not bool
+                    or sampler_state['member_truncated'][index] != truncated):
+                raise ValueError('sampler action-mask/terminal provenance mismatch')
+
+    def complete(self, lease, group, *, sampler_state=None):
         with self.transaction():
+            now = self._monotonic_ns()
+            if type(now) is not int or not 0 <= now < 2**62:
+                raise ValueError('invalid monotonic lease clock')
             row = self.db.execute('SELECT * FROM tasks WHERE id=?', (lease['task_id'],)).fetchone()
             if row is None:
                 raise StaleLease('unknown task')
-            body = self.result_body(json.loads(row['spec']), group, sampler_state)
+            spec = json.loads(row['spec'])
+            self.validate_sampler_completion(lease, spec, group, sampler_state)
+            body = self.result_body(spec, group, sampler_state)
             sha = hashlib.sha256(body).hexdigest()
+            lease_sha = hashlib.sha256(lease['token'].encode()).hexdigest()
             if row['payload_sha'] is not None:
                 if row['payload_sha'] != sha:
-                    raise ValueError('idempotent completion has a conflicting payload')
+                    raise ValueError('completed task has a conflicting semantic result payload')
+                if self.schema_version == 2:
+                    try:
+                        self.ready()
+                    except ValueError as exc:
+                        raise StaleLease('completed result ACK requires a live coordinator and complete current ACK set') from exc
+                    current_binding = self.worker_binding(lease['worker'])
+                    active_epoch = self.meta('epoch')
+                    active_head = self.meta('policy_head_sha256')
+                    if (row['epoch'] != active_epoch
+                            or self.meta('ack_epoch') != active_epoch
+                            or row['policy_head_sha'] != active_head
+                            or current_binding['incarnation'] != lease.get('worker_incarnation')
+                            or current_binding['sync_epoch'] != lease.get('worker_sync_epoch')
+                            or current_binding['acknowledged_epoch'] != active_epoch
+                            or current_binding['policy_head_sha'] != active_head
+                            or current_binding['version'] != self.meta('version')
+                            or current_binding['weights'] != self.meta('weights')
+                            or current_binding['sampler_contract_sha'] != self.config['sampler_contract_sha256']):
+                        raise StaleLease('completed result ACK is fenced by coordinator/head/worker state')
+                if (self.schema_version == 2
+                        and (row['completion_lease_sha'] != lease_sha
+                            or row['completion_worker'] != lease['worker']
+                            or row['completion_incarnation'] != lease['worker_incarnation']
+                            or row['completion_sync_epoch'] != lease['worker_sync_epoch']
+                            or row['completion_attempt'] != lease['attempt'])):
+                    raise StaleLease('a completed task may only be idempotently acknowledged by its completing lease')
                 return False
             self.valid_lease(lease, row, now)
             if len(body) > row['reserved_bytes']:
                 raise ValueError('result exceeds reserved serialization budget')
-            self.db.execute("UPDATE tasks SET state='READY',payload=?,payload_sha=?,payload_bytes=? WHERE id=?",
-                (body, sha, len(body), lease['task_id']))
+            if self.schema_version == 2:
+                delivery = {
+                    'task_id': lease['task_id'],
+                    'lease_token_sha256': lease_sha,
+                    'attempt': lease['attempt'],
+                    'journal_epoch': lease['epoch'],
+                    'worker_id': lease['worker'],
+                    'worker_incarnation': lease['worker_incarnation'],
+                    'worker_sync_epoch': lease['worker_sync_epoch'],
+                    'policy_head_sha256': lease['policy_head_sha256'],
+                    'semantic_result_sha256': sha,
+                }
+                delivery_sha = digest(delivery)
+                self.db.execute("UPDATE tasks SET state='READY',payload=?,payload_sha=?,payload_bytes=?,"
+                    "completion_lease_sha=?,completion_worker=?,completion_incarnation=?,completion_sync_epoch=?,"
+                    "completion_attempt=?,delivery_provenance_sha=? WHERE id=?",
+                    (body, sha, len(body), lease_sha, lease['worker'], lease['worker_incarnation'],
+                     lease['worker_sync_epoch'], lease['attempt'], delivery_sha, lease['task_id']))
+                self.event('SAMPLER_GROUP_COMPLETED', delivery)
+            else:
+                self.db.execute("UPDATE tasks SET state='READY',payload=?,payload_sha=?,payload_bytes=? WHERE id=?",
+                    (body, sha, len(body), lease['task_id']))
             return True
 
     def result(self, task_id):
@@ -340,23 +718,53 @@ class RolloutJournal:
             return [Rollout(**{**r, 'response_ids': tuple(r['response_ids']),
                 'behavior_logprobs': tuple(r['behavior_logprobs'])}) for r in body['rollouts']], body['sampler_state']
 
-    def fail_lease(self, lease, reason, *, retryable=True, now_ns=None):
+    def delivery_provenance(self, task_id):
+        if self.schema_version != 2:
+            raise ValueError('delivery provenance requires journal schema v2')
+        with self.lock:
+            row = self.db.execute('SELECT id,state,epoch,policy_head_sha,completion_lease_sha,'
+                'completion_worker,completion_incarnation,completion_sync_epoch,completion_attempt,'
+                'delivery_provenance_sha,payload_sha '
+                'FROM tasks WHERE id=?', (task_id,)).fetchone()
+            if row is None or row['state'] != 'READY' or row['delivery_provenance_sha'] is None:
+                raise ValueError('no completed sampler delivery provenance')
+            expected = digest({
+                'task_id': row['id'], 'lease_token_sha256': row['completion_lease_sha'],
+                'attempt': row['completion_attempt'], 'journal_epoch': row['epoch'],
+                'worker_id': row['completion_worker'],
+                'worker_incarnation': row['completion_incarnation'],
+                'worker_sync_epoch': row['completion_sync_epoch'],
+                'policy_head_sha256': row['policy_head_sha'],
+                'semantic_result_sha256': row['payload_sha'],
+            })
+            if expected != row['delivery_provenance_sha']:
+                raise ValueError('durable sampler delivery provenance checksum mismatch')
+            return dict(row)
+
+    def fail_lease(self, lease, reason, *, retryable=True):
         if reason not in ('WORKER_ERROR', 'VERIFIER_INFRA_ERROR', 'GENERATION_CANCELLED') or type(retryable) is not bool:
             raise ValueError('bounded infrastructure failure classification required')
-        now = time.monotonic_ns() if now_ns is None else now_ns
-        if type(now) is not int or not 0 <= now < 2**62:
-            raise ValueError('invalid monotonic lease clock')
         with self.transaction():
+            now = self._monotonic_ns()
+            if type(now) is not int or not 0 <= now < 2**62:
+                raise ValueError('invalid monotonic lease clock')
             row = self.db.execute('SELECT * FROM tasks WHERE id=?', (lease['task_id'],)).fetchone()
             self.valid_lease(lease, row, now)
             state = 'QUEUED' if retryable and row['attempts'] < self.limits.max_attempts else 'FAILED'
-            self.db.execute('UPDATE tasks SET state=?,lease=NULL,deadline=NULL,reason=? WHERE id=?',
-                (state, reason, lease['task_id']))
+            if self.schema_version == 2:
+                self.db.execute('UPDATE tasks SET state=?,lease=NULL,deadline=NULL,worker_incarnation=NULL,'
+                    'worker_sync_epoch=NULL,policy_head_sha=NULL,sampler_contract_sha=NULL,reason=? WHERE id=?',
+                    (state, reason, lease['task_id']))
+            else:
+                self.db.execute('UPDATE tasks SET state=?,lease=NULL,deadline=NULL,reason=? WHERE id=?',
+                    (state, reason, lease['task_id']))
             self.event('INFRASTRUCTURE_FAILURE', {'task_id': lease['task_id'], 'reason': reason, 'state': state})
             return state
 
     def begin_update(self, task_ids):
         self.coordinator()
+        if self.schema_version == 2:
+            raise ValueError('sampler journal v2 bridge is delivery-only; zero-variance gate and optimizer integration are not qualified')
         if not task_ids or len(set(task_ids)) != len(task_ids):
             raise ValueError('distinct complete tasks required for update')
         with self.transaction():
@@ -403,6 +811,8 @@ class RolloutJournal:
 
     def finalize_update(self, update_id, checkpoint_directory, acknowledgements):
         self.coordinator()
+        if self.schema_version == 2:
+            raise ValueError('sampler journal v2 bridge does not publish optimizer/checkpoint updates')
         manifest, marker_sha = self.checkpoint(checkpoint_directory)
         with self.transaction():
             row = self.db.execute('SELECT * FROM updates WHERE id=?', (update_id,)).fetchone()
@@ -432,6 +842,8 @@ class RolloutJournal:
 
     def abort_update_after_restore(self, update_id, restored_checkpoint_directory):
         self.coordinator()
+        if self.schema_version == 2:
+            raise ValueError('sampler journal v2 bridge does not resolve optimizer/checkpoint transactions')
         manifest, marker_sha = self.checkpoint(restored_checkpoint_directory)
         with self.transaction():
             row = self.db.execute('SELECT * FROM updates WHERE id=?', (update_id,)).fetchone()

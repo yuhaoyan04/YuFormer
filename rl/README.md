@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 2026-12-09 v47：当前主代码 SFT/RL 完整 CPU 套件512项/14子测试通过；独立协议20项和tiny sampler16项不计入主套件，也尚未接入生产worker。真实Trainer/checkpoint/journal/worker与GPU全链路仍待验。见[当前报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
+> 2026-12-09 v49：当前主代码 SFT/RL 完整 CPU 套件542项/14子测试通过；RL-only Adam step0与LR恢复一致性已修复，真实journal/sampler V2接线经CPU测试。生产update准入、完整分片DCP/权重同步与GPU全链路仍待验。见[当前报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 

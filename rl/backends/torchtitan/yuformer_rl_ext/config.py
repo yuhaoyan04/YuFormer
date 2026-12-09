@@ -11,6 +11,7 @@ from yuformer_ext.optim import GuardedOptimizers
 from yuformer_rl_ext.native_runtime import ActionObjectiveConfig
 from yuformer_rl_ext.trainer import ActionWindowDataLoader, RLActionTrainer
 from yuformer_rl_ext.model_registry import model_registry
+from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
 
 
 def build_rl_trainer_config(
@@ -38,6 +39,14 @@ def build_rl_trainer_config(
         raise TypeError("base dataloader config must build a TorchTitan BaseDataLoader implementing ActionWindowDataLoader")
     if getattr(base.optimizer, "_owner", None) is not GuardedOptimizers:
         raise TypeError("base optimizer config must build YuFormer GuardedOptimizers")
+    # Keep the reviewed recipe values and exact parameter partition, while
+    # routing RL checkpoints through the RL-only virgin-state adapter.
+    optimizer_values = {
+        item.name: getattr(base.optimizer, item.name)
+        for item in fields(GuardedOptimizers.Config)
+        if item.init
+    }
+    rl_optimizer_config = RLClockedGuardedOptimizers.Config(**optimizer_values)
     if not base.checkpoint.enable or base.checkpoint.last_save_model_only or base.checkpoint.load_only:
         raise ValueError("RL training requires enabled full-state checkpoints and restore capability")
     objective = action_objective or ActionObjectiveConfig()
@@ -56,6 +65,7 @@ def build_rl_trainer_config(
     values: dict[str, Any] = {item.name: getattr(base, item.name) for item in fields(Trainer.Config)}
     values.update(
         model_spec=model_spec,
+        optimizer=rl_optimizer_config,
         loss=CrossEntropyLoss.Config(),
         validator=replace(base.validator, enable=False),
         training=replace(base.training, disable_cuda_graphs=True),

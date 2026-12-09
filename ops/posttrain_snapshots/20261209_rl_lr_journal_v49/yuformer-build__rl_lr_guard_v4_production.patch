@@ -1,0 +1,453 @@
+--- a/rl/backends/torchtitan/yuformer_rl_ext/native_runtime.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/native_runtime.py
+@@ -7,6 +7,7 @@
+ 
+ from contextlib import nullcontext
+ from dataclasses import dataclass, fields
++from functools import partial
+ import hashlib
+ import inspect
+ import json
+@@ -20,6 +21,7 @@
+ import torch
+ import torch.distributed as dist
+ from torch import Tensor
++from torch.optim.lr_scheduler import LambdaLR
+ from torch.distributed._composable.fsdp import FSDPModule
+ from torch.distributed.fsdp._fully_shard._fsdp_init import _apply_to_module as _fsdp_apply_to_module
+ from torch.nn.parallel import DistributedDataParallel
+@@ -219,6 +221,96 @@
+     if type(epoch) is not int or epoch < 0:
+         raise ValueError('live scheduler has an invalid update counter')
+     return epoch
++
++
++def _nonnegative_real_scalar(value: Any, label: str) -> float:
++    if isinstance(value, Tensor):
++        if value.ndim != 0 or value.dtype == torch.bool or value.dtype.is_complex:
++            raise ValueError(f'{label} must be a real scalar')
++        number = float(value.detach().item())
++    elif isinstance(value, bool) or not isinstance(value, (int, float)):
++        raise ValueError(f'{label} must be a real scalar')
++    else:
++        number = float(value)
++    if not math.isfinite(number) or number < 0:
++        raise ValueError(f'{label} must be finite and nonnegative')
++    return number
++
++
++def _validate_scheduler_group_lrs(scheduler: LRSchedulersContainer,
++                                  optimizer: GuardedOptimizers, epoch: int) -> list[float]:
++    """Recompute TT's next-update LR from its pinned pure LambdaLR schedule.
++
++    TorchTitan v0.3.0 stores only ``last_epoch`` in its container state and
++    reconstructs each scheduler's ``_last_lr`` on load. This check does not
++    assume that cache is stale: it independently evaluates the live TT lambda
++    at the current epoch, then checks the restored optimizer groups against
++    that value before any update or checkpoint operation.
++    """
++    if type(epoch) is not int or epoch < 0:
++        raise ValueError('scheduler epoch must be a nonnegative integer')
++    inners = getattr(optimizer, 'optimizers', None)
++    schedulers = getattr(scheduler, 'schedulers', None)
++    if (not isinstance(inners, Sequence) or not isinstance(schedulers, Sequence)
++            or not inners or len(inners) != len(schedulers)):
++        raise ValueError('scheduler/optimizer cardinality is invalid')
++
++    expected_lrs: list[float] = []
++    canonical_schedule_args = None
++    for inner, item in zip(inners, schedulers, strict=True):
++        if type(item) is not LambdaLR or item.optimizer is not inner:
++            raise ValueError('LR schedule must be the bound TorchTitan LambdaLR for each optimizer')
++        if type(item.last_epoch) is not int or item.last_epoch != epoch:
++            raise ValueError('LambdaLR epoch differs from the trainer update clock')
++        if len(item.base_lrs) != len(inner.param_groups) or len(item.lr_lambdas) != len(inner.param_groups):
++            raise ValueError('LambdaLR base rates/groups do not match the bound optimizer')
++        for group_index, (group, base_lr, lr_lambda) in enumerate(
++                zip(inner.param_groups, item.base_lrs, item.lr_lambdas, strict=True)):
++            if (not isinstance(lr_lambda, partial)
++                    or getattr(lr_lambda.func, '__module__', None)
++                    != 'torchtitan.components.optimizer.lr_scheduler'
++                    or getattr(lr_lambda.func, '__name__', None)
++                    != 'linear_warmup_stable_decay'
++                    or lr_lambda.args):
++                raise ValueError('unsupported or rebound LR schedule function')
++            args = lr_lambda.keywords
++            required = {'warmup_steps', 'stable_steps', 'decay_steps',
++                        'lr_decay_type', 'min_lr_factor'}
++            if not isinstance(args, dict) or set(args) != required:
++                raise ValueError('TT LR schedule parameters do not match the supported schema')
++            for key in ('warmup_steps', 'stable_steps', 'decay_steps'):
++                if type(args[key]) is not int or args[key] < 0:
++                    raise ValueError(f'TT LR schedule {key} is invalid')
++            if args['lr_decay_type'] not in {'linear', 'sqrt', 'cosine'}:
++                raise ValueError('TT LR decay type is unsupported')
++            min_factor = args['min_lr_factor']
++            if (isinstance(min_factor, bool) or not isinstance(min_factor, (int, float))
++                    or not math.isfinite(float(min_factor)) or not 0 <= float(min_factor) <= 1):
++                raise ValueError('TT minimum LR factor is invalid')
++            schedule_args = tuple((key, args[key]) for key in sorted(args))
++            if canonical_schedule_args is None:
++                canonical_schedule_args = schedule_args
++            elif schedule_args != canonical_schedule_args:
++                raise ValueError('optimizer groups do not share the configured TT LR schedule')
++
++            base = _nonnegative_real_scalar(base_lr, 'LambdaLR base LR')
++            if 'initial_lr' in group:
++                initial = _nonnegative_real_scalar(group['initial_lr'], 'optimizer initial_lr')
++                if not math.isclose(initial, base, rel_tol=1e-12, abs_tol=1e-15):
++                    raise ValueError('optimizer initial_lr differs from LambdaLR base_lr')
++            factor = _nonnegative_real_scalar(lr_lambda(epoch), 'TT scheduled LR factor')
++            # Match LambdaLR.get_lr's operation order and dtype: a Tensor
++            # base_lr must multiply the Python factor before scalar conversion.
++            # Converting base_lr to Python float first loses float32 rounding.
++            expected = _nonnegative_real_scalar(base_lr * factor, 'TT scheduled LR')
++            actual = _nonnegative_real_scalar(group.get('lr'), 'live optimizer LR')
++            if not math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-15):
++                raise ValueError(
++                    f'live optimizer LR differs from TT schedule at epoch {epoch} '
++                    f'(optimizer {len(expected_lrs)})'
++                )
++            expected_lrs.append(expected)
++    return expected_lrs
+ 
+ 
+ def _validate_adamw_clock(optimizer: GuardedOptimizers,
+@@ -523,6 +615,7 @@
+         scheduler_snapshot = _scheduler_snapshot(scheduler, optimizer, scheduler_config)
+         update_epoch = _scheduler_epoch(scheduler)
+         adam_clock = _validate_adamw_clock(optimizer, [module], update_epoch)
++        _validate_scheduler_group_lrs(scheduler, optimizer, update_epoch)
+         group_size = dist.get_world_size(actor.process_group) if dist.is_initialized() else 1
+         metadata = {'protocol': 'cpu-ddp-qualification-binding-v1',
+             'actor_type': _type_id(module), 'model_config': model_snapshot,
+@@ -613,6 +706,7 @@
+         scheduler_snapshot = _scheduler_snapshot(scheduler, optimizer, scheduler_config)
+         update_epoch = _trainer_update_epoch(trainer, scheduler)
+         adam_clock = _validate_adamw_clock(optimizer, trainer.model_parts, update_epoch)
++        _validate_scheduler_group_lrs(scheduler, optimizer, update_epoch)
+         metadata = {'protocol': 'torchtitan-native-action-update-v1',
+             'trainer_type': _type_id(trainer), 'trainer_config': trainer_config,
+             'backend': backend, 'optimizer': optimizer_snapshot,
+@@ -708,12 +802,7 @@
+         if self._trainer is not None and _trainer_update_epoch(self._trainer, self.scheduler) != epoch:
+             raise ValueError('Trainer update ordinal differs from scheduler epoch')
+         adam_clock = _validate_adamw_clock(self.optimizer, parts, epoch)
+-        expected_lrs = [float(lr) for item in self.scheduler.schedulers for lr in item.get_last_lr()]
+-        actual_lrs = [float(group['lr']) for inner in self.optimizer.optimizers for group in inner.param_groups]
+-        if len(actual_lrs) != len(expected_lrs) or any(
+-                not math.isfinite(actual) or not math.isclose(actual, expected, rel_tol=0., abs_tol=1e-12)
+-                for actual, expected in zip(actual_lrs, expected_lrs)):
+-            raise ValueError('live optimizer LR differs from the actual bound scheduler state')
++        _validate_scheduler_group_lrs(self.scheduler, self.optimizer, epoch)
+         return {'live_optimizer': live_optimizer, 'live_scheduler_state': state,
+                 'live_adam_scheduler_clock': adam_clock}
+ 
+--- a/rl/backends/torchtitan/yuformer_rl_ext/rl_clocked_optim.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/rl_clocked_optim.py
+@@ -225,10 +225,17 @@
+                 loaded = state_dict[key]
+                 if field == "lr":
+                     if isinstance(loaded, torch.Tensor):
+-                        if loaded.ndim != 0 or not torch.isfinite(loaded).item():
+-                            raise ValueError(f"serialized optimizer LR is invalid for {name}")
+-                    elif isinstance(loaded, bool) or not isinstance(loaded, (int, float)) or not math.isfinite(float(loaded)):
+-                        raise ValueError(f"serialized optimizer LR is invalid for {name}")
++                        if (loaded.ndim != 0 or loaded.dtype == torch.bool
++                                or loaded.dtype.is_complex):
++                            raise ValueError(f"serialized optimizer LR must be a real scalar for {name}")
++                        lr_value = float(loaded.item())
++                    elif (isinstance(loaded, bool)
++                          or not isinstance(loaded, (int, float))):
++                        raise ValueError(f"serialized optimizer LR must be a real scalar for {name}")
++                    else:
++                        lr_value = float(loaded)
++                    if not math.isfinite(lr_value) or lr_value < 0:
++                        raise ValueError(f"serialized optimizer LR must be finite and nonnegative for {name}")
+                 elif loaded != current:
+                     raise ValueError(f"serialized optimizer recipe field {field} differs for {name}")
+         recognized = {key for key in state_dict if key.startswith("state.") or key.startswith("param_groups.")}
+--- a/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
+@@ -25,6 +25,7 @@
+     NativeActionUpdateRuntime,
+     _scheduler_epoch,
+     _validate_adamw_clock,
++    _validate_scheduler_group_lrs,
+ )
+ 
+ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+@@ -386,6 +387,7 @@
+         if self.step != epoch:
+             raise RLWindowContractError("Trainer step differs from completed optimizer/scheduler clock")
+         _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
++        _validate_scheduler_group_lrs(self.lr_schedulers, self.optimizers, epoch)
+         state = super().state_dict()
+         state.update(
+             rl_identity=self.config.rl_identity,
+@@ -405,10 +407,17 @@
+         action_tokens = state_dict.get("action_tokens_seen_global")
+         if type(action_tokens) is not int or action_tokens < 0:
+             raise ValueError("RL checkpoint global action-token counter is invalid")
+-        super().load_state_dict(state_dict)
+-        epoch = _scheduler_epoch(self.lr_schedulers)
+-        if self.step != epoch:
+-            raise ValueError("restored Trainer step differs from optimizer/scheduler update clock")
+-        _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
++        try:
++            super().load_state_dict(state_dict)
++            epoch = _scheduler_epoch(self.lr_schedulers)
++            if self.step != epoch:
++                raise ValueError("restored Trainer step differs from optimizer/scheduler update clock")
++            _validate_adamw_clock(self.optimizers, self.model_parts, epoch)
++            _validate_scheduler_group_lrs(self.lr_schedulers, self.optimizers, epoch)
++        except Exception:
++            # Base DCP restore may already have mutated model/optimizer state.
++            # Refuse all reuse/save after any post-load integrity failure.
++            self._rl_terminal = True
++            raise
+         self._rl_action_tokens_seen_global = action_tokens
+         self._rl_terminal = False
+--- /dev/null
++++ b/rl/tests/test_rl_lr_schedule_restore_guard.py
+@@ -0,0 +1,240 @@
++"""Unrun focused tests for the RL AdamW/LambdaLR resume integrity candidate.
++
++These use the actual RL optimizer adapter and TorchTitan v0.3.0 schedule
++container on tiny CPU modules. They do not construct RLActionTrainer, DCP,
++DDP/FSDP, or a GPU Trainer.
++"""
++from copy import deepcopy
++from pathlib import Path
++import sys
++from types import SimpleNamespace
++
++import pytest
++import torch
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path[:0] = [
++    str(ROOT / "model/src"),
++    str(ROOT / "rl/src"),
++    str(ROOT / "pretrain/backends/torchtitan"),
++    str(ROOT / "rl/backends/torchtitan"),
++]
++
++from torchtitan.components.optimizer import LRSchedulersContainer, ParamGroupConfig
++from yuformer_rl_ext.native_runtime import _validate_scheduler_group_lrs
++from yuformer_rl_ext.trainer import RLActionTrainer, RLWindowContractError
++from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
++
++
++def _optimizer(model, *, lr=0.1):
++    return RLClockedGuardedOptimizers(
++        RLClockedGuardedOptimizers.Config(
++            implementation="for-loop",
++            param_groups=[ParamGroupConfig(
++                pattern=r".*",
++                optimizer_name="AdamW",
++                optimizer_kwargs={
++                    "lr": lr,
++                    "betas": (0.9, 0.95),
++                    "eps": 1e-8,
++                    "weight_decay": 0.01,
++                },
++            )],
++        ),
++        model_parts=[model],
++    )
++
++
++def _lr_key(flat):
++    return next(key for key in flat if key.startswith("param_groups.") and key.endswith(".lr"))
++
++
++def _invalid_lr_checkpoint(value):
++    model = torch.nn.Linear(2, 1)
++    optimizer = _optimizer(model)
++    flat = optimizer.state_dict()
++    flat[_lr_key(flat)] = value
++    with pytest.raises(ValueError, match="LR|real scalar|nonnegative"):
++        optimizer.load_state_dict(flat)
++
++
++@pytest.mark.parametrize("value", [
++    -0.1,
++    float("nan"),
++    float("inf"),
++    True,
++    1 + 2j,
++    torch.tensor(True),
++    torch.tensor(1 + 2j),
++    torch.tensor(float("nan")),
++    torch.tensor(float("inf")),
++    torch.tensor(-0.1),
++])
++def test_flat_restore_rejects_invalid_lr_scalars(value):
++    _invalid_lr_checkpoint(value)
++
++
++def test_zero_lr_is_a_valid_real_schedule_value():
++    model = torch.nn.Linear(2, 1)
++    optimizer = _optimizer(model, lr=0.0)
++    scheduler = LRSchedulersContainer.Config(warmup_steps=2).build(
++        optimizers=optimizer, training_steps=6)
++    flat = optimizer.state_dict()
++    optimizer.load_state_dict(flat)
++    assert _validate_scheduler_group_lrs(scheduler, optimizer, epoch=0) == [0.0]
++
++
++def test_live_lr_must_match_lambda_schedule_not_only_scheduler_cache():
++    model = torch.nn.Linear(2, 1)
++    optimizer = _optimizer(model)
++    scheduler = LRSchedulersContainer.Config(warmup_steps=2).build(
++        optimizers=optimizer, training_steps=6)
++    assert _validate_scheduler_group_lrs(scheduler, optimizer, epoch=0)
++    optimizer.optimizers[0].param_groups[0]["lr"] = 0.075
++    with pytest.raises(ValueError, match="differs from TT schedule"):
++        _validate_scheduler_group_lrs(scheduler, optimizer, epoch=0)
++
++
++def test_trainer_state_guard_rejects_restored_group_lr_mismatch_and_poisons_shell():
++    model = torch.nn.Linear(2, 1)
++    optimizer = _optimizer(model)
++    scheduler = LRSchedulersContainer.Config(warmup_steps=2).build(
++        optimizers=optimizer, training_steps=6)
++    trainer = object.__new__(RLActionTrainer)
++    trainer.config = SimpleNamespace(rl_identity="a" * 64, window_source_identity="b" * 64)
++    trainer.model_parts = [model]
++    trainer.optimizers = optimizer
++    trainer.lr_schedulers = scheduler
++    trainer.step = 0
++    trainer.ntokens_seen = 0
++    trainer._rl_action_tokens_seen_global = 0
++    trainer._rl_terminal = False
++    state = RLActionTrainer.state_dict(trainer)
++
++    # Simulate an optimizer-group LR restored from an inconsistent checkpoint;
++    # the scheduler epoch and cache remain valid, but this must fail closed.
++    optimizer.optimizers[0].param_groups[0]["lr"] = -0.05
++    with pytest.raises(ValueError, match="finite and nonnegative"):
++        RLActionTrainer.load_state_dict(trainer, state)
++    assert trainer._rl_terminal is True
++    with pytest.raises(RLWindowContractError, match="failed/empty RL update"):
++        RLActionTrainer.state_dict(trainer)
++
++
++@pytest.mark.parametrize(("warmup", "decay_type"), [(0, "linear"), (2, "cosine")])
++def test_valid_checkpoint_resume_matches_uninterrupted_next_update(warmup, decay_type):
++    torch.manual_seed(20261209 + warmup)
++    live_model = torch.nn.Linear(2, 1)
++    live_optimizer = _optimizer(live_model, lr=0.03)
++    live_scheduler = LRSchedulersContainer.Config(
++        warmup_steps=warmup, decay_type=decay_type, min_lr_factor=0.05
++    ).build(optimizers=live_optimizer, training_steps=8)
++
++    # Advance to a positive update epoch and capture the same state surfaces
++    # used by TorchTitan: flat Adam state plus the stateless scheduler epoch.
++    for _ in range(3):
++        live_optimizer.zero_grad(set_to_none=True)
++        live_model(torch.ones((2, 2))).square().sum().backward()
++        live_optimizer.step()
++        live_scheduler.step()
++    epoch = live_scheduler.state_dict()["last_epoch"]
++    saved_flat = deepcopy(live_optimizer.state_dict())
++    saved_schedule = deepcopy(live_scheduler.state_dict())
++
++    resumed_model = torch.nn.Linear(2, 1)
++    resumed_model.load_state_dict(live_model.state_dict())
++    resumed_optimizer = _optimizer(resumed_model, lr=0.03)
++    resumed_scheduler = LRSchedulersContainer.Config(
++        warmup_steps=warmup, decay_type=decay_type, min_lr_factor=0.05
++    ).build(optimizers=resumed_optimizer, training_steps=8)
++    resumed_optimizer.load_state_dict(saved_flat)
++    resumed_scheduler.load_state_dict(saved_schedule)
++    assert _validate_scheduler_group_lrs(resumed_scheduler, resumed_optimizer, epoch) == \
++        _validate_scheduler_group_lrs(live_scheduler, live_optimizer, epoch)
++
++    for model, optimizer, scheduler in (
++        (live_model, live_optimizer, live_scheduler),
++        (resumed_model, resumed_optimizer, resumed_scheduler),
++    ):
++        optimizer.zero_grad(set_to_none=True)
++        model(torch.full((2, 2), 0.75)).square().sum().backward()
++        optimizer.step()
++        scheduler.step()
++
++    for key, value in live_model.state_dict().items():
++        torch.testing.assert_close(value, resumed_model.state_dict()[key], rtol=0, atol=0)
++    live_state = live_optimizer.state_dict()
++    resumed_state = resumed_optimizer.state_dict()
++    assert live_state.keys() == resumed_state.keys()
++    for key in live_state:
++        left, right = live_state[key], resumed_state[key]
++        if isinstance(left, torch.Tensor):
++            torch.testing.assert_close(left, right, rtol=0, atol=0)
++        else:
++            assert left == right
++    assert live_scheduler.state_dict() == resumed_scheduler.state_dict()
++
++
++@pytest.mark.parametrize(("warmup", "decay_type", "advance_steps"), [
++    (3, "linear", 1),
++    (0, "cosine", 5),
++])
++def test_tensor_lr_uses_torch_dtype_rounding_through_resume(warmup, decay_type, advance_steps):
++    torch.manual_seed(20261219 + advance_steps)
++    lr = torch.tensor(0.1, dtype=torch.float32)
++    live_model = torch.nn.Linear(2, 1)
++    live_optimizer = _optimizer(live_model, lr=lr)
++    live_scheduler = LRSchedulersContainer.Config(
++        warmup_steps=warmup,
++        decay_ratio=0.5 if decay_type == "cosine" else None,
++        decay_type=decay_type,
++        min_lr_factor=0.0,
++    ).build(optimizers=live_optimizer, training_steps=8)
++
++    for _ in range(advance_steps):
++        live_optimizer.zero_grad(set_to_none=True)
++        live_model(torch.ones((2, 2))).square().sum().backward()
++        live_optimizer.step()
++        live_scheduler.step()
++    epoch = live_scheduler.state_dict()["last_epoch"]
++    expected_tensor_lr = live_scheduler.schedulers[0].base_lrs[0] *         live_scheduler.schedulers[0].lr_lambdas[0](epoch)
++    expected_lr = float(expected_tensor_lr.item())
++    checked = _validate_scheduler_group_lrs(live_scheduler, live_optimizer, epoch)
++    assert checked == [expected_lr]
++    assert float(live_optimizer.optimizers[0].param_groups[0]["lr"].item()) == expected_lr
++
++    saved_flat = deepcopy(live_optimizer.state_dict())
++    saved_schedule = deepcopy(live_scheduler.state_dict())
++    resumed_model = torch.nn.Linear(2, 1)
++    resumed_model.load_state_dict(live_model.state_dict())
++    resumed_optimizer = _optimizer(
++        resumed_model, lr=torch.tensor(0.1, dtype=torch.float32))
++    resumed_scheduler = LRSchedulersContainer.Config(
++        warmup_steps=warmup,
++        decay_ratio=0.5 if decay_type == "cosine" else None,
++        decay_type=decay_type,
++        min_lr_factor=0.0,
++    ).build(optimizers=resumed_optimizer, training_steps=8)
++    resumed_optimizer.load_state_dict(saved_flat)
++    resumed_scheduler.load_state_dict(saved_schedule)
++    assert _validate_scheduler_group_lrs(resumed_scheduler, resumed_optimizer, epoch) == checked
++
++    for model, optimizer, scheduler in (
++        (live_model, live_optimizer, live_scheduler),
++        (resumed_model, resumed_optimizer, resumed_scheduler),
++    ):
++        optimizer.zero_grad(set_to_none=True)
++        model(torch.full((2, 2), 0.75)).square().sum().backward()
++        optimizer.step()
++        scheduler.step()
++    for key, value in live_model.state_dict().items():
++        torch.testing.assert_close(value, resumed_model.state_dict()[key], rtol=0, atol=0)
++    assert live_scheduler.state_dict() == resumed_scheduler.state_dict()
++    live_state, resumed_state = live_optimizer.state_dict(), resumed_optimizer.state_dict()
++    assert live_state.keys() == resumed_state.keys()
++    for key in live_state:
++        left, right = live_state[key], resumed_state[key]
++        if isinstance(left, torch.Tensor):
++            torch.testing.assert_close(left, right, rtol=0, atol=0)
++        else:
++            assert left == right
