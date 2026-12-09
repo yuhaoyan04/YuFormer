@@ -1,4 +1,4 @@
-# 当前运行交接（2026-12-09，后训练 v46）
+# 当前运行交接（2026-12-09，后训练 v47）
 
 用户明确授权三个 Luna 子代理并行，root 负责交叉审查/资源与发布。不要结束会话；有用工作后中断式安静等待。PT/GPU 完整检查每 12h，下一次 **2026-12-10T00:46:12.619001UTC**；此前不轮询。定时 controller `/opt/yuformer-build/queue_halfday_actual_review_20261210T0046.py`，exec session15779，到期才 poll。八张 H800 留给 PT/context；114 文件运行闭包/driver/env/data/lease 冻结，不热改。
 
@@ -8,19 +8,19 @@ PT/context预算966254395392labels=4K916258291712+16K29997662208+64K19998441472�
 
 CPU原guard raw≥16GiB/effective≥32GiB，quarter clean inactive credit cap16GiB，排除active/shmem/dirty/writeback；root另留1GiB，启动raw≥17GiB。nice15/CUDAhidden/OMP+OpenBLAS+MKL1；≤2heavy，fullsuite/双rank对其他自有CPU workers独占。fullsuite tree8GiB/model4GiB/converter512MiB/report1GiB/纯标准库128MiBAS+tree。采样RSS非连续峰值；不降门槛，不hash旧冷DB/碰PT cache/dropcache。必要guard不暂停，真实资产新读取需明确票/预算。
 
-**当前完整资格489passed/14subtests，86.21s，18:21:06UTC；214 source pins前后一致，七stage实际0且无自有后代。** tree采样3260829696B/153samples（旧PGID1695834112B）；V45功能PASS但PGID覆盖不足，V46.1已修并新跑，不追认旧资源资格。core SHA1feec96f794da89389cad8d63f53b41e3a30fbd3ba1fbcb29cf0b6e37906456e，controller6259457a7ae7f901bbed4914bc1bf8abcba42cf883a694e3c4b049901d66b33b。当前[v46报告](report/POSTTRAIN_PREPARATION_STATUS_20261209_v46.md)/[机器快照](report/metrics/posttrain_parallel_integration_20261209_v46.json)为准；component SHA80f631e063f6cf69e90cac9d632d26f98e709275478929c7d8959fdefc40a93d。
+当前主代码完整CPU资格 **512passed/14subtests，83.84s，252代码与证据pins前后一致**。实际工具outer/controller/child0；同次收集双rank SFT/native DCP与RL actor。owned descendants采样3,258,503,168B/190samples，非连续峰值。core6fc7489381fecef6eb7bdf0c093a193af2df82fc13d3a1adaaa5195f5ce3d125；[v47报告](report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)/[组件快照](report/metrics/posttrain_parallel_integration_20261209_v47.json)，component894ea9f90bf9b31198c76f0429e35dd9b01b832b133221ddecad3d26c106e7d0。五项V46.1 RL测量按自身pins/log复核原日期复用，没重跑。
 
-七 RL actor/runtime/registry/config/Trainer modules及五契约tests已合源码，生产__init__未改。固定window/global-action mean与reducer、Adam/scheduler ownership+clock/livecollective guards；trainer零窗/失败terminal，恢复lastcomplete，非完整Trainer no-op。TT state_dict虚拟step1/epoch0反例保留；factory拒绝。双CPU方法体jointV5本地14/4/global18/参数差0，scalar DCP3files8908B恢复18；**object.__new__+CPUadapter+factory替换，不证明constructor/生产from_trainer/FSDP/NCCL/完整模型optimizerDCP/CheckpointManager/GPU**。fresh native/durable各8updates4SIGKILL，zero4positive11zero2SIGKILL，prefill5/driver21分别记录。CPU256MiB state.pt不能扩大cap当1.52B系统，journal/actualcheckpoint/在线安装ACK接线OPEN；async保存间隔K不保证rollback≤K−1，应按lastcomplete距离背压。
+本轮主代码仅六SFT文件：release gate连实际packer与production-mode loader，typed六证据+完整roster+registry身份；目前registry只拦两个已知ID hash，非全池合格或逐行字节再验；真实数据签发/语义/污染/use/recipe/GPU仍OPEN。资源启动失败清理5target已测。V5 SFT1597636/5451/5455、RL17571/132/208未替换。UltraIF181138review+9quarantine；ToolACE11300身份重建review-only，旧combinedDB不冷读。GPQA/HLE/IFEval仅eval/ref。
 
-ToolACE parser9c1208fc…b34e5。原565/11300 raw identity错误已修；新v3完整重建11300，565ID+sourceSHA变化/其他投影差0。JSONLe6b8a23b…ee15/index79cbdc0b…99a3，[selector](report/metrics/toolace_current_review_selector_20261209_v3.json)显式选新；旧review/combinedDB未改，不冷读。实际新converter/controller/toolouter0；旧raw审计toolouter仍UNKNOWN。全部review/semantic/execution/contamination/releaseOPEN。
+xLAM固定rev26d14ebfe18b1f7b524bd39b404b50af5dc97866，V10实际完整typed转换60000review/0结构quarantine、100011calls/168870tools，14.876106s，outer/controller/child0。源96116570B SHA4ef5…76c6单遍校验，review144862986B SHAa963…c2d，write-stream hash不再读输出。260行重复toolname/147行答案名歧义，非独立问题数相加；全体执行/语义/render/release仍未验，不伪造obs/finalassistant。V10 17fixtures与metadata通过；V5/6/7/8/9失败保留，V8真实失败原payload_read_started UNKNOWN不改。root实际票V10独立名，不用目录内复制的旧V8授权。额外未授权96116570B sha读取已记账，旧outer/childUNKNOWN，不补造。
 
-xLAMrev26d14ebfe18b1f7b524bd39b404b50af5dc97866/96116570B/LFS4ef5c6f0…76c6已下载恢复+独立60000行outer profile，工具outer/controller/child0。原a2异常unknown/a3HTTP401/a4ESTALE保留，不能归因某syscall或外部writer；旧stat93323264→后96116570同inode不等于原因已证。tools全部string；未知字符串键指纹对应answers只是推断，未二次decode；参数空统计不等于无参数，整数ID未参与string-ID去重。私有19MBrowindex不Git；待审4行seek+严格内层计划，未授权额外assetread，call-completion不可伪造obs/放宽共享trajectoryvalidator。
+隔离RL协议20纯stdlib与Sampler16tinyCPU PASS均未main merge/非GPU。真实JournalSamplerWorker schema/incarnation/lease/semantic与delivery digest接线在/opt准备。初始Adam state_dict虚拟step1/scheduler0源于TT真实zeroLR step物化，strict factory拒绝保持；RL-only修复候选在审查。完整DCP/Trainer constructor/CheckpointManager/worker ACK/线上service/1.52B GPU仍OPEN。K保存频率不是RPO上界；CPU256MiB state.pt不得加cap冒充1.52B方案。外部verl/SGLang锁BLOCKED，不改活跃env。
 
-V5未替换：SFT1597636/5451/5455，RL17571/132/208；UltraIF181138review+9quarantine保原日期，blocker registry/releaseAPI仍OPEN。APIGen5000结构/4904review96quarantine；4行两次各88164B传递失败仍0/4语义审核，勿盲重读；已知localpayload255698904B。GPQA/HLE/IFEval仅eval/ref。Multi-IF16合成自身pins/原日期，不是官方grader/GPU能力。bounded protocol19串行标准库非durable/concurrentasync。外部verl/SGLang依赖仍BLOCKED不改活跃env。
+三Luna只/opt准备，root审核/执行/应用；不复制工作目录中的attempt/授权票到新候选。冻结后必须新目录，root CAS显式小文件SHA保字节（每份≤1MiB、总≤16MiB），旧缺失字节仅SHA不可重构冒充。源资产读取必须root预算票，未授权不读旧DB/语料/缓存，不代用户接受访问条款。经验库132近期+44历史。
 
-119近期+44历史异常见[经验库](docs/engineering/INCIDENTS.md)，P106重建followup已补；P018/P019/P034及正式质量/规模/能力门禁仍OPEN。发布前远端基线e2d44ff0765f6e2ba7094ebc395962b31ce32b4a，发布终态看ignored canonical data/health/repository-publication-20261123.json，勿将旧基线当新HEAD。normalcommit/push已授权；391（389SHA+2stat）baseline ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5，staged size/secret/boundary/link audit与remoteSHA必做。不force/raw/weights/credentials/private样本。后训练publisher不重放PT事件、不改published_reviews。
+Git发布前基线4bcca2ba6e7c2f865bc30528005a09ebd09f71e4；终态看ignored canonical data/health/repository-publication-20261123.json。normal commit/push明确已授权；391（389SHA+2stat）baseline ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5、新staged size/secret/boundary/link audit与remoteSHA必做。不force/raw/weights/credentials/private样本；后训练publisher不得重放PT事件或改published_reviews。
 
-GitHub账号yuhaoyan04，GH_CONFIG_DIR=/opt/yuformer-build/github-auth-yuhaoyan04，CLI=/opt/yuformer-build/github-cli-2.105.0/gh，HTTPSpush/SSHfetch。HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth须freshchild import前设，账号Yuhao04已授权，无需重登/输出token/代接受条件。三个Luna只/opt准备，root审核应用，无repo并发修改。旧交接可由Git e2d44还原，不为小更新复制整本；清理先plan，保护活跃/计划输入和失败证据。
+GH_CONFIG_DIR=/opt/yuformer-build/github-auth-yuhaoyan04，CLI=/opt/yuformer-build/github-cli-2.105.0/gh，账号yuhaoyan04，HTTPSpush/SSHfetch。HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth必须freshchild import前设，账号Yuhao04已授权，不需重登/输出token。持续工作后安静等待，不发final结束会话。
 
 > 本文件是 YuFormer 项目的开发宪法，指导 AI 协作者与人类开发者统一思路。
 > 调研基线见 [`docs/research/ZGCM-1-认知框架.md`](docs/research/ZGCM-1-认知框架.md)。

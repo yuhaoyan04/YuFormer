@@ -1,6 +1,8 @@
 # YuFormer RLVR
 
-2026-12-09当前源码完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
+> 2026-12-09 v47：当前主代码 SFT/RL 完整 CPU 套件512项/14子测试通过；独立协议20项和tiny sampler16项不计入主套件，也尚未接入生产worker。真实Trainer/checkpoint/journal/worker与GPU全链路仍待验。见[当前报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
+
+历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 
 最新数据与实验状态见[动态准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)、[工业方案](docs/INDUSTRIAL_PLAN_20261204.md)和[持久投递说明](docs/DURABLE_DELIVERY_20261205.md)及[持续CPU runner](docs/DURABLE_ONLINE_20261205.md)。CPU机制通过不代表STEM能力提升；现有多任务tiny控制仍接近随机，正对照仅证明可学习优化与同步。
 

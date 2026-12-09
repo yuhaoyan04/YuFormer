@@ -1,9 +1,7 @@
 from dataclasses import dataclass
-import json
-from pathlib import Path
-
 from torchtitan.components.dataloader import BaseDataLoader
 from yuformer_sft.offline_dataset import PackedCursor, PackedDataset, file_sha
+from yuformer_sft.release_gate import verify_sft_release
 
 
 class PackedSFTDataLoader(BaseDataLoader):
@@ -19,10 +17,10 @@ class PackedSFTDataLoader(BaseDataLoader):
         del tokenizer,kwargs
         if file_sha(config.manifest)!=config.manifest_sha256:raise ValueError('packed manifest identity mismatch')
         if not config.qualification_only:
-            release=json.loads(Path(config.release_manifest).read_text())
-            if release.get('status')!='PASS' or release.get('packed_manifest_sha256')!=config.manifest_sha256:
-                raise ValueError('SFT data release is missing/not PASS/different identity')
+            verify_sft_release(config.manifest, config.release_manifest,
+                               expected_packed_sha256=config.manifest_sha256)
         dataset=PackedDataset(config.manifest)
+        if dataset.identity!=config.manifest_sha256:raise ValueError('packed manifest changed after release validation')
         if dataset.manifest['seq_len']!=seq_len:raise ValueError('packed sequence length differs from trainer')
         if config.infinite:raise ValueError('SFT loader is explicitly finite; repeat epochs offline with a new identity')
         self.cursor=PackedCursor(dataset,rank=dp_rank,world_size=dp_world_size,local_batch_size=local_batch_size)

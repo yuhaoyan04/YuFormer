@@ -1,0 +1,8 @@
+{
+  "origin": "/opt/yuformer-build/reviewed-small-artifacts-v1/objects/b2a9a1564772fa28964c3f5447890de0ad37cf7e42a4963d7dfa406ae5c8ecd4.blob",
+  "payload_bytes": 1152,
+  "payload_sha256": "b2a9a1564772fa28964c3f5447890de0ad37cf7e42a4963d7dfa406ae5c8ecd4",
+  "representation": "lossless_utf8_source_snapshot_not_runtime_module",
+  "schema_version": 1,
+  "source_utf8": "# Sampler v4 source history\n\nThis independent candidate addresses the v3 fixture configuration failure and narrows the KV reservation claim. It does not revise v3.\n\nV3 actual attempt: receipt `/opt/yuformer-build/native_tensor_sampler_candidate_v3/fixture_attempt_v1/status.json`, SHA `b3688eba03733aa227adb3377f44845bd60d42eea2710557195845cdd4058a6b`; log `/opt/yuformer-build/native_tensor_sampler_candidate_v3/fixture_attempt_v1/worker.log`, SHA `380545c39376ba7adcad3e664a6f21304f25259a175dad1e2876b19cb36f1272`. Outer/controller/child exits were 1; 15/15 tests errored while constructing `ModelConfig(vocab_size=32)`, which rejects values not divisible by 64. No `YuFormerModel` was constructed and no forward executed. This is a fixture-configuration failure, not a model numerical failure.\n\nV4 changes only this new directory: valid tiny vocab is 64, and the KV figure is explicitly a nominal admission reservation rather than a conservative peak estimate. Small-chunk SWA can overlap old cache, projected K/V, concatenated K/V, and cloned retained K/V. Physical allocator, activation, and HBM peaks remain unmeasured. V4 has not been executed.\n"
+}

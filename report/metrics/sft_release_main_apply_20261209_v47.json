@@ -1,0 +1,80 @@
+{
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "4bcca2ba6e7c2f865bc30528005a09ebd09f71e4\n"
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "/opt/yuformer-build/sft_release_gate_v5_production.patch"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "/opt/yuformer-build/sft_release_gate_v5_production.patch"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "main_applied": true,
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 334307377152,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 145001676800,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 127821807616,
+    "under_oom": false,
+    "usage_bytes": 1822178189312,
+    "version": 1
+  },
+  "module_pins": {
+    "sft/backends/torchtitan/yuformer_sft_ext/data.py": "a09ca943e18616d40252a0d085b5476f14840ee871744c4cad6f969d55e2c1d3",
+    "sft/scripts/materialize_curated_packs.py": "e52d7fec90cd7fb61ae2731e28c92332fa03ab56b642d652496035e7ee3a1543",
+    "sft/src/yuformer_sft/offline_dataset.py": "861dfa41d519383c53e642a884458ea13b1c0dc309a9294964c7bbbaaa12ccd2",
+    "sft/src/yuformer_sft/release_gate.py": "4058f2c54eb6ec01d2053d9ba0444becde6974f013a925d0983120c271acb2f4",
+    "sft/tests/test_release_gate_packer_loader_candidate.py": "bcc07e585b276063b0db482a1bd3b1a8111eb0c8af2b104373345422e6bdbe4c",
+    "sft/tests/test_release_gate_stdlib.py": "2c7f4f28b40c6902c60eeb87006f6c5476637dddc40eb1285aca710bd711646b"
+  },
+  "patch_sha256": "dad7768defaabd4bd42bc9fc2021089daf46352638933644be5f234f95b5e1b2",
+  "returncode": 0,
+  "scope": "SFT-only six-source update; needs fresh full CPU qualification; no training/GPU launch",
+  "status": "PASS_EXACT_SIX_SOURCE_APPLY_NEEDS_FULL_CPU_QUALIFICATION",
+  "unchanged_baseline_pins": 211
+}

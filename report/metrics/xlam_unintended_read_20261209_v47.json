@@ -1,0 +1,20 @@
+{
+  "incident_type": "UNAUTHORIZED_READ_ONLY_SOURCE_IO_DURING_PLAN_PREPARATION",
+  "status": "RECORDED_NOT_QUALIFICATION",
+  "command": "sha256sum /opt/yuformer-build/xlam_fourrow_json_decode_v3/real_attempt_v1/four-row-structure.json /opt/yuformer-build/xlam_fourrow_json_decode_v3/controller_real_attempt_v1/status.json /opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py /opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_xlam_function_calling_60k/26d14ebfe18b1f7b524bd39b404b50af5dc97866/attempts/owner-access-20261209-a4-recovery-v3/xlam_function_calling_60k.json 2>/dev/null",
+  "time_utc": "Exact start time was not captured; the command ran before 2026-12-09 19:29:03 UTC.",
+  "source_file_bytes_read_for_sha256": 96116570,
+  "source_sha256_observed": "4ef5c6f0dc552f2231f93f5853a9ef431e9e806d7aa514d0f6b615606ce576c6",
+  "expected_sha256": "4ef5c6f0dc552f2231f93f5853a9ef431e9e806d7aa514d0f6b615606ce576c6",
+  "other_command_targets": [
+    "four-row summary, 13657 bytes",
+    "four-row controller status, 14277 bytes",
+    "publication helper source"
+  ],
+  "command_exit": "UNKNOWN: the exec wrapper output retained the digest lines but the shell exit_code field was not printed or saved. The digest was emitted, so shell success is inferred, not preserved as an actual exit field.",
+  "exec_outer_exit": "UNKNOWN: not preserved in the captured output.",
+  "child_process_exit": "UNKNOWN: not separately recorded.",
+  "reason": "A sha256sum command intended to pin several small artifacts also included the 96,116,570-byte source path. The source was unintentionally read and hashed.",
+  "data_effect": "Read-only; no source, receipt, index, or output was modified. The digest matched the already pinned source digest. This read is not an authorized qualification or census and does not replace or satisfy any future gate.",
+  "remediation": "No reread, rehash, cache operation, or compensating source access. Future hash commands must use explicit small-file allowlists and predeclared size bounds."
+}

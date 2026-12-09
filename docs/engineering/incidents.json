@@ -2893,6 +2893,272 @@
       "symptom": "V45 PGID-only RSS sampling and cleanup could miss setsid descendants. A standalone V46.1 fixture later demonstrated discovery/cleanup across reparenting and setsid. V46.1 full qualification then completed with descendant-aware owned-tree sampling; 153 discrete samples were taken, not continuous or stable 100ms sampling.",
       "title": "PGID-only supervision missed setsid descendants in resource and cleanup coverage",
       "validation": "The V46.1 full current qualification terminal PASS had outer=0, all 7 stages=0, 489 tests/14 subtests in 86.21 seconds, 214 source pins, and no owned descendants after completion. Full owned-tree sampled RSS peak was 3,260,829,696 bytes; PGID-only sampled peak was 1,695,834,112 bytes across 153 samples. Sampling was discrete, not continuous or stable 100ms. The standalone fixture independently passed one test (outer/harness 0), 12 samples, peak 63,807,488 bytes, no owned descendants; it covered setsid/reparent discovery, stale PID incarnation rejection, and TERM/KILL cleanup. Its two ResourceWarnings from unclosed fixture pipes remain visible; they are not evidence of a production FD leak. No OOM or memory-limit exceedance was reported. This qualifies the tested CPU supervisor/controller scope, not continuous-time RSS guarantees."
+    },
+    {
+      "action": "Record the extra 96,116,570-byte source read in the byte ledger, preserve UNKNOWN outer/child exit fields, and do not repeat the read or attempt a compensating reread. Require explicit byte-budgeted source access for future review.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/xlam_unintended_read_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "后续发布只保留原始额外读取账目与 UNKNOWN；不补执行时间/exit，也不安排重读。"
+      ],
+      "id": "P120",
+      "reusable_rule": "A matching digest is content evidence only; it does not establish authorization, process success, bounded execution, or qualification. Never repair an over-budget read by rereading.",
+      "root_cause": "The shell command included the large source path in a manual hash operation outside the authorized bounded read plan. The initiating command/outer status is UNKNOWN; do not infer a qualification PASS from the digest.",
+      "stage": "data_source_accounting",
+      "status": "EXTRA_READ_RECORDED; OUTER_AND_CHILD_EXIT_UNKNOWN; NOT_A_QUALIFICATION",
+      "symptom": "An extra manual sha256sum command read 96,116,570 bytes from the xLAM source asset while preparing a bounded review. The addendum records the exact byte count and digest, but the outer command exit and process exit were not captured.",
+      "title": "One-pass source read exceeded the authorized diagnostic budget with incomplete outer status",
+      "validation": "The preserved addendum reports source_file_bytes_read_for_sha256=96,116,570 and a digest matching the expected official SHA. Start time and actual outer/child exit codes are UNKNOWN. No follow-up reread or cache operation is claimed."
+    },
+    {
+      "action": "Use the hash of bytes retained from the stable open file descriptor for content identity, with path/fd identity checks around use. Keep both historical A4 stat observations and UNKNOWN cause; do not attribute this diagnostic to a filesystem cache or retroactively rewrite A4.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/sft_release_stat_diagnostic_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "该诊断只说明 stat-only 的限制；A4 历史根因仍 UNKNOWN，不据此重写历史身份。"
+      ],
+      "id": "P121",
+      "reusable_rule": "Stat identity is useful for detecting many replacements but is not a content hash and cannot prove unchanged bytes after a same-size write. Report content evidence and stat evidence separately.",
+      "root_cause": "The tested stat-only comparison did not detect this intentional same-size rewrite. The mechanism behind unchanged observed stat fields, and any connection to the historical A4 discrepancy, remain UNKNOWN.",
+      "stage": "artifact_identity_validation",
+      "status": "SIX_BYTE_SYNTHETIC_DIAGNOSTIC_PASS; HISTORICAL_A4_CAUSE_UNKNOWN",
+      "symptom": "A bounded synthetic diagnostic changed bytes from \"before\" to \"change\" while device, inode, size, mtime, ctime, mode, and link count remained identical.",
+      "title": "A same-size six-byte content change was invisible to the recorded stat identity",
+      "validation": "The synthetic diagnostic completed with outer/controller/child exit 0. Before bytes were 6265666f7265 (\"before\") and after bytes 6368616e6765 (\"change\"); all listed stat fields were equal. This establishes a visibility boundary for the diagnostic only, not the cause of the historical A4 discrepancy."
+    },
+    {
+      "action": "Preserve the v2 12/14 failure record. Report SFT v4 18-standard-library and 4-loader results as separate attempts, each with outer=0. Record SFT v5 as 5 targeted PASS with its 96 stable source pins and sampled tree RSS, then qualify the exact main-source integration in a new full-suite run.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/sft_release_v2_fixture_failure_20261209_v47.json",
+        "report/metrics/sft_release_v5_target_20261209_v47.json",
+        "report/metrics/sft_release_execution_20261209_v47.json"
+      ],
+      "follow_up_notes": [],
+      "id": "P122",
+      "reusable_rule": "Do not combine separate attempts into one run. A synthetic CPU loader fixture does not equal a source dataset scan; a targeted PASS does not qualify the full suite or main integration.",
+      "root_cause": "The earlier failures were incorrect fixture assumptions about builder identity and stat-only content detection. Later successful checks exercise narrow code paths and do not establish a full data release or full-suite integration.",
+      "stage": "sft_release_gate_qualification",
+      "status": "V2_FIXTURE_FAILURES_PRESERVED; V4_STDLIB_AND_LOADER_SEPARATE; V5_TARGETED_5_PASS; V47_MAIN_512_14_PASS; REAL_DATA_RELEASE_OPEN",
+      "symptom": "The SFT v2 pure gate ran 14 fixtures: 12 passed and 2 failed because a regex expected the wrong frozen input identity/name and a same-size mutation fixture incorrectly expected stat metadata alone to detect a byte change. Later SFT v4 had two distinct successful attempts: 18 standard-library fixtures and 4 CPU packer/production-mode PackedSFTDataLoader tests on synthetic data/evidence. SFT v5 then passed its 5 targeted packer/loader tests.",
+      "title": "SFT gate progressed from fixture corrections to CPU loader and targeted v5 checks",
+      "validation": "Observed v2: 12/14 passed in 0.047 s with child exit 1; reasons are recorded in the working notes. SFT v4 registry attempt: 18 stdlib tests passed with outer/controller/child 0. Separate v4 CPU packer/production-mode PackedSFTDataLoader attempt: 4 passed in 2.24 s with outer/controller/child 0, synthetic data/evidence only. SFT v5 targeted run: 5 passed in 2.46 s, 96 source pins unchanged, 33 discrete owned-tree RSS samples peaking at 605,429,760 bytes, no descendants; this is not a main/fullsuite run. Fresh V47 main-source full suite then passed 512 tests/14 subtests in 83.84 s, actual outer/controller/child 0, 252 code-and-evidence pins stable, 190 samples with owned-descendant RSS 3,258,503,168 B, no descendants. The native SFT/RL reports were collected from this same run, not additional experiments."
+    },
+    {
+      "action": "Preserve the revision addendum and content-addressed copies for the later reviewed artifacts. Keep the earlier SHA as historical metadata only; do not reconstruct or claim recovery of its bytes unless a verified CAS object is located. Use a new directory for every post-freeze change.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/reviewed_small_artifacts_a6_20261209_v47.json",
+        "report/metrics/rl_tensor_sampler_v3_failure_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "若 parent CAS 找到旧 7e44 字节，需以独立内容寻址 receipt 证明；当前证据不宣称找回。",
+        "A separately announced unrun two-head V2 draft was also edited during V3 preparation; its earlier a365… source bytes were not retained locally. Keep the earlier SHA as metadata only; later CAS retention does not reconstruct missing earlier bytes. No measured runtime PASS relied on the lost draft."
+      ],
+      "id": "P123",
+      "reusable_rule": "A path is not an immutable source identity. Freeze by content hash and retain bytes before announcing a revision frozen; subsequent edits require a new attempt identity and source manifest.",
+      "root_cause": "The working candidate directory was edited in place instead of making the follow-up change in a new versioned directory. The agent did not hold a separate byte copy of the first revision; availability elsewhere is explicitly UNKNOWN.",
+      "stage": "candidate_source_freeze",
+      "status": "V2_REVISIONS_NOT_RUN; ORIGINAL_7E44_BYTES_UNAVAILABLE_TO_AGENT_ELSEWHERE_UNKNOWN; V3_15_TESTS_ATTEMPTED_BUT_ERRORED_BEFORE_MODEL; PRODUCTION_DCP_ONLINE_BRIDGE_OPEN",
+      "symptom": "The sampler path first reported SHA 7e44b3dc… and was later edited to SHA ff2502dd… after the earlier revision had been called frozen. Neither sampler revision was executed.",
+      "title": "A sampler candidate changed after it had been described as frozen and the earlier bytes were not locally preserved",
+      "validation": "The addendum records both SHAs, states that the first revision was not separately copied by the agent, and marks elsewhere availability UNKNOWN. It records pytest/unittest, compile/import, model, and GPU as not run/accessed. The later reviewed artifact bundle has a separate CAS receipt; this does not establish recovery of the earlier 7e44 bytes. A later v3 attempt actually invoked 15 model-backed fixture tests, but all errored while constructing ModelConfig(vocab_size=32); no model construction or forward occurred. This is a configuration-stage test failure, not evidence of model numerical failure."
+    },
+    {
+      "action": "Keep the revised two-head protocol candidate and its v4 in-memory checks as design evidence only. Production must bind monotonic generation/incarnation and checkpoint identity to real DCP paths, enforce a pre-optimizer online-minus-complete-durable distance gate/backpressure, and prove recovery against the actual journal and checkpoint manager before claiming durability.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/rl_two_head_protocol_v4_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "接入真实 journal/DCP 前，验证完整保存/恢复及 step0 optimizer-clock 行为，并把 pending-save 距离门槛置于 optimizer 更新前。"
+      ],
+      "id": "P124",
+      "reusable_rule": "K is a save cadence, not an RPO guarantee. State an RPO only when pending uploads are bounded by a hard update gate or an equivalent tested schedule. Pure FSM fixtures do not establish SQL journal, DCP, worker lease, physical rollback, or GPU correctness.",
+      "root_cause": "The initial protocol drafts did not fully bind durable and online heads to monotonic epochs, immutable snapshot cursor/payload lineage, and a bounded pending-save policy. A save interval alone does not bound recovery-point loss while uploads remain pending.",
+      "stage": "rl_durable_protocol_design",
+      "status": "V4_PURE_IN_MEMORY_20_FIXTURES_PASS; SQL_DCP_WORKER_AND_GPU_INTEGRATION_OPEN",
+      "symptom": "Static review found risks in incarnation ABA reuse, checkpoint-ID reuse, incomplete update-chain continuity checks, snapshot cursor binding, and the difference between checkpoint interval K and actual rollback distance.",
+      "title": "Two-head recovery and RPO invariants were narrowed with pure state-machine fixtures",
+      "validation": "The v4 bounded worker ran 20 standard-library fixtures in 0.033 s with outer/controller/child exit 0, two RSS samples, stable pins, and no descendants. It is an in-memory state-machine test only; it did not execute an actual journal, DCP save/restore, worker expiry, or model update."
+    },
+    {
+      "action": "Keep the adapter in review-only scope, preserve source parameter maps, and keep AssetIntegrityError independent of RowReviewError. Do not infer missing defaults/types, connect the candidate to a renderer, execute calls, or treat synthetic tests as an asset census.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/xlam_completion_adapter_fixtures_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "若未来进入数据扫描，须有单独授权预算、source identity 和全量/分层范围说明；当前10个 fixture 不替代该步骤。"
+      ],
+      "id": "P125",
+      "reusable_rule": "Parse according to the pinned source contract, not key-name heuristics. Integrity violations are fail-fast and must not be swallowed by a handler intended for row-local errors. Synthetic fixtures do not establish source-wide quality, execution correctness, or training permission.",
+      "root_cause": "The adapter boundary needed to distinguish source-described flat call arguments from JSON Schema interpretation and to separate asset-integrity errors from row-local defects.",
+      "stage": "xlam_schema_review",
+      "status": "10_SYNTHETIC_FIXTURES_PASS; REVIEW_ADAPTER_ONLY; NO_SOURCE_ASSET_SCAN_OR_EXECUTION",
+      "symptom": "A typed review adapter encountered nested JSON strings inside outer records. The documented tool schema uses a flat parameters map; argument names such as type, properties, format, or output are not by themselves JSON Schema control fields. Duplicate-key or non-finite JSON integrity failures must propagate outside row-local quarantine.",
+      "title": "Nested tool-call JSON follows a flat parameter map and integrity failures must not be quarantined as row defects",
+      "validation": "The bounded fixture worker ran 10 tests in 0.001 s with outer/controller/child exit 0 and no descendants. The README identifies review-only scope and states there is no renderer or call execution. The evidence supports parser/error-boundary behavior only."
+    },
+    {
+      "action": "Keep the original v4 execution receipt and the separate revision addendum. Treat v4 bytes as content-restored by hashes, not as never-modified identities; use the immutable a5 objects/worktree for follow-up and avoid relying on old timestamps.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/reviewed_small_artifacts_a5_20261209_v47.json",
+        "report/metrics/reviewed_small_artifacts_a7_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "Keep the exact restored content hashes and the timestamp mutation in separate fields; do not infer a source-code difference from timestamps alone.",
+        "The v4 18-standard-library and 4-loader receipts remain separate historical attempts. SFT v5 targeted PASS does not imply main/fullsuite integration."
+      ],
+      "id": "P126",
+      "reusable_rule": "CAS content recovery can re-establish byte identity but does not restore filesystem history. Record both content hash and filesystem identity/timestamps; never rewrite the old execution receipt.",
+      "root_cause": "A draft was written into a source path after it had been frozen, instead of being kept in an independent versioned path. Restoration recovered exact content hashes but could not restore prior filesystem timestamps.",
+      "stage": "candidate_source_freeze",
+      "status": "NINE_FILES_CONTENT_HASH_RESTORED_FROM_CAS; MTIME_CTIME_CHANGED; ORIGINAL_EXECUTION_RECEIPT_PRESERVED",
+      "symptom": "A v5 resource-cleanup draft was briefly written into the frozen SFT v4 staging path. Nine files were then restored from SHA-named CAS objects; their hashes match receipt a5, while all nine mtime and ctime values differ from the original recorded values.",
+      "title": "SFT v4 staging was transiently edited and restored from content-addressed receipt bytes",
+      "validation": "The revision addendum records nine files restored byte-for-byte against CAS receipt a5 and lists the changed mtime/ctime values. It explicitly does not revise the prior v4 execution receipt or claim the staging directory was never edited."
+    },
+    {
+      "action": "Preserve the failed v3 receipt and log. In an independent v4 candidate use a valid vocab_size=64 and statically verify all other ModelConfig constraints before any future model fixture. Do not describe this as a model numerical failure or overwrite the v3 attempt.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/rl_tensor_sampler_v3_failure_20261209_v47.json",
+        "report/metrics/rl_tensor_sampler_v4_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "The separate estimator review found that the v3 KV calculation is not a conservative peak/live-set bound: with small prefill chunks, old SWA cache, projected K/V, concatenated K/V and cloned retained K/V can overlap. V4 labels it as nominal admission arithmetic and adds a chunk-boundary fixture; physical allocator/activation/HBM behavior remains unmeasured.",
+        "Keep the actual v3 configuration failure receipt unchanged. V4 PASS is for tiny CPU/cache/parity fixtures; GPU, real-weight hashing and shard installation, journal claim/expiry, online bridge, zero-group filtering and service integration remain OPEN."
+      ],
+      "id": "P127",
+      "reusable_rule": "For model-backed fixtures, validate the actual production ModelConfig contract before constructing a model. A failed constructor fixture is not a model-forward or numerical result; keep attempt stage and error location explicit.",
+      "root_cause": "The tiny test configuration used vocab_size=32, which violates the repository ModelConfig contract. The failure was in fixture setup, before YuFormerModel construction or forward execution.",
+      "stage": "rl_sampler_fixture_qualification",
+      "status": "V3_FIXTURE_CONFIGURATION_FAILURE_PRESERVED; V4_CORRECTED_CONFIG_16_PASS; NO_GPU_OR_PRODUCTION_INTEGRATION",
+      "symptom": "The v3 sampler fixture attempt ended outer/controller/child exit 1 with 15 errors and 0 passes. Every error occurred during ModelConfig(vocab_size=32) construction because the real ModelConfig requires vocabulary size divisible by 64.",
+      "title": "Sampler v3 tiny fixture configuration prevented all model-backed tests from reaching the model",
+      "validation": "Actual v3 receipt reports outer/controller/child=1, 15 errors, stable source pins and no descendants. The log shows all errors at the vocabulary multiple-of-64 check before YuFormerModel construction; no forward ran. The independent v4 candidate corrected vocab_size to 64 and then passed 16 tiny CPU fixtures (outer/controller/child 0); this resolves only the fixture configuration failure, not production sampler integration."
+    },
+    {
+      "action": "Retain the v4 receipt as narrow tiny CPU sampler evidence. Keep the nominal KV estimator explicitly separate from a memory peak bound, and require separate qualification for real weight hashing/shard install, journal-backed task claim and expiry, online service integration, DCP/restart, and GPU execution.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/rl_tensor_sampler_v4_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "Bind each future generated group to the actual durable task claim, expiry/fencing epoch, task payload SHA, canonical policy-head digest, prompt token digest, immutable task seed, group size, output budget and sampler contract digest.",
+        "Do not permit a duplicate claim to update twice; define whole-group completion and explicit zero-group handling before online integration. These interfaces are not implemented or qualified by this candidate.",
+        "The nominal KV estimate can understate transient logical KV for small-chunk SWA; physical allocator and HBM peaks require a later measured GPU qualification."
+      ],
+      "id": "P128",
+      "reusable_rule": "A tiny real-model CPU parity test can validate local sampler/cache contract behavior, but does not establish GPU throughput, full-size install/ACK, durable task semantics, online service behavior, or capability gain.",
+      "root_cause": "The v3 setup failure was corrected by using vocab_size=64, matching the actual ModelConfig multiple-of-64 contract. The previous failure was not a model numerical error.",
+      "stage": "rl_sampler_fixture_qualification",
+      "status": "TINY_CPU_MODEL_CACHE_16_PASS; GPU_REAL_WEIGHT_INSTALL_JOURNAL_AND_SERVICE_OPEN",
+      "symptom": "The corrected v4 tiny CPU sampler fixture completed 16 tests with outer/controller/child exit 0, stable 16 source pins, 26 discrete RSS samples, and no descendants.",
+      "title": "Sampler v4 tiny CPU model/cache fixtures passed after correcting the vocabulary geometry",
+      "validation": "Command `/opt/yuformer-cpu-tests/bin/python -m unittest -v /opt/yuformer-build/native_tensor_sampler_candidate_v4/test_tensor_cached_sampler.py`; 16 passed in 0.580 s. Outer/controller/child 0; 16 source pins stable; 26 discrete tree RSS samples, peak 601,964,544 bytes; no descendants, timeout, or limit exceedance. Fifteen fixtures exercise tiny model/cache/parity and one adds nominal KV chunk-boundary arithmetic. No GPU, full-size weight hash, sharded install, journal task claim/expiry, duplicate-claim handling, zero-group filtering, DCP, online service, or throughput was tested."
+    },
+    {
+      "action": "Preserve each attempt and actual outer=1. Keep the 17/32 GiB floors, derive ctime differences from the retained values, and pass explicit small output caps to synthetic calls. V8 independently passed 14 tests and metadata-only preflight with no pinned-source reads.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/xlam_census_v5_preflight_failure_20261209_v47.json",
+        "report/metrics/xlam_census_v6_preflight_failure_20261209_v47.json",
+        "report/metrics/xlam_census_v7_fixture_failure_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "Resource-contract and fixture success does not establish real data quality or training release."
+      ],
+      "id": "P129",
+      "reusable_rule": "Generate derived metadata rather than hand-copy it. Before expensive access, validate the complete plan/worker/controller/fixture contract; do not weaken production limits to accommodate an incorrect fixture.",
+      "root_cause": "Plan literals, derived quantities and fixture call defaults were not checked together against the actual execution signatures. These failures occurred in qualification plumbing, not in a real dataset conversion.",
+      "stage": "data_conversion_contract",
+      "status": "V5_V6_METADATA_FAILURES_AND_V7_11_OF_14_PRESERVED; V8_14_SYNTHETIC_AND_METADATA_PASS; DATA_QUALITY_OPEN",
+      "symptom": "V5 stopped before child creation on a 16-versus-17 GiB raw floor. V6 stopped before child creation because a hand-entered ctime difference was wrong by 1,000 ns. V7 then ran 14 synthetic tests: 11 passed, one failed and two errored because three direct fixture calls inherited production output caps and were rejected by the synthetic 1 MiB limit.",
+      "title": "Census limits, derived timestamps and fixture caps disagreed with the execution contract",
+      "validation": "V5/V6 actual outer/controller 1, child not created; V7 outer/controller/child 1 and stable pins/no descendants. V8 outer/controller/child 0, 14 tests in 0.032 s and separate metadata-only preflight; no full source read in those fixture/preflight modes."
+    },
+    {
+      "action": "Preserve the V8 real failure and its conservative payload_read_started=UNKNOWN field. Add matching/missing attestation checks on the actual execute entry and controller environment builder in an independent version, then issue a new bounded ticket only after fresh fixtures pass.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/xlam_census_v8_real_failure_20261209_v47.json",
+        "report/metrics/xlam_census_v9_fixture_failure_20261209_v47.json",
+        "report/metrics/xlam_census_v10_fixtures_20261209_v47.json",
+        "report/metrics/xlam_census_v10_execution_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "The failed attempt is not relabeled as a completed 60,000-row census."
+      ],
+      "id": "P130",
+      "reusable_rule": "A parser fixture and metadata preflight do not qualify the real execution entry. Test the exact command/environment contract and preserve conservative source-access accounting on failed real children.",
+      "root_cause": "Fixtures checked metadata/parser logic but did not cover the actual controller-to-worker execute environment contract.",
+      "stage": "data_conversion_entrypoint",
+      "status": "V8_REAL_ENTRY_FAILURE_AND_V9_16_OF_17_FIXTURE_FAILURE_PRESERVED; V10_17_FIXTURES_AND_60000_REVIEW_CONVERSION_PASS; QUALITY_RELEASE_OPEN",
+      "symptom": "After V8 synthetic and metadata checks passed, the authorized real-mode child exited 1 with E_CONTROLLER_ATTESTATION_REQUIRED. The controller minimal environment omitted XLAM_CENSUS_CONTROLLER_PLAN_SHA256, which worker.main requires before entering run_census.",
+      "title": "A real worker refused execution because its controller omitted the required plan attestation",
+      "validation": "Actual outer/controller/child exit 1, pinned sources stable, no descendants. Worker log is exactly E_CONTROLLER_ATTESTATION_REQUIRED. Static control flow raises before run_census; the original controller UNKNOWN read-state is retained without rewriting it. Independent V9 fixtures had 16/17 pass: the matching-attestation test used an incomplete fake plan/publisher and never reached its mocked source boundary. V10 fixed the fixture using a complete bounded plan and an explicit publisher stub, then passed 17 tests in 0.031 s, separate metadata preflight, and the actual 60,000-row review conversion in 14.876106 s with outer/controller/child 0 and no descendants. This does not change V8 UNKNOWN accounting."
+    },
+    {
+      "action": "Preserve the copied older bytes and caller failure; issue a separate uniquely named V10 ticket bound to the exact V10 plan, fixture, metadata and source identity. Future candidate creation copies only declared source files and prepared plans.",
+      "evidence": [
+        "report/metrics/posttrain_parallel_integration_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md",
+        "report/metrics/xlam_census_v8_real_failure_20261209_v47.json",
+        "report/metrics/xlam_census_v9_fixture_failure_20261209_v47.json",
+        "report/metrics/xlam_census_v10_fixtures_20261209_v47.json",
+        "report/metrics/xlam_census_v10_execution_20261209_v47.json",
+        "report/metrics/xlam_copied_authorization_addendum_20261209_v47.json",
+        "report/metrics/xlam_census_v10_ticket_20261209_v47.json",
+        "report/metrics/xlam_census_v10_execution_20261209_v47.json"
+      ],
+      "follow_up_notes": [
+        "Older copied authorization artifacts remain historical and are not relabeled as issued for V10."
+      ],
+      "id": "P131",
+      "reusable_rule": "Separate code versions, execution attempts and authorizations. Never copy or infer execution permission from an older working directory; require a new exact identity-bound ticket and exclusive-create receipt.",
+      "root_cause": "Preparing new candidate directories copied a working directory containing execution attempts and authorization files rather than an explicit source/plan allowlist. A new pathname did not grant a new execution authorization.",
+      "stage": "artifact_and_authorization_provenance",
+      "status": "OLD_V8_COPIED_BYTES_PRESERVED_NOT_V10_AUTHORIZATION; UNIQUE_V10_TICKET_ISSUED_AND_EXECUTED",
+      "symptom": "Root exclusive creation of a V10 execution ticket failed with FileExistsError. The pre-existing ticket and authorized plan were byte-identical copies of V8 artifacts, including the V8 ticket ID and base paths.",
+      "title": "Candidate directory copying carried older execution tickets into a new version",
+      "validation": "The root caller actual outer exit was 1 before any source worker start. Copied file SHA values were 39ee…8420 and 869c…ea03, retaining V8 identifiers. The separate V10 ticket 82a1…7c00 and plan 3352…265e were exclusively created and used for the later successful review conversion."
+    },
+    {
+      "action": "Preserve the failed publication and untouched original source snapshot. Use a new controller attempt with both parent/child AS at 1 GiB and an aggregate parent+descendant sampled RSS cap of 1 GiB; repeat fresh protected391 and staged audit before normal push.",
+      "evidence": [
+        "report/metrics/posttrain_publication_plan_20261209_v47_attempt2.json",
+        "report/metrics/posttrain_publication_failure_20261209_v47.json",
+        "report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md"
+      ],
+      "follow_up_notes": [
+        "The V47 512/14 CPU qualification remains valid for its unchanged source pins; this is a publisher defect, not a model/test failure."
+      ],
+      "id": "P132",
+      "reusable_rule": "Plan parent/child resource limits together: preexec can lower an inherited hard limit but cannot rely on raising it. Launcher failures before exec do not count as executed checks.",
+      "root_cause": "The child inherits the parent hard limit. The launcher attempted to raise that limit in preexec instead of assigning a consistent report/publication budget before fork. The exact inner exception/errno was not captured by subprocess.",
+      "stage": "publication_resource_contract",
+      "status": "ACTUAL_V47_PUBLICATION_PREEXEC_FAILURE_PRESERVED; ATTEMPT2_PREPARED_NOT_YET_RUN",
+      "symptom": "Root publication attempt exited 1 with SubprocessError before executing the protected391 checker. Parent AS hard limit was 128 MiB; child preexec attempted to set 1 GiB.",
+      "title": "Publication child could not raise an inherited address-space hard limit",
+      "validation": "Actual tool outer exit 1, Popen returned no child object, protected391 stage child returncode null, no remaining owned descendants. No checker receipt, staging, commit or push was reached."
     }
   ],
   "schema_version": 1

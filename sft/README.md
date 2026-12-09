@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-09：当前完整 SFT/RL CPU 套件 489 项/14 subtests 通过（214 source pins）。ToolACE 11,300 行身份重建完成但仍为 review；xLAM 60,000 行仅完成外层结构扫描。正式 GPU、数据 release、能力及完整 PT/context 交接仍待完成。详见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
+> 2026-12-09 v47：当前 SFT/RL CPU 套件实测 512 项及 14 个 subtests 通过；source closure 为 252 项，包含仓库代码与外部证据/控制输入。SFT release gate 已接入 packer 与 production-mode loader，但真实数据 release、正式 GPU 训练和能力评估仍未完成。ToolACE 保持 review-only；xLAM 60,000 行 typed review 转换完成，工具执行/语义/训练 release 仍待验证。详见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
 
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
@@ -13,6 +13,10 @@ segment-aware attention及独立TorchTitan model/loader/trainer/validator/config
 模型配置、最终tokenizer、pack manifest、base DCP metadata和代码内容参与运行身份，
 完整4K/16K/64K链路结束前launcher拒绝GPU点火。来源与限制见
 [SOURCE_PROVENANCE.md](docs/SOURCE_PROVENANCE.md)。
+
+SFT V5 release gate 现在贯通 `materialize_curated_packs.py`、`build_packs` 与 `PackedSFTDataLoader(qualification_only=False)`。Loader 会核验 pack identity、release manifest、blocker registry 与完整 packed-record roster；缺少正式 release 证据时拒绝 production-mode 加载。六类 typed evidence 分别覆盖 review、quarantine、teacher target、history supervision、split contamination 和 use rights，并绑定选中 population、方法、coverage 与源回执。Gate 验证证据契约和输入身份；语义判断及许可签收仍由证据签发方负责。当前测试使用合成 receipt，不代表实际语料已取得 release。
+
+本地 UltraIF blocker registry 仅包含两个已知 sample-ID hash，并绑定冻结的 normalized asset SHA；packer 和 loader 按这两个 ID hash 阻挡已知反例。当前实现不逐条重验 registry 中的 normalized line bytes。它不是全池质量结论或 allowlist；未知行、其他来源及全池错误率仍需独立审查。
 
 正式样本采用 JSONL，每行必须包含：
 

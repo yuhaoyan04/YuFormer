@@ -1,0 +1,244 @@
+{
+  "authorization_contract": {
+    "authorized_copy_must_be_new_file": true,
+    "authorized_copy_status": "AUTHORIZED_ONE_PASS_NOT_RUN",
+    "base_plan_path": "/opt/yuformer-build/xlam_call_completion_census_v10/census-plan.json",
+    "execution_authorized_in_base": false,
+    "immutable_fields": [
+      "source_pins",
+      "dataset",
+      "limits",
+      "current_source_identity_baseline",
+      "recovery_published_identity",
+      "paths"
+    ],
+    "required_delta_fields": [
+      "from_plan_sha256",
+      "ticket_id",
+      "authorized_at",
+      "fixture_sha256",
+      "fixture_receipt_path",
+      "fixture_receipt_sha256",
+      "source_identity_sha256",
+      "ticket_sha256"
+    ],
+    "rule": "Authorization requires a new plan file and new SHA. The delta binds the base-plan SHA, actual passed census fixture receipt, unchanged code/test identities, and source identity baseline; do not reuse the base plan SHA after changing authorization."
+  },
+  "authorization_delta": {
+    "authorized_at": "2026-12-09T21:25:14.167084+00:00",
+    "base_plan_path": "/opt/yuformer-build/xlam_call_completion_census_v10/census-plan.json",
+    "fixture_receipt_path": "/opt/yuformer-build/xlam_call_completion_census_v10/fixture_attempt_v10/status.json",
+    "fixture_receipt_sha256": "67fe7cbf22f3321de99e63c9517f675b0e9cbf497238917b5fe1bbc0b9fa0c46",
+    "fixture_sha256": "a9dca6ccfa572ba388584206d377c38329aa969012d3a2a44b5506c0da0ef38a",
+    "from_plan_sha256": "696b80ae2e1fcf0f29f02a268dadeb81fd338ff3ae9e9152a580e228819599b9",
+    "source_identity_sha256": "4ea92a5df12606058b0839e8c83ea7e172b1de4fed30ad45e23988f013492b2f",
+    "ticket_id": "ROOT-XLAM-20261209-V10-ONE-PASS-ACTUAL",
+    "ticket_sha256": "82a11be6120b0a5b28397eb89fb3bcbbfe8d5d8708af72e99c1fe7b8ce0a7c00"
+  },
+  "census_fixture_gate": {
+    "receipt_contract": "A bounded synthetic fixture controller receipt must bind the exact census_tests_sha256, actual child/controller exits, stable pin snapshots, cleanup/no-descendant proof, and no source payload read.",
+    "required_before_authorization": true,
+    "state": "NOT_RUN"
+  },
+  "controller_contract": {
+    "attempt_paths": {
+      "fixtures": "/opt/yuformer-build/xlam_call_completion_census_v10/fixture_attempt_v10",
+      "preflight": "/opt/yuformer-build/xlam_call_completion_census_v10/preflight_attempt_v10",
+      "real": "/opt/yuformer-build/xlam_call_completion_census_v10/controller_real_attempt_v10"
+    },
+    "authorization": "Real mode requires a new authorized plan copy with independent census fixture receipt and unchanged worker/test pins. The base plan remains unauthorized.",
+    "cleanup_contract": "Reuse V46.1 descendant_tree_snapshot and terminate_owned_descendants; observe process start ticks and reparented/setsid descendants. PASS requires cleanup_complete, no remaining descendants, and no unexpected descendants at cleanup start.",
+    "disk_contract": "Before source stat/open in real mode, inspect the nearest existing nonsymlink output parent and require free bytes >= review cap + quarantine cap + 1 GiB. Root filesystem free space is reported separately and cannot satisfy this target-filesystem gate.",
+    "execution_modes": [
+      "fixtures",
+      "preflight",
+      "real"
+    ],
+    "memory_contract": "Controller and child each have RLIMIT_AS=128 MiB; aggregate sampled RSS includes the controller plus all owned descendants and is capped at 128 MiB.",
+    "observer_path": "/opt/yuformer-build/qualify_postintegration_rl_cpu_20261209_v46_1.py",
+    "observer_sha256": "67b19c61f3b7d4e30b9610c0e2f3eebacaa31a2effee083c84cc9fe5dcb88fa4",
+    "output_disk_margin_bytes": 1073741824,
+    "plan_attestation": "Real and metadata-preflight children receive XLAM_CENSUS_CONTROLLER_PLAN_SHA256 equal to the passed plan SHA; the child worker refuses real mode without exact match. This v9 base plan remains unauthorized, and a prior authorization ticket is not reused.",
+    "source_read_states": {
+      "before_worker_spawn": false,
+      "real_worker_failure_without_validated_receipt": "UNKNOWN",
+      "successful_fixture_or_metadata_preflight": false,
+      "successful_real_receipt": true
+    },
+    "supervisor_path": "/opt/yuformer-build/xlam_fourrow_json_decode_v3/run_bounded_once.py",
+    "supervisor_sha256": "9b546e0618e523a5be9244367f487e685ea0a996bf029c47a8dc0654cce414ec"
+  },
+  "current_source_identity_baseline": {
+    "ctime_ns": 1796836242797516833,
+    "device": 186,
+    "inode": 2305843011109859891,
+    "mode": 384,
+    "mtime_ns": 1796836242603251675,
+    "nlink": 1,
+    "regular": true,
+    "size_bytes": 96116570,
+    "symlink": false
+  },
+  "dataset": {
+    "bytes": 96116570,
+    "file": "xlam_function_calling_60k.json",
+    "license": "CC-BY-4.0",
+    "repo": "Salesforce/xlam-function-calling-60k",
+    "revision": "26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+    "rows": 60000,
+    "sha256": "4ef5c6f0dc552f2231f93f5853a9ef431e9e806d7aa514d0f6b615606ce576c6"
+  },
+  "evidence_paths": {
+    "adapter_fixture_log": {
+      "path": "/opt/yuformer-build/xlam_call_completion_review_v2/fixture_attempt_v1/worker.log",
+      "sha256": "712861bc54b49638f5c5dd4d961471d8145df673dacae2991fbb644660394506"
+    },
+    "adapter_fixture_receipt": {
+      "path": "/opt/yuformer-build/xlam_call_completion_review_v2/fixture_attempt_v1/status.json",
+      "sha256": "7aa8cbf9fadd8f2488288745b759d90c620e300be2ecec1f2d4e7569050271a4"
+    },
+    "four_row_controller_receipt": {
+      "path": "/opt/yuformer-build/xlam_fourrow_json_decode_v3/controller_real_attempt_v1/status.json",
+      "sha256": "2ba8570de5a93587a4464b04d73a7648c7c94f717d2699f7d199664de429d90d"
+    },
+    "four_row_summary": {
+      "path": "/opt/yuformer-build/xlam_fourrow_json_decode_v3/real_attempt_v1/four-row-structure.json",
+      "sha256": "f9523ba5970cb7b3bff0f65afec1ebc65bf61fb384a2af24f0bcdfcc825aa5ef"
+    },
+    "full_profile_status": {
+      "path": "/opt/yuformer-build/xlam_full_structure_profile_v1/real_profile_controller_attempt_v1/status.json",
+      "sha256": "3d5563a5135a7c671bb1196dcc6bc0149bdcc53c5ccc00511d643425ec8be18d"
+    },
+    "full_profile_summary": {
+      "path": "/opt/yuformer-build/xlam_full_structure_profile_v1/attempt_v1/xlam-structure-summary.json",
+      "sha256": "03f15cb8914d5be312180ea7a266613441292df8852fb2bd1c1366fc6e48d48f"
+    },
+    "recovery_receipt": {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_xlam_function_calling_60k/26d14ebfe18b1f7b524bd39b404b50af5dc97866/attempts/owner-access-20261209-a4-recovery-v3/xlam_function_calling_60k.recovery-receipt.json",
+      "sha256": "e3352ad3e11de95b1dbb6b28b3d326952db8f2c5e452c98ea7ab5b9452323e01"
+    },
+    "unintended_read_addendum": {
+      "path": "/opt/yuformer-build/xlam_call_completion_review_v1/UNINTENDED_READ_ADDENDUM.json",
+      "sha256": "8a4abcd1d096bc13e77c3f647dfdae63b0d2597d86055be04467b4cc60226286"
+    }
+  },
+  "execution_authorized": true,
+  "identity_history_note": {
+    "difference_ns": 194265158,
+    "interpretation": "Recorded historical and later four-row ctime values are preserved verbatim; difference_ns is later_four_row_receipt_ctime_ns minus recovery_published_ctime_ns. Cause unknown.",
+    "later_four_row_receipt_ctime_ns": 1796836242797516833,
+    "recovery_published_ctime_ns": 1796836242603251675
+  },
+  "limits": {
+    "address_space_bytes": 134217728,
+    "controller_log_bytes": 1048576,
+    "cpu_nice": 15,
+    "cuda_visible_devices": "",
+    "effective_headroom_bytes_minimum": 34359738368,
+    "process_tree_rss_bytes": 134217728,
+    "quarantine_output_bytes": 67108864,
+    "raw_headroom_bytes_minimum": 18253611008,
+    "receipt_bytes": 1048576,
+    "record_bytes": 1048576,
+    "review_output_bytes": 536870912,
+    "source_bytes": 96116570,
+    "source_rows": 60000,
+    "thread_count": 1,
+    "wall_seconds": 600
+  },
+  "output_directory": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/xlam_call_completion_review_v2/attempt-census-20261209-v10",
+  "paths": {
+    "adapter": "/opt/yuformer-build/xlam_call_completion_review_v2/adapter.py",
+    "controller": "/opt/yuformer-build/xlam_call_completion_census_v10/controller.py",
+    "controller_attempt": "/opt/yuformer-build/xlam_call_completion_census_v10/controller_real_attempt_v10",
+    "controller_attempts": {
+      "fixtures": "/opt/yuformer-build/xlam_call_completion_census_v10/fixture_attempt_v10",
+      "preflight": "/opt/yuformer-build/xlam_call_completion_census_v10/preflight_attempt_v10",
+      "real": "/opt/yuformer-build/xlam_call_completion_census_v10/controller_real_attempt_v10"
+    },
+    "framer": "/opt/yuformer-build/xlam_full_structure_profile_v1/profile_once.py",
+    "guard": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py",
+    "guard_config": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json",
+    "observer": "/opt/yuformer-build/qualify_postintegration_rl_cpu_20261209_v46_1.py",
+    "output_directory": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/review/xlam_call_completion_review_v2/attempt-census-20261209-v10",
+    "plan": "/opt/yuformer-build/xlam_call_completion_census_v10/census-plan.json",
+    "publisher": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py",
+    "recovery_receipt": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_xlam_function_calling_60k/26d14ebfe18b1f7b524bd39b404b50af5dc97866/attempts/owner-access-20261209-a4-recovery-v3/xlam_function_calling_60k.recovery-receipt.json",
+    "source": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_xlam_function_calling_60k/26d14ebfe18b1f7b524bd39b404b50af5dc97866/attempts/owner-access-20261209-a4-recovery-v3/xlam_function_calling_60k.json",
+    "supervisor": "/opt/yuformer-build/xlam_fourrow_json_decode_v3/run_bounded_once.py",
+    "tests": "/opt/yuformer-build/xlam_call_completion_census_v10/test_census.py",
+    "worker": "/opt/yuformer-build/xlam_call_completion_census_v10/worker.py"
+  },
+  "plan_version": 2,
+  "preparation_state": {
+    "fixture_run": "NOT_RUN",
+    "source_index_or_database_reads_during_v10_preparation": 0,
+    "source_index_or_database_reads_during_v2_preparation": 0,
+    "source_index_or_database_reads_during_v3_preparation": 0,
+    "source_index_or_database_reads_during_v4_preparation": 0,
+    "source_index_or_database_reads_during_v5_preparation": 0,
+    "source_index_or_database_reads_during_v6_preparation": 0,
+    "source_index_or_database_reads_during_v7_preparation": 0,
+    "source_index_or_database_reads_during_v8_preparation": 0,
+    "source_index_or_database_reads_during_v9_preparation": 0,
+    "source_payload_reads_during_v10_preparation": 0,
+    "source_payload_reads_during_v2_preparation": 0,
+    "source_payload_reads_during_v3_preparation": 0,
+    "source_payload_reads_during_v4_preparation": 0,
+    "source_payload_reads_during_v5_preparation": 0,
+    "source_payload_reads_during_v6_preparation": 0,
+    "source_payload_reads_during_v7_preparation": 0,
+    "source_payload_reads_during_v8_preparation": 0,
+    "source_payload_reads_during_v9_preparation": 0,
+    "worker_run": "NOT_RUN"
+  },
+  "prohibited_accesses": [
+    "No source payload read before an independently reviewed authorization delta.",
+    "No source index or database access during preparation or census.",
+    "No old review JSONL, V5 data, model, GPU, or network access."
+  ],
+  "quality_limits": [
+    "No tool execution, observation/final answer synthesis, argument correctness verification, or semantic answer check.",
+    "Typed input exposes schemas as structured data only; no renderer or model connection is claimed.",
+    "No per-row teacher lineage, train/eval assignment, family split, deduplication, contamination clearance, packing, or capability claim."
+  ],
+  "recovery_published_identity": {
+    "ctime_ns": 1796836242603251675,
+    "device": 186,
+    "inode": 2305843011109859891,
+    "mode": 384,
+    "mtime_ns": 1796836242603251675,
+    "nlink": 1,
+    "size_bytes": 96116570
+  },
+  "release_status": "NOT_ISSUED",
+  "scope": "One future bounded xLAM review-only census pass; no training release",
+  "source_document_pins": {
+    "acquisition_metadata_receipt_sha256": "54ec35e0ed88b70aabdfbdf6a7a872b11c65c4786785de817453672be5d11bc2",
+    "dataset_readme_sha256": "8564c08b4555289ef4bb488f876ea4d7505d18e9f09edd9ec7869e6d0bbe523f",
+    "hf_revision_metadata_sha256": "5fc8107b2e738147b4f39727299e0bb67c4de124a9837ad8206ecf471674f500",
+    "license": "CC-BY-4.0"
+  },
+  "source_pins": {
+    "adapter_fixture_log_sha256": "712861bc54b49638f5c5dd4d961471d8145df673dacae2991fbb644660394506",
+    "adapter_fixture_receipt_sha256": "7aa8cbf9fadd8f2488288745b759d90c620e300be2ecec1f2d4e7569050271a4",
+    "adapter_sha256": "16549bb16adc3829d0c8a2ef44e81d2fa9a63dea722dae2c4258cfc5f472bb06",
+    "adapter_tests_sha256": "a1fd3ecd893e9173ed7c910defd28d23181990c996f2f88a4f5ef11689c5ea6d",
+    "census_tests_sha256": "a9dca6ccfa572ba388584206d377c38329aa969012d3a2a44b5506c0da0ef38a",
+    "controller_sha256": "cd2bda843bb851daaf517caaa83d5a051ca147088c65d238a0872e1325fe68df",
+    "four_row_receipt_sha256": "2ba8570de5a93587a4464b04d73a7648c7c94f717d2699f7d199664de429d90d",
+    "four_row_summary_sha256": "f9523ba5970cb7b3bff0f65afec1ebc65bf61fb384a2af24f0bcdfcc825aa5ef",
+    "framer_module_sha256": "6c37f213b05f41bc86e409dc80f731f0d9d91c48b661b312ff5de079a3f40ba9",
+    "guard_config_sha256": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "guard_sha256": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "observer_sha256": "67b19c61f3b7d4e30b9610c0e2f3eebacaa31a2effee083c84cc9fe5dcb88fa4",
+    "prior_full_profile_status_sha256": "3d5563a5135a7c671bb1196dcc6bc0149bdcc53c5ccc00511d643425ec8be18d",
+    "prior_full_profile_summary_sha256": "03f15cb8914d5be312180ea7a266613441292df8852fb2bd1c1366fc6e48d48f",
+    "publisher_sha256": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "recovery_receipt_sha256": "e3352ad3e11de95b1dbb6b28b3d326952db8f2c5e452c98ea7ab5b9452323e01",
+    "supervisor_sha256": "9b546e0618e523a5be9244367f487e685ea0a996bf029c47a8dc0654cce414ec",
+    "unintended_read_addendum_sha256": "8a4abcd1d096bc13e77c3f647dfdae63b0d2597d86055be04467b4cc60226286",
+    "worker_sha256": "a9bc6872f34d6e9a1012ff4414b076d917a6108b901b14091771e73ab151b7a4"
+  },
+  "status": "AUTHORIZED_ONE_PASS_NOT_RUN"
+}

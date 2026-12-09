@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 99 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 132 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -1870,3 +1870,185 @@ V45 PGID-only RSS sampling and cleanup could miss setsid descendants. A standalo
 证据：[v46 组件快照](../../report/metrics/posttrain_parallel_integration_20261209_v46.json)。状态：`V46_1_FULL_CURRENT_CPU_QUALIFICATION_PASS; 153_DISCRETE_TREE_SAMPLES; NO_OOM_EVIDENCE; GPU_AND_CONTINUOUS_RSS_SCOPE_OPEN`。
 
 P117 发布调用补充：首轮预检误用旧 source_pins 字段访问新 SFT receipt，实际 KeyError/outer1，尚未 stage/commit/push。按真实 postintegration_source_pins 和 full-suite SHA 修正新 attempt，原失败保留。
+
+### P120 · One-pass source read exceeded the authorized diagnostic budget with incomplete outer status
+
+An extra manual sha256sum command read 96,116,570 bytes from the xLAM source asset while preparing a bounded review. The addendum records the exact byte count and digest, but the outer command exit and process exit were not captured.
+
+原因：The shell command included the large source path in a manual hash operation outside the authorized bounded read plan. The initiating command/outer status is UNKNOWN; do not infer a qualification PASS from the digest.
+
+处理：Record the extra 96,116,570-byte source read in the byte ledger, preserve UNKNOWN outer/child exit fields, and do not repeat the read or attempt a compensating reread. Require explicit byte-budgeted source access for future review.
+
+实测范围：The preserved addendum reports source_file_bytes_read_for_sha256=96,116,570 and a digest matching the expected official SHA. Start time and actual outer/child exit codes are UNKNOWN. No follow-up reread or cache operation is claimed.
+
+复用规则：A matching digest is content evidence only; it does not establish authorization, process success, bounded execution, or qualification. Never repair an over-budget read by rereading.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[xlam_unintended_read_20261209_v47.json](../../report/metrics/xlam_unintended_read_20261209_v47.json)。状态：`EXTRA_READ_RECORDED; OUTER_AND_CHILD_EXIT_UNKNOWN; NOT_A_QUALIFICATION`。
+
+### P121 · A same-size six-byte content change was invisible to the recorded stat identity
+
+A bounded synthetic diagnostic changed bytes from "before" to "change" while device, inode, size, mtime, ctime, mode, and link count remained identical.
+
+原因：The tested stat-only comparison did not detect this intentional same-size rewrite. The mechanism behind unchanged observed stat fields, and any connection to the historical A4 discrepancy, remain UNKNOWN.
+
+处理：Use the hash of bytes retained from the stable open file descriptor for content identity, with path/fd identity checks around use. Keep both historical A4 stat observations and UNKNOWN cause; do not attribute this diagnostic to a filesystem cache or retroactively rewrite A4.
+
+实测范围：The synthetic diagnostic completed with outer/controller/child exit 0. Before bytes were 6265666f7265 ("before") and after bytes 6368616e6765 ("change"); all listed stat fields were equal. This establishes a visibility boundary for the diagnostic only, not the cause of the historical A4 discrepancy.
+
+复用规则：Stat identity is useful for detecting many replacements but is not a content hash and cannot prove unchanged bytes after a same-size write. Report content evidence and stat evidence separately.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[sft_release_stat_diagnostic_20261209_v47.json](../../report/metrics/sft_release_stat_diagnostic_20261209_v47.json)。状态：`SIX_BYTE_SYNTHETIC_DIAGNOSTIC_PASS; HISTORICAL_A4_CAUSE_UNKNOWN`。
+
+### P122 · SFT gate progressed from fixture corrections to CPU loader and targeted v5 checks
+
+The SFT v2 pure gate ran 14 fixtures: 12 passed and 2 failed because a regex expected the wrong frozen input identity/name and a same-size mutation fixture incorrectly expected stat metadata alone to detect a byte change. Later SFT v4 had two distinct successful attempts: 18 standard-library fixtures and 4 CPU packer/production-mode PackedSFTDataLoader tests on synthetic data/evidence. SFT v5 then passed its 5 targeted packer/loader tests.
+
+原因：The earlier failures were incorrect fixture assumptions about builder identity and stat-only content detection. Later successful checks exercise narrow code paths and do not establish a full data release or full-suite integration.
+
+处理：Preserve the v2 12/14 failure record. Report SFT v4 18-standard-library and 4-loader results as separate attempts, each with outer=0. Record SFT v5 as 5 targeted PASS with its 96 stable source pins and sampled tree RSS, then qualify the exact main-source integration in a new full-suite run.
+
+实测范围：Observed v2: 12/14 passed in 0.047 s with child exit 1; reasons are recorded in the working notes. SFT v4 registry attempt: 18 stdlib tests passed with outer/controller/child 0. Separate v4 CPU packer/production-mode PackedSFTDataLoader attempt: 4 passed in 2.24 s with outer/controller/child 0, synthetic data/evidence only. SFT v5 targeted run: 5 passed in 2.46 s, 96 source pins unchanged, 33 discrete owned-tree RSS samples peaking at 605,429,760 bytes, no descendants; this is not a main/fullsuite run. Fresh V47 main-source full suite then passed 512 tests/14 subtests in 83.84 s, actual outer/controller/child 0, 252 code-and-evidence pins stable, 190 samples with owned-descendant RSS 3,258,503,168 B, no descendants. The native SFT/RL reports were collected from this same run, not additional experiments.
+
+复用规则：Do not combine separate attempts into one run. A synthetic CPU loader fixture does not equal a source dataset scan; a targeted PASS does not qualify the full suite or main integration.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[sft_release_v2_fixture_failure_20261209_v47.json](../../report/metrics/sft_release_v2_fixture_failure_20261209_v47.json)、[sft_release_v5_target_20261209_v47.json](../../report/metrics/sft_release_v5_target_20261209_v47.json)、[sft_release_execution_20261209_v47.json](../../report/metrics/sft_release_execution_20261209_v47.json)。状态：`V2_FIXTURE_FAILURES_PRESERVED; V4_STDLIB_AND_LOADER_SEPARATE; V5_TARGETED_5_PASS; V47_MAIN_512_14_PASS; REAL_DATA_RELEASE_OPEN`。
+
+### P123 · A sampler candidate changed after it had been described as frozen and the earlier bytes were not locally preserved
+
+The sampler path first reported SHA 7e44b3dc… and was later edited to SHA ff2502dd… after the earlier revision had been called frozen. Neither sampler revision was executed.
+
+原因：The working candidate directory was edited in place instead of making the follow-up change in a new versioned directory. The agent did not hold a separate byte copy of the first revision; availability elsewhere is explicitly UNKNOWN.
+
+处理：Preserve the revision addendum and content-addressed copies for the later reviewed artifacts. Keep the earlier SHA as historical metadata only; do not reconstruct or claim recovery of its bytes unless a verified CAS object is located. Use a new directory for every post-freeze change.
+
+实测范围：The addendum records both SHAs, states that the first revision was not separately copied by the agent, and marks elsewhere availability UNKNOWN. It records pytest/unittest, compile/import, model, and GPU as not run/accessed. The later reviewed artifact bundle has a separate CAS receipt; this does not establish recovery of the earlier 7e44 bytes. A later v3 attempt actually invoked 15 model-backed fixture tests, but all errored while constructing ModelConfig(vocab_size=32); no model construction or forward occurred. This is a configuration-stage test failure, not evidence of model numerical failure.
+
+复用规则：A path is not an immutable source identity. Freeze by content hash and retain bytes before announcing a revision frozen; subsequent edits require a new attempt identity and source manifest.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[reviewed_small_artifacts_a6_20261209_v47.json](../../report/metrics/reviewed_small_artifacts_a6_20261209_v47.json)、[rl_tensor_sampler_v3_failure_20261209_v47.json](../../report/metrics/rl_tensor_sampler_v3_failure_20261209_v47.json)。状态：`V2_REVISIONS_NOT_RUN; ORIGINAL_7E44_BYTES_UNAVAILABLE_TO_AGENT_ELSEWHERE_UNKNOWN; V3_15_TESTS_ATTEMPTED_BUT_ERRORED_BEFORE_MODEL; PRODUCTION_DCP_ONLINE_BRIDGE_OPEN`。
+
+### P124 · Two-head recovery and RPO invariants were narrowed with pure state-machine fixtures
+
+Static review found risks in incarnation ABA reuse, checkpoint-ID reuse, incomplete update-chain continuity checks, snapshot cursor binding, and the difference between checkpoint interval K and actual rollback distance.
+
+原因：The initial protocol drafts did not fully bind durable and online heads to monotonic epochs, immutable snapshot cursor/payload lineage, and a bounded pending-save policy. A save interval alone does not bound recovery-point loss while uploads remain pending.
+
+处理：Keep the revised two-head protocol candidate and its v4 in-memory checks as design evidence only. Production must bind monotonic generation/incarnation and checkpoint identity to real DCP paths, enforce a pre-optimizer online-minus-complete-durable distance gate/backpressure, and prove recovery against the actual journal and checkpoint manager before claiming durability.
+
+实测范围：The v4 bounded worker ran 20 standard-library fixtures in 0.033 s with outer/controller/child exit 0, two RSS samples, stable pins, and no descendants. It is an in-memory state-machine test only; it did not execute an actual journal, DCP save/restore, worker expiry, or model update.
+
+复用规则：K is a save cadence, not an RPO guarantee. State an RPO only when pending uploads are bounded by a hard update gate or an equivalent tested schedule. Pure FSM fixtures do not establish SQL journal, DCP, worker lease, physical rollback, or GPU correctness.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[rl_two_head_protocol_v4_20261209_v47.json](../../report/metrics/rl_two_head_protocol_v4_20261209_v47.json)。状态：`V4_PURE_IN_MEMORY_20_FIXTURES_PASS; SQL_DCP_WORKER_AND_GPU_INTEGRATION_OPEN`。
+
+### P125 · Nested tool-call JSON follows a flat parameter map and integrity failures must not be quarantined as row defects
+
+A typed review adapter encountered nested JSON strings inside outer records. The documented tool schema uses a flat parameters map; argument names such as type, properties, format, or output are not by themselves JSON Schema control fields. Duplicate-key or non-finite JSON integrity failures must propagate outside row-local quarantine.
+
+原因：The adapter boundary needed to distinguish source-described flat call arguments from JSON Schema interpretation and to separate asset-integrity errors from row-local defects.
+
+处理：Keep the adapter in review-only scope, preserve source parameter maps, and keep AssetIntegrityError independent of RowReviewError. Do not infer missing defaults/types, connect the candidate to a renderer, execute calls, or treat synthetic tests as an asset census.
+
+实测范围：The bounded fixture worker ran 10 tests in 0.001 s with outer/controller/child exit 0 and no descendants. The README identifies review-only scope and states there is no renderer or call execution. The evidence supports parser/error-boundary behavior only.
+
+复用规则：Parse according to the pinned source contract, not key-name heuristics. Integrity violations are fail-fast and must not be swallowed by a handler intended for row-local errors. Synthetic fixtures do not establish source-wide quality, execution correctness, or training permission.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[xlam_completion_adapter_fixtures_20261209_v47.json](../../report/metrics/xlam_completion_adapter_fixtures_20261209_v47.json)。状态：`10_SYNTHETIC_FIXTURES_PASS; REVIEW_ADAPTER_ONLY; NO_SOURCE_ASSET_SCAN_OR_EXECUTION`。
+
+### P126 · SFT v4 staging was transiently edited and restored from content-addressed receipt bytes
+
+A v5 resource-cleanup draft was briefly written into the frozen SFT v4 staging path. Nine files were then restored from SHA-named CAS objects; their hashes match receipt a5, while all nine mtime and ctime values differ from the original recorded values.
+
+原因：A draft was written into a source path after it had been frozen, instead of being kept in an independent versioned path. Restoration recovered exact content hashes but could not restore prior filesystem timestamps.
+
+处理：Keep the original v4 execution receipt and the separate revision addendum. Treat v4 bytes as content-restored by hashes, not as never-modified identities; use the immutable a5 objects/worktree for follow-up and avoid relying on old timestamps.
+
+实测范围：The revision addendum records nine files restored byte-for-byte against CAS receipt a5 and lists the changed mtime/ctime values. It explicitly does not revise the prior v4 execution receipt or claim the staging directory was never edited.
+
+复用规则：CAS content recovery can re-establish byte identity but does not restore filesystem history. Record both content hash and filesystem identity/timestamps; never rewrite the old execution receipt.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[reviewed_small_artifacts_a5_20261209_v47.json](../../report/metrics/reviewed_small_artifacts_a5_20261209_v47.json)、[reviewed_small_artifacts_a7_20261209_v47.json](../../report/metrics/reviewed_small_artifacts_a7_20261209_v47.json)。状态：`NINE_FILES_CONTENT_HASH_RESTORED_FROM_CAS; MTIME_CTIME_CHANGED; ORIGINAL_EXECUTION_RECEIPT_PRESERVED`。
+
+### P127 · Sampler v3 tiny fixture configuration prevented all model-backed tests from reaching the model
+
+The v3 sampler fixture attempt ended outer/controller/child exit 1 with 15 errors and 0 passes. Every error occurred during ModelConfig(vocab_size=32) construction because the real ModelConfig requires vocabulary size divisible by 64.
+
+原因：The tiny test configuration used vocab_size=32, which violates the repository ModelConfig contract. The failure was in fixture setup, before YuFormerModel construction or forward execution.
+
+处理：Preserve the failed v3 receipt and log. In an independent v4 candidate use a valid vocab_size=64 and statically verify all other ModelConfig constraints before any future model fixture. Do not describe this as a model numerical failure or overwrite the v3 attempt.
+
+实测范围：Actual v3 receipt reports outer/controller/child=1, 15 errors, stable source pins and no descendants. The log shows all errors at the vocabulary multiple-of-64 check before YuFormerModel construction; no forward ran. The independent v4 candidate corrected vocab_size to 64 and then passed 16 tiny CPU fixtures (outer/controller/child 0); this resolves only the fixture configuration failure, not production sampler integration.
+
+复用规则：For model-backed fixtures, validate the actual production ModelConfig contract before constructing a model. A failed constructor fixture is not a model-forward or numerical result; keep attempt stage and error location explicit.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[rl_tensor_sampler_v3_failure_20261209_v47.json](../../report/metrics/rl_tensor_sampler_v3_failure_20261209_v47.json)、[rl_tensor_sampler_v4_20261209_v47.json](../../report/metrics/rl_tensor_sampler_v4_20261209_v47.json)。状态：`V3_FIXTURE_CONFIGURATION_FAILURE_PRESERVED; V4_CORRECTED_CONFIG_16_PASS; NO_GPU_OR_PRODUCTION_INTEGRATION`。
+
+### P128 · Sampler v4 tiny CPU model/cache fixtures passed after correcting the vocabulary geometry
+
+The corrected v4 tiny CPU sampler fixture completed 16 tests with outer/controller/child exit 0, stable 16 source pins, 26 discrete RSS samples, and no descendants.
+
+原因：The v3 setup failure was corrected by using vocab_size=64, matching the actual ModelConfig multiple-of-64 contract. The previous failure was not a model numerical error.
+
+处理：Retain the v4 receipt as narrow tiny CPU sampler evidence. Keep the nominal KV estimator explicitly separate from a memory peak bound, and require separate qualification for real weight hashing/shard install, journal-backed task claim and expiry, online service integration, DCP/restart, and GPU execution.
+
+实测范围：Command `/opt/yuformer-cpu-tests/bin/python -m unittest -v /opt/yuformer-build/native_tensor_sampler_candidate_v4/test_tensor_cached_sampler.py`; 16 passed in 0.580 s. Outer/controller/child 0; 16 source pins stable; 26 discrete tree RSS samples, peak 601,964,544 bytes; no descendants, timeout, or limit exceedance. Fifteen fixtures exercise tiny model/cache/parity and one adds nominal KV chunk-boundary arithmetic. No GPU, full-size weight hash, sharded install, journal task claim/expiry, duplicate-claim handling, zero-group filtering, DCP, online service, or throughput was tested.
+
+复用规则：A tiny real-model CPU parity test can validate local sampler/cache contract behavior, but does not establish GPU throughput, full-size install/ACK, durable task semantics, online service behavior, or capability gain.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[rl_tensor_sampler_v4_20261209_v47.json](../../report/metrics/rl_tensor_sampler_v4_20261209_v47.json)。状态：`TINY_CPU_MODEL_CACHE_16_PASS; GPU_REAL_WEIGHT_INSTALL_JOURNAL_AND_SERVICE_OPEN`。
+
+### P129 · Census limits, derived timestamps and fixture caps disagreed with the execution contract
+
+V5 stopped before child creation on a 16-versus-17 GiB raw floor. V6 stopped before child creation because a hand-entered ctime difference was wrong by 1,000 ns. V7 then ran 14 synthetic tests: 11 passed, one failed and two errored because three direct fixture calls inherited production output caps and were rejected by the synthetic 1 MiB limit.
+
+原因：Plan literals, derived quantities and fixture call defaults were not checked together against the actual execution signatures. These failures occurred in qualification plumbing, not in a real dataset conversion.
+
+处理：Preserve each attempt and actual outer=1. Keep the 17/32 GiB floors, derive ctime differences from the retained values, and pass explicit small output caps to synthetic calls. V8 independently passed 14 tests and metadata-only preflight with no pinned-source reads.
+
+实测范围：V5/V6 actual outer/controller 1, child not created; V7 outer/controller/child 1 and stable pins/no descendants. V8 outer/controller/child 0, 14 tests in 0.032 s and separate metadata-only preflight; no full source read in those fixture/preflight modes.
+
+复用规则：Generate derived metadata rather than hand-copy it. Before expensive access, validate the complete plan/worker/controller/fixture contract; do not weaken production limits to accommodate an incorrect fixture.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[xlam_census_v5_preflight_failure_20261209_v47.json](../../report/metrics/xlam_census_v5_preflight_failure_20261209_v47.json)、[xlam_census_v6_preflight_failure_20261209_v47.json](../../report/metrics/xlam_census_v6_preflight_failure_20261209_v47.json)、[xlam_census_v7_fixture_failure_20261209_v47.json](../../report/metrics/xlam_census_v7_fixture_failure_20261209_v47.json)。状态：`V5_V6_METADATA_FAILURES_AND_V7_11_OF_14_PRESERVED; V8_14_SYNTHETIC_AND_METADATA_PASS; DATA_QUALITY_OPEN`。
+
+### P130 · A real worker refused execution because its controller omitted the required plan attestation
+
+After V8 synthetic and metadata checks passed, the authorized real-mode child exited 1 with E_CONTROLLER_ATTESTATION_REQUIRED. The controller minimal environment omitted XLAM_CENSUS_CONTROLLER_PLAN_SHA256, which worker.main requires before entering run_census.
+
+原因：Fixtures checked metadata/parser logic but did not cover the actual controller-to-worker execute environment contract.
+
+处理：Preserve the V8 real failure and its conservative payload_read_started=UNKNOWN field. Add matching/missing attestation checks on the actual execute entry and controller environment builder in an independent version, then issue a new bounded ticket only after fresh fixtures pass.
+
+实测范围：Actual outer/controller/child exit 1, pinned sources stable, no descendants. Worker log is exactly E_CONTROLLER_ATTESTATION_REQUIRED. Static control flow raises before run_census; the original controller UNKNOWN read-state is retained without rewriting it. Independent V9 fixtures had 16/17 pass: the matching-attestation test used an incomplete fake plan/publisher and never reached its mocked source boundary. V10 fixed the fixture using a complete bounded plan and an explicit publisher stub, then passed 17 tests in 0.031 s, separate metadata preflight, and the actual 60,000-row review conversion in 14.876106 s with outer/controller/child 0 and no descendants. This does not change V8 UNKNOWN accounting.
+
+复用规则：A parser fixture and metadata preflight do not qualify the real execution entry. Test the exact command/environment contract and preserve conservative source-access accounting on failed real children.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[xlam_census_v8_real_failure_20261209_v47.json](../../report/metrics/xlam_census_v8_real_failure_20261209_v47.json)、[xlam_census_v9_fixture_failure_20261209_v47.json](../../report/metrics/xlam_census_v9_fixture_failure_20261209_v47.json)、[xlam_census_v10_fixtures_20261209_v47.json](../../report/metrics/xlam_census_v10_fixtures_20261209_v47.json)、[xlam_census_v10_execution_20261209_v47.json](../../report/metrics/xlam_census_v10_execution_20261209_v47.json)。状态：`V8_REAL_ENTRY_FAILURE_AND_V9_16_OF_17_FIXTURE_FAILURE_PRESERVED; V10_17_FIXTURES_AND_60000_REVIEW_CONVERSION_PASS; QUALITY_RELEASE_OPEN`。
+
+### P131 · Candidate directory copying carried older execution tickets into a new version
+
+Root exclusive creation of a V10 execution ticket failed with FileExistsError. The pre-existing ticket and authorized plan were byte-identical copies of V8 artifacts, including the V8 ticket ID and base paths.
+
+原因：Preparing new candidate directories copied a working directory containing execution attempts and authorization files rather than an explicit source/plan allowlist. A new pathname did not grant a new execution authorization.
+
+处理：Preserve the copied older bytes and caller failure; issue a separate uniquely named V10 ticket bound to the exact V10 plan, fixture, metadata and source identity. Future candidate creation copies only declared source files and prepared plans.
+
+实测范围：The root caller actual outer exit was 1 before any source worker start. Copied file SHA values were 39ee…8420 and 869c…ea03, retaining V8 identifiers. The separate V10 ticket 82a1…7c00 and plan 3352…265e were exclusively created and used for the later successful review conversion.
+
+复用规则：Separate code versions, execution attempts and authorizations. Never copy or infer execution permission from an older working directory; require a new exact identity-bound ticket and exclusive-create receipt.
+
+证据：[posttrain_parallel_integration_20261209_v47.json](../../report/metrics/posttrain_parallel_integration_20261209_v47.json)、[POSTTRAIN_PREPARATION_STATUS_20261209_v47.md](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v47.md)、[xlam_census_v8_real_failure_20261209_v47.json](../../report/metrics/xlam_census_v8_real_failure_20261209_v47.json)、[xlam_census_v9_fixture_failure_20261209_v47.json](../../report/metrics/xlam_census_v9_fixture_failure_20261209_v47.json)、[xlam_census_v10_fixtures_20261209_v47.json](../../report/metrics/xlam_census_v10_fixtures_20261209_v47.json)、[xlam_census_v10_execution_20261209_v47.json](../../report/metrics/xlam_census_v10_execution_20261209_v47.json)、[xlam_copied_authorization_addendum_20261209_v47.json](../../report/metrics/xlam_copied_authorization_addendum_20261209_v47.json)、[xlam_census_v10_ticket_20261209_v47.json](../../report/metrics/xlam_census_v10_ticket_20261209_v47.json)、[xlam_census_v10_execution_20261209_v47.json](../../report/metrics/xlam_census_v10_execution_20261209_v47.json)。状态：`OLD_V8_COPIED_BYTES_PRESERVED_NOT_V10_AUTHORIZATION; UNIQUE_V10_TICKET_ISSUED_AND_EXECUTED`。
+
+### P132 · Publication child could not raise an inherited address-space hard limit
+
+Root publication attempt exited 1 with SubprocessError before executing the protected391 checker. Parent AS hard limit was 128 MiB; child preexec attempted to set 1 GiB.
+
+原因：The child inherits the parent hard limit. The launcher attempted to raise that limit in preexec instead of assigning a consistent report/publication budget before fork. The exact inner exception/errno was not captured by subprocess.
+
+处理：Preserve the failed publication and untouched original source snapshot. Use a new controller attempt with both parent/child AS at 1 GiB and an aggregate parent+descendant sampled RSS cap of 1 GiB; repeat fresh protected391 and staged audit before normal push.
+
+实测范围：Actual tool outer exit 1, Popen returned no child object, protected391 stage child returncode null, no remaining owned descendants. No checker receipt, staging, commit or push was reached.
+
+复用规则：Plan parent/child resource limits together: preexec can lower an inherited hard limit but cannot rely on raising it. Launcher failures before exec do not count as executed checks.
+
+证据：[publisher correction](../../report/metrics/posttrain_publication_plan_20261209_v47_attempt2.json)。状态：`ACTUAL_V47_PUBLICATION_PREEXEC_FAILURE_PRESERVED; ATTEMPT2_PREPARED_NOT_YET_RUN`。
