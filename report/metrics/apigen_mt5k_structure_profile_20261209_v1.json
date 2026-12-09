@@ -1,0 +1,213 @@
+{
+  "checked_at": "2026-12-09T14:01:57.184915+00:00",
+  "interpretation": {
+    "call_result_id_policy": "missing or ambiguous source IDs were counted but never synthesized",
+    "heldout_warning": "The source's Airline/Retail domains are associated with tau-bench; do not claim tau-bench is independent heldout. If only two domain families are present, report that all three nonempty domain-disjoint splits are impossible; do not random-split to disguise it.",
+    "license_and_training_use": "BLOCKED_PENDING_SOURCE_TERMS_AND_OWNER_REVIEW",
+    "no_raw_text_or_ids": true,
+    "scope": "structure and serialization fingerprints only",
+    "semantic_correctness": "UNKNOWN_NOT_REVIEWED",
+    "teacher_truth": "not established",
+    "tool_execution": "none"
+  },
+  "parser_dependencies": {
+    "profile_uses": "local bounded array reader with UltraIF strict hooks; the ToolACE iterator is imported and API-pinned but not used to decode rows because its standard JSONDecoder accepts duplicate keys and non-finite constants",
+    "strict_hooks": [
+      "_unique_json_object",
+      "_reject_nonfinite_json",
+      "_parse_strict_json_line"
+    ],
+    "toolace_iterator_behavior": {
+      "NaN_and_Infinity_rejected": false,
+      "duplicate_keys_rejected": false,
+      "invalid_utf8_rejected_by_strict_text_decode": true,
+      "top_level_array_objects_yielded_with_1_based_index_and_row_sha256": true
+    },
+    "toolace_iterator_signature": "(path: 'Path', *, chunk_chars: 'int' = 65536, max_record_bytes: 'int' = 2097152) -> 'Iterator[tuple[int, dict[str, Any], str]]'",
+    "toolace_parser_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/toolace_research.py",
+    "toolace_parser_sha256": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1",
+    "toolace_parser_source_bytes": 28677,
+    "ultraif_strict_hooks_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/ultraif_research.py",
+    "ultraif_strict_hooks_sha256": "84ba4dd5e3c4e20dee2f94cc2fd01ade92738662c9b223bbbec90b7e2cc964d2",
+    "ultraif_strict_hooks_source_bytes": 27631
+  },
+  "resource_observation": {
+    "cuda_visible_devices": "hidden",
+    "node_wide_headroom_gate": "parent_controller_scope_not_measured_by_this_script",
+    "omp_num_threads": 1,
+    "rlimit_as_hard_bytes": 134217728,
+    "rlimit_as_soft_bytes": 134217728,
+    "ru_maxrss_bytes_linux": 23977984,
+    "ru_maxrss_platform_units": 23416
+  },
+  "schema_version": 1,
+  "source": {
+    "expected_bytes": 127761256,
+    "expected_sha256": "5225b54198c1d4d2ae9ff14ddd98341751677138efe64ded10dcb770276b5841",
+    "file": "apigen-mt_5k.json",
+    "full_stream_local_bytes": 127761256,
+    "observed_bytes": 127761256,
+    "observed_rows": 5000,
+    "observed_rows_match_card_claim": true,
+    "observed_sha256": "5225b54198c1d4d2ae9ff14ddd98341751677138efe64ded10dcb770276b5841",
+    "prefix_probe": {
+      "bytes_read": 64,
+      "leading_json_token": "[",
+      "path": "/opt/yuformer-build/apigen_payload_prefix_probe_20261209_v1.json",
+      "prefix_sha256": "17322c83d09efd89c2c79bf7a2979e8a1cc6fc781aad79dd1cdd48a2d361b635",
+      "source_payload_read_by_profile": false
+    },
+    "prefix_probe_bytes_previously_read_outside_this_profile": 64,
+    "prefix_sha256_from_pinned_probe_receipt": "17322c83d09efd89c2c79bf7a2979e8a1cc6fc781aad79dd1cdd48a2d361b635",
+    "receipt_metadata_bytes_read": 2371,
+    "receipt_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_apigen_mt5k/abc4a517d67c541f85f6470cbd8fd3186b36830e/attempts/20261209-v1/apigen-mt_5k.json.receipt.json",
+    "receipt_sha256": "b373d00e73fed40db0b5e68e49aae6a18b06de52cfb00fa566afd0c0ed8acfed",
+    "receipt_status": "VERIFIED_DOWNLOAD_ISOLATED_REVIEW_ONLY_NOT_TRAINING_RELEASE",
+    "repo": "Salesforce/APIGen-MT-5k",
+    "revision": "abc4a517d67c541f85f6470cbd8fd3186b36830e",
+    "source_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_apigen_mt5k/abc4a517d67c541f85f6470cbd8fd3186b36830e/attempts/20261209-v1/apigen-mt_5k.json",
+    "source_stat_after": {
+      "ctime_ns": 1796823411659569813,
+      "device": 186,
+      "inode": 2305843011108580829,
+      "mode": 384,
+      "mtime_ns": 1796823404562724826,
+      "nlink": 1,
+      "size": 127761256
+    },
+    "source_stat_before": {
+      "ctime_ns": 1796823411659569813,
+      "device": 186,
+      "inode": 2305843011108580829,
+      "mode": 384,
+      "mtime_ns": 1796823404562724826,
+      "nlink": 1,
+      "size": 127761256
+    },
+    "total_local_read_bytes_including_prefix": 127761320,
+    "upstream_card_row_claim": 5000
+  },
+  "status": "COMPLETE_PINNED_SOURCE_STRUCTURAL_PROFILE_ONLY_NOT_SEMANTIC_QUALIFICATION",
+  "structure": {
+    "call_payload_shape": {
+      "arguments_missing": 0,
+      "arguments_nonobject": 5026,
+      "arguments_object": 16929,
+      "duplicate_tool_name_definitions": 0,
+      "json_value_invalid_or_nonjson": 0,
+      "json_value_valid": 21955,
+      "name_present": 21955,
+      "tool_names_ambiguous_in_available_schema": 0,
+      "tool_names_matching_available_schema": 21577,
+      "tool_names_not_matching_available_schema": 378,
+      "tool_names_without_available_schema": 0
+    },
+    "conversation_message_count_buckets": {
+      "2_4": 5,
+      "5_8": 79,
+      "9_plus": 4916
+    },
+    "domain_markers": {
+      "airline_system_marker": 1589,
+      "retail_system_marker": 3411
+    },
+    "duplicate_raw_row_count": 0,
+    "field_type_rows": {
+      "conversations:array": 5000,
+      "message_value:string": 92311,
+      "system:string": 5000,
+      "tools:string": 5000
+    },
+    "message_role_counts": {
+      "assistant": 24172,
+      "function_call": 21955,
+      "human": 24229,
+      "observation": 21955
+    },
+    "message_shape_issue_counts": {},
+    "no_raw_text_or_identifiers_emitted": true,
+    "rows_observed": 5000,
+    "system_prompt_shape": {
+      "fingerprint_rule": "SHA-256 of the decoded system string UTF-8 bytes; system text is never emitted",
+      "top_fingerprints": [
+        {
+          "rows": 3411,
+          "sha256": "02e6fc2415e8b137a60cb3b234aa09f92a708d0b3799f9faa00c076b225eda25"
+        },
+        {
+          "rows": 1589,
+          "sha256": "d485988cb3e676f456e68d20812f432ce2fcaebbe801c28eae7deb57927eea51"
+        }
+      ],
+      "unique_fingerprints": 2
+    },
+    "tool_call_and_result_shape": {
+      "assistant_turns": 24172,
+      "call_turns_missing_explicit_id": 21955,
+      "call_turns_with_explicit_id": 0,
+      "duplicate_explicit_id_occurrences": 0,
+      "explicit_id_matches": 0,
+      "explicit_id_unmatched_calls": 0,
+      "explicit_id_unmatched_observations": 0,
+      "function_call_turns": 21955,
+      "interpretation": "shape counts only; absent IDs are not reconstructed and sequence position is not claimed as call/result truth",
+      "observation_turns": 21955,
+      "observation_turns_missing_explicit_id": 21955,
+      "observation_turns_with_explicit_id": 0,
+      "rows_calls_and_observations_missing_id_on_one_or_more_turns": 4977,
+      "rows_calls_without_observations": 0,
+      "rows_observations_without_calls": 0,
+      "rows_with_calls": 4977,
+      "rows_with_calls_and_observations": 4977,
+      "rows_with_observations": 4977
+    },
+    "tool_schema_shape": {
+      "embedded_json_string_invalid_or_nonstandard": 0,
+      "embedded_json_string_valid": 5000,
+      "schema_array_rows": 5000,
+      "schema_object_rows": 0,
+      "schema_other_rows": 0,
+      "serialization_fingerprint_rule": "exact UTF-8 bytes for string-valued top-level tools; compact UTF-8 JSON preserving key order for array/object values",
+      "top_serialization_fingerprints": [
+        {
+          "rows": 2011,
+          "sha256": "c16101a157ff107039a90c09de39a9cc710aa28f9f3e4f91a51ff628c38f00d8"
+        },
+        {
+          "rows": 1589,
+          "sha256": "278082e50a3f5e24108d59b40ef265103bfe5a0b5996915e45b36e38ccb09dfa"
+        },
+        {
+          "rows": 1400,
+          "sha256": "62f286c3197290cac45e7ebf6bf8dc7c0588e0e4e7ca0b38e087809e266ef091"
+        }
+      ],
+      "unique_serialization_fingerprints": 3
+    },
+    "top_level_key_presence_rows": {
+      "conversations": 5000,
+      "domain": 0,
+      "system": 5000,
+      "tools": 5000
+    },
+    "unknown_role_turn_count": 0
+  },
+  "synthetic_selfcheck": {
+    "checks": {
+      "array_valid": true,
+      "duplicate_key": true,
+      "existing_duplicate_key": true,
+      "existing_invalid_utf8": true,
+      "existing_nonfinite": true,
+      "extra_root": true,
+      "nonfinite": true,
+      "prefix_array": true,
+      "prefix_bom": true,
+      "prefix_object": true,
+      "strict_invalid_utf8_rejected": true,
+      "trailing_comma": true
+    },
+    "result": "PASS_SYNTHETIC_ONLY",
+    "source_rows_read": 0
+  }
+}

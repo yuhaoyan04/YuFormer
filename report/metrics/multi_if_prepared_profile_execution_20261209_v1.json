@@ -1,0 +1,60 @@
+{
+  "children_rusage_maxrss_kib": 50648,
+  "elapsed_seconds": 2.128166077658534,
+  "limits": {
+    "cuda_visible_devices": "",
+    "max_concurrent_workers": 1,
+    "nice": 15,
+    "omp_threads": "1",
+    "timeout_seconds": 60,
+    "tree_rss_bytes": 134217728
+  },
+  "max_sampled_tree_rss_bytes": 64327680,
+  "outer_command": "nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B controller.py",
+  "profile_file": "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/profile.json",
+  "returncode": 0,
+  "rss_sample_count": 43,
+  "source_stats": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/eval/src/yuformer_eval/multi_if_generation_adapter.py": {
+      "bytes_after": 61288,
+      "bytes_before": 61288,
+      "mtime_ns_after": 1796824536460962400,
+      "mtime_ns_before": 1796824536460962400,
+      "sha256_after": "03bf041733412843597bea44a6de85111bc0b3d478bea54d9e005982c343a2e3",
+      "sha256_before": "03bf041733412843597bea44a6de85111bc0b3d478bea54d9e005982c343a2e3"
+    },
+    "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/controller.py": {
+      "bytes_after": 5647,
+      "bytes_before": 5647,
+      "mtime_ns_after": 1796824644598381220,
+      "mtime_ns_before": 1796824644598381220,
+      "sha256_after": "96b8b5ba2545b2a663e46f4bfb52094617d34ff7d915d311227489ebc94ffd0a",
+      "sha256_before": "96b8b5ba2545b2a663e46f4bfb52094617d34ff7d915d311227489ebc94ffd0a"
+    },
+    "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/profile_worker.py": {
+      "bytes_after": 6276,
+      "bytes_before": 6276,
+      "mtime_ns_after": 1796824617782959650,
+      "mtime_ns_before": 1796824617782959650,
+      "sha256_after": "f8772d0695466c93bf8b4a281b51a1aa09a54a0ed312a651a05fb9a0e1a72372",
+      "sha256_before": "f8772d0695466c93bf8b4a281b51a1aa09a54a0ed312a651a05fb9a0e1a72372"
+    }
+  },
+  "stages": [
+    {
+      "command": [
+        "/usr/bin/python",
+        "-B",
+        "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/profile_worker.py"
+      ],
+      "elapsed_seconds": 2.1259353049099445,
+      "index": 0,
+      "log": "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/profile-worker.log",
+      "pid": 1380994,
+      "proc_start_ticks": "1203440751",
+      "returncode": 0
+    }
+  ],
+  "started_at_epoch": 1796824652.496395,
+  "status": "COMPLETED"
+}

@@ -1,0 +1,92 @@
+{
+  "actual_offline_fixture_tests": 6,
+  "pid": 1381963,
+  "process_start_ticks": 1203466981,
+  "profile": "/opt/yuformer-build/apigen_mt5k_structure_profile_20261209_v1.json",
+  "profile_sha256": "656466e712a331fc9614de82d09f2cd83f2dd8fb79ea852c8dae880bd44d6e7b",
+  "returncode": 0,
+  "rss_bytes": 16486400,
+  "scope": "Final exact-source offline6 fixtures then one APIGen-MT pinned127761256-byte local structural stream, plus prior root64-byte prefix counted explicitly. No tool execution, normalization/train release, PT/GPU poll or environment changes.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/toolace_research.py": "49150faffbeb0cc6865913773df00b26363734d41b7fafff218b89d312fc26c1",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/ultraif_research.py": "84ba4dd5e3c4e20dee2f94cc2fd01ade92738662c9b223bbbec90b7e2cc964d2",
+    "/opt/yuformer-build/profile_salesforce_apigen_mt5k_structure_v1.py": "db26dba8f030c91daeed18097fe1c6fd9755e9fb1d42d707307e3013e05ef3b1",
+    "/opt/yuformer-build/test_profile_salesforce_apigen_mt5k_structure_v1.py": "de40892d4823639ffaaa1e8e6b5f8cc1bf192538b41bb8acbb180a2bc6c521b6"
+  },
+  "stages": {
+    "FINAL_CURRENT_SOURCE_OFFLINE_FIXTURES": {
+      "actual_returncode": 0,
+      "address_space_limit_bytes": 134217728,
+      "child": {
+        "pid": 1381981,
+        "process_start_ticks": 1203467001,
+        "rss_bytes": 12288,
+        "state": "R"
+      },
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "-B",
+        "/opt/yuformer-build/test_profile_salesforce_apigen_mt5k_structure_v1.py"
+      ],
+      "elapsed_seconds": 0.1227464061230421,
+      "lingering_owned_descendants": [],
+      "log": "/opt/yuformer-build/apigen-structure-profile-execution-20261209-v1/FINAL_CURRENT_SOURCE_OFFLINE_FIXTURES.log",
+      "log_sha256": "0ea2dc66ebed9e3253f1faf4d71ef318a98f9173856cdd4e77581d6666d5ab5f",
+      "memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 148183965696,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 53049851904,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 35869982720,
+        "under_oom": false,
+        "usage_bytes": 1914130014208,
+        "version": 1
+      },
+      "rss_tree_limit_bytes": 134217728,
+      "sampled_maximum_tree_rss_bytes": 12288,
+      "timeout_seconds": 60
+    },
+    "ONE_FULL_PINNED_LOCAL_STRUCTURE_STREAM": {
+      "actual_returncode": 0,
+      "address_space_limit_bytes": 134217728,
+      "child": {
+        "pid": 1381982,
+        "process_start_ticks": 1203467015,
+        "rss_bytes": 12288,
+        "state": "R"
+      },
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "-B",
+        "/opt/yuformer-build/profile_salesforce_apigen_mt5k_structure_v1.py",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer"
+      ],
+      "elapsed_seconds": 2.0858964677900076,
+      "lingering_owned_descendants": [],
+      "log": "/opt/yuformer-build/apigen-structure-profile-execution-20261209-v1/ONE_FULL_PINNED_LOCAL_STRUCTURE_STREAM.log",
+      "log_sha256": "423c22a69c9be63e3c665da4cd7d8ebb706045d4685300e255dcfcacd81dd1f5",
+      "memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 148183961600,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 53048172544,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 35868303360,
+        "under_oom": false,
+        "usage_bytes": 1914131693568,
+        "version": 1
+      },
+      "rss_tree_limit_bytes": 134217728,
+      "sampled_maximum_tree_rss_bytes": 23707648,
+      "timeout_seconds": 180
+    }
+  },
+  "started_at": "2026-12-09T14:01:54.985095+00:00",
+  "state": "R",
+  "status": "PASS_CURRENT_FIXTURES_AND_FULL_APIGEN_STRUCTURE_ONLY",
+  "updated_at": "2026-12-09T14:01:57.223507+00:00"
+}

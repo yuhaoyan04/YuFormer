@@ -2541,6 +2541,95 @@
       "symptom": "v5 wrapper在启动child前FileNotFoundError posttrain-cpu-tests-20261209-v50.json，未跑模型实验。",
       "title": "过宽attempt替换将历史baseline v40误改为v50",
       "validation": "v5_1实际启动并记录两rank全空更新反例；修复后v6及full479 actual0。v5无child不宣称一次模型测量。"
+    },
+    {
+      "action": "分离generation record与score seal，评分绑定normalized response SHA；store与PreparedRun拥有canonical副本并递归冻结，验证manifest/roster/seed/endpoint。",
+      "evidence": [
+        "report/metrics/multi_if_generation_adapter_cpu_20261209_v41.json",
+        "eval/docs/MULTI_IF_GENERATION_ADAPTER_CANDIDATE_20261209.md"
+      ],
+      "id": "P100",
+      "reusable_rule": "凡跨阶段交换结果，分别绑定输入、实际响应、执行者与评分身份；自洽重封不代表与原始run一致。",
+      "root_cause": "可重算哈希不能替代不可变拥有副本；响应、turn record与grader payload有不同的证明对象。",
+      "stage": "multi_if_generation_binding",
+      "status": "FIXED_CURRENT_REPO16_SYNTHETIC_NOT_OFFICIAL_GRADER_OR_MODEL",
+      "symptom": "候选审核发现评分未严格回绑定确切响应、生成与评分摘要混用，以及调用方可修改store binding后重封身份；均为候选接口边界，未发布能力分数。",
+      "title": "多轮评测的响应、评分和内存run身份绑定不完整",
+      "validation": "当前仓库源码03bf0417…a2e3，实际16/16合成控制exit0；旧7/11/12/14与本次重叠不相加。真实renderer/tokenizer/grader/模型与多进程故障资格仍OPEN。"
+    },
+    {
+      "action": "保留generic严格验证入口，增加一次拥有并冻结manifest/binding的PreparedRun，逐case检查局部shape/hash/seed；两入口记录和评分要求一致。",
+      "evidence": [
+        "report/metrics/multi_if_prepared_validation_profile_20261209_v1.json",
+        "report/metrics/multi_if_prepared_profile_execution_20261209_v1.json"
+      ],
+      "id": "P101",
+      "reusable_rule": "优化验证路径时必须保持身份和mutation拒绝语义；用完整规模metadata测量，区分实测与外推、元数据与模型吞吐。",
+      "root_cause": "把完整run的身份验证放入每条case路径，未区分一次初始化与局部输入检查。",
+      "stage": "evaluation_manifest_validation_cost",
+      "status": "PREPARED_RUN_SYNTHETIC_METADATA_MEASURED_NO_GENERATION_SPEED_CLAIM",
+      "symptom": "原generic run_case每次验证完整manifest；对4501个case重复时校验工作随总case数平方增长。",
+      "title": "逐case全量验证manifest造成二次复杂度",
+      "validation": "当前源码合成profile：prepare0.262259s、实际4501局部检查总0.022007s；full-validation8次中位0.168700s，N倍759.32s仅外推。没有模型/真实数据/生成/评分/逐条文件写入。"
+    },
+    {
+      "action": "不改活跃环境，改用stdlib HTTPS；重定向到不同origin时移除Authorization，不记录token或签名URL。固定revision/LFS SHA后只下载一次目标资产。",
+      "evidence": [
+        "report/metrics/apigen_mt5k_acquisition_execution_20261209_v1.json"
+      ],
+      "id": "P102",
+      "reusable_rule": "区分本地依赖异常、传输失败与HTTP授权拒绝；认证只给原origin，signed URL与凭据不进日志。",
+      "root_cause": "代理配置触发未安装的可选客户端依赖，网络请求尚未发生。",
+      "stage": "hf_metadata_http_client",
+      "status": "STDLIB_FALLBACK_VERIFIED_PINNED_APIGEN_DOWNLOAD_XLAM_ACCESS_STILL_PENDING",
+      "symptom": "HFHub metadata helper因httpx SOCKS路径缺socksio在发请求前ImportError；该失败不是401或403。另一个xLAM实际HEAD才返回403。",
+      "title": "SOCKS可选依赖缺失被误当成数据访问问题的风险",
+      "validation": "最终下载器5项离线fixtures与实际127761256B资产下载均exit0，源SHA与LFS相等。xLAM条件需用户本人处理，未伪称可访问。"
+    },
+    {
+      "action": "保留原false，追加明确字段对账；完整后续结构流独立核源bytes/SHA和前后稳定stat，未为修解释额外重读payload。",
+      "evidence": [
+        "report/metrics/apigen_prefix_stat_interpretation_20261209_v1.json",
+        "report/metrics/apigen_mt5k_structure_profile_20261209_v1.json"
+      ],
+      "id": "P103",
+      "reusable_rule": "明确定义输入身份字段并保存原判定；不要把读引起的atime改变宣称内容损坏，也不静默重写失败回执。",
+      "root_cause": "把读操作可能更新的atime与dev/inode/size/mtime/ctime等content身份字段混为一谈。",
+      "stage": "source_read_identity",
+      "status": "ORIGINAL_FALSE_RETAINED_CONTENT_IDENTITY_FIELDS_MATCHED",
+      "symptom": "64-byte prefix probe的whole-stat equality为false；源content相关身份字段均与下载记录一致。",
+      "title": "读取atime变化使整份stat相等判断误报",
+      "validation": "followup的dev/inode/size/mtime/ctime/mode/nlink匹配；完整127761256B结构流源SHA匹配，已知含prefix累计127761320B。"
+    },
+    {
+      "action": "将预留检查置于状态变化前，新增边界及拒绝前后状态相等控制；v3.2另冻结source/test/runner/plan。v3.1旧字节为事后反向重建且与原记录SHA匹配，明确不称预运行快照。",
+      "evidence": [
+        "report/metrics/rl_bounded_protocol_manifest_20261209_v3_2.json",
+        "report/metrics/rl_bounded_protocol_serial_cpu_20261209_v3_2.json"
+      ],
+      "id": "P104",
+      "reusable_rule": "拒绝路径也必须先预留全部有限资源；测试后改源码即失去原资格，保留真实失败与快照时间，不事后伪造。",
+      "root_cause": "状态迁移与拒绝路径未统一核算有限事件预算；源码身份冻结不完整。",
+      "stage": "bounded_group_protocol_research",
+      "status": "FINAL19_FROZEN_SERIAL_ONLY_HISTORY_RETAINED",
+      "symptom": "研究状态机v3实际15通过1失败，事件ticket重复预留；v3.1实际17通过后又改_emit顺序，旧PASS不再覆盖当时新源码。",
+      "title": "有限协议事件预留算错及通过后源码变化导致资格失效",
+      "validation": "最终19/19、actual exit0，128MiBAS/CPU60s；仅标准库串行内存模型，不是并发、持久化、GPU KV/权重回滚或async吞吐。"
+    },
+    {
+      "action": "真实新源profile使用严格钩子；ToolACE最小strict parser补丁在隔离目录准备，需独立fixture与另批实际原源兼容证明，不修改旧v2回执。",
+      "evidence": [
+        "report/metrics/apigen_mt5k_structure_profile_20261209_v1.json",
+        "sft/docs/APIGEN_MT_SOURCE_REVIEW_20261209.md"
+      ],
+      "id": "P105",
+      "reusable_rule": "资产完整性与行级review分层：重复键/非有限数须fail-fast，不能被ValueError适配兜底吞掉；常量与浮点溢出分别覆盖。",
+      "root_cause": "JSONDecoder默认覆盖重复键，并接受NaN/Infinity；浮点1e999还可能溢出为inf，parse_constant本身覆盖不全。",
+      "stage": "toolace_research_asset_integrity",
+      "status": "STATIC_GAP_CONFIRMED_ISOLATED_FIX_PENDING_EXECUTION_NO_RAW_CORRUPTION_CLAIM",
+      "symptom": "适配器静态复核确认default JSONDecoder没有duplicate-key/nonfinite拒绝；这不证明冻结真实raw存在这些值。",
+      "title": "ToolACE标准JSONDecoder接受重复键与非有限数",
+      "validation": "APIGen完整结构扫描严格拒绝相关形态，6项offline fixtures已实际通过；ToolACE修复尚不能凭编译宣布PASS，原11300review继续隔离。"
     }
   ],
   "schema_version": 1

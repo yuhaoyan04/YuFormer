@@ -1,0 +1,91 @@
+{
+  "actual_offline_fixture_tests": 5,
+  "pid": 1375131,
+  "process_start_ticks": 1203304826,
+  "receipt": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/raw/posttrain_research_20261209/raw/salesforce_apigen_mt5k/abc4a517d67c541f85f6470cbd8fd3186b36830e/attempts/20261209-v1/apigen-mt_5k.json.receipt.json",
+  "receipt_sha256": "b373d00e73fed40db0b5e68e49aae6a18b06de52cfb00fa566afd0c0ed8acfed",
+  "returncode": 0,
+  "rss_bytes": 16470016,
+  "scope": "Final exact-source offline fixtures then one APIGen-MT pinned127761256-byte download. No tool execution, normalization/train release, PT/GPU poll or environment changes.",
+  "source_pins": {
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/configs/posttrain_cpu_pipeline_v2.json": "93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/scripts/orchestrate_posttrain_cpu_pipeline.py": "a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "/opt/yuformer-build/acquire_salesforce_apigen_mt5k_v2.py": "f1f904a8beaa33bf7de4d101b6a6d5a634aea72086fff74f8e470ce026bc4488",
+    "/opt/yuformer-build/test_acquire_salesforce_apigen_mt5k_v2.py": "dc1ab6c302c481bda71d058be839b4891b2d8640984a1d27d33b58ae6fc76c8c"
+  },
+  "stages": {
+    "FINAL_CURRENT_SOURCE_OFFLINE_FIXTURES": {
+      "actual_returncode": 0,
+      "address_space_limit_bytes": 134217728,
+      "child": {
+        "pid": 1375149,
+        "process_start_ticks": 1203304839,
+        "rss_bytes": 12288,
+        "state": "R"
+      },
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "-B",
+        "/opt/yuformer-build/test_acquire_salesforce_apigen_mt5k_v2.py"
+      ],
+      "elapsed_seconds": 0.11983256973326206,
+      "lingering_owned_descendants": [],
+      "log": "/opt/yuformer-build/apigen-acquisition-execution-20261209-v1/FINAL_CURRENT_SOURCE_OFFLINE_FIXTURES.log",
+      "log_sha256": "29d4bb28785103dadc872ea10c6e87bb365bed34aedce817c547e5cd003382e5",
+      "memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 148513288192,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 53449801728,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 36269932544,
+        "under_oom": false,
+        "usage_bytes": 1913730064384,
+        "version": 1
+      },
+      "rss_tree_limit_bytes": 134217728,
+      "sampled_maximum_tree_rss_bytes": 12288,
+      "timeout_seconds": 60
+    },
+    "ONE_PINNED_PAYLOAD_STREAM": {
+      "actual_returncode": 0,
+      "address_space_limit_bytes": 134217728,
+      "child": {
+        "pid": 1375150,
+        "process_start_ticks": 1203304853,
+        "rss_bytes": 12288,
+        "state": "R"
+      },
+      "command": [
+        "/opt/yuformer-torchtitan/bin/python",
+        "-B",
+        "/opt/yuformer-build/acquire_salesforce_apigen_mt5k_v2.py",
+        "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer",
+        "20261209-v1"
+      ],
+      "elapsed_seconds": 118.99874987639487,
+      "lingering_owned_descendants": [],
+      "log": "/opt/yuformer-build/apigen-acquisition-execution-20261209-v1/ONE_PINNED_PAYLOAD_STREAM.log",
+      "log_sha256": "b0f63988799c55cd8b6453cdcf2b644310233c507d4e913c6534eefd713da38f",
+      "memory_admission": {
+        "admitted": true,
+        "clean_inactive_file_bytes": 148521615360,
+        "conservative_reclaim_credit_bytes": 17179869184,
+        "effective_headroom_bytes": 53441343488,
+        "limit_bytes": 1949999996928,
+        "raw_headroom_bytes": 36261474304,
+        "under_oom": false,
+        "usage_bytes": 1913738522624,
+        "version": 1
+      },
+      "rss_tree_limit_bytes": 134217728,
+      "sampled_maximum_tree_rss_bytes": 37666816,
+      "timeout_seconds": 600
+    }
+  },
+  "started_at": "2026-12-09T13:34:53.370229+00:00",
+  "state": "R",
+  "status": "PASS_CURRENT_FIXTURES_AND_VERIFIED_APIGEN_DOWNLOAD_REVIEW_ONLY",
+  "updated_at": "2026-12-09T13:36:52.525454+00:00"
+}

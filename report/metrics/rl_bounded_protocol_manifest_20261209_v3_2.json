@@ -1,0 +1,46 @@
+{
+  "attempt": "bounded_group_protocol_candidate_v3_2",
+  "status": "19 standard-library tests passed under one authorized bounded worker",
+  "actual_run": {
+    "pid": 1375485,
+    "exit_code": 0,
+    "tests_run": 19,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 0.05212087742984295,
+    "ru_maxrss_kib_linux": 18748,
+    "rlimit_as_bytes": 134217728,
+    "rlimit_cpu_seconds": 60,
+    "cuda_visible_devices": "",
+    "omp_num_threads": "1",
+    "command": "set -o pipefail; nice -n 15 timeout 60s prlimit --as=134217728 --cpu=60 -- env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 run_tests.py 2>&1 | tee test-v3_2-final.log"
+  },
+  "sha256": {
+    "bounded_group_protocol.py": "f69ef72ffda62796a3cb83a98ea2cb084a78c998eaa73aca9affac340e9e2ddc",
+    "test_bounded_group_protocol.py": "f211e8242858633f56d9a3239cfd1130b3b08228c56f59f7b5f35de92f235c90",
+    "run_tests.py": "6aef71211c64339bfcb6211ddf66bd9dda003d0f7b3f6c1e48f3a5c2bba4555a",
+    "V3_2_TEST_PLAN.json": "b9db68dd42b202780b628265167bd1aad8f1e809adc7c37995f69f599dad3d49",
+    "test-v3_2-final.log": "b8b56dad5d0f357a30b6446c0bb17704cba94f4b3b05cf0b687dcd148e47496e",
+    "test-receipt.json": "cfabb43ddb8571502c1aee8017f55687c60b1b296fe9308158fed6741bafd64a",
+    "README.md": "bb43af19c03c8db79d4d65280d3ec60052a38cd2b51199a4c2530a1170e59d93"
+  },
+  "post_run_check": "Source, test, runner and pre-run plan SHA256 matched their frozen pre-run values.",
+  "historical_v3_1_actual": {
+    "source_sha256": "98871fb65c70cc293a0a8faf7cf3ef918f6e8d0b5418b0ff12e1861297bb9852",
+    "test_sha256": "62d814bca03b040240733780de3b66ba67b71c47b9448735b9024d544129ecce",
+    "log_sha256": "b86fd27762ab078859e84e0ad068144b7737bf972c2096812ce87513190f226a",
+    "receipt_sha256": "60ea8fc59399b55a688f79059c26e13d97c63fe4da73c27b99b0fca755491d82",
+    "reconstruction_note": "Reconstructed after the fact by reversing only the subsequently documented _emit reorder and removal of the subsequently added test; reconstructed code/test bytes match run-time-recorded hashes exactly. Not a pre-run byte snapshot."
+  },
+  "previous_failure_preserved": {
+    "source_sha256": "5c888824f30a2443911de9828b56385fa86603d286322dcef5e154709a95f6da",
+    "test_sha256": "e077f0c8b3a04a37159ffe07d73cb1136144bbc23a829bf5a4d441efe2ff8671",
+    "log_sha256": "43b9e0f4b19201c231df5c43fd8642e12405f657bfd5ee1e08c36e697fed6ba5",
+    "receipt_sha256": "1a137e795e21a895f0580de0fd6378910a38401a114b899564c438d6880415bd"
+  },
+  "scope_limits": [
+    "In-memory deterministic state model only; not connected to current RL production code.",
+    "Rollback ACK is a protocol assertion and does not prove worker GPU weight/KV restoration.",
+    "No durability, crash recovery, concurrent worker, GPU, model, throughput, or capability qualification."
+  ]
+}

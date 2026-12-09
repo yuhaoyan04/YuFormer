@@ -1,0 +1,168 @@
+{
+  "base_snapshot": {
+    "path": "report/metrics/posttrain_parallel_integration_20261209_v41.json",
+    "sha256": "c82bfbe064004d930ad0d9985e0248be0d4dcec89548c8492b67f48e485ba301"
+  },
+  "bundle_type": "component_status_snapshot",
+  "checked_at": "2026-12-09T14:39:49.769613+00:00",
+  "core_cpu_suite": {
+    "checked_at": "2026-12-09T12:49:49.630505+00:00",
+    "current_source_identity_rechecked": true,
+    "included_subtests": 7,
+    "new_runtime_in_v42": false,
+    "passed": 479,
+    "path": "data/posttrain/qualifications/posttrain-cpu-tests-20261209-v41.json",
+    "sha256": "ae485fe6f06cb9aaf11da4e391a946586f3a4ac3c026734561b60f4b4597edd9"
+  },
+  "limits": [
+    "APIGen source-use, tau-bench contamination, semantic review and target-mask policy remain OPEN.",
+    "Eval16 uses synthetic callbacks; official grader and real model are not qualified.",
+    "Protocol19 is serial/in-memory; no durable async engine or GPU claim.",
+    "V39 RL and V37 data retain original runtime dates and component-specific source scope.",
+    "Full PT/context/capability/resource handoff precedes any GPU posttraining."
+  ],
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 149784506368,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 47320776704,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 30140907520,
+    "under_oom": false,
+    "usage_bytes": 1919859089408,
+    "version": 1
+  },
+  "new_component_evidence": {
+    "apigen_acquisition": {
+      "bytes": 4228,
+      "origin": "/opt/yuformer-build/apigen-acquisition-execution-20261209-v1/controller_status.json",
+      "path": "report/metrics/apigen_mt5k_acquisition_execution_20261209_v1.json",
+      "sha256": "7e18b0817688c544e91b3c024528159bfe741d8acb0378c924d3cfb722e7d4e6"
+    },
+    "apigen_stat_followup": {
+      "bytes": 617,
+      "origin": "/opt/yuformer-build/apigen_prefix_stat_interpretation_20261209_v1.json",
+      "path": "report/metrics/apigen_prefix_stat_interpretation_20261209_v1.json",
+      "sha256": "b9bf8084065548011cf5d452e0a003c497ac55f37d844d52c68538258a2e5e9c"
+    },
+    "apigen_structure": {
+      "bytes": 8921,
+      "origin": "/opt/yuformer-build/apigen_mt5k_structure_profile_20261209_v1.json",
+      "path": "report/metrics/apigen_mt5k_structure_profile_20261209_v1.json",
+      "sha256": "656466e712a331fc9614de82d09f2cd83f2dd8fb79ea852c8dae880bd44d6e7b"
+    },
+    "apigen_structure_execution": {
+      "bytes": 4542,
+      "origin": "/opt/yuformer-build/apigen-structure-profile-execution-20261209-v1/controller_status.json",
+      "path": "report/metrics/apigen_mt5k_structure_execution_20261209_v1.json",
+      "sha256": "ee9e4b6fb9d21850585d1406648cac9f7d86bf55e444b0f24c8a6ee903d6ed9d"
+    },
+    "bounded_protocol_cpu": {
+      "bytes": 280,
+      "origin": "/opt/yuformer-build/bounded_group_protocol_candidate_v3_2/test-receipt.json",
+      "path": "report/metrics/rl_bounded_protocol_serial_cpu_20261209_v3_2.json",
+      "sha256": "cfabb43ddb8571502c1aee8017f55687c60b1b296fe9308158fed6741bafd64a"
+    },
+    "bounded_protocol_manifest": {
+      "bytes": 2841,
+      "origin": "/opt/yuformer-build/bounded_group_protocol_candidate_v3_2/V3_2_FINAL_MANIFEST.json",
+      "path": "report/metrics/rl_bounded_protocol_manifest_20261209_v3_2.json",
+      "sha256": "4990d1a4d0d85e2d14020b4724fe0917e43fe83ea3323281d6438eb64a633cef"
+    },
+    "eval_adapter": {
+      "bytes": 1794,
+      "origin": "/opt/yuformer-build/repo-multi-if-adapter-20261209-v3/qualification.json",
+      "path": "report/metrics/multi_if_generation_adapter_cpu_20261209_v41.json",
+      "sha256": "9392746d0f4631ac8810453eec40d8e7ebe09cdcf9f9bcef56a6e3c9fdf1ca55"
+    },
+    "eval_profile": {
+      "path": "report/metrics/multi_if_prepared_validation_profile_20261209_v1.json",
+      "sha256": "94382a7a9757a8cf4d0f32e8e83a861af8bca54e892d0491f30ab17dd80547f3"
+    },
+    "eval_profile_execution": {
+      "bytes": 2439,
+      "origin": "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/status.json",
+      "path": "report/metrics/multi_if_prepared_profile_execution_20261209_v1.json",
+      "sha256": "2903b0ed87cee1bcd440152280d74d41c76265ec7d07868b7bc3cfeee063ad97"
+    }
+  },
+  "new_pt_observation": false,
+  "no_additive_test_total": true,
+  "producer": {
+    "path": "/opt/yuformer-build/prepare_posttrain_component_v42.py",
+    "sha256": "ca9323569865102970cbf7491113710f2951dd142d305014b7d7bab470c9e383"
+  },
+  "production_rl_started": false,
+  "production_sft_started": false,
+  "raw_payload_uploaded": false,
+  "schema_version": 4,
+  "source_snapshots": [
+    {
+      "origin": "/opt/yuformer-build/acquire_salesforce_apigen_mt5k_v2.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/apigen_acquire_v2.source.json",
+      "payload_sha256": "f1f904a8beaa33bf7de4d101b6a6d5a634aea72086fff74f8e470ce026bc4488",
+      "sha256": "2e1194b515b24baafb7d7a95c7b423c990dd0b545da975347b03270fe1d34979"
+    },
+    {
+      "origin": "/opt/yuformer-build/test_acquire_salesforce_apigen_mt5k_v2.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/test_apigen_acquire_v2.source.json",
+      "payload_sha256": "dc1ab6c302c481bda71d058be839b4891b2d8640984a1d27d33b58ae6fc76c8c",
+      "sha256": "e95f501b382a98fe0094aff770506193bda97be5a1b6c239a6eb658b73545fc1"
+    },
+    {
+      "origin": "/opt/yuformer-build/profile_salesforce_apigen_mt5k_structure_v1.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/apigen_structure_v1.source.json",
+      "payload_sha256": "db26dba8f030c91daeed18097fe1c6fd9755e9fb1d42d707307e3013e05ef3b1",
+      "sha256": "1b3fdcbd0ab411b17394166b0dee04a7c56b65aab53d5c012e2aa16b9c44a44d"
+    },
+    {
+      "origin": "/opt/yuformer-build/test_profile_salesforce_apigen_mt5k_structure_v1.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/test_apigen_structure_v1.source.json",
+      "payload_sha256": "de40892d4823639ffaaa1e8e6b5f8cc1bf192538b41bb8acbb180a2bc6c521b6",
+      "sha256": "f885fe278eb66461b8cd6963d483376018c319d575b356cc7632c923ff69d578"
+    },
+    {
+      "origin": "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/profile_worker.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/multi_if_profile_worker_v1.source.json",
+      "payload_sha256": "f8772d0695466c93bf8b4a281b51a1aa09a54a0ed312a651a05fb9a0e1a72372",
+      "sha256": "40a41ef590579761f7c93cde54c6ecdca0351f67d35395eb32a2ec02705732fd"
+    },
+    {
+      "origin": "/opt/yuformer-build/multi_if_prepared_profile_repo_source_20261209_v1/controller.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/multi_if_profile_controller_v1.source.json",
+      "payload_sha256": "96b8b5ba2545b2a663e46f4bfb52094617d34ff7d915d311227489ebc94ffd0a",
+      "sha256": "cb22c324d5e83b231c920b75b382e7b121c9bb31dde1cce8f810e1ee5a99f9f6"
+    },
+    {
+      "origin": "/opt/yuformer-build/bounded_group_protocol_candidate_v3_2/bounded_group_protocol.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/bounded_group_protocol_v3_2.source.json",
+      "payload_sha256": "f69ef72ffda62796a3cb83a98ea2cb084a78c998eaa73aca9affac340e9e2ddc",
+      "sha256": "c27979af05eb461a75d66a1c33d41d91ab18d7def1e66b9f57345638000616df"
+    },
+    {
+      "origin": "/opt/yuformer-build/bounded_group_protocol_candidate_v3_2/test_bounded_group_protocol.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/test_bounded_group_protocol_v3_2.source.json",
+      "payload_sha256": "f211e8242858633f56d9a3239cfd1130b3b08228c56f59f7b5f35de92f235c90",
+      "sha256": "a9d46121d6e12590228b34f836eea81295bd94213dc13b43f184ad8907940de9"
+    },
+    {
+      "origin": "/opt/yuformer-build/bounded_group_protocol_candidate_v3_2/run_tests.py",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/run_bounded_group_protocol_v3_2.source.json",
+      "payload_sha256": "6aef71211c64339bfcb6211ddf66bd9dda003d0f7b3f6c1e48f3a5c2bba4555a",
+      "sha256": "038b0065eb3fbcdbe5c94ec2cdf7aae56bad295326b77a9fe6574c6b384a46f0"
+    },
+    {
+      "origin": "/opt/yuformer-build/ONLINE_DURABILITY_MEMORY_AUDIT_20261209.md",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/online_durability_memory_static_audit.source.json",
+      "payload_sha256": "44dedb2d4fefb88845fe61977d921f7f17ebc160b6a0307970677e9be82fd737",
+      "sha256": "e3e651551f19bc136919895d2b9be174aca9b8b293415fd6c899b66205b01ec4"
+    },
+    {
+      "origin": "/opt/yuformer-build/Salesforce_AGENTIC_DATA_SOURCE_RESEARCH_20261209_v1.md",
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/salesforce_source_research_v1.source.json",
+      "payload_sha256": "51bd41444622b1b11f8d84282d9d54f33bdf4275d964855c3efc44953691dc29",
+      "sha256": "49091021aeb3d737977618d136d801d86262c7aad140966f82545b1cf9a53cbe"
+    }
+  ],
+  "status": "CURRENT_CORE479_RETAINED_WITH_EVAL16_AND_ISOLATED_DATA_PROTOCOL_RESEARCH_NOT_RELEASE"
+}

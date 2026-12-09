@@ -1,0 +1,96 @@
+{
+  "actual_evidence": {
+    "controller": {
+      "origin": "/opt/yuformer-build/native_distributed_update_v2_2_cpu_attempt_v2/controller_status.json",
+      "path": "report/metrics/rl_native_distributed_update_execution_20261209_v2_2.json",
+      "sha256": "6a6b936dab1f785242fc26cb454cc4eb06cf18177687d7d32416f06db91b8352"
+    },
+    "manifest": {
+      "origin": "/opt/yuformer-build/native_distributed_update_v2_2_cpu_attempt_v2/frozen_manifest.json",
+      "path": "report/metrics/rl_native_distributed_update_manifest_20261209_v2_2.json",
+      "sha256": "6be2db7581478a95f4237b33544e07f914b09d4512ec9d3d183d9dab693dcacc"
+    },
+    "result": {
+      "origin": "/opt/yuformer-build/native_distributed_update_v2_2_cpu_attempt_v2/run-v2/result.json",
+      "path": "report/metrics/rl_native_distributed_update_cpu_20261209_v2_2.json",
+      "sha256": "421ed76a9d8ae1db1ba1ff02efc6fb0f9dadfbb8f7852cecb6c5edc1a2380fd2"
+    }
+  },
+  "baseline_core": 479,
+  "checked_at": "2026-12-09T14:46:57.165479+00:00",
+  "producer": {
+    "path": "/opt/yuformer-build/bind_native_distributed_update_v42.py",
+    "sha256": "fe690143b6851085f1ca6be8a50df0152b5939497ff7546cf15429653c776e47"
+  },
+  "production_repo_rl_source_changed": false,
+  "schema_version": 1,
+  "scope": "Mean and SUM CPU DDP preclip/Adam/scheduler parity plus collective input/contract/objective refusals. External supervisor abort/restore required for failed forward actor; not FSDP/NCCL/GPU/checkpoint/async engine qualification.",
+  "source_snapshots": [
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_REVIEW_PLAN.md.source.json",
+      "payload_sha256": "5686fc792b80bf9813391554862194ef6a78b76ad5a7ab8feab1a69efdfdff16",
+      "sha256": "26a9d157eb13b231a11aa9172ac7758ef4f957323885a599e838cf2b27318b5f"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_actor_forward_candidate.py.source.json",
+      "payload_sha256": "dec6cb1ce09c5336dfcdb2b99236b6c16472ab2770b6dfc19257b7ca8a753c88",
+      "sha256": "4973c095a22ecd9931666afc7747bd4c74a04d8812c95051555f14d059be10a6"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_actor_input_validation.py.source.json",
+      "payload_sha256": "e21e9805ee5eed52ae7b210639cbec4f23a2e083f72e487d66c91199461040f9",
+      "sha256": "624956f6c6b2cdcdd62aa6e0711512aec190420d8cebcaa79ed75815c39b6dba"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_candidate.patch.source.json",
+      "payload_sha256": "fa55230954b16fe5a290b286ec7ce50ecc4221123c3d97e1bff400330c2e3980",
+      "sha256": "bfa595a4e21ccc5f3079afc661adf80ee5137f8f55ce11dc2ba2889b6041270d"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_native_distributed_update.py.source.json",
+      "payload_sha256": "5e28e89110f23d7f20a3c68330fffb8a742444ad6815d082d0bb6d9d1594bdcb",
+      "sha256": "1f55a8217f2e33a77b264f3fe2969ef8ef3d502570fde46a9d9d6c21c576d6eb"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_overlay__yuformer_rl_ext____init__.py.source.json",
+      "payload_sha256": "9709bf4c387317158333fe84eb24d918b32132f089c8ad6356a58173dada6b73",
+      "sha256": "ef97ed8fdf2dfd855d0ebabebc2c7f1040c33c10baf9a4e699295ed8dd6affa9"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_overlay__yuformer_rl_ext__actor.py.source.json",
+      "payload_sha256": "69fd55aad9c61abc0c5796110c27792e849e257750fa80181ebfc56b009e37df",
+      "sha256": "d9dc22639bcf8a87295f14c44487833f676e85b5ea1c4ca9ab5a8b96a440b2f5"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_overlay__yuformer_rl_ext__actor_input_validation.py.source.json",
+      "payload_sha256": "e21e9805ee5eed52ae7b210639cbec4f23a2e083f72e487d66c91199461040f9",
+      "sha256": "34bd9ba3f140dcec61950d4c73175c63a7bd2be447c14e32797d56c24b50e5d0"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_tiny_model_config.yaml.source.json",
+      "payload_sha256": "416bee8c797eb44f50fe6aa0a5a80b4dba68073d3aff41cb8812e60c008e68f5",
+      "sha256": "4290df7c09454e31b983772ba89dd2c63ade991ff28333e816b87834890bb66e"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_v2_2_two_rank_update_worker.py.source.json",
+      "payload_sha256": "16169dc4708c22c5ed3f14f42ccd11c8ff77e9f1c80f6080069d1fe14566c195",
+      "sha256": "d641ff1af5030aa4f7b4d3c5ff779864e59cd887ca0f79fd7e221db4439b719a"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_controller_v2.source.json",
+      "payload_sha256": "db67d5b9ce32e1f692645535c2c6a5c84795f33a38c1c4c967d520f7a6033c24",
+      "sha256": "e3acb975c6a70a40cca2e13679b555788bddcce96cabfd8f1740cdb186fdd987"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/rl_update_rank_exit.source.json",
+      "payload_sha256": "03b38816fc18fa11564a88ca07818ba039ef18b7c1a4ca5f0a84943d85d306f8",
+      "sha256": "9a2a0d793311d31ce1fc125fc1548186856a887d08b76244d7154da5b4fd195b"
+    },
+    {
+      "path": "ops/posttrain_snapshots/20261209_agentic_preparation_v42/prepare_component_v42.source.json",
+      "payload_sha256": "ca9323569865102970cbf7491113710f2951dd142d305014b7d7bab470c9e383",
+      "sha256": "42727448ea956b9c70f7ce68035dde175be3dfaa15859b690145ca7c40d7d2ff"
+    }
+  ],
+  "status": "ACTUAL_TINY_CPU_DDP_UPDATE_PARITY_AND_COLLECTIVE_REFUSALS_NOT_PRODUCTION_INTEGRATION"
+}

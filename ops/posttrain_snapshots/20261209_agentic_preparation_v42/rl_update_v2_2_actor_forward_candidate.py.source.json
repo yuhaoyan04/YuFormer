@@ -1,0 +1,8 @@
+{
+  "origin": "/opt/yuformer-build/native_distributed_update_candidate_v2_2/actor_forward_candidate.py",
+  "payload_bytes": 1059,
+  "payload_sha256": "dec6cb1ce09c5336dfcdb2b99236b6c16472ab2770b6dfc19257b7ca8a753c88",
+  "representation": "lossless_utf8_source_snapshot_not_runtime_module",
+  "schema_version": 1,
+  "source_utf8": "\"\"\"Print the proposed, minimal forward-validator edit for actor.py.\"\"\"\nfrom pathlib import Path\n\nsource_path = Path('/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/rl/backends/torchtitan/yuformer_rl_ext/actor.py')\nsource = source_path.read_text()\nstart = source.index('        if input_ids.ndim != 2 or not input_ids.numel() or input_ids.dtype != torch.long:')\nend = source.index('        hidden = super().forward(input_ids, attention_mask=attention_mask).flatten(0, 1)', start)\nreplacement = '''        validate_actor_inputs(input_ids, next_token_ids=next_token_ids,\n                              response_mask=response_mask, attention_mask=attention_mask,\n                              vocab_size=self.model_config.vocab_size)\n'''\nupdated = source[:start] + replacement + source[end:]\nupdated = updated.replace('from yuformer_rl.objectives import clipped_policy_loss',\n                          'from yuformer_rl.objectives import clipped_policy_loss\\nfrom yuformer_rl_ext.actor_input_validation import validate_actor_inputs')\nprint(updated)\n"
+}

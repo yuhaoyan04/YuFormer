@@ -1,0 +1,8 @@
+{
+  "origin": "/opt/yuformer-build/bounded_group_protocol_candidate_v3_2/run_tests.py",
+  "payload_bytes": 1274,
+  "payload_sha256": "6aef71211c64339bfcb6211ddf66bd9dda003d0f7b3f6c1e48f3a5c2bba4555a",
+  "representation": "lossless_utf8_source_snapshot_not_runtime_module",
+  "schema_version": 1,
+  "source_utf8": "import json\nimport os\nimport resource\nimport sys\nimport time\nimport unittest\n\nstart = time.monotonic()\nlimit = 128 * 1024 * 1024\nresource.setrlimit(resource.RLIMIT_AS, (limit, limit))\nresource.setrlimit(resource.RLIMIT_CPU, (60, 60))\nos.environ[\"CUDA_VISIBLE_DEVICES\"] = \"\"\nos.environ[\"OMP_NUM_THREADS\"] = \"1\"\nos.environ[\"MKL_NUM_THREADS\"] = \"1\"\nos.environ[\"OPENBLAS_NUM_THREADS\"] = \"1\"\nsuite = unittest.defaultTestLoader.discover(\".\", pattern=\"test_bounded_group_protocol.py\")\nresult = unittest.TextTestRunner(verbosity=2).run(suite)\nusage = resource.getrusage(resource.RUSAGE_SELF)\nreceipt = {\n    \"pid\": os.getpid(),\n    \"exit_code\": 0 if result.wasSuccessful() else 1,\n    \"tests_run\": result.testsRun,\n    \"failures\": len(result.failures),\n    \"errors\": len(result.errors),\n    \"elapsed_seconds\": time.monotonic() - start,\n    \"rlimit_as_bytes\": limit,\n    \"rlimit_cpu_seconds\": 60,\n    \"ru_maxrss_kib_linux\": usage.ru_maxrss,\n    \"cuda_visible_devices\": os.environ[\"CUDA_VISIBLE_DEVICES\"],\n    \"omp_num_threads\": os.environ[\"OMP_NUM_THREADS\"],\n}\nwith open(\"test-receipt.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(receipt, f, sort_keys=True, indent=2)\n    f.write(\"\\n\")\nprint(\"TEST_RECEIPT=\" + json.dumps(receipt, sort_keys=True))\nsys.exit(receipt[\"exit_code\"])\n"
+}

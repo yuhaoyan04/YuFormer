@@ -142,3 +142,10 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 监督目标预算相同不保证输入计算量、optimizer更新数或长阶段更新粒度相同。由实际pack数和每阶段global batch推导更新数后，再冻结warmup/decay及课程阶段；128 packs/update下50M长目标可能只有16次更新，80/20目标比例不能当作80/20更新比例。几何改变时复查dummy padding与全局零目标更新，不以旧对齐资产签发新运行门禁。
 
 实际pack数整除global batch仍可能在缩小batch后留下整次纯padding更新，产生全局零目标分母；前置要求dummy尾部小于一个实际更新，不静默跳step。短阶段LR要明确最后一次真实optimizer更新与stock virtual末步的区别，并在恢复时验证策略身份/实际group LR。禁止用当前CPU端点与同步恢复通过替代GPU/FSDP2/异步或模型能力。见[SFT启动与LR](../../sft/docs/UPDATE_GEOMETRY_AND_LR_20261207.md)。
+
+
+多轮生成评测需要同时绑定run、实际生成前文、exact response与独立grader结果。哈希可以重算，先拥有canonical副本再冻结，不能让调用方可变对象改变磁盘已写身份。一次run验证与逐case检查分层后，数值/拒绝语义应做等价对照；metadata耗时不能称生成或GPU加速。见P100–P101。
+
+输入读取身份明确排除atime，保留dev/inode/size/mtime/ctime与完整流SHA；不重写原whole-stat误报。HTTP本地代理依赖错误与真实403分开记录，跨origin重定向移除Authorization。工具schema必须进入模型可见上下文，metadata里的schema或mask字段本身不会改变packer目标；模拟观测和schema匹配也不证明工具执行/答案真值。见P102–P103及[APIGen来源审核](../../sft/docs/APIGEN_MT_SOURCE_REVIEW_20261209.md)。
+
+有限状态协议要在所有副作用前预留event/task/result预算，拒绝必须保持状态；源码修改后重新执行资格，事后重建旧字节要显式标记。CPU串行协议与小规模持久化结果不继承为大模型异步GPU系统资格。严格JSON同时拒重复键、NaN/Infinity和浮点溢出；资产异常不降级为普通行review。见P104–P105。
