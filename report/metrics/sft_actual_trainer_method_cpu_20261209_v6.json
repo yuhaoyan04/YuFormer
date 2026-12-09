@@ -1,0 +1,114 @@
+{
+  "all_empty_observation": {
+    "exception": "SFT update requires positive global assistant targets",
+    "observed_global_denominators": [],
+    "parameters_unchanged": true,
+    "scheduler_unchanged": true,
+    "scope": "Observed actual installed TT/SFT step plus actual GuardedOptimizers; the SFT adapter now adds a pre-loss global-target guard before the inherited TT body; Trainer constructor/FSDP2 remain unqualified."
+  },
+  "checked_at": "2026-12-09T12:45:24.621561+00:00",
+  "ddp_gradient_reduction": "DDP no_sync across each actual forward/backward; explicit per-parameter SUM once before delegating to actual TT clip. Models the gradient-divide-factor-1 arithmetic, does not qualify FSDP collectives or per-microbatch DDP sync.",
+  "inherited_method": "Trainer.train_step",
+  "installed_torchtitan_source_pins": {
+    "/opt/torchtitan-v0.3.0/torchtitan/components/loss.py": "1257c86275f061dc66a8ffca2928c86ad00217553e30ba253f66aef57a189d94",
+    "/opt/torchtitan-v0.3.0/torchtitan/components/optimizer/lr_scheduler.py": "b76299da76a222db0980ad0cbd5d9c2e2a938a3dcb34dbad1ebfd69c7b2da146",
+    "/opt/torchtitan-v0.3.0/torchtitan/components/optimizer/optimizer.py": "4b1d08d99e934a8fc2de5db9dfdbf839d9a8a0cdcc42ce00f8067ed65eed449e",
+    "/opt/torchtitan-v0.3.0/torchtitan/trainer.py": "95530e42aa1f719f2df90d3d5bc3f15c9e4d215d24a50a8c4c6a8f74678b59c9"
+  },
+  "installed_torchtitan_trainer_source": "/opt/torchtitan-v0.3.0/torchtitan/trainer.py",
+  "nonempty_two_rank_receipts": [
+    {
+      "actual_tt_denominators_per_microbatch": [
+        6,
+        6
+      ],
+      "actual_tt_local_loss_sum": 2.4546061754226685,
+      "adam_step_values": [
+        1
+      ],
+      "assistant_target_accounting": 4,
+      "clip_calls": 1,
+      "first_actual_update_lr_groups": [
+        [
+          5e-05,
+          5e-05
+        ]
+      ],
+      "global_input_positions_local": 16,
+      "global_target_count": 6,
+      "gradient_atol": 3e-06,
+      "gradient_rtol": 0.0005,
+      "local_eos_target_counts": [
+        1,
+        0
+      ],
+      "local_ignored_positions": [
+        5,
+        7
+      ],
+      "local_target_counts": [
+        3,
+        1
+      ],
+      "postupdate_max_abs_parameter_delta": 7.450580596923828e-09,
+      "rank": 0,
+      "scheduler_counter_after_update": 1,
+      "scheduler_counter_reference_after_update": 1,
+      "serial_global_loss": 3.7689640522003174,
+      "train_vs_serial_preclip_max_abs_delta": 2.9802322387695312e-08,
+      "trainer_step_unchanged_by_train_step": true
+    },
+    {
+      "actual_tt_denominators_per_microbatch": [
+        6,
+        6
+      ],
+      "actual_tt_local_loss_sum": 1.314357876777649,
+      "adam_step_values": [
+        1
+      ],
+      "assistant_target_accounting": 2,
+      "clip_calls": 1,
+      "first_actual_update_lr_groups": [
+        [
+          5e-05,
+          5e-05
+        ]
+      ],
+      "global_input_positions_local": 16,
+      "global_target_count": 6,
+      "gradient_atol": 3e-06,
+      "gradient_rtol": 0.0005,
+      "local_eos_target_counts": [
+        1,
+        0
+      ],
+      "local_ignored_positions": [
+        6,
+        8
+      ],
+      "local_target_counts": [
+        2,
+        0
+      ],
+      "postupdate_max_abs_parameter_delta": 7.450580596923828e-09,
+      "rank": 1,
+      "scheduler_counter_after_update": 1,
+      "scheduler_counter_reference_after_update": 1,
+      "serial_global_loss": 3.7689640522003174,
+      "train_vs_serial_preclip_max_abs_delta": 2.9802322387695312e-08,
+      "trainer_step_unchanged_by_train_step": true
+    }
+  ],
+  "optimizer_cpu_implementation": "TorchTitan supported for-loop AdamW implementation with the exact SFT parameter-group patterns and kwargs.",
+  "repo_source_pins": {
+    "pretrain/backends/torchtitan/yuformer_ext/optim.py": "8ce0fb51f3238683ac5a4f57c70c67c6d0b194abf9084d3efdcb9027c10f98d0",
+    "sft/backends/torchtitan/yuformer_sft_ext/lr.py": "f2378a8f8fe2d009a726b6dcef7ee3d83aa831fdfd5dbbff86d428395990bb13",
+    "sft/backends/torchtitan/yuformer_sft_ext/model.py": "8616ffd852a42b22bb0da6e253be943cb4cce02f8502cca32b8b0f0ae81baa2e",
+    "sft/backends/torchtitan/yuformer_sft_ext/runtime.py": "a14a786679d7e94a9523b3d8c035de0790942f29c8278a3e12fda106c25998bf"
+  },
+  "repository_sft_subclass": "SFTTrainer",
+  "scope": "Actual inherited Trainer.train_step, real SFTTitanModel tiny random parameters, real TT ChunkedLossWrapper/CrossEntropyLoss, real GuardedOptimizers and SFT scheduler, actual TT token-count reduction/clip/body, DDP no_sync plus one explicit gradient SUM at the real TT clip boundary. Manually injected attributes and test-only checkpointer; no Trainer.__init__, config.build, production loader/release/checkpoint, FSDP2, NCCL, GPU, or external weights.",
+  "script_sha256": "5de1e50634cef38c504740b8a1fe939941600f5790e7e5b9c6b15f68c562fc7b",
+  "status": "PASS_INHERITED_TORCHTITAN_TRAIN_STEP_CPU_CANARY_NOT_CONSTRUCTOR_OR_FSDP_QUALIFICATION"
+}

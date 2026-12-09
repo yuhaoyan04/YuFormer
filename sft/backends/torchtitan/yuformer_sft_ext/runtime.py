@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import json
 import pickle
 
+import torch
 import torch.distributed as dist
 from torchtitan.trainer import Trainer
 from yuformer_ext.runtime import capture_rng, restore_rng
@@ -11,6 +12,25 @@ class SFTTrainer(Trainer):
     @dataclass(kw_only=True, slots=True)
     class Config(Trainer.Config):
         sft_identity: str = ''
+
+    def train_step(self, data_iterator):
+        self._sft_global_target_guard_checked = False
+        return super().train_step(data_iterator)
+
+    def forward_backward_step(self, *, input_dict, labels, global_valid_tokens):
+        # TT has already SUM-reduced targets across ranks and accumulation.
+        # Check once per optimizer update, before any forward/backward work.
+        # Finite gradients alone do not prevent an empty AdamW decay/LR step.
+        if not getattr(self, '_sft_global_target_guard_checked', False):
+            if (global_valid_tokens.ndim != 0
+                    or global_valid_tokens.dtype not in (torch.int32, torch.int64)
+                    or int(global_valid_tokens.item()) <= 0):
+                raise RuntimeError('SFT update requires positive global assistant targets')
+            self._sft_global_target_guard_checked = True
+        return super().forward_backward_step(
+            input_dict=input_dict, labels=labels,
+            global_valid_tokens=global_valid_tokens,
+        )
 
     def state_dict(self):
         rank_states=[None]*dist.get_world_size()

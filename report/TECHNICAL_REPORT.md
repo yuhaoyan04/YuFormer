@@ -1,8 +1,8 @@
 # YuFormer 阶段性技术报告
 
-更新依据：2026-12-09T00:47:05.098359+00:00 的完整半日复核。原始复核状态 **HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION**。
+更新依据：2026-12-09T12:46:12.833018+00:00 的完整半日复核。原始复核状态 **HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION**。
 
-**2026-12-09：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 188540 步，已消费 790.794B training labels，处于 decay 阶段；全链路预计 30.27 天，剩余约 6.67 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.214941，逐域回升观察为 `{"validation_metrics/domain/code/loss": 0.3098053383973509, "validation_metrics/domain/multilingual/loss": 1.3824782014794756, "validation_metrics/domain/web/loss": 1.1289613804448928}`。
+**2026-12-09：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 192520 步，已消费 807.487B training labels，处于 decay 阶段；全链路预计 30.18 天，剩余约 6.08 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.210347，逐域回升观察为 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。
 
 ## 数据与架构
 
@@ -54,28 +54,28 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 ## 正式训练进展与可靠性
 
-正式训练于 2026-11-15 启动。最近复核：第 188540 步，790,794,076,160 labels，phase=decay，训练 loss=2.12634，每卡 TPS=47031，CUDA 峰值 67.46 GiB。共 754 份周期检查点历史验收记录、18856 个实际 LR 标量重新核对。结构/控制状态检查不等于每次都重扫全部浮点；首250步完整有限性扫描及独立保存另有证据。
+正式训练于 2026-11-15 启动。最近复核：第 192520 步，807,487,406,080 labels，phase=decay，训练 loss=2.10143，每卡 TPS=48450，CUDA 峰值 67.46 GiB。共 770 份周期检查点历史验收记录、19254 个实际 LR 标量重新核对。结构/控制状态检查不等于每次都重扫全部浮点；首250步完整有限性扫描及独立保存另有证据。
 
 实际故障资格包含八卡 SIGKILL 后完整优化器、调度器、数据游标与全 rank RNG 恢复，已测路径逐步 loss 差为0。2026-11-18 外围进程遭 SIGKILL，发送来源未知，cgroup OOM kill=0；原八卡训练存活，通过显式原 generation/token 接管恢复守护，训练未重启。不能仅凭旧 RUNNING、PID 存在或显存高判断健康。
 
 ![训练期验证曲线](figures/pretrain_validation.svg)
 
-最新固定九域验证第 188000 步，聚合 loss=2.214941025；逐域短窗回升 `{"validation_metrics/domain/code/loss": 0.3098053383973509, "validation_metrics/domain/multilingual/loss": 1.3824782014794756, "validation_metrics/domain/web/loss": 1.1289613804448928}`。每域固定64样本、262144目标 tokens，聚合为等域宏平均。这是早期点估计，无此处置信区间，不代表公开 benchmark 或最终能力。2026-11-23 books +0.1208% 观察的跟进记录保留，未修改原复核状态或配方。
+最新固定九域验证第 192000 步，聚合 loss=2.210346937；逐域短窗回升 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。每域固定64样本、262144目标 tokens，聚合为等域宏平均。这是早期点估计，无此处置信区间，不代表公开 benchmark 或最终能力。2026-11-23 books +0.1208% 观察的跟进记录保留，未修改原复核状态或配方。
 
-参考窗口为第 184000–188000 步。最新聚合 loss 相对前一次第 186000 步变化 -0.042704%；短窗回退标记使用窗口首点作参照，两种口径不能混用。
+参考窗口为第 188000–192000 步。最新聚合 loss 相对前一次第 190000 步变化 -0.119458%；短窗回退标记使用窗口首点作参照，两种口径不能混用。
 
-| 域 | 184000 | 186000 | 188000 |
+| 域 | 188000 | 190000 | 192000 |
 |---|---:|---:|---:|
-| academic | 2.240138531 | 2.230176926 | 2.224784613 |
-| books | 2.498045921 | 2.487155914 | 2.475932598 |
-| chinese | 2.789243937 | 2.784441948 | 2.781506300 |
-| code | 1.058820367 | 1.062230587 | 1.062100649 |
-| encyclopedia | 2.271341562 | 2.270491123 | 2.269728184 |
-| math | 1.788303733 | 1.785345793 | 1.782517076 |
-| multilingual | 2.426647902 | 2.449654579 | 2.460195780 |
-| qa | 2.216381550 | 2.211086750 | 2.206755877 |
-| web | 2.641130447 | 2.662401676 | 2.670947790 |
-| aggregate | 2.214450359 | 2.215887308 | 2.214941025 |
+| academic | 2.224784613 | 2.218766212 | 2.213387012 |
+| books | 2.475932598 | 2.472571850 | 2.465783834 |
+| chinese | 2.781506300 | 2.775989771 | 2.770913601 |
+| code | 1.062100649 | 1.061350942 | 1.062978387 |
+| encyclopedia | 2.269728184 | 2.264437914 | 2.264237881 |
+| math | 1.782517076 | 1.777932167 | 1.774999142 |
+| multilingual | 2.460195780 | 2.466740131 | 2.463904142 |
+| qa | 2.206755877 | 2.203074932 | 2.198918581 |
+| web | 2.670947790 | 2.676049471 | 2.677999020 |
+| aggregate | 2.214941025 | 2.212990522 | 2.210346937 |
 
 
 
@@ -83,7 +83,7 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 4K 完成后控制器必须核对真实 terminal、完整计数和 native checkpoint，再运行 16K。实际 baseline/candidate 的 RULER、长文 BPB、固定短能力与 RepoQA 四组规则重新计算通过后，才准入64K。系统 smoke 和 gold 自测不能充当最终质量；RepoQA 公共代码有污染风险，报告 no-context control，不能称为无污染公开成绩。
 
-长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，新增[原生actor与journaled rollout CPU整合](../rl/docs/NATIVE_ONLINE_20261205.md)已实际8更新/4次自有子进程强杀，仍是CPU reference容器、非GPU/DCP。持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261209_v40.md)。正式GPU后训练、长负载与能力验收仍未完成。
+长数据与八卡 4K→16K→64K 系统切换、两阶段完整恢复已过资格；真实生产长阶段和最终能力尚未完成。SFT已有assistant-only packing、原生候选adapter及双CPU rank恢复控制；RL已有原生缓存生成、真实CPU GRPO及持久任务/actor事务恢复，并新增[原生actor双CPU rank全局目标与同步DCP候选验证](../rl/docs/NATIVE_ACTOR_20261205.md)。外部verl/SGLang组合仍BLOCKED，新增[原生actor与journaled rollout CPU整合](../rl/docs/NATIVE_ONLINE_20261205.md)已实际8更新/4次自有子进程强杀，仍是CPU reference容器、非GPU/DCP。持续runner、数据全池审查和最新实测见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261209_v41.md)。正式GPU后训练、长负载与能力验收仍未完成。
 
 ## 复用经验与证据
 
@@ -93,4 +93,4 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 ## 并行后训练准备
 
-公开后训练数据治理、SFT/RL CPU实现及待完成资格见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261209_v40.md)。CPU机制通过不等于正式1.52B后训练或GPU吞吐通过；正式训练完成标记继续保留为false。
+公开后训练数据治理、SFT/RL CPU实现及待完成资格见[动态后训练状态](POSTTRAIN_PREPARATION_STATUS_20261209_v41.md)。CPU机制通过不等于正式1.52B后训练或GPU吞吐通过；正式训练完成标记继续保留为false。

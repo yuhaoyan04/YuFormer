@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 95 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 99 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -100,7 +100,11 @@
 | P092 | rl_observability_fixture_contract | 大payload测试fixture与结束条件矛盾触发正确生产守卫 | TEST_FIX_VERIFIED_CURRENT_FULL_AND_FRESH_RECOVERY_SCOPE |
 | P093 | sft_pack_candidate_release_boundary | review_only用途与显式隔离字段未独立进入packer拒绝条件 | PACKER_ALLOWLIST_AND_EXPLICIT_MARKERS_FIXED_REGISTRY_RELEASE_OPEN |
 | P094 | posttrain_component_snapshot_helper_import | 组件报告helper猜测不存在的模块导致启动失败 | IMPORT_FIXED_ACTUAL_COMPONENT_BINDING_EXPORT_PASSED |
-| P095 | repository_source_snapshot_whitespace | 原样测试源码快照因行尾空格被staged审计拦截 | LOSSLESS_SOURCE_ARCHIVE_FIXED_PUBLICATION_REVALIDATION_PENDING |
+| P095 | repository_source_snapshot_whitespace | 原样测试源码快照因行尾空格被staged审计拦截 | LOSSLESS_SOURCE_ARCHIVE_AND_V7_REMOTE_PUBLICATION_VERIFIED |
+| P096 | sft_actual_trainer_zero_global_targets | 实际TT方法体允许全空监督批次改变参数和学习率计数 | FIX_VERIFIED_ACTUAL_TT_METHOD_CPU_AND_CURRENT_FULL479_NOT_GPU_RELEASE |
+| P097 | sft_cpu_canary_scheduler_wiring | canary辅助函数把调度器类当作模块访问 | HARNESS_CLASS_MODULE_FIX_VERIFIED_LATER_ACTUAL_EXECUTION |
+| P098 | sft_cpu_ddp_chunked_tied_head | DDP同步模式不兼容chunked loss共享head的重入backward | CPU_HARNESS_FIXED_WITH_EXPLICIT_SUM_PRODUCTION_FSDP_UNQUALIFIED |
+| P099 | diagnostic_attempt_name_substring_replacement | 过宽attempt替换将历史baseline v40误改为v50 | EXACT_PATH_FIX_VERIFIED_ORIGINAL_PRELAUNCH_FAILURE_RETAINED |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -1515,3 +1519,62 @@ P088参数审计后续：独立profile两次因LANGUAGE_CODES AST猜测错误失
 验证：lossless还原字节与原7fd8a70e...e69fa51精确相同；v7发布尚待实际终态。原v6失败及staged证据保留。
 
 复用规则：源码取证字节与版本库格式要求分别建模；编码转换须显式声明、可还原并双绑payload/stored SHA，不能静默格式化已测源或放宽staged门禁。
+
+
+### P018半日跟进 2026-12-09T12:46:12.833018+00:00
+
+半日独立解读（2026-12-09T12:46:12.833018+00:00）：同c5bc attempt/sourceAF54，运行控制通过，质量继续ATTENTION。192520steps/807487406080labels（83.568821%），4K decay；native192500/cursor197120000/phase2 anneal。770份结构与完整控制回执、19254实际LR标量、六计数/164Adam/8rank RNG/source/cursor通过；不是新全浮点扫描。固定九域宏CE188k→190k→192k=2.214941025→2.212990522→2.210346937，对188k-0.207414%。对188k回退域%={"code": 0.08264169689453649, "multilingual": 0.15073445007074415, "web": 0.26399727852948196}，其余6域端点降低。对190k宏CE-0.119458%，不得混用参照。exp宏CE=9.118879523只是域PPL几何均值，非corpus PPL。64samples/domain仍无逐文档CI/新公开最终能力，P019 OPEN。P018根因UNKNOWN_OPEN，不能归因噪声/LR/anneal或声称因果修复。既有实际phase census只覆盖180k–188k，真实stable→anneal边界182691；本次不重扫/外推188k–192k实际域消费。train loss2.10143/grad0.2233/TPS48450每卡/MFU46.72%/CUDA峰67.46GiB；八卡100%、60–74C、ECC0，历史failcnt4/NVML额外3700MiB未增。90%duty预测总30.177326天、剩余6.079096天、ETA2026-12-15T14:39:40.683488+00:00，含尚未执行16K/64K，不保证验收完成。SFT真实TT方法体CPU补测另发现全局0targets仍改参/LR推进的边界，当前adapter已加每update正target守卫：真实方法canary-v6及新完整479/7 actual0，原失败不改PASS。CPU方法体使用手工属性/DDP no_sync＋显式SUM，不覆盖生产构造/FSDP2/NCCL/GPU。PT冻结执行源/数据/租约/环境未改；GPU后训练仍等待完整PT/context/capability/resource交接。下一完整PT/GPU复核2026-12-10T00:46:12.619001+00:00，此前不重新轮询；机器证据SHA 3ac41d34ba817c1e65523f9d2804d8f0f675fdb81998e3e61931ea497b682b79。
+
+P095后续：v7实际391/staged audit/正常push与remote核验均0，c15766a；原已测source未改，发布lossless表示可还原。
+
+
+## P096 实际TT方法体允许全空监督批次改变参数和学习率计数
+
+现象：两rank真实SFT/TT CPU方法体反例：global denominator[0,0]、无异常、参数改变、scheduler0→1。规范packer阻止全padding更新，但runtime未独立防御。
+
+根因：TT只用全局target数作loss分母；ChunkedLoss/finite-gradient guard没有等价保证存在监督目标，零梯度仍可能进入AdamW和scheduler。
+
+处置：只在SFT adapter增加每update重置的正整数全局target guard，在首个真正forward/backward前检查TT已reduce的count，每update一次scalar同步；不改PT/TT安装或review数据。
+
+验证：实际canary-v6 child/outer0，两个rank全空在body前拒绝且参数/LR不变；正常分母6/6、preclip差2.98e-8/参数差7.45e-9、clip1/Adam step1。新full479/7、96.36s actual0；GPU构造/FSDP2/性能仍未验收。
+
+复用规则：结构层禁止全空仍需运行时独立监督数守卫；finite梯度不等于有效训练step，失败时还需核参数/optimizer/LR计数。
+
+
+## P097 canary辅助函数把调度器类当作模块访问
+
+现象：v2实际child1，SFTLRSchedulersContainer没有SFTLRSchedulersContainer属性，真正train_step尚未调用。
+
+根因：辅助参数lr_module实际传入class，却以module.Class方式访问。
+
+处置：保留v2源码/log/exit；v3改用实际class.Config，后续DDP/空目标失败另外记录。
+
+验证：该构造问题不再出现；最终v6实际方法体与当前full479通过，未把v2原失败改为PASS。
+
+复用规则：检查辅助函数实际参数身份和真实constructor，不用语法编译替代实例化。
+
+
+## P098 DDP同步模式不兼容chunked loss共享head的重入backward
+
+现象：v3实际child1，core.lm_head.weight Expected to mark a variable ready only once；源于CPU DDP harness，不是已证明的生产FSDP故障。
+
+根因：lm_head在DDP forward外由真实ChunkedLossWrapper多段使用，直接每micro backward的DDP ready hook不能按普通单图假设处理。
+
+处置：改用既有CPU qualifier已采用的no_sync本地累计，真正TT clip前显式SUM再委托实际clip；真实loss/optimizer/step不仿写。单独标明manual collective，不假称FSDP。
+
+验证：v6两个rank正常数值对serial通过、空目标由SFT guard早拒；真实FSDP2/NCCL/GPU仍独立gate。
+
+复用规则：CPU替代分布式后端须声明改变的通信语义；tied参数/forward外head/reentrant loss与累积需要真实梯度对拍，不能只关报错。
+
+
+## P099 过宽attempt替换将历史baseline v40误改为v50
+
+现象：v5 wrapper在启动child前FileNotFoundError posttrain-cpu-tests-20261209-v50.json，未跑模型实验。
+
+根因：全局替换20261209-v4为v5也命中了v40前缀。
+
+处置：保留v5原source/marker；新v5_1精确修baseline path，后续wrapper按完整literal更新目录并校验baseline存在。
+
+验证：v5_1实际启动并记录两rank全空更新反例；修复后v6及full479 actual0。v5无child不宣称一次模型测量。
+
+复用规则：attempt身份使用结构化字段或完整literal替换，不能以短前缀替换控制路径；资格baseline/输出tag独立核验。
