@@ -12,7 +12,7 @@ CPU原guard raw≥16GiB/effective≥32GiB，quarter clean inactive credit cap16G
 
 SFT/RL virgin Adam step0直接物化；保存/加载校验完整参数归属、矩有限/variance非负/step0零矩、clock/LR配方。新NaN矩反例真实污染下一步权重已修，不能只看LR/step。DCP可能先原位改tensor，失败poison manager/Trainer，丢弃实例新进程恢复，不承诺内存回滚。CheckpointException继承BaseException；监督信号仍退出。公开scheduler.load恢复LR，manager仅DCP窗口defer/finally清理。
 
-五项fresh当前源码CPU控制全actual0：native-a2 8更新4SIGKILL/version9、driver21、durable8/4、zero/infra4更新/2SIGKILL/11zero、prefill5case MEASURED/非GPU速度。native-a1 child/controller0但outerUNKNOWN，独立a2不追认a1。opt-in journal V3预step准入已接线；positive STEP_EXECUTED_PENDING_DURABLE，全DCPmarker→journalcommit→workerACK→cursor尚未实现，不能开始下一窗口。RL bridge V3在/opt准备，未执行/应用；需要专用RL builder，当前SFT base不是已有可运行caller。外部verl/SGLang锁BLOCKED，不混装PT环境。
+五项fresh当前源码CPU控制全actual0：native-a2 8更新4SIGKILL/version9、driver21、durable8/4、zero/infra4更新/2SIGKILL/11zero、prefill5case MEASURED/非GPU速度。native-a1 child/controller0但outerUNKNOWN，独立a2不追认a1。opt-in journal V3预step准入已接线；positive STEP_EXECUTED_PENDING_DURABLE，全DCPmarker→journalcommit→workerACK→cursor尚未实现，不能开始下一窗口。RL bridge V3在/opt准备，未执行/应用；已有build_rl_trainer_config转换函数，但尚无生产caller；需满足ActionWindowDataLoader/exact GuardedOptimizers/exact YuFormerCheckpointManager的typed base recipe，当前SFT base不兼容，禁止放宽owner gate。见report/POSTTRAIN_BUILDER_CONTRACT_20261210.md。外部verl/SGLang锁BLOCKED，不混装PT环境。
 
 V5 SFT1597636/5451/5455、RL17571/132/208保持；真实六类release/语义/污染/use/recipe仍OPEN。UltraIF仅两已知ID拦截非全池质量率；ToolACE11300review；GPQA/HLE/IFEval eval/refonly。xLAM rev26d14ebfe18b1f7b524bd39b404b50af5dc97866/60000typedreview；旧分类器exit1/errno与read_started UNKNOWN不改。新本地恢复已有投影/60000ordinal-offset通过，但逐行tool/callcount UNBOUND。seek18row53192B、私有8detail13call源别名诊断15参数匹配/2冲突call不评分；两default注解不匹配不判工具错误。未执行/未release。见[数据](report/DATA_PREPARATION_20261210_v50.md)。
 
