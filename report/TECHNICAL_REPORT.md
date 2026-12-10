@@ -2,7 +2,7 @@
 
 当前后训练框架见[V60](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)：Main完整CPU回归704项/21子测试、五组fresh controls通过。tiny单rank独立缓存采样→真实GRPO→nativeDCP→安装ACK及ACTIVE/pending同次运行恢复通过；服务/pre-claim一致性快照与事务内claim用真实WAL交错测试。legacy双rank恢复对照保留。完整生产构造器、生产provider种子合同、1.52B/GPU、异步吞吐和能力门禁仍开放。
 
-数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V59](POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md)：160.85万条SFT候选已完成来源/roster、数组机械审核及hash-only抽样框；147条分层定位实测通过，源回答/数组未读。完整合成producer→selector→subset adapter→mask联合测试通过，实际19条train subset已预声明，但实际mask/答案语义、使用条件、teacher、去污染和正式混合未放行。正式SFT/RL未开始。
+数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
 
 最新PT完整复核仍为 **2026-12-10 12:46 UTC**：200520 updates，841.041838B labels/87.0415%，4K decay；20万步九域宏CE2.191683292，九域较19.6万步均改善。train loss2.04918，grad.2178，八卡98–99%，每卡48472 tokens/s，未纠正ECC0，无监督告警。预计含16K/64K的PT余4.97天、总30.06天；长阶段未启动，最终能力未验收。见[半日报告](PRETRAIN_HALF_DAY_REVIEW_20261210T1246.md)/[指标](metrics/pretrain_halfday_status_20261210T1246.json)。本次后训练更新没有新增PT观测。带日期旧报告保留当时事实，当前状态以上述快照为准。
 

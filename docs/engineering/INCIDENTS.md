@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 185 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 189 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -191,6 +191,10 @@
 | P183 | posttrain_audit_provenance | 旧worker导入与手写receipt合同漂移 | CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN |
 | P184 | rl_sampling_identity | initial/refill不可变任务ID冲突 | CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN |
 | P185 | posttrain_streaming_memory | hash-only定位的Python行号set耗尽有界内存 | BITMAP_STRESS_AND_ACTUAL147_PASS_OLD_ERROR_DETAILS_UNKNOWN |
+| P186 | posttrain_audit_executor | 辅助测试遗漏执行接线与进程集合语义 | FIXED_REAL_CONTROLLER_AND_SELECTED19_PASS |
+| P187 | posttrain_audit_main | 首条manifest与未初始化值比较 | FIXED_17_SYNTHETIC_AND_REAL19_PASS |
+| P188 | posttrain_semantic_review | LLM审核误报与整包输出截断 | PARTIAL_ROOT_ADJUDICATION_NO_POPULATION_RELEASE |
+| P189 | repository_agent_cwd | 相对复制覆盖共享仓库README | RESTORED_CLEAN_MAIN_TRAINING_UNTOUCHED |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2902,3 +2906,10 @@ P183：审核器的新测试曾导入旧worker，手写producer-shaped receipt�
 P181有界147条hash-only定位已通过，原始回答/mask与语义未读；P182补齐ACTIVE/pending恢复、原子claim和服务/preclaim一致性snapshot实测，Main704/21通过，GPU与高吞吐异步仍OPEN。P183保留fake合同漂移、递归包装、plan/返回字段和stat别名等联合测试经验，不把fixture失败误判成真实数据错误。
 
 P185：原pilot仅E_INTERNAL、异常类型与bytes未知；独立合成证明Python行号set在128MiBAS下MemoryError，改有界bitmap后160万ordinal压力与实际147定位通过。流式扫描必须同时约束跨行状态，失败路径记录实际读量。见[V59](../../report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md)/[V60](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)。
+
+
+## V61：真实mask、审核校准和共享目录恢复
+
+19条实际源→pack匹配已通过；P186/P187覆盖执行器真实headroom/后代PID语义与main首条manifest初始化。P188保留初标和root异议，既记录内容缺陷，也记录审核误判及两次有界读取的原因。P189恢复了误写的README，训练代码/数据未触及。
+
+详见[V61报告](../../report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)。完整错误状态与适用范围见机器案例库，不以最新成功覆盖旧失败。

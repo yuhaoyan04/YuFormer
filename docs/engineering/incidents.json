@@ -3988,6 +3988,62 @@
       "symptom": "首次实际pilot失败，仅E_INTERNAL；定位器set累积全scope行号。",
       "title": "hash-only定位用Python行号集合耗尽有界内存",
       "validation": "13项真实producer联合/负例/160万ordinal压力测试通过，bitmap200000B；实际147定位PASS，树RSS41967616B，源码稳定无后代。未读source/arrays或签release。"
+    },
+    {
+      "action": "固定原guard/config，执行17/32GiB检查，known只含后代，真实observer纳入联合测试。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md"
+      ],
+      "id": "P186",
+      "reusable_rule": "有界执行器必须测成功启动与拒绝/清理路径；controllerPID永不进入后代集合。",
+      "root_cause": "helper fixture未走完整controller；mock observer隐藏真实known语义。",
+      "stage": "posttrain_audit_executor",
+      "status": "FIXED_REAL_CONTROLLER_AND_SELECTED19_PASS",
+      "symptom": "首次真实mask启动在payload前拒绝，真实headroom检查缺失，known集合误含controllerPID。",
+      "title": "辅助测试遗漏执行接线与进程集合语义",
+      "validation": "executor17项回归及8K/32K真实作业通过；位置/shift匹配，输入稳定无遗留后代。"
+    },
+    {
+      "action": "以已验证plan建立manifest基准，新增首条/后续不匹配和成功CLI receipt回归。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md"
+      ],
+      "id": "P187",
+      "reusable_rule": "主入口必须有真正贯通的成功测试；helper通过不证明CLI正确。",
+      "root_cause": "main先比较selectorSHA与None，再初始化manifest_hash；原14项helper测试未执行CLI主循环。",
+      "stage": "posttrain_audit_main",
+      "status": "FIXED_17_SYNTHETIC_AND_REAL19_PASS",
+      "symptom": "真实8K adapter成功后auditor E_SELECTION_MANIFEST_PATH；未产生maskPASS。",
+      "title": "首条manifest与未初始化值比较",
+      "validation": "14项旧保真+3项main回归通过；19条实际匹配。原失败实际完整字节回执缺失保持UNKNOWN。"
+    },
+    {
+      "action": "保留原标注并独立裁定；固定审核包并追加明确一次读取预算后先存投影再分块查看。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md"
+      ],
+      "id": "P188",
+      "reusable_rule": "分开格式、可验证答案和未知事实；LLM标签不是groundtruth，不能直接转总体错误率。",
+      "root_cause": "审核模型判断未经独立核验；工具输出上限被误当内容读取预算。",
+      "stage": "posttrain_semantic_review",
+      "status": "PARTIAL_ROOT_ADJUDICATION_NO_POPULATION_RELEASE",
+      "symptom": "初标将变量名当类型、误读答案框要求、误报正确余子式；整包打印被截断。",
+      "title": "LLM审核误报与整包输出截断",
+      "validation": "root用函数签名/官方API/数学反例核验部分发现，确认内容缺陷并纠正误报；全19仍未独立复核。"
+    },
+    {
+      "action": "立即暂停，保存四文件；从刚确认干净的281f恢复README，仅删除三已知新文件并验证clean。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md"
+      ],
+      "id": "P189",
+      "reusable_rule": "共享workspace中不依赖cwd；执行前核对绝对写路径，恢复只针对已证实的自身误写。",
+      "root_cause": "在共享cwd使用相对目的地，违反隔离source-only写入范围。",
+      "stage": "repository_agent_cwd",
+      "status": "RESTORED_CLEAN_MAIN_TRAINING_UNTOUCHED",
+      "symptom": "准备子进程cp到点目录，误写仓库根README及三新文件。",
+      "title": "相对复制覆盖共享仓库README",
+      "validation": "训练代码/数据未触及；续任务要求每个写路径为新隔离目录的绝对路径。"
     }
   ],
   "schema_version": 1

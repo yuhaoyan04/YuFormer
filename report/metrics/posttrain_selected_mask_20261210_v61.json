@@ -1,0 +1,118 @@
+{
+  "auditor_fixtures": {
+    "passed": 17,
+    "status_sha256": "0871fd505a75036a8ed321625b7993cad65b4a137ed705498cae03db99c27858"
+  },
+  "controller_fixtures": {
+    "passed": 17,
+    "status_sha256": "5b38e17a684cf182849b5e65345ba8a96d3af680473db7189f9f8818499f29b0"
+  },
+  "current_main_framework": {
+    "included_subtests": 21,
+    "passed": 704,
+    "source_unchanged_from_v60": true
+  },
+  "currentproductionAPI": "MainV60currentpacking/data_contractpinned; historicalmanifestcodehash differs; thisverifiessemanticagreementonselectedsamples",
+  "new_pretrain_observation": false,
+  "priorfailedattempt_preserved": true,
+  "private_semantic_extraction": {
+    "all19_root_semantically_verified": false,
+    "llm_pilot_labels_not_ground_truth": true,
+    "private_envelope_bytes": 418673,
+    "private_envelope_sha256": "80c4041cc27402c95a90209ea516449e6ba75bb8ba9cbbdf4c05277a3f687e2c",
+    "root_confirmed_quality_issue_categories": [
+      "AMBIGUOUS_MCQ_PROMPT",
+      "PROOF_INTERMEDIATE_SIGN_ERROR"
+    ],
+    "root_verified_status_sha256": "b4bb7787a7301ff67c027f746620d442d5a21b0af0fb9168782b841d36b01783",
+    "rows": 19,
+    "source_pread_bytes": 441727
+  },
+  "scopes": [
+    {
+      "adapter_roster_pread_bytes": 6175,
+      "adapter_source_pread_bytes": 130361,
+      "audit_receipt_sha256": "8867edd2115d6b4afea4655e7dcb89e82831961d94967406812abd861a254a1a",
+      "logical_budget": 13000885,
+      "no_descendants_after_eachstage": true,
+      "peak_RSS_by_stage": [
+        46649344,
+        103362560
+      ],
+      "pins_stable": true,
+      "scope": "8k/train",
+      "second_pass_roster_expected": 6175,
+      "second_pass_source_expected": 130361,
+      "selected_rows": 12,
+      "status_sha256": "88f0eac1caca9d4463b7ae5e4fa49e8027b48604e36a4c0b90dcb4cebfe3c122"
+    },
+    {
+      "adapter_roster_pread_bytes": 1336,
+      "adapter_source_pread_bytes": 311366,
+      "audit_receipt_sha256": "86e576b599064fba05a0d4f474287290281c207acee1179c674ce1dea4ddb3ba",
+      "logical_budget": 14040871,
+      "no_descendants_after_eachstage": true,
+      "peak_RSS_by_stage": [
+        46530560,
+        103190528
+      ],
+      "pins_stable": true,
+      "scope": "32k/train",
+      "second_pass_roster_expected": 1336,
+      "second_pass_source_expected": 311366,
+      "selected_rows": 7,
+      "status_sha256": "b96d20819e3056ff6a08abe4651cde894ebe9f9678a9b90ef099611385635bc5"
+    }
+  ],
+  "selected_supervised_targets": {
+    "32k/train": 61410,
+    "8k/train": 21345
+  },
+  "semantic_truth_evaluated": false,
+  "snapshots": [
+    {
+      "bytes": 46447,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/mask_auditor.py",
+      "sha256": "94cb01cc61c80dd5cbd90e127796ecc66e9b3afbe205053fb844533c6cb30284"
+    },
+    {
+      "bytes": 31417,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/mask_adapter.py",
+      "sha256": "e588066e8b7cd27366186cd970af53d26af61c5b0dbefd75f2f0c83354e8ac9a"
+    },
+    {
+      "bytes": 44912,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/mask_guard.py",
+      "sha256": "81537ae96b381a7e40de89725afe3e1bce807801667920c05810f9dd55b03274"
+    },
+    {
+      "bytes": 53624,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/mask_executor.py",
+      "sha256": "d90d1f916ba206f12bef4775bf148343857104d0eb68f7071c261320c5a20225"
+    },
+    {
+      "bytes": 20970,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/test_mask_fidelity.py",
+      "sha256": "16b7f9a8b0d0bc2314210147b0404c410c2b9aec78271f1a49b9f6943ac664be"
+    },
+    {
+      "bytes": 5879,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/test_mainloop.py",
+      "sha256": "7bca841bc03adb57c2c0300f214ea7843a20e3e573402a1454892e617851a175"
+    },
+    {
+      "bytes": 22685,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/test_executor.py",
+      "sha256": "6305c0d4cfb3d3e07b5fd9671a1212d01c7afa577cb965b98ad81f5f85b5dede"
+    },
+    {
+      "bytes": 23387,
+      "path": "ops/posttrain_snapshots/20261210_mask_v61/test_full_controller.py",
+      "sha256": "ff419f7ab7f19f4a31b52a72ab11f9010f26e8be7ee8442dd9cf143b82070f56"
+    }
+  ],
+  "status": "ROOT_VERIFIED_SELECTED19_MASK_MATCH_NOT_POPULATION_OR_QUALITY_RELEASE",
+  "tokenizer_sha256": "5dd6bb3f9f587c301e2bb6bb8c987b725fa04d5c49230849038c7d7ec8c5cf9e",
+  "total_selected_rows": 19,
+  "training_release": false
+}

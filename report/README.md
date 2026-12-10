@@ -6,6 +6,8 @@
 
 其余带日期的研究、审计、提案和执行日志表示当时的事实，可能包含已被后续实验替代的候选、未启动状态或失败。它们是研究证据，不能覆盖当前主报告或被当作当前生产启动说明。重量级历史文件已由.gitignore隔离；完成本次清理的原文件尺寸和metadata SHA见 `metrics/cleanup_20261123.json`。
 
+最新后训练数据诊断：[V61 真实 mask / 语义抽审](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)，19 条真实 mask 匹配；质量门禁仍开放。
+
 ## 训练效果专项审计（2026-11-30）
 
 [工业实践与训练效果对照](INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md)：实际CE/PPL、日志尖峰与缺失的公开下游证据；包括独立曲线、指标CSV和待执行补测规范。

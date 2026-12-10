@@ -176,3 +176,6 @@
 [V53主目录651/14回归](posttrain_cpu_qualification_20261210_v53.json)与[五项fresh controls](posttrain_parallel_integration_20261210_v53.json)：真实tiny GRPO/nonconstantLR/nativeDCP恢复已耦合；不构成GPU/数据或模型能力release。
 
 [V54全量SFT机械审核](posttrain_selected_scope_audit_20261210_v54.json)及[运行谱系](posttrain_selected_scope_lineage_20261210_v54.json)：78源/6roster/1.608M records；原始数组与390MiB索引不上传。本回执不签发数据release。
+
+
+[V61 selected mask](posttrain_selected_mask_20261210_v61.json)：19条真实源→pack匹配、两组17项合成回归及源码SHA；无样本ID/定位或原文。

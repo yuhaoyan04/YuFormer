@@ -1,4 +1,4 @@
-# 当前交接（2026-12-10 V60框架/V59抽样）
+# 当前交接（2026-12-10 V60框架/V61真实mask）
 
 Main当前C19运行时 fresh **704 PASS / 21 subtests**、五组独立CPU controls通过；源码272仓库路径/317外层pins，状态SHA `73d399b1fd867b4acd289838d5d674870f036fe01b0ab571df8c079d02c8e621`。exact7个RL文件从隔离704/21应用后复验。见[V60](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)。tiny fresh+same-run owned_pool ACTIVE/pending DCP安装/ACK恢复、服务和preclaim的只读snapshot、事务内claim typedfence均有真实CPU/WAL交错实测；legacy双rank恢复保留独立范围。full constructor、genericprovider恢复种子合同、1.52B GPU/异步吞吐/能力仍OPEN。历史V55 680、V58 700及失败保留。最新remote/publication终态见ignored canonical receipt。
 
@@ -8,14 +8,16 @@ PT 最新完整 review 为2026-12-10 12:46:12.782048UTC，200520 updates/87.0414
 
 阶段预算966254395392labels=4K916258291712+16K29997662208+64K19998441472，4194304/update。16K micro2/acc16/7152updates；64K micro1/acc8/4768，HSDP2×4。RoPE5M/head64/rotary20(10pairs)/44unrotated，15SWA128+3global；25%短源windows不等于短attention。跨context weight-only、同context fullstate；warm72/48、peak2e-5→2e-6、check128。按[midtrain诊断](midtrain/docs/LONG_CONTEXT_DIAGNOSTICS_20261208.md)验真实父阶段与四能力gate；失败保parent隔离修复，不自动重训4K。
 
-V57全量hash-only frame已实测6scope/1608542rows/36files/1068596194B，root proof49c8e944...；11producer+4adapter fixtures另计。source/use候选8fixtures+actual198279B metadata派生，78assetSHA/328汇总/24array回执绑定，原pack manifest不改；root proof50c16b3e...。semantic labels仍0，teacher/rowasset未知。P181旧agent两次读范围错误已park，不唤醒。V59实际147分层定位PASS，1028122232B/预算1068595268B，15pointershard读/1未读，41967616B树RSS。未读source payload/roster/arrays/tokenizer/index；semantic labels0。V2旧失败E_INTERNAL的实际异常/bytes UNKNOWN；同128AS合成set在1258290插入后MemoryError，V3位图13fixture+actualPASS。actual19train subset已声明12+7/source441727B/roster7511B，真producer→selector→adapter→mask合成3、selectedguard9通过，actualpayload/mask仍未执行。P182正常fence和三处并发读/claim竞态已在C19 CPU范围修复；P185记录有界bitmap经验。
+V57全量hash-only frame已实测6scope/1608542rows/36files/1068596194B，root proof49c8e944...；11producer+4adapter fixtures另计。source/use候选8fixtures+actual198279B metadata派生，78assetSHA/328汇总/24array回执绑定，原pack manifest不改；root proof50c16b3e...。semantic labels仍0，teacher/rowasset未知。P181旧agent两次读范围错误已park，不唤醒。V59实际147分层定位PASS，1028122232B/预算1068595268B，15pointershard读/1未读，41967616B树RSS。未读source payload/roster/arrays/tokenizer/index；semantic labels0。V2旧失败E_INTERNAL的实际异常/bytes UNKNOWN；同128AS合成set在1258290插入后MemoryError，V3位图13fixture+actualPASS。actual19train subset已声明12+7/source441727B/roster7511B，真producer→selector→adapter→mask合成3、selectedguard9通过，当时actualpayload/mask尚未执行。P182正常fence和三处并发读/claim竞态已在C19 CPU范围修复；P185记录有界bitmap经验。
+
+V61更新：19条真实mask（8K12+32K7）已PASS，监督targets21345+61410=82755，positionreset/shift均通过，输入稳定无子进程。私有语义包441727B读取/418673B输出，Luna19条初标不是truth；root发现并纠正句柄类型/框内答案/余子式误报，确认单选歧义与证明符号问题；全19语义尚未完成独立复核。见[V61](report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)。新auditor94cb/controllerd90d回归各17PASS；旧失败保留，不修改真实输入。C20fullctorGPUharness仅隔离source候选，未测试/未集成/未GPU执行。Main仍V60 704/21。
 
 ## 执行与协作边界
 
 - 用户授权三Luna并行。agent只在新`/opt/yuformer-build`目录准备；root审核/签明确读取预算/执行/集成/发布。冻结交付后修改必须新目录，旧SHA测试不得继承给新字节。完成agent需`followup_task`唤醒；`send_message`不会启动已完成agent。具体新任务允许的小metadata范围优先，禁止自行读真实payload/index/arrays或跑tests/import/compile。
 - 原guard raw≥16GiB/effective≥32GiB，root留1GiB故启动raw≥17GiB；quarter clean inactive credit封顶16GiB，排除active/shmem/dirty/writeback。nice15、CUDA hidden、BLAS1；≤2 owned heavy；fullsuite/两rank对其他owned heavy独占。纯stdlib AS/tree128MiB，模型tree4GiB/full8GiB/childAS16GiB，已审核stream worker AS+tree512MiB。不要降低阈值、抬升继承hard cap、碰PT cache/dropcache或冷读旧DB。
 - 当前source-only准备：有界2stage maskexecutor（adapter128MiB→tokenizersauditor512MiB，不并发、不raise继承hardcap）和semantic private envelope extractor。agent禁止读实际assets/outputs或跑tests/import/compile；root审预算/执行/集成。旧源和SHA冻结，修改新目录。
-- CAS显式小文件≤1MiB/总≤16MiB/≤100files；只留精确字节，不把冻结当执行证明。当前批次a177，详见`/opt/yuformer-build/reviewed-small-artifacts-v1/receipts/`。动态本地状态见`data/health/posttrain-next-iteration-working-state-20261209.json`；工程过程见`/opt/yuformer-build/posttrain_v44_working_notes/ENGINEERING_NOTES.md`。近期185+历史44案例，P177/P180已有后续，不重复增列同一问题。
+- CAS显式小文件≤1MiB/总≤16MiB/≤100files；只留精确字节，不把冻结当执行证明。当前批次a183，详见`/opt/yuformer-build/reviewed-small-artifacts-v1/receipts/`。动态本地状态见`data/health/posttrain-next-iteration-working-state-20261209.json`；工程过程见`/opt/yuformer-build/posttrain_v44_working_notes/ENGINEERING_NOTES.md`。近期189+历史44案例，P177/P180已有后续，不重复增列同一问题。
 - normal commit/push已获用户授权；每次 fresh391(389SHA+2stat)、staged size/secret/boundary/link audit和remoteSHA必做，不force/raw/weights/credentials/private samples。受保护baseline SHA `ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5`。后训练发布不得调用PT exporter/review或改`published_reviews`。
 - GitHub CLI=`/opt/yuformer-build/github-cli-2.105.0/gh`、GH_CONFIG_DIR=`/opt/yuformer-build/github-auth-yuhaoyan04`，账号yuhaoyan04，HTTPS push/SSH fetch。HF fresh child在import前设HF_HOME=`/opt/yuformer-build/huggingface-posttrain-auth`，Yuhao04已授权；不重复登录或输出token。GPQA/HLE/IFEval只eval/reference。
 - 用户要求会话持续，完成有用工作后中断式安静等待，保持半日PT监测，勿高频空转或发final结束会话。历史资格/失败保留在带日期报告与Git，不把历史数字当当前事实。
