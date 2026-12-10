@@ -174,3 +174,15 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 - SQLite使用本地工作索引并核对最终发布inode；网络文件系统设计风险不等于某次OSError的已证实根因。
 
 具体反例和证据见[异常案例 P133–P141](INCIDENTS.md)。
+
+
+## 2026-12-10：完整状态与失败生命周期
+
+- 初始state materialization要无真实step副作用；恢复校验包括完整矩/方差/参数归属、时钟和实际LR。参数值不变不代表Adam状态相同。
+- DCP可能先原位写tensor后才调用load hook；完整restore失败必须丢弃进程/Trainer，不能继续用部分内存。direct optimizer-load的加载前校验和whole-DCP fail-stop是不同保证。
+- 核实安装版本CheckpointException继承；异步upload future完成必须另验，同步DCP不代替。公开scheduler.load与DCP加载顺序分别回归，defer状态finally清理。
+- pre-step admission、真正optimizer step、DCP durable完成、journal commit、worker安装ACK、cursor激活分别有状态和失败边界。K1闭环尚未实测前禁止放开async K>1。
+- 按实际producer schema/执行plan恢复；字段没存则UNBOUND，不由总数补造逐行值。源类型alias只诊断已读子集，同名目标歧义不任意选择，默认注解不匹配不直接判工具错误。
+- 状态MEASURED与PASS分开；tool/controller/child退出码分别保存。outer丢失留UNKNOWN，新独立attempt不得追认旧成功。
+
+案例与实际证据见[P142–P150](INCIDENTS.md)。

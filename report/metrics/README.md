@@ -12,10 +12,14 @@
 
 ## 后训练数据与CPU资格
 
-[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。V49 当前 CPU suite 为 542 项及 14 个 subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
+[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。V50 当前 CPU suite 为 585 项及 14 个 subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
 
-- [V49 当前组件证据](posttrain_parallel_integration_20261209_v49.json)。
-- [V49 主分支完整CPU资格](posttrain_cpu_qualification_20261209_v49.json)。
+- [V50 当前组件证据](posttrain_parallel_integration_20261210_v50.json)。
+- [V50 主分支完整CPU资格](posttrain_cpu_qualification_20261210_v50.json)。
+- [V50 原始失败谱系](recovery_dispatch_failure_lineage_20261210_v50.json)。
+- [V50 数据准备](../DATA_PREPARATION_20261210_v50.md)。
+- [V49 历史组件证据](posttrain_parallel_integration_20261209_v49.json)。
+- [V49 历史完整CPU资格](posttrain_cpu_qualification_20261209_v49.json)。
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。
 - [2026-12-09当前后训练集成（CPU主代码+隔离候选，非能力PASS）](posttrain_parallel_integration_20261209_v47.json)。
 - [SFT/RL CPU机制资格（非GPU）](posttrain_cpu_qualification_20261209_v47.json)。

@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 141 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 150 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -2180,3 +2180,143 @@ Static recovery V1 used mismatched classifier-plan and projection keys; receipt 
 证据：[V49 当前报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)、[组件回执](../../report/metrics/posttrain_parallel_integration_20261209_v49.json)。
 
 P132 后续：V47 attempt2实际outer/controller0，fresh391/staged audit/normal commit/push/remote核验通过，远端58faa09ecba03ef2cea239880d991b5a8788970a；原失败与准备时点状态不回写。
+
+
+### P142 · SFT空Adam状态的零LR物化仍推进step
+
+现象：SFT仍继承PT Guarded optimizer；state_dict后Adam step1/scheduler0，参数未动。
+
+原因：上游lazy init通过真实optimizer.step创建状态。
+
+处置：SFT独立clocked adapter直接构造step0与零矩，边界校验并保留PT源冻结。
+
+实测范围：真实SFT probe实际复现，Main585/14包含初始与正步DCP方法恢复。
+
+复用规则：状态快照可能有副作用，逐项比较Adam矩/step/LR，不只比较权重。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P143 · 合法clock与LR不能阻止NaN矩污染
+
+现象：真实CPU恢复接受NaN exp_avg，下一次有限梯度把标量权重变NaN。
+
+原因：旧守卫仅检查时钟与LR，未验证完整Adam payload。
+
+处置：SFT/RL加载前校验全部矩有限、variance/max非负、step0零矩与参数归属。
+
+实测范围：NaN反例outer0仅证明复现；新finite测试和fresh Main585/14通过。
+
+复用规则：checkpoint必须验证实际optimizer payload；保存/加载边界完整检查，每update保留轻量检查。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P144 · 完整DCP拒绝不等于内存回滚
+
+现象：恢复fixture要求损坏DCP拒绝后全部live矩不变，实际部分tensor已被改写。
+
+原因：DCP在Stateful.load_state_dict前原位写入state_dict返回tensor别名。
+
+处置：整体失败poison manager/Trainer，拒绝继续保存/恢复/更新；discard进程后从有效头恢复。
+
+实测范围：组合a2的三个no-mutation断言失败保留；调整为fail-stop，direct optimizer输入拒绝仍检查无修改。
+
+复用规则：明确恢复失败的进程生命周期，禁止承诺没有实现的整内存事务。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P145 · except Exception漏接CheckpointException
+
+现象：缺少RNG条目的真实DCP恢复未进入预期poison路径。
+
+原因：安装版本CheckpointException直接继承BaseException。
+
+处置：对DCP核心异常执行poison/fence并重抛；KeyboardInterrupt/SystemExit直接交supervisor。
+
+实测范围：组合a3 94pass/1fail→实际生产修复与a4/a5；同步单/双CPU rank通过，async仍OPEN。
+
+复用规则：核对安装版本异常继承和真实故障，不凭常见Exception层次假设。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P146 · DCP专用defer破坏standalone LR公开语义
+
+现象：首Main full583pass/2fail：scheduler.load后LR仍.999而期望.013781152949374527，另有旧方法fixture缺合法device/clock。
+
+原因：为DCP key加载顺序无条件延迟scheduler写LR，影响公开API。
+
+处置：defer限定manager._load作用域并finally清除；公开API恢复group LR，fixture补真实前置状态。
+
+实测范围：target49pass→fresh Main585/14；旧失败保留，未放宽负LR或target guard。
+
+复用规则：内部加载顺序修复须维持公开恢复契约，测试同时覆盖正常调用与DCP路径。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P147 · 零方差边界fixture误判float32实际分支
+
+现象：3e38组合被假设std或advantage必Inf，实际分支不符；另有重复worker sync和cursorpending前提错误。
+
+原因：测试按心算推断浮点归约并复用不合法协议前提。
+
+处置：保留生产数值守卫，使用安装CPU实际归约与合法独立worker/窗口前态构造反例。
+
+实测范围：zero V4 31pass/3fail→V5 33/1→V6 34/0，后Main585/14；GPU数值另验。
+
+复用规则：负例先证实命中目标分支，fixture不能因无关字段或协议错误通过拒绝断言。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P148 · 恢复计划与SQL列提取未绑定实际schema
+
+现象：恢复候选使用base plan SHA而producer记录授权执行plan；SQL列提取regex遗漏带数字标识符。
+
+原因：混用准备与实际执行身份，parser假设标识符仅字母。
+
+处置：按原producer与实际执行plan绑定，根V7修复SQL提取；tiny fixtures再授权仅新partial与37MB投影。
+
+实测范围：实际8fixtures与恢复PASS，仅已有列绑定；逐行tool/callcount UNBOUND，full_projection_equal false。
+
+复用规则：恢复不是重跑全源或补造缺字段；明确列级证明与原失败不可追认。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P149 · 源类型别名与同名工具歧义不能自动正规化
+
+现象：18行审查27次类型判定UNKNOWN；两个target在同名不同定义工具中无法唯一解析。
+
+原因：源注解str/int非旧profile的JSON类型词表，同名定义存在真实歧义。
+
+处置：私有8详情独立别名诊断，冲突call不选定义，不填默认/推required/执行。
+
+实测范围：11唯一call的15参数匹配；2冲突call不评分；2默认注解不匹配非工具错误/全池结论。
+
+复用规则：结构、注解、语义、执行与训练release分别记录，局部样本不外推全池。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### P150 · 测量状态与测试PASS不应使用统一假设
+
+现象：证据组装首次误要求prefill receipt以PASS开头；首native outer结果在上下文切换后不可取回。
+
+原因：性能实验状态是MEASURED，过程退出层与功能证据层不同。
+
+处置：保留原组装失败；V2检查确切MEASURED和5case token/logit/logprob一致性；native独立a2重新取得outer0。
+
+实测范围：组装初次exec49893 actual1保留，V2 actual0；native-a1 outerUNKNOWN不回写，a2 actual0。
+
+复用规则：独立记录tool/controller/child/receipt及测量范围；缺证据不能根据内部成功补造外层结果。
+
+证据：[V50](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[组件](../../report/metrics/posttrain_parallel_integration_20261210_v50.json)。
+
+
+### 2026-12-10T00:46UTC — P018/P019半日跟进
+
+2026-12-10T00:46:12.826540UTC半日复核：196520updates/824264622080labels85.3051356%，4Kdecay。786控制回执/19654LR与六计数/164Adam/8rank RNG/sourcepins通过，非全浮点新扫。192k/194k/196k宏CE2.210346937/2.210004330/2.202177286；web2.677999020/2.678431511/2.679200649，端点+0.0448704286%，其余8域端点改善。web仍ATTENTION，根因UNKNOWN，不归因噪声/配方或声称修复。exp宏CE9.044684944仅域PPL几何均值，P019逐文档CI/新公开最终能力OPEN。8GPU99–100%/ECC0，旧failcnt4/NVML extra3700MiB未增。该时点余5.522190天/总30.120444天/Dec15T13:17:46UTC含未执行长阶段、不保证。冻结运行输入和门禁，下一PT完整复核12:46:12.619001UTC。

@@ -8,10 +8,12 @@ from torchtitan.protocols.model_spec import ModelSpec
 from torchtitan.trainer import Trainer
 
 from yuformer_ext.optim import GuardedOptimizers
+from yuformer_ext.checkpoint import YuFormerCheckpointManager
 from yuformer_rl_ext.native_runtime import ActionObjectiveConfig
 from yuformer_rl_ext.trainer import ActionWindowDataLoader, RLActionTrainer
 from yuformer_rl_ext.model_registry import model_registry
 from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
+from yuformer_rl_ext.rl_rng_checkpoint import RLActionCheckpointManager
 
 
 def build_rl_trainer_config(
@@ -49,6 +51,14 @@ def build_rl_trainer_config(
     rl_optimizer_config = RLClockedGuardedOptimizers.Config(**optimizer_values)
     if not base.checkpoint.enable or base.checkpoint.last_save_model_only or base.checkpoint.load_only:
         raise ValueError("RL training requires enabled full-state checkpoints and restore capability")
+    if getattr(base.checkpoint, "_owner", None) is not YuFormerCheckpointManager:
+        raise TypeError("RL requires the durable YuFormer checkpoint manager")
+    checkpoint_values = {
+        item.name: getattr(base.checkpoint, item.name)
+        for item in fields(YuFormerCheckpointManager.Config)
+        if item.init
+    }
+    rl_checkpoint_config = RLActionCheckpointManager.Config(**checkpoint_values)
     objective = action_objective or ActionObjectiveConfig()
     if not isinstance(objective, ActionObjectiveConfig):
         raise TypeError("action_objective must be ActionObjectiveConfig")
@@ -69,6 +79,7 @@ def build_rl_trainer_config(
         loss=CrossEntropyLoss.Config(),
         validator=replace(base.validator, enable=False),
         training=replace(base.training, disable_cuda_graphs=True),
+        checkpoint=rl_checkpoint_config,
     )
     return RLActionTrainer.Config(
         **values,

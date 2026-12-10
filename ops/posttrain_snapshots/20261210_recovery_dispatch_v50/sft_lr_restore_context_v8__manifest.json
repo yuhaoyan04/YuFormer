@@ -1,0 +1,58 @@
+{
+  "actual_full_log_sha256": "cdf122a6c2c00767695e9ae4eaecd7f57034594e7ddd095e686fae51bc4ae08e",
+  "candidate_patch_sha256": "73c53e457ce9b1df6da3248e6d78e5d11709522e9a7bd866e49b709d0205ff3a",
+  "no_execution": [
+    "no pytest",
+    "no Torch import",
+    "no DCP run",
+    "no Main edit",
+    "no GPU/model/data access"
+  ],
+  "planned_command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "sft/tests/test_lr_contract.py::test_real_optimizer_state_and_next_lr_resume_exactly",
+    "sft/tests/test_runtime_target_guard.py::test_next_update_cannot_reuse_previous_positive_target_guard",
+    "sft/tests/test_sft_checkpoint_clock_dcp_candidate.py::test_real_manager_positive_checkpoint_restores_exact_next_update",
+    "sft/tests/test_sft_checkpoint_clock_dcp_candidate.py::test_real_manager_corrupt_lr_and_counter_restore_poison_and_refuse_save",
+    "sft/tests/test_sft_checkpoint_clock_dcp_candidate.py::test_missing_optimizer_dcp_entry_raises_checkpoint_exception_and_poisons",
+    "--basetemp",
+    "/opt/yuformer-posttrain-scratch/sft-lr-restore-v8/pytest"
+  ],
+  "schema": "yuformer-sft-lr-restore-context-manifest-v8",
+  "source_pins": {
+    "sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py": {
+      "candidate_bytes": 6380,
+      "candidate_sha256": "1f5c1d4f50f2c70532fd3ea0c18d4d49f51e00f1c374e1235bec9a6cfb70ae7a",
+      "current_main_sha256": "8e776986c2ae2bce21646dbbc9dbc221b03bb167cb7878a67baf4ddae0c75a00"
+    },
+    "sft/backends/torchtitan/yuformer_sft_ext/lr.py": {
+      "candidate_bytes": 6031,
+      "candidate_sha256": "b79b043daa16f03f630ca020dd84dcdb365f4b0a9e0dd407688cc297d82a5d17",
+      "current_main_sha256": "e2a99cfd7aecb5f1d05ed9e27d02efbfbb37797cda3170e465cbeb35a0f2e215"
+    },
+    "sft/tests/test_lr_contract.py": {
+      "candidate_bytes": 4336,
+      "candidate_sha256": "bdbac8582a37085f888ca1af614d6170de5abaf6e34979df035b07512779e9fd",
+      "current_main_sha256": "05cb2201d597627a01c2a0c6c1b13df34c4760866de947b05b491822932a0001"
+    },
+    "sft/tests/test_runtime_target_guard.py": {
+      "candidate_bytes": 3157,
+      "candidate_sha256": "4c6532d8f0a3279740ac5f3ee5f597d906a7e7dc11f8cc7b0e9ffa5b2eed5a3b",
+      "current_main_sha256": "aad61dad3671e60f27fb3d9c7758204a49e70fac8e989aef15ae1923569cfd49"
+    },
+    "sft/tests/test_sft_checkpoint_clock_dcp_candidate.py": {
+      "candidate_bytes": 19389,
+      "candidate_sha256": "c3dffb1513e6d661ac595a23b39bbaf43a088a9dd61cd3123d7e6a636a347174",
+      "current_main_sha256": "f4e029a7029e53caea7aaf931da196b85bd64ccd82de5adb128ca8029a71eae4"
+    }
+  },
+  "status": "STATIC_CANDIDATE_UNRUN",
+  "status_path": "/opt/yuformer-build/main-postintegration-v50-full-a1/status.json",
+  "status_sha256": "2c5d2f126d875eaa4be3fae707099abf59e51ee60be633236e505c99de6159f0"
+}

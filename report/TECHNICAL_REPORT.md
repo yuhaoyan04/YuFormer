@@ -87,7 +87,7 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 ## 后训练恢复门禁与 V49 CPU 资格
 
-当前完整CPU资格为542项/14子测试，86.51秒；实际outer/controller/child0，代码与证据身份稳定。已修复TorchTitan初始Adam物化step1/scheduler0，以及有限负LR恢复后反向更新的真实漏洞；进一步按绑定的LambdaLR和Tensor原dtype算式核对恢复/更新LR。真实journal/sampler V2接线已测试，生产Trainer更新准入仍拒绝，等待端到端事务实现。详见[当前报告](POSTTRAIN_PREPARATION_STATUS_20261209_v49.md)与[机器证据](metrics/posttrain_parallel_integration_20261209_v49.json)。
+当前完整CPU资格为585项/14子测试，112.17秒；实际outer/controller/child0，292代码与证据pins稳定。修复SFT virgin Adam状态、非有限矩恢复、DCP的BaseException与失败后不可复用，以及standalone/DCP scheduler加载LR语义。opt-in journal V3已在外层step递增前接入窗口准入，完整DCP—journal—权重ACK—cursor事务仍OPEN。五项当前源码CPU控制均已重跑；正式八卡、全数据release和能力验收尚未完成。详见[当前报告](POSTTRAIN_PREPARATION_STATUS_20261210_v50.md)、[数据](DATA_PREPARATION_20261210_v50.md)与[机器证据](metrics/posttrain_parallel_integration_20261210_v50.json)。
 
 完整套件同次收集双CPU rank SFT/native DCP和RL actor报告；另测native CPU driver的8次durable更新/4个SIGKILL边界、driver21控制。旧durable/zero/prefill按自身runtime pins及日志复核原日期复用，不重复计数。CPU method fixture用Trainer方法壳，没有生产constructor或FSDP/NCCL/GPU资格。V47 SFT typed release gate保持，实际数据六类签发证据、内容质量、许可、完整分片checkpoint/在线权重同步与最终能力仍OPEN。
 

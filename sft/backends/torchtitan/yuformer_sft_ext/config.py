@@ -12,8 +12,6 @@ from torchtitan.components.tokenizer import HuggingFaceTokenizer
 from torchtitan.config import CompileConfig, DebugConfig, ParallelismConfig, TrainingConfig
 from torchtitan.distributed.activation_checkpoint import FullAC
 from torchtitan.protocols.model_spec import ModelSpec
-from yuformer_ext.checkpoint import YuFormerCheckpointManager
-from yuformer_ext.optim import adamw_config
 from yuformer_ext.parallelize import parallelize_yuformer
 from yuformer_ext.metrics import YuFormerMetricsProcessor
 from yuformer_sft.offline_dataset import file_sha
@@ -23,6 +21,8 @@ from yuformer_model.config import ModelConfig
 from .data import PackedSFTDataLoader
 from .model import SFTTitanModel
 from .lr import SCHEDULE, SFTLRSchedulersContainer, schedule_contract
+from .checkpoint import SFTCheckpointManager
+from .sft_clocked_optim import sft_adamw_config
 from .runtime import SFTTrainer
 from .validation import SFTValidator
 
@@ -131,7 +131,7 @@ def build_config(contract):
         dataloader=PackedSFTDataLoader.Config(manifest=data['train_manifest'],manifest_sha256=file_sha(data['train_manifest']),
             qualification_only=c['mode']=='qualification',release_manifest=data.get('release_manifest','')),
         loss=ChunkedLossWrapper.Config(num_chunks=c['loss']['num_chunks'],loss_fn=CrossEntropyLoss.Config(global_vocab_size=c['model']['vocab_size'])),
-        optimizer=adamw_config(optim),lr_scheduler=SFTLRSchedulersContainer.Config(warmup_steps=optim['warmup_steps'],
+        optimizer=sft_adamw_config(optim),lr_scheduler=SFTLRSchedulersContainer.Config(warmup_steps=optim['warmup_steps'],
             total_steps=steps,decay_type='cosine',min_lr_factor=optim['min_lr_ratio']),
         training=TrainingConfig(local_batch_size=micro,global_batch_size=global_batch,seq_len=manifest['seq_len'],steps=steps,
             max_norm=optim['clip_grad'],dtype='float32',mixed_precision_param='bfloat16',mixed_precision_reduce='float32',disable_cuda_graphs=True),
@@ -139,7 +139,7 @@ def build_config(contract):
             data_parallel_shard_degree=parallel['shard_degree'],spmd_backend='partial_dtensor'),
         compile=CompileConfig(enable=c['compile']['enable'],components=['model','loss'],backend='inductor'),
         activation_checkpoint=FullAC.Config() if train['activation_checkpointing'] else None,
-        checkpoint=YuFormerCheckpointManager.Config(enable=True,interval=train['save_every'],last_save_model_only=False,
+        checkpoint=SFTCheckpointManager.Config(enable=True,interval=train['save_every'],last_save_model_only=False,
             initial_load_path=c['model'].get('base_checkpoint'),initial_load_model_only=True,
             async_mode='async_with_pinned_mem',keep_latest_k=2,keep_every=train['keep_every']),
         metrics=YuFormerMetricsProcessor.Config(log_freq=train['log_every'],enable_tensorboard=True,

@@ -1,0 +1,76 @@
+{
+  "artifact": "xlam_type_alias_real_20261210_v50.json",
+  "evidence": {
+    "controller_status_sha256": "08e0c1ef4ff05ee564c30f87081ae0db71b4128657dd0bb4bf595c5df86c8174",
+    "normalized_source_sha256": "a9631cb1934ad820bf24ebc497a195b35b4af866933b3bd423d1a9e0ecd72c2d",
+    "profile_output_sha256": "6f42686015064b5b503fa64e5d38ca4a2c071ea704e6cc474284d4f02ab819f2",
+    "upstream_seek_receipt_sha256": "a599c95c0f6149663a1216eaec423742a42df506d34d2992f95d36815eac7202"
+  },
+  "execution": {
+    "child_returncode": 0,
+    "completed_at_utc": "2026-12-10T01:06:26.565249+00:00",
+    "controller_returncode": 0,
+    "no_descendants": true,
+    "outer_returncode": null,
+    "outer_returncode_evidence": "not recorded in the pinned status JSON",
+    "pins_stable": true,
+    "started_at_utc": "2026-12-10T01:06:26.495954+00:00",
+    "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+    "timed_out": false
+  },
+  "input": {
+    "index_read_bytes": 0,
+    "normalized_input_read_bytes": 0,
+    "private_detail_rows": 8,
+    "private_envelope_bytes_read_once": 52442,
+    "raw_source_read_bytes": 0,
+    "scope_note": "eight private details only; not the full 18-row seek sample or 60,000-row source",
+    "source_rows_scanned": 0
+  },
+  "interpretation": "The two default mismatches are annotation/placeholder diagnostics, not proof of call errors. No type or default was applied. This profile does not retroactively change the earlier 18-row audit, whose 27 type comparisons remain UNKNOWN.",
+  "publication_state": "PREPARED_METADATA_SIDECAR",
+  "raw_content_included": false,
+  "release_status": "NOT_ISSUED",
+  "report_date": "2026-12-10",
+  "resources": {
+    "address_space_bytes": 134217728,
+    "effective_headroom_bytes": 34359738368,
+    "gpu_allowed": false,
+    "nice": 15,
+    "raw_headroom_bytes": 18253611008,
+    "rss_note": "sampled maximum only; not a continuous peak measurement",
+    "rss_sample_count": 1,
+    "sampled_process_tree_rss_cap_bytes": 134217728,
+    "sampled_rss_max_bytes": 22458368
+  },
+  "schema_version": 1,
+  "scope": "PRIVATE_EIGHT_ROW_SAMPLE_ONLY",
+  "sensitive_row_content_included": false,
+  "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+  "training_release": false,
+  "type_diagnostics": {
+    "argument_alias_counts": {
+      "array": 0,
+      "boolean": 0,
+      "integer": 3,
+      "number": 0,
+      "object": 0,
+      "string": 12
+    },
+    "argument_coercion": false,
+    "argument_type_matches": 15,
+    "argument_type_mismatches": 0,
+    "argument_type_unknown": 0,
+    "argument_values_scored": 15,
+    "calls_left_unresolved_for_conflicting_duplicate_definitions": 2,
+    "calls_scored_with_unambiguous_definition": 11,
+    "calls_seen": 13,
+    "default_occurrences": 13,
+    "default_type_matches": 11,
+    "default_type_mismatches": 2,
+    "default_type_unknown": 0,
+    "defaults_applied": false,
+    "required_default_semantics": "UNKNOWN",
+    "requiredness_inferred": false
+  }
+}

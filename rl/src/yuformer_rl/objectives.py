@@ -2,8 +2,19 @@
 import math
 import torch
 
+GROUPED_ADVANTAGES_FILTER_CONTRACT = {
+    'name': 'yuformer_rl.grouped_advantages',
+    'version': 1,
+    'reward_dtype': 'float32',
+    'population_std': True,
+    'epsilon': 1e-8,
+    'eligible_comparison': 'strict_std_greater_than_epsilon',
+    'invalid_numeric_policy': 'reject_separately_not_zero_reward',
+}
 
-def grouped_advantages(rewards, *, group_size, epsilon=1e-8):
+
+def grouped_advantages(rewards, *, group_size,
+                       epsilon=GROUPED_ADVANTAGES_FILTER_CONTRACT['epsilon']):
     if (not torch.is_tensor(rewards) or rewards.ndim!=1 or rewards.is_complex() or type(group_size) is not int
             or group_size<2 or rewards.numel()%group_size):
         raise ValueError('rewards require complete contiguous prompt groups')
@@ -22,6 +33,67 @@ def grouped_advantages(rewards, *, group_size, epsilon=1e-8):
         raise ValueError('group-normalized advantages are nonfinite')
     adv[~eligible]=0
     return adv.reshape(-1),eligible.repeat_interleave(group_size)
+
+
+def classify_reward_group(rewards, *, epsilon=GROUPED_ADVANTAGES_FILTER_CONTRACT['epsilon']):
+    """Classify one complete reward group using the exact training objective.
+
+    Numeric-invalid input is deliberately distinct from a valid low-spread
+    group. In particular, finite Python doubles can overflow on the objective's
+    float32 cast, and finite float32 values can overflow the population std.
+    """
+    try:
+        values = tuple(rewards)
+    except TypeError as exc:
+        raise ValueError("reward group must be a finite iterable") from exc
+    if len(values) < 2 or any(type(value) not in (int, float) for value in values):
+        return {"status": "NUMERIC_INVALID", "reason": "python_reward_not_finite_numeric"}
+    try:
+        if any(not math.isfinite(float(value)) for value in values):
+            return {"status": "NUMERIC_INVALID", "reason": "python_reward_not_finite_numeric"}
+    except (OverflowError, TypeError, ValueError):
+        return {"status": "NUMERIC_INVALID", "reason": "python_reward_not_finite_numeric"}
+    try:
+        tensor = torch.tensor(values, dtype=torch.float32)
+    except (OverflowError, RuntimeError, TypeError):
+        return {"status": "NUMERIC_INVALID", "reason": "float32_reward_conversion_failed"}
+    if not bool(torch.isfinite(tensor).all()):
+        return {"status": "NUMERIC_INVALID", "reason": "float32_reward_overflow"}
+    try:
+        spread = tensor.std(unbiased=False)
+    except (OverflowError, RuntimeError, ValueError):
+        return {"status": "NUMERIC_INVALID", "reason": "float32_population_std_failed"}
+    if not bool(torch.isfinite(spread)):
+        return {"status": "NUMERIC_INVALID", "reason": "float32_population_std_nonfinite"}
+    try:
+        advantages, eligible = grouped_advantages(
+            tensor, group_size=len(values), epsilon=epsilon
+        )
+    except (OverflowError, RuntimeError, ValueError) as exc:
+        return {"status": "NUMERIC_INVALID", "reason": "grouped_advantages_rejected:" + type(exc).__name__}
+    if not bool(torch.isfinite(advantages).all()):
+        return {"status": "NUMERIC_INVALID", "reason": "advantages_nonfinite"}
+    accepted = bool(eligible.all())
+    if accepted and not bool(torch.count_nonzero(advantages)):
+        return {"status": "NUMERIC_INVALID", "reason": "eligible_group_has_all_zero_advantages"}
+    status = "ELIGIBLE" if accepted else "LOW_SPREAD"
+    if status == 'ELIGIBLE':
+        bucket = 'eligible_nonconstant'
+    elif all(value == 0 for value in values):
+        bucket = 'constant_reward_zero'
+    elif all(value == 1 for value in values):
+        bucket = 'constant_reward_one'
+    elif all(value == values[0] for value in values):
+        bucket = 'constant_reward_other'
+    else:
+        bucket = 'nonconstant_low_spread'
+    return {
+        "status": status,
+        "reward_bucket": bucket,
+        "spread_float32_population": float(spread.item()),
+        "exact_constant_python_reward": all(value == values[0] for value in values),
+        "advantages_nonzero": bool(torch.count_nonzero(advantages)),
+    }
 
 
 def clipped_policy_loss(new_logp,behavior_logp,advantages,response_mask,*,

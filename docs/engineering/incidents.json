@@ -929,6 +929,14 @@
           "reviewed_at": "2026-12-09T12:46:12.833018+00:00",
           "runtime_inputs_or_thresholds_changed": false,
           "status_unchanged": "OPEN_UNKNOWN_CAUSE"
+        },
+        {
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261210T0046.md",
+          "observation": "2026-12-10T00:46:12.826540UTC半日复核：196520updates/824264622080labels85.3051356%，4Kdecay。786控制回执/19654LR与六计数/164Adam/8rank RNG/sourcepins通过，非全浮点新扫。192k/194k/196k宏CE2.210346937/2.210004330/2.202177286；web2.677999020/2.678431511/2.679200649，端点+0.0448704286%，其余8域端点改善。web仍ATTENTION，根因UNKNOWN，不归因噪声/配方或声称修复。exp宏CE9.044684944仅域PPL几何均值，P019逐文档CI/新公开最终能力OPEN。8GPU99–100%/ECC0，旧failcnt4/NVML extra3700MiB未增。该时点余5.522190天/总30.120444天/Dec15T13:17:46UTC含未执行长阶段、不保证。冻结运行输入和门禁，下一PT完整复核12:46:12.619001UTC。",
+          "review_sha256": "6e7eb466a26288b7ace38ffae10b1705eac227cfd954ffe6a7594fe46775a94a",
+          "reviewed_at": "2026-12-10T00:46:12.826540+00:00",
+          "runtime_inputs_or_thresholds_changed": false,
+          "status_unchanged": "OPEN_UNKNOWN_CAUSE"
         }
       ],
       "id": "P018",
@@ -946,6 +954,16 @@
         "report/INDUSTRY_TRAINING_QUALITY_COMPARISON_20261130.md",
         "report/metrics/industry_quality_comparison_20261130.json",
         "report/metrics/downstream_diagnostic_plan_20261130.json"
+      ],
+      "half_day_followups": [
+        {
+          "evidence": "report/PRETRAIN_HALF_DAY_REVIEW_20261210T0046.md",
+          "observation": "2026-12-10T00:46:12.826540UTC半日复核：196520updates/824264622080labels85.3051356%，4Kdecay。786控制回执/19654LR与六计数/164Adam/8rank RNG/sourcepins通过，非全浮点新扫。192k/194k/196k宏CE2.210346937/2.210004330/2.202177286；web2.677999020/2.678431511/2.679200649，端点+0.0448704286%，其余8域端点改善。web仍ATTENTION，根因UNKNOWN，不归因噪声/配方或声称修复。exp宏CE9.044684944仅域PPL几何均值，P019逐文档CI/新公开最终能力OPEN。8GPU99–100%/ECC0，旧failcnt4/NVML extra3700MiB未增。该时点余5.522190天/总30.120444天/Dec15T13:17:46UTC含未执行长阶段、不保证。冻结运行输入和门禁，下一PT完整复核12:46:12.619001UTC。",
+          "review_sha256": "6e7eb466a26288b7ace38ffae10b1705eac227cfd954ffe6a7594fe46775a94a",
+          "reviewed_at": "2026-12-10T00:46:12.826540+00:00",
+          "runtime_inputs_or_thresholds_changed": false,
+          "status_unchanged": "OPEN_EVALUATION_COVERAGE_GAP"
+        }
       ],
       "id": "P019",
       "reusable_rule": "分别核对优化、语言建模、下游任务和系统可靠性；PPL是exp自然对数CE，跨tokenizer不可直接排名；使用真实文本bytes计算BPB。记录空缺，不用loss替代准确率或代码通过率。",
@@ -3295,6 +3313,141 @@
       "symptom": "Static recovery V1 used mismatched classifier-plan and projection keys; receipt hardcoded60000 for a tiny2-row fixture.",
       "title": "Prepared recovery fixture/schema keys disagreed before execution",
       "validation": "Static source review only; no recovery fixture or payload read yet."
+    },
+    {
+      "action": "SFT独立clocked adapter直接构造step0与零矩，边界校验并保留PT源冻结。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P142",
+      "reusable_rule": "状态快照可能有副作用，逐项比较Adam矩/step/LR，不只比较权重。",
+      "root_cause": "上游lazy init通过真实optimizer.step创建状态。",
+      "stage": "sft_checkpoint",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "SFT仍继承PT Guarded optimizer；state_dict后Adam step1/scheduler0，参数未动。",
+      "title": "SFT空Adam状态的零LR物化仍推进step",
+      "validation": "真实SFT probe实际复现，Main585/14包含初始与正步DCP方法恢复。"
+    },
+    {
+      "action": "SFT/RL加载前校验全部矩有限、variance/max非负、step0零矩与参数归属。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P143",
+      "reusable_rule": "checkpoint必须验证实际optimizer payload；保存/加载边界完整检查，每update保留轻量检查。",
+      "root_cause": "旧守卫仅检查时钟与LR，未验证完整Adam payload。",
+      "stage": "rl_checkpoint",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "真实CPU恢复接受NaN exp_avg，下一次有限梯度把标量权重变NaN。",
+      "title": "合法clock与LR不能阻止NaN矩污染",
+      "validation": "NaN反例outer0仅证明复现；新finite测试和fresh Main585/14通过。"
+    },
+    {
+      "action": "整体失败poison manager/Trainer，拒绝继续保存/恢复/更新；discard进程后从有效头恢复。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P144",
+      "reusable_rule": "明确恢复失败的进程生命周期，禁止承诺没有实现的整内存事务。",
+      "root_cause": "DCP在Stateful.load_state_dict前原位写入state_dict返回tensor别名。",
+      "stage": "dcp_recovery",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "恢复fixture要求损坏DCP拒绝后全部live矩不变，实际部分tensor已被改写。",
+      "title": "完整DCP拒绝不等于内存回滚",
+      "validation": "组合a2的三个no-mutation断言失败保留；调整为fail-stop，direct optimizer输入拒绝仍检查无修改。"
+    },
+    {
+      "action": "对DCP核心异常执行poison/fence并重抛；KeyboardInterrupt/SystemExit直接交supervisor。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P145",
+      "reusable_rule": "核对安装版本异常继承和真实故障，不凭常见Exception层次假设。",
+      "root_cause": "安装版本CheckpointException直接继承BaseException。",
+      "stage": "dcp_failure",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "缺少RNG条目的真实DCP恢复未进入预期poison路径。",
+      "title": "except Exception漏接CheckpointException",
+      "validation": "组合a3 94pass/1fail→实际生产修复与a4/a5；同步单/双CPU rank通过，async仍OPEN。"
+    },
+    {
+      "action": "defer限定manager._load作用域并finally清除；公开API恢复group LR，fixture补真实前置状态。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P146",
+      "reusable_rule": "内部加载顺序修复须维持公开恢复契约，测试同时覆盖正常调用与DCP路径。",
+      "root_cause": "为DCP key加载顺序无条件延迟scheduler写LR，影响公开API。",
+      "stage": "scheduler_recovery",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "首Main full583pass/2fail：scheduler.load后LR仍.999而期望.013781152949374527，另有旧方法fixture缺合法device/clock。",
+      "title": "DCP专用defer破坏standalone LR公开语义",
+      "validation": "target49pass→fresh Main585/14；旧失败保留，未放宽负LR或target guard。"
+    },
+    {
+      "action": "保留生产数值守卫，使用安装CPU实际归约与合法独立worker/窗口前态构造反例。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P147",
+      "reusable_rule": "负例先证实命中目标分支，fixture不能因无关字段或协议错误通过拒绝断言。",
+      "root_cause": "测试按心算推断浮点归约并复用不合法协议前提。",
+      "stage": "numerical_fixture",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "3e38组合被假设std或advantage必Inf，实际分支不符；另有重复worker sync和cursorpending前提错误。",
+      "title": "零方差边界fixture误判float32实际分支",
+      "validation": "zero V4 31pass/3fail→V5 33/1→V6 34/0，后Main585/14；GPU数值另验。"
+    },
+    {
+      "action": "按原producer与实际执行plan绑定，根V7修复SQL提取；tiny fixtures再授权仅新partial与37MB投影。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P148",
+      "reusable_rule": "恢复不是重跑全源或补造缺字段；明确列级证明与原失败不可追认。",
+      "root_cause": "混用准备与实际执行身份，parser假设标识符仅字母。",
+      "stage": "data_recovery",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "恢复候选使用base plan SHA而producer记录授权执行plan；SQL列提取regex遗漏带数字标识符。",
+      "title": "恢复计划与SQL列提取未绑定实际schema",
+      "validation": "实际8fixtures与恢复PASS，仅已有列绑定；逐行tool/callcount UNBOUND，full_projection_equal false。"
+    },
+    {
+      "action": "私有8详情独立别名诊断，冲突call不选定义，不填默认/推required/执行。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P149",
+      "reusable_rule": "结构、注解、语义、执行与训练release分别记录，局部样本不外推全池。",
+      "root_cause": "源注解str/int非旧profile的JSON类型词表，同名定义存在真实歧义。",
+      "stage": "tool_data_quality",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "18行审查27次类型判定UNKNOWN；两个target在同名不同定义工具中无法唯一解析。",
+      "title": "源类型别名与同名工具歧义不能自动正规化",
+      "validation": "11唯一call的15参数匹配；2冲突call不评分；2默认注解不匹配非工具错误/全池结论。"
+    },
+    {
+      "action": "保留原组装失败；V2检查确切MEASURED和5case token/logit/logprob一致性；native独立a2重新取得outer0。",
+      "evidence": [
+        "report/POSTTRAIN_PREPARATION_STATUS_20261210_v50.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v50.json"
+      ],
+      "id": "P150",
+      "reusable_rule": "独立记录tool/controller/child/receipt及测量范围；缺证据不能根据内部成功补造外层结果。",
+      "root_cause": "性能实验状态是MEASURED，过程退出层与功能证据层不同。",
+      "stage": "evidence_reporting",
+      "status": "ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN",
+      "symptom": "证据组装首次误要求prefill receipt以PASS开头；首native outer结果在上下文切换后不可取回。",
+      "title": "测量状态与测试PASS不应使用统一假设",
+      "validation": "组装初次exec49893 actual1保留，V2 actual0；native-a1 outerUNKNOWN不回写，a2 actual0。"
     }
   ],
   "schema_version": 1

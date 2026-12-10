@@ -46,6 +46,8 @@ class ActionUpdateWindow:
     source_identity: str
     update_index: int
     microbatches: tuple[ActionMicrobatch, ...]
+    dispatch_window_id: str
+    dispatch_manifest_sha256: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,13 +58,19 @@ class _FetchedActionWindow:
 
 @runtime_checkable
 class ActionWindowDataLoader(Protocol):
-    """Required built dataloader surface for an RLActionTrainer."""
+    """Required stateful source with a durable pre-step reservation seam."""
 
     def __iter__(self) -> Iterator[ActionUpdateWindow]: ...
 
     def state_dict(self) -> Mapping: ...
 
     def load_state_dict(self, state_dict: Mapping) -> None: ...
+
+    def prepare_window_before_step(self, update_index: int) -> ActionUpdateWindow | None: ...
+
+    def abort_prepared_window(self, dispatch_window_id: str, *, reason: str) -> None: ...
+
+    def mark_window_step_executed(self, dispatch_window_id: str, *, update_index: int) -> None: ...
 
 
 class RLWindowContractError(RuntimeError):
@@ -100,12 +108,140 @@ class RLActionTrainer(Trainer):
     def __init__(self, config: Config):
         self._rl_terminal = False
         self._rl_action_tokens_seen_global = 0
+        self._rl_prefetched_fetched = None
         super().__init__(config)
         if (not isinstance(self.dataloader, BaseDataLoader)
-                or not isinstance(self.dataloader, ActionWindowDataLoader)):
+                or not isinstance(self.dataloader, ActionWindowDataLoader)
+                or not callable(getattr(self.dataloader, 'prepare_window_before_step', None))
+                or not callable(getattr(self.dataloader, 'abort_prepared_window', None))
+                or not callable(getattr(self.dataloader, 'mark_window_step_executed', None))):
             raise TypeError("RLActionTrainer requires a stateful ActionWindowDataLoader")
         # The factory owns optimizer/scheduler/reduction derivation. Avoid
         # constructing this binding in __init__, before all ranks finish setup.
+
+    def should_continue_training(self) -> bool:
+        """Prepare and collectively admit a positive window before TT step++.
+
+        TorchTitan calls this in the while condition before incrementing
+        ``self.step``. A failed/empty window therefore cannot advance the
+        outer step, optimizer, or scheduler.
+        """
+        if self.step >= self.config.training.steps:
+            return False
+        if self._rl_terminal:
+            raise RLWindowContractError('RL trainer is terminal; restore the last complete checkpoint')
+        bind_error = None
+        try:
+            bind = getattr(self.dataloader, 'bind_after_restore', None)
+            if callable(bind) and getattr(self.dataloader, 'journal', None) is None:
+                bind(self)
+        except Exception as exc:
+            bind_error = exc
+        bind_vote = torch.tensor(int(bind_error is None), dtype=torch.int32, device=self.device)
+        if dist.is_available() and dist.is_initialized():
+            dist.all_reduce(bind_vote, op=dist.ReduceOp.MIN)
+        if not bool(bind_vote.item()):
+            self._rl_terminal = True
+            raise RLWindowContractError('post-restore journal binding failed on a rank') from bind_error
+        local_error = None
+        exhausted = False
+        fetched = None
+        started = time.perf_counter()
+        try:
+            window = self.dataloader.prepare_window_before_step(self.step)
+            if window is None:
+                exhausted = True
+            else:
+                fetched = _FetchedActionWindow(
+                    value=window, source_wait_seconds=time.perf_counter()-started
+                )
+        except DataloaderExhaustedError:
+            exhausted = True
+        except Exception as exc:
+            local_error = exc
+        votes = torch.tensor(
+            [int(fetched is not None), int(exhausted), int(local_error is not None)],
+            dtype=torch.int32, device=self.device,
+        )
+        if dist.is_available() and dist.is_initialized():
+            dist.all_reduce(votes, op=dist.ReduceOp.SUM)
+            world = dist.get_world_size()
+        else:
+            world = 1
+        ready, exhausted_count, error_count = (int(value) for value in votes.tolist())
+        if ready == 0 and exhausted_count == world and error_count == 0:
+            return False
+        if ready != world or exhausted_count or error_count:
+            self._rl_terminal = True
+            if fetched is not None:
+                try:
+                    self.dataloader.abort_prepared_window(
+                        fetched.value.dispatch_window_id,
+                        reason='rank_prepare_disagreement',
+                    )
+                except Exception:
+                    pass
+            raise RLWindowContractError(
+                'pre-step journal/window preparation failed or disagreed across ranks'
+            ) from local_error
+        try:
+            window = self._validate_window_collectively(fetched, expected_update_index=self.step)
+        except Exception:
+            self._rl_terminal = True
+            try:
+                self.dataloader.abort_prepared_window(
+                    fetched.value.dispatch_window_id, reason='window_contract_rejected'
+                )
+            except Exception:
+                pass
+            raise
+
+        # Count masks before step++ so a globally empty window is never
+        # presented to the TorchTitan optimizer/scheduler loop.
+        local_valid = True
+        local_actions = torch.zeros((), dtype=torch.int64, device=self.device)
+        local_nonzero_target_rows = torch.zeros((), dtype=torch.int64, device=self.device)
+        try:
+            if len(window.microbatches) != self.gradient_accumulation_steps:
+                raise ValueError('incomplete accumulation window')
+            for batch in window.microbatches:
+                mask = batch.actor_inputs.get('response_mask')
+                if (not isinstance(mask, torch.Tensor) or mask.dtype is not torch.bool
+                        or mask.ndim != 2 or mask.device != self.device):
+                    raise ValueError('pre-step response mask must be a rank-2 bool tensor on the trainer device')
+                advantages = batch.advantages
+                if (not isinstance(advantages, torch.Tensor) or not advantages.is_floating_point()
+                        or advantages.shape != (mask.shape[0],)
+                        or advantages.device != self.device
+                        or not bool(torch.isfinite(advantages).all())):
+                    raise ValueError('pre-step advantages must be finite floating values per response row')
+                local_actions += mask.sum(dtype=torch.int64).to(device=self.device)
+                active_rows = mask.any(dim=1)
+                local_nonzero_target_rows += (active_rows & (advantages != 0)).sum(dtype=torch.int64).to(
+                    device=self.device
+                )
+        except Exception:
+            local_valid = False
+        local_vote = torch.tensor(int(local_valid), dtype=torch.int32, device=self.device)
+        if dist.is_available() and dist.is_initialized():
+            dist.all_reduce(local_vote, op=dist.ReduceOp.MIN)
+            dist.all_reduce(local_actions, op=dist.ReduceOp.SUM)
+            dist.all_reduce(local_nonzero_target_rows, op=dist.ReduceOp.SUM)
+        if (not bool(local_vote.item()) or int(local_actions.item()) <= 0
+                or int(local_nonzero_target_rows.item()) <= 0):
+            self._rl_terminal = True
+            try:
+                self.dataloader.abort_prepared_window(
+                    window.dispatch_window_id,
+                    reason='invalid_or_global_zero_target',
+                )
+            except Exception:
+                pass
+            raise RLWindowContractError(
+                'pre-step action mask/advantages invalid or globally zero-target; TT step was not advanced'
+            )
+        self._rl_prefetched_fetched = fetched
+        return True
 
     def batch_generator(self, data_iterable):
         # Defer protocol validation and iterator construction into the
@@ -171,7 +307,8 @@ class RLActionTrainer(Trainer):
         # rank-local assert that could strand peers.
         return fetched
 
-    def _validate_window_collectively(self, fetched: _FetchedActionWindow) -> ActionUpdateWindow:
+    def _validate_window_collectively(self, fetched: _FetchedActionWindow, *,
+            expected_update_index: int | None = None) -> ActionUpdateWindow:
         error = None
         window = fetched.value
         try:
@@ -179,8 +316,12 @@ class RLActionTrainer(Trainer):
                 raise TypeError("dataloader item must be ActionUpdateWindow")
             if window.source_identity != self.config.window_source_identity:
                 raise ValueError("window source identity differs from the configured checkpoint identity")
-            if type(window.update_index) is not int or window.update_index != self.step - 1:
-                raise ValueError("window update_index must equal Trainer.step - 1")
+            expected_index = self.step-1 if expected_update_index is None else expected_update_index
+            if type(window.update_index) is not int or window.update_index != expected_index:
+                raise ValueError("window update_index differs from the pre-step Trainer cursor")
+            if (not _SHA256.fullmatch(window.dispatch_window_id)
+                    or not _SHA256.fullmatch(window.dispatch_manifest_sha256)):
+                raise ValueError("window requires journal dispatch ID and immutable manifest SHA")
             action_total = getattr(self, "_rl_action_tokens_seen_global", None)
             if type(action_total) is not int or action_total < 0:
                 raise ValueError("replicated global action-token counter is invalid")
@@ -206,7 +347,9 @@ class RLActionTrainer(Trainer):
         update_text = str(update_value) if type(update_value) is int else "<invalid-update-index>"
         action_total = getattr(self, "_rl_action_tokens_seen_global", None)
         action_total_text = str(action_total) if type(action_total) is int and action_total >= 0 else "<invalid-action-total>"
-        digest = hashlib.sha256((digest_value + "\0" + update_text + "\0" + action_total_text).encode()).digest()
+        manifest_value = window.dispatch_manifest_sha256 if isinstance(window, ActionUpdateWindow) else ''
+        digest = hashlib.sha256((digest_value + "\0" + update_text + "\0" + action_total_text
+            + "\0" + manifest_value).encode()).digest()
         words = [int.from_bytes(digest[i:i + 4], "big") for i in range(0, 32, 4)]
         contract = torch.tensor(words, dtype=torch.int64, device=self.device)
         low, high = contract.clone(), contract.clone()
@@ -228,7 +371,11 @@ class RLActionTrainer(Trainer):
 
         # TorchTitan Trainer.train() increments self.step before calling this
         # method. Any exception below prevents its subsequent checkpointer.save.
-        fetched = self._window_fetch_agreement(data_iterator)
+        if self._rl_prefetched_fetched is not None:
+            fetched = self._rl_prefetched_fetched
+            self._rl_prefetched_fetched = None
+        else:
+            fetched = self._window_fetch_agreement(data_iterator)
         window = self._validate_window_collectively(fetched)
 
         try:
@@ -377,6 +524,24 @@ class RLActionTrainer(Trainer):
             if not bool(log_valid.item()):
                 self._rl_terminal = True
                 raise RLWindowContractError("Trainer metrics logging failed on a DP rank") from log_error
+
+        dispatch_error = None
+        try:
+            self.dataloader.mark_window_step_executed(
+                window.dispatch_window_id, update_index=window.update_index
+            )
+        except Exception as exc:
+            dispatch_error = exc
+        dispatch_valid = torch.tensor(int(dispatch_error is None), dtype=torch.int32, device=self.device)
+        if dist.is_available() and dist.is_initialized():
+            dist.all_reduce(dispatch_valid, op=dist.ReduceOp.MIN, group=runtime.process_group)
+        if not bool(dispatch_valid.item()):
+            # The optimizer already changed. Refuse further use; supervisor
+            # must restore the last complete durable checkpoint.
+            self._rl_terminal = True
+            raise RLWindowContractError(
+                'journal could not mark executed window pending durable commit'
+            ) from dispatch_error
 
     def state_dict(self):
         if self._rl_terminal:

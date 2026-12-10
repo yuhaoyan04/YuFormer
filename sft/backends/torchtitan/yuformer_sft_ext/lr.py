@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from functools import partial
 import math
 
+import torch
+
 from torchtitan.components.optimizer import LRSchedulersContainer
 
 
@@ -53,6 +55,10 @@ class SFTLRSchedulersContainer(LRSchedulersContainer):
 
     def __init__(self, optimizers, contract):
         self._sft_lr_contract = dict(contract)
+        # Native DCP loads `lr_scheduler` before `optimizer` by sorted key.
+        # SFTCheckpointManager toggles this only during that load window so the
+        # optimizer's serialized LR remains observable to the post-load fence.
+        self._sft_defer_optimizer_lr_restore = False
         super().__init__(optimizers, partial(actual_update_factor, contract=self._sft_lr_contract))
 
     def state_dict(self):
@@ -69,7 +75,29 @@ class SFTLRSchedulersContainer(LRSchedulersContainer):
         index = state_dict['last_epoch']
         if type(index) is not int or not 0 <= index <= expected['total_steps']:
             raise ValueError('invalid restored SFT LR update counter')
-        super().load_state_dict({'last_epoch': index})
+        # The scheduler contract and current group recipe are validated in both
+        # public and DCP restore paths. During a native manager DCP load, defer
+        # the LR write because PyTorch loads `lr_scheduler` before `optimizer`;
+        # the manager validates the optimizer's restored LR after every state
+        # entry has loaded. A standalone public load keeps its historical API:
+        # apply the LR implied by the restored scheduler epoch immediately.
         for scheduler in self.schedulers:
-            for group, lr in zip(scheduler.optimizer.param_groups, scheduler.get_last_lr(), strict=True):
-                group['lr'] = lr
+            if scheduler.lr_lambdas is None or len(scheduler.lr_lambdas) != len(scheduler.optimizer.param_groups):
+                raise ValueError('SFT scheduler has an unexpected lambda/group layout')
+            if any(not isinstance(fn, partial) or fn.func is not actual_update_factor
+                   or fn.args or fn.keywords != {'contract': self._sft_lr_contract}
+                   for fn in scheduler.lr_lambdas):
+                raise ValueError('SFT scheduler lambda differs from the actual-update policy')
+            for group, base_lr in zip(scheduler.optimizer.param_groups, scheduler.base_lrs, strict=True):
+                initial_lr = group.get('initial_lr')
+                if isinstance(initial_lr, torch.Tensor) or isinstance(base_lr, torch.Tensor):
+                    if (not isinstance(initial_lr, torch.Tensor) or not isinstance(base_lr, torch.Tensor)
+                            or not torch.equal(initial_lr, base_lr)):
+                        raise ValueError('SFT initial LR differs from the optimizer recipe')
+                elif isinstance(initial_lr, bool) or not isinstance(initial_lr, (int, float)) or float(initial_lr) != float(base_lr):
+                    raise ValueError('SFT initial LR differs from the optimizer recipe')
+        super().load_state_dict({'last_epoch': index})
+        if not self._sft_defer_optimizer_lr_restore:
+            for scheduler in self.schedulers:
+                for group, lr in zip(scheduler.optimizer.param_groups, scheduler.get_last_lr(), strict=True):
+                    group['lr'] = lr

@@ -133,11 +133,46 @@ class RLClockedGuardedOptimizers(GuardedOptimizers):
             raise ValueError(f"{label} must be a finite nonnegative integer Adam step")
         return int(value)
 
-    def _validate_live_state(self, expected, *, expected_epoch: int | None = None) -> None:
+    @staticmethod
+    def _local_moment_tensor(value: torch.Tensor) -> torch.Tensor:
+        """Inspect only the local DTensor shard; never gather a full moment."""
+        if type(value) is torch.Tensor:
+            return value
+        from torch.distributed.tensor import DTensor
+        if not isinstance(value, DTensor):
+            raise ValueError("AdamW moments must be regular tensors or DTensor shards")
+        local = value.to_local()
+        if not isinstance(local, torch.Tensor) or local.dtype.is_complex:
+            raise ValueError("AdamW moments must be real local tensors")
+        return local
+
+    @classmethod
+    def _validate_moment_values(cls, moments) -> None:
+        """Check a checkpoint/live-state boundary with one host sync per device."""
+        checks_by_device: dict[torch.device, list[torch.Tensor]] = {}
+        with torch.no_grad():
+            for _name, field, value, step in moments:
+                local = cls._local_moment_tensor(value)
+                checks = checks_by_device.setdefault(local.device, [])
+                checks.append(torch.isfinite(local).all())
+                if field in {"exp_avg_sq", "max_exp_avg_sq"}:
+                    checks.append((local >= 0).all())
+                if step == 0:
+                    checks.append((local == 0).all())
+            for checks in checks_by_device.values():
+                if checks and not bool(torch.stack(checks).all().item()):
+                    raise ValueError(
+                        "AdamW moments must be finite, squared moments nonnegative, "
+                        "and all moments zero at step zero"
+                    )
+
+    def _validate_live_state(self, expected, *, expected_epoch: int | None = None,
+            validate_moments: bool = True) -> None:
         if expected_epoch is not None and (type(expected_epoch) is not int or expected_epoch < 0):
             raise ValueError("expected AdamW epoch must be a nonnegative integer")
         self._classify_state(expected)
         all_steps: set[int] = set()
+        moments = []
         for inner, name, param, group in expected.values():
             state = inner.state.get(param)
             if not state:
@@ -148,11 +183,6 @@ class RLClockedGuardedOptimizers(GuardedOptimizers):
             if set(state) != required:
                 raise ValueError(f"AdamW state fields differ from the supported schema for {name}")
             moment_dtype = torch.bfloat16 if self._rl_bf16_moments else param.dtype
-            for field in required - {"step"}:
-                value = state[field]
-                if (not isinstance(value, torch.Tensor) or value.shape != param.shape
-                        or value.dtype != moment_dtype or value.device != param.device):
-                    raise ValueError(f"AdamW moment shape or dtype differs from the supported schema for {name}")
             step_tensor = state["step"]
             expected_step_dtype = (
                 torch.float32
@@ -171,10 +201,19 @@ class RLClockedGuardedOptimizers(GuardedOptimizers):
             all_steps.add(step)
             if expected_epoch is not None and step != expected_epoch:
                 raise ValueError(f"AdamW step for {name} differs from scheduler epoch")
+            for field in required - {"step"}:
+                value = state[field]
+                if (not isinstance(value, torch.Tensor) or value.shape != param.shape
+                        or value.dtype != moment_dtype or value.device != param.device):
+                    raise ValueError(f"AdamW moment shape or dtype differs from the supported schema for {name}")
+                if validate_moments:
+                    moments.append((name, field, value, step))
         if len(all_steps) > 1:
             raise ValueError("AdamW parameter step clocks disagree")
         if expected_epoch is not None and not all_steps and expected_epoch != 0:
             raise ValueError("empty AdamW state is valid only at scheduler epoch zero")
+        if validate_moments:
+            self._validate_moment_values(moments)
 
     def validate_rl_clock(self, epoch: int) -> None:
         if type(epoch) is not int or epoch < 0:
@@ -184,6 +223,7 @@ class RLClockedGuardedOptimizers(GuardedOptimizers):
 
     def _validate_flat_state(self, state_dict, expected) -> None:
         owned_keys: set[str] = set()
+        moments = []
         for _inner, name, param, group in expected.values():
             required = {"step", "exp_avg", "exp_avg_sq"}
             if group.get("amsgrad", False):
@@ -238,16 +278,22 @@ class RLClockedGuardedOptimizers(GuardedOptimizers):
                         raise ValueError(f"serialized optimizer LR must be finite and nonnegative for {name}")
                 elif loaded != current:
                     raise ValueError(f"serialized optimizer recipe field {field} differs for {name}")
-        recognized = {key for key in state_dict if key.startswith("state.") or key.startswith("param_groups.")}
-        if recognized != owned_keys:
-            raise ValueError("checkpoint contains unknown or stale flattened AdamW state keys")
+            step_key = f"state.{name}.step"
+            step = self._step_as_int(state_dict[step_key], step_key)
+            for field in required - {"step"}:
+                moments.append((name, field, state_dict[f"state.{name}.{field}"], step))
+        if set(state_dict) != owned_keys:
+            raise ValueError("checkpoint contains unknown, missing, or stale flattened AdamW state keys")
+        self._validate_moment_values(moments)
 
     def state_dict(self) -> dict[str, Any]:
         expected = self._named_params_by_optimizer()
         state_kind = self._classify_state(expected)
         if state_kind == "virgin":
             self._materialize_virgin_state(expected)
-        self._validate_live_state(expected)
+        # Validate structure/clocks here; the flattened outbound snapshot is
+        # scanned once below, avoiding a second full moment pass per save.
+        self._validate_live_state(expected, validate_moments=False)
         flat: dict[str, Any] = {}
         for inner in self.optimizers:
             flat.update(get_flat_optim_state_dict(inner))
@@ -264,10 +310,10 @@ class RLClockedGuardedOptimizers(GuardedOptimizers):
     def load_state_dict(self, state_dict: dict[str, Any]) -> None:
         expected = self._named_params_by_optimizer()
         state_kind = self._classify_state(expected)
-        if state_kind == "virgin":
-            self._materialize_virgin_state(expected)
         # Validate every owned flat entry before mutating any inner optimizer.
         self._validate_flat_state(state_dict, expected)
+        if state_kind == "virgin":
+            self._materialize_virgin_state(expected)
         for inner in self.optimizers:
             load_flat_optim_state_dict(inner, state_dict)
         self._validate_live_state(expected)

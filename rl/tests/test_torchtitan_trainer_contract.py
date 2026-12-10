@@ -89,7 +89,8 @@ def test_real_rl_modules_import_and_window_protocol_is_structural():
         "actor_inputs", "behavior_logp", "advantages", "reference_logp"
     ]
     assert list(get_type_hints(ActionUpdateWindow)) == [
-        "source_identity", "update_index", "microbatches"
+        "source_identity", "update_index", "microbatches",
+        "dispatch_window_id", "dispatch_manifest_sha256",
     ]
 
     class StatefulWindows:
@@ -101,6 +102,15 @@ def test_real_rl_modules_import_and_window_protocol_is_structural():
 
         def load_state_dict(self, state):
             self.cursor = state["cursor"]
+
+        def prepare_window_before_step(self, update_index):
+            return None
+
+        def abort_prepared_window(self, dispatch_window_id, *, reason):
+            return None
+
+        def mark_window_step_executed(self, dispatch_window_id, *, update_index):
+            return None
 
     assert isinstance(StatefulWindows(), ActionWindowDataLoader)
     assert not isinstance(object(), ActionWindowDataLoader)

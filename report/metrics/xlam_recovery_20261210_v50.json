@@ -1,0 +1,93 @@
+{
+  "artifact": "xlam_recovery_20261210_v50.json",
+  "evidence": {
+    "recovery_controller_status_sha256": "528828ea03db8674257c03eaa4f4361aaf92c5efc83c3f8edadeac11092266d0",
+    "recovery_plan_sha256": "441c611580c9ad39c5c63c4c1c6dbdffcac1fe76968f6cd49b75d714dd47f0cf",
+    "recovery_receipt_sha256": "a599c95c0f6149663a1216eaec423742a42df506d34d2992f95d36815eac7202"
+  },
+  "execution": {
+    "child_returncode": 0,
+    "completed_at_utc": null,
+    "controller_returncode": 0,
+    "no_descendants": true,
+    "outer_returncode": null,
+    "outer_returncode_evidence": "not recorded in the pinned status JSON",
+    "pins_stable": true,
+    "started_at_utc": null,
+    "status": "PASS_RECOVERY_REVIEW_ONLY",
+    "timed_out": false
+  },
+  "io_scope": {
+    "old_cold_database_reads": 0,
+    "recovery_read_classification_artifact_bytes": 36978980,
+    "recovery_read_partial_index_bytes": 9879552,
+    "recovery_source_payload_read_bytes": null,
+    "recovery_source_payload_read_note": "not quantified by the recovery receipt; no amount is inferred",
+    "source_payload_hashing_in_this_sidecar_preparation": false
+  },
+  "prior_classifier_attempt": {
+    "child_returncode": 1,
+    "controller_returncode": 1,
+    "error_cause": "UNKNOWN",
+    "receipt_published": false,
+    "source_read_state": "UNKNOWN",
+    "status_sha256": "c59dfeb16cfa0e6d0fdcc9c8f6574d30b20aea8e69b3970067f4f37d3518b55b"
+  },
+  "publication_state": "PREPARED_METADATA_SIDECAR",
+  "raw_content_included": false,
+  "recovery": {
+    "classification_artifact_bytes": 36978980,
+    "classification_artifact_read_passes": 1,
+    "classification_artifact_sha256": "98bced611cb008152464dddf9be95d4a4a0add11f090da90a04803bf438221b3",
+    "full_projection_equal": false,
+    "kind": "partial_local_binding_recovery",
+    "normalized_input_rows_coverage_checked": 60000,
+    "ordinal_offset_coverage_exact": true,
+    "original_classifier_pass_established": false,
+    "partial_index_source_bytes_read": 9879552,
+    "partial_index_source_bytes_written": 9879552,
+    "per_row_unbound_fields": [
+      "tool_entry_count",
+      "call_entry_count"
+    ],
+    "per_row_unbound_row_total": 60000,
+    "recovered_index_bytes": 9879552,
+    "recovered_index_identity_phase": "published_final",
+    "recovered_index_publication_method": "hardlink",
+    "recovered_index_sha256": "7e43534fcc023a3024ecb519b087653d48e1628cbad3baeb1a898243d706d925",
+    "release_status": "NOT_ISSUED",
+    "rows_with_duplicate_name_groups": 260,
+    "rows_with_referenced_ambiguity_markers": 147,
+    "sqlite_quick_check": "ok",
+    "status": "RECOVERY_VALIDATED_REVIEW_ONLY_NOT_TRAINING_RELEASE",
+    "training_release": false,
+    "whole_file_call_count_sum": 100011,
+    "whole_file_entry_count_sums_match_prior_v10": true,
+    "whole_file_tool_count_sum": 168870
+  },
+  "report_date": "2026-12-10",
+  "resources": {
+    "address_space_bytes": 134217728,
+    "effective_headroom_bytes": 34359738368,
+    "gpu_allowed": null,
+    "nice": 15,
+    "raw_headroom_bytes": 18253611008,
+    "rss_note": "sampled maximum only; not a continuous peak measurement",
+    "rss_sample_count": 31,
+    "sampled_process_tree_rss_cap_bytes": 134217728,
+    "sampled_rss_max_bytes": null
+  },
+  "schema_version": 1,
+  "sensitive_row_content_included": false,
+  "source": {
+    "file": "xlam_function_calling_60k.json",
+    "license_metadata": "CC-BY-4.0",
+    "repo": "Salesforce/xlam-function-calling-60k",
+    "revision": "26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+    "row_split": "not_declared_in_row",
+    "source_bytes_from_receipt": 96116570,
+    "source_sha256_from_receipt": "4ef5c6f0dc552f2231f93f5853a9ef431e9e806d7aa514d0f6b615606ce576c6"
+  },
+  "status": "RECOVERY_VALIDATED_REVIEW_ONLY_NOT_TRAINING_RELEASE",
+  "training_release": false
+}

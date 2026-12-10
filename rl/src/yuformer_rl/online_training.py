@@ -116,14 +116,14 @@ class NativeRolloutWorker:
             return version,sha
 
     async def install_for_journal(self,journal,*,state,sampler_limits:SamplerLimits):
-        """Install and ACK one exact schema-v2 journal sampler head.
+        """Install and ACK one exact structured schema-v2/v3 journal head.
 
         The caller must register this worker incarnation/sync epoch with the
         coordinator before installation. This still accepts a complete local
         state mapping; sharded DCP transport is a separate unqualified gate.
         """
-        if getattr(journal,'schema_version',None)!=2:
-            raise ValueError('sampler worker refuses legacy journal schema/ACK mode')
+        if getattr(journal,'schema_version',None) not in (2, 3):
+            raise ValueError('sampler worker refuses legacy journal schema/ACK mode; upgrade to v3-aware worker')
         if not self.worker_incarnation:
             raise ValueError('journal sampler worker requires an explicit process incarnation')
         async with self.lock:
@@ -199,6 +199,8 @@ class NativeRolloutWorker:
                 or spec['weight_sha256']!=head.actor_weight_sha256
                 or spec['journal_epoch']!=head.journal_epoch
                 or spec['sampler_contract_sha256']!=head.sampler_contract_sha256
+                or (journal.schema_version == 3 and spec.get('dispatch_contract_sha256')
+                    != journal.config.get('dispatch_contract_sha256'))
                 or spec['group_size']!=self.group_size
                 or spec['max_new_tokens']>self.max_new_tokens
                 or spec['action_token_budget']!=spec['group_size']*spec['max_new_tokens']):
@@ -279,8 +281,8 @@ class NativeRolloutWorker:
     async def process_journal_once(self,journal,*,prompt_resolver,reward_function,
             lease_seconds=30):
         """Claim, sample and complete one durable task through the real journal."""
-        if getattr(journal,'schema_version',None)!=2 or self.journal_sampler is None:
-            raise ValueError('journal sampling requires schema v2 and structured worker install')
+        if getattr(journal,'schema_version',None) not in (2, 3) or self.journal_sampler is None:
+            raise ValueError('journal sampling requires schema v2/v3 and structured worker install')
         if self.journal_binding is None or self.journal_head is None:
             raise ValueError('worker lacks a current sampler binding/head')
         reward_sha=reward_callable_identity(reward_function)

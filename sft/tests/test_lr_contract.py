@@ -46,6 +46,7 @@ def test_real_optimizer_state_and_next_lr_resume_exactly():
     restored,opt2,sched2=build();restored.data.copy_(saved_parameter);opt2.load_state_dict(saved_opt)
     opt2.param_groups[0]['lr']=.999
     sched2.load_state_dict(saved_sched)
+    assert opt2.param_groups[0]['lr']==expected[0]
     actual=[update(restored,opt2,sched2,.1+i) for i in range(3,7)]
     assert actual==expected and torch.equal(restored,p)
     assert sched2.state_dict()==sched.state_dict()

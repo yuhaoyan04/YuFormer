@@ -14,10 +14,38 @@ class SFTTrainer(Trainer):
         sft_identity: str = ''
 
     def train_step(self, data_iterator):
-        self._sft_global_target_guard_checked = False
-        return super().train_step(data_iterator)
+        local_error = None
+        if (getattr(self, "_sft_terminal", False)
+                or getattr(self, "_sft_checkpoint_poisoned", False)):
+            local_error = RuntimeError("SFT Trainer is terminal after a failed update/restore")
+        try:
+            if local_error is not None:
+                raise local_error
+            # TT increments self.step before this method. The schedule epoch is
+            # the prior completed update; this gate is O(number of groups), not
+            # a per-parameter Adam-state scan.
+            epoch = self.lr_schedulers.state_dict().get("last_epoch")
+            if type(epoch) is not int or self.step != epoch + 1:
+                raise RuntimeError("SFT Trainer and schedule are not aligned before the next update")
+            self.optimizers.validate_sft_lrs(epoch, self.lr_schedulers)
+        except Exception as exc:
+            local_error = exc
+        valid = torch.tensor(int(local_error is None), dtype=torch.int32, device=self.device)
+        if dist.is_available() and dist.is_initialized():
+            dist.all_reduce(valid, op=dist.ReduceOp.MIN)
+        if not bool(valid.item()):
+            self._sft_terminal = True
+            raise RuntimeError("SFT pre-update LR/clock gate rejected on at least one rank") from local_error
+        try:
+            self._sft_global_target_guard_checked = False
+            return super().train_step(data_iterator)
+        except Exception:
+            self._sft_terminal = True
+            raise
 
     def forward_backward_step(self, *, input_dict, labels, global_valid_tokens):
+        if getattr(self, "_sft_terminal", False) or getattr(self, "_sft_checkpoint_poisoned", False):
+            raise RuntimeError("SFT Trainer is terminal after a failed update/restore")
         # TT has already SUM-reduced targets across ranks and accumulation.
         # Check once per optimizer update, before any forward/backward work.
         # Finite gradients alone do not prevent an empty AdamW decay/LR step.
@@ -33,6 +61,8 @@ class SFTTrainer(Trainer):
         )
 
     def state_dict(self):
+        if getattr(self, "_sft_terminal", False) or getattr(self, "_sft_checkpoint_poisoned", False):
+            raise RuntimeError("refusing to checkpoint a terminal SFT Trainer")
         rank_states=[None]*dist.get_world_size()
         dist.all_gather_object(rank_states,{'rng':capture_rng(),'assistant_targets':getattr(self,'_assistant_targets',0)})
         return {'step':self.step,'global_input_positions':self.ntokens_seen*dist.get_world_size(),
@@ -49,6 +79,8 @@ class SFTTrainer(Trainer):
         local=ranks[dist.get_rank()];self._assistant_targets=local['assistant_targets'];restore_rng(local['rng'])
 
     def batch_generator(self,dataloader):
+        if getattr(self, "_sft_terminal", False) or getattr(self, "_sft_checkpoint_poisoned", False):
+            raise RuntimeError("SFT Trainer is terminal after a failed update/restore")
         cursor=dataloader.state_dict()['consumed_global_packs']
         expected=self.step*self.config.training.global_batch_size
         if cursor!=expected or cursor!=getattr(self,'_restored_cursor',cursor):raise ValueError('SFT trainer/data cursor mismatch')
