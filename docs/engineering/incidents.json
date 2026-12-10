@@ -3835,6 +3835,81 @@
       "symptom": "TorchTitan dataclass to_dict保留ModelSpec函数，旧JSON适配器不能序列化。",
       "title": "真实ModelSpec回调突破普通JSON快照",
       "validation": "真实ModelSpec配置双rank Gloo与Main651/14通过；完整Trainer/GPU未覆盖。"
+    },
+    {
+      "action": "主动停止自有任务、保存partial失败证据；仅JSONL流包64KiB缓冲后新票重跑。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md",
+        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json"
+      ],
+      "id": "P176",
+      "reusable_rule": "对真实量级输入测底层read次数，不能仅用几行JSON夹具判断可扩展性。",
+      "root_cause": "FileIO(buffering=0)逐字节实现readline。",
+      "stage": "posttrain_io",
+      "status": "FIXED_ACTUAL_FULL_PASS",
+      "symptom": "源审核仅约1.3MB/s，CPU满核，预计超过原票据超时。",
+      "title": "无缓冲readline造成十亿级小read",
+      "validation": "17+11独立数据fixtures通过，真实1.608M/14.60GB在383.582s完成；未复用旧partial。"
+    },
+    {
+      "action": "从固定curation status取tokenizer，scope逐项对账，独立fixture覆盖真实schema。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md",
+        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json"
+      ],
+      "id": "P177",
+      "reusable_rule": "小metadata预检先定位，不能为通过而放松身份比较。",
+      "root_cause": "fixture模拟了不存在的顶层tokenizer字段，混淆pack行和record计数。",
+      "stage": "posttrain_metadata",
+      "status": "FIXED_BEFORE_SUCCESSFUL_FULL_PASS",
+      "symptom": "preflight先因curation SHA字面误差，后因从错误层读取tokenizer身份拒绝。",
+      "title": "镜像夹具漏掉真实元数据契约",
+      "validation": "全部修复在payload前；11项执行器及84个asset stat preflight通过。"
+    },
+    {
+      "action": "保持六gate OPEN，独立建设分层审核、来源卡和rights证据。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md",
+        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json"
+      ],
+      "id": "P178",
+      "reusable_rule": "明确统计的分母与证明对象，schema通过不等于高质量监督。",
+      "root_cause": "机械合同、校验状态、teacher语义与使用权是不同证据。",
+      "stage": "posttrain_quality",
+      "status": "OPEN_SEMANTIC_AND_RIGHTS_EVIDENCE",
+      "symptom": "1.608M的结构与精确family未见信号，但98.44%标记NOT_LOCALLY_VERIFIED。",
+      "title": "空机械review queue不能替代答案质量",
+      "validation": "本次未签发训练release，未把metadata状态称作准确率。"
+    },
+    {
+      "action": "新增工具数据必须独立审查和准入；冻结短replay/领域/语言floor。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md",
+        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json"
+      ],
+      "id": "P179",
+      "reusable_rule": "对实际被消费的sample与target tokens核对能力覆盖。",
+      "root_cause": "自然长度分桶与下载候选池并不等于正式训练混合。",
+      "stage": "sft_recipe",
+      "status": "OPEN_EXPLICIT_MIXTURE_AND_TOOL_RELEASE",
+      "symptom": "V5 typed tool calls为0，32K候选中文451/53865；额外工具池仍review。",
+      "title": "工具与长序列语言覆盖不能从总量推断",
+      "validation": "未启动正式SFT，没有用自然尾部隐式选择课程配方。"
+    },
+    {
+      "action": "先绑定真实资产/use集合并补最终数组核验，再生成派生manifest。",
+      "evidence": [
+        "report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md",
+        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json"
+      ],
+      "id": "P180",
+      "reusable_rule": "数据来源身份、数组身份与release应分别有可核回执。",
+      "root_cause": "旧候选writer没有新release gate所需的字段。",
+      "stage": "sft_release",
+      "status": "OPEN_DERIVED_MANIFEST_AND_ARRAY_AUDIT",
+      "symptom": "六scope source-asset/use绑定均0/6，尽管实际source/roster一致。",
+      "title": "旧pack manifest缺完整来源与用途绑定",
+      "validation": "训练loader仍拒绝缺证据候选；未修改旧manifest或静默赋予资格。"
     }
   ],
   "schema_version": 1

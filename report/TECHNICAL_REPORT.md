@@ -1,5 +1,7 @@
 # YuFormer 阶段性技术报告
 
+数据更新（V54）：160.85万条SFT机械审核完成，逐字节readline缺陷已修。未读最终数组、未签数据release；工具专项和正式长SFT配比仍待准入。见[V54报告](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
 后训练更新（2026-12-10）：Main完整CPU回归651项/14子测试、124.32秒、394 pins，五项fresh controls均完成；tiny真实GRPO/Adam/非恒定LR与nativeDCP/journal恢复联合通过。完整Trainer、GPU、正式数据release和下游能力仍OPEN。见[V53](POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)。
 
 以下预训练曲线与表格保留原始复核时间；本次后训练发布没有新增PT观测。最新已发布PT观测为2026-12-10 00:46 UTC，见[当前运行快照](metrics/latest_pretrain_status.json)。

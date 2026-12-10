@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 175 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 180 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -181,6 +181,11 @@
 | P173 | qualification_evidence_protocol | Close fixture-owned checkpoint and journal handles on failure | FIXTURE_LIFECYCLE_HARDENED_AND_TINY_TARGET_PASS |
 | P174 | rl_config_rank_identity | 启动随机HMAC误进入跨rank运行身份 | CPU_CANDIDATE_FIXED_PRODUCTION_GATES_OPEN |
 | P175 | rl_typed_config_snapshot | 真实ModelSpec回调突破普通JSON快照 | CPU_CANDIDATE_FIXED_PRODUCTION_GATES_OPEN |
+| P176 | posttrain_io | 无缓冲readline造成十亿级小read | FIXED_ACTUAL_FULL_PASS |
+| P177 | posttrain_metadata | 镜像夹具漏掉真实元数据契约 | FIXED_BEFORE_SUCCESSFUL_FULL_PASS |
+| P178 | posttrain_quality | 空机械review queue不能替代答案质量 | OPEN_SEMANTIC_AND_RIGHTS_EVIDENCE |
+| P179 | sft_recipe | 工具与长序列语言覆盖不能从总量推断 | OPEN_EXPLICIT_MIXTURE_AND_TOOL_RELEASE |
+| P180 | sft_release | 旧pack manifest缺完整来源与用途绑定 | OPEN_DERIVED_MANIFEST_AND_ARRAY_AUDIT |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2767,3 +2772,78 @@ V51单行审查worker V1只用parse_constant拒NaN/Inf，静态发现1e309浮点
 复用规则：用真实框架配置测试接口；可调用实现也属于配方身份。
 
 证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P176 无缓冲readline造成十亿级小read
+
+现象：源审核仅约1.3MB/s，CPU满核，预计超过原票据超时。
+
+原因：FileIO(buffering=0)逐字节实现readline。
+
+处理：主动停止自有任务、保存partial失败证据；仅JSONL流包64KiB缓冲后新票重跑。
+
+实测范围：17+11独立数据fixtures通过，真实1.608M/14.60GB在383.582s完成；未复用旧partial。
+
+复用规则：对真实量级输入测底层read次数，不能仅用几行JSON夹具判断可扩展性。
+
+证据：[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
+
+## P177 镜像夹具漏掉真实元数据契约
+
+现象：preflight先因curation SHA字面误差，后因从错误层读取tokenizer身份拒绝。
+
+原因：fixture模拟了不存在的顶层tokenizer字段，混淆pack行和record计数。
+
+处理：从固定curation status取tokenizer，scope逐项对账，独立fixture覆盖真实schema。
+
+实测范围：全部修复在payload前；11项执行器及84个asset stat preflight通过。
+
+复用规则：小metadata预检先定位，不能为通过而放松身份比较。
+
+证据：[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
+
+## P178 空机械review queue不能替代答案质量
+
+现象：1.608M的结构与精确family未见信号，但98.44%标记NOT_LOCALLY_VERIFIED。
+
+原因：机械合同、校验状态、teacher语义与使用权是不同证据。
+
+处理：保持六gate OPEN，独立建设分层审核、来源卡和rights证据。
+
+实测范围：本次未签发训练release，未把metadata状态称作准确率。
+
+复用规则：明确统计的分母与证明对象，schema通过不等于高质量监督。
+
+证据：[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
+
+## P179 工具与长序列语言覆盖不能从总量推断
+
+现象：V5 typed tool calls为0，32K候选中文451/53865；额外工具池仍review。
+
+原因：自然长度分桶与下载候选池并不等于正式训练混合。
+
+处理：新增工具数据必须独立审查和准入；冻结短replay/领域/语言floor。
+
+实测范围：未启动正式SFT，没有用自然尾部隐式选择课程配方。
+
+复用规则：对实际被消费的sample与target tokens核对能力覆盖。
+
+证据：[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
+
+## P180 旧pack manifest缺完整来源与用途绑定
+
+现象：六scope source-asset/use绑定均0/6，尽管实际source/roster一致。
+
+原因：旧候选writer没有新release gate所需的字段。
+
+处理：先绑定真实资产/use集合并补最终数组核验，再生成派生manifest。
+
+实测范围：训练loader仍拒绝缺证据候选；未修改旧manifest或静默赋予资格。
+
+复用规则：数据来源身份、数组身份与release应分别有可核回执。
+
+证据：[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。

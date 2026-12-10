@@ -213,3 +213,8 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 使用真实typed Config和ModelSpec建立快照；回调绑定源码和selector。启动随机HMAC只能检查本进程配置漂移，不能进入DP一致性身份。Adam tuple betas与JSON list在bind/live两侧一致规范化，保留LR/betas/decay漂移反例。
 
 分别通过更新与恢复还不足够：实际GRPO train_step→非恒定LR/Adam→同步DCP→独立worker安装ACK→游标激活→重启续训，比较参数、矩、时钟、RNG与来源游标。固定回答和方法壳不证明完整Trainer或模型能力。见[V53](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## V54：大文件审核的IO合同
+
+O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节一次read。把大synthetic输入与底层read计数纳入合同，批量缓冲同时保存SHA/偏移/行数。长任务先有metadata preflight和进度回执，发现不可扩展行为应停止自有任务，保留失败证据后新票重跑。partial索引不是checkpoint。数组核验、语义、mask、来源用途分别给证据，不能用空queue替代。见[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。

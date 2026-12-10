@@ -12,7 +12,7 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V52 后训练数据实测](report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)：90 源与六份 roster 一次核对完成；质量/使用权 release 未签发；[V53 Main CPU 资格](report/POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)为651项/14子测试，五类fresh controls已复验。
+[V52 后训练数据身份实测](report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)：90 源与六份 roster 一次核对完成；质量/使用权 release 未签发；[V53 Main CPU 资格](report/POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)为651项/14子测试，五类fresh controls已复验。
 
 ## 当前训练
 
@@ -42,3 +42,5 @@ E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免�
 生产依赖见 [backend.lock.json](pretrain/backends/torchtitan/backend.lock.json)，各目录 README 和 `docs/` 说明入口。RL 使用独立环境。源码、配置、测试、正式 tokenizer 和轻量指标进入 Git；大型语料、权重与运行归档通过外部资产和哈希管理。克隆源码不自动获得全部训练资产，也不构成启动重复正式训练的指令。
 
 参考工程：[ZGCM-1](https://github.com/zgcagi/ZGCM-1)。历史材料的日期表示当时事实，当前状态以上述快照为准。
+
+[V54 SFT全量机械审核](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)：160.85万条/6scope已核对，修复逐字节readline后383.58秒完成；数组/mask、语义、工具数据混合与正式release仍待完成。Main框架保持651/14。

@@ -1,0 +1,1 @@
+Exact qualified V54 CPU audit source snapshots. Absolute /opt paths identify the original environment. These files contain no corpus payload, model, index, credentials, or GPU release. The complete audit source/roster pass and the intentionally aborted unbuffered attempt retain separate receipts.
