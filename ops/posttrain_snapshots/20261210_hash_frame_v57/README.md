@@ -1,0 +1,1 @@
+Frozen qualified V57 audit-source snapshots. The absolute paths identify original external assets and execution environment. These are provenance copies, not portable authorization, training data, or a training release. Producer11, adapter4 and metadata bridge8 synthetic tests are separate from Main680/21. No frame, pointer ledger, SQLite, raw record or model weight is uploaded.

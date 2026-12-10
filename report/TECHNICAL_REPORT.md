@@ -1,3 +1,5 @@
+后训练数据最新[V57](POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：161万条hash-only抽样框和来源/use聚合候选已实测，尚无正式质量release；Main运行时资格仍680/21。
+
 最新PT完整复核（2026-12-10 12:46UTC）：200520 updates /87.0415%，20万步九域宏CE2.191683292，九域较19.6万步均改善；八卡98–99%利用率，无监督告警。预测PT及16K/64K余4.97天，长阶段尚未启动，不是最终能力验收。见[半日报告](PRETRAIN_HALF_DAY_REVIEW_20261210T1246.md)/[指标](metrics/pretrain_halfday_status_20261210T1246.json)。
 
 最新后训练状态（2026-12-10）：[V55](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) Main 680/21及五类CPU控制通过；[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)六scope全量数组机械审计通过。来源/use、语义/去污染、完整异步rollout与生产GPU/能力门禁仍开放；历史V53/V54是当时快照。此次未新增完整PT review。

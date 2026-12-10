@@ -1,3 +1,5 @@
+后训练V57：[抽样框](posttrain_hash_frame_20261210_v57.json)、[来源/use聚合候选](posttrain_source_use_20261210_v57.json)；不含语义质量、许可或训练release。
+
 最新完整PT：[2026-12-10 12:46UTC快照](pretrain_halfday_status_20261210T1246.json)，200520 updates/87.0415%，九域宏CE2.191683292，九域均较196k改善。该快照不等于最终能力。
 
 最新后训练指标：[V55完整CPU](posttrain_cpu_qualification_20261210_v55.json)、[五项控制](posttrain_controls_root_verification_20261210_v55.json)、[V56全量数组](posttrain_pack_accounting_20261210_v56.json)。680/21与各独立实验分别计数，正式数据/GPU/能力门禁仍开放。

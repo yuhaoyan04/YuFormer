@@ -44,3 +44,5 @@ E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免�
 参考工程：[ZGCM-1](https://github.com/zgcagi/ZGCM-1)。历史材料的日期表示当时事实，当前状态以上述快照为准。
 
 [V54 来源与划分审核](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)保留完整来源/roster证据；V56补齐数组机械核对。答案语义、逐样本掩码保真、工具数据混合及正式release仍待完成。
+
+[V57 数据证据](report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：全量hash-only抽样框和来源/use聚合候选已构建并核验；逐row归因、语义/teacher、使用权与正式release仍待完成。

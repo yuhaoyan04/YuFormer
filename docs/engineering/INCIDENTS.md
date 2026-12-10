@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 180 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 182 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -185,7 +185,9 @@
 | P177 | posttrain_metadata | 镜像夹具漏掉真实元数据契约 | FIXED_BEFORE_SUCCESSFUL_FULL_PASS |
 | P178 | posttrain_quality | 空机械review queue不能替代答案质量 | OPEN_SEMANTIC_AND_RIGHTS_EVIDENCE |
 | P179 | sft_recipe | 工具与长序列语言覆盖不能从总量推断 | OPEN_EXPLICIT_MIXTURE_AND_TOOL_RELEASE |
-| P180 | sft_release | 旧pack manifest缺完整来源与用途绑定 | OPEN_DERIVED_MANIFEST_AND_ARRAY_AUDIT |
+| P180 | sft_release | 旧pack manifest缺完整来源与用途绑定 | OPEN_DERIVED_MANIFEST_RIGHTS_SEMANTIC_RELEASE_ARRAY_ACCOUNTING_PASSED |
+| P181 | posttrain_audit_io | JSONL误作JSON数组导致越界读取 | CONTAINED_READER_GUARD_QUALIFICATION_PENDING |
+| P182 | rl_async_worker_lifecycle | 正常DCP fence导致采样子进程退出 | OPEN_ISOLATED_CANDIDATE_FENCE_LIFECYCLE |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2851,3 +2853,33 @@ V51单行审查worker V1只用parse_constant拒NaN/Inf，静态发现1e309浮点
 ## P177 / P180 后续核验（2026-12-10 V55/V56）
 
 当前 Main 完整 680/21 与五项 CPU controls 已通过；稀疏零计数、旧 worker 联合测试与真实 aux metadata shape 已修。六 scope 全量数组机械审核通过，但来源/use、语义与六类 release 未放行。冻结候选的后续改动必须新建目录，不继承旧 SHA 测试。详见 [V55](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) 与 [V56](../../report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)。
+
+
+## P181 JSONL误当JSON数组导致越界读取与海量stderr
+
+现象：prepare-only子进程把jq .[0]用于三个JSONL，其中8k train frame314517524B；工具报告67320444B输出被省略。
+
+根因：文件角色与格式混淆；直接CLI没有在open前执行明确读取范围、字节与输出上限。
+
+处理：停止该读取路径，保留调用与未知字节事实；准备角色分离的有界JSON/JSONL reader，真实资产由root预算执行。
+
+验证边界：报告无文件写入；确切读取/输出量未测。此前正式frame构建成功证据独立保留，不把误读当pilot或SHA验收。reader guard尚待独立资格。
+
+复用规则：先stat并核对角色/cap再open；JSON对象与JSONL单行/流接口分开，禁止用输出token截断代替读取/输出字节预算。
+
+证据：[V57](../../report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)。
+
+
+## P182 正常DCP暂时fence被采样服务误作终止异常
+
+现象：真实spawned cached worker/GRPO方法壳在第二次optimizer更新后的DCP安装遇BrokenPipe。
+
+根因：worker在正常durable-head写入/安装期间继续claim，journal严格拒绝后服务把临时admission fence当fatal退出。
+
+处理：在隔离候选增加专用临时fence状态与继续处理安装Pipe的服务逻辑；ACTIVE身份损坏仍须terminal，不吞所有ValueError。
+
+验证边界：C7实际14PASS/1FAIL，源码稳定无后代。第二次更新后安装未完成；修复尚待实测，未合入Main。
+
+复用规则：训练与采样解耦必须区分正常可恢复背压、暂时fence与身份/数据错误；仅检查ACK结构不等于完整多步生命周期。
+
+证据：[V57](../../report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)。
