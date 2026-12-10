@@ -34,6 +34,7 @@ from yuformer_ext.parallelize import parallelize_yuformer
 from yuformer_rl_ext.actor import RLTitanActor
 from yuformer_rl_ext.actor_input_validation import validate_actor_inputs
 from yuformer_rl_ext.native_distributed_update import _distributed_action_update
+from yuformer_rl_ext.rl_config_seal import canonical_config_snapshot
 
 
 # The pinned source contains the FSDP gradient-division disable call. The
@@ -162,6 +163,26 @@ def _json_value(value: Any) -> Any:
     if isinstance(value, Tensor) and value.ndim == 0:
         return _json_value(value.detach().cpu().item())
     raise TypeError(f'configuration contains unsupported value type {_type_id(value)}')
+
+
+def _typed_runtime_config(config: Any) -> dict[str, Any]:
+    """Normalize an actual TorchTitan Config.to_dict() value for bind/live use."""
+    to_dict = getattr(config, 'to_dict', None)
+    if not callable(to_dict):
+        raise TypeError('runtime configuration must provide TorchTitan Config.to_dict()')
+    value = _json_value(to_dict())
+    if not isinstance(value, dict):
+        raise TypeError('TorchTitan config snapshot must be a mapping')
+    return value
+
+
+def _validate_live_typed_runtime_config(config: Any, bound: Mapping[str, Any], *,
+                                        label: str) -> dict[str, Any]:
+    """Compare the same canonical shape used when the runtime was bound."""
+    live = _typed_runtime_config(config)
+    if live != _thaw(bound):
+        raise ValueError(f'Trainer {label} configuration changed after binding')
+    return live
 
 
 def _optimizer_snapshot(optimizer: GuardedOptimizers, model_parts: Sequence[torch.nn.Module],
@@ -405,7 +426,11 @@ def _trainer_update_epoch(trainer: Trainer, scheduler: LRSchedulersContainer) ->
 
 
 def _trainer_config_snapshot(trainer: Trainer) -> dict[str, Any]:
-    return _json_value(trainer.config.to_dict())
+    # `Config.to_dict()` uses dataclasses.asdict for ModelSpec and leaves
+    # parallelize_fn as a Python function, which is not JSON serializable.
+    # Use the same typed canonicalization as the entry seal, omitting only its
+    # process-local HMAC field. Every other config value remains rank-bound.
+    return canonical_config_snapshot(trainer.config)
 
 
 def _model_backend_snapshot(trainer: Trainer, actor: RLTitanActor) -> dict[str, Any]:
@@ -700,8 +725,11 @@ class NativeActionUpdateRuntime:
             raise ValueError('Trainer max_norm must be a positive finite value')
         objective_options = objective.options()
         trainer_config = _trainer_config_snapshot(trainer)
-        optimizer_config = trainer.config.optimizer.to_dict()
-        scheduler_config = trainer.config.lr_scheduler.to_dict()
+        # TorchTitan dataclass serialization preserves tuple-valued optimizer
+        # kwargs (notably AdamW betas). Store the JSON-normalized shape that
+        # `_freeze`/`_thaw` and subsequent live checks use.
+        optimizer_config = _typed_runtime_config(trainer.config.optimizer)
+        scheduler_config = _typed_runtime_config(trainer.config.lr_scheduler)
         optimizer_snapshot = _optimizer_snapshot(optimizer, trainer.model_parts, optimizer_config)
         scheduler_snapshot = _scheduler_snapshot(scheduler, optimizer, scheduler_config)
         update_epoch = _trainer_update_epoch(trainer, scheduler)
@@ -766,16 +794,14 @@ class NativeActionUpdateRuntime:
                 raise ValueError('Trainer accumulation window changed after binding')
             if trainer.config.training.max_norm != self.max_grad_norm:
                 raise ValueError('Trainer clipping bound changed after binding')
-            if trainer.config.optimizer.to_dict() != _thaw(self._optimizer_config):
-                raise ValueError('Trainer optimizer configuration changed after binding')
-            if trainer.config.lr_scheduler.to_dict() != _thaw(self._scheduler_config):
-                raise ValueError('Trainer scheduler configuration changed after binding')
+            optimizer_config = _validate_live_typed_runtime_config(
+                trainer.config.optimizer, self._optimizer_config, label='optimizer')
+            scheduler_config = _validate_live_typed_runtime_config(
+                trainer.config.lr_scheduler, self._scheduler_config, label='scheduler')
             mesh = trainer.parallel_dims.get_mesh('batch') if self.process_group is not None else None
             if mesh is not None and mesh.get_group() is not self.process_group:
                 raise ValueError('Trainer batch process group changed after binding')
             parts = trainer.model_parts
-            optimizer_config = trainer.config.optimizer.to_dict()
-            scheduler_config = trainer.config.lr_scheduler.to_dict()
         else:
             if not isinstance(self.actor, DistributedDataParallel) or not isinstance(self.actor.module, RLTitanActor):
                 raise ValueError('CPU qualification actor identity/type changed')

@@ -206,3 +206,10 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 为实际IO角色设置独立且有依据的AS/RSS上限，同时保留原宿主准入；不能为了让任务起跑而降低原17/32GiB门槛。controller拒绝-O与继承hard提升、目录逃逸、walk静默错误；worker另有累计写量硬预算。producer合法省略的字段用唯一canonical默认，不放行显式重定向。
 
 完整CPU回归是证据的一部分。继续反查实际tokenizer目录/模板选择、loader所有callback实现、运行origin与未来LR配方；回归通过但身份闭包未完整的候选继续隔离，不升级成GPU/能力或数据release。见[V52实测](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+
+## V53：真实配置与更新/恢复接缝
+
+使用真实typed Config和ModelSpec建立快照；回调绑定源码和selector。启动随机HMAC只能检查本进程配置漂移，不能进入DP一致性身份。Adam tuple betas与JSON list在bind/live两侧一致规范化，保留LR/betas/decay漂移反例。
+
+分别通过更新与恢复还不足够：实际GRPO train_step→非恒定LR/Adam→同步DCP→独立worker安装ACK→游标激活→重启续训，比较参数、矩、时钟、RNG与来源游标。固定回答和方法壳不证明完整Trainer或模型能力。见[V53](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。

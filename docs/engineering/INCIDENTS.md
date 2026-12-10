@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 166 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 175 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -172,7 +172,15 @@
 | P164 | data_resource_controller | 流式角色门禁可被优化模式和路径边界破坏 | QUALIFIED_BOUNDED_REAL_IDENTITY_SCAN_NOT_DATA_RELEASE |
 | P165 | data_metadata_contract | 误要求manifest提供可选roster path | ACTUAL_METADATA_PREFLIGHT_REPRO_FIXED |
 | P166 | rl_asset_source_closure | CPU回归通过仍漏实际tokenizer与loader实现 | OPEN_CANDIDATE_BINDING_FIX_IN_PROGRESS |
-
+| P167 | rl_tiny_fixture_contract | Reject invalid dispatch limits before training starts | ACTUAL_FIXTURE_FAILURE_BEFORE_UPDATE |
+| P168 | rl_dcp_worker_ack | Use the installer canonical digest for worker ACK checks | ACTUAL_FIXTURE_FAILURE_BEFORE_UPDATE |
+| P169 | rl_typed_loader_fixture | Inspect the resolved loader callback contract | STATIC_FIXTURE_MISMATCH_LATER_EXERCISED |
+| P170 | rl_typed_config_identity | Normalize equivalent typed optimizer configuration at the binding seam | ACTUAL_RUNTIME_BINDING_FAILURE_THEN_TARGET_PASS |
+| P171 | rl_resume_scheduler_fixture | Use a changing schedule to test restored next-update LR | COVERAGE_GAP_CLOSED_BY_TINY_TARGET |
+| P172 | rl_tiny_scope_and_recovery | State method-shell, synthetic-origin, and controlled recovery scope | CPU_METHOD_TARGET_PASS_WITH_PRODUCTION_BOUNDARIES_OPEN |
+| P173 | qualification_evidence_protocol | Close fixture-owned checkpoint and journal handles on failure | FIXTURE_LIFECYCLE_HARDENED_AND_TINY_TARGET_PASS |
+| P174 | rl_config_rank_identity | 启动随机HMAC误进入跨rank运行身份 | CPU_CANDIDATE_FIXED_PRODUCTION_GATES_OPEN |
+| P175 | rl_typed_config_snapshot | 真实ModelSpec回调突破普通JSON快照 | CPU_CANDIDATE_FIXED_PRODUCTION_GATES_OPEN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2624,3 +2632,138 @@ V51单行审查worker V1只用parse_constant拒NaN/Inf，静态发现1e309浮点
 复用规则：从实际consumer反追身份闭包，测试通过后继续独立审查。
 
 证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+
+## P167 Reject invalid dispatch limits before training starts
+
+现象：The V2 tiny canary supplied max_replacements_total=0 and DispatchLimits rejected fixture construction before any actor update.
+
+原因：The test confused a zero per-window replacement allowance with a valid zero total capacity.
+
+处理：Keep max_replacements_per_window=0 while choosing a valid positive total cap; retain the real constructor validation.
+
+实测范围：The V2 attempt remains a failure; later V5 tiny qualification passed without weakening DispatchLimits.
+
+复用规则：Fix a fixture to satisfy the production contract; do not relax the contract to make a test pass.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P168 Use the installer canonical digest for worker ACK checks
+
+现象：The V3 baseline DCP load reached worker installation, then the independent tiny worker ACK refused the trained model digest before the first optimizer update.
+
+原因：Fixture digest rows used local NUL-delimited metadata; the actual installer hashes canonical({name,dtype,shape}) bytes followed by tensor bytes.
+
+处理：Reuse the production canonical metadata encoding in the tiny digest fixture.
+
+实测范围：V5 uses that exact digest contract; V10 tiny passed baseline and per-update ACKs.
+
+复用规则：Identity verification must share serialization, ordering, and payload coverage with the production verifier.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P169 Inspect the resolved loader callback contract
+
+现象：The V3 post-update assertion expected loader.checkpoint_installer.worker_actor.
+
+原因：Config.build resolves the configured module:attribute into a callable; the callable is stored on the loader, while the tiny worker model is owned by the fixture context.
+
+处理：Pass the fixture-owned worker actor explicitly and compare its canonical digest with the trained actor after the production installer ACK.
+
+实测范围：V5 contains the explicit actor parameter; V10 tiny passed the actual installer path.
+
+复用规则：Assert the runtime object that the API actually constructs, not fields belonging to the factory source.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P170 Normalize equivalent typed optimizer configuration at the binding seam
+
+现象：The V4 attempt rejected the live optimizer config after runtime binding with Trainer optimizer configuration changed after binding.
+
+原因：Tuple-valued optimizer settings crossed a typed config canonicalization boundary inconsistently.
+
+处理：Canonicalize semantically equivalent typed tuple values consistently and retain drift-negative tests.
+
+实测范围：V10 recipe target passed 59 current-source CPU tests, including tuple betas normalization and drift controls.
+
+复用规则：Repair typed serialization identity at the boundary; do not drop recipe fields or suppress live drift checks.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P171 Use a changing schedule to test restored next-update LR
+
+现象：A constant learning rate cannot distinguish a correct scheduler restore from a wrong restored epoch.
+
+原因：The earlier two-update comparison used min_lr_factor=1.0, making the schedule constant.
+
+处理：Use the real pinned TorchTitan cosine schedule with min_lr_factor=0.1 and check actual group LR before and after each update, including the resumed step.
+
+实测范围：V10 tiny passed exact model/optimizer/RNG/cursor continuation with the nonconstant LR assertions.
+
+复用规则：A resume fixture must make the state under test observable; constant schedules mask epoch errors.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P172 State method-shell, synthetic-origin, and controlled recovery scope
+
+现象：A tiny train-step/DCP success can be misread as full constructor, live rollout, trusted origin, production worker transport, or service-crash qualification.
+
+原因：The method-shell uses object.__new__, fixed teacher-forced response IDs, synthetic rewards, and a fixture-generated run-origin identity; bridge recovery tests inject controlled local filesystem failures.
+
+处理：Label exact exercised APIs and keep fixture RECOVERING/ACK branches distinct from production-origin, external-worker, process-kill, FSDP/NCCL, and GPU gates.
+
+实测范围：V5 tiny actually runs RLActionTrainer.train_step and real synchronous DCP into an independent tiny worker model; V10 tiny passed continuous-vs-resumed updates. Separate bridge tests cover marker/ACK recovery windows.
+
+复用规则：Do not transfer a fixture's authority, topology, or fault model to a production service claim.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P173 Close fixture-owned checkpoint and journal handles on failure
+
+现象：The earlier tiny test finally block destroyed Gloo but did not close a live checkpoint manager or current/resume journal after an assertion or DCP failure.
+
+原因：The fixture tracked process-group lifetime but not the manager and journal resources it had opened.
+
+处理：Track each constructed manager/loader pair, attempt both manager and journal close on failure, preserve the primary exception with cleanup errors as notes, then destroy Gloo.
+
+实测范围：The tracked cleanup is in V5; the V10 tiny worker completed with no remaining descendants.
+
+复用规则：Failure cleanup must close owned I/O resources without masking the triggering assertion or runtime exception.
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P174 启动随机HMAC误进入跨rank运行身份
+
+现象：进程内随机seal若被序列化进DP元数据，相同配置在不同rank也会拒绝。
+
+原因：启动漂移校验码与长期/跨rank语义身份混用。
+
+处理：保留Trainer入口HMAC检查；canonical runtime snapshot仅排除根部瞬态seal，保留所有其他typed字段。
+
+实测范围：独立进程不同seal的真实typed Config/Gloo一致通过；LR与selector不同仍拒绝。
+
+复用规则：跨rank语义身份必须确定性；瞬态启动票据单独验证。
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+
+
+## P175 真实ModelSpec回调突破普通JSON快照
+
+现象：TorchTitan dataclass to_dict保留ModelSpec函数，旧JSON适配器不能序列化。
+
+原因：假to_dict夹具掩盖真实typed配置中可调用对象。
+
+处理：按有界typed dataclass遍历并绑定函数module/qualname和源码SHA。
+
+实测范围：真实ModelSpec配置双rank Gloo与Main651/14通过；完整Trainer/GPU未覆盖。
+
+复用规则：用真实框架配置测试接口；可调用实现也属于配方身份。
+
+证据：[V53框架资格](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。

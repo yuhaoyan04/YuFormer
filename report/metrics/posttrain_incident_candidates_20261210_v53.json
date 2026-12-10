@@ -1,0 +1,174 @@
+{
+  "baseline_historical_count": 44,
+  "baseline_last_id": "P166",
+  "baseline_recent_count": 166,
+  "candidates": [
+    {
+      "action": "Keep max_replacements_per_window=0 while choosing a valid positive total cap; retain the real constructor validation.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v6-rootv2-a1/status.json",
+          "sha256": "4973f24f62af439c5dc48f9173b00eadead89c54c6de1ef83b75c2f7a00ab517"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v6-rootv2-a1/worker.log",
+          "sha256": "45f35b602acca2d77bd720202b6981aff730c0d757f493b90b9c404dabb24dd8"
+        }
+      ],
+      "id": "P167",
+      "reusable_rule": "Fix a fixture to satisfy the production contract; do not relax the contract to make a test pass.",
+      "root_cause": "The test confused a zero per-window replacement allowance with a valid zero total capacity.",
+      "stage": "rl_tiny_fixture_contract",
+      "status": "ACTUAL_FIXTURE_FAILURE_BEFORE_UPDATE",
+      "symptom": "The V2 tiny canary supplied max_replacements_total=0 and DispatchLimits rejected fixture construction before any actor update.",
+      "title": "Reject invalid dispatch limits before training starts",
+      "validation": "The V2 attempt remains a failure; later V5 tiny qualification passed without weakening DispatchLimits."
+    },
+    {
+      "action": "Reuse the production canonical metadata encoding in the tiny digest fixture.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v8-v3-a2/status.json",
+          "sha256": "3f40794e0e5afe8860c01392ece0e96b7061089fdc9ac439c7f6a471cedaf3d0"
+        },
+        {
+          "path": "/opt/yuformer-build/rl_tiny_actual_trainstep_dcp_canary_v5_root/test_tiny_actual_grpo_trainstep_dcp.py",
+          "sha256": "d973e85c53145b0c43fffc6b7a40a942a220e11f654f04ce151ecfadec9dd160"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v10-v5-a4/status.json",
+          "sha256": "ee82987cd4702c260fc42fe39994e8261e740cbe882799bbb69073ccb6b8d0fe"
+        }
+      ],
+      "id": "P168",
+      "reusable_rule": "Identity verification must share serialization, ordering, and payload coverage with the production verifier.",
+      "root_cause": "Fixture digest rows used local NUL-delimited metadata; the actual installer hashes canonical({name,dtype,shape}) bytes followed by tensor bytes.",
+      "stage": "rl_dcp_worker_ack",
+      "status": "ACTUAL_FIXTURE_FAILURE_BEFORE_UPDATE",
+      "symptom": "The V3 baseline DCP load reached worker installation, then the independent tiny worker ACK refused the trained model digest before the first optimizer update.",
+      "title": "Use the installer canonical digest for worker ACK checks",
+      "validation": "V5 uses that exact digest contract; V10 tiny passed baseline and per-update ACKs."
+    },
+    {
+      "action": "Pass the fixture-owned worker actor explicitly and compare its canonical digest with the trained actor after the production installer ACK.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl_tiny_actual_trainstep_dcp_canary_v3_root/test_tiny_actual_grpo_trainstep_dcp.py",
+          "sha256": "c90da985111cf01de0104e6b7782d9d27b45f715c3ca5160073971a39ebd5069"
+        },
+        {
+          "path": "/opt/yuformer-build/rl_tiny_actual_trainstep_dcp_canary_v5_root/test_tiny_actual_grpo_trainstep_dcp.py",
+          "sha256": "d973e85c53145b0c43fffc6b7a40a942a220e11f654f04ce151ecfadec9dd160"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v10-v5-a4/status.json",
+          "sha256": "ee82987cd4702c260fc42fe39994e8261e740cbe882799bbb69073ccb6b8d0fe"
+        }
+      ],
+      "id": "P169",
+      "reusable_rule": "Assert the runtime object that the API actually constructs, not fields belonging to the factory source.",
+      "root_cause": "Config.build resolves the configured module:attribute into a callable; the callable is stored on the loader, while the tiny worker model is owned by the fixture context.",
+      "stage": "rl_typed_loader_fixture",
+      "status": "STATIC_FIXTURE_MISMATCH_LATER_EXERCISED",
+      "symptom": "The V3 post-update assertion expected loader.checkpoint_installer.worker_actor.",
+      "title": "Inspect the resolved loader callback contract",
+      "validation": "V5 contains the explicit actor parameter; V10 tiny passed the actual installer path."
+    },
+    {
+      "action": "Canonicalize semantically equivalent typed tuple values consistently and retain drift-negative tests.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v8-v4-a3/status.json",
+          "sha256": "3e10d8ce501eb22c7a27e2c21140438a9ebae0dafa6153e1937141d0f263b51c"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v8-v4-a3/worker.log",
+          "sha256": "cd6b69288d62715aa881933b02d389e669f3e5f7651d6cc524f53778e5444677"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-full-recipe-v10-v5-target-a3/status.json",
+          "sha256": "47a538582ece3f758353df9d5deea29bf57da94fda2084b6f339107420f7d32c"
+        }
+      ],
+      "id": "P170",
+      "reusable_rule": "Repair typed serialization identity at the boundary; do not drop recipe fields or suppress live drift checks.",
+      "root_cause": "Tuple-valued optimizer settings crossed a typed config canonicalization boundary inconsistently.",
+      "stage": "rl_typed_config_identity",
+      "status": "ACTUAL_RUNTIME_BINDING_FAILURE_THEN_TARGET_PASS",
+      "symptom": "The V4 attempt rejected the live optimizer config after runtime binding with Trainer optimizer configuration changed after binding.",
+      "title": "Normalize equivalent typed optimizer configuration at the binding seam",
+      "validation": "V10 recipe target passed 59 current-source CPU tests, including tuple betas normalization and drift controls."
+    },
+    {
+      "action": "Use the real pinned TorchTitan cosine schedule with min_lr_factor=0.1 and check actual group LR before and after each update, including the resumed step.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl_tiny_actual_trainstep_dcp_canary_v5_root/test_tiny_actual_grpo_trainstep_dcp.py",
+          "sha256": "d973e85c53145b0c43fffc6b7a40a942a220e11f654f04ce151ecfadec9dd160"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v10-v5-a4/status.json",
+          "sha256": "ee82987cd4702c260fc42fe39994e8261e740cbe882799bbb69073ccb6b8d0fe"
+        }
+      ],
+      "id": "P171",
+      "reusable_rule": "A resume fixture must make the state under test observable; constant schedules mask epoch errors.",
+      "root_cause": "The earlier two-update comparison used min_lr_factor=1.0, making the schedule constant.",
+      "stage": "rl_resume_scheduler_fixture",
+      "status": "COVERAGE_GAP_CLOSED_BY_TINY_TARGET",
+      "symptom": "A constant learning rate cannot distinguish a correct scheduler restore from a wrong restored epoch.",
+      "title": "Use a changing schedule to test restored next-update LR",
+      "validation": "V10 tiny passed exact model/optimizer/RNG/cursor continuation with the nonconstant LR assertions."
+    },
+    {
+      "action": "Label exact exercised APIs and keep fixture RECOVERING/ACK branches distinct from production-origin, external-worker, process-kill, FSDP/NCCL, and GPU gates.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl_tiny_actual_trainstep_dcp_canary_v5_root/PLAN.md",
+          "sha256": "83d9739338271bf7ff5c76132c8fadf16fa91a96da5e3a9d5de750f86294a3cd"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-full-recipe-v10-v5-target-a3/status.json",
+          "sha256": "47a538582ece3f758353df9d5deea29bf57da94fda2084b6f339107420f7d32c"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v10-v5-a4/status.json",
+          "sha256": "ee82987cd4702c260fc42fe39994e8261e740cbe882799bbb69073ccb6b8d0fe"
+        }
+      ],
+      "id": "P172",
+      "reusable_rule": "Do not transfer a fixture's authority, topology, or fault model to a production service claim.",
+      "root_cause": "The method-shell uses object.__new__, fixed teacher-forced response IDs, synthetic rewards, and a fixture-generated run-origin identity; bridge recovery tests inject controlled local filesystem failures.",
+      "stage": "rl_tiny_scope_and_recovery",
+      "status": "CPU_METHOD_TARGET_PASS_WITH_PRODUCTION_BOUNDARIES_OPEN",
+      "symptom": "A tiny train-step/DCP success can be misread as full constructor, live rollout, trusted origin, production worker transport, or service-crash qualification.",
+      "title": "State method-shell, synthetic-origin, and controlled recovery scope",
+      "validation": "V5 tiny actually runs RLActionTrainer.train_step and real synchronous DCP into an independent tiny worker model; V10 tiny passed continuous-vs-resumed updates. Separate bridge tests cover marker/ACK recovery windows."
+    },
+    {
+      "action": "Track each constructed manager/loader pair, attempt both manager and journal close on failure, preserve the primary exception with cleanup errors as notes, then destroy Gloo.",
+      "evidence": [
+        {
+          "path": "/opt/yuformer-build/rl_tiny_actual_trainstep_dcp_canary_v5_root/test_tiny_actual_grpo_trainstep_dcp.py",
+          "sha256": "d973e85c53145b0c43fffc6b7a40a942a220e11f654f04ce151ecfadec9dd160"
+        },
+        {
+          "path": "/opt/yuformer-build/rl-tiny-real-trainstep-v10-v5-a4/status.json",
+          "sha256": "ee82987cd4702c260fc42fe39994e8261e740cbe882799bbb69073ccb6b8d0fe"
+        }
+      ],
+      "id": "P173",
+      "reusable_rule": "Failure cleanup must close owned I/O resources without masking the triggering assertion or runtime exception.",
+      "root_cause": "The fixture tracked process-group lifetime but not the manager and journal resources it had opened.",
+      "stage": "qualification_evidence_protocol",
+      "status": "FIXTURE_LIFECYCLE_HARDENED_AND_TINY_TARGET_PASS",
+      "symptom": "The earlier tiny test finally block destroyed Gloo but did not close a live checkpoint manager or current/resume journal after an assertion or DCP failure.",
+      "title": "Close fixture-owned checkpoint and journal handles on failure",
+      "validation": "The tracked cleanup is in V5; the V10 tiny worker completed with no remaining descendants."
+    }
+  ],
+  "first_id": "P167",
+  "last_id": "P173",
+  "schema": "posttrain-incident-candidates-v53-v1",
+  "status": "DRAFT_NOT_APPENDED_TO_SHARED_INCIDENTS"
+}

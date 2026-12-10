@@ -1,5 +1,9 @@
 # YuFormer 阶段性技术报告
 
+后训练更新（2026-12-10）：Main完整CPU回归651项/14子测试、124.32秒、394 pins，五项fresh controls均完成；tiny真实GRPO/Adam/非恒定LR与nativeDCP/journal恢复联合通过。完整Trainer、GPU、正式数据release和下游能力仍OPEN。见[V53](POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)。
+
+以下预训练曲线与表格保留原始复核时间；本次后训练发布没有新增PT观测。最新已发布PT观测为2026-12-10 00:46 UTC，见[当前运行快照](metrics/latest_pretrain_status.json)。
+
 更新依据：2026-12-09T12:46:12.833018+00:00 的完整半日复核。原始复核状态 **HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION**。
 
 **2026-12-09：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 192520 步，已消费 807.487B training labels，处于 decay 阶段；全链路预计 30.18 天，剩余约 6.08 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.210347，逐域回升观察为 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。
@@ -87,14 +91,14 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 ## 后训练恢复门禁与 V49 CPU 资格
 
-当前Main完整CPU资格595项/14子测试、132.47秒，338源码/证据pins稳定，实际outer/controller/child0。SFT已验async Future共同拒绝与真实CPU ASYNC DCP连续性；schema4 K=1真实tiny DCP/journal/installer恢复通过，使用Trainer state/load方法壳与合成梯度，未执行生产policy-gradient train_step。五类当前源码控制已重跑。CUDA pinned/PROCESS独立CPU尝试因无可用accelerator失败，GPU/full-size/data release/能力仍OPEN。六份V5自然候选pack在scratch存在，但不是release。见[当前报告](POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)和[机器证据](metrics/posttrain_parallel_integration_20261210_v51.json)。
+历史V51 Main完整CPU资格595项/14子测试、132.47秒，338源码/证据pins稳定，实际outer/controller/child0。SFT已验async Future共同拒绝与真实CPU ASYNC DCP连续性；schema4 K=1真实tiny DCP/journal/installer恢复通过，使用Trainer state/load方法壳与合成梯度，未执行生产policy-gradient train_step。五类当前源码控制已重跑。CUDA pinned/PROCESS独立CPU尝试因无可用accelerator失败，GPU/full-size/data release/能力仍OPEN。六份V5自然候选pack在scratch存在，但不是release。见[当前报告](POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)和[机器证据](metrics/posttrain_parallel_integration_20261210_v51.json)。
 
 完整套件同次收集双CPU rank SFT/native DCP和RL actor报告；另测native CPU driver的8次durable更新/4个SIGKILL边界、driver21控制。旧durable/zero/prefill按自身runtime pins及日志复核原日期复用，不重复计数。CPU method fixture用Trainer方法壳，没有生产constructor或FSDP/NCCL/GPU资格。V47 SFT typed release gate保持，实际数据六类签发证据、内容质量、许可、完整分片checkpoint/在线权重同步与最终能力仍OPEN。
 
 xLAM60000行typed review转换完成，后续分类真实执行在索引发布处失败，具体OSError原因UNKNOWN。已生成部分产物正在准备独立、有预算的本地索引恢复；原失败不回写为PASS，不以反复读整份145MB数据补证。逐行tool/call count未存入partial索引，后续只能明确限定字段绑定范围。失败和边界见[异常案例库](../docs/engineering/INCIDENTS.md)。
 
 
-V52 已完成真实 V5 90 源/6 roster/9 scope 一次身份核对，14,665,544,115 bytes、163.71 秒，采样任务树最大约 77.26 MiB；未读旧 SQLite 或数组。数据质量与正式 release 仍 OPEN。隔离 RL 613/14 回归通过，但 tokenizer/loader 源绑定待闭合，Main 保持595/14。见 [数据实测](POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+V52 已完成真实 V5 90 源/6 roster/9 scope 一次身份核对，14,665,544,115 bytes、163.71 秒，采样任务树最大约 77.26 MiB；未读旧 SQLite 或数组。数据质量与正式 release 仍 OPEN。隔离 RL 613/14 回归通过，但 tokenizer/loader 源绑定待闭合，该V52时点 Main 保持595/14；随后已升级V53资格。见 [数据实测](POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
 
 ## 复用经验与证据
 

@@ -27,6 +27,7 @@ from yuformer_rl_ext.native_runtime import (
     _validate_adamw_clock,
     _validate_scheduler_group_lrs,
 )
+from yuformer_rl_ext.rl_config_seal import verify_builder_entry_seal
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _ACTION_COUNTER_SCHEMA = "rl-action-count-global-total-v1"
@@ -83,11 +84,23 @@ class RLGlobalZeroWindowError(RuntimeError):
     """Terminal refusal after TT has tentatively incremented its in-memory step."""
 
 
+def _validate_no_rl_config_overrides(config) -> None:
+    # Config dataclasses are mutable; recheck immediately before TorchTitan
+    # applies imports, so appending an override after builder validation fails.
+    if config.override.imports:
+        raise ValueError("RLActionTrainer does not admit post-builder TorchTitan overrides")
+
+
 class RLActionTrainer(Trainer):
     @dataclass(kw_only=True, slots=True)
     class Config(Trainer.Config):
         rl_identity: str = ""
         window_source_identity: str = ""
+        run_origin_identity_sha256: str
+        # Empty is allowed for config-only and method-shell fixtures. The real
+        # Trainer constructor rejects it; only the full recipe builder issues
+        # a seal over the complete assembled Config.
+        entry_config_seal_sha256: str = ""
         action_objective: ActionObjectiveConfig = field(default_factory=ActionObjectiveConfig)
 
         def __post_init__(self):
@@ -98,6 +111,12 @@ class RLActionTrainer(Trainer):
                 raise ValueError("RL config requires a lowercase 64-hex source-bound rl_identity")
             if not _SHA256.fullmatch(self.window_source_identity):
                 raise ValueError("RL config requires a lowercase 64-hex action-window source identity")
+            if not _SHA256.fullmatch(self.run_origin_identity_sha256):
+                raise ValueError("RL config requires a lowercase 64-hex stable run-origin identity")
+            if (self.entry_config_seal_sha256
+                    and not _SHA256.fullmatch(self.entry_config_seal_sha256)):
+                raise ValueError("entry_config_seal_sha256 must be empty or a lowercase 64-hex seal")
+            _validate_no_rl_config_overrides(self)
             if not isinstance(self.action_objective, ActionObjectiveConfig):
                 raise TypeError("RL action_objective must be ActionObjectiveConfig")
             dims = self.parallelism
@@ -108,6 +127,14 @@ class RLActionTrainer(Trainer):
                 raise ValueError("RL action update currently supports DP/FSDP2 only")
 
     def __init__(self, config: Config):
+        # Check before the TorchTitan constructor can initialize distributed
+        # components, create the model, or open checkpoint/dataloader state.
+        # This catches any mutable-field drift after the trusted recipe builder
+        # returned, including nested optimizer/model/tokenizer configs.
+        if (not isinstance(config, self.Config)
+                or not verify_builder_entry_seal(config)):
+            raise ValueError("RLActionTrainer requires an intact builder-issued full-config seal")
+        _validate_no_rl_config_overrides(config)
         self._rl_terminal = False
         self._rl_action_tokens_seen_global = 0
         self._rl_prefetched_fetched = None
@@ -584,6 +611,7 @@ class RLActionTrainer(Trainer):
         state.update(
             rl_identity=self.config.rl_identity,
             window_source_identity=self.config.window_source_identity,
+            run_origin_identity_sha256=self.config.run_origin_identity_sha256,
             action_tokens_seen_schema=_ACTION_COUNTER_SCHEMA,
             action_tokens_seen_global=self._rl_action_tokens_seen_global,
         )
@@ -594,6 +622,8 @@ class RLActionTrainer(Trainer):
             raise ValueError("RL checkpoint identity differs from actor/objective/window source")
         if state_dict.get("window_source_identity") != self.config.window_source_identity:
             raise ValueError("RL checkpoint action-window source identity differs")
+        if state_dict.get("run_origin_identity_sha256") != self.config.run_origin_identity_sha256:
+            raise ValueError("RL checkpoint stable run-origin identity differs")
         if state_dict.get("action_tokens_seen_schema") != _ACTION_COUNTER_SCHEMA:
             raise ValueError("RL checkpoint action-token counter schema is not replicated-global v1")
         action_tokens = state_dict.get("action_tokens_seen_global")

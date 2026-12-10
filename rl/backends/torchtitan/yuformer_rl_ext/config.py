@@ -14,6 +14,7 @@ from yuformer_rl_ext.trainer import ActionWindowDataLoader, RLActionTrainer
 from yuformer_rl_ext.model_registry import model_registry
 from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
 from yuformer_rl_ext.rl_rng_checkpoint import RLActionCheckpointManager
+from yuformer_rl_ext.rl_tokenizer_assets import BoundRLTokenizer
 
 
 def build_rl_trainer_config(
@@ -23,6 +24,7 @@ def build_rl_trainer_config(
     config_path: str,
     rl_identity: str,
     window_source_identity: str,
+    run_origin_identity_sha256: str,
     action_objective: ActionObjectiveConfig | None = None,
     logprob_chunk_tokens: int = 128,
     checkpoint_projection: bool = True,
@@ -31,10 +33,14 @@ def build_rl_trainer_config(
 
     The caller supplies the DP/FSDP2 data, optimizer, scheduler, checkpoint,
     metric, and hardware recipe. This helper swaps the model spec and trainer
-    class only; it does not build or certify a rollout source.
+    class only; it does not build or certify a rollout source. The required
+    run-origin digest is persisted by RLActionTrainer, but this helper does not
+    authenticate its producer or establish full-recipe identity.
     """
     if not isinstance(base, Trainer.Config):
         raise TypeError("base must be an actual TorchTitan Trainer.Config")
+    if not isinstance(base.tokenizer, BoundRLTokenizer.Config):
+        raise TypeError("RL Trainer config requires a recipe-bound tokenizer asset manifest")
     owner = getattr(base.dataloader, "_owner", None)
     if (owner is None or not issubclass(owner, BaseDataLoader)
             or not issubclass(owner, ActionWindowDataLoader)):
@@ -85,5 +91,6 @@ def build_rl_trainer_config(
         **values,
         rl_identity=rl_identity,
         window_source_identity=window_source_identity,
+        run_origin_identity_sha256=run_origin_identity_sha256,
         action_objective=objective,
     )

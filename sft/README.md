@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-10 v51：当前 SFT/RL CPU 套件实测 595 项及 14 个 subtests 通过；source closure 为 338 项，包含仓库代码与外部证据/控制输入。SFT release gate 已接入 packer 与 production-mode loader，但真实数据 release、正式 GPU 训练和能力评估仍未完成。ToolACE 保持 review-only；xLAM 60,000 行 typed review 转换完成，工具执行/语义/训练 release 仍待验证。详见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。
+> 2026-12-10 v53：当前Main SFT/RL完整CPU套件651项/14子测试、394源码与证据pins通过，五类fresh controls完成。tiny真实GRPO/Adam/变化LR与schema4 nativeDCP/journal/独立worker ACK恢复联合通过；使用方法壳与固定回答。完整Trainer、在线rollout、生产分片GPU、数据release与能力验收仍OPEN。见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)。
 
 SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、

@@ -1,3 +1,9 @@
+# 当前运行交接（2026-12-10 V53）
+
+Main框架实际651PASS/14subtests/124.32s，394 pins；fresh五控制actual0，tiny真实GRPO/Adam/非恒定cosineLR/schema4 DCP/journal/worker ACK与续训exact通过。见[主资格](report/metrics/posttrain_cpu_qualification_20261210_v53.json)和[V53范围](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。不是完整Trainer/实际cached-rollout耦合/生产GPU或数据release。175近期+44历史案例。PT8卡与执行闭包不动，下一PT完整检查12:46UTC，不能提前poll exec60530。
+
+下方为V52交接原文与工程约定；其中595/613是历史资格，不代表当前Main计数。
+
 # 当前运行交接（2026-12-10，数据 v52 / Main框架v51）
 
 用户明确授权三个Luna并行；root审核执行与发布。不要结束会话；完成有用工作后中断式安静等待。下一完整PT/GPU检查 **2026-12-10T12:46:12.619001UTC**，此前不轮询exec60530。queue `/opt/yuformer-build/queue_halfday_actual_review_20261210T1246.py` SHA ed814c69015d8df48e08df638833bec01da85af81156e5f795038f2163ef98bb。八张H800留给完整PT/context/capability/resource交接；114文件执行闭包/driver/env/data/lease冻结。

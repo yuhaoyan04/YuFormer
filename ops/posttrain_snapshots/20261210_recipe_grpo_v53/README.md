@@ -1,0 +1,1 @@
+Exact orchestration source snapshots for V53 CPU evidence assembly. Absolute /opt paths identify the original environment; these scripts do not provide source assets or production GPU qualification. Never replay frozen pretrain/exporter tasks from this snapshot.

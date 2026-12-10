@@ -3693,6 +3693,148 @@
       "symptom": "613/14隔离通过，静态发现实际目录侧文件和callback实现未完全绑定。",
       "title": "CPU回归通过仍漏实际tokenizer与loader实现",
       "validation": "当前仍OPEN；613/14不能冒充完整生产资格。"
+    },
+    {
+      "action": "Keep max_replacements_per_window=0 while choosing a valid positive total cap; retain the real constructor validation.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P167",
+      "reusable_rule": "Fix a fixture to satisfy the production contract; do not relax the contract to make a test pass.",
+      "root_cause": "The test confused a zero per-window replacement allowance with a valid zero total capacity.",
+      "stage": "rl_tiny_fixture_contract",
+      "status": "ACTUAL_FIXTURE_FAILURE_BEFORE_UPDATE",
+      "symptom": "The V2 tiny canary supplied max_replacements_total=0 and DispatchLimits rejected fixture construction before any actor update.",
+      "title": "Reject invalid dispatch limits before training starts",
+      "validation": "The V2 attempt remains a failure; later V5 tiny qualification passed without weakening DispatchLimits."
+    },
+    {
+      "action": "Reuse the production canonical metadata encoding in the tiny digest fixture.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P168",
+      "reusable_rule": "Identity verification must share serialization, ordering, and payload coverage with the production verifier.",
+      "root_cause": "Fixture digest rows used local NUL-delimited metadata; the actual installer hashes canonical({name,dtype,shape}) bytes followed by tensor bytes.",
+      "stage": "rl_dcp_worker_ack",
+      "status": "ACTUAL_FIXTURE_FAILURE_BEFORE_UPDATE",
+      "symptom": "The V3 baseline DCP load reached worker installation, then the independent tiny worker ACK refused the trained model digest before the first optimizer update.",
+      "title": "Use the installer canonical digest for worker ACK checks",
+      "validation": "V5 uses that exact digest contract; V10 tiny passed baseline and per-update ACKs."
+    },
+    {
+      "action": "Pass the fixture-owned worker actor explicitly and compare its canonical digest with the trained actor after the production installer ACK.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P169",
+      "reusable_rule": "Assert the runtime object that the API actually constructs, not fields belonging to the factory source.",
+      "root_cause": "Config.build resolves the configured module:attribute into a callable; the callable is stored on the loader, while the tiny worker model is owned by the fixture context.",
+      "stage": "rl_typed_loader_fixture",
+      "status": "STATIC_FIXTURE_MISMATCH_LATER_EXERCISED",
+      "symptom": "The V3 post-update assertion expected loader.checkpoint_installer.worker_actor.",
+      "title": "Inspect the resolved loader callback contract",
+      "validation": "V5 contains the explicit actor parameter; V10 tiny passed the actual installer path."
+    },
+    {
+      "action": "Canonicalize semantically equivalent typed tuple values consistently and retain drift-negative tests.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P170",
+      "reusable_rule": "Repair typed serialization identity at the boundary; do not drop recipe fields or suppress live drift checks.",
+      "root_cause": "Tuple-valued optimizer settings crossed a typed config canonicalization boundary inconsistently.",
+      "stage": "rl_typed_config_identity",
+      "status": "ACTUAL_RUNTIME_BINDING_FAILURE_THEN_TARGET_PASS",
+      "symptom": "The V4 attempt rejected the live optimizer config after runtime binding with Trainer optimizer configuration changed after binding.",
+      "title": "Normalize equivalent typed optimizer configuration at the binding seam",
+      "validation": "V10 recipe target passed 59 current-source CPU tests, including tuple betas normalization and drift controls."
+    },
+    {
+      "action": "Use the real pinned TorchTitan cosine schedule with min_lr_factor=0.1 and check actual group LR before and after each update, including the resumed step.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P171",
+      "reusable_rule": "A resume fixture must make the state under test observable; constant schedules mask epoch errors.",
+      "root_cause": "The earlier two-update comparison used min_lr_factor=1.0, making the schedule constant.",
+      "stage": "rl_resume_scheduler_fixture",
+      "status": "COVERAGE_GAP_CLOSED_BY_TINY_TARGET",
+      "symptom": "A constant learning rate cannot distinguish a correct scheduler restore from a wrong restored epoch.",
+      "title": "Use a changing schedule to test restored next-update LR",
+      "validation": "V10 tiny passed exact model/optimizer/RNG/cursor continuation with the nonconstant LR assertions."
+    },
+    {
+      "action": "Label exact exercised APIs and keep fixture RECOVERING/ACK branches distinct from production-origin, external-worker, process-kill, FSDP/NCCL, and GPU gates.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P172",
+      "reusable_rule": "Do not transfer a fixture's authority, topology, or fault model to a production service claim.",
+      "root_cause": "The method-shell uses object.__new__, fixed teacher-forced response IDs, synthetic rewards, and a fixture-generated run-origin identity; bridge recovery tests inject controlled local filesystem failures.",
+      "stage": "rl_tiny_scope_and_recovery",
+      "status": "CPU_METHOD_TARGET_PASS_WITH_PRODUCTION_BOUNDARIES_OPEN",
+      "symptom": "A tiny train-step/DCP success can be misread as full constructor, live rollout, trusted origin, production worker transport, or service-crash qualification.",
+      "title": "State method-shell, synthetic-origin, and controlled recovery scope",
+      "validation": "V5 tiny actually runs RLActionTrainer.train_step and real synchronous DCP into an independent tiny worker model; V10 tiny passed continuous-vs-resumed updates. Separate bridge tests cover marker/ACK recovery windows."
+    },
+    {
+      "action": "Track each constructed manager/loader pair, attempt both manager and journal close on failure, preserve the primary exception with cleanup errors as notes, then destroy Gloo.",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json",
+        "report/metrics/posttrain_incident_candidates_20261210_v53.json"
+      ],
+      "id": "P173",
+      "reusable_rule": "Failure cleanup must close owned I/O resources without masking the triggering assertion or runtime exception.",
+      "root_cause": "The fixture tracked process-group lifetime but not the manager and journal resources it had opened.",
+      "stage": "qualification_evidence_protocol",
+      "status": "FIXTURE_LIFECYCLE_HARDENED_AND_TINY_TARGET_PASS",
+      "symptom": "The earlier tiny test finally block destroyed Gloo but did not close a live checkpoint manager or current/resume journal after an assertion or DCP failure.",
+      "title": "Close fixture-owned checkpoint and journal handles on failure",
+      "validation": "The tracked cleanup is in V5; the V10 tiny worker completed with no remaining descendants."
+    },
+    {
+      "action": "保留Trainer入口HMAC检查；canonical runtime snapshot仅排除根部瞬态seal，保留所有其他typed字段。",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json"
+      ],
+      "id": "P174",
+      "reusable_rule": "跨rank语义身份必须确定性；瞬态启动票据单独验证。",
+      "root_cause": "启动漂移校验码与长期/跨rank语义身份混用。",
+      "stage": "rl_config_rank_identity",
+      "status": "CPU_CANDIDATE_FIXED_PRODUCTION_GATES_OPEN",
+      "symptom": "进程内随机seal若被序列化进DP元数据，相同配置在不同rank也会拒绝。",
+      "title": "启动随机HMAC误进入跨rank运行身份",
+      "validation": "独立进程不同seal的真实typed Config/Gloo一致通过；LR与selector不同仍拒绝。"
+    },
+    {
+      "action": "按有界typed dataclass遍历并绑定函数module/qualname和源码SHA。",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md",
+        "report/metrics/posttrain_parallel_integration_20261210_v53.json"
+      ],
+      "id": "P175",
+      "reusable_rule": "用真实框架配置测试接口；可调用实现也属于配方身份。",
+      "root_cause": "假to_dict夹具掩盖真实typed配置中可调用对象。",
+      "stage": "rl_typed_config_snapshot",
+      "status": "CPU_CANDIDATE_FIXED_PRODUCTION_GATES_OPEN",
+      "symptom": "TorchTitan dataclass to_dict保留ModelSpec函数，旧JSON适配器不能序列化。",
+      "title": "真实ModelSpec回调突破普通JSON快照",
+      "validation": "真实ModelSpec配置双rank Gloo与Main651/14通过；完整Trainer/GPU未覆盖。"
     }
   ],
   "schema_version": 1

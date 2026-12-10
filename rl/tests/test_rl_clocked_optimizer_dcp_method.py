@@ -60,6 +60,7 @@ def _trainer_state_shell(model, optimizer, scheduler, *, step=0):
     trainer.config = SimpleNamespace(
         rl_identity="a" * 64,
         window_source_identity="b" * 64,
+        run_origin_identity_sha256="c" * 64,
     )
     trainer.model_parts = [model]
     trainer.optimizers = optimizer
@@ -239,6 +240,7 @@ def test_invalid_virtual_step_one_at_epoch_zero_is_rejected_after_restore_method
     bad.update(
         rl_identity="a" * 64,
         window_source_identity="b" * 64,
+        run_origin_identity_sha256="c" * 64,
         action_tokens_seen_schema="rl-action-count-global-total-v1",
         action_tokens_seen_global=0,
     )

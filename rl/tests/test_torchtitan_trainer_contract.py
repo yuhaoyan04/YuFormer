@@ -1,8 +1,8 @@
 """Small API/state contract regressions for the isolated RL TorchTitan seam.
 
-No Trainer/model constructor, CUDA, distributed process group, optimizer, or
-checkpoint manager is created here. The two-rank method-only canary provides
-those separate runtime observations.
+The only constructor call is an unsealed Config that must be refused before
+the TorchTitan parent builds runtime components. The two-rank method-only
+canary provides those separate runtime observations.
 """
 from dataclasses import fields
 from pathlib import Path
@@ -68,7 +68,11 @@ def _bare_trainer():
         scheduler.step()
 
     trainer = object.__new__(RLActionTrainer)
-    trainer.config = SimpleNamespace(rl_identity="a" * 64, window_source_identity="b" * 64)
+    trainer.config = SimpleNamespace(
+        rl_identity="a" * 64,
+        window_source_identity="b" * 64,
+        run_origin_identity_sha256="c" * 64,
+    )
     trainer.model_parts = [model]
     trainer.optimizers = optimizer
     trainer.lr_schedulers = scheduler
@@ -119,6 +123,32 @@ def test_real_rl_modules_import_and_window_protocol_is_structural():
     assert not isinstance(object(), ActionWindowDataLoader)
 
 
+def test_rl_trainer_config_requires_explicit_stable_run_origin():
+    with pytest.raises(TypeError):
+        RLActionTrainer.Config(rl_identity="a" * 64, window_source_identity="b" * 64)
+    with pytest.raises(ValueError, match="run-origin"):
+        RLActionTrainer.Config(
+            rl_identity="a" * 64,
+            window_source_identity="b" * 64,
+            run_origin_identity_sha256="not-a-sha",
+        )
+    with pytest.raises(TypeError, match="run_origin_identity_sha256"):
+        build_rl_trainer_config(
+            None, preset="tiny", config_path="unused", rl_identity="a" * 64,
+            window_source_identity="b" * 64,
+        )
+
+
+def test_runtime_constructor_rejects_unsealed_legacy_config_before_parent_init():
+    config = RLActionTrainer.Config(
+        rl_identity="a" * 64,
+        window_source_identity="b" * 64,
+        run_origin_identity_sha256="c" * 64,
+    )
+    with pytest.raises(ValueError, match="builder-issued full-config seal"):
+        RLActionTrainer(config)
+
+
 def test_model_registry_returns_rl_actor_config_without_constructing_model(tmp_path):
     config_path = tmp_path / "tiny.yaml"
     config_path.write_text(yaml.safe_dump({"presets": {"tiny": {
@@ -153,6 +183,7 @@ def test_state_dict_persists_only_replicated_global_action_count():
     assert "action_tokens_seen_local" not in state
     assert state["rl_identity"] == "a" * 64
     assert state["window_source_identity"] == "b" * 64
+    assert state["run_origin_identity_sha256"] == "c" * 64
 
 
 def test_load_state_restores_global_count_and_rejects_identity_schema_or_bad_count():
@@ -171,6 +202,8 @@ def test_load_state_restores_global_count_and_rejects_identity_schema_or_bad_cou
     invalid_states = []
     bad_source = dict(state, window_source_identity="c" * 64)
     invalid_states.append((bad_source, "source identity"))
+    bad_origin = dict(state, run_origin_identity_sha256="d" * 64)
+    invalid_states.append((bad_origin, "run-origin identity"))
     bad_schema = dict(state, action_tokens_seen_schema="rank-local-v0")
     invalid_states.append((bad_schema, "schema"))
     bool_count = dict(state, action_tokens_seen_global=True)

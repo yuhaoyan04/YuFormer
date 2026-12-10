@@ -101,7 +101,11 @@ def test_trainer_state_guard_rejects_restored_group_lr_mismatch_and_poisons_shel
     scheduler = LRSchedulersContainer.Config(warmup_steps=2).build(
         optimizers=optimizer, training_steps=6)
     trainer = object.__new__(RLActionTrainer)
-    trainer.config = SimpleNamespace(rl_identity="a" * 64, window_source_identity="b" * 64)
+    trainer.config = SimpleNamespace(
+        rl_identity="a" * 64,
+        window_source_identity="b" * 64,
+        run_origin_identity_sha256="c" * 64,
+    )
     trainer.model_parts = [model]
     trainer.optimizers = optimizer
     trainer.lr_schedulers = scheduler

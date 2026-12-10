@@ -120,6 +120,7 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
     class Config(RLActionCheckpointManager.Config):
         dcp_checkpoint_contract_sha256: str = ''
         builder_attestation_sha256: str = ''
+        run_intent: str = ''
 
     def __init__(self, config, *, dataloader, **kwargs):
         if config.async_mode != 'disabled':
@@ -129,9 +130,14 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
         for name in ('dcp_checkpoint_contract_sha256', 'builder_attestation_sha256'):
             if not isinstance(getattr(config, name), str) or len(getattr(config, name)) != 64:
                 raise ValueError(f'{name} must be a source-bound SHA256')
+        if config.run_intent not in {'new_run', 'same_run_resume'}:
+            raise ValueError('RL DCP manager requires explicit new_run or same_run_resume intent')
+        if not config.enable or config.load_only:
+            raise ValueError('RL DCP manager requires enabled full-state load/save capability')
         if not callable(getattr(dataloader, 'discover_resume_context', None)):
             raise TypeError('RL DCP manager requires the schema-v4 ActionWindowDataLoader')
         self._rl_dataloader = dataloader
+        self._rl_run_intent = config.run_intent
         # TorchTitan's parent checkpointer does not retain the Config object.
         # Save the already-validated candidate-owned attestation before calling
         # super().__init__; bootstrap must not read a nonexistent self.config.
@@ -181,6 +187,15 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
     def _load_transaction(self, step: int = -1) -> bool:
         trainer = self.states.get('train_state')
         context = self._rl_dataloader.discover_resume_context(trainer=trainer)
+        # This branch is reached by the actual public BaseCheckpointManager.load
+        # path whenever checkpointing is enabled. It prevents an intended
+        # same-run resume from falling through to external-seed bootstrap when
+        # the journal has no committed complete generation, and prevents a new
+        # run from inheriting a journal that appeared after builder validation.
+        if self._rl_run_intent == 'same_run_resume' and context is None:
+            raise ValueError('same-run resume has no journal-selected complete RL checkpoint')
+        if self._rl_run_intent == 'new_run' and context is not None:
+            raise ValueError('new-run intent found an existing RL journal checkpoint head')
         if context is None and any(path.is_dir() and (path / '.metadata').is_file()
                 for path in Path(self.folder).glob('step-*')):
             raise ValueError('legacy/non-RL step checkpoints cannot be resumed without a matching schema-v4 journal head')

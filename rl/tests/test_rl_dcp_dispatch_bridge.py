@@ -162,7 +162,8 @@ def _make_batch() -> ActionMicrobatch:
     )
 
 
-def _make_context(tmp_path: Path, *, rank: int = 0, workers=None, resume_open_gate=None):
+def _make_context(tmp_path: Path, *, rank: int = 0, workers=None,
+                  resume_open_gate=None, run_intent: str = "new_run"):
     if workers is not None and workers != [WORKER]:
         raise ValueError("this initial fixture is intentionally one sampler worker")
     torch.manual_seed(1729)
@@ -197,6 +198,7 @@ def _make_context(tmp_path: Path, *, rank: int = 0, workers=None, resume_open_ga
     config = SimpleNamespace(
         rl_identity=digest({"fixture": "rl-identity"}),
         window_source_identity=SOURCE_SHA,
+        run_origin_identity_sha256=digest({"fixture": "run-origin"}),
         parallelism=parallelism,
     )
     # This is an actual RLActionTrainer method shell: its DCP state_dict and
@@ -267,13 +269,14 @@ def _make_context(tmp_path: Path, *, rank: int = 0, workers=None, resume_open_ga
         folder="rl-dcp",
         interval=1,
         initial_load_path=None,
-        initial_load_model_only=True,
+        initial_load_model_only=(run_intent == "new_run"),
         enable_first_step_checkpoint=True,
         last_save_model_only=False,
         keep_latest_k=0,
         async_mode="disabled",
         dcp_checkpoint_contract_sha256=DCP_CONTRACT_SHA,
         builder_attestation_sha256=loader.builder_attestation_sha256,
+        run_intent=run_intent,
     )
     manager = RLActionDurableCheckpointManager(
         config=manager_config,
@@ -404,7 +407,9 @@ def test_actual_manager_dcp_schema4_happy_path_and_restart_cursor_0_to_2(tmp_pat
     # The baseline omits its own manifest SHA to avoid a self-referential DCP
     # hash. A fresh object must still restore that exact step-zero generation,
     # reinstall/ACK it, and then admit the first update.
-    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
+    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
     assert manager.load() is True
     _assert_active(loader, trainer, optimizer, scheduler, step=0)
     for key, expected in baseline_model.items():
@@ -422,7 +427,9 @@ def test_actual_manager_dcp_schema4_happy_path_and_restart_cursor_0_to_2(tmp_pat
 
     # Fresh process-equivalent objects restore the step-1 full DCP state and
     # reinstall the worker under the new journal recovery epoch before dispatch.
-    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
+    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
     assert manager.load() is True
     _assert_active(loader, trainer, optimizer, scheduler, step=1)
     for key, expected in expected_model.items():
@@ -436,6 +443,60 @@ def test_actual_manager_dcp_schema4_happy_path_and_restart_cursor_0_to_2(tmp_pat
     _assert_active(loader, trainer, optimizer, scheduler, step=2)
     assert _digest_model(worker_model) == _digest_model(model)
     _close_context(loader, manager)
+
+
+def test_same_run_resume_requires_existing_journal_head_before_bootstrap(tmp_path):
+    """An empty same-run folder cannot silently become a fresh step-zero run."""
+    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
+    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
+    with pytest.raises(ValueError, match="no journal-selected complete RL checkpoint"):
+        manager.load()
+    assert trainer._rl_terminal is True
+    assert loader._resume_journal is not None
+    assert loader._resume_journal.meta("dcp_bridge_state") == "EMPTY"
+    assert not list(Path(manager.folder).glob("generation-*/.metadata"))
+    resume_journal = loader._resume_journal
+    _close_context(loader, manager)
+    if resume_journal is not loader.journal:
+        resume_journal.close()
+
+
+def test_new_run_intent_refuses_an_existing_journal_head(tmp_path):
+    """A fresh output intention cannot adopt a previous run's durable head."""
+    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
+    _trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(tmp_path)
+    assert manager.load() is True
+    _close_context(loader, manager)
+
+    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(
+        tmp_path, run_intent="new_run"
+    )
+    resume_journal = None
+    try:
+        with pytest.raises(ValueError, match="new-run intent found an existing"):
+            manager.load()
+        assert trainer._rl_terminal is True
+        resume_journal = loader._resume_journal
+        assert resume_journal is not None
+        recovered = resume_journal.active_dcp_resume_context()
+        bridge = resume_journal.dcp_bridge_state()
+        assert bridge["state"] == "RECOVERING"
+        assert bridge["dispatch_next_update"] == 0
+        assert recovered is not None
+        transaction = resume_journal.dcp_checkpoint_transaction(recovered["transaction_id"])
+        assert transaction["state"] == "ACTIVE"
+        assert bridge["generation_id"] == transaction["generation_id"]
+        with pytest.raises(ValueError, match="admission is fenced"):
+            resume_journal.ready()
+    finally:
+        manager.close()
+        if resume_journal is None:
+            resume_journal = loader._resume_journal
+        if resume_journal is not None:
+            resume_journal.close()
+        loader._resume_journal = None
 
 
 def test_equivalent_marker_rewrite_is_rejected_against_committed_byte_pin(tmp_path):
@@ -456,7 +517,9 @@ def test_equivalent_marker_rewrite_is_rejected_against_committed_byte_pin(tmp_pa
     assert json.loads(rewritten) == decoded
     marker_path.write_bytes(rewritten)
 
-    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(tmp_path)
+    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
     with pytest.raises(RuntimeError, match="preflight failed"):
         manager.load()
     assert trainer._rl_terminal is True
@@ -470,6 +533,38 @@ def test_equivalent_marker_rewrite_is_rejected_against_committed_byte_pin(tmp_pa
     assert after["generation_id"] == generation
     assert after["marker_sha256"] == pinned_sha
     assert hashlib.sha256(rewritten).hexdigest() != pinned_sha
+    manager.close()
+    resumed.close()
+    loader._resume_journal = None
+
+
+def test_same_run_resume_with_missing_complete_marker_is_poisoned(tmp_path):
+    """A committed journal head without its exact completion marker cannot load."""
+    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
+    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(tmp_path)
+    assert manager.load() is True
+    context = loader.journal.active_dcp_resume_context()
+    generation = context["generation_id"]
+    pinned_marker = context["marker_sha256"]
+    marker = Path(manager.folder) / f"generation-{generation}" / "rl-dcp-complete.json"
+    assert marker.is_file()
+    _close_context(loader, manager)
+    marker.unlink()
+
+    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
+    with pytest.raises(RuntimeError, match="preflight failed"):
+        manager.load()
+    assert trainer._rl_terminal is True
+    resumed = loader._resume_journal
+    assert resumed is not None
+    after = resumed.active_dcp_resume_context()
+    assert after["state"] == "RECOVERING"
+    assert after["generation_id"] == generation
+    assert after["marker_sha256"] == pinned_marker
+    with pytest.raises(ValueError, match="admission is fenced"):
+        resumed.ready()
     manager.close()
     resumed.close()
     loader._resume_journal = None
@@ -548,7 +643,9 @@ def test_before_marker_failure_recovers_and_reinstalls_predecessor(tmp_path, mon
     _close_context(loader, manager)
     monkeypatch.undo()
 
-    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
+    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
     assert manager.load() is True
     _assert_active(loader, trainer, optimizer, scheduler, step=0)
     assert loader.journal.dcp_bridge_state()["generation_id"] == predecessor
@@ -597,7 +694,9 @@ def test_marker_link_before_sidecar_unlink_is_recoverable(tmp_path, monkeypatch)
 
     # The fixture leaves the sidecar in the parent directory. Recovery verifies
     # the exact sealed generation and completes the DCP_SAVING journal transition.
-    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
+    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
     assert manager.load() is True
     _assert_active(loader, trainer, optimizer, scheduler, step=1)
     assert _digest_model(worker_model) == _digest_model(model)
@@ -629,7 +728,9 @@ def test_durable_head_without_install_ack_reinstalls_before_cursor_advance(tmp_p
     assert trainer._rl_terminal is True
     _close_context(loader, manager)
 
-    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
+    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
+        tmp_path, run_intent="same_run_resume"
+    )
     assert manager.load() is True
     _assert_active(loader, trainer, optimizer, scheduler, step=1)
     assert _digest_model(worker_model) == _digest_model(model)

@@ -12,7 +12,7 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V52 后训练数据实测](report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)：90 源与六份 roster 一次核对完成；质量/使用权 release 未签发，Main CPU 资格保持 595/14。
+[V52 后训练数据实测](report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)：90 源与六份 roster 一次核对完成；质量/使用权 release 未签发；[V53 Main CPU 资格](report/POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)为651项/14子测试，五类fresh controls已复验。
 
 ## 当前训练
 
@@ -32,7 +32,7 @@
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
 | `model/`、`pretrain/` | 生产 1.5166B 已过八卡资格，正式 4K 运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | V51 release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 SFT/RL CPU suite 595 项及 14 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
+| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V53 SFT/RL CPU suite 651 项及 14 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
 | `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；GPU与实际在线采样接线待验，外部verl/SGLang环境仍BLOCKED |
 
 E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。
