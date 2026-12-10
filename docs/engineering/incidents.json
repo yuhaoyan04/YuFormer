@@ -3855,8 +3855,11 @@
       "action": "从固定curation status取tokenizer，scope逐项对账，独立fixture覆盖真实schema。",
       "evidence": [
         "report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md",
-        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json"
+        "report/metrics/posttrain_selected_scope_audit_20261210_v54.json",
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md",
+        "report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md"
       ],
+      "followup_20261210_v55_v56": "Sparse zero Counter export and stale-worker joint fixture corrected; F6 explicit five counters21PASS, supervisor V12 true-F6 joint29PASS, actual6scope/24.313GB passed. Original F4 error key/read bytes remain unknown. Delivered-source edits require fresh directory and qualification.",
       "id": "P177",
       "reusable_rule": "小metadata预检先定位，不能为通过而放松身份比较。",
       "root_cause": "fixture模拟了不存在的顶层tokenizer字段，混淆pack行和record计数。",
@@ -3906,10 +3909,10 @@
       "reusable_rule": "数据来源身份、数组身份与release应分别有可核回执。",
       "root_cause": "旧候选writer没有新release gate所需的字段。",
       "stage": "sft_release",
-      "status": "OPEN_DERIVED_MANIFEST_AND_ARRAY_AUDIT",
+      "status": "OPEN_DERIVED_MANIFEST_RIGHTS_SEMANTIC_RELEASE_ARRAY_ACCOUNTING_PASSED",
       "symptom": "六scope source-asset/use绑定均0/6，尽管实际source/roster一致。",
       "title": "旧pack manifest缺完整来源与用途绑定",
-      "validation": "训练loader仍拒绝缺证据候选；未修改旧manifest或静默赋予资格。"
+      "validation": "训练loader仍拒绝缺证据候选；未修改旧manifest或静默赋予资格。 V56 六scope全量数组机械核对已过，source-asset/use与六类release仍OPEN。"
     }
   ],
   "schema_version": 1

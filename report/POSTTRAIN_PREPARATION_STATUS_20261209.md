@@ -1,3 +1,5 @@
+最新后训练状态（2026-12-10）：[V55](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) Main 680/21及五类CPU控制通过；[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)六scope全量数组机械审计通过。来源/use、语义/去污染、完整异步rollout与生产GPU/能力门禁仍开放；历史V53/V54是当时快照。此次未新增完整PT review。
+
 # 后训练准备入口
 
 最新SFT核对见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)：160.85万条机械审核完成，数组/mask/语义/使用权与六类release仍OPEN。原[V52](POSTTRAIN_DATA_IDENTITY_20261210_v52.md)的90源/9scope身份事实保留；RL质量不由本次SFT核对替代。

@@ -1,0 +1,57 @@
+{
+  "actual_outer_controller_child_returncodes": [
+    0,
+    0,
+    0
+  ],
+  "array_bytes": 24187112228,
+  "claims": {
+    "full_binary_sha256_verified": true,
+    "license_rights_cleared": false,
+    "manifest_source_asset_binding": false,
+    "manifest_training_use_binding": false,
+    "pack_record_ids_unique_within_each_scope": true,
+    "packed_labels_and_segment_geometry_checked": true,
+    "semantic_answer_correctness_verified": false,
+    "training_release_authorized": false
+  },
+  "controller_status_sha256": "12b96b5a7504a30f31ad296bbf461bca3425bff68ddb14362bf863488046c6d1",
+  "elapsed_seconds_from_controller": 58.07068,
+  "formal_training_release": false,
+  "input_asset_stats_stable": true,
+  "limitations": [
+    "No old sample_ids.sqlite was opened; uniqueness is checked with the new local ID-only index.",
+    "The packer-authored mixture windows are checked arithmetically against manifest and actual label totals; their source attribution is not independently mapped to token positions.",
+    "Mechanical label, EOS, padding, and boundary checks do not establish teacher truth or answer semantics.",
+    "The selected-scope audit and pack audit leave the six release gates open; this receipt is not a training release."
+  ],
+  "logical_input_bytes": 24313035864,
+  "new_index": {
+    "bytes": 68431872,
+    "logical_index_hash_read_bytes": 68431872,
+    "old_sqlite_content_reads": 0,
+    "path": "/opt/yuformer-build/v5_full_pack_stream_audit_20261210_v6/actual-a1/worker-output/sample_ids.audit.sqlite",
+    "quick_check": "ok",
+    "sample_ids.sqlite_opened": false,
+    "sha256_pass_bytes": 68431872,
+    "sha256_read_after_publish": "253f9fc6a1fb9c807bbd11ea5eabfa0e8974bf644674950e0c232739b585296e"
+  },
+  "no_descendants": true,
+  "packs": 283664,
+  "records": 1608542,
+  "release_gates_issued": false,
+  "root_reopened_new_index_or_arrays": false,
+  "sampled_tree_RSS_bytes": 81313792,
+  "schema_version": 1,
+  "scope_count": 6,
+  "source_pins_stable": true,
+  "status": "PASS_ROOT_VERIFIED_FULL_PACK_ACCOUNTING_NOT_TRAINING_RELEASE",
+  "totals": {
+    "assistant_targets": 2198454191,
+    "padding_packs": 8,
+    "real_packs": 283656,
+    "real_tokens": 2493700661,
+    "records": 1608542
+  },
+  "worker_receipt_sha256": "82b9c3d3a511b823ec4a08ffb1a59d399f6b591647a1823b0e43bc1375272a3b"
+}

@@ -121,6 +121,9 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
         dcp_checkpoint_contract_sha256: str = ''
         builder_attestation_sha256: str = ''
         run_intent: str = ''
+        run_origin_kind: str = ''
+        run_origin_manifest_sha256: str = ''
+        expected_parent_weight_sha256_by_rank_json: str = '{}'
 
     def __init__(self, config, *, dataloader, **kwargs):
         if config.async_mode != 'disabled':
@@ -132,12 +135,40 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
                 raise ValueError(f'{name} must be a source-bound SHA256')
         if config.run_intent not in {'new_run', 'same_run_resume'}:
             raise ValueError('RL DCP manager requires explicit new_run or same_run_resume intent')
+        if config.run_origin_kind not in {'fresh_initialization', 'weight_only_new_run'}:
+            raise ValueError('RL DCP manager requires a producer-issued run-origin kind')
+        if (type(config.run_origin_manifest_sha256) is not str
+                or len(config.run_origin_manifest_sha256) != 64
+                or any(c not in '0123456789abcdef' for c in config.run_origin_manifest_sha256)):
+            raise ValueError('RL DCP manager requires the canonical run-origin manifest SHA256')
+        try:
+            expected_parent = json.loads(config.expected_parent_weight_sha256_by_rank_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError('expected parent weight digests must be canonical JSON') from exc
+        if (not isinstance(expected_parent, dict)
+                or json.dumps(expected_parent, sort_keys=True, separators=(',', ':'))
+                != config.expected_parent_weight_sha256_by_rank_json
+                or any(type(rank) is not str or not rank.isdigit()
+                    or type(digest) is not str or len(digest) != 64
+                    or any(c not in '0123456789abcdef' for c in digest)
+                    for rank, digest in expected_parent.items())):
+            raise ValueError('parent weight digest map must be canonical rank-indexed SHA256 JSON')
+        if config.run_origin_kind == 'fresh_initialization' and expected_parent:
+            raise ValueError('fresh initialization cannot carry parent weight digests')
+        if config.run_origin_kind == 'weight_only_new_run':
+            world = getattr(dataloader, 'dp_world_size', None)
+            expected_ranks = {str(rank) for rank in range(world)} if type(world) is int and world > 0 else set()
+            if not expected_ranks or set(expected_parent) != expected_ranks:
+                raise ValueError('weight-only start requires one verified expected model digest per DP rank')
         if not config.enable or config.load_only:
             raise ValueError('RL DCP manager requires enabled full-state load/save capability')
         if not callable(getattr(dataloader, 'discover_resume_context', None)):
             raise TypeError('RL DCP manager requires the schema-v4 ActionWindowDataLoader')
         self._rl_dataloader = dataloader
         self._rl_run_intent = config.run_intent
+        self._rl_run_origin_kind = config.run_origin_kind
+        self._rl_run_origin_manifest_sha256 = config.run_origin_manifest_sha256
+        self._rl_expected_parent_weight_sha256_by_rank = expected_parent
         # TorchTitan's parent checkpointer does not retain the Config object.
         # Save the already-validated candidate-owned attestation before calling
         # super().__init__; bootstrap must not read a nonexistent self.config.
@@ -249,6 +280,22 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
                 # External PT/model-only import or fresh initialization. Bind a
                 # new run at cursor 0 and commit a complete RL baseline before
                 # exposing the first dispatch window.
+                if self._rl_run_origin_kind == 'weight_only_new_run':
+                    local_error = None
+                    try:
+                        if not loaded:
+                            raise ValueError('verified weight-only parent checkpoint did not load')
+                        rank = self._rl_dataloader.dp_rank
+                        expected = self._rl_expected_parent_weight_sha256_by_rank[str(rank)]
+                        actual = self._rl_dataloader.actor_weight_digest_factory(trainer)
+                        if actual != expected:
+                            raise ValueError('loaded model shard differs from verified parent weight digest')
+                    except (KeyboardInterrupt, SystemExit):
+                        self._poison()
+                        raise
+                    except BaseException as exc:
+                        local_error = exc
+                    self._collective_error(local_error)
                 generation_id = self._new_generation_id()
                 local_error = None
                 try:

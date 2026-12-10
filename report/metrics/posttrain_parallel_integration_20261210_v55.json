@@ -1,0 +1,218 @@
+{
+  "checked_at": "2026-12-10T11:41:27.883484+00:00",
+  "final_source_normalization": {
+    "controls_timing": "five controls ran before whitespace-only test cleanup; runtime implementation unchanged",
+    "fresh_full_suite_required_and_passed": true,
+    "kind": "TRAILING_WHITESPACE_ONLY_AST_IDENTICAL_TEST",
+    "original_source_union_retained": true,
+    "path": "rl/tests/test_rl_origin_launcher.py"
+  },
+  "formal_rl_training_release": false,
+  "formal_sft_training_release": false,
+  "fresh_controls": {
+    "driver": {
+      "passed": 21,
+      "pins_stable": true,
+      "source_pin_count": 437,
+      "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+      "status_sha256": "66de73d272922b027046b0b2a2c642c194b29f45e77dbff4c080a8af126bdcf5"
+    },
+    "durable_online": {
+      "durable_optimizer_updates_per_case": 8,
+      "pins_stable": true,
+      "qualification_sha256": "c6ccc96de442355c607fa33b3f4acef27b0da7a93cb83024502a5f8ddf510bc3",
+      "sigkills": 4,
+      "source_pin_count": 437,
+      "status": "PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE",
+      "status_sha256": "440d06f370a9439f705942eefb67d9a014a4f0df1199851ecaf7a03cc59ded0c"
+    },
+    "native_cached_online": {
+      "durable_optimizer_updates_per_case": 8,
+      "final_policy_version": 9,
+      "native_qualification_sha256": "e90b1eb4ce4798b8efdf21eaa43aecd758117da7662a8050bd1cca439d93e5f9",
+      "pins_stable": true,
+      "qualification_sha256": "74c792816efaf67da39d973fd034a03a7582d58e4d81804c61a28aad03a96b2e",
+      "seed": 20261205,
+      "sigkills": 4,
+      "source_pin_count": 437,
+      "status": "PASS_NATIVE_KEY_CPU_JOURNALED_ONLINE_RESTART_NOT_GPU_RELEASE",
+      "status_sha256": "3f424cf2f55417e77eaa78610e63e4ba4444a17a1b9c494fcdc698756c78769f"
+    },
+    "zero_infra": {
+      "pins_stable": true,
+      "positive_updates_per_case": 4,
+      "qualification_sha256": "235689634db08bbff8a54fa412ff9907d3e4da62809a205ec0b2ad5ccc3adb1b",
+      "sigkills": 2,
+      "source_pin_count": 437,
+      "status": "PASS_CPU_DIRECTED_ZERO_VARIANCE_RECOVERY_AND_VERIFIER_INFRA_CONTROLS_NOT_GPU_RELEASE",
+      "status_sha256": "517b1292e3fa282d14c8b49710b2c887bb7fc7a3b2773d54961b314108857e56",
+      "zero_variance_groups_after_bootstrap": 11
+    }
+  },
+  "full_suites": {
+    "isolated_full_a5": {
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "passed": 680,
+      "pin_count": 424,
+      "pins_stable": true,
+      "rss_samples": 1263,
+      "sampled_tree_rss_max_bytes": 3358224384,
+      "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+      "status_sha256": "f8def4ac55b00a009d5f2c20450d0faec5933565217e31ff5297ff0c3a00a1bd",
+      "subtests": 21
+    },
+    "main_final_full_a2": {
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "passed": 680,
+      "pin_count": 425,
+      "pins_stable": true,
+      "rss_samples": 1614,
+      "sampled_tree_rss_max_bytes": 3366285312,
+      "status_sha256": "8e9a10ec8960ac89a9636b1f02fe9cf82650f69190d84aec50e026ecb8b5b0e5",
+      "subtests": 21
+    },
+    "main_full_a1": {
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "passed": 680,
+      "pin_count": 425,
+      "pins_stable": true,
+      "rss_samples": 1578,
+      "sampled_tree_rss_max_bytes": 3316273152,
+      "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+      "status_sha256": "e12021541964e6b039941c20d2a08f9414e6d5d2e373718743071640dcd81ab4",
+      "subtests": 21
+    }
+  },
+  "history": {
+    "a1": {
+      "log_sha256": "98a8391b913c7e77ae789f142ba8a3d8c546a95b6c7d8f29ddb64abe94541ac6",
+      "passed": 673,
+      "root_cause": "legacy tiny-origin fixture omitted producer-issued origin fields",
+      "status_sha256": "900d99bb525a05a9435f7be57337588eb079c5925f148f88ad7e8310a07de437",
+      "subtests": 21
+    },
+    "a2": {
+      "log_sha256": "45417dc2f22cd1087486e7b38e90cd1f965abcb7f565fa4b2527e3cbcc1cca9e",
+      "passed": 674,
+      "root_cause": "actual rank-agreement atomic publication race",
+      "status_sha256": "da92ecabb0355ee5f2e9d345ff22be1251cf9b1de89e91c54cc5082ecafe9065",
+      "subtests": 20
+    },
+    "a3": {
+      "log_sha256": "acc158e421b811ce9aadac42f1e5c92e5ce5396f5b923f36ca355d4350e1f091",
+      "passed": 675,
+      "root_cause": "launcher cleanup omitted rank publication lock; rendezvous rmdir failed",
+      "status_sha256": "ef8a660e13454ae439b219a1bd864887827918f63ba9c0badc5ddab0d4949429",
+      "subtests": 21
+    },
+    "b12_target": {
+      "additional_fake_fixture_failure": "missing debug field",
+      "passed": 21,
+      "subtests": 7
+    },
+    "b13_cleanup_fixture": {
+      "fixture_detail": "fake SimpleNamespace(debug=SimpleNamespace(seed=913)); not typed DebugConfig",
+      "passed": 4,
+      "status_sha256": "6dd68adccede423d75b37b2e908ae039a6062fce51a558b615758dbc66d9ec4b"
+    }
+  },
+  "main_application": {
+    "application_receipt_sha256": "d27604a951215a2fa200362c3c9499845b1173df9b798a2f61fa0a61470043bb",
+    "patch_sha256": "57741cdce2b36397a5788da00e8c9be0e407ba2efe32e115093c50e8b9093dde",
+    "source_paths_changed_or_added": 12,
+    "source_paths_unchanged": 9,
+    "source_union_path_count": 21,
+    "source_union_sha256": "be085ba6520eba2aa3f6464f8ee05741aa489230113fd3337e3e36de5c08f51e",
+    "status": "EXACT_QUALIFIED_UNION_APPLIED_AND_MAIN_FRESH680_21_PASSED"
+  },
+  "open_gates": [
+    "full production Trainer constructor and parent-weight verifier",
+    "C1 cached sampler to production worker/update coupling",
+    "1.52B sharded weight, production DCP, GPU/FSDP/NCCL throughput and recovery",
+    "formal data quality and six rights/use release gates",
+    "paired downstream capability and agentic execution evaluation"
+  ],
+  "parent_commit": "16e663b86dac55ecd50eb7a160a2a8099f7cb3da",
+  "prefill": {
+    "benchmark_sha256": "d1c17f00c5243c3d9a8a95310febae40b9ac118965b70481f2dac196373f9ee5",
+    "benchmark_status": "MEASURED_CPU_GROUP_PREFILL_REUSE_NOT_GPU_OR_RUNTIME_RELEASE",
+    "cases": [
+      {
+        "generated_response_tokens": 256,
+        "group_size": 8,
+        "max_logit_delta": 5.960464477539062e-07,
+        "max_logprob_delta": 4.76837158203125e-07,
+        "prefill_ratio": 2.5299740294604747,
+        "prompt_length": 32,
+        "seeded_responses_equal": true,
+        "whole_generation_ratio": 1.0766017750011887
+      },
+      {
+        "generated_response_tokens": 256,
+        "group_size": 8,
+        "max_logit_delta": 2.384185791015625e-07,
+        "max_logprob_delta": 4.76837158203125e-07,
+        "prefill_ratio": 6.541105672808067,
+        "prompt_length": 128,
+        "seeded_responses_equal": true,
+        "whole_generation_ratio": 1.4532708810278934
+      },
+      {
+        "generated_response_tokens": 256,
+        "group_size": 8,
+        "max_logit_delta": 2.980232238769531e-07,
+        "max_logprob_delta": 4.76837158203125e-07,
+        "prefill_ratio": 6.845670241373187,
+        "prompt_length": 512,
+        "seeded_responses_equal": true,
+        "whole_generation_ratio": 2.510062256041475
+      },
+      {
+        "generated_response_tokens": 497,
+        "group_size": 16,
+        "max_logit_delta": 2.384185791015625e-07,
+        "max_logprob_delta": 4.76837158203125e-07,
+        "prefill_ratio": 10.766446872416978,
+        "prompt_length": 128,
+        "seeded_responses_equal": true,
+        "whole_generation_ratio": 1.8172858461912562
+      },
+      {
+        "generated_response_tokens": 497,
+        "group_size": 16,
+        "max_logit_delta": 2.980232238769531e-07,
+        "max_logprob_delta": 4.76837158203125e-07,
+        "prefill_ratio": 12.76288974886936,
+        "prompt_length": 512,
+        "seeded_responses_equal": true,
+        "whole_generation_ratio": 3.4196144255952334
+      }
+    ],
+    "child_returncode": 0,
+    "controller_returncode": 0,
+    "dtype": "float32",
+    "elapsed_seconds": 11.03663362748921,
+    "model_parameters": 820480,
+    "no_descendants": true,
+    "outer_status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+    "pins_stable": true,
+    "semantic_receipt": "PENDING_ROOT_VERIFICATION",
+    "semantic_receipt_status": "ROOT_VERIFIED_FIVE_PAIRED_CPU_CASES",
+    "source_pin_count": 437,
+    "status_sha256": "bed9734476b9c82d5dbac69f1f5c026538129e961e64192fe6813f51391b6275",
+    "torch_threads": 1
+  },
+  "report": "POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md",
+  "root_controls_verification_sha256": "d8a89aff4657e7681ec9d681a418bda8366a93388288ac5e26b5c6f19b4a997e",
+  "schema_version": 1,
+  "status": "PASS_CURRENT_CPU_FULL_SUITE_AND_FIVE_SEMANTICALLY_VERIFIED_CONTROLS_NOT_PRODUCTION_RELEASE",
+  "two_rank_launcher": {
+    "comparison": "two continuous updates equals one update plus fresh resume update at actor/optimizer/scheduler/journal/counters/policy revision",
+    "parity_sha256": "99dccf6f232a04a49d4d463b0d03e7a4b12b4c1ad4c80269a108d9b69a06e9a4",
+    "rng_note": "parity artifact only carries rank-0 RNG digest, not independent all-rank RNG equality",
+    "scope": "CPU DDP method shell; tiny GRPO/Adam/nonconstant LR/native DCP+journal; fixed teacher-forced replies and synthetic rewards"
+  }
+}

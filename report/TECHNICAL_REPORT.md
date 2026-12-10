@@ -1,3 +1,5 @@
+最新后训练状态（2026-12-10）：[V55](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) Main 680/21及五类CPU控制通过；[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)六scope全量数组机械审计通过。来源/use、语义/去污染、完整异步rollout与生产GPU/能力门禁仍开放；历史V53/V54是当时快照。此次未新增完整PT review。
+
 # YuFormer 阶段性技术报告
 
 数据更新（V54）：160.85万条SFT机械审核完成，逐字节readline缺陷已修。未读最终数组、未签数据release；工具专项和正式长SFT配比仍待准入。见[V54报告](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。

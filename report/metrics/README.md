@@ -1,3 +1,5 @@
+最新后训练指标：[V55完整CPU](posttrain_cpu_qualification_20261210_v55.json)、[五项控制](posttrain_controls_root_verification_20261210_v55.json)、[V56全量数组](posttrain_pack_accounting_20261210_v56.json)。680/21与各独立实验分别计数，正式数据/GPU/能力门禁仍开放。
+
 # 轻量实验数据
 
 - [当前运行快照](latest_pretrain_status.json)：最近完整半日复核的观测，保留逐域回升和未完成项。

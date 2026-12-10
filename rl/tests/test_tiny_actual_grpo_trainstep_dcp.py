@@ -24,6 +24,7 @@ import torch
 import torch.distributed as dist
 from torchtitan.components.optimizer import ParamGroupConfig, LRSchedulersContainer
 from torchtitan.trainer import Trainer
+from torchtitan.config.configs import DebugConfig
 
 ROOT = Path(__file__).resolve().parents[2]
 TT = Path(os.environ.get("TORCHTITAN_SOURCE", "/opt/torchtitan-v0.3.0")).resolve()
@@ -32,7 +33,8 @@ if not (ROOT / "rl/src/yuformer_rl/durable_rollouts.py").is_file():
 if not (TT / "torchtitan/trainer.py").is_file():
     raise RuntimeError("TORCHTITAN_SOURCE does not identify pinned TorchTitan")
 sys.path[:0] = [str(ROOT / "rl/backends/torchtitan"), str(ROOT / "rl/src"),
-                str(ROOT / "pretrain/backends/torchtitan"), str(ROOT / "model/src"), str(TT)]
+                str(ROOT / "pretrain/backends/torchtitan"), str(ROOT / "model/src"),
+                str(ROOT / "sft/src"), str(TT)]
 
 from yuformer_rl.durable_rollouts import (  # noqa: E402
     DispatchLimits, Limits, RolloutJournal, canonical, digest,
@@ -45,6 +47,11 @@ from yuformer_rl_ext.model_registry import model_registry  # noqa: E402
 from yuformer_rl_ext.native_distributed_update import ActionMicrobatch  # noqa: E402
 from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers  # noqa: E402
 from yuformer_rl_ext.rl_dcp_checkpoint import RLActionDurableCheckpointManager  # noqa: E402
+from yuformer_rl_ext.rl_origin_launcher import (  # noqa: E402
+    bind_origin_to_config_factory, load_same_run_origin, make_fresh_origin,
+    validate_origin_for_recipe, write_origin_once,
+)
+from yuformer_rl_ext.rl_production_launcher import _factory_identity  # noqa: E402
 from yuformer_rl_ext.tiny_cpu_dcp_installer import TinyCPUQualificationDCPInstaller  # noqa: E402
 from yuformer_rl_ext.trainer import RLActionTrainer  # noqa: E402
 
@@ -221,9 +228,48 @@ def _checkpoint_installer(**kwargs):
     return installer(**kwargs)
 
 
+def _fixture_run_origin(run_root: Path, *, model_config_path: Path, run_intent: str):
+    """Use the producer/manifest API with explicitly synthetic test identities."""
+    selector = f"{__name__}:_make_context"
+    factory_identity = _factory_identity(selector, ())
+    if run_intent == "new_run":
+        origin = make_fresh_origin(
+            model_config_path=model_config_path,
+            source_attestation_sha256=SOURCE_SHA,
+            training_seed=11037,
+            initial_load_path=None,
+            model_only=False,
+            hf_load=False,
+        )
+        origin = bind_origin_to_config_factory(
+            origin, selector=selector, identity_sha256=factory_identity)
+        origin = validate_origin_for_recipe(origin.manifest,
+            run_intent=run_intent,
+            model_config_path=model_config_path,
+            source_attestation_sha256=SOURCE_SHA,
+            training_seed=11037,
+            config_factory_selector=selector,
+            config_factory_identity_sha256=factory_identity)
+        write_origin_once(run_root, origin)
+        return origin
+    if run_intent == "same_run_resume":
+        origin = load_same_run_origin(run_root,
+            source_attestation_sha256=SOURCE_SHA,
+            model_config_path=model_config_path)
+        return validate_origin_for_recipe(origin.manifest,
+            run_intent=run_intent,
+            model_config_path=model_config_path,
+            source_attestation_sha256=SOURCE_SHA,
+            training_seed=11037,
+            config_factory_selector=selector,
+            config_factory_identity_sha256=factory_identity)
+    raise ValueError("tiny DCP fixture requires explicit new_run or same_run_resume intent")
+
+
 def _make_context(tmp_path: Path, *, run_intent: str):
     torch.manual_seed(11037)
     model_path = _model_config(tmp_path.parent)
+    origin = _fixture_run_origin(tmp_path, model_config_path=model_path, run_intent=run_intent)
     spec = model_registry("tiny", str(model_path), logprob_chunk_tokens=3,
         checkpoint_projection=False)
     actor = RLTitanActor(spec.model)
@@ -268,6 +314,11 @@ def _make_context(tmp_path: Path, *, run_intent: str):
         keep_latest_k=0, async_mode="disabled",
         dcp_checkpoint_contract_sha256=DCP_CONTRACT_SHA,
         builder_attestation_sha256=builder_sha, run_intent=run_intent,
+        run_origin_kind=origin.manifest.origin_kind,
+        run_origin_manifest_sha256=origin.manifest.sha256,
+        expected_parent_weight_sha256_by_rank_json=json.dumps(
+            origin.expected_parent_weights, sort_keys=True, separators=(",", ":"), allow_nan=False),
+        load_step=-1,
     )
     base = Trainer.Config()
     values = {item.name: getattr(base, item.name) for item in fields(Trainer.Config)}
@@ -284,11 +335,12 @@ def _make_context(tmp_path: Path, *, run_intent: str):
                             context_parallel_degree=1, pipeline_parallel_degree=1,
                             expert_parallel_degree=1),
         hf_assets_path=str(tmp_path.parent),
+        debug=DebugConfig(seed=11037),
     )
     config = RLActionTrainer.Config(**values,
         rl_identity=digest({"test": "tiny-rl-identity"}),
         window_source_identity=SOURCE_SHA,
-        run_origin_identity_sha256=digest({"test": "tiny-origin"}),
+        run_origin_identity_sha256=origin.attestation().sha256,
     )  # Empty builder seal is intentional: this is not a production constructor.
     trainer = object.__new__(RLActionTrainer)
     trainer.config = config
@@ -316,6 +368,10 @@ def _make_context(tmp_path: Path, *, run_intent: str):
         base_folder="",
     )
     trainer.checkpointer = manager
+    assert manager._rl_run_origin_kind == origin.manifest.origin_kind
+    assert manager._rl_run_origin_manifest_sha256 == origin.manifest.sha256
+    assert manager._rl_expected_parent_weight_sha256_by_rank == origin.expected_parent_weights == {}
+    assert config.run_origin_identity_sha256 == origin.attestation().sha256
     return trainer, actor, worker_actor, optimizers, schedulers, loader, manager
 
 

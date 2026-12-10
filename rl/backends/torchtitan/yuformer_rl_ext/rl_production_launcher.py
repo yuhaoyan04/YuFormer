@@ -1,0 +1,958 @@
+"""Small strict launcher boundary for the native K=1 RL trainer.
+
+The parent holds OutputReservation for the entire child lifetime. Every worker
+rebuilds its own sealed Trainer.Config through one source-pinned factory,
+agrees on its path-free HMAC-excluded typed snapshot before model construction,
+then enters TorchTitan. This is a single-node torchrun launcher; no GPU
+availability is assumed by config preflight or CPU qualification mode.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import signal
+import stat
+import subprocess
+import sys
+import time
+from typing import Any
+
+from yuformer_rl_ext.rl_origin_launcher import (
+    OriginManifest, OutputReservation, VerifiedRunOrigin, _canonical,
+    _issue, _selector_identity, bind_origin_to_config_factory, load_same_run_origin,
+    validate_origin_for_recipe, write_origin_once,
+)
+
+_LAUNCH_SPEC_SCHEMA = "yuformer-rl-launch-spec-v3"
+_MAX_SPEC_BYTES = 65_536
+_MAX_RANKS = 8
+_MAX_WAIT_SECONDS = 3600
+_RUNTIME_LAUNCH_APPROVAL_SHA256 = ""
+_RUNTIME_RESOURCE_APPROVAL_SHA256 = ""
+
+
+def _sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _hex(value: Any, label: str) -> str:
+    if (type(value) is not str or len(value) != 64
+            or any(char not in "0123456789abcdef" for char in value)):
+        raise ValueError(f"{label} must be lowercase SHA256")
+    return value
+
+
+def _read_bounded(path: Path, limit: int) -> bytes:
+    import os
+    import stat
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_size > limit:
+            raise ValueError("launch record is not a bounded regular file")
+        raw = bytearray()
+        while len(raw) <= limit:
+            block = os.read(fd, min(8192, limit + 1 - len(raw)))
+            if not block:
+                break
+            raw.extend(block)
+        after = os.fstat(fd)
+        if (len(raw) != before.st_size or len(raw) > limit
+                or (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+                != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)):
+            raise ValueError("launch record changed while reading")
+        return bytes(raw)
+    finally:
+        os.close(fd)
+
+
+def _process_group_alive(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def _terminate_process_group(pgid: int, *, grace_seconds: float = 10.0) -> None:
+    """Bounded group cleanup, including ranks left after torchrun exits."""
+    if not _process_group_alive(pgid):
+        return
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    deadline = time.monotonic() + grace_seconds
+    while _process_group_alive(pgid) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    if _process_group_alive(pgid):
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except ProcessLookupError:
+            return
+        deadline = time.monotonic() + 5.0
+        while _process_group_alive(pgid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+    if _process_group_alive(pgid):
+        raise RuntimeError("RL torchrun process group survived bounded cleanup")
+
+
+def _factory_identity(selector: str, dependencies: tuple[str, ...] | list[str]) -> str:
+    if (not isinstance(dependencies, (tuple, list)) or len(dependencies) > 16
+            or any(type(value) is not str for value in dependencies)
+            or len(set(dependencies)) != len(dependencies)):
+        raise ValueError("config factory requires a bounded explicit dependency selector list")
+    _factory, selected_identity = _selector_identity(selector)
+    rows = []
+    for dependency in sorted(dependencies):
+        _obj, identity = _selector_identity(dependency)
+        rows.append({"selector": dependency, "identity_sha256": identity})
+    return _sha(_canonical({"schema": "rl-config-factory-closure-v1",
+        "selector": selector, "selected_identity_sha256": selected_identity,
+        "dependencies": rows}))
+
+
+def _proc_start_ticks(pid: int) -> int:
+    """Return Linux /proc starttime (field 22), guarding PID reuse."""
+    if type(pid) is not int or pid <= 0:
+        raise ValueError("process identity PID is invalid")
+    fd = os.open(f"/proc/{pid}/stat", os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        before = os.fstat(fd)
+        raw_bytes = bytearray()
+        while len(raw_bytes) <= 4096:
+            block = os.read(fd, min(1024, 4097 - len(raw_bytes)))
+            if not block:
+                break
+            raw_bytes.extend(block)
+        after = os.fstat(fd)
+        if (not raw_bytes or len(raw_bytes) > 4096
+                or (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino)):
+            raise ValueError("process stat record changed or exceeded its byte bound")
+        raw = raw_bytes.decode("ascii")
+    finally:
+        os.close(fd)
+    close = raw.rfind(")")
+    if close < 0:
+        raise ValueError("process stat record is malformed")
+    fields = raw[close + 1:].split()
+    # The suffix starts at field 3 (state); starttime is field 22.
+    if len(fields) <= 19 or not fields[19].isdigit():
+        raise ValueError("process stat record has no valid starttime")
+    return int(fields[19])
+
+
+def _active_owner_path(root: Path) -> Path:
+    return root.parent / f".{root.name}.rl-active-owner.json"
+
+
+def _fsync_directory(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _write_active_owner(root: Path, *, launch_id: str,
+                        child_pid: int | None = None) -> None:
+    """Persist a quarantine record before launch; update only our own record."""
+    path = _active_owner_path(root)
+    launcher_pid = os.getpid()
+    launcher_ticks = _proc_start_ticks(launcher_pid)
+    if child_pid is None:
+        payload = {
+            "schema": "yuformer-rl-active-owner-v1", "launch_id": launch_id,
+            "launcher_pid": launcher_pid, "launcher_start_ticks": launcher_ticks,
+            "child_pid": None, "child_start_ticks": None, "pgid": None,
+        }
+        raw = _canonical(payload)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        _fsync_directory(path.parent)
+    else:
+        current = json.loads(_read_bounded(path, 1024))
+        if (type(current) is not dict or current.get("launch_id") != launch_id
+                or current.get("launcher_pid") != launcher_pid
+                or current.get("launcher_start_ticks") != launcher_ticks
+                or current.get("child_pid") is not None):
+            raise ValueError("active-owner quarantine record changed during launch")
+        current.update({"child_pid": child_pid,
+                        "child_start_ticks": _proc_start_ticks(child_pid),
+                        "pgid": child_pid})
+        partial = path.with_name(path.name + f".{launch_id}.partial")
+        fd = os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(_canonical(current))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(partial, path)
+        _fsync_directory(path.parent)
+
+
+def _remove_active_owner(root: Path, *, launch_id: str) -> None:
+    path = _active_owner_path(root)
+    current = json.loads(_read_bounded(path, 1024))
+    if type(current) is not dict or current.get("launch_id") != launch_id:
+        raise ValueError("refusing to remove another launcher's quarantine record")
+    pgid = current.get("pgid")
+    if type(pgid) is int and _process_group_alive(pgid):
+        raise RuntimeError("cannot release launch quarantine while its process group is alive")
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("active-owner quarantine path changed before removal")
+    path.unlink()
+    _fsync_directory(path.parent)
+
+
+def validate_worker_roster(environ: dict[str, str], *, expected_world_size: int) -> tuple[int, int]:
+    """Fail before config/model work unless torchrun matches the launch roster."""
+    rank_text, world_text = environ.get("RANK"), environ.get("WORLD_SIZE")
+    if rank_text is None or world_text is None or not rank_text.isdigit() or not world_text.isdigit():
+        raise ValueError("torchrun must set numeric RANK and WORLD_SIZE before config construction")
+    rank, world = int(rank_text), int(world_text)
+    if world != expected_world_size or not 0 <= rank < world:
+        raise ValueError("worker environment does not match the exact launch-spec rank roster")
+    local_text = environ.get("LOCAL_RANK")
+    if local_text is not None and (not local_text.isdigit() or int(local_text) >= expected_world_size):
+        raise ValueError("LOCAL_RANK is outside the single-node launch roster")
+    return rank, world
+
+
+def invoke_cpu_method_shell_runner(runner, *, config: Any, run_root: Path,
+        rank: int, world_size: int, launch_id: str, runner_args: dict[str, Any]):
+    """Call the source-bound CPU runner without entering Config.build()."""
+    if not callable(runner):
+        raise TypeError("CPU method-shell runner is not callable")
+    return runner(config=config, run_root=run_root, rank=rank,
+                  world_size=world_size, launch_id=launch_id, runner_args=runner_args)
+
+
+def build_verified_trainer_config(*, origin: VerifiedRunOrigin,
+        run_intent: str, run_root: str | Path, attestation,
+        config_factory_selector: str, config_factory_identity_sha256: str,
+        recipe_kwargs: dict[str, Any]):
+    """Inject verified origin into the actual typed recipe before deriving IDs.
+
+    ``recipe_kwargs`` contains the typed model/tokenizer/optimizer/etc. inputs
+    accepted by ``build_rl_dcp_trainer_config`` except ``attestation``,
+    ``run_origin``, ``source_identity``, ``dcp_checkpoint_contract_sha256`` and
+    ``rl_identity``. Caller-supplied DCP/run IDs are not accepted.
+    """
+    from dataclasses import replace
+    from torchtitan.config.configs import DebugConfig
+    from torchtitan.trainer import Trainer
+    from yuformer_rl_ext.rl_dcp_recipe import (
+        RLSourceAttestation, build_rl_dcp_trainer_config,
+        derive_dcp_checkpoint_contract_sha256,
+    )
+
+    recipe_kwargs = dict(recipe_kwargs)
+
+    if not isinstance(origin, VerifiedRunOrigin):
+        raise TypeError("recipe requires a producer-issued VerifiedRunOrigin")
+    origin.verify()
+    if (origin.manifest.config_factory_selector != config_factory_selector
+            or origin.manifest.config_factory_identity_sha256 != config_factory_identity_sha256):
+        raise ValueError("origin is not bound to this exact source-pinned config factory")
+    if not isinstance(attestation, RLSourceAttestation):
+        raise TypeError("recipe requires the complete typed RLSourceAttestation")
+    if run_intent not in {"new_run", "same_run_resume"}:
+        raise ValueError("launcher requires explicit new_run or same_run_resume intent")
+    root = Path(run_root)
+    if not root.is_absolute() or os.path.normpath(str(root)) != str(root):
+        raise ValueError("run root must be absolute and normalized")
+    if run_intent == "same_run_resume":
+        disk_origin = load_same_run_origin(root, source_attestation_sha256=attestation.sha256,
+            model_config_path=recipe_kwargs["model_config_path"])
+        if disk_origin.manifest.sha256 != origin.manifest.sha256:
+            raise ValueError("same-run config origin differs from the stored canonical manifest")
+        origin = disk_origin
+    else:
+        manifest_path = root / "rl-origin-manifest.json"
+        if manifest_path.is_file() and not manifest_path.is_symlink():
+            disk = OriginManifest.parse(_read_bounded(manifest_path, 65_536))
+            if disk.sha256 != origin.manifest.sha256:
+                raise ValueError("new-run config origin differs from its reserved manifest")
+        elif root.exists():
+            raise ValueError("new-run directory must be launcher-reserved before config construction")
+
+    origin_attestation = origin.attestation()
+    if origin.manifest.source_attestation_sha256 != attestation.sha256:
+        raise ValueError("run origin and complete source attestation differ")
+    checkpoint = recipe_kwargs.get("checkpoint_config")
+    dataloader = recipe_kwargs.get("dataloader_config")
+    if checkpoint is None or dataloader is None:
+        raise TypeError("typed checkpoint and journal-loader configs are required")
+    parent = origin.expected_parent_weights
+    checkpoint = replace(checkpoint,
+        run_intent=run_intent,
+        run_origin_kind=origin.manifest.origin_kind,
+        run_origin_manifest_sha256=origin.manifest.sha256,
+        expected_parent_weight_sha256_by_rank_json=json.dumps(
+            parent, sort_keys=True, separators=(",", ":"), allow_nan=False))
+    # Source-attestation fields are producer-owned and must already match the
+    # selected typed source; paths remain operational and are never origin IDs.
+    if attestation.model_config_sha256 != origin.manifest.model_config_sha256:
+        raise ValueError("run origin and source attestation model configs differ")
+    debug_config = recipe_kwargs.get("debug_config")
+    if debug_config is None:
+        base_config = recipe_kwargs.get("base_config")
+        defaults = base_config if isinstance(base_config, Trainer.Config) else Trainer.Config()
+        debug_config = defaults.debug
+        if (origin.manifest.origin_kind == "fresh_initialization"
+                and debug_config.seed is None):
+            debug_config = replace(debug_config, seed=origin.manifest.training_seed)
+    recipe_kwargs["debug_config"] = debug_config
+    if (type(debug_config) is not DebugConfig
+            or type(debug_config.seed) is not int
+            or debug_config.seed < 0):
+        raise ValueError("verified RL recipe requires an explicit nonnegative DebugConfig.seed")
+    # Fresh initialization inherits the seed that created its initial state.
+    # A weight-only origin has no parent RNG state to inherit; its explicit
+    # seed is part of this run's recipe identity instead.
+    if (origin.manifest.origin_kind == "fresh_initialization"
+            and debug_config.seed != origin.manifest.training_seed):
+        raise ValueError("fresh-origin DebugConfig.seed differs from the verified origin seed")
+    contract = derive_dcp_checkpoint_contract_sha256(
+        source_identity=attestation.sha256, checkpoint_config=checkpoint,
+        run_origin=origin_attestation)
+    checkpoint = replace(checkpoint, dcp_checkpoint_contract_sha256=contract)
+    dataloader = replace(dataloader,
+        dcp_checkpoint_contract_sha256=contract,
+        builder_attestation_sha256=attestation.sha256,
+        window_source_identity=attestation.sha256,
+        checkpoint_root=str(checkpoint.folder))
+    kwargs = dict(recipe_kwargs)
+    kwargs.pop("rl_identity", None)
+    kwargs.pop("source_identity", None)
+    kwargs.pop("dcp_checkpoint_contract_sha256", None)
+    kwargs.update({
+        "attestation": attestation,
+        "run_origin": origin_attestation,
+        "source_identity": attestation.sha256,
+        "dcp_checkpoint_contract_sha256": contract,
+        "rl_identity": None,
+        "checkpoint_config": checkpoint,
+        "dataloader_config": dataloader,
+    })
+    return build_rl_dcp_trainer_config(**kwargs)
+
+
+def stable_config_sha256(config: Any) -> str:
+    """Cross-process identity excluding only the per-process entry HMAC."""
+    from yuformer_rl_ext.rl_config_seal import canonical_config_snapshot
+    return _sha(_canonical(canonical_config_snapshot(config)))
+
+
+def _validate_built_config(config: Any, *, origin: VerifiedRunOrigin,
+                           run_intent: str) -> None:
+    """Check the actual typed owners, rather than trusting the factory label."""
+    from torchtitan.config.configs import DebugConfig
+    from yuformer_rl_ext.actor import RLTitanActor
+    from yuformer_rl_ext.journal_action_windows import JournalActionWindowDataLoader
+    from yuformer_rl_ext.rl_dcp_checkpoint import RLActionDurableCheckpointManager
+    from yuformer_rl_ext.rl_config_seal import verify_builder_entry_seal
+    from yuformer_rl_ext.trainer import RLActionTrainer
+
+    if type(config) is not RLActionTrainer.Config or not verify_builder_entry_seal(config):
+        raise ValueError("config factory did not return a sealed RLActionTrainer.Config")
+    if config.run_origin_identity_sha256 != origin.attestation().sha256:
+        raise ValueError("typed Trainer.Config has a different stable run origin")
+    if config.window_source_identity != origin.manifest.source_attestation_sha256:
+        raise ValueError("typed Trainer.Config has a different source-attestation identity")
+    if getattr(config.dataloader, "_owner", None) is not JournalActionWindowDataLoader:
+        raise TypeError("typed Trainer.Config has an unsupported journal-loader owner")
+    if getattr(config.checkpoint, "_owner", None) is not RLActionDurableCheckpointManager:
+        raise TypeError("typed Trainer.Config has an unsupported DCP-manager owner")
+    manager = config.checkpoint
+    loader = config.dataloader
+    expected_parent = json.dumps(origin.expected_parent_weights,
+        sort_keys=True, separators=(",", ":"), allow_nan=False)
+    if (manager.run_intent != run_intent
+            or manager.run_origin_kind != origin.manifest.origin_kind
+            or manager.run_origin_manifest_sha256 != origin.manifest.sha256
+            or manager.expected_parent_weight_sha256_by_rank_json != expected_parent
+            or manager.dcp_checkpoint_contract_sha256 != loader.dcp_checkpoint_contract_sha256
+            or manager.folder != loader.checkpoint_root):
+        raise ValueError("manager/loader typed run-origin or DCP contract fields disagree")
+    if run_intent == "same_run_resume":
+        if (manager.initial_load_path is not None or manager.initial_load_model_only
+                or manager.initial_load_in_hf or manager.initial_load_in_hf_quantized):
+            raise ValueError("same-run resume cannot reapply the step-zero parent/model-only load")
+    elif origin.manifest.origin_kind == "fresh_initialization":
+        if (manager.initial_load_path is not None or manager.initial_load_model_only
+                or manager.initial_load_in_hf or manager.initial_load_in_hf_quantized):
+            raise ValueError("fresh run config enables an external/model-only initial load")
+    else:
+        proof = origin.manifest.parent_proof
+        if (not isinstance(proof, dict)
+                or manager.initial_load_path != proof.get("checkpoint_path")
+                or manager.initial_load_model_only is not True
+                or manager.initial_load_in_hf is not False
+                or manager.initial_load_in_hf_quantized is not False):
+            raise ValueError("weight-only config load mode differs from the verified parent proof")
+    model_config = getattr(config.model_spec, "model", None)
+    if getattr(model_config, "_owner", None) is not RLTitanActor:
+        raise TypeError("typed Trainer.Config does not select the attested RLTitanActor")
+    if (type(getattr(config, "debug", None)) is not DebugConfig
+            or type(config.debug.seed) is not int or config.debug.seed < 0):
+        raise ValueError("typed RL Trainer config requires an explicit nonnegative DebugConfig.seed")
+    # Keep the same origin-kind rule at the pre-model construction boundary.
+    if (origin.manifest.origin_kind == "fresh_initialization"
+            and config.debug.seed != origin.manifest.training_seed):
+        raise ValueError("fresh-origin DebugConfig.seed differs from the verified origin seed")
+
+
+@dataclass(frozen=True, slots=True)
+class LaunchSpec:
+    schema: str
+    run_root: str
+    run_intent: str
+    origin_manifest_sha256: str
+    config_factory_selector: str
+    config_factory_identity_sha256: str
+    config_factory_dependencies_json: str
+    factory_kwargs_json: str
+    expected_config_sha256: str
+    nproc_per_node: int
+    rendezvous_timeout_seconds: int
+    mode: str
+    launch_id: str
+    production_approval_sha256: str
+    resource_approval_sha256: str
+    cpu_runner_selector: str
+    cpu_runner_identity_sha256: str
+    cpu_runner_dependencies_json: str
+    cpu_runner_args_json: str
+
+    def validate(self) -> None:
+        if self.schema != _LAUNCH_SPEC_SCHEMA:
+            raise ValueError("unsupported RL launch spec")
+        root = Path(self.run_root)
+        if not root.is_absolute() or os.path.normpath(self.run_root) != self.run_root:
+            raise ValueError("launch run root must be absolute and normalized")
+        if self.run_intent not in {"new_run", "same_run_resume"}:
+            raise ValueError("launch intent is invalid")
+        _hex(self.origin_manifest_sha256, "origin manifest identity")
+        _hex(self.config_factory_identity_sha256, "config factory identity")
+        _hex(self.expected_config_sha256, "preflight typed-config identity")
+        if (type(self.launch_id) is not str or len(self.launch_id) != 32
+                or any(char not in "0123456789abcdef" for char in self.launch_id)):
+            raise ValueError("launch id must be 128-bit lowercase hex")
+        if type(self.nproc_per_node) is not int or not 1 <= self.nproc_per_node <= _MAX_RANKS:
+            raise ValueError("single-node worker count exceeds the admitted bound")
+        if (type(self.rendezvous_timeout_seconds) is not int
+                or not 1 <= self.rendezvous_timeout_seconds <= _MAX_WAIT_SECONDS):
+            raise ValueError("rendezvous timeout is out of bounds")
+        if self.mode not in {"cpu_qualification", "production"}:
+            raise ValueError("launch mode must be explicit")
+        if self.mode == "production":
+            if (not _RUNTIME_LAUNCH_APPROVAL_SHA256
+                    or self.production_approval_sha256 != _RUNTIME_LAUNCH_APPROVAL_SHA256
+                    or not _RUNTIME_RESOURCE_APPROVAL_SHA256
+                    or self.resource_approval_sha256 != _RUNTIME_RESOURCE_APPROVAL_SHA256):
+                raise ValueError("production launch spec lacks source-pinned release and resource receipts")
+            if (self.cpu_runner_selector or self.cpu_runner_identity_sha256
+                    or self.cpu_runner_dependencies_json != "[]"
+                    or self.cpu_runner_args_json != "{}"):
+                raise ValueError("production launch cannot carry a CPU qualification runner")
+        elif self.production_approval_sha256 or self.resource_approval_sha256:
+            raise ValueError("CPU qualification spec cannot carry production receipts")
+        if self.mode == "cpu_qualification":
+            if (type(self.cpu_runner_selector) is not str or not self.cpu_runner_selector
+                    or len(self.cpu_runner_selector.encode()) > 256):
+                raise ValueError("CPU qualification requires an explicit method-shell runner selector")
+            _hex(self.cpu_runner_identity_sha256, "CPU method-shell runner identity")
+        try:
+            runner_dependencies = json.loads(self.cpu_runner_dependencies_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("CPU runner dependencies must be canonical JSON") from exc
+        if (type(runner_dependencies) is not list or len(runner_dependencies) > 16
+                or any(type(value) is not str for value in runner_dependencies)
+                or len(set(runner_dependencies)) != len(runner_dependencies)
+                or _canonical(runner_dependencies).decode() != self.cpu_runner_dependencies_json):
+            raise ValueError("CPU runner dependency selectors are invalid")
+        try:
+            runner_args = json.loads(self.cpu_runner_args_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("CPU runner args must be canonical JSON") from exc
+        if (type(runner_args) is not dict or len(self.cpu_runner_args_json.encode()) > 4096
+                or _canonical(runner_args).decode() != self.cpu_runner_args_json):
+            raise ValueError("CPU runner args must be a bounded canonical object")
+        try:
+            kwargs = json.loads(self.factory_kwargs_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("factory kwargs must be canonical JSON") from exc
+        if (type(kwargs) is not dict or _canonical(kwargs).decode() != self.factory_kwargs_json
+                or len(self.factory_kwargs_json.encode()) > 16_384):
+            raise ValueError("factory kwargs JSON is malformed, noncanonical, or oversized")
+        try:
+            dependencies = json.loads(self.config_factory_dependencies_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("factory dependencies must be canonical JSON") from exc
+        if (type(dependencies) is not list or len(dependencies) > 16
+                or any(type(value) is not str for value in dependencies)
+                or len(set(dependencies)) != len(dependencies)
+                or _canonical(dependencies).decode() != self.config_factory_dependencies_json):
+            raise ValueError("factory dependency selectors are invalid")
+
+    def serialized(self) -> bytes:
+        self.validate()
+        return _canonical(asdict(self))
+
+    @classmethod
+    def parse(cls, raw: bytes):
+        if not raw or len(raw) > _MAX_SPEC_BYTES:
+            raise ValueError("launch spec is empty or oversized")
+        value = json.loads(raw)
+        spec = cls(**value)
+        spec.validate()
+        if spec.serialized() != raw:
+            raise ValueError("launch spec is not canonical")
+        return spec
+
+
+def _rank_record_present(path: Path) -> bool:
+    """Use lstat so dangling symlinks and non-regular rank records fail closed."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("rank agreement record must be a regular non-symlink file")
+    return True
+
+
+def _cleanup_rank_rendezvous(directory: Path, *, world_size: int,
+                             pgid: int | None) -> None:
+    """Remove only this launch's known rank records after its worker group exits.
+
+    The per-rank lock files are persistent while rendezvous is live. The
+    launcher owns this private, unique directory, so it may remove each known
+    record and its lock after the process group is dead and it can acquire the
+    lock nonblocking. Unknown partials and files are deliberately retained;
+    the final rmdir then fails closed instead of deleting arbitrary evidence.
+    """
+    if type(world_size) is not int or not 1 <= world_size <= _MAX_RANKS:
+        raise ValueError("rendezvous cleanup world size is invalid")
+    if pgid is not None and _process_group_alive(pgid):
+        raise RuntimeError("cannot clean rank rendezvous while worker process group is alive")
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("rank rendezvous path is not a real directory")
+
+    for rank in range(world_size):
+        marker = directory / f"rank-{rank}.json"
+        lock_path = directory / f".{marker.name}.publication.lock"
+        lock_fd = None
+        try:
+            try:
+                lock_fd = os.open(lock_path, os.O_RDWR | getattr(os, "O_NOFOLLOW", 0))
+            except FileNotFoundError:
+                lock_fd = None
+            if lock_fd is not None:
+                lock_fd_info = os.fstat(lock_fd)
+                lock_path_info = lock_path.lstat()
+                if (not stat.S_ISREG(lock_fd_info.st_mode)
+                        or not stat.S_ISREG(lock_path_info.st_mode)
+                        or (lock_fd_info.st_dev, lock_fd_info.st_ino)
+                        != (lock_path_info.st_dev, lock_path_info.st_ino)):
+                    raise ValueError("rank publication lock changed before rendezvous cleanup")
+                try:
+                    fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError as exc:
+                    raise RuntimeError("rank publication lock is still held during cleanup") from exc
+                current_lock = lock_path.lstat()
+                if (not stat.S_ISREG(current_lock.st_mode)
+                        or (current_lock.st_dev, current_lock.st_ino)
+                        != (lock_fd_info.st_dev, lock_fd_info.st_ino)):
+                    raise ValueError("rank publication lock path changed during cleanup")
+
+            try:
+                marker_info = marker.lstat()
+            except FileNotFoundError:
+                marker_info = None
+            if marker_info is not None:
+                if not stat.S_ISREG(marker_info.st_mode):
+                    raise ValueError("rank record changed to a non-regular file during cleanup")
+                marker.unlink()
+
+            if lock_fd is not None:
+                # Unlink while holding the old inode's lock. A late writer
+                # must recheck inode identity before publishing and will fail.
+                lock_path.unlink()
+        finally:
+            if lock_fd is not None:
+                try:
+                    fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                finally:
+                    os.close(lock_fd)
+
+    try:
+        directory.rmdir()
+    except FileNotFoundError:
+        pass
+
+
+def _fsync_rank_directory(directory: Path) -> None:
+    fd = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+                 | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISDIR(info.st_mode):
+            raise ValueError("rank agreement directory changed during publication")
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _publish_rank_record(directory: Path, marker: Path, raw: bytes) -> None:
+    """Cooperating-writer atomic write-once publication for one rank record."""
+    lock_path = directory / f".{marker.name}.publication.lock"
+    lock_fd = os.open(lock_path, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    partial = None
+    try:
+        lock_info = os.fstat(lock_fd)
+        path_info = lock_path.lstat()
+        if (not stat.S_ISREG(lock_info.st_mode) or not stat.S_ISREG(path_info.st_mode)
+                or (lock_info.st_dev, lock_info.st_ino) != (path_info.st_dev, path_info.st_ino)):
+            raise ValueError("rank agreement publication lock is not a stable regular file")
+        # A duplicate live writer for this rank fails quickly rather than
+        # blocking the bounded rendezvous indefinitely.
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        current_info = lock_path.lstat()
+        if (not stat.S_ISREG(current_info.st_mode)
+                or (lock_info.st_dev, lock_info.st_ino) != (current_info.st_dev, current_info.st_ino)):
+            raise ValueError("rank agreement publication lock changed while acquiring it")
+        if _rank_record_present(marker):
+            raise FileExistsError("rank agreement record is write-once")
+        partial = directory / f".{marker.name}.{os.getpid()}.{secrets.token_hex(8)}.partial"
+        partial_fd = os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                             | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        with os.fdopen(partial_fd, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Recheck under the persistent per-rank lock immediately before publish.
+        if _rank_record_present(marker):
+            raise FileExistsError("rank agreement record appeared before publication")
+        # Same-directory atomic rename exposes either no final name or all bytes.
+        # The flock protects cooperating rank writers; bypass writers are outside
+        # this protocol's write-once guarantee.
+        os.replace(partial, marker)
+        partial = None
+        _fsync_rank_directory(directory)
+    finally:
+        if partial is not None:
+            try:
+                partial.unlink()
+            except FileNotFoundError:
+                pass
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        finally:
+            os.close(lock_fd)
+
+
+class RankAgreement:
+    """Bounded filesystem agreement before any Trainer/model construction."""
+    def __init__(self, directory: Path, *, world_size: int, rank: int,
+                 timeout_seconds: int):
+        self.directory = directory
+        self.world_size = world_size
+        self.rank = rank
+        self.timeout_seconds = timeout_seconds
+
+    def agree(self, config_sha256: str) -> None:
+        _hex(config_sha256, "stable config identity")
+        if type(self.world_size) is not int or not 1 <= self.world_size <= _MAX_RANKS:
+            raise ValueError("rank agreement world size exceeds its bound")
+        if type(self.rank) is not int or not 0 <= self.rank < self.world_size:
+            raise ValueError("rank agreement rank is invalid")
+        directory = self.directory
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError("rank agreement directory must be a real directory")
+        marker = directory / f"rank-{self.rank}.json"
+        raw = _canonical({"rank": self.rank, "world_size": self.world_size,
+                          "config_sha256": config_sha256})
+        _publish_rank_record(directory, marker, raw)
+        deadline = time.monotonic() + self.timeout_seconds
+        while True:
+            rows = []
+            complete = True
+            for rank in range(self.world_size):
+                path = directory / f"rank-{rank}.json"
+                if not _rank_record_present(path):
+                    complete = False
+                    break
+                row = json.loads(_read_bounded(path, 512))
+                if (type(row) is not dict or set(row) != {"rank", "world_size", "config_sha256"}
+                        or row["rank"] != rank or row["world_size"] != self.world_size):
+                    raise ValueError("rank config agreement record is malformed")
+                rows.append(row["config_sha256"])
+            if complete:
+                if any(value != config_sha256 for value in rows):
+                    raise ValueError("ranks built different typed RL trainer configurations")
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutError("rank config agreement did not receive all workers")
+            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+
+
+def _resolve_factory(selector: str, dependencies: tuple[str, ...], expected_identity: str):
+    callback, actual_identity = _selector_identity(selector)
+    if _factory_identity(selector, dependencies) != expected_identity:
+        raise ValueError("config factory source changed after launch spec creation")
+    return callback
+
+
+def worker_main(spec_path: str) -> None:
+    """torchrun child entry: rebuild, agree, then construct/train/close TT."""
+    path = Path(spec_path)
+    spec = LaunchSpec.parse(_read_bounded(path, _MAX_SPEC_BYTES))
+    rank, world = validate_worker_roster(os.environ, expected_world_size=spec.nproc_per_node)
+    dependencies = tuple(json.loads(spec.config_factory_dependencies_json))
+    if _factory_identity(spec.config_factory_selector, dependencies) != spec.config_factory_identity_sha256:
+        raise ValueError("launch config-factory identity mismatch")
+    if (spec.mode == "cpu_qualification"
+            and _factory_identity(spec.cpu_runner_selector,
+                tuple(json.loads(spec.cpu_runner_dependencies_json)))
+            != spec.cpu_runner_identity_sha256):
+        raise ValueError("CPU qualification runner source identity mismatch")
+    root = Path(spec.run_root)
+    origin_path = root / "rl-origin-manifest.json"
+    manifest = OriginManifest.parse(_read_bounded(origin_path, 65_536))
+    if manifest.sha256 != spec.origin_manifest_sha256:
+        raise ValueError("launch spec and persisted run-origin manifest disagree")
+    if (manifest.config_factory_selector != spec.config_factory_selector
+            or manifest.config_factory_identity_sha256 != spec.config_factory_identity_sha256):
+        raise ValueError("persisted origin and launch spec factory bindings differ")
+    origin = _issue(manifest)
+    factory = _resolve_factory(spec.config_factory_selector, dependencies,
+        spec.config_factory_identity_sha256)
+    kwargs = json.loads(spec.factory_kwargs_json)
+    config = factory(run_root=str(root), run_intent=spec.run_intent,
+                     origin=origin,
+                     config_factory_selector=spec.config_factory_selector,
+                     config_factory_identity_sha256=spec.config_factory_identity_sha256,
+                     **kwargs)
+    origin = validate_origin_for_recipe(manifest, run_intent=spec.run_intent,
+        model_config_path=kwargs["model_config_path"],
+        source_attestation_sha256=config.window_source_identity,
+        training_seed=getattr(config.debug, "seed", None),
+        config_factory_selector=spec.config_factory_selector,
+        config_factory_identity_sha256=spec.config_factory_identity_sha256)
+    _validate_built_config(config, origin=origin, run_intent=spec.run_intent)
+    observed_config_sha = stable_config_sha256(config)
+    if observed_config_sha != spec.expected_config_sha256:
+        raise ValueError("worker typed config differs from launcher preflight")
+    rendezvous = root.parent / f".{root.name}.rl-launch-ranks-{spec.launch_id}"
+    RankAgreement(rendezvous, world_size=world, rank=rank,
+        timeout_seconds=spec.rendezvous_timeout_seconds).agree(stable_config_sha256(config))
+    if spec.mode == "cpu_qualification":
+        runner_dependencies = tuple(json.loads(spec.cpu_runner_dependencies_json))
+        runner = _resolve_factory(spec.cpu_runner_selector, runner_dependencies,
+            spec.cpu_runner_identity_sha256)
+        invoke_cpu_method_shell_runner(runner, config=config, run_root=root,
+            rank=rank, world_size=world, launch_id=spec.launch_id,
+            runner_args=json.loads(spec.cpu_runner_args_json))
+        return
+    trainer = config.build()
+    try:
+        trainer.train()
+    finally:
+        close = getattr(trainer, "close", None)
+        if callable(close):
+            close()
+
+
+def launch(*, run_root: str | Path, run_intent: str,
+        origin: VerifiedRunOrigin | None, config_factory_selector: str,
+        config_factory_dependencies: tuple[str, ...], factory_kwargs: dict[str, Any], nproc_per_node: int,
+        timeout_seconds: int, mode: str,
+        production_approval_sha256: str = "",
+        resource_approval_sha256: str = "",
+        cpu_runner_selector: str = "",
+        cpu_runner_dependencies: tuple[str, ...] = (),
+        cpu_runner_args: dict[str, Any] | None = None) -> int:
+    """Reserve output and invoke the pinned one-node torchrun worker.
+
+    Production is disabled until its exact launcher qualification receipt is
+    pinned in this source. ``cpu_qualification`` is an explicit distinct mode
+    and does not imply CUDA, full-size checkpoint, or production approval.
+    """
+    root = Path(run_root)
+    if mode == "production" and (not _RUNTIME_LAUNCH_APPROVAL_SHA256
+            or production_approval_sha256 != _RUNTIME_LAUNCH_APPROVAL_SHA256
+            or not _RUNTIME_RESOURCE_APPROVAL_SHA256
+            or resource_approval_sha256 != _RUNTIME_RESOURCE_APPROVAL_SHA256):
+        raise ValueError("production RL launcher has no admitted release and resource receipts")
+    if mode not in {"production", "cpu_qualification"}:
+        raise ValueError("unsupported RL launch mode")
+    if mode == "cpu_qualification":
+        if not cpu_runner_selector:
+            raise ValueError("CPU qualification must name a method-shell runner; Config.build is not CPU-safe")
+        cpu_runner_identity = _factory_identity(cpu_runner_selector, cpu_runner_dependencies)
+    else:
+        if cpu_runner_selector or cpu_runner_dependencies or cpu_runner_args:
+            raise ValueError("production launch cannot accept a CPU-only runner")
+        cpu_runner_identity = ""
+    if cpu_runner_args is None:
+        cpu_runner_args = {}
+    if (type(cpu_runner_args) is not dict or len(_canonical(cpu_runner_args)) > 4096
+            or _canonical(json.loads(_canonical(cpu_runner_args).decode())) != _canonical(cpu_runner_args)):
+        raise ValueError("CPU runner args must be a bounded canonical JSON object")
+    if not isinstance(factory_kwargs, dict) or _canonical(factory_kwargs).decode() != json.dumps(
+            factory_kwargs, sort_keys=True, separators=(",", ":"), allow_nan=False):
+        raise ValueError("factory kwargs must be canonical JSON-compatible values")
+    callback_identity = _factory_identity(config_factory_selector, config_factory_dependencies)
+    if run_intent == "new_run":
+        if not isinstance(origin, VerifiedRunOrigin):
+            raise TypeError("new run requires producer-issued origin")
+        origin.verify()
+        origin = bind_origin_to_config_factory(origin,
+            selector=config_factory_selector, identity_sha256=callback_identity)
+    elif run_intent == "same_run_resume":
+        if origin is not None:
+            raise ValueError("same-run resume loads its origin from the existing run directory")
+    else:
+        raise ValueError("launch intent must be new_run or same_run_resume")
+    with OutputReservation(root, mode=run_intent):
+        if run_intent == "new_run":
+            try:
+                write_origin_once(root, origin)
+            except BaseException:
+                try:
+                    root.rmdir()
+                except OSError:
+                    pass
+                raise
+        else:
+            # Existing canonical manifest must be usable before launching;
+            # manager.load later authenticates the matching complete DCP head.
+            origin = load_same_run_origin(root,
+                source_attestation_sha256=factory_kwargs.get("source_attestation_sha256", ""),
+                model_config_path=factory_kwargs.get("model_config_path", ""))
+            if (origin.manifest.config_factory_selector != config_factory_selector
+                    or origin.manifest.config_factory_identity_sha256 != callback_identity):
+                raise ValueError("same-run config factory differs from the persisted origin binding")
+        try:
+            factory = _resolve_factory(config_factory_selector,
+                config_factory_dependencies, callback_identity)
+            preflight_config = factory(run_root=str(root), run_intent=run_intent,
+                origin=origin, config_factory_selector=config_factory_selector,
+                config_factory_identity_sha256=callback_identity, **factory_kwargs)
+            _validate_built_config(preflight_config, origin=origin, run_intent=run_intent)
+            validate_origin_for_recipe(origin.manifest, run_intent=run_intent,
+                model_config_path=factory_kwargs["model_config_path"],
+                source_attestation_sha256=preflight_config.window_source_identity,
+                training_seed=getattr(preflight_config.debug, "seed", None),
+                config_factory_selector=config_factory_selector,
+                config_factory_identity_sha256=callback_identity)
+            expected_config_sha = stable_config_sha256(preflight_config)
+        except BaseException:
+            if run_intent == "new_run":
+                try:
+                    (root / "rl-origin-manifest.json").unlink()
+                    root.rmdir()
+                except OSError:
+                    pass
+            raise
+        launch_id = secrets.token_hex(16)
+        spec = LaunchSpec(
+            schema=_LAUNCH_SPEC_SCHEMA, run_root=str(root), run_intent=run_intent,
+            origin_manifest_sha256=origin.manifest.sha256,
+            config_factory_selector=config_factory_selector,
+            config_factory_identity_sha256=callback_identity,
+            config_factory_dependencies_json=_canonical(list(config_factory_dependencies)).decode(),
+            factory_kwargs_json=_canonical(factory_kwargs).decode(),
+            expected_config_sha256=expected_config_sha,
+            nproc_per_node=nproc_per_node,
+            rendezvous_timeout_seconds=timeout_seconds, mode=mode,
+            launch_id=launch_id,
+            production_approval_sha256=(production_approval_sha256 if mode == "production" else ""),
+            resource_approval_sha256=(resource_approval_sha256 if mode == "production" else ""),
+            cpu_runner_selector=cpu_runner_selector,
+            cpu_runner_identity_sha256=cpu_runner_identity,
+            cpu_runner_dependencies_json=_canonical(list(cpu_runner_dependencies)).decode(),
+            cpu_runner_args_json=_canonical(cpu_runner_args).decode())
+        spec_path = root.parent / f".{root.name}.rl-launch-spec-{launch_id}.json"
+        fd = os.open(spec_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(spec.serialized())
+            stream.flush()
+            os.fsync(stream.fileno())
+        rendezvous = root.parent / f".{root.name}.rl-launch-ranks-{launch_id}"
+        rendezvous.mkdir(mode=0o700)
+        argv = [sys.executable, "-m", "torch.distributed.run", "--standalone",
+                "--nnodes=1", f"--nproc-per-node={nproc_per_node}",
+                "-m", "yuformer_rl_ext.rl_production_launcher", "--worker-spec", str(spec_path)]
+        env = dict(os.environ)
+        if mode == "cpu_qualification":
+            env["CUDA_VISIBLE_DEVICES"] = ""
+        child = None
+        _write_active_owner(root, launch_id=launch_id)
+        try:
+            child = subprocess.Popen(argv, env=env, start_new_session=True,
+                stdin=subprocess.DEVNULL)
+            _write_active_owner(root, launch_id=launch_id, child_pid=child.pid)
+            try:
+                returncode = child.wait(timeout=timeout_seconds)
+            except subprocess.TimeoutExpired as exc:
+                raise TimeoutError("RL torchrun launcher exceeded its bounded timeout") from exc
+            if returncode != 0:
+                raise RuntimeError(f"RL torchrun exited with status {returncode}")
+            return returncode
+        finally:
+            primary_error = sys.exc_info()[1]
+            cleanup_error = None
+            # An interrupt/error must not release the folder lock while this
+            # launcher's worker process group may still be training.
+            try:
+                if child is not None:
+                    _terminate_process_group(child.pid)
+                    if child.poll() is None:
+                        child.wait()
+                    if _process_group_alive(child.pid):
+                        raise RuntimeError("worker process group remains alive after cleanup")
+                    _remove_active_owner(root, launch_id=launch_id)
+                    _cleanup_rank_rendezvous(rendezvous,
+                        world_size=nproc_per_node, pgid=child.pid)
+                else:
+                    _remove_active_owner(root, launch_id=launch_id)
+                    # No child started, so this unique rendezvous directory
+                    # cannot have live workers. The helper still refuses to
+                    # remove any unexpected entries.
+                    _cleanup_rank_rendezvous(rendezvous,
+                        world_size=nproc_per_node, pgid=None)
+                spec_path.unlink(missing_ok=True)
+            except BaseException as exc:
+                cleanup_error = exc
+            if cleanup_error is not None:
+                if primary_error is not None:
+                    primary_error.add_note(
+                        f"launcher cleanup also failed; artifacts retained where possible: "
+                        f"{type(cleanup_error).__name__}: {cleanup_error}")
+                else:
+                    raise cleanup_error
+
+
+def _main() -> int:
+    if len(sys.argv) != 3 or sys.argv[1] != "--worker-spec":
+        raise SystemExit("expected --worker-spec PATH")
+    worker_main(sys.argv[2])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

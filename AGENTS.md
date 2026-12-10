@@ -1,3 +1,7 @@
+# 最新交接 V55/V56
+
+Main fresh680PASS/21subtests及五项独立CPU控制已由root核验；V56六scope/1.608542M/24,313,035,864B全量数组机械审核通过。新ID-only index68,431,872B已由worker quickcheck/hash，不冷重读。source/use、语义/去污染、正式配方、完整schema4 cached sampler与GPU/能力仍OPEN。21源资格union中12路径新增/变化、9不变。近期180/历史44案例，P177/P180补后续核验。下方V54/V53等为历史交接。PT八卡/114文件闭包冻结，12:46UTC前不poll60530；半日完整review/published_reviews不由此次后训练发布改写。见[框架](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md)/[数组](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)。
+
 # 最新数据交接 V54
 
 SFT全量机械审核actual exec30031 outer/controller/child0：1.608542M/6scope/14,597,517,127B/383.582s；buffered worker17和execution11 fixtures另计。新family index408,838,144B已由worker quickcheck/hash，勿冷重hash/读旧DB；数据arrays0read/六gateOPEN。旧V2字节readline任务38762已主动停止并确认无children，旧partial不是可恢复成品。Main框架仍V53651/14。来源/use manifest字段、数组/mask、语义与工具专项release待补，详情[V54](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。近期180/历史44。PTqueue60530只在12:46UTC到期复核，不提前poll；8GPU/PT闭包继续冻结。

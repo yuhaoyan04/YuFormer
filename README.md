@@ -12,7 +12,7 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V52 后训练数据身份实测](report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)：90 源与六份 roster 一次核对完成；质量/使用权 release 未签发；[V53 Main CPU 资格](report/POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)为651项/14子测试，五类fresh controls已复验。
+[V55 Main CPU 资格](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md)：680 项/21 子检查及五类独立控制通过；[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
 
 ## 当前训练
 
@@ -32,7 +32,7 @@
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
 | `model/`、`pretrain/` | 生产 1.5166B 已过八卡资格，正式 4K 运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V53 SFT/RL CPU suite 651 项及 14 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
+| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V55 SFT/RL CPU suite 680 项及 21 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
 | `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；GPU与实际在线采样接线待验，外部verl/SGLang环境仍BLOCKED |
 
 E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。
@@ -43,4 +43,4 @@ E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免�
 
 参考工程：[ZGCM-1](https://github.com/zgcagi/ZGCM-1)。历史材料的日期表示当时事实，当前状态以上述快照为准。
 
-[V54 SFT全量机械审核](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)：160.85万条/6scope已核对，修复逐字节readline后383.58秒完成；数组/mask、语义、工具数据混合与正式release仍待完成。Main框架保持651/14。
+[V54 来源与划分审核](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)保留完整来源/roster证据；V56补齐数组机械核对。答案语义、逐样本掩码保真、工具数据混合及正式release仍待完成。

@@ -2847,3 +2847,7 @@ V51单行审查worker V1只用parse_constant拒NaN/Inf，静态发现1e309浮点
 复用规则：数据来源身份、数组身份与release应分别有可核回执。
 
 证据：[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
+## P177 / P180 后续核验（2026-12-10 V55/V56）
+
+当前 Main 完整 680/21 与五项 CPU controls 已通过；稀疏零计数、旧 worker 联合测试与真实 aux metadata shape 已修。六 scope 全量数组机械审核通过，但来源/use、语义与六类 release 未放行。冻结候选的后续改动必须新建目录，不继承旧 SHA 测试。详见 [V55](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) 与 [V56](../../report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)。

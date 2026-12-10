@@ -1,0 +1,1 @@
+Exact frozen qualified audit source snapshots. Absolute paths identify the original CPU environment and external assets. No raw records, arrays, index, model or credentials are included. Source copies are provenance, not a portable execution authorization.

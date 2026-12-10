@@ -277,6 +277,9 @@ def _make_context(tmp_path: Path, *, rank: int = 0, workers=None,
         dcp_checkpoint_contract_sha256=DCP_CONTRACT_SHA,
         builder_attestation_sha256=loader.builder_attestation_sha256,
         run_intent=run_intent,
+        run_origin_kind="fresh_initialization",
+        run_origin_manifest_sha256=digest({"fixture": "run-origin-manifest"}),
+        expected_parent_weight_sha256_by_rank_json="{}",
     )
     manager = RLActionDurableCheckpointManager(
         config=manager_config,

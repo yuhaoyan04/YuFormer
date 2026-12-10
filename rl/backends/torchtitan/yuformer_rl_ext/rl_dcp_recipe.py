@@ -21,7 +21,7 @@ from typing import Any, Mapping
 from torchtitan.components.loss import CrossEntropyLoss
 from torchtitan.components.optimizer.lr_scheduler import LRSchedulersContainer
 from torchtitan.components.tokenizer import HuggingFaceTokenizer
-from torchtitan.config.configs import ParallelismConfig, TrainingConfig
+from torchtitan.config.configs import DebugConfig, ParallelismConfig, TrainingConfig
 from torchtitan.protocols.model_spec import ModelSpec
 from torchtitan.trainer import Trainer
 
@@ -456,7 +456,28 @@ def _validate_operational_load(checkpoint_config, dataloader_config,
         raise ValueError('RL checkpoint config requires explicit new_run or same_run_resume intent')
     folder_exists = folder_path.exists() or folder_path.is_symlink()
     if run_intent == 'new_run' and folder_exists:
-        raise ValueError('new RL run checkpoint output folder must not pre-exist')
+        # The trusted launcher reserves and creates the run directory before
+        # workers rebuild their own process-local Trainer.Config.  Permit only
+        # the single canonical origin record in that reserved empty directory;
+        # checkpoint/journal contents make this a refusal.
+        try:
+            entries = {entry.name for entry in folder_path.iterdir()}
+            origin_file = folder_path / 'rl-origin-manifest.json'
+            publisher_lock = folder_path / '.rl-origin-manifest.json.publication.lock'
+            reserved_entries = {
+                'rl-origin-manifest.json',
+                '.rl-origin-manifest.json.publication.lock',
+            }
+            lock_info = publisher_lock.lstat() if publisher_lock.exists() else None
+            reserved_empty = (not folder_path.is_symlink() and folder_path.is_dir()
+                and entries == reserved_entries
+                and not origin_file.is_symlink() and origin_file.is_file()
+                and lock_info is not None and stat.S_ISREG(lock_info.st_mode)
+                and lock_info.st_nlink == 1 and not publisher_lock.is_symlink())
+        except OSError:
+            reserved_empty = False
+        if not reserved_empty:
+            raise ValueError('new RL run output must be absent or contain only its reserved origin manifest')
     if run_intent == 'same_run_resume' and (
             not folder_exists or folder_path.is_symlink() or not folder_path.is_dir()):
         raise ValueError('same-run resume requires an existing real checkpoint directory')
@@ -554,12 +575,13 @@ def derive_rl_identity(*, attestation: RLSourceAttestation, preset: str,
 
 
 def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
-        tokenizer_path: str, attestation: RLSourceAttestation, rl_identity: str,
+        tokenizer_path: str, attestation: RLSourceAttestation, rl_identity: str | None,
         source_identity: str, dcp_checkpoint_contract_sha256: str,
         run_origin: RunOriginAttestation,
         dataloader_config: JournalActionWindowDataLoader.Config,
         optimizer_config: RLClockedGuardedOptimizers.Config,
         lr_scheduler_config, training_config, parallelism_config,
+        debug_config: DebugConfig | None = None,
         checkpoint_config: RLActionDurableCheckpointManager.Config,
         action_objective: ActionObjectiveConfig | None = None,
         base_config: Trainer.Config | None = None) -> RLActionTrainer.Config:
@@ -600,6 +622,12 @@ def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
         raise TypeError('DCP recipe requires the typed TorchTitan LR scheduler config')
     if not isinstance(training_config, TrainingConfig):
         raise TypeError('DCP recipe requires the typed TorchTitan training config')
+    if debug_config is None:
+        resolved_debug_config = defaults.debug
+    elif type(debug_config) is not DebugConfig:
+        raise TypeError('DCP recipe requires the typed TorchTitan DebugConfig')
+    else:
+        resolved_debug_config = debug_config
     if not isinstance(parallelism_config, ParallelismConfig):
         raise TypeError('DCP recipe requires the typed TorchTitan parallelism config')
     if checkpoint_config.async_mode != 'disabled' or checkpoint_config.interval != 1:
@@ -660,7 +688,7 @@ def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
         'compile':_typed_config_identity(defaults.compile),
         'comm':_typed_config_identity(defaults.comm,
             exclude_path_fields=frozenset({'save_traces_folder'})),
-        'debug':_typed_config_identity(defaults.debug,
+        'debug':_typed_config_identity(resolved_debug_config,
             exclude_path_fields=frozenset({'save_config_file'})),
         'metrics':_typed_config_identity(defaults.metrics,
             exclude_path_fields=frozenset({'save_tb_folder'})),
@@ -677,13 +705,16 @@ def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
         training_config=resolved_training_config, parallelism_config=parallelism_config,
         dataloader_config=dataloader_config, checkpoint_config=checkpoint_config,
         execution_configs=execution_configs)
-    require_recipe_identity(rl_identity, expected_rl_identity, label='rl_identity')
+    if rl_identity is not None:
+        require_recipe_identity(rl_identity, expected_rl_identity, label='rl_identity')
+    resolved_rl_identity = expected_rl_identity
     model_spec: ModelSpec = model_registry(preset, model_config_path)
     if model_spec.model._owner is not RLTitanActor:
         raise TypeError('RL model registry did not resolve the production RLTitanActor owner')
     values.update(
         model_spec=model_spec,
         tokenizer=bound_tokenizer_config,
+        debug=resolved_debug_config,
         dataloader=dataloader_config,
         optimizer=optimizer_config,
         lr_scheduler=lr_scheduler_config,
@@ -695,7 +726,7 @@ def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
         override=replace(defaults.override, imports=[]),
         hf_assets_path=str(Path(tokenizer_path)),
     )
-    config = RLActionTrainer.Config(**values, rl_identity=rl_identity,
+    config = RLActionTrainer.Config(**values, rl_identity=resolved_rl_identity,
         window_source_identity=source_identity, action_objective=objective,
         run_origin_identity_sha256=run_origin.sha256)
     # Stable run identity deliberately excludes operational paths and load
