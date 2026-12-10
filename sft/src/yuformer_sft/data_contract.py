@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -13,9 +14,56 @@ ROLES = {"system", "user", "assistant", "tool"}
 SPLITS = {"train", "validation", "test"}
 
 
+class _DuplicateToolJSONKey(ValueError):
+    pass
+
+
+class _NonFiniteToolJSONNumber(ValueError):
+    pass
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise _DuplicateToolJSONKey
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(_token: str) -> None:
+    raise _NonFiniteToolJSONNumber
+
+
+def _finite_json_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise _NonFiniteToolJSONNumber
+    return value
+
+
+def _parse_tool_arguments(value: str) -> Any:
+    return json.loads(
+        value,
+        object_pairs_hook=_unique_json_object,
+        parse_constant=_reject_json_constant,
+        parse_float=_finite_json_float,
+    )
+
+
+def _validate_tool_argument_dict(value: dict[str, Any]) -> None:
+    # Dict-form arguments bypass the string parser, so run the same strict JSON
+    # decoder over their serialization. This also rejects NaN/Infinity floats.
+    serialized = json.dumps(value, allow_nan=False)
+    _parse_tool_arguments(serialized)
+
+
 def _canonical_dialogue(messages: list[dict[str, Any]]) -> str:
     normalized = []
     for message in messages:
+        tool_calls = message.get("tool_calls", [])
+        if tool_calls is None:
+            tool_calls = []
         normalized.append(
             {
                 "role": message.get("role"),
@@ -23,7 +71,9 @@ def _canonical_dialogue(messages: list[dict[str, Any]]) -> str:
                 "reasoning_content": " ".join(
                     str(message.get("reasoning_content") or "").split()
                 ),
-                "tool_calls": message.get("tool_calls") or [],
+                # Preserve malformed falsy values in the fingerprint rather
+                # than making them collide with the valid empty-call form.
+                "tool_calls": tool_calls,
                 "tool_call_id": message.get("tool_call_id"),
             }
         )
@@ -85,12 +135,17 @@ def validate_record(record: Any) -> list[str]:
         if reasoning is not None and not isinstance(reasoning, str):
             errors.append(f"messages[{index}].reasoning_content must be a string or null")
             reasoning = ""
-        calls = message.get("tool_calls") or []
+        # Missing, [] and None have compatible empty-call semantics: the
+        # renderer also treats None as no calls. Other non-list values must not
+        # disappear through truthiness (e.g. "", False, 0, or {}).
+        calls = message.get("tool_calls", [])
+        if calls is None:
+            calls = []
+        elif not isinstance(calls, list):
+            errors.append(f"messages[{index}].tool_calls must be a list or null")
+            calls = []
         if calls and role != "assistant":
             errors.append(f"messages[{index}].tool_calls is only valid for assistant")
-        if not isinstance(calls, list):
-            errors.append(f"messages[{index}].tool_calls must be a list")
-            calls = []
         for call_index, call in enumerate(calls):
             if not isinstance(call, dict):
                 errors.append(f"messages[{index}].tool_calls[{call_index}] must be an object")
@@ -119,8 +174,18 @@ def validate_record(record: Any) -> list[str]:
                 )
             elif isinstance(function.get("arguments", {}), str):
                 try:
-                    parsed_arguments = json.loads(function["arguments"])
-                except json.JSONDecodeError:
+                    parsed_arguments = _parse_tool_arguments(function["arguments"])
+                except _DuplicateToolJSONKey:
+                    errors.append(
+                        f"messages[{index}].tool_calls[{call_index}].function.arguments "
+                        "contains a duplicate JSON object key"
+                    )
+                except _NonFiniteToolJSONNumber:
+                    errors.append(
+                        f"messages[{index}].tool_calls[{call_index}].function.arguments "
+                        "contains a non-finite JSON number"
+                    )
+                except (json.JSONDecodeError, ValueError):
                     errors.append(
                         f"messages[{index}].tool_calls[{call_index}].function.arguments "
                         "is not valid JSON"
@@ -131,6 +196,24 @@ def validate_record(record: Any) -> list[str]:
                             f"messages[{index}].tool_calls[{call_index}].function.arguments "
                             "must encode a JSON object"
                         )
+            elif isinstance(function.get("arguments", {}), dict):
+                try:
+                    _validate_tool_argument_dict(function.get("arguments", {}))
+                except _DuplicateToolJSONKey:
+                    errors.append(
+                        f"messages[{index}].tool_calls[{call_index}].function.arguments "
+                        "contains a duplicate JSON object key"
+                    )
+                except _NonFiniteToolJSONNumber:
+                    errors.append(
+                        f"messages[{index}].tool_calls[{call_index}].function.arguments "
+                        "contains a non-finite JSON number"
+                    )
+                except (TypeError, ValueError):
+                    errors.append(
+                        f"messages[{index}].tool_calls[{call_index}].function.arguments "
+                        "is not a valid JSON object"
+                    )
         if role == "assistant" and calls:
             assistant_targets += 1
         if role == "tool":

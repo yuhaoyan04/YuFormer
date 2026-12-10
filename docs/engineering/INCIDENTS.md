@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 189 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 192 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -195,6 +195,9 @@
 | P187 | posttrain_audit_main | 首条manifest与未初始化值比较 | FIXED_17_SYNTHETIC_AND_REAL19_PASS |
 | P188 | posttrain_semantic_review | LLM审核误报与整包输出截断 | PARTIAL_ROOT_ADJUDICATION_NO_POPULATION_RELEASE |
 | P189 | repository_agent_cwd | 相对复制覆盖共享仓库README | RESTORED_CLEAN_MAIN_TRAINING_UNTOUCHED |
+| P190 | sft_tool_json | 宽松JSON与truthiness掩盖非法工具参数 | FIXED_ISOLATED709_AND_FRESH_MAIN709 |
+| P191 | rl_qualification_hook | 诊断stop参数误变为所有production必填 | CANDIDATE_CPU85_14_PASS_NOT_MAIN_OR_GPU |
+| P192 | rl_model_scale | tiny采样器64MiB资格不能支持1.52B | OPEN_STATIC_BLOCKER_NO_LARGE_MODEL_RUN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2913,3 +2916,8 @@ P185：原pilot仅E_INTERNAL、异常类型与bytes未知；独立合成证明Py
 19条实际源→pack匹配已通过；P186/P187覆盖执行器真实headroom/后代PID语义与main首条manifest初始化。P188保留初标和root异议，既记录内容缺陷，也记录审核误判及两次有界读取的原因。P189恢复了误写的README，训练代码/数据未触及。
 
 详见[V61报告](../../report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)。完整错误状态与适用范围见机器案例库，不以最新成功覆盖旧失败。
+
+
+## V62：严格工具JSON、诊断默认语义与真实模型规模
+
+P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main；P192仍是64MiB/CPU/DP1的静态规模阻塞，没有1.52B失败作业或GPU资格。详见[V62](../../report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)。

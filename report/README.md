@@ -15,3 +15,6 @@
 ## 后训练并行准备（2026-12-04）
 
 [动态准备状态](POSTTRAIN_PREPARATION_STATUS_20261204.md)、[SFT数据/框架](../sft/docs/PREPARATION_20261204.md)、[工业RL方案与限制](../rl/docs/INDUSTRIAL_PLAN_20261204.md)。CPU闭环与候选数据治理已有实际证据，正式GPU后训练仍待资格。
+
+
+最新框架修复：[V62 工具 JSON 契约](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)，Main709/21；明确 RL 64MiB/CPU/DP1 可达性阻塞。

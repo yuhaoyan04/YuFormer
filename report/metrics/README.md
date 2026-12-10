@@ -179,3 +179,6 @@
 
 
 [V61 selected mask](posttrain_selected_mask_20261210_v61.json)：19条真实源→pack匹配、两组17项合成回归及源码SHA；无样本ID/定位或原文。
+
+
+[V62 Main709/21](posttrain_cpu_qualification_20261210_v62.json) 与[候选范围](posttrain_candidate_boundaries_20261210_v62.json)：隔离RL85/14、工具候选10项均不代替正式GPU或来源资格。

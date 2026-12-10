@@ -12,7 +12,7 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V60 Main CPU 资格](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)：704 项/21 子检查及五类独立控制通过；[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
+[V62 Main CPU 资格](report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：709 项/21 子检查通过，含严格工具 JSON 校验；V60 五类独立控制保留原范围。[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
 
 [V61 真实样本核验](report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：8K/32K 共 19 条源记录与打包 mask 一致；私有语义抽审发现内容问题及审核误报，仍在复核，未签发正式后训练放行。
 

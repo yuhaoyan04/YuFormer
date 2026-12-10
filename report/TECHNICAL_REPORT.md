@@ -1,6 +1,6 @@
 # YuFormer 阶段性技术报告
 
-当前后训练框架见[V60](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)：Main完整CPU回归704项/21子测试、五组fresh controls通过。tiny单rank独立缓存采样→真实GRPO→nativeDCP→安装ACK及ACTIVE/pending同次运行恢复通过；服务/pre-claim一致性快照与事务内claim用真实WAL交错测试。legacy双rank恢复对照保留。完整生产构造器、生产provider种子合同、1.52B/GPU、异步吞吐和能力门禁仍开放。
+当前后训练框架见[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：Main严格工具JSON修复后完整CPU回归709项/21子测试；V60五组独立controls保留原范围，本轮未重跑。MainRL仍C19；新构造诊断候选85/14只在隔离CPU合同测试通过，未集成或运行GPU。sampler实际64MiB/CPU/DP1上限阻塞1.52B，暂存原型未接真实安装/ACK；完整生产构造、provider种子合同、GPU/规模/吞吐和能力仍开放。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
 

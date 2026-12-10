@@ -4044,6 +4044,48 @@
       "symptom": "准备子进程cp到点目录，误写仓库根README及三新文件。",
       "title": "相对复制覆盖共享仓库README",
       "validation": "训练代码/数据未触及；续任务要求每个写路径为新隔离目录的绝对路径。"
+    },
+    {
+      "action": "严格字符串/对象参数检查，保留None/缺省/[]兼容，其他非列表拒绝；指纹保留错误形式，缺省arguments用同一默认值。",
+      "evidence": [
+        "report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md"
+      ],
+      "id": "P190",
+      "reusable_rule": "验证器必须区分合法空值与错误类型；判断与实际访问应使用一致默认值。",
+      "root_cause": "默认json.loads允许非标准数值和重复键；tool_calls使用or[]。新候选又索引缺省arguments引起KeyError。",
+      "stage": "sft_tool_json",
+      "status": "FIXED_ISOLATED709_AND_FRESH_MAIN709",
+      "symptom": "重复键、非有限和溢出JSON可被接受；空错误类型被折叠为无调用。",
+      "title": "宽松JSON与truthiness掩盖非法工具参数",
+      "validation": "定向31/11、隔离709/21、精确两文件应用后Main709/21；实际全池未重读，不签数据release。"
+    },
+    {
+      "action": "隔离C24改为显式完整三元组才启用stop/summary，保留普通train/close；修正超时3600边界和fixture协议/路径/patch时机。",
+      "evidence": [
+        "report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md"
+      ],
+      "id": "P191",
+      "reusable_rule": "诊断插桩默认应保持正常训练语义，成功路径必须含默认与显式启用两种接线。",
+      "root_cause": "为fullconstructor诊断加入字段时覆盖通用production分支，纯dict比较测试未覆盖默认worker接线。",
+      "stage": "rl_qualification_hook",
+      "status": "CANDIDATE_CPU85_14_PASS_NOT_MAIN_OR_GPU",
+      "symptom": "隔离候选拒绝正常production默认启动，并可能将None与训练步数比较。",
+      "title": "诊断stop参数误变为所有production必填",
+      "validation": "扩大隔离85项/14子测试；没有真实Config.build/GPU或parent读取，production pins仍空。"
+    },
+    {
+      "action": "保留现有资格范围；独立暂存原型未宣称修复，准备真实shadow/替换worker链路与故障保旧head验证。",
+      "evidence": [
+        "report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md"
+      ],
+      "id": "P192",
+      "reusable_rule": "字节cap、设备、拓扑和工厂是实际可达合同；调大cap或单独暂存文件不等于规模资格。",
+      "root_cause": "既有qualification只覆盖tiny模型；Pipe传共享DCP路径，单纯加文件暂存不解决模型构造/部分加载/激活/ACK。",
+      "stage": "rl_model_scale",
+      "status": "OPEN_STATIC_BLOCKER_NO_LARGE_MODEL_RUN",
+      "symptom": "静态审查发现可达worker硬64MiB、pool仅CPU/DP1，正式1.52B BF16约3.03GB。",
+      "title": "tiny采样器64MiB资格不能支持1.52B",
+      "validation": "仅源码确认与未运行原型；1.52B安装、GPU、并行拓扑和吞吐均未执行。"
     }
   ],
   "schema_version": 1
