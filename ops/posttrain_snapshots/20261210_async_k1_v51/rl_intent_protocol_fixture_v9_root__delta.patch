@@ -1,0 +1,55 @@
+--- a/rl/tests/test_torchtitan_trainer_contract.py
++++ b/rl/tests/test_torchtitan_trainer_contract.py
+@@ -109,6 +109,9 @@
+         def abort_prepared_window(self, dispatch_window_id, *, reason):
+             return None
+ 
++        def mark_window_step_started(self, dispatch_window_id, *, update_index):
++            return None
++
+         def mark_window_step_executed(self, dispatch_window_id, *, update_index):
+             return None
+ 
+--- a/rl/tests/test_zero_variance_dispatch.py
++++ b/rl/tests/test_zero_variance_dispatch.py
+@@ -1,4 +1,4 @@
+-"""Unexecuted schema-v3 dispatch and TT pre-step regressions.
++"""Schema-v3 dispatch and TT pre-step regressions.
+ 
+ These tests use tiny synthetic SQLite result bodies and masks only. They do not
+ qualify model weights, DCP, multi-node storage, or GPU transport.
+@@ -266,6 +266,7 @@
+     def __init__(self, window):
+         self.window = window
+         self.aborted = []
++        self.started = []
+         self.marked = []
+ 
+     def prepare_window_before_step(self, update_index):
+@@ -274,6 +275,9 @@
+ 
+     def abort_prepared_window(self, window_id, *, reason):
+         self.aborted.append((window_id, reason))
++
++    def mark_window_step_started(self, window_id, *, update_index):
++        self.started.append((window_id, update_index))
+ 
+     def mark_window_step_executed(self, window_id, *, update_index):
+         self.marked.append((window_id, update_index))
+@@ -310,6 +314,8 @@
+     assert trainer.step == 0
+     assert trainer._rl_prefetched_fetched.value.dispatch_manifest_sha256 == '2' * 64
+     assert trainer.dataloader.aborted == []
++    assert trainer.dataloader.started == [('1' * 64, 0)]
++    assert trainer.dataloader.marked == []
+ 
+ 
+ def test_trainer_pre_step_gate_rejects_global_zero_before_outer_step():
+@@ -320,6 +326,7 @@
+     assert trainer.dataloader.aborted == [
+         ('1' * 64, 'invalid_or_global_zero_target')]
+     assert trainer._rl_prefetched_fetched is None
++    assert trainer.dataloader.started == []
+ 
+ 
+ def test_trainer_pre_step_gate_rejects_active_tokens_with_zero_advantage():

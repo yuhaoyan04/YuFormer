@@ -1,0 +1,30 @@
+--- a/rl/src/yuformer_rl/durable_rollouts.py
++++ b/rl/src/yuformer_rl/durable_rollouts.py
+@@ -1508,7 +1508,7 @@
+                 self.setmeta('dispatch_next_update', tx['update_index'])
+             self.setmeta('dcp_durable_generation_id', tx['predecessor_generation'])
+             self.setmeta('dcp_durable_manifest_sha256', tx['predecessor_manifest_sha'])
+-            predecessor = self.db.execute('SELECT step FROM dcp_generation_history WHERE generation_id=?',
++            predecessor = self.db.execute('SELECT step,actor_weight_sha FROM dcp_generation_history WHERE generation_id=?',
+                 (tx['predecessor_generation'],)).fetchone()
+             if predecessor is None:
+                 raise ValueError('predecessor generation history is missing')
+--- a/rl/tests/test_rl_dcp_dispatch_bridge.py
++++ b/rl/tests/test_rl_dcp_dispatch_bridge.py
+@@ -10,6 +10,7 @@
+ from __future__ import annotations
+ 
+ import hashlib
++import json
+ import importlib
+ import os
+ from pathlib import Path
+@@ -574,7 +575,7 @@
+     generation_path = Path(manager.folder) / f"generation-{generation}"
+     assert (generation_path / "rl-dcp-complete.json").is_file()
+     assert not list(generation_path.glob("*.partial"))
+-    sidecars = list(generation_path.parent.glob(f".{generation}.*.partial"))
++    sidecars = list(generation_path.parent.glob(f".{generation_path.name}.*.partial"))
+     assert len(sidecars) == 1
+     _close_context(loader, manager)
+ 

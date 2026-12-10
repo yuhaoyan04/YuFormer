@@ -9,3 +9,6 @@
 后续需要提供真实 action-window source 的 typed base recipe 和调用入口，并验构造、更新与完整 DCP → journal durable commit → worker install ACK → cursor activation。新的隔离 bridge 候选和 tiny CPU installer 在实际调用及故障测试前保持未资格。完整 1.52B 分片权重安装、异步上传、FSDP/NCCL、八卡数值/内存/吞吐和能力仍须独立验收。
 
 RL RNG 的 manager 注册和 config 接线已经存在；本轮相应 DCP 测试使用 tiny train-state fixture，不能扩写为生产 Trainer 的完整 RNG 恢复资格。V50 的 585/14 与各控制实验结论保持原范围。
+
+
+V51补充：已新增[独立schema4 typed recipe](../rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_recipe.py)与同步K=1 manager。真实tiny CPU原生DCP/journal/installer调用及恢复已通过，完整套件595/14；这取代“tiny installer从未实际调用”的旧准备状态。生产prompt source、配方身份全绑定与launcher、完整Trainer构造、真实policy-gradient更新耦合、1.52B分片安装及八卡验收仍OPEN；CPU线性模型的合成梯度测试不代替这些门禁。

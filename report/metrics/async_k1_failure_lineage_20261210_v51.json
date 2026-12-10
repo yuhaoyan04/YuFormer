@@ -1,0 +1,79 @@
+{
+  "attempts": [
+    {
+      "bytes": 2657,
+      "path": "report/metrics/stage_hook_reproduction_20261210_v51.json",
+      "sha256": "f0a031dcaf077d3edac24149c13ec7292e72c0c8cc01cce88d316ee7661283b1"
+    },
+    {
+      "bytes": 2606,
+      "path": "report/metrics/sft_v3_fixture_failure_20261210_v51.json",
+      "sha256": "a523383fa2a7879e699fa7ea90b5967a4413148d753262715883db6d5849aa34"
+    },
+    {
+      "bytes": 2613,
+      "path": "report/metrics/sft_v4_target_20261210_v51.json",
+      "sha256": "3d251605d254c85eeb1c40150bcf118d3058e1fec0f9bf458e3042ecd8845d34"
+    },
+    {
+      "bytes": 2609,
+      "path": "report/metrics/pinned_cpu_original_failure_20261210_v51.json",
+      "sha256": "9bb0fd525d5ecb970660ecc4ca5cd3ea0d2149417d33926af663fd9d624cbe19"
+    },
+    {
+      "bytes": 2741,
+      "path": "report/metrics/pinned_cpu_accelerator_blocked_20261210_v51.json",
+      "sha256": "b2f16bf21a2ea63509bc24bef177782f75c7daefff05602c06a22cd9499d3007"
+    },
+    {
+      "bytes": 2646,
+      "path": "report/metrics/rl_v3_3_failure_20261210_v51.json",
+      "sha256": "b723c667b1bd3ffcc20f37507e1d20b85dfa1b76fbe94281476044de47aca594"
+    },
+    {
+      "bytes": 2585,
+      "path": "report/metrics/rl_v3_5_failure_20261210_v51.json",
+      "sha256": "77756c135e5e2b624c86ef3eeea13ab19e3330ad88af27e3f8c756049e435a0b"
+    },
+    {
+      "bytes": 2670,
+      "path": "report/metrics/rl_v6_failure_20261210_v51.json",
+      "sha256": "f2fb8fae32868b8175e2a280fd4cc7095cdd3b49a3303a5883cda0859f882ded"
+    },
+    {
+      "bytes": 2730,
+      "path": "report/metrics/rl_v7_fixture_failure_20261210_v51.json",
+      "sha256": "bbce9f65bcdde0e5cb41f5c3025b364867442c5dacaf88089f6352be69e7a916"
+    },
+    {
+      "bytes": 2665,
+      "path": "report/metrics/composed10_target_20261210_v51.json",
+      "sha256": "29e3fce82ded5273291f351f44ffc52cbf2470003c269324dc80d952fa988a6e"
+    },
+    {
+      "bytes": 2828,
+      "path": "report/metrics/isolated593_failure_20261210_v51.json",
+      "sha256": "90b956a7667d2317065e0be15c84b4c0a9909911dec0d1dd904f8120ffa2cdee"
+    },
+    {
+      "bytes": 2862,
+      "path": "report/metrics/isolated595_pass_20261210_v51.json",
+      "sha256": "f9edc03982c6077a0e03e131745601eb85844083037a5773a437883f32e124e0"
+    }
+  ],
+  "pinned_original_failure_cause": "UNKNOWN",
+  "pinned_second_failure": "DefaultStager AssertionError: non-blocking copy requires available accelerator, CUDA hidden.",
+  "root_preflight_rejections": [
+    {
+      "child_started": false,
+      "kind": "typed_SHA_mismatch",
+      "scope": "Mistyped plan SHA refused before the second pinned attempt; corrected distinct execution retained."
+    },
+    {
+      "kind": "nonproduction_reference_path",
+      "scope": "Candidate patch included a copied PT reference; root derivation excluded it by explicit six-production-file scope.",
+      "source_mutated": false
+    }
+  ],
+  "scope": "Actual CPU mechanisms/failures, not GPU or complete production training. New RL bridge fault cases use controlled injected exceptions and fresh objects, not SIGKILL/power loss; five native controls have their separately stated actual SIGKILL scope."
+}

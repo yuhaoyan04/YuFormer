@@ -1,0 +1,72 @@
+{
+  "RSS_cap_exceeded": false,
+  "actual_tool_outer_returncode": 0,
+  "child_nice": 15,
+  "child_process": {
+    "pid": 1601888,
+    "process_start_ticks": 1207697632,
+    "rss_bytes": 4096,
+    "state": "R"
+  },
+  "child_returncode": 0,
+  "child_started": true,
+  "cleanup": {
+    "kill_signaled": [],
+    "members_after_kill": [],
+    "members_after_term": [],
+    "members_before": [],
+    "term_signaled": [],
+    "termination_complete": true
+  },
+  "command": [
+    "/opt/yuformer-torchtitan/bin/python",
+    "/opt/yuformer-build/probe_sft_async_stage_rank_divergence_v1.py",
+    "--out",
+    "/opt/yuformer-build/sft-async-stage-reproduction-a1/artifacts"
+  ],
+  "completed_at": "2026-12-10T01:47:08.545609+00:00",
+  "controller_returncode": 0,
+  "corpus_reads_allowed": false,
+  "cwd": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer",
+  "execution_kind": "SCRIPT_PROCESS_ONLY_RECEIPT_VALIDATION_REQUIRED_BY_OUTER_CONTROLLER",
+  "gpu_allowed": false,
+  "limits": {
+    "aggregate_parent_descendant_sampled_RSS_bytes": 4294967296,
+    "each_child_output_file_bytes": 67108864,
+    "effective_headroom_bytes": 34359738368,
+    "log_bytes": 2097152,
+    "parent_hard_AS_and_child_AS_bytes": 17179869184,
+    "parent_soft_AS_bytes": 134217728,
+    "raw_headroom_bytes": 18253611008,
+    "wall_seconds": 120
+  },
+  "log_bytes": 133,
+  "log_sha256": "f29b64d81f5178a9d0b495a77dd0f16297bd2be21b0199ab9cbd978cf6dd69d7",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 361962766336,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 193109041152,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 175929171968,
+    "under_oom": false,
+    "usage_bytes": 1774070824960,
+    "version": 1
+  },
+  "no_descendants": true,
+  "original_receipt_path": "/opt/yuformer-build/sft-async-stage-reproduction-a1/status.json",
+  "original_receipt_sha256": "2ee4d66c78036b20895a70eea14fafaef6bd985db5fb24b0e67c320c1adff1c3",
+  "passed": 0,
+  "phase_census_ready": true,
+  "pins_stable": true,
+  "plan_sha256": "3ed1e964d5aaaca1a34208953f0940e756f549066e9a7644c8c5b1191e60c3f2",
+  "rss_samples": 65,
+  "sampled_parent_descendant_RSS_max_bytes": 2089373696,
+  "schema_version": 1,
+  "scope": "Root-authorized synthetic future/hook reproduction on two CPU Gloo ranks; not actual DCP failure or complete Trainer constructor. Exclusive versus other owned CPU model workers.",
+  "source_pins_after_count": 293,
+  "source_pins_before_count": 293,
+  "started_at": "2026-12-10T01:47:01.302459+00:00",
+  "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+  "timed_out": false
+}

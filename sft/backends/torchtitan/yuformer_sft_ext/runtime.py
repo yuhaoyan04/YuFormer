@@ -39,7 +39,9 @@ class SFTTrainer(Trainer):
         try:
             self._sft_global_target_guard_checked = False
             return super().train_step(data_iterator)
-        except Exception:
+        except BaseException:
+            # Preserve the original exception (including DCP CheckpointException,
+            # KeyboardInterrupt, and SystemExit) while preventing Trainer reuse.
             self._sft_terminal = True
             raise
 
@@ -97,6 +99,10 @@ class SFTTrainer(Trainer):
         cursor=self.dataloader.state_dict()['consumed_global_packs']
         if self.step!=self.config.training.steps or cursor!=self.step*self.config.training.global_batch_size:
             raise RuntimeError('SFT ended before its complete offline pack budget')
+        # TT's last-step save is synchronous, but this all-rank finalizer makes
+        # the orderly lifecycle contract explicit if a future TT path leaves an
+        # async completion outstanding. Never run it from exception cleanup or close.
+        self.checkpointer.finalize_async()
         if getattr(self,'_resumed_final',False) and self.config.validator.enable:self.validator.validate(self.model_parts,self.step)
         local=[None]*dist.get_world_size();dist.all_gather_object(local,getattr(self,'_assistant_targets',0))
         if dist.get_rank()==0:

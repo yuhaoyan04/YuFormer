@@ -109,6 +109,9 @@ def test_real_rl_modules_import_and_window_protocol_is_structural():
         def abort_prepared_window(self, dispatch_window_id, *, reason):
             return None
 
+        def mark_window_step_started(self, dispatch_window_id, *, update_index):
+            return None
+
         def mark_window_step_executed(self, dispatch_window_id, *, update_index):
             return None
 

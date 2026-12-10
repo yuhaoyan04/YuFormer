@@ -1,0 +1,144 @@
+{
+  "curation_expected_outputs": {
+    "rl_bytes": 68026988,
+    "rl_files": 12,
+    "rl_rows": 17911,
+    "sft_bytes": 14472409475,
+    "sft_files": 78,
+    "sft_rows": 1608542
+  },
+  "curation_status_path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/posttrain/curated-20261206-v5/curation_status.json",
+  "curation_status_sha256": "ab95eaa2ed91d895d128cd1bb4a7935a54bc06e38a79369afa46a235c752c8cb",
+  "execution_authorized": false,
+  "existing_candidate_packs": [
+    {
+      "manifest_path": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/8k_train/manifest.json",
+      "manifest_sha256": "c62184163894f48acd994b9a55ecfb778ff83ebd912ada4a46da7e08c804cab3",
+      "pack_records_bytes": 119137722,
+      "pack_records_sha256": "83b724afd987fe7eda55e56bfbff8e451680155d77e2ae5797135e3e34658491",
+      "record_count": 1545056,
+      "split": "train",
+      "stage": "8k",
+      "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    {
+      "manifest_path": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/8k_validation/manifest.json",
+      "manifest_sha256": "78205eefd30318e98c7fd4f036f2b6d5967c09835001efe0ed255dd466761f67",
+      "pack_records_bytes": 378700,
+      "pack_records_sha256": "03f0664d57484eaf4c1a1b4de271f18916bfb63a11035b0090d05581e152e0ec",
+      "record_count": 4810,
+      "split": "validation",
+      "stage": "8k",
+      "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    {
+      "manifest_path": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/8k_test/manifest.json",
+      "manifest_sha256": "06d256627fb24f91fc2224f3473d6abd92236c093c54acabb808b16c9ac14fa1",
+      "pack_records_bytes": 379190,
+      "pack_records_sha256": "5a7a7da1a46f576896410f73094872ebc75057990c19d2a0cf86ce8214112aa8",
+      "record_count": 4811,
+      "split": "test",
+      "stage": "8k",
+      "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    {
+      "manifest_path": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_train/manifest.json",
+      "manifest_sha256": "a480f1990cbd7241344cfba44b50a3a1a850dd7e969e86c25c6019e80a65580c",
+      "pack_records_bytes": 5086291,
+      "pack_records_sha256": "733cdef5437b8be2bc130217dad358a69722e84f9f1765e5d77f427d97d74c29",
+      "record_count": 52580,
+      "split": "train",
+      "stage": "32k",
+      "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    {
+      "manifest_path": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_validation/manifest.json",
+      "manifest_sha256": "df691988be3eda6656e27de366237c2a8387491832a98cd1df1b961452a76fc4",
+      "pack_records_bytes": 62983,
+      "pack_records_sha256": "b0f5742b26f9f844291a92a5bc5caa8379fec1c21828b9f7dd91606ccceb86ce",
+      "record_count": 641,
+      "split": "validation",
+      "stage": "32k",
+      "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE"
+    },
+    {
+      "manifest_path": "/opt/yuformer-posttrain-scratch/v5-full-reencoding-baselines-20261206-v1/32k_test/manifest.json",
+      "manifest_sha256": "15c35d6190329361d1759dc8b8cbebb85580fa08aacb9a5ff5dd01d87ddd735e",
+      "pack_records_bytes": 62766,
+      "pack_records_sha256": "51b144ebec66f2799974ee1fdecbf9b2951b4f5bbbb99ccbe88361a277d6d462",
+      "record_count": 644,
+      "split": "test",
+      "stage": "32k",
+      "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE"
+    }
+  ],
+  "fallback_workflow": {
+    "current_free_space_checked": false,
+    "estimated_input_bytes_for_pack_rerun": 28944818950,
+    "existing_curated_reader_input_bytes_per_pass": 14472409475,
+    "kind": "rerun_existing_materializer_only_if_roster_or_artifact_identity_cannot_be_reused",
+    "observed_existing_full_pack_bytes_including_audit_and_sqlite": 24565232498,
+    "proposed_total_output_cap_bytes": 137438953472,
+    "reader_currently_hashes_then_streams_each_shard": true,
+    "required_destination_free_bytes_before_fallback": 171798691840,
+    "upper_bound_token_and_target_arrays_bytes": 116022270768,
+    "upper_bound_token_and_target_arrays_gib": 108.05415992438793
+  },
+  "inventory_path": "/opt/yuformer-build/v5_release_readiness_20261210/v5_exact_candidate_inventory_20261210.json",
+  "inventory_sha256": "148b360b3425960973fd3741e69d79e4f51d68a0dc75f5c7f3440b1c4c7e3192",
+  "memory_and_process_admission": {
+    "cuda_hidden": true,
+    "effective_headroom_min_bytes": 34359738368,
+    "max_heavy_slots": 1,
+    "nice": 15,
+    "old_curation_memory_admission_not_reusable": true,
+    "omp_threads": 1,
+    "raw_headroom_min_bytes": 18253611008,
+    "recheck_at_execution_time": true
+  },
+  "plan_id": "v5-release-readiness-20261210-candidate",
+  "preferred_workflow": {
+    "blocker_registry_must_be_full_v5_scope": true,
+    "current_formal_gates": [
+      "review",
+      "quarantine",
+      "teacher",
+      "history_supervision",
+      "split_contamination",
+      "use_rights"
+    ],
+    "input_bytes_single_pass": 14472409475,
+    "kind": "reuse_existing_candidate_packs_if_identity_and_roster_attestor_passes",
+    "never_overwrite_existing_manifests_or_outputs": true,
+    "pack_roster_bytes_single_pass": 125107652,
+    "read_pack_arrays_before_release_binding": false,
+    "reject_isolated_two_id_ultraif_registry_as_full_scope": true,
+    "six_scope_manifests_each_need_all_six_current_typed_gate_evidence": true,
+    "source_asset_sha256s_and_training_uses_must_be_derived_from_full_selected_record_stream": true,
+    "write_new_sibling_manifests_only": true
+  },
+  "release_authorized": false,
+  "release_boundary": {
+    "no_loader_or_training_authorization": true,
+    "recipe_frozen": false,
+    "registry_open": true,
+    "rl_release": "NOT_ISSUED",
+    "sft_release": "NOT_ISSUED"
+  },
+  "rl_candidate": {
+    "bytes_by_split": {
+      "test": 819473,
+      "train": 66673578,
+      "validation": 533937
+    },
+    "next_action": "prepare a separate RL roster, scope identity and gate schema; do not reuse SFT verifier as RL release",
+    "records_by_split": {
+      "test": 208,
+      "train": 17571,
+      "validation": 132
+    },
+    "release_manifest_or_typed_gate_bundle_present": false,
+    "sft_packer_applicable": false
+  },
+  "schema_version": 1
+}

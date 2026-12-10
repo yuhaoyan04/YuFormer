@@ -1,0 +1,3384 @@
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/journal_action_windows.py b/rl/backends/torchtitan/yuformer_rl_ext/journal_action_windows.py
+index 7091fe1..eafa718 100644
+--- a/rl/backends/torchtitan/yuformer_rl_ext/journal_action_windows.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/journal_action_windows.py
+@@ -1,4 +1,4 @@
+-"""Schema-v3 READY-group filter and pre-step ActionUpdateWindow adapter.
++"""Schema-v4 DCP source state and pre-step ActionUpdateWindow adapter.
+ 
+ The journal must be opened by the post-restore supervisor with the exact
+ structured worker ACKs. This adapter does not create a policy head or copy model
+@@ -7,6 +7,8 @@ weights. It is local-storage, single-node DP orchestration only.
+ from __future__ import annotations
+ 
+ import importlib
++import json
++from pathlib import Path
+ import time
+ from collections.abc import Callable, Iterator, Mapping
+ from dataclasses import dataclass
+@@ -15,7 +17,7 @@ from typing import Any
+ import torch.distributed as dist
+ from torchtitan.components.dataloader import BaseDataLoader
+ 
+-from yuformer_rl.durable_rollouts import RolloutJournal, digest
++from yuformer_rl.durable_rollouts import RolloutJournal, canonical, digest
+ from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
+ from yuformer_rl_ext.trainer import ActionUpdateWindow
+ 
+@@ -30,7 +32,7 @@ class JournalWindowBuilder:
+ 
+ 
+ class JournalActionWindowDataLoader(BaseDataLoader):
+-    """Use the real schema-v3 journal before TorchTitan's outer step.
++    """Use the real schema-v4 journal before TorchTitan's outer step.
+ 
+     A builder owns prompt rendering and actor-input packing. It receives only
+     selected complete groups plus a global manifest and must return exactly the
+@@ -47,19 +49,43 @@ class JournalActionWindowDataLoader(BaseDataLoader):
+         gradient_accumulation_steps: int = 1
+         ready_timeout_seconds: float = 180.0
+         poll_interval_seconds: float = 0.1
++        resume_context_factory: str = ''
++        checkpoint_installer: str = ''
++        actor_weight_digest_factory: str = ''
++        worker_incarnation_provider: str = ''
++        builder_attestation_sha256: str = ''
++        dcp_checkpoint_contract_sha256: str = ''
++        checkpoint_root: str = ''
+ 
+         def build(self, *, dp_world_size, dp_rank, **kwargs):
+             if not self.journal_factory or not self.window_builder or not self.candidate_provider:
+-                raise ValueError('schema-v3 loader requires trusted journal, candidate, and window-builder factories')
++                raise ValueError('schema-v4 loader requires trusted journal, candidate, and window-builder factories')
++            if (not self.resume_context_factory or not self.checkpoint_installer
++                    or not self.actor_weight_digest_factory or not self.worker_incarnation_provider):
++                raise ValueError('schema-v4 loader requires resume, DCP install, actor digest, and worker incarnation factories')
++            if (not isinstance(self.builder_attestation_sha256, str) or len(self.builder_attestation_sha256) != 64
++                    or not isinstance(self.dcp_checkpoint_contract_sha256, str)
++                    or len(self.dcp_checkpoint_contract_sha256) != 64):
++                raise ValueError('schema-v4 loader requires builder-attestation and DCP contract SHA256 values')
+             journal_factory = _load_callable(self.journal_factory)
+             builder = JournalWindowBuilder(function=_load_callable(self.window_builder))
+             candidate_provider = _load_callable(self.candidate_provider)
++            resume_context_factory = _load_callable(self.resume_context_factory)
++            checkpoint_installer = _load_callable(self.checkpoint_installer)
++            actor_weight_digest_factory = _load_callable(self.actor_weight_digest_factory)
++            worker_incarnation_provider = _load_callable(self.worker_incarnation_provider)
+             # The factory must defer opening/ACK until it can bind the restored
+             # trainer policy. The source binds it from RLActionTrainer below.
+             return JournalActionWindowDataLoader(
+                 journal_factory=journal_factory, window_builder=builder,
+                 candidate_provider=candidate_provider,
+                 window_source_identity=self.window_source_identity,
++                resume_context_factory=resume_context_factory,
++                checkpoint_installer=checkpoint_installer,
++                actor_weight_digest_factory=actor_weight_digest_factory,
++                worker_incarnation_provider=worker_incarnation_provider,
++                builder_attestation_sha256=self.builder_attestation_sha256,
++                dcp_checkpoint_contract_sha256=self.dcp_checkpoint_contract_sha256,
+                 dp_rank=dp_rank, dp_world_size=dp_world_size,
+                 groups_per_window=self.groups_per_window,
+                 gradient_accumulation_steps=self.gradient_accumulation_steps,
+@@ -72,11 +98,24 @@ class JournalActionWindowDataLoader(BaseDataLoader):
+     def __init__(self, *, journal_factory, window_builder, window_source_identity,
+             dp_rank, dp_world_size, groups_per_window, gradient_accumulation_steps,
+             ready_timeout_seconds=180.0, poll_interval_seconds=0.1,
+-            candidate_provider=None, tokenizer=None, seq_len=None, local_batch_size=None):
++            candidate_provider=None, tokenizer=None, seq_len=None, local_batch_size=None,
++            resume_context_factory=None, checkpoint_installer=None,
++            actor_weight_digest_factory=None, worker_incarnation_provider=None,
++            builder_attestation_sha256='', dcp_checkpoint_contract_sha256='', checkpoint_root=''):
+         super().__init__()
+         self.journal_factory = journal_factory
+         self.window_builder = window_builder
+         self.candidate_provider = candidate_provider
++        self.resume_context_factory = resume_context_factory
++        self.checkpoint_installer = checkpoint_installer
++        self.actor_weight_digest_factory = actor_weight_digest_factory
++        self.worker_incarnation_provider = worker_incarnation_provider
++        self.builder_attestation_sha256 = builder_attestation_sha256
++        self.dcp_checkpoint_contract_sha256 = dcp_checkpoint_contract_sha256
++        self.checkpoint_root = checkpoint_root
++        self._resume_journal = None
++        self._save_generation_id = None
++        self._rl_bridge_terminal = False
+         self.window_source_identity = window_source_identity
+         self.dp_rank, self.dp_world_size = dp_rank, dp_world_size
+         self.groups_per_window = groups_per_window
+@@ -88,6 +127,8 @@ class JournalActionWindowDataLoader(BaseDataLoader):
+         self.journal: RolloutJournal | None = None
+         self._prepared: dict[str, Any] | None = None
+         self._loaded_state: dict[str, Any] | None = None
++        self._trainer = None
++        self._verified_resume_context: dict[str, Any] | None = None
+         if (type(dp_rank) is not int or type(dp_world_size) is not int
+                 or not 0 <= dp_rank < dp_world_size
+                 or type(groups_per_window) is not int or groups_per_window < 1
+@@ -100,26 +141,285 @@ class JournalActionWindowDataLoader(BaseDataLoader):
+         if not callable(journal_factory) or not callable(window_builder) or not callable(candidate_provider):
+             raise TypeError('post-restore journal, candidate, and window-builder callables are required')
+ 
+-    def bind_after_restore(self, trainer):
+-        """Bind journal after TT checkpoint restore; factory proves actual head/ACK."""
++    def discover_resume_context(self, *, trainer):
++        world = self.dp_world_size
++        if world > 1:
++            if not dist.is_available() or not dist.is_initialized():
++                raise RuntimeError('DP process group is required before opening resume journals')
++            if dist.get_world_size() != world or dist.get_rank() != self.dp_rank:
++                raise RuntimeError('resume journal factory requires an exact DP-only world/rank mapping')
++
++        def open_and_validate():
++            if self.resume_context_factory is None:
++                raise ValueError('schema-v4 loader lacks a resume-context factory')
++            opened = None
++            try:
++                opened = self.resume_context_factory(trainer=trainer, dp_rank=self.dp_rank,
++                    dp_world_size=self.dp_world_size)
++                if not isinstance(opened, RolloutJournal) or opened.schema_version != 4:
++                    raise ValueError('resume factory must return a fresh schema-v4 journal')
++                if opened.config.get('dcp_checkpoint_contract_sha256') != self.dcp_checkpoint_contract_sha256:
++                    raise ValueError('resume journal DCP contract differs from loader configuration')
++                if opened.config.get('window_source_identity') != self.window_source_identity:
++                    raise ValueError('resume journal window-source identity differs from loader')
++                return opened
++            except BaseException:
++                if isinstance(opened, RolloutJournal):
++                    try:
++                        opened.close()
++                    except (KeyboardInterrupt, SystemExit):
++                        raise
++                    except BaseException:
++                        pass
++                raise
++
++        # A worker journal cannot initialize the DB. Serialize fresh opening:
++        # rank zero opens/validates and holds the coordinator lock first, then
++        # broadcasts success before any non-owner calls its factory.
++        journal = None
++        owner_error = None
++        if self.dp_rank == 0:
++            try:
++                journal = open_and_validate()
++            except (KeyboardInterrupt, SystemExit):
++                raise
++            except BaseException as exc:
++                owner_error = exc
++        owner_packet = [None if owner_error is None else type(owner_error).__name__]
++        if world > 1:
++            dist.broadcast_object_list(owner_packet, src=0)
++        if owner_packet[0] is not None:
++            raise RuntimeError('coordinator failed to open the resume journal: ' + owner_packet[0]) from owner_error
++
++        local_error = None
++        if self.dp_rank != 0:
++            try:
++                journal = open_and_validate()
++            except (KeyboardInterrupt, SystemExit):
++                raise
++            except BaseException as exc:
++                local_error = exc
++        errors = [None] * world
++        if world == 1:
++            errors[0] = None if local_error is None else type(local_error).__name__
++        else:
++            dist.all_gather_object(errors, None if local_error is None else type(local_error).__name__)
++        if any(value is not None for value in errors):
++            if journal is not None:
++                journal.close()
++            raise RuntimeError('rank-local resume journal open failed: ' +
++                ','.join(sorted({value for value in errors if value is not None}))) from local_error
++        self._resume_journal = journal
++        packet = [None]
++        coordinator_error = None
++        if self.dp_rank == 0:
++            try:
++                txs = journal.recoverable_dcp_transactions()
++                saving = [tx for tx in txs if tx['state'] == 'DCP_SAVING']
++                if saving:
++                    tx = saving[-1]
++                    path = Path(self.checkpoint_root) / ('generation-' + tx['generation_id'])
++                    marker = path / 'rl-dcp-complete.json'
++                    if marker.is_file() and not marker.is_symlink():
++                        raw = json.loads(marker.read_bytes())
++                        packet[0] = {'journal_state': 'RECOVERABLE_MARKER',
++                            'transaction_id': tx['transaction_id'], 'generation_id': tx['generation_id'],
++                            'step': tx['expected_post_step'], 'manifest_sha256': raw.get('manifest_sha256'),
++                            'saved_journal_epoch': json.loads(tx['source_state']).get('journal_epoch'),
++                            'window_source_identity': self.window_source_identity}
++                    else:
++                        journal.abort_unmarked_dcp_transaction(tx['transaction_id'], reason_code='NO_COMPLETE_MARKER')
++                if packet[0] is None:
++                    pending = [tx for tx in journal.recoverable_dcp_transactions()
++                        if tx['state'] in ('EXECUTING','STEP_EXECUTED_PENDING_DURABLE')]
++                    for tx in pending:
++                        journal.abort_unmarked_dcp_transaction(tx['transaction_id'], reason_code='PRE_OPTIMIZER_RECOVERY')
++                    context = journal.active_dcp_resume_context()
++                    if context is not None:
++                        history = journal.dcp_checkpoint_transaction(context['transaction_id'])
++                        source_state = json.loads(history['source_state']) if history and history['source_state'] else {}
++                        packet[0] = {**context,
++                            'saved_journal_epoch': source_state.get('journal_epoch'),
++                            'window_source_identity': source_state.get('window_source_identity'),
++                            'journal_state': context['state']}
++            except (KeyboardInterrupt, SystemExit):
++                raise
++            except BaseException as exc:
++                coordinator_error = exc
++                packet[0] = {'resume_error': type(exc).__name__}
++        if world > 1:
++            if not dist.is_available() or not dist.is_initialized():
++                raise RuntimeError('DP process group is required for DCP resume-context broadcast')
++            dist.broadcast_object_list(packet, src=0)
++        if coordinator_error is not None or (isinstance(packet[0], dict) and 'resume_error' in packet[0]):
++            raise RuntimeError('coordinator failed to reconcile DCP resume metadata') from coordinator_error
++        context = packet[0]
++        if context is None:
++            return None
++        if not isinstance(context, dict):
++            raise ValueError('coordinator returned malformed DCP resume context')
++        context = dict(context)
++        context['journal'] = journal
++        context['generation_path'] = str(Path(self.checkpoint_root) / ('generation-' + context['generation_id']))
++        return context
++
++    def bootstrap_external_seed(self, trainer, *, generation_id, builder_attestation_sha256):
++        if (self.journal is not None or self._loaded_state is not None
++                or builder_attestation_sha256 != self.builder_attestation_sha256):
++            raise ValueError('external seed bootstrap identity/state conflict')
++        # discover_resume_context() already opened the run's journal before
++        # TorchTitan's load path. Reusing that object is required for the
++        # coordinator's exclusive flock; opening a second coordinator handle
++        # to the same database would fail on the fresh step-zero path.
++        journal = self._resume_journal or self.journal_factory(trainer=trainer, dp_rank=self.dp_rank,
++            dp_world_size=self.dp_world_size, bootstrap_attestation_sha256=builder_attestation_sha256)
++        if not isinstance(journal, RolloutJournal) or journal.schema_version != 4:
++            raise ValueError('external seed requires a fresh schema-v4 journal')
++        if journal.config.get('window_source_identity') != self.window_source_identity:
++            raise ValueError('journal and typed source window identities differ')
++        if journal.config.get('dcp_checkpoint_contract_sha256') != self.dcp_checkpoint_contract_sha256:
++            raise ValueError('bootstrap journal DCP contract differs from loader configuration')
++        if trainer.gradient_accumulation_steps != self.gradient_accumulation_steps:
++            raise ValueError('bootstrap loader accumulation count differs from the actual Trainer')
++        if journal.owner != (self.dp_rank == 0):
++            raise ValueError('only DP rank zero may own the bootstrap rollout coordinator')
++        if journal.dispatch_limits.groups_per_window != self.groups_per_window:
++            raise ValueError('bootstrap loader and immutable journal window budgets differ')
++        if journal.config.get('window_source_identity') != self.window_source_identity:
++            raise ValueError('bootstrap journal source identity differs from the configured loader')
++        if self.worker_incarnation_provider is None:
++            raise ValueError('new RL run requires a typed worker-incarnation provider')
++        incarnations = self.worker_incarnation_provider(journal=journal, trainer=trainer)
++        if not isinstance(incarnations, Mapping) or set(incarnations) != set(journal.config['workers']):
++            raise ValueError('worker incarnation provider must identify the complete immutable worker roster')
++        if self.dp_rank == 0:
++            for worker, incarnation in incarnations.items():
++                try:
++                    old = journal.worker_binding(worker)
++                except ValueError:
++                    journal.register_sampler_worker(worker, incarnation=incarnation, sync_epoch=1)
++                    continue
++                if old['incarnation'] != incarnation:
++                    raise ValueError('existing worker process identity differs; use a new run/incarnation recovery')
++        if trainer.step != 0 or journal.meta('dispatch_next_update') != 0:
++            raise ValueError('external model seed must start at Trainer/journal cursor 0')
++        generation_id = str(generation_id)
++        baseline_state = {'schema':'journal-action-window-source-v2','kind':'BOUND_IDLE',
++            'window_source_identity':self.window_source_identity,'journal_epoch':journal.meta('epoch'),
++            'durable_generation_id':generation_id,'durable_manifest_sha256':None,
++            'committed_dispatch_cursor':0,'checkpoint_resume_cursor':0,'trainer_step':0,
++            'pending_update':None,'checkpoint_generation_id':generation_id}
++        transaction_id = digest({'kind':'rl-dcp-baseline','run':journal.config['run_sha256'],
++            'source':self.window_source_identity,'attestation':builder_attestation_sha256,
++            'journal_epoch':journal.meta('epoch'),'generation_id':generation_id})
++        if self.dp_rank == 0:
++            if journal.meta('dcp_bridge_state') != 'EMPTY':
++                raise ValueError('coordinator baseline bootstrap requires the empty bridge state')
++            journal.begin_dcp_baseline(transaction_id=transaction_id,
++                generation_id=generation_id,source_state=baseline_state)
++        else:
++            # The coordinator and non-owner ranks execute this method in
++            # parallel. The rank-zero journal transaction may become visible
++            # before this rank reaches its check; accept that exact matching
++            # in-flight baseline, but never an unrelated generation/transaction.
++            bridge_state = journal.meta('dcp_bridge_state')
++            if bridge_state == 'BASELINE_SAVING':
++                prior = journal.dcp_checkpoint_transaction(transaction_id)
++                if (prior is None or prior['generation_id'] != generation_id
++                        or prior['state'] != 'BASELINE_SAVING'
++                        or prior['source_state'] != canonical(baseline_state).decode()):
++                    raise ValueError('non-owner observed a conflicting step-zero baseline transaction')
++            elif bridge_state != 'EMPTY':
++                raise ValueError('non-owner bootstrap requires EMPTY or the exact rank-zero baseline transaction')
++        self.journal, self._trainer = journal, trainer
++        self._save_generation_id = generation_id
++
++    def prepare_checkpoint_write(self, *, generation_id, trainer_step, actor_weight_sha256):
++        if self._rl_bridge_terminal or self.journal is None or self._trainer is None:
++            raise ValueError('checkpoint bridge is not bound or is terminal')
++        self._save_generation_id = generation_id
++        if self.dp_rank != 0:
++            return
++        if trainer_step == 0 and self.journal.meta('dcp_bridge_state') == 'BASELINE_SAVING':
++            tx = self.journal.db.execute("SELECT * FROM dcp_transactions WHERE state='BASELINE_SAVING'").fetchone()
++            if tx is None or tx['generation_id'] != generation_id:
++                raise ValueError('step-0 checkpoint lacks matching baseline transaction')
++            state = json.loads(tx['source_state'])
++            self.journal.begin_dcp_checkpoint_write(transaction_id=tx['transaction_id'],
++                generation_id=generation_id,post_step=0,source_state=state,
++                actor_weight_sha256=actor_weight_sha256)
++        else:
++            tx = self.journal.db.execute("SELECT * FROM dcp_transactions WHERE state='STEP_EXECUTED_PENDING_DURABLE' "
++                "ORDER BY rowid DESC LIMIT 1").fetchone()
++            if tx is None:
++                raise ValueError('per-update DCP save lacks a pre-optimizer intent and executed window')
++            state = self.journal.dcp_source_state(trainer_step=trainer_step,generation_id=generation_id)
++            self.journal.begin_dcp_checkpoint_write(transaction_id=tx['transaction_id'],
++                generation_id=generation_id,post_step=trainer_step,source_state=state,
++                actor_weight_sha256=actor_weight_sha256)
++
++    def actor_weight_sha256(self):
++        if self.actor_weight_digest_factory is None:
++            raise ValueError('actor shard digest factory is unavailable')
++        value = self.actor_weight_digest_factory(trainer=self._trainer)
++        if not isinstance(value, str) or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
++            raise ValueError('actor digest factory must return canonical SHA256')
++        return value
++
++    def commit_dcp_marker(self, *, manifest, marker_sha256, actor_weight_sha256):
++        journal = self.journal or self._resume_journal
++        if self.dp_rank != 0 or journal is None:
++            raise ValueError('only the journal coordinator may commit a DCP marker')
++        tx = journal.db.execute("SELECT * FROM dcp_transactions WHERE state='DCP_SAVING' ORDER BY rowid DESC LIMIT 1").fetchone()
++        if tx is None or manifest.get('generation_id') != tx['generation_id']:
++            raise ValueError('completed marker differs from pending DCP transaction')
++        journal.commit_dcp_checkpoint_marker(transaction_id=tx['transaction_id'],
++            manifest_sha256=manifest['manifest_sha256'],marker_sha256=marker_sha256,
++            actor_weight_sha256=actor_weight_sha256)
++        return tx['transaction_id']
++
++    def record_install_acknowledgements(self, transaction_id, acknowledgements):
++        if self.dp_rank != 0 or self.journal is None:
++            raise ValueError('only the journal coordinator may record install ACKs')
++        if set(acknowledgements) != set(self.journal.config['workers']):
++            raise ValueError('installer must return one manifest-bound ACK per configured worker')
++        for worker in sorted(acknowledgements):
++            ack = acknowledgements[worker]
++            if ack.get('worker_id') != worker:
++                raise ValueError('installer ACK worker key differs from typed worker identity')
++            self.journal.acknowledge_dcp_install(transaction_id, ack)
++
++    def activate_dcp_transaction(self, transaction_id):
++        if self.dp_rank != 0 or self.journal is None:
++            raise ValueError('only the journal coordinator may activate a DCP transaction')
++        return self.journal.activate_dcp_checkpoint(transaction_id)
++
++    def bind_after_restore(self, trainer, *, verified_resume_context=None):
++        """Bind only after manager has verified the selected complete DCP generation."""
+         if self.journal is not None:
+             raise ValueError('journal source already bound')
+         if trainer.gradient_accumulation_steps != self.gradient_accumulation_steps:
+             raise ValueError('loader accumulation count differs from the actual TorchTitan trainer')
+-        journal = self.journal_factory(trainer=trainer, dp_rank=self.dp_rank,
++        journal = self._resume_journal or self.journal_factory(trainer=trainer, dp_rank=self.dp_rank,
+             dp_world_size=self.dp_world_size)
+-        if not isinstance(journal, RolloutJournal) or journal.schema_version != 3:
+-            raise ValueError('journal factory must return a schema-v3 RolloutJournal')
++        if not isinstance(journal, RolloutJournal) or journal.schema_version != 4:
++            raise ValueError('DCP RL loader requires a fresh schema-v4 RolloutJournal')
+         if journal.owner != (self.dp_rank == 0):
+             raise ValueError('only DP rank zero may own the rollout coordinator')
+         if journal.dispatch_limits.groups_per_window != self.groups_per_window:
+             raise ValueError('loader and immutable journal group-window budgets differ')
+-        if trainer.step != journal.meta('dispatch_next_update'):
+-            raise ValueError('restored TorchTitan step differs from dispatch journal cursor')
+-        restored = getattr(self, '_loaded_state', None)
+-        if restored is not None and (restored.get('journal_epoch') != journal.meta('epoch')
+-                or restored.get('dispatch_next_update') != journal.meta('dispatch_next_update')):
+-            raise ValueError('loaded source cursor differs from restored journal epoch/update')
++        restored = self._loaded_state
++        if restored is not None:
++            journal.reconcile_dcp_source_state(
++                restored, trainer_step=trainer.step,
++                verified_resume_context=verified_resume_context,
++            )
++        elif journal.meta('dcp_bridge_state') != 'ACTIVE':
++            raise ValueError('fresh RL bootstrap must create and ACK a complete step-0 DCP baseline')
++        elif trainer.step != journal.meta('dispatch_next_update'):
++            raise ValueError('idle restored Trainer step differs from committed journal cursor')
++        self._trainer = trainer
++        self._verified_resume_context = verified_resume_context
+         self.journal = journal
+ 
+     def __iter__(self) -> Iterator:
+@@ -129,22 +429,79 @@ class JournalActionWindowDataLoader(BaseDataLoader):
+ 
+     def state_dict(self) -> dict[str, Any]:
+         if self.journal is None:
+-            raise ValueError('cannot checkpoint unbound journal source')
++            # DCP creates Stateful load targets before it opens the journal.
++            # This fixed-shape template carries no cursor and is never saveable.
++            return {
++                'schema': 'journal-action-window-dcp-envelope-v1',
++                'window_source_identity': self.window_source_identity,
++                # Keep one stable DCP leaf. A baseline has pending_update=None
++                # while an update checkpoint has a nested descriptor; exposing
++                # either mapping directly changes DefaultLoadPlanner's key tree.
++                'payload_json': '',
++            }
++        if self._trainer is None:
++            raise ValueError('bound journal source has no actual Trainer identity')
++        source_state = self.journal.dcp_source_state(trainer_step=self._trainer.step,
++            generation_id=getattr(self, '_save_generation_id', None))
++        payload = canonical(source_state).decode('utf-8')
++        if len(payload.encode('utf-8')) > 65536:
++            raise ValueError('journal DCP source state exceeds its 64 KiB envelope limit')
+         return {
+-            'schema': 'journal-action-window-source-v1',
++            'schema': 'journal-action-window-dcp-envelope-v1',
+             'window_source_identity': self.window_source_identity,
+-            'journal_epoch': self.journal.meta('epoch'),
+-            'dispatch_next_update': self.journal.meta('dispatch_next_update'),
++            'payload_json': payload,
+         }
+ 
+     def load_state_dict(self, state_dict: Mapping) -> None:
+-        if (not isinstance(state_dict, Mapping)
+-                or state_dict.get('schema') != 'journal-action-window-source-v1'
+-                or state_dict.get('window_source_identity') != self.window_source_identity):
+-            raise ValueError('journal action-window source checkpoint identity mismatch')
+-        # The live cursor is authoritative only after the factory binds the
+-        # restored journal and compares its epoch/update to this checkpoint.
+-        self._loaded_state = dict(state_dict)
++        fields = {'schema','window_source_identity','payload_json'}
++        if (not isinstance(state_dict, Mapping) or set(state_dict) != fields
++                or state_dict.get('schema') != 'journal-action-window-dcp-envelope-v1'
++                or state_dict.get('window_source_identity') != self.window_source_identity
++                or not isinstance(state_dict.get('payload_json'), str)
++                or not state_dict['payload_json']
++                or len(state_dict['payload_json'].encode('utf-8')) > 65536):
++            raise ValueError('journal DCP source checkpoint identity/schema mismatch')
++        try:
++            source_state = json.loads(state_dict['payload_json'])
++        except (TypeError, ValueError) as exc:
++            raise ValueError('journal DCP source envelope is not valid canonical JSON') from exc
++        if (not isinstance(source_state, dict)
++                or canonical(source_state).decode('utf-8') != state_dict['payload_json']
++                or source_state.get('schema') != 'journal-action-window-source-v2'
++                or source_state.get('window_source_identity') != self.window_source_identity
++                or source_state.get('kind') not in ('BOUND_IDLE','PENDING_DURABLE')):
++            raise ValueError('journal DCP source payload is not canonical or source-bound')
++        expected_fields = {'schema','kind','window_source_identity','journal_epoch',
++            'durable_generation_id','durable_manifest_sha256','committed_dispatch_cursor',
++            'checkpoint_resume_cursor','trainer_step','pending_update','checkpoint_generation_id'}
++        if set(source_state) != expected_fields:
++            raise ValueError('journal DCP source payload fields differ from its schema')
++        if source_state['kind'] == 'BOUND_IDLE' and source_state['pending_update'] is not None:
++            raise ValueError('bound-idle DCP source unexpectedly contains a pending update')
++        if source_state['kind'] == 'PENDING_DURABLE':
++            pending = source_state['pending_update']
++            if not isinstance(pending, dict) or set(pending) != {
++                    'transaction_id','window_id','update_index','dispatch_manifest_sha256',
++                    'predecessor_generation_id','predecessor_manifest_sha256','source_cursor_digest'}:
++                raise ValueError('pending DCP source descriptor is malformed')
++        self._loaded_state = source_state
++
++    def checkpoint_save_allowed(self) -> bool:
++        return self.journal is not None and self._trainer is not None
++
++    def mark_window_step_started(self, dispatch_window_id: str, *, update_index: int) -> None:
++        if self.journal is None or self._trainer is None:
++            raise ValueError('cannot begin optimizer update before post-restore journal binding')
++        if self.dp_rank != 0:
++            return
++        pending = self.journal.make_pending_dcp_source_state(
++            window_id=dispatch_window_id, update_index=update_index,
++            trainer_step=update_index + 1, source_identity=self.window_source_identity,
++        )
++        self.journal.begin_dcp_update_execution(
++            window_id=dispatch_window_id, update_index=update_index,
++            transaction_id=pending['pending_update']['transaction_id'], source_state=pending,
++        )
+ 
+     def _coordinator_prepare(self, update_index):
+         journal = self.journal
+@@ -285,7 +642,9 @@ class JournalActionWindowDataLoader(BaseDataLoader):
+             self._prepared = None
+ 
+     def mark_window_step_executed(self, dispatch_window_id: str, *, update_index: int) -> None:
+-        if self.dp_rank == 0 and self.journal is not None:
++        if self.journal is None:
++            raise ValueError('journal source is not bound')
++        if self.dp_rank == 0:
+             self.journal.mark_dispatch_step_executed(dispatch_window_id, update_index=update_index)
+         if self._prepared and self._prepared['window'].dispatch_window_id == dispatch_window_id:
+             self._prepared = None
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_checkpoint.py b/rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_checkpoint.py
+new file mode 100644
+index 0000000..fa9f69b
+--- /dev/null
++++ b/rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_checkpoint.py
+@@ -0,0 +1,444 @@
++"""K=1 synchronous RL DCP transaction manager candidate.
++
++This candidate is deliberately strict: async DCP and non-manifest-bound
++installers are refused. It extends the real YuFormer/TorchTitan checkpointer;
++it is not a GPU/1.52B qualification claim.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++import hashlib
++import json
++import os
++from pathlib import Path
++import uuid
++
++import torch.distributed as dist
++from torchtitan.tools import filesystem
++
++from yuformer_rl.durable_rollouts import canonical
++from yuformer_rl_ext.rl_rng_checkpoint import RLActionCheckpointManager
++
++_MARKER = 'rl-dcp-complete.json'
++
++
++class DCPShardInstallerUnavailable(RuntimeError):
++    """No actual manifest-bound native DCP shard reader is configured."""
++
++
++def _sha_file(path: Path) -> str:
++    h = hashlib.sha256()
++    with path.open('rb') as stream:
++        while block := stream.read(1 << 20):
++            h.update(block)
++    return h.hexdigest()
++
++
++def _fsync_dir(path: Path) -> None:
++    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
++    try:
++        os.fsync(fd)
++    finally:
++        os.close(fd)
++
++
++def _manifest(generation: Path, *, generation_id: str, step: int) -> dict:
++    files = []
++    for path in sorted(p for p in generation.rglob('*') if p.is_file() and p.name != _MARKER):
++        rel = path.relative_to(generation).as_posix()
++        if rel.startswith('../') or path.is_symlink():
++            raise ValueError('checkpoint generation contains a symlink or escaping file')
++        files.append({'path': rel, 'size_bytes': path.stat().st_size, 'sha256': _sha_file(path)})
++    if not any(item['path'] == '.metadata' for item in files):
++        raise ValueError('native DCP generation has no completed .metadata')
++    body = {'schema': 'rl-native-dcp-manifest-v1', 'generation_id': generation_id,
++        'trainer_step': step, 'files': files}
++    return {**body, 'manifest_sha256': hashlib.sha256(canonical(body)).hexdigest()}
++
++
++def _publish_marker(generation: Path, manifest: dict) -> str:
++    marker = {'schema': 'rl-native-dcp-complete-v1',
++        'generation_id': manifest['generation_id'], 'trainer_step': manifest['trainer_step'],
++        'manifest_sha256': manifest['manifest_sha256']}
++    raw = canonical(marker)
++    target = generation / _MARKER
++    # Keep the incomplete publication file outside the hashed generation. A
++    # crash after link(target) but before unlink(partial) must not add an
++    # unexpected file to the manifest that the marker just sealed.
++    partial = generation.parent / f'.{generation.name}.{_MARKER}.{uuid.uuid4().hex}.partial'
++    fd = os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
++    try:
++        with os.fdopen(fd, 'wb', closefd=False) as stream:
++            stream.write(raw)
++            stream.flush()
++            os.fsync(stream.fileno())
++    finally:
++        os.close(fd)
++    os.link(partial, target, follow_symlinks=False)
++    _fsync_dir(generation)
++    partial.unlink()
++    _fsync_dir(generation.parent)
++    return hashlib.sha256(raw).hexdigest()
++
++
++def _verify_generation(generation: Path, context: dict) -> tuple[dict, str]:
++    marker_path = generation / _MARKER
++    if marker_path.is_symlink() or not marker_path.is_file():
++        raise ValueError('selected journal generation lacks an RL completion marker')
++    marker_size = marker_path.stat().st_size
++    if marker_size <= 0 or marker_size > 4096:
++        raise ValueError('RL completion marker has an invalid size')
++    marker_raw = marker_path.read_bytes()
++    marker = json.loads(marker_raw)
++    if not isinstance(marker, dict) or canonical(marker) != marker_raw:
++        raise ValueError('RL completion marker is not in canonical byte encoding')
++    manifest = _manifest(generation, generation_id=context['generation_id'], step=context['step'])
++    if (marker != {'schema': 'rl-native-dcp-complete-v1',
++            'generation_id': context['generation_id'], 'trainer_step': context['step'],
++            'manifest_sha256': manifest['manifest_sha256']}
++            or manifest['manifest_sha256'] != context['manifest_sha256']):
++        raise ValueError('DCP generation manifest/marker differs from the journal head')
++    marker_sha = hashlib.sha256(marker_raw).hexdigest()
++    pinned_marker_sha = context.get('marker_sha256')
++    if context.get('journal_state') == 'RECOVERABLE_MARKER':
++        # A crash may leave a complete marker before its journal commit. It can
++        # be adopted only when the journal has no prior byte pin; never replace
++        # an existing marker identity during recovery.
++        if pinned_marker_sha is not None and pinned_marker_sha != marker_sha:
++            raise ValueError('recoverable DCP marker differs from its existing journal byte pin')
++    elif (not isinstance(pinned_marker_sha, str) or len(pinned_marker_sha) != 64
++            or any(char not in '0123456789abcdef' for char in pinned_marker_sha)
++            or pinned_marker_sha != marker_sha):
++        raise ValueError('DCP marker bytes differ from the journal-pinned marker SHA256')
++    return manifest, marker_sha
++
++
++class RLActionDurableCheckpointManager(RLActionCheckpointManager):
++    """Strict K=1 synchronous DCP manager wired to schema-v4 window source."""
++
++    @dataclass(kw_only=True, slots=True)
++    class Config(RLActionCheckpointManager.Config):
++        dcp_checkpoint_contract_sha256: str = ''
++        builder_attestation_sha256: str = ''
++
++    def __init__(self, config, *, dataloader, **kwargs):
++        if config.async_mode != 'disabled':
++            raise ValueError('RL DCP bridge v1 is synchronous K=1; async DCP is not qualified')
++        if config.interval != 1 or not config.enable_first_step_checkpoint:
++            raise ValueError('RL DCP bridge requires a full step-0 baseline and checkpoint after every update')
++        for name in ('dcp_checkpoint_contract_sha256', 'builder_attestation_sha256'):
++            if not isinstance(getattr(config, name), str) or len(getattr(config, name)) != 64:
++                raise ValueError(f'{name} must be a source-bound SHA256')
++        if not callable(getattr(dataloader, 'discover_resume_context', None)):
++            raise TypeError('RL DCP manager requires the schema-v4 ActionWindowDataLoader')
++        self._rl_dataloader = dataloader
++        # TorchTitan's parent checkpointer does not retain the Config object.
++        # Save the already-validated candidate-owned attestation before calling
++        # super().__init__; bootstrap must not read a nonexistent self.config.
++        self._rl_builder_attestation_sha256 = config.builder_attestation_sha256
++        self._selected_resume_context = None
++        self._save_generation_id = None
++        self._save_generation_path = None
++        super().__init__(config=config, dataloader=dataloader, **kwargs)
++        dataloader.checkpoint_root = self.folder
++
++    def _create_checkpoint_id(self, step: int, folder: str = '') -> str:
++        generation_id = self._save_generation_id
++        if generation_id is None and self._selected_resume_context is not None:
++            generation_id = self._selected_resume_context['generation_id']
++        if generation_id is None:
++            return super()._create_checkpoint_id(step, folder)
++        base = folder or self.folder
++        return filesystem.join(base, 'generation-' + generation_id)
++
++    def _find_load_step(self, folder: str = '') -> int:
++        if self._selected_resume_context is not None:
++            return self._selected_resume_context['step']
++        return super()._find_load_step(folder)
++
++    def _states_to_load(self, model_only: bool):
++        if self._selected_resume_context is not None:
++            # A committed RL baseline at step zero is full state; TT's stock
++            # step==0 model-only rule is only for external model seeds.
++            return super()._states_to_load(False)
++        return super()._states_to_load(model_only)
++
++    def _poison(self):
++        super()._poison()
++        self._rl_dataloader._rl_bridge_terminal = True
++
++    def _load(self, step: int = -1) -> bool:
++        """Poison this Trainer on every restore/reconciliation failure."""
++        try:
++            return self._load_transaction(step)
++        except BaseException:
++            # Native DCP may already have mutated model/optimizer tensors before
++            # a post-load verifier raises. Reuse is forbidden; the supervisor
++            # owns process-level abort/restart when peer ranks are still active.
++            self._poison()
++            raise
++
++    def _load_transaction(self, step: int = -1) -> bool:
++        trainer = self.states.get('train_state')
++        context = self._rl_dataloader.discover_resume_context(trainer=trainer)
++        if context is None and any(path.is_dir() and (path / '.metadata').is_file()
++                for path in Path(self.folder).glob('step-*')):
++            raise ValueError('legacy/non-RL step checkpoints cannot be resumed without a matching schema-v4 journal head')
++        if context is not None and step not in (-1, context['step']):
++            raise ValueError('explicit load_step differs from the journal-selected complete RL generation')
++        if context is not None:
++            context = dict(context)
++            context['generation_path'] = str(Path(self.folder) / ('generation-' + context['generation_id']))
++            generation = Path(context['generation_path'])
++            local_error = None
++            manifest = marker_sha = None
++            try:
++                manifest, marker_sha = _verify_generation(generation, context)
++            except (KeyboardInterrupt, SystemExit):
++                self._poison()
++                raise
++            except BaseException as exc:
++                local_error = exc
++            self._collective_error(local_error)
++            context['manifest'] = manifest
++            context['marker_sha256'] = marker_sha
++            if context.get('journal_state') == 'RECOVERABLE_MARKER':
++                tx = context['journal'].dcp_checkpoint_transaction(context['transaction_id'])
++                self._rl_dataloader._resume_journal = context['journal']
++                rank = dist.get_rank(self.pg) if dist.is_available() and dist.is_initialized() else 0
++                recovery_error = None
++                if rank == 0:
++                    try:
++                        self._rl_dataloader.commit_dcp_marker(
++                            manifest=manifest, marker_sha256=marker_sha,
++                            actor_weight_sha256=tx['actor_weight_sha'],
++                        )
++                    except (KeyboardInterrupt, SystemExit):
++                        self._poison()
++                        raise
++                    except BaseException as exc:
++                        recovery_error = exc
++                self._collective_error(recovery_error)
++                if dist.is_available() and dist.is_initialized():
++                    dist.barrier(group=self.pg)
++                context = context['journal'].active_dcp_resume_context()
++                context.update({'journal': self._rl_dataloader._resume_journal,
++                    'generation_path': str(generation), 'journal_state': 'INSTALL_PENDING',
++                    'manifest': manifest, 'marker_sha256': marker_sha,
++                    'saved_journal_epoch': json.loads(tx['source_state']).get('journal_epoch'),
++                    'window_source_identity': trainer.config.window_source_identity})
++            self._selected_resume_context = dict(context)
++        try:
++            loaded = super()._load(step)
++            if context is None:
++                # External PT/model-only import or fresh initialization. Bind a
++                # new run at cursor 0 and commit a complete RL baseline before
++                # exposing the first dispatch window.
++                generation_id = self._new_generation_id()
++                local_error = None
++                try:
++                    self._rl_dataloader.bootstrap_external_seed(
++                        trainer, generation_id=generation_id,
++                        builder_attestation_sha256=self._rl_builder_attestation_sha256,
++                    )
++                except (KeyboardInterrupt, SystemExit):
++                    self._poison()
++                    raise
++                except BaseException as exc:
++                    local_error = exc
++                self._collective_error(local_error)
++                self._save_generation_id = generation_id
++                self._save_generation_path = Path(self._create_checkpoint_id(0))
++                if not self._save(0, last_step=False):
++                    raise RuntimeError('required RL step-0 baseline was not saved')
++                return True
++            local_error = None
++            verified = None
++            try:
++                verified = _verify_generation(Path(context['generation_path']), context)
++            except (KeyboardInterrupt, SystemExit):
++                self._poison()
++                raise
++            except BaseException as exc:
++                local_error = exc
++            self._collective_error(local_error)
++            context = {**context, 'marker_verified': True,
++                'manifest': verified[0], 'manifest_sha256': verified[0]['manifest_sha256'],
++                'marker_sha256': verified[1], 'window_source_identity': trainer.config.window_source_identity,
++                'saved_journal_epoch': context['saved_journal_epoch']}
++            local_error = None
++            try:
++                self._rl_dataloader.bind_after_restore(trainer, verified_resume_context=context)
++            except (KeyboardInterrupt, SystemExit):
++                self._poison()
++                raise
++            except BaseException as exc:
++                local_error = exc
++            self._collective_error(local_error)
++            if context['journal_state'] not in ('ACTIVE', 'BOUND_IDLE'):
++                self._finish_install(context['transaction_id'], context)
++            return loaded
++        except BaseException:
++            self._poison()
++            raise
++        finally:
++            self._selected_resume_context = None
++
++    def _collective_error(self, local_error):
++        world = dist.get_world_size(self.pg) if dist.is_available() and dist.is_initialized() else 1
++        rows = [None] * world
++        packet = None if local_error is None else type(local_error).__name__
++        if world == 1:
++            rows[0] = packet
++        else:
++            dist.all_gather_object(rows, packet, group=self.pg)
++        if any(value is not None for value in rows):
++            raise RuntimeError('RL DCP bridge preflight failed on at least one rank: ' +
++                ','.join(sorted({value for value in rows if value is not None}))) from local_error
++
++    def _new_generation_id(self) -> str:
++        rank = dist.get_rank(self.pg) if dist.is_available() and dist.is_initialized() else 0
++        packet = [hashlib.sha256(uuid.uuid4().bytes).hexdigest() if rank == 0 else None]
++        if dist.is_available() and dist.is_initialized():
++            dist.broadcast_object_list(packet, src=0, group=self.pg)
++        value = packet[0]
++        if not isinstance(value, str) or len(value) != 64:
++            raise RuntimeError('coordinator failed to agree on one unique DCP generation ID')
++        return value
++
++    def _save(self, curr_step: int, last_step: bool = False) -> bool:
++        """Make every failed post-update save terminal for this Trainer."""
++        try:
++            return self._save_transaction(curr_step, last_step=last_step)
++        except BaseException:
++            # The optimizer may already have changed live state. Even a failure
++            # before DCP starts must not let the outer Trainer continue from a
++            # step that has no durable journal/checkpoint pair.
++            self._poison()
++            raise
++
++    def _save_transaction(self, curr_step: int, last_step: bool = False) -> bool:
++        trainer = self.states.get('train_state')
++        source = self._rl_dataloader
++        if self._poisoned or getattr(trainer, '_rl_terminal', False):
++            raise RuntimeError('RL checkpoint bridge is terminal')
++        if not source.checkpoint_save_allowed():
++            raise RuntimeError('full RL DCP save is forbidden for UNBOUND_TEMPLATE source state')
++        generation_id = self._save_generation_id or self._new_generation_id()
++        local_error = None
++        actor_sha = None
++        try:
++            actor_sha = source.actor_weight_sha256()
++        except (KeyboardInterrupt, SystemExit):
++            raise
++        except BaseException as exc:
++            local_error = exc
++        self._collective_error(local_error)
++        world = dist.get_world_size(self.pg) if dist.is_available() and dist.is_initialized() else 1
++        hashes = [None] * world
++        if world == 1:
++            hashes[0] = actor_sha
++        else:
++            dist.all_gather_object(hashes, actor_sha, group=self.pg)
++        if len(set(hashes)) != 1:
++            raise RuntimeError('all ranks disagree on the canonical global actor weight digest')
++        local_error = None
++        try:
++            source.prepare_checkpoint_write(generation_id=generation_id, trainer_step=curr_step,
++                actor_weight_sha256=actor_sha)
++        except (KeyboardInterrupt, SystemExit):
++            raise
++        except BaseException as exc:
++            local_error = exc
++        self._collective_error(local_error)
++        if dist.is_available() and dist.is_initialized():
++            dist.barrier(group=self.pg)
++        self._save_generation_id = generation_id
++        self._save_generation_path = Path(self._create_checkpoint_id(curr_step))
++        try:
++            if self._save_generation_path.exists():
++                raise FileExistsError('DCP generation directories are immutable and cannot be overwritten')
++            # This candidate intentionally permits synchronous DCP only. A
++            # Future/staging completion is never accepted as durable.
++            completed = super()._save(curr_step, last_step=last_step)
++            if not completed:
++                raise RuntimeError('RL DCP bridge requires a complete save for every optimizer step')
++            if not self._save_generation_path.is_dir():
++                raise RuntimeError('TorchTitan returned from save without the generation directory')
++            if dist.is_available() and dist.is_initialized():
++                dist.barrier(group=self.pg)
++            result = [None]
++            rank = dist.get_rank(self.pg) if dist.is_available() and dist.is_initialized() else 0
++            local_error = None
++            if rank == 0:
++                try:
++                    manifest = _manifest(self._save_generation_path, generation_id=generation_id, step=curr_step)
++                    marker_sha = _publish_marker(self._save_generation_path, manifest)
++                    transaction_id = source.commit_dcp_marker(manifest=manifest, marker_sha256=marker_sha,
++                        actor_weight_sha256=actor_sha)
++                    result[0] = {'transaction_id': transaction_id, 'manifest': manifest,
++                        'marker_sha256': marker_sha, 'generation_path': str(self._save_generation_path)}
++                except (KeyboardInterrupt, SystemExit):
++                    raise
++                except BaseException as exc:
++                    local_error = exc
++                    result[0] = {'error': type(exc).__name__}
++            if dist.is_available() and dist.is_initialized():
++                dist.broadcast_object_list(result, src=0, group=self.pg)
++            packet = result[0]
++            if not isinstance(packet, dict) or packet.get('error'):
++                raise RuntimeError('coordinator failed to verify/commit the completed DCP marker') from local_error
++            self._finish_install(packet['transaction_id'], packet)
++            return True
++        except BaseException:
++            self._poison()
++            raise
++        finally:
++            self._save_generation_id = None
++            self._save_generation_path = None
++
++    def _finish_install(self, transaction_id: str, context: dict) -> None:
++        source = self._rl_dataloader
++        installer = getattr(source, 'checkpoint_installer', None)
++        if not callable(installer):
++            raise DCPShardInstallerUnavailable(
++                'checkpoint is durable but dispatch remains fenced: no native DCP shard installer is configured'
++            )
++        rank = dist.get_rank(self.pg) if dist.is_available() and dist.is_initialized() else 0
++        result = [None]
++        local_error = None
++        if rank == 0:
++            try:
++                acknowledgements = installer(
++                    transaction_id=transaction_id,
++                    generation_path=context['generation_path'],
++                    manifest=context.get('manifest'),
++                    checkpoint_manifest_sha256=(context.get('manifest_sha256')
++                        or (context.get('manifest') or {}).get('manifest_sha256')),
++                )
++                if not isinstance(acknowledgements, dict):
++                    raise TypeError('native DCP installer must return one structured ACK per worker')
++                source.record_install_acknowledgements(transaction_id, acknowledgements)
++                source.activate_dcp_transaction(transaction_id)
++                result[0] = {'ok': True}
++            except (KeyboardInterrupt, SystemExit):
++                self._poison()
++                raise
++            except BaseException as exc:
++                local_error = exc
++                result[0] = {'ok': False, 'error': type(exc).__name__}
++        if dist.is_available() and dist.is_initialized():
++            dist.broadcast_object_list(result, src=0, group=self.pg)
++        if not isinstance(result[0], dict) or result[0].get('ok') is not True:
++            raise RuntimeError('manifest-bound DCP worker install failed; dispatch remains fenced') from local_error
++
++    def _purge_stale_checkpoints(self):
++        # DCP `.metadata` is not an RL completion marker. GC is a separate
++        # transaction that must retain the prior active generation.
++        return None
++
++    def _close(self):
++        if getattr(self, 'save_future', None) is not None or getattr(self, 'staging_future', None) is not None:
++            self._poison()
++            raise RuntimeError('unexpected async DCP future in synchronous RL bridge')
++        return super()._close()
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_recipe.py b/rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_recipe.py
+new file mode 100644
+index 0000000..439f311
+--- /dev/null
++++ b/rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_recipe.py
+@@ -0,0 +1,176 @@
++"""Self-contained typed RL recipe builder for the K=1 DCP candidate.
++
++The builder validates identities/configuration but does not instantiate a model,
++open rollout data, or claim a qualified production prompt source.
++"""
++from __future__ import annotations
++
++from dataclasses import asdict, dataclass, fields, replace
++import hashlib
++import importlib
++import inspect
++import json
++from pathlib import Path
++from typing import Any
++
++from torchtitan.components.loss import CrossEntropyLoss
++from torchtitan.protocols.model_spec import ModelSpec
++from torchtitan.trainer import Trainer
++
++from yuformer_rl_ext.actor import RLTitanActor
++from yuformer_rl_ext.model_registry import model_registry
++from yuformer_rl_ext.native_runtime import ActionObjectiveConfig
++from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
++from yuformer_rl_ext.trainer import RLActionTrainer
++from yuformer_rl_ext.journal_action_windows import JournalActionWindowDataLoader
++from yuformer_rl_ext.rl_dcp_checkpoint import RLActionDurableCheckpointManager
++
++
++def _file_sha(path: str | Path, *, limit: int = 16 << 20) -> str:
++    path = Path(path)
++    if path.is_symlink() or not path.is_file() or path.stat().st_size > limit:
++        raise ValueError('source attestation file is missing, symlinked, or exceeds its bound')
++    h = hashlib.sha256()
++    with path.open('rb') as stream:
++        while block := stream.read(1 << 20):
++            h.update(block)
++    return h.hexdigest()
++
++
++def _callable_source_sha(spec: str) -> str:
++    if type(spec) is not str or ':' not in spec or len(spec.encode()) > 256:
++        raise ValueError('source callable must use bounded module:attribute identity')
++    module_name, attr = spec.split(':', 1)
++    module = importlib.import_module(module_name)
++    obj = getattr(module, attr)
++    path = inspect.getsourcefile(obj) or getattr(module, '__file__', None)
++    if path is None:
++        raise ValueError('source callable has no inspectable source file')
++    return _file_sha(path)
++
++
++@dataclass(frozen=True, slots=True)
++class RLSourceAttestation:
++    schema: str
++    prompt_release_id: str
++    prompt_license_id: str
++    verifier_contract_sha256: str
++    reward_contract_sha256: str
++    tokenizer_sha256: str
++    template_sha256: str
++    prompt_provider_sha256: str
++    window_builder_sha256: str
++    candidate_provider_sha256: str
++    actor_source_sha256: str
++    model_config_sha256: str
++    sampler_contract_sha256: str
++
++    @property
++    def sha256(self) -> str:
++        raw = json.dumps(asdict(self), sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
++        return hashlib.sha256(raw).hexdigest()
++
++
++def build_source_attestation(*, prompt_release_id: str, prompt_license_id: str,
++        verifier_contract_sha256: str, reward_contract_sha256: str,
++        tokenizer_path: str, template_path: str, prompt_provider: str,
++        window_builder: str, candidate_provider: str, actor_source_path: str,
++        model_config_path: str, sampler_contract_sha256: str) -> RLSourceAttestation:
++    ids = (verifier_contract_sha256,reward_contract_sha256,sampler_contract_sha256)
++    if any(type(value) is not str or len(value) != 64 or any(c not in '0123456789abcdef' for c in value)
++            for value in ids):
++        raise ValueError('verifier/reward/sampler identities must be lowercase SHA256')
++    if not prompt_release_id or len(prompt_release_id.encode()) > 256:
++        raise ValueError('prompt release identity is required and bounded')
++    if not prompt_license_id or len(prompt_license_id.encode()) > 128:
++        raise ValueError('prompt license identity is required and bounded')
++    return RLSourceAttestation(
++        schema='yuformer-rl-source-attestation-v1',
++        prompt_release_id=prompt_release_id, prompt_license_id=prompt_license_id,
++        verifier_contract_sha256=verifier_contract_sha256,
++        reward_contract_sha256=reward_contract_sha256,
++        tokenizer_sha256=_file_sha(tokenizer_path), template_sha256=_file_sha(template_path),
++        prompt_provider_sha256=_callable_source_sha(prompt_provider),
++        window_builder_sha256=_callable_source_sha(window_builder),
++        candidate_provider_sha256=_callable_source_sha(candidate_provider),
++        actor_source_sha256=_file_sha(actor_source_path),
++        model_config_sha256=_file_sha(model_config_path),
++        sampler_contract_sha256=sampler_contract_sha256,
++    )
++
++
++def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
++        tokenizer_path: str, attestation: RLSourceAttestation, rl_identity: str,
++        source_identity: str, dcp_checkpoint_contract_sha256: str,
++        dataloader_config: JournalActionWindowDataLoader.Config,
++        optimizer_config: RLClockedGuardedOptimizers.Config,
++        lr_scheduler_config, training_config, parallelism_config,
++        checkpoint_config: RLActionDurableCheckpointManager.Config,
++        action_objective: ActionObjectiveConfig | None = None,
++        base_config: Trainer.Config | None = None) -> RLActionTrainer.Config:
++    """Build exact RL owners from TT defaults/explicit typed hardware recipe.
++
++    ``base_config`` may supply hardware/logging overrides, but its model, loss,
++    loader, optimizer and checkpoint owners are never reused. This is a callable
++    production construction path rather than a transformation of an SFT config.
++    """
++    if base_config is not None and not isinstance(base_config, Trainer.Config):
++        raise TypeError('base_config must be a typed TorchTitan Trainer.Config')
++    defaults = base_config or Trainer.Config()
++    values: dict[str, Any] = {item.name: getattr(defaults, item.name) for item in fields(Trainer.Config)}
++    if getattr(dataloader_config, '_owner', None) is not JournalActionWindowDataLoader:
++        raise TypeError('DCP recipe requires the v4 journal action-window dataloader owner')
++    if getattr(optimizer_config, '_owner', None) is not RLClockedGuardedOptimizers:
++        raise TypeError('DCP recipe requires RLClockedGuardedOptimizers')
++    if getattr(checkpoint_config, '_owner', None) is not RLActionDurableCheckpointManager:
++        raise TypeError('DCP recipe requires RLActionDurableCheckpointManager')
++    if checkpoint_config.async_mode != 'disabled' or checkpoint_config.interval != 1:
++        raise ValueError('K=1 recipe requires synchronous checkpoint after every update')
++    if not checkpoint_config.enable_first_step_checkpoint or checkpoint_config.last_save_model_only:
++        raise ValueError('full RL baseline and final checkpoint are mandatory')
++    if source_identity != attestation.sha256:
++        raise ValueError('window source identity must be derived from the complete source attestation')
++    if dataloader_config.builder_attestation_sha256 != attestation.sha256:
++        raise ValueError('loader source-attestation digest differs from the actual builder attestation')
++    if dataloader_config.dcp_checkpoint_contract_sha256 != dcp_checkpoint_contract_sha256:
++        raise ValueError('loader DCP contract differs from the configured journal contract')
++    if checkpoint_config.builder_attestation_sha256 != attestation.sha256:
++        raise ValueError('checkpoint manager source-attestation digest differs from the builder')
++    if checkpoint_config.dcp_checkpoint_contract_sha256 != dcp_checkpoint_contract_sha256:
++        raise ValueError('checkpoint manager DCP contract differs from the configured journal contract')
++    if dataloader_config.window_source_identity != source_identity:
++        raise ValueError('loader and trainer source identities differ')
++    if _file_sha(model_config_path) != attestation.model_config_sha256:
++        raise ValueError('model config file changed after source attestation')
++    actor_path = inspect.getsourcefile(RLTitanActor)
++    if actor_path is None or _file_sha(actor_path) != attestation.actor_source_sha256:
++        raise ValueError('actual RLTitanActor source changed after source attestation')
++    if _file_sha(tokenizer_path) != attestation.tokenizer_sha256:
++        raise ValueError('tokenizer changed after source attestation')
++    model_spec: ModelSpec = model_registry(preset, model_config_path)
++    if model_spec.model._owner is not RLTitanActor:
++        raise TypeError('RL model registry did not resolve the production RLTitanActor owner')
++    values.update(
++        model_spec=model_spec,
++        tokenizer=defaults.tokenizer,
++        dataloader=dataloader_config,
++        optimizer=optimizer_config,
++        lr_scheduler=lr_scheduler_config,
++        training=replace(training_config, disable_cuda_graphs=True),
++        parallelism=parallelism_config,
++        checkpoint=checkpoint_config,
++        loss=CrossEntropyLoss.Config(),
++        validator=replace(defaults.validator, enable=False),
++        hf_assets_path=str(Path(tokenizer_path).parent),
++    )
++    objective = action_objective or ActionObjectiveConfig()
++    expected_rl_identity = hashlib.sha256(json.dumps({
++        'schema':'yuformer-rl-run-identity-v1',
++        'source_attestation_sha256':attestation.sha256,
++        'model_config_sha256':attestation.model_config_sha256,
++        'objective':asdict(objective),
++    }, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
++    if rl_identity != expected_rl_identity:
++        raise ValueError('rl_identity must be derived from source attestation, model config, and objective')
++    return RLActionTrainer.Config(**values, rl_identity=rl_identity,
++        window_source_identity=source_identity, action_objective=objective)
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/tiny_cpu_dcp_installer.py b/rl/backends/torchtitan/yuformer_rl_ext/tiny_cpu_dcp_installer.py
+new file mode 100644
+index 0000000..382ed81
+--- /dev/null
++++ b/rl/backends/torchtitan/yuformer_rl_ext/tiny_cpu_dcp_installer.py
+@@ -0,0 +1,86 @@
++"""Real native-DCP installer for bounded tiny CPU qualification only.
++
++This deliberately does not qualify the service/RPC or large-model sharded
++worker path. It reads a DCP generation into separate in-process worker model
++objects and computes a local tiny-model digest before issuing structured ACKs.
++"""
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++
++import torch
++import torch.distributed.checkpoint as dcp
++
++from yuformer_rl.durable_rollouts import canonical
++
++
++class TinyCPUQualificationDCPInstaller:
++    scope = 'TINY_CPU_QUALIFICATION_ONLY_NOT_1_52B_TRANSPORT'
++
++    def __init__(self, *, journal, worker_models: dict, max_parameter_bytes: int = 64 << 20):
++        if not isinstance(worker_models, dict) or not worker_models or len(worker_models) > 16:
++            raise ValueError('tiny CPU DCP installer requires a bounded named worker-model mapping')
++        if type(max_parameter_bytes) is not int or not 1 <= max_parameter_bytes <= 64 << 20:
++            raise ValueError('tiny CPU model byte cap must be explicit and at most 64 MiB')
++        self.journal = journal
++        self.worker_models = dict(worker_models)
++        self.max_parameter_bytes = max_parameter_bytes
++        self._validate_models()
++
++    def _validate_models(self):
++        if set(self.worker_models) != set(self.journal.config['workers']):
++            raise ValueError('CPU fixture worker models must match the journal roster exactly')
++        for name, model in self.worker_models.items():
++            if not isinstance(name, str) or not hasattr(model, 'state_dict'):
++                raise TypeError('worker model entry is malformed')
++            if any(p.device.type != 'cpu' for p in model.parameters()):
++                raise ValueError('tiny CPU qualification installer refuses non-CPU worker parameters')
++            size = sum(p.numel() * p.element_size() for p in model.parameters())
++            if size > self.max_parameter_bytes:
++                raise ValueError('model exceeds the explicit tiny CPU installer byte cap')
++
++    @staticmethod
++    def _local_digest(model) -> str:
++        state = model.state_dict()
++        h = hashlib.sha256()
++        for name in sorted(state):
++            value = state[name]
++            if not isinstance(value, torch.Tensor) or value.device.type != 'cpu':
++                raise ValueError('tiny CPU worker state contains non-CPU/non-tensor entry')
++            tensor = value.detach().contiguous()
++            h.update(canonical({'name': name, 'dtype': str(tensor.dtype), 'shape': list(tensor.shape)}))
++            h.update(tensor.view(torch.uint8).numpy().tobytes())
++        return h.hexdigest()
++
++    def __call__(self, *, transaction_id, generation_path, manifest,
++            checkpoint_manifest_sha256):
++        if not isinstance(manifest, dict) or manifest.get('manifest_sha256') != checkpoint_manifest_sha256:
++            raise ValueError('installer requires the verified DCP manifest and its exact digest')
++        path = Path(generation_path)
++        if path.is_symlink() or not (path / '.metadata').is_file():
++            raise ValueError('native DCP generation is not a regular completed checkpoint')
++        acks = {}
++        head = self.journal.sampler_policy_head()
++        for worker, model in self.worker_models.items():
++            # Actual PyTorch DCP reader mutates only the independent tiny worker
++            # model's tensors. No actor state_dict is passed through JSON or copied
++            # as a checkpoint transport payload.
++            # The coordinator invokes this local in-process qualification
++            # installer on rank zero only. The training WORLD must not be
++            # entered here while its peer ranks wait for the manager's ACK
++            # broadcast. This mode is limited to regular tiny CPU tensors;
++            # distributed production shard loading needs its own worker group.
++            dcp.load(model.state_dict(), checkpoint_id=str(path), no_dist=True)
++            observed = self._local_digest(model)
++            binding = self.journal.worker_binding(worker)
++            acks[worker] = {
++                'worker_id': worker,
++                'worker_incarnation': binding['incarnation'],
++                'sync_epoch': binding['sync_epoch'],
++                'policy_head_sha256': head['policy_head_sha256'],
++                'checkpoint_manifest_sha256': checkpoint_manifest_sha256,
++                'observed_weight_sha256': observed,
++                'sampler_contract_sha256': head['sampler_contract_sha256'],
++            }
++        return acks
+diff --git a/rl/backends/torchtitan/yuformer_rl_ext/trainer.py b/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
+index ea74f2d..bcca246 100644
+--- a/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/trainer.py
+@@ -70,6 +70,8 @@ class ActionWindowDataLoader(Protocol):
+ 
+     def abort_prepared_window(self, dispatch_window_id: str, *, reason: str) -> None: ...
+ 
++    def mark_window_step_started(self, dispatch_window_id: str, *, update_index: int) -> None: ...
++
+     def mark_window_step_executed(self, dispatch_window_id: str, *, update_index: int) -> None: ...
+ 
+ 
+@@ -114,6 +116,7 @@ class RLActionTrainer(Trainer):
+                 or not isinstance(self.dataloader, ActionWindowDataLoader)
+                 or not callable(getattr(self.dataloader, 'prepare_window_before_step', None))
+                 or not callable(getattr(self.dataloader, 'abort_prepared_window', None))
++                or not callable(getattr(self.dataloader, 'mark_window_step_started', None))
+                 or not callable(getattr(self.dataloader, 'mark_window_step_executed', None))):
+             raise TypeError("RLActionTrainer requires a stateful ActionWindowDataLoader")
+         # The factory owns optimizer/scheduler/reduction derivation. Avoid
+@@ -240,6 +243,30 @@ class RLActionTrainer(Trainer):
+             raise RLWindowContractError(
+                 'pre-step action mask/advantages invalid or globally zero-target; TT step was not advanced'
+             )
++        # Record the exact pre-optimizer intent before TT increments the step
++        # and before any optimizer mutation. Rank zero owns the SQLite commit;
++        # all ranks fence on its result before returning True to the TT loop.
++        intent_error = None
++        try:
++            self.dataloader.mark_window_step_started(
++                window.dispatch_window_id, update_index=window.update_index
++            )
++        except Exception as exc:
++            intent_error = exc
++        intent_vote = torch.tensor(int(intent_error is None), dtype=torch.int32, device=self.device)
++        if dist.is_available() and dist.is_initialized():
++            dist.all_reduce(intent_vote, op=dist.ReduceOp.MIN)
++        if not bool(intent_vote.item()):
++            self._rl_terminal = True
++            try:
++                self.dataloader.abort_prepared_window(
++                    window.dispatch_window_id, reason='pre_optimizer_intent_failed'
++                )
++            except Exception:
++                pass
++            raise RLWindowContractError(
++                'pre-optimizer durable transaction intent failed; no optimizer step was admitted'
++            ) from intent_error
+         self._rl_prefetched_fetched = fetched
+         return True
+ 
+diff --git a/rl/src/yuformer_rl/durable_rollouts.py b/rl/src/yuformer_rl/durable_rollouts.py
+index 6067a96..0de5a53 100644
+--- a/rl/src/yuformer_rl/durable_rollouts.py
++++ b/rl/src/yuformer_rl/durable_rollouts.py
+@@ -126,7 +126,8 @@ class RolloutJournal:
+             base_version, base_weight_sha256, limits=Limits(), coordinator=False,
+             sampler_contract_sha256=None, model_config_sha256=None,
+             trainer_incarnation=None, reward_contract_sha256=None,
+-            dispatch_contract_sha256=None, dispatch_limits=DispatchLimits()):
++            dispatch_contract_sha256=None, dispatch_limits=DispatchLimits(),
++            dcp_checkpoint_contract_sha256=None, window_source_identity=None):
+         self.directory = Path(directory)
+         self.owner = coordinator
+         self.db, self.owner_file = None, None
+@@ -148,7 +149,12 @@ class RolloutJournal:
+             from .objectives import GROUPED_ADVANTAGES_FILTER_CONTRACT
+             if dispatch_contract_sha256 != digest(GROUPED_ADVANTAGES_FILTER_CONTRACT):
+                 raise ValueError('dispatch contract must equal the source-defined grouped-advantage filter contract')
+-        self.schema_version = (3 if dispatch_contract_sha256 is not None else
++        if dcp_checkpoint_contract_sha256 is not None and (dispatch_contract_sha256 is None or window_source_identity is None):
++            raise ValueError('DCP bridge requires fresh dispatch and window-source identities')
++        if dcp_checkpoint_contract_sha256 is not None and (len(workers) > 16 or dispatch_limits.max_windows_total > 10000):
++            raise ValueError('schema-v4 DCP history has explicit worker/window memory bounds (16 workers, 10k windows)')
++        self.schema_version = (4 if dcp_checkpoint_contract_sha256 is not None else
++            3 if dispatch_contract_sha256 is not None else
+             2 if all(value is not None for value in sampler_values) else 1)
+         self.dispatch_limits = dispatch_limits
+         if (dispatch_limits.groups_per_window * limits.group_size > dispatch_limits.max_action_tokens_per_window
+@@ -165,11 +171,14 @@ class RolloutJournal:
+                 'reward_contract_sha256': identity(reward_contract_sha256),
+                 'trainer_incarnation': self._bounded_identity(trainer_incarnation, 'trainer incarnation'),
+             })
+-        if self.schema_version == 3:
++        if self.schema_version >= 3:
+             self.config.update({
+                 'dispatch_contract_sha256': identity(dispatch_contract_sha256),
+                 'dispatch_limits': asdict(dispatch_limits),
+             })
++        if self.schema_version == 4:
++            self.config['dcp_checkpoint_contract_sha256'] = identity(dcp_checkpoint_contract_sha256)
++            self.config['window_source_identity'] = identity(window_source_identity)
+         self.storage = require_local_storage(self.directory)
+         if self.directory.is_symlink():
+             raise ValueError('journal directory must not be a symlink')
+@@ -215,7 +224,7 @@ class RolloutJournal:
+                             raise ValueError('incomplete v2 journal schema; use a fresh journal directory') from exc
+                         if not columns.issubset(actual):
+                             raise ValueError('incomplete v2 journal schema; in-place schema repair is disabled')
+-                if self.schema_version == 3:
++                if self.schema_version >= 3:
+                     required_dispatch = {
+                         'dispatch_windows': {'window_id','update_index','journal_epoch','policy_head_sha',
+                             'filter_contract_sha','state','required_groups','accepted_tasks','scored_groups',
+@@ -255,7 +264,7 @@ class RolloutJournal:
+                         policy_head_sha TEXT,version INTEGER,weights TEXT,sampler_contract_sha TEXT,
+                         acknowledged_epoch INTEGER);
+                     ''')
+-                if self.schema_version == 3:
++                if self.schema_version >= 3:
+                     self.db.executescript('''CREATE TABLE IF NOT EXISTS dispatch_windows(
+                         window_id TEXT PRIMARY KEY,update_index INTEGER NOT NULL,
+                         journal_epoch INTEGER NOT NULL,policy_head_sha TEXT NOT NULL,
+@@ -279,6 +288,22 @@ class RolloutJournal:
+                         CREATE INDEX IF NOT EXISTS dispatch_group_window ON dispatch_groups(window_id,disposition);
+                     ''')
+                     self.db.execute('CREATE INDEX IF NOT EXISTS dispatch_window_update ON dispatch_windows(update_index,state)')
++                if self.schema_version == 4:
++                    self.db.executescript('''CREATE TABLE IF NOT EXISTS dcp_transactions(
++                        transaction_id TEXT PRIMARY KEY,window_id TEXT UNIQUE,update_index INTEGER NOT NULL,
++                        journal_epoch INTEGER NOT NULL,predecessor_generation TEXT,predecessor_manifest_sha TEXT,
++                        expected_post_step INTEGER NOT NULL,generation_id TEXT UNIQUE,source_state TEXT,
++                        actor_weight_sha TEXT,manifest_sha TEXT,marker_sha TEXT,state TEXT NOT NULL);
++                        CREATE TABLE IF NOT EXISTS dcp_install_acks(
++                        transaction_id TEXT NOT NULL,worker TEXT NOT NULL,incarnation TEXT NOT NULL,
++                        sync_epoch INTEGER NOT NULL,policy_head_sha TEXT NOT NULL,checkpoint_manifest_sha TEXT NOT NULL,
++                        observed_weight_sha TEXT NOT NULL,sampler_contract_sha TEXT NOT NULL,
++                        PRIMARY KEY(transaction_id,worker));
++                        CREATE TABLE IF NOT EXISTS dcp_generation_history(
++                        generation_id TEXT PRIMARY KEY,transaction_id TEXT NOT NULL UNIQUE,step INTEGER NOT NULL,
++                        predecessor_generation TEXT,manifest_sha TEXT NOT NULL,marker_sha TEXT NOT NULL,
++                        actor_weight_sha TEXT NOT NULL,state TEXT NOT NULL);
++                    ''')
+             with self.transaction():
+                 rows = dict(self.db.execute('SELECT key,value FROM meta'))
+                 if not rows:
+@@ -292,7 +317,7 @@ class RolloutJournal:
+                     self.setmeta('submitted', 0)
+                     if self.schema_version >= 2:
+                         self.setmeta('policy_head_sha256', None)
+-                    if self.schema_version == 3:
++                    if self.schema_version >= 3:
+                         self.setmeta('dispatch_next_update', 0)
+                         self.setmeta('dispatch_scored_total', 0)
+                         self.setmeta('dispatch_replacements_total', 0)
+@@ -303,9 +328,14 @@ class RolloutJournal:
+                         self.setmeta('dispatch_windows_total', 0)
+                         self.setmeta('dispatch_events_used', 0)
+                         self.setmeta('dispatch_events_reserved', 0)
++                    if self.schema_version == 4:
++                        self.setmeta('dcp_bridge_state', 'EMPTY')
++                        self.setmeta('dcp_durable_generation_id', None)
++                        self.setmeta('dcp_durable_manifest_sha256', None)
++                        self.setmeta('dcp_durable_step', 0)
+                 elif self.meta('config') != self.config:
+                     raise ValueError('journal run/model/reward/prompt/sampling contract mismatch')
+-                elif self.schema_version == 3:
++                elif self.schema_version >= 3:
+                     required_meta = {
+                         'dispatch_next_update', 'dispatch_scored_total',
+                         'dispatch_replacements_total', 'dispatch_action_tokens_total',
+@@ -315,6 +345,23 @@ class RolloutJournal:
+                     }
+                     if not required_meta.issubset(rows):
+                         raise ValueError('incomplete v3 dispatch metadata; use a fresh journal directory')
++                    if self.schema_version == 4 and not {'dcp_bridge_state','dcp_durable_generation_id',
++                            'dcp_durable_manifest_sha256','dcp_durable_step'}.issubset(rows):
++                        raise ValueError('incomplete v4 DCP metadata; use a fresh journal directory')
++                    if self.schema_version == 4:
++                        required_dcp = {
++                            'dcp_transactions': {'transaction_id','window_id','update_index','journal_epoch',
++                                'predecessor_generation','predecessor_manifest_sha','expected_post_step',
++                                'generation_id','source_state','actor_weight_sha','manifest_sha','marker_sha','state'},
++                            'dcp_install_acks': {'transaction_id','worker','incarnation','sync_epoch',
++                                'policy_head_sha','checkpoint_manifest_sha','observed_weight_sha','sampler_contract_sha'},
++                            'dcp_generation_history': {'generation_id','transaction_id','step','predecessor_generation',
++                                'manifest_sha','marker_sha','actor_weight_sha','state'},
++                        }
++                        for table, columns in required_dcp.items():
++                            actual = {row['name'] for row in self.db.execute(f'PRAGMA table_info({table})')}
++                            if not columns.issubset(actual):
++                                raise ValueError('incomplete v4 DCP transaction schema; use a fresh journal directory')
+                 if coordinator:
+                     self.setmeta('epoch', self.meta('epoch')+1)
+                     self.setmeta('ack_epoch', -1)
+@@ -327,16 +374,26 @@ class RolloutJournal:
+                             "payload_sha=NULL,payload_bytes=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
+                             "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='JOURNAL_EPOCH_RECOVERY' "
+                             "WHERE state IN ('QUEUED','READY')")
+-                        if self.schema_version == 3:
++                        if self.schema_version >= 3:
++                            preserved = " AND state!='STEP_EXECUTED_PENDING_DURABLE'" if self.schema_version == 4 else ""
+                             self.db.execute("UPDATE dispatch_windows SET state='ABORTED_RECOVERY',"
+                                 "reason='OWNER_RECOVERY',event_tickets=0 WHERE state IN "
+-                                "('OPEN','READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE')")
+-                            self.db.execute("UPDATE tasks SET state='DISCARDED',lease=NULL,deadline=NULL,payload=NULL,"
+-                                "payload_sha=NULL,payload_bytes=NULL,reason='DISPATCH_WINDOW_RECOVERY' "
+-                                "WHERE state='WINDOW_RESERVED'")
+-                            self.db.execute("UPDATE dispatch_groups SET disposition='WINDOW_ABORTED' "
+-                                "WHERE disposition='WINDOW_RESERVED'")
++                                "('OPEN','READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE')" + preserved)
++                            if self.schema_version < 4:
++                                self.db.execute("UPDATE tasks SET state='DISCARDED',lease=NULL,deadline=NULL,payload=NULL,"
++                                    "payload_sha=NULL,payload_bytes=NULL,reason='DISPATCH_WINDOW_RECOVERY' "
++                                    "WHERE state='WINDOW_RESERVED'")
++                                self.db.execute("UPDATE dispatch_groups SET disposition='WINDOW_ABORTED' "
++                                    "WHERE disposition='WINDOW_RESERVED'")
+                             self.setmeta('dispatch_events_reserved', 0)
++                            if self.schema_version == 4:
++                                active = self.meta('dcp_durable_generation_id') is not None
++                                if active:
++                                    # The durable transaction/history are immutable
++                                    # facts. Recovery only fences worker installs;
++                                    # it does not rewrite the committed head's past.
++                                    self.db.execute('DELETE FROM dcp_install_acks')
++                                self.setmeta('dcp_bridge_state', 'RECOVERING' if active else 'EMPTY')
+                         self.db.execute('UPDATE worker_bindings SET policy_head_sha=NULL,version=NULL,weights=NULL,'
+                             'sampler_contract_sha=NULL,acknowledged_epoch=NULL')
+                         self.setmeta('policy_head_sha256', None)
+@@ -374,6 +431,8 @@ class RolloutJournal:
+ 
+     def ready(self):
+         self.check_coordinator_alive()
++        if self.schema_version == 4 and self.meta('dcp_bridge_state') != 'ACTIVE':
++            raise ValueError('schema-v4 DCP head is not installed/ACKed; admission is fenced')
+         if self.meta('ack_epoch') != self.meta('epoch'):
+             raise ValueError('all workers must ACK restored exact weights before work')
+         if self.schema_version >= 2:
+@@ -389,7 +448,7 @@ class RolloutJournal:
+             raise ValueError('prepared optimizer transaction must be resolved from checkpoint')
+ 
+     def _require_rollout_admission_open(self):
+-        if self.schema_version == 3 and self.db.execute(
++        if self.schema_version >= 3 and self.db.execute(
+                 "SELECT 1 FROM dispatch_windows WHERE state IN "
+                 "('READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE') LIMIT 1").fetchone():
+             raise ValueError('rollout admission fenced until durable-head commit and worker ACK')
+@@ -534,7 +593,7 @@ class RolloutJournal:
+                 or type(seed) is not int or not 0 <= seed < 2**63
+                 or type(cap) is not int or not 1 <= cap <= self.limits.max_response_tokens):
+             raise ValueError('invalid immutable generation request')
+-        if self.schema_version == 3:
++        if self.schema_version >= 3:
+             identity(source_cursor_sha256)
+             if dispatch_window_id is not None:
+                 identity(dispatch_window_id)
+@@ -564,7 +623,7 @@ class RolloutJournal:
+                     'reward_contract_sha256': self.config['reward_contract_sha256'],
+                     'trainer_incarnation': self.config['trainer_incarnation'],
+                 })
+-            if self.schema_version == 3:
++            if self.schema_version >= 3:
+                 spec['dispatch_contract_sha256'] = self.config['dispatch_contract_sha256']
+                 spec['source_cursor_sha256'] = source_cursor_sha256
+                 if dispatch_window_id is not None:
+@@ -575,7 +634,7 @@ class RolloutJournal:
+                     raise ValueError('task ID reused with another immutable request')
+                 return False
+             refill_count = None
+-            if self.schema_version == 3:
++            if self.schema_version >= 3:
+                 if self.db.execute('SELECT 1 FROM dispatch_task_inputs WHERE sampling_seed=? OR source_cursor_sha=?',
+                         (seed, source_cursor_sha256)).fetchone():
+                     raise ValueError('dispatch task must use a new run-wide seed and source cursor')
+@@ -609,7 +668,7 @@ class RolloutJournal:
+             self.db.execute("INSERT INTO tasks(id,spec,state,version,weights,reserved_tokens,reserved_bytes,attempts) "
+                 "VALUES(?,?,'QUEUED',?,?,?,?,0)", (task_id, canonical(spec).decode(), spec['policy_version'],
+                     spec['weight_sha256'], tokens, reserved))
+-            if self.schema_version == 3:
++            if self.schema_version >= 3:
+                 self.db.execute('INSERT INTO dispatch_task_inputs VALUES(?,?,?)',
+                     (task_id, seed, source_cursor_sha256))
+                 if dispatch_window_id is not None:
+@@ -664,7 +723,7 @@ class RolloutJournal:
+                     or spec.get('sampler_contract_sha256')!=self.config['sampler_contract_sha256']
+                     or spec.get('reward_contract_sha256')!=self.config['reward_contract_sha256']):
+                 raise StaleLease('queued sampler task is bound to a stale epoch/head/contract; enqueue a new immutable task')
+-            if (self.schema_version == 3
++            if (self.schema_version >= 3
+                     and spec.get('dispatch_contract_sha256') != self.config['dispatch_contract_sha256']):
+                 raise StaleLease('queued task filter contract differs; enqueue a new immutable task')
+             token = uuid.uuid4().hex
+@@ -790,10 +849,10 @@ class RolloutJournal:
+                 or spec['sampler_contract_sha256'] != self.config['sampler_contract_sha256']
+                 or spec['reward_contract_sha256'] != self.config['reward_contract_sha256']):
+             raise ValueError('sampler task contract is inconsistent')
+-        if (self.schema_version == 3
++        if (self.schema_version >= 3
+                 and spec.get('dispatch_contract_sha256') != self.config['dispatch_contract_sha256']):
+             raise ValueError('dispatch filter contract differs from immutable task')
+-        if self.schema_version == 3:
++        if self.schema_version >= 3:
+             source = self.db.execute('SELECT sampling_seed,source_cursor_sha FROM dispatch_task_inputs WHERE task_id=?',
+                 (spec['task_id'],)).fetchone()
+             if (source is None or source['sampling_seed'] != spec['seed']
+@@ -914,7 +973,7 @@ class RolloutJournal:
+                 'delivery_provenance_sha,payload_sha '
+                 'FROM tasks WHERE id=?', (task_id,)).fetchone()
+             allowed = {'READY'}
+-            if self.schema_version == 3:
++            if self.schema_version >= 3:
+                 allowed.update({'WINDOW_RESERVED', 'FILTERED_LOW_SPREAD', 'NUMERIC_INVALID',
+                     'DISPATCH_ABORTED', 'DISCARDED'})
+             if row is None or row['state'] not in allowed or row['delivery_provenance_sha'] is None:
+@@ -965,10 +1024,521 @@ class RolloutJournal:
+                 "payload_bytes=NULL,reason='DISPATCH_TERMINAL_FENCE' WHERE state IN ('QUEUED','LEASED','READY') "
+                 "AND version=?", (self.meta('version'),))
+ 
++    def dcp_bridge_state(self):
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        return {
++            'state': self.meta('dcp_bridge_state'),
++            'generation_id': self.meta('dcp_durable_generation_id'),
++            'manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
++            'step': self.meta('dcp_durable_step'),
++            'dispatch_next_update': self.meta('dispatch_next_update'),
++            'journal_epoch': self.meta('epoch'),
++        }
++
++    def dcp_checkpoint_transaction(self, transaction_id):
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        row = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++            (identity(transaction_id),)).fetchone()
++        return None if row is None else dict(row)
++
++    def make_pending_dcp_source_state(self, *, window_id, update_index, trainer_step, source_identity):
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        identity(window_id); identity(source_identity)
++        if (type(update_index) is not int or type(trainer_step) is not int
++                or trainer_step != update_index+1):
++            raise ValueError('pending checkpoint cursor and Trainer step must be adjacent')
++        manifest = self.dispatch_window_manifest(window_id)
++        if manifest['update_index'] != update_index:
++            raise ValueError('pending source window differs from the requested update')
++        transaction_id = digest({'bridge': self.config['dcp_checkpoint_contract_sha256'],
++            'run': self.config['run_sha256'], 'epoch': self.meta('epoch'),
++            'window': window_id, 'manifest': manifest['manifest_sha256']})
++        return {
++            'schema': 'journal-action-window-source-v2', 'kind': 'PENDING_DURABLE',
++            'window_source_identity': source_identity,
++            'journal_epoch': self.meta('epoch'),
++            'durable_generation_id': self.meta('dcp_durable_generation_id'),
++            'durable_manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
++            'committed_dispatch_cursor': update_index,
++            'checkpoint_resume_cursor': update_index+1,
++            'trainer_step': trainer_step,
++            'pending_update': {
++                'transaction_id': transaction_id, 'window_id': window_id,
++                'update_index': update_index, 'dispatch_manifest_sha256': manifest['manifest_sha256'],
++                'predecessor_generation_id': self.meta('dcp_durable_generation_id'),
++                'predecessor_manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
++                'source_cursor_digest': digest(manifest['task_payload_sha256']),
++            },
++        }
++
++    def dcp_source_state(self, *, trainer_step, generation_id=None):
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        if type(trainer_step) is not int or trainer_step < 0:
++            raise ValueError('invalid checkpoint Trainer step')
++        if generation_id is not None:
++            identity(generation_id)
++        tx = self.db.execute("SELECT * FROM dcp_transactions WHERE state IN "
++            "('BASELINE_SAVING','EXECUTING','STEP_EXECUTED_PENDING_DURABLE','DCP_SAVING','INSTALL_PENDING') "
++            "ORDER BY rowid DESC LIMIT 1").fetchone()
++        if tx is not None:
++            source_state = json.loads(tx['source_state']) if tx['source_state'] else None
++            if tx['state'] == 'EXECUTING':
++                raise ValueError('cannot checkpoint before optimizer execution has completed')
++            if not isinstance(source_state, dict):
++                raise ValueError('pending DCP transaction has no source cursor snapshot')
++            if generation_id is not None:
++                source_state = dict(source_state)
++                source_state['checkpoint_generation_id'] = generation_id
++                if source_state.get('trainer_step') != trainer_step:
++                    raise ValueError('pending source Trainer step differs from live Trainer')
++            return source_state
++        if self.meta('dcp_bridge_state') != 'ACTIVE':
++            raise ValueError('cannot save a full RL checkpoint without an active durable head')
++        cursor = self.meta('dispatch_next_update')
++        if trainer_step != cursor:
++            raise ValueError('idle checkpoint Trainer step differs from committed cursor')
++        return {
++            'schema': 'journal-action-window-source-v2', 'kind': 'BOUND_IDLE',
++            'window_source_identity': self.config.get('window_source_identity', ''),
++            'journal_epoch': self.meta('epoch'),
++            'durable_generation_id': self.meta('dcp_durable_generation_id'),
++            'durable_manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
++            'committed_dispatch_cursor': cursor,
++            'checkpoint_resume_cursor': cursor,
++            'trainer_step': trainer_step,
++            'pending_update': None,
++            'checkpoint_generation_id': generation_id,
++        }
++
++    def reconcile_dcp_source_state(self, source_state, *, trainer_step, verified_resume_context):
++        """Reject unverified/stale cursor pairings; manager owns the marker verification."""
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        if not isinstance(verified_resume_context, dict) or verified_resume_context.get('marker_verified') is not True:
++            raise ValueError('DCP source state cannot bind before manager verifies a complete marker')
++        if (not isinstance(source_state, dict)
++                or source_state.get('schema') != 'journal-action-window-source-v2'
++                or source_state.get('kind') not in ('BOUND_IDLE','PENDING_DURABLE')
++                or type(trainer_step) is not int
++                or source_state.get('trainer_step') != trainer_step
++                or source_state.get('checkpoint_resume_cursor') != trainer_step):
++            raise ValueError('checkpoint source step/resume cursor is malformed or inconsistent')
++        if (source_state.get('window_source_identity') != verified_resume_context.get('window_source_identity')
++                or source_state.get('checkpoint_generation_id') != verified_resume_context.get('generation_id')
++                or source_state.get('journal_epoch') != verified_resume_context.get('saved_journal_epoch')):
++            raise ValueError('checkpoint source identity/generation/epoch differs from verified DCP context')
++        if source_state['kind'] == 'BOUND_IDLE':
++            cursor_matches = (source_state.get('committed_dispatch_cursor') == self.meta('dispatch_next_update')
++                and trainer_step == self.meta('dispatch_next_update'))
++            generation_matches = (source_state.get('durable_generation_id')
++                == self.meta('dcp_durable_generation_id')
++                == verified_resume_context.get('generation_id'))
++            manifest_matches = (source_state.get('durable_manifest_sha256')
++                == self.meta('dcp_durable_manifest_sha256')
++                == verified_resume_context.get('manifest_sha256'))
++            # The step-zero checkpoint cannot contain its own final manifest
++            # digest without a self-reference. Permit exactly that bootstrap
++            # shape only when the verified generation is the complete baseline
++            # transaction and the journal head/marker independently agree.
++            baseline_source = (
++                trainer_step == 0
++                and source_state.get('committed_dispatch_cursor') == 0
++                and source_state.get('checkpoint_resume_cursor') == 0
++                and source_state.get('durable_manifest_sha256') is None
++                and source_state.get('pending_update') is None
++                and verified_resume_context.get('step') == 0
++                and verified_resume_context.get('manifest_sha256') == self.meta('dcp_durable_manifest_sha256')
++            )
++            baseline_tx = None
++            if baseline_source:
++                baseline_tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                    (identity(verified_resume_context.get('transaction_id')),)).fetchone()
++            baseline_matches = (baseline_tx is not None
++                and baseline_tx['window_id'] is None
++                and baseline_tx['update_index'] == -1
++                and baseline_tx['expected_post_step'] == 0
++                and baseline_tx['predecessor_generation'] is None
++                and baseline_tx['generation_id'] == verified_resume_context.get('generation_id')
++                and baseline_tx['manifest_sha'] == verified_resume_context.get('manifest_sha256')
++                and baseline_tx['state'] in ('ACTIVE', 'INSTALL_PENDING'))
++            if not (cursor_matches and generation_matches and (manifest_matches or baseline_matches)):
++                raise ValueError('bound-idle source state differs from journal durable head/cursor')
++            if self.meta('dcp_bridge_state') == 'ACTIVE':
++                return 'BOUND_IDLE'
++            if self.meta('dcp_bridge_state') == 'RECOVERING' and verified_resume_context.get('generation_id') == self.meta('dcp_durable_generation_id'):
++                return 'REINSTALL_ACTIVE_HEAD'
++            raise ValueError('bound-idle source state cannot reconcile with current DCP transaction state')
++        pending = source_state.get('pending_update')
++        if not isinstance(pending, dict) or set(pending) != {
++                'transaction_id','window_id','update_index','dispatch_manifest_sha256',
++                'predecessor_generation_id','predecessor_manifest_sha256','source_cursor_digest'}:
++            raise ValueError('pending update descriptor is malformed')
++        tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++            (identity(pending['transaction_id']),)).fetchone()
++        if (tx is None or tx['window_id'] != pending['window_id']
++                or tx['update_index'] != pending['update_index']
++                or tx['journal_epoch'] != source_state.get('journal_epoch')
++                or tx['expected_post_step'] != trainer_step
++                or tx['manifest_sha'] != verified_resume_context.get('manifest_sha256')
++                or tx['generation_id'] != verified_resume_context.get('generation_id')
++                or tx['predecessor_generation'] != pending['predecessor_generation_id']
++                or tx['predecessor_manifest_sha'] != pending['predecessor_manifest_sha256']
++                or tx['state'] not in ('INSTALL_PENDING','ACTIVE')):
++            raise ValueError('verified checkpoint has no matching durable transaction history')
++        window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?',
++            (pending['window_id'],)).fetchone()
++        if window is None or window['manifest_sha'] != pending['dispatch_manifest_sha256'] or window['update_index'] != pending['update_index']:
++            raise ValueError('pending source cursor/window manifest differs from durable journal inputs')
++        payload_sha = {}
++        for task_id in json.loads(window['accepted_tasks']):
++            row = self.db.execute('SELECT payload_sha FROM tasks WHERE id=?', (task_id,)).fetchone()
++            if row is None or not row['payload_sha']:
++                raise ValueError('pending source cursor payload identity is unavailable')
++            payload_sha[task_id] = row['payload_sha']
++        expected_manifest = digest({'window_id':window['window_id'],'update_index':window['update_index'],
++            'journal_epoch':window['journal_epoch'],'policy_head_sha256':window['policy_head_sha'],
++            'filter_contract_sha256':window['filter_contract_sha'],'task_payload_sha256':payload_sha})
++        if (expected_manifest != pending['dispatch_manifest_sha256']
++                or pending['source_cursor_digest'] != digest(payload_sha)):
++            raise ValueError('pending source cursor digest differs from durable task inputs')
++        if (self.meta('dispatch_next_update') not in (pending['update_index'], trainer_step)
++                or source_state.get('committed_dispatch_cursor') != pending['update_index']
++                or source_state.get('durable_generation_id') != tx['predecessor_generation']
++                or source_state.get('durable_manifest_sha256') != tx['predecessor_manifest_sha']):
++            raise ValueError('pending checkpoint before/resume cursor/predecessor differs from journal transaction')
++        return tx['state']
++
++    def begin_dcp_baseline(self, *, transaction_id, generation_id, source_state):
++        """Start first full RL step-0 DCP generation; no rollout is admissible yet."""
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        identity(transaction_id); identity(generation_id)
++        body = canonical(source_state).decode()
++        if len(body.encode()) > 65536 or source_state.get('kind') != 'BOUND_IDLE' or source_state.get('checkpoint_resume_cursor') != 0:
++            raise ValueError('step-0 baseline source state must be a bounded bound-idle cursor-0 record')
++        with self.transaction():
++            if self.meta('dcp_bridge_state') == 'ACTIVE':
++                prior = self.db.execute("SELECT * FROM dcp_transactions WHERE transaction_id=?",
++                    (transaction_id,)).fetchone()
++                if prior is not None and prior['state'] == 'ACTIVE' and prior['generation_id'] == generation_id:
++                    return dict(prior)
++                raise ValueError('step-0 baseline already committed; generation IDs cannot be reused')
++            if self.meta('dcp_bridge_state') not in ('EMPTY', 'RECOVERING') or self.meta('dispatch_next_update') != 0:
++                raise ValueError('baseline can only initialize an empty/restoring cursor-0 journal')
++            existing = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone()
++            if existing is not None:
++                if existing['generation_id'] != generation_id or existing['state'] not in ('BASELINE_SAVING',):
++                    raise ValueError('baseline transaction ID conflicts with existing journal history')
++                return dict(existing)
++            if self.meta('dispatch_events_used') + self.meta('dispatch_events_reserved') + 1 > self.dispatch_limits.max_dispatch_events:
++                raise ValueError('DCP baseline event capacity exhausted before mutation')
++            self.db.execute('INSERT INTO dcp_transactions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
++                (transaction_id, None, -1, self.meta('epoch'), None, None, 0, generation_id,
++                 body, None, None, None, 'BASELINE_SAVING'))
++            self.setmeta('dcp_bridge_state', 'BASELINE_SAVING')
++            self.setmeta('dispatch_events_used', self.meta('dispatch_events_used')+1)
++            self.event('RL_DCP_BASELINE_STARTED', {'transaction_id': transaction_id, 'generation_id': generation_id})
++            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone())
++
++    def begin_dcp_update_execution(self, *, window_id, update_index, transaction_id, source_state):
++        """Persist intent before the optimizer; recovery can distinguish executed work from a reservation."""
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        identity(window_id); identity(transaction_id)
++        body = canonical(source_state).decode()
++        if len(body.encode()) > 65536 or source_state.get('kind') != 'PENDING_DURABLE':
++            raise ValueError('pre-optimizer intent requires a bounded pending source record')
++        with self.transaction():
++            self.ready()
++            window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?', (window_id,)).fetchone()
++            if (window is None or window['state'] != 'READY_WINDOW' or window['update_index'] != update_index
++                    or update_index != self.meta('dispatch_next_update')
++                    or source_state.get('checkpoint_resume_cursor') != update_index+1
++                    or source_state.get('pending_update', {}).get('window_id') != window_id
++                    or source_state.get('pending_update', {}).get('dispatch_manifest_sha256') != window['manifest_sha']):
++                raise ValueError('pre-optimizer intent differs from the sealed ready window/cursor')
++            predecessor = self.meta('dcp_durable_generation_id')
++            predecessor_manifest = self.meta('dcp_durable_manifest_sha256')
++            if not predecessor or not predecessor_manifest or self.meta('dcp_bridge_state') != 'ACTIVE':
++                raise ValueError('pre-optimizer update requires an active complete durable predecessor')
++            prior = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone()
++            if prior is not None:
++                if (prior['window_id'] == window_id and prior['update_index'] == update_index
++                        and prior['state'] == 'EXECUTING' and prior['source_state'] == body):
++                    return dict(prior)
++                raise ValueError('update transaction ID reused for another window or state')
++            active = self.db.execute("SELECT 1 FROM dcp_transactions WHERE state IN "
++                "('EXECUTING','STEP_EXECUTED_PENDING_DURABLE','DCP_SAVING','INSTALL_PENDING') LIMIT 1").fetchone()
++            if active:
++                raise ValueError('another DCP update transaction is unresolved')
++            self.db.execute('INSERT INTO dcp_transactions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
++                (transaction_id, window_id, update_index, self.meta('epoch'), predecessor,
++                 predecessor_manifest, update_index+1, None, body, None, None, None, 'EXECUTING'))
++            self._dispatch_record_event(window, 'RL_DCP_UPDATE_EXECUTING', {
++                'transaction_id': transaction_id, 'window_id': window_id,
++                'update_index': update_index, 'predecessor_generation': predecessor})
++            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone())
++
++    def mark_dcp_update_executed(self, *, window_id, update_index):
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        with self.transaction():
++            tx = self.db.execute("SELECT * FROM dcp_transactions WHERE window_id=? AND state='EXECUTING'",
++                (window_id,)).fetchone()
++            if tx is None or tx['update_index'] != update_index:
++                raise ValueError('post-optimizer execution lacks its pre-optimizer transaction intent')
++            self.db.execute("UPDATE dcp_transactions SET state='STEP_EXECUTED_PENDING_DURABLE' WHERE transaction_id=?",
++                (tx['transaction_id'],))
++            return tx['transaction_id']
++
++    def begin_dcp_checkpoint_write(self, *, transaction_id, generation_id, post_step, source_state, actor_weight_sha256):
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        identity(transaction_id); identity(generation_id); identity(actor_weight_sha256)
++        body = canonical(source_state).decode()
++        if len(body.encode()) > 65536 or type(post_step) is not int or post_step < 0:
++            raise ValueError('checkpoint transaction fields are malformed or oversized')
++        with self.transaction():
++            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone()
++            if tx is None:
++                raise ValueError('checkpoint write lacks a durable update intent')
++            if tx['state'] == 'DCP_SAVING':
++                if (tx['generation_id'] == generation_id and tx['expected_post_step'] == post_step
++                        and tx['source_state'] == body and tx['actor_weight_sha'] == actor_weight_sha256):
++                    return dict(tx)
++                raise ValueError('duplicate checkpoint write differs from the exact generation intent')
++            if tx['state'] not in ('EXECUTING', 'STEP_EXECUTED_PENDING_DURABLE', 'BASELINE_SAVING'):
++                raise ValueError('transaction is not eligible for DCP write')
++            if tx['expected_post_step'] != post_step:
++                raise ValueError('DCP trainer step differs from transaction intent')
++            exists = self.db.execute('SELECT 1 FROM dcp_generation_history WHERE generation_id=?',
++                (generation_id,)).fetchone()
++            if exists:
++                raise ValueError('DCP generation ID is immutable and cannot be reused')
++            self.db.execute("UPDATE dcp_transactions SET generation_id=?,source_state=?,actor_weight_sha=?,state='DCP_SAVING' "
++                "WHERE transaction_id=?", (generation_id, body, actor_weight_sha256, transaction_id))
++            self.setmeta('dcp_bridge_state', 'DCP_SAVING')
++            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone())
++
++    def commit_dcp_checkpoint_marker(self, *, transaction_id, manifest_sha256, marker_sha256, actor_weight_sha256):
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        identity(transaction_id); identity(manifest_sha256); identity(marker_sha256); identity(actor_weight_sha256)
++        with self.transaction():
++            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone()
++            if tx is None:
++                raise ValueError('unknown DCP transaction')
++            if tx['state'] == 'INSTALL_PENDING':
++                if tx['manifest_sha'] == manifest_sha256 and tx['marker_sha'] == marker_sha256:
++                    return dict(tx)
++                raise ValueError('conflicting DCP marker for already committed transaction')
++            if tx['state'] != 'DCP_SAVING' or tx['generation_id'] is None:
++                raise ValueError('DCP marker cannot commit before a started DCP write')
++            if tx['actor_weight_sha'] != actor_weight_sha256:
++                raise ValueError('marker actor digest differs from pending DCP intent')
++            if tx['window_id'] is not None:
++                window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?', (tx['window_id'],)).fetchone()
++                if (window is None or window['state'] != 'STEP_EXECUTED_PENDING_DURABLE'
++                        or window['manifest_sha'] is None or window['update_index'] != tx['update_index']):
++                    raise ValueError('DCP transaction no longer matches executed dispatch window')
++            self.db.execute("UPDATE dcp_transactions SET manifest_sha=?,marker_sha=?,state='INSTALL_PENDING' "
++                "WHERE transaction_id=?", (manifest_sha256, marker_sha256, transaction_id))
++            self.db.execute('INSERT INTO dcp_generation_history VALUES(?,?,?,?,?,?,?,?)',
++                (tx['generation_id'], transaction_id, tx['expected_post_step'],
++                 tx['predecessor_generation'], manifest_sha256, marker_sha256, actor_weight_sha256, 'INSTALL_PENDING'))
++            self.setmeta('dcp_durable_generation_id', tx['generation_id'])
++            self.setmeta('dcp_durable_manifest_sha256', manifest_sha256)
++            self.setmeta('dcp_durable_step', tx['expected_post_step'])
++            self.setmeta('version', tx['expected_post_step'])
++            self.setmeta('weights', actor_weight_sha256)
++            self.setmeta('policy_head_sha256', None)
++            self.setmeta('dcp_bridge_state', 'INSTALL_PENDING')
++            # Every new installation gets a strictly greater worker sync epoch.
++            for worker in self.config['workers']:
++                row = self.worker_binding(worker)
++                self.db.execute('UPDATE worker_bindings SET sync_epoch=?,policy_head_sha=NULL,version=NULL,weights=NULL,'
++                    'sampler_contract_sha=NULL,acknowledged_epoch=NULL WHERE worker=?',
++                    (row['sync_epoch']+1, worker))
++            self.setmeta('ack_epoch', -1)
++            self.db.execute('DELETE FROM dcp_install_acks WHERE transaction_id=?', (transaction_id,))
++            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone())
++
++    def acknowledge_dcp_install(self, transaction_id, acknowledgement):
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        required = {'worker_id','worker_incarnation','sync_epoch','policy_head_sha256',
++            'checkpoint_manifest_sha256','observed_weight_sha256','sampler_contract_sha256'}
++        if not isinstance(acknowledgement, dict) or set(acknowledgement) != required:
++            raise ValueError('manifest-bound sampler install ACK fields required')
++        for name in ('transaction_id','policy_head_sha256','checkpoint_manifest_sha256',
++                'observed_weight_sha256','sampler_contract_sha256'):
++            identity(transaction_id if name == 'transaction_id' else acknowledgement[name])
++        worker = acknowledgement['worker_id']
++        with self.transaction():
++            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone()
++            reinstall_active = (tx is not None and tx['state'] == 'ACTIVE'
++                and self.meta('dcp_bridge_state') == 'RECOVERING'
++                and tx['generation_id'] == self.meta('dcp_durable_generation_id'))
++            if tx is None or (tx['state'] != 'INSTALL_PENDING' and not reinstall_active):
++                raise ValueError('install ACK has no pending durable checkpoint transaction')
++            expected_head = self.sampler_policy_head()
++            binding = self.worker_binding(worker)
++            if (worker not in self.config['workers']
++                    or acknowledgement['worker_incarnation'] != binding['incarnation']
++                    or type(acknowledgement['sync_epoch']) is not int
++                    or acknowledgement['sync_epoch'] != binding['sync_epoch']
++                    or acknowledgement['policy_head_sha256'] != expected_head['policy_head_sha256']
++                    or acknowledgement['checkpoint_manifest_sha256'] != tx['manifest_sha']
++                    or acknowledgement['observed_weight_sha256'] != tx['actor_weight_sha']
++                    or acknowledgement['sampler_contract_sha256'] != self.config['sampler_contract_sha256']):
++                raise ValueError('install ACK is not bound to current worker incarnation/head/checkpoint')
++            prior = self.db.execute('SELECT * FROM dcp_install_acks WHERE transaction_id=? AND worker=?',
++                (transaction_id, worker)).fetchone()
++            values = (transaction_id, worker, binding['incarnation'], binding['sync_epoch'],
++                expected_head['policy_head_sha256'], tx['manifest_sha'], tx['actor_weight_sha'],
++                self.config['sampler_contract_sha256'])
++            if prior is not None:
++                if tuple(prior) != values:
++                    raise ValueError('duplicate worker ACK conflicts with prior manifest-bound ACK')
++                return dict(prior)
++            self.db.execute('INSERT INTO dcp_install_acks VALUES(?,?,?,?,?,?,?,?)', values)
++            self.db.execute('UPDATE worker_bindings SET policy_head_sha=?,version=?,weights=?,sampler_contract_sha=?,'
++                'acknowledged_epoch=? WHERE worker=?', (expected_head['policy_head_sha256'],
++                expected_head['policy_revision'], expected_head['actor_weight_sha256'],
++                expected_head['sampler_contract_sha256'], expected_head['journal_epoch'], worker))
++            return dict(self.db.execute('SELECT * FROM dcp_install_acks WHERE transaction_id=? AND worker=?',
++                (transaction_id, worker)).fetchone())
++
++    def activate_dcp_checkpoint(self, transaction_id):
++        self.coordinator()
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        identity(transaction_id)
++        with self.transaction():
++            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone()
++            if tx is None:
++                raise ValueError('unknown DCP transaction')
++            reinstall_active = (tx['state'] == 'ACTIVE'
++                and self.meta('dcp_bridge_state') == 'RECOVERING'
++                and tx['generation_id'] == self.meta('dcp_durable_generation_id'))
++            if tx['state'] == 'ACTIVE' and not reinstall_active:
++                return dict(tx)
++            if tx['state'] != 'INSTALL_PENDING' and not reinstall_active:
++                raise ValueError('DCP transaction is not awaiting worker installation')
++            count = self.db.execute('SELECT count(*) FROM dcp_install_acks WHERE transaction_id=?',
++                (transaction_id,)).fetchone()[0]
++            if count != len(self.config['workers']):
++                raise ValueError('cannot activate checkpoint before all manifest-bound worker ACKs')
++            if tx['window_id'] is not None:
++                window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?', (tx['window_id'],)).fetchone()
++                old_cursor = self.meta('dispatch_next_update')
++                if window is None or tx['expected_post_step'] != window['update_index']+1:
++                    raise ValueError('dispatch window is inconsistent with completed checkpoint')
++                if old_cursor == window['update_index'] and window['state'] == 'STEP_EXECUTED_PENDING_DURABLE':
++                    self.db.execute("UPDATE dispatch_windows SET state='DURABLE_COMMITTED',event_tickets=0 WHERE window_id=?",
++                        (tx['window_id'],))
++                    self.setmeta('dispatch_next_update', tx['expected_post_step'])
++                elif old_cursor == tx['expected_post_step'] and window['state'] == 'DURABLE_COMMITTED':
++                    pass  # Recovery after cursor activation; exact transaction makes this idempotent.
++                else:
++                    raise ValueError('dispatch cursor/window predecessor is inconsistent with completed checkpoint')
++            elif tx['expected_post_step'] != 0 or self.meta('dispatch_next_update') != 0:
++                raise ValueError('baseline activation must preserve cursor zero')
++            if not reinstall_active:
++                self.db.execute("UPDATE dcp_transactions SET state='ACTIVE' WHERE transaction_id=?", (transaction_id,))
++                self.db.execute("UPDATE dcp_generation_history SET state='ACTIVE' WHERE transaction_id=?", (transaction_id,))
++            self.setmeta('dcp_bridge_state', 'ACTIVE')
++            self.setmeta('policy_head_sha256', self.sampler_policy_head()['policy_head_sha256'])
++            self.setmeta('ack_epoch', self.meta('epoch'))
++            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone())
++
++    def recoverable_dcp_transactions(self):
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        rows = self.db.execute("SELECT * FROM dcp_transactions WHERE state IN "
++            "('DCP_SAVING','INSTALL_PENDING','ACTIVE','STEP_EXECUTED_PENDING_DURABLE','EXECUTING') ORDER BY rowid").fetchall()
++        return tuple(dict(row) for row in rows)
++
++    def abort_unmarked_dcp_transaction(self, transaction_id, *, reason_code):
++        self.coordinator()
++        if reason_code not in ('NO_COMPLETE_MARKER','PRE_OPTIMIZER_RECOVERY'):
++            raise ValueError('bounded DCP recovery reason required')
++        with self.transaction():
++            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (identity(transaction_id),)).fetchone()
++            if tx is None:
++                raise ValueError('unknown DCP recovery transaction')
++            if tx['state'] == 'ABORTED_RECOVERY':
++                return dict(tx)
++            if tx['state'] not in ('EXECUTING','STEP_EXECUTED_PENDING_DURABLE','DCP_SAVING'):
++                raise ValueError('committed/active DCP transaction cannot be aborted as unmarked')
++            if tx['predecessor_generation'] is None:
++                raise ValueError('no complete predecessor exists for DCP rollback')
++            self.db.execute("UPDATE dcp_transactions SET state='ABORTED_RECOVERY' WHERE transaction_id=?",
++                (transaction_id,))
++            if tx['window_id'] is not None:
++                self.db.execute("UPDATE dispatch_windows SET state='ABORTED_RECOVERY',reason=?,event_tickets=0 WHERE window_id=?",
++                    (reason_code, tx['window_id']))
++                self.db.execute("UPDATE tasks SET state='DISPATCH_ABORTED',payload=NULL,payload_bytes=NULL,reason=? "
++                    "WHERE id IN (SELECT task_id FROM dispatch_groups WHERE window_id=?) AND state='WINDOW_RESERVED'",
++                    (reason_code, tx['window_id']))
++                self.db.execute("UPDATE dispatch_groups SET disposition='WINDOW_ABORTED' WHERE window_id=? AND disposition='WINDOW_RESERVED'",
++                    (tx['window_id'],))
++                self.setmeta('dispatch_next_update', tx['update_index'])
++            self.setmeta('dcp_durable_generation_id', tx['predecessor_generation'])
++            self.setmeta('dcp_durable_manifest_sha256', tx['predecessor_manifest_sha'])
++            predecessor = self.db.execute('SELECT step,actor_weight_sha FROM dcp_generation_history WHERE generation_id=?',
++                (tx['predecessor_generation'],)).fetchone()
++            if predecessor is None:
++                raise ValueError('predecessor generation history is missing')
++            self.setmeta('dcp_durable_step', predecessor['step'])
++            self.setmeta('version', predecessor['step'])
++            self.setmeta('weights', predecessor['actor_weight_sha'])
++            self.setmeta('dcp_bridge_state', 'RECOVERING')
++            self.setmeta('policy_head_sha256', None)
++            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
++                (transaction_id,)).fetchone())
++
++    def active_dcp_resume_context(self):
++        if self.schema_version != 4:
++            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
++        state = self.meta('dcp_bridge_state')
++        generation = self.meta('dcp_durable_generation_id')
++        if not generation:
++            return None
++        row = self.db.execute('SELECT * FROM dcp_generation_history WHERE generation_id=?',
++            (generation,)).fetchone()
++        if row is None:
++            raise ValueError('journal durable head has no generation manifest history')
++        return {'state': state, 'generation_id': generation, 'manifest_sha256': row['manifest_sha'],
++            'marker_sha256': row['marker_sha'], 'step': row['step'], 'transaction_id': row['transaction_id'],
++            'dispatch_next_update': self.meta('dispatch_next_update'), 'journal_epoch': self.meta('epoch')}
++
+     def begin_dispatch_window(self, update_index, window_id, *, filter_contract_sha256):
+         """Open one bounded v3 window; repeated same-ID begin is idempotent."""
+         self.coordinator()
+-        if self.schema_version != 3:
++        if self.schema_version < 3:
+             raise ValueError('zero-variance dispatch requires fresh journal schema v3')
+         identity(window_id)
+         if type(update_index) is not int or update_index < 0:
+@@ -1028,7 +1598,7 @@ class RolloutJournal:
+     def classify_next_ready_group(self, window_id):
+         """Atomically classify the next READY task and reserve or terminally skip it."""
+         self.coordinator()
+-        if self.schema_version != 3:
++        if self.schema_version < 3:
+             raise ValueError('zero-variance dispatch requires fresh journal schema v3')
+         from .objectives import classify_reward_group
+         limit = self.dispatch_limits
+@@ -1160,7 +1730,7 @@ class RolloutJournal:
+     def dispatch_candidate_state(self, window_id):
+         """Bounded refill query for the source; no provider call is made in SQL."""
+         self.coordinator()
+-        if self.schema_version != 3:
++        if self.schema_version < 3:
+             raise ValueError('dispatch refill requires journal schema v3')
+         with self.transaction():
+             self.ready()
+@@ -1192,7 +1762,7 @@ class RolloutJournal:
+ 
+     def dispatch_window_manifest(self, window_id):
+         """Return only immutable IDs/hashes, for a small rank broadcast."""
+-        if self.schema_version != 3:
++        if self.schema_version < 3:
+             raise ValueError('zero-variance dispatch requires fresh journal schema v3')
+         self.check_coordinator_alive()
+         self.ready()
+@@ -1252,7 +1822,7 @@ class RolloutJournal:
+     def mark_dispatch_step_executed(self, window_id, *, update_index):
+         """Record optimizer execution before TT save; block until DCP-head commit."""
+         self.coordinator()
+-        if self.schema_version != 3:
++        if self.schema_version < 3:
+             raise ValueError('dispatch step tracking requires journal schema v3')
+         with self.transaction():
+             window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?',
+@@ -1264,6 +1834,13 @@ class RolloutJournal:
+                 'window_id': window_id, 'update_index': update_index,
+                 'manifest_sha256': window['manifest_sha'],
+             })
++            if self.schema_version == 4:
++                pending = self.db.execute("SELECT * FROM dcp_transactions WHERE window_id=? AND state='EXECUTING'",
++                    (window_id,)).fetchone()
++                if pending is None or pending['update_index'] != update_index:
++                    raise ValueError('optimizer execution lacks pre-optimizer durable transaction intent')
++                self.db.execute("UPDATE dcp_transactions SET state='STEP_EXECUTED_PENDING_DURABLE' WHERE transaction_id=?",
++                    (pending['transaction_id'],))
+             current = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?',
+                 (window_id,)).fetchone()
+             self.setmeta('dispatch_events_reserved', self.meta('dispatch_events_reserved')-current['event_tickets'])
+@@ -1273,7 +1850,7 @@ class RolloutJournal:
+     def abort_dispatch_window(self, window_id, *, reason):
+         """Abort a prepared window without requeueing or replaying its tasks."""
+         self.coordinator()
+-        if self.schema_version != 3:
++        if self.schema_version < 3:
+             raise ValueError('dispatch window abort requires journal schema v3')
+         if type(reason) is not str or not reason or len(reason.encode()) > 160:
+             raise ValueError('bounded abort reason required')
+diff --git a/rl/tests/test_rl_dcp_dispatch_bridge.py b/rl/tests/test_rl_dcp_dispatch_bridge.py
+new file mode 100644
+index 0000000..ff465b9
+--- /dev/null
++++ b/rl/tests/test_rl_dcp_dispatch_bridge.py
+@@ -0,0 +1,636 @@
++"""Unrun integration qualification for the isolated RL DCP bridge candidate.
++
++This uses a real RLActionTrainer instance allocated as a *method shell* with
++object.__new__, not the CUDA-oriented TorchTitan Trainer constructor. It calls
++actual RLActionTrainer.state_dict/load_state_dict for DCP state, but optimizer
++updates are tiny synthetic CPU AdamW steps and do not call RLActionTrainer.train_step,
++YuFormer forward, or NativeActionUpdateRuntime. It is only a journal/checkpointer
++and native DCP integration test.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import importlib
++import os
++from pathlib import Path
++import sys
++import time
++from types import SimpleNamespace
++
++import pytest
++
++_REPO = Path(__file__).resolve().parents[2]
++_CANDIDATE = _REPO
++_TT_SOURCE = Path(os.environ.get("TORCHTITAN_SOURCE", "/opt/torchtitan-v0.3.0")).resolve()
++if not (_REPO / "rl/src/yuformer_rl/durable_rollouts.py").is_file():
++    raise RuntimeError("YUFORMER_REPO_ROOT does not identify the project worktree")
++if not (_CANDIDATE / "rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_checkpoint.py").is_file():
++    raise RuntimeError("YUFORMER_RL_CANDIDATE_ROOT does not identify the candidate source overlay")
++if not (_TT_SOURCE / "torchtitan/trainer.py").is_file():
++    raise RuntimeError("TORCHTITAN_SOURCE does not identify the pinned TorchTitan source")
++sys.path[:0] = [
++    str(_CANDIDATE / "rl/backends/torchtitan"),
++    str(_CANDIDATE / "rl/src"),
++    str(_REPO / "pretrain/backends/torchtitan"),
++    str(_REPO / "model/src"),
++    str(_TT_SOURCE),
++]
++
++import torch
++import torch.distributed as dist
++import torch.multiprocessing as mp
++from torchtitan.components.optimizer import ParamGroupConfig
++from torchtitan.components.optimizer.lr_scheduler import LRSchedulersContainer
++
++from yuformer_rl.durable_rollouts import (
++    DispatchLimits,
++    Limits,
++    RolloutJournal,
++    digest,
++)
++from yuformer_rl.objectives import GROUPED_ADVANTAGES_FILTER_CONTRACT
++from yuformer_rl.policy_queue import Rollout
++from yuformer_rl_ext.journal_action_windows import JournalActionWindowDataLoader
++from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
++from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers
++from yuformer_rl_ext.rl_dcp_checkpoint import RLActionDurableCheckpointManager
++from yuformer_rl_ext.tiny_cpu_dcp_installer import TinyCPUQualificationDCPInstaller
++from yuformer_rl_ext.trainer import RLActionTrainer
++
++
++WORKER = "sampler-0"
++RUN_SHA = digest({"fixture": "rl-dcp-run", "schema": 4})
++CHECKPOINT_CONTRACT_SHA = digest({"fixture": "native-dcp-contract", "version": 1})
++DCP_CONTRACT_SHA = digest({"fixture": "rl-dcp-k1", "version": 1})
++SOURCE_SHA = digest({"fixture": "prompt-window-source", "version": 1})
++SAMPLER_SHA = digest({"fixture": "same-prompt-sampler", "version": 1})
++MODEL_CONFIG_SHA = digest({"fixture": "tiny-linear-model", "version": 1})
++REWARD_SHA = digest({"fixture": "bounded-synthetic-reward", "version": 1})
++TRAINER_INCARNATION = "tiny-trainer-incarnation"
++WORKER_INCARNATION = "tiny-sampler-incarnation"
++BASE_WEIGHT_SHA = digest({"fixture": "unused-before-step-zero-baseline"})
++PROMPT_TOKEN_SHA = digest({"fixture": "synthetic-prompt-tokens"})
++
++LIMITS = Limits(
++    group_size=2,
++    max_response_tokens=2,
++    vocab_size=64,
++    eos_token_id=0,
++    max_live_groups=4,
++    max_live_tokens=32,
++    max_live_payload_bytes=1 << 20,
++    max_blob_bytes=1 << 20,
++    max_total_tasks=32,
++    max_attempts=2,
++)
++def _digest_model(model: torch.nn.Module) -> str:
++    h = hashlib.sha256()
++    for name, value in sorted(model.state_dict().items()):
++        if not isinstance(value, torch.Tensor) or value.device.type != "cpu":
++            raise AssertionError("fixture actor state must be regular CPU tensors")
++        tensor = value.detach().contiguous()
++        from yuformer_rl.durable_rollouts import canonical
++        h.update(canonical({"name": name, "dtype": str(tensor.dtype), "shape": list(tensor.shape)}))
++        h.update(tensor.view(torch.uint8).numpy().tobytes())
++    return h.hexdigest()
++
++
++def _open_journal(directory: Path, *, dp_rank: int, groups_per_window: int = 1) -> RolloutJournal:
++    dispatch_limits = DispatchLimits(
++        groups_per_window=groups_per_window,
++        max_scored_per_window=groups_per_window,
++        max_replacements_per_window=0,
++        max_action_tokens_per_window=16,
++        max_scored_groups_total=4,
++        max_replacements_total=1,
++        max_action_tokens_total=64,
++        max_windows_total=4,
++        max_dispatch_events=128,
++    )
++    return RolloutJournal(
++        directory,
++        run_sha256=RUN_SHA,
++        checkpoint_contract_sha256=CHECKPOINT_CONTRACT_SHA,
++        workers=[WORKER],
++        base_version=0,
++        base_weight_sha256=BASE_WEIGHT_SHA,
++        limits=LIMITS,
++        coordinator=(dp_rank == 0),
++        sampler_contract_sha256=SAMPLER_SHA,
++        model_config_sha256=MODEL_CONFIG_SHA,
++        trainer_incarnation=TRAINER_INCARNATION,
++        reward_contract_sha256=REWARD_SHA,
++        dispatch_contract_sha256=digest(GROUPED_ADVANTAGES_FILTER_CONTRACT),
++        dispatch_limits=dispatch_limits,
++        dcp_checkpoint_contract_sha256=DCP_CONTRACT_SHA,
++        window_source_identity=SOURCE_SHA,
++    )
++
++
++class _LazyTinyInstaller:
++    """Actual installer callback; source journal is bound during manager.load."""
++
++    def __init__(self, loader, worker_models):
++        self.loader = loader
++        self.worker_models = worker_models
++        self.failure = None
++
++    def __call__(self, **kwargs):
++        if self.failure is not None:
++            failure, self.failure = self.failure, None
++            raise failure
++        installer = TinyCPUQualificationDCPInstaller(
++            journal=self.loader.journal,
++            worker_models=self.worker_models,
++            max_parameter_bytes=64 << 20,
++        )
++        return installer(**kwargs)
++
++
++def _make_batch() -> ActionMicrobatch:
++    actor_inputs = {
++        "input_ids": torch.tensor([[1, 2, 3]], dtype=torch.int64),
++        "next_token_ids": torch.tensor([[2, 3, 4]], dtype=torch.int64),
++        "response_mask": torch.tensor([[False, True, True]], dtype=torch.bool),
++        "attention_mask": torch.ones((1, 3), dtype=torch.bool),
++    }
++    return ActionMicrobatch(
++        actor_inputs=actor_inputs,
++        behavior_logp=torch.tensor([[0.0, -0.1, -0.2]], dtype=torch.float32),
++        advantages=torch.tensor([1.0], dtype=torch.float32),
++    )
++
++
++def _make_context(tmp_path: Path, *, rank: int = 0, workers=None, resume_open_gate=None):
++    if workers is not None and workers != [WORKER]:
++        raise ValueError("this initial fixture is intentionally one sampler worker")
++    torch.manual_seed(1729)
++    model = torch.nn.Linear(4, 4, bias=True, device="cpu", dtype=torch.float32)
++    optimizer = RLClockedGuardedOptimizers(
++        RLClockedGuardedOptimizers.Config(
++            implementation="for-loop",
++            param_groups=[ParamGroupConfig(
++                pattern=r".*",
++                optimizer_name="AdamW",
++                optimizer_kwargs={
++                    "lr": 0.01,
++                    "betas": (0.9, 0.95),
++                    "eps": 1e-8,
++                    "weight_decay": 0.0,
++                },
++            )],
++        ),
++        model_parts=[model],
++    )
++    scheduler = LRSchedulersContainer.Config(
++        warmup_steps=0, total_steps=4, decay_type="cosine", min_lr_factor=1.0,
++    ).build(optimizers=optimizer, training_steps=4)
++    parallelism = SimpleNamespace(
++        data_parallel_replicate_degree=1 if not dist.is_initialized() else 1,
++        data_parallel_shard_degree=1 if not dist.is_initialized() else dist.get_world_size(),
++        tensor_parallel_degree=1,
++        context_parallel_degree=1,
++        pipeline_parallel_degree=1,
++        expert_parallel_degree=1,
++    )
++    config = SimpleNamespace(
++        rl_identity=digest({"fixture": "rl-identity"}),
++        window_source_identity=SOURCE_SHA,
++        parallelism=parallelism,
++    )
++    # This is an actual RLActionTrainer method shell: its DCP state_dict and
++    # load_state_dict execute the production methods, but __init__/train_step do not.
++    trainer = object.__new__(RLActionTrainer)
++    trainer.config = config
++    trainer.step = 0
++    trainer.ntokens_seen = 0
++    trainer._rl_terminal = False
++    trainer._rl_action_tokens_seen_global = 0
++    trainer.model_parts = [model]
++    trainer.optimizers = optimizer
++    trainer.lr_schedulers = scheduler
++    trainer.device = torch.device("cpu")
++    trainer.gradient_accumulation_steps = 1
++
++    loader_holder = {}
++    dp_world = dist.get_world_size() if dist.is_initialized() else 1
++    dp_rank = dist.get_rank() if dist.is_initialized() else rank
++
++    def journal_factory(*, trainer, dp_rank, dp_world_size, **_kwargs):
++        if dp_world_size != dp_world:
++            raise ValueError("fixture dataloader world size changed")
++        if dp_rank == 0 and resume_open_gate is not None:
++            if not resume_open_gate.wait(timeout=5):
++                raise TimeoutError("non-owner did not reach resume-open race gate")
++            # In the former concurrent-open implementation, rank one would
++            # enter its worker factory while rank zero is held here, before the
++            # journal DB exists. The fixed implementation keeps rank one at
++            # the owner-success broadcast until this factory has completed.
++            time.sleep(0.2)
++        return _open_journal(tmp_path / "journal", dp_rank=dp_rank,
++            groups_per_window=dp_world_size)
++
++    def window_builder(**_kwargs):
++        return (_make_batch(),)
++
++    loader = JournalActionWindowDataLoader(
++        journal_factory=journal_factory,
++        window_builder=window_builder,
++        candidate_provider=lambda **_kwargs: None,
++        resume_context_factory=lambda *, trainer, dp_rank, dp_world_size: journal_factory(
++            trainer=trainer, dp_rank=dp_rank, dp_world_size=dp_world_size
++        ),
++        checkpoint_installer=None,
++        actor_weight_digest_factory=lambda *, trainer: _digest_model(trainer.model_parts[0]),
++        worker_incarnation_provider=lambda **_kwargs: {WORKER: WORKER_INCARNATION},
++        builder_attestation_sha256=digest({"fixture": "source-attestation"}),
++        dcp_checkpoint_contract_sha256=DCP_CONTRACT_SHA,
++        window_source_identity=SOURCE_SHA,
++        dp_rank=dp_rank,
++        dp_world_size=dp_world,
++        groups_per_window=dp_world,
++        gradient_accumulation_steps=1,
++        ready_timeout_seconds=2.0,
++        poll_interval_seconds=0.01,
++        tokenizer=None,
++        seq_len=3,
++        local_batch_size=1,
++    )
++    worker_model = torch.nn.Linear(4, 4, bias=True, device="cpu", dtype=torch.float32)
++    installer = _LazyTinyInstaller(loader, {WORKER: worker_model})
++    loader.checkpoint_installer = installer
++    loader_holder["loader"] = loader
++
++    manager_config = RLActionDurableCheckpointManager.Config(
++        enable=True,
++        folder="rl-dcp",
++        interval=1,
++        initial_load_path=None,
++        initial_load_model_only=True,
++        enable_first_step_checkpoint=True,
++        last_save_model_only=False,
++        keep_latest_k=0,
++        async_mode="disabled",
++        dcp_checkpoint_contract_sha256=DCP_CONTRACT_SHA,
++        builder_attestation_sha256=loader.builder_attestation_sha256,
++    )
++    manager = RLActionDurableCheckpointManager(
++        config=manager_config,
++        dataloader=loader,
++        model_parts=[model],
++        optimizers=optimizer,
++        lr_schedulers=scheduler,
++        states={"train_state": trainer},
++        sd_adapter=None,
++        base_folder=str(tmp_path / "checkpoints"),
++    )
++    return trainer, model, optimizer, scheduler, loader, manager, worker_model
++
++
++def _complete_one_group(loader, *, update_index: int, group_index: int = 0) -> None:
++    journal = loader.journal
++    assert journal is not None and journal.owner
++    seed = 1000 + 100 * update_index + group_index
++    task_id = digest({"run": RUN_SHA, "seed": seed})
++    cursor_sha = digest({"cursor": [update_index, group_index], "source": SOURCE_SHA})
++    journal.enqueue(
++        task_id,
++        prompt_id=f"synthetic-prompt-{update_index}-{group_index}",
++        prompt_token_sha256=PROMPT_TOKEN_SHA,
++        seed=seed,
++        max_new_tokens=2,
++        group_size=2,
++        source_cursor_sha256=cursor_sha,
++    )
++    binding = journal.worker_binding(WORKER)
++    head = journal.sampler_policy_head()
++    lease = journal.claim(
++        WORKER,
++        version=journal.meta("version"),
++        weights=journal.meta("weights"),
++        worker_incarnation=binding["incarnation"],
++        worker_sync_epoch=binding["sync_epoch"],
++        policy_head_sha256=head["policy_head_sha256"],
++        sampler_contract_sha256=SAMPLER_SHA,
++    )
++    assert lease is not None
++    spec = lease["spec"]
++    rollouts = [
++        Rollout(
++            prompt_id=spec["prompt_id"], rollout_id=f"{task_id}:0",
++            policy_version=spec["policy_version"], weight_sha256=spec["weight_sha256"],
++            response_ids=(0,), behavior_logprobs=(-0.1,), reward=0.0, terminated=True,
++        ),
++        Rollout(
++            prompt_id=spec["prompt_id"], rollout_id=f"{task_id}:1",
++            policy_version=spec["policy_version"], weight_sha256=spec["weight_sha256"],
++            response_ids=(4, 5), behavior_logprobs=(-0.2, -0.3), reward=1.0, terminated=False,
++        ),
++    ]
++    sampler_state = {
++        "schema_version": 2,
++        "task_id": spec["task_id"],
++        "prompt_token_sha256": spec["prompt_token_sha256"],
++        "sampling_seed": spec["seed"],
++        "group_size": spec["group_size"],
++        "max_new_tokens": spec["max_new_tokens"],
++        "journal_epoch": spec["journal_epoch"],
++        "policy_head_sha256": spec["policy_head_sha256"],
++        "policy_version": spec["policy_version"],
++        "weight_sha256": spec["weight_sha256"],
++        "sampler_contract_sha256": spec["sampler_contract_sha256"],
++        "model_config_sha256": spec["model_config_sha256"],
++        "reward_contract_sha256": spec["reward_contract_sha256"],
++        "trainer_incarnation": spec["trainer_incarnation"],
++        "member_action_counts": [1, 2],
++        "member_terminated": [True, False],
++        "member_truncated": [False, True],
++    }
++    assert journal.complete(lease, rollouts, sampler_state=sampler_state)
++
++
++def _perform_one_persistence_update(trainer, model, optimizer, scheduler, loader, manager, *, update_index):
++    window = loader.prepare_window_before_step(update_index)
++    assert window is not None
++    assert window.update_index == update_index
++    loader.mark_window_step_started(window.dispatch_window_id, update_index=update_index)
++    # A real bounded CPU optimizer/scheduler mutation. This is intentionally not
++    # the policy-gradient actor update or the full RLActionTrainer.train_step.
++    optimizer.zero_grad()
++    model(torch.ones((1, 4), dtype=torch.float32)).sum().backward()
++    optimizer.step()
++    scheduler.step()
++    trainer.step += 1
++    trainer.ntokens_seen += 4
++    trainer._rl_action_tokens_seen_global += 3
++    loader.mark_window_step_executed(window.dispatch_window_id, update_index=update_index)
++    assert manager.save(trainer.step, last_step=False)
++
++
++def _close_context(loader, manager):
++    manager.close()
++    if loader.journal is not None:
++        loader.journal.close()
++        loader.journal = None
++
++
++def _assert_active(loader, trainer, optimizer, scheduler, *, step):
++    journal = loader.journal
++    assert journal is not None
++    state = journal.dcp_bridge_state()
++    assert state["state"] == "ACTIVE"
++    assert state["step"] == step
++    assert state["dispatch_next_update"] == step
++    assert trainer.step == step
++    assert scheduler.schedulers[0].last_epoch == step
++    optimizer.validate_rl_clock(step)
++    binding = journal.worker_binding(WORKER)
++    assert binding["acknowledged_epoch"] == journal.meta("epoch")
++    assert binding["policy_head_sha"] == journal.meta("policy_head_sha256")
++
++
++def test_actual_manager_dcp_schema4_happy_path_and_restart_cursor_0_to_2(tmp_path):
++    """Fresh baseline, one restored update, then a second positive update."""
++    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
++    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
++    assert manager.load() is True  # includes the complete step-zero DCP baseline
++    _assert_active(loader, trainer, optimizer, scheduler, step=0)
++    assert list((tmp_path / "checkpoints/rl-dcp").glob("generation-*/.metadata"))
++    assert _digest_model(worker_model) == _digest_model(model)
++    baseline_model = {key: value.detach().clone() for key, value in model.state_dict().items()}
++    _close_context(loader, manager)
++
++    # The baseline omits its own manifest SHA to avoid a self-referential DCP
++    # hash. A fresh object must still restore that exact step-zero generation,
++    # reinstall/ACK it, and then admit the first update.
++    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
++    assert manager.load() is True
++    _assert_active(loader, trainer, optimizer, scheduler, step=0)
++    for key, expected in baseline_model.items():
++        assert torch.equal(model.state_dict()[key], expected)
++    assert _digest_model(worker_model) == _digest_model(model)
++
++    _complete_one_group(loader, update_index=0)
++    _perform_one_persistence_update(
++        trainer, model, optimizer, scheduler, loader, manager, update_index=0
++    )
++    expected_model = {key: value.detach().clone() for key, value in model.state_dict().items()}
++    _assert_active(loader, trainer, optimizer, scheduler, step=1)
++    assert _digest_model(worker_model) == _digest_model(model)
++    _close_context(loader, manager)
++
++    # Fresh process-equivalent objects restore the step-1 full DCP state and
++    # reinstall the worker under the new journal recovery epoch before dispatch.
++    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
++    assert manager.load() is True
++    _assert_active(loader, trainer, optimizer, scheduler, step=1)
++    for key, expected in expected_model.items():
++        assert torch.equal(model.state_dict()[key], expected)
++    assert _digest_model(worker_model) == _digest_model(model)
++
++    _complete_one_group(loader, update_index=1)
++    _perform_one_persistence_update(
++        trainer, model, optimizer, scheduler, loader, manager, update_index=1
++    )
++    _assert_active(loader, trainer, optimizer, scheduler, step=2)
++    assert _digest_model(worker_model) == _digest_model(model)
++    _close_context(loader, manager)
++
++
++def test_equivalent_marker_rewrite_is_rejected_against_committed_byte_pin(tmp_path):
++    """Semantic JSON equality cannot replace the marker bytes pinned in SQLite."""
++    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
++    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(tmp_path)
++    assert manager.load() is True
++    state = loader.journal.dcp_bridge_state()
++    generation = state["generation_id"]
++    pinned_sha = loader.journal.active_dcp_resume_context()["marker_sha256"]
++    _close_context(loader, manager)
++
++    marker_path = tmp_path / "checkpoints/rl-dcp" / f"generation-{generation}" / "rl-dcp-complete.json"
++    original = marker_path.read_bytes()
++    decoded = json.loads(original)
++    rewritten = (json.dumps(decoded, sort_keys=True, indent=2) + "\n").encode("utf-8")
++    assert rewritten != original
++    assert json.loads(rewritten) == decoded
++    marker_path.write_bytes(rewritten)
++
++    trainer, _model, _optimizer, _scheduler, loader, manager, _worker = _make_context(tmp_path)
++    with pytest.raises(RuntimeError, match="preflight failed"):
++        manager.load()
++    assert trainer._rl_terminal is True
++    resumed = loader._resume_journal
++    assert resumed is not None
++    after = resumed.active_dcp_resume_context()
++    assert after["state"] == "RECOVERING"
++    assert resumed.dcp_checkpoint_transaction(after["transaction_id"])["state"] == "ACTIVE"
++    with pytest.raises(ValueError, match="admission is fenced"):
++        resumed.ready()
++    assert after["generation_id"] == generation
++    assert after["marker_sha256"] == pinned_sha
++    assert hashlib.sha256(rewritten).hexdigest() != pinned_sha
++    manager.close()
++    resumed.close()
++    loader._resume_journal = None
++
++
++def _two_rank_worker(rank: int, world_size: int, root: str, resume_open_gate) -> None:
++    torch.set_num_threads(1)
++    init_file = Path(root) / "gloo-init"
++    dist.init_process_group(
++        backend="gloo", init_method=f"file://{init_file}", rank=rank, world_size=world_size
++    )
++    try:
++        trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
++            Path(root), rank=rank, resume_open_gate=resume_open_gate
++        )
++        if rank != 0:
++            # Release the coordinator factory only after the worker is poised
++            # to call manager.load/discover_resume_context.
++            resume_open_gate.set()
++        assert manager.load() is True
++        if rank == 0:
++            for group_index in range(world_size):
++                _complete_one_group(loader, update_index=0, group_index=group_index)
++        dist.barrier()
++        _perform_one_persistence_update(
++            trainer, model, optimizer, scheduler, loader, manager, update_index=0
++        )
++        _assert_active(loader, trainer, optimizer, scheduler, step=1)
++        # The installer is called only on rank zero and performs local DCP load
++        # with no_dist=True. Both trainer ranks must still return from the
++        # manager's result broadcast without an unmatched DCP collective.
++        if rank == 0:
++            assert _digest_model(worker_model) == _digest_model(model)
++        dist.barrier()
++        _close_context(loader, manager)
++    finally:
++        dist.destroy_process_group()
++
++
++def test_two_rank_manager_save_does_not_join_world_from_rank0_installer(tmp_path):
++    """Actual native DCP manager path; two CPU ranks, one local tiny installer."""
++    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
++    # Keep the DB absent: the owner-delay gate must exercise a genuinely fresh
++    # journal and prove non-owner opening cannot race ahead of creation.
++    assert not (tmp_path / "journal/journal.sqlite").exists()
++    resume_open_gate = mp.get_context("spawn").Event()
++    mp.spawn(_two_rank_worker, args=(2, str(tmp_path), resume_open_gate), nprocs=2, join=True)
++
++
++def test_before_marker_failure_recovers_and_reinstalls_predecessor(tmp_path, monkeypatch):
++    """Unmarked step 1 rolls back to the complete baseline and re-ACKs it."""
++    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
++    trainer, model, optimizer, scheduler, loader, manager, _worker = _make_context(tmp_path)
++    assert manager.load() is True
++    _assert_active(loader, trainer, optimizer, scheduler, step=0)
++    predecessor = loader.journal.dcp_bridge_state()["generation_id"]
++    _complete_one_group(loader, update_index=0)
++    window = loader.prepare_window_before_step(0)
++    loader.mark_window_step_started(window.dispatch_window_id, update_index=0)
++    optimizer.zero_grad()
++    model(torch.ones((1, 4), dtype=torch.float32)).sum().backward()
++    optimizer.step()
++    scheduler.step()
++    trainer.step = 1
++    trainer.ntokens_seen = 4
++    trainer._rl_action_tokens_seen_global = 3
++    loader.mark_window_step_executed(window.dispatch_window_id, update_index=0)
++
++    checkpoint_module = importlib.import_module("yuformer_rl_ext.rl_dcp_checkpoint")
++    def fail_before_marker(_generation, _manifest):
++        raise OSError("injected marker failure before publication")
++    monkeypatch.setattr(checkpoint_module, "_publish_marker", fail_before_marker)
++    with pytest.raises(RuntimeError, match="marker"):
++        manager.save(1, last_step=False)
++    assert trainer._rl_terminal is True
++    _close_context(loader, manager)
++    monkeypatch.undo()
++
++    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
++    assert manager.load() is True
++    _assert_active(loader, trainer, optimizer, scheduler, step=0)
++    assert loader.journal.dcp_bridge_state()["generation_id"] == predecessor
++    history = loader.journal.db.execute(
++        "SELECT state FROM dcp_generation_history WHERE generation_id=?", (predecessor,)
++    ).fetchone()
++    assert history["state"] == "ACTIVE"
++    assert _digest_model(worker_model) == _digest_model(model)
++    _close_context(loader, manager)
++
++
++def test_marker_link_before_sidecar_unlink_is_recoverable(tmp_path, monkeypatch):
++    """A crash after final marker link leaves only an external partial sidecar."""
++    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
++    trainer, model, optimizer, scheduler, loader, manager, _worker = _make_context(tmp_path)
++    assert manager.load() is True
++    _complete_one_group(loader, update_index=0)
++    window = loader.prepare_window_before_step(0)
++    loader.mark_window_step_started(window.dispatch_window_id, update_index=0)
++    optimizer.zero_grad()
++    model(torch.ones((1, 4), dtype=torch.float32)).sum().backward()
++    optimizer.step()
++    scheduler.step()
++    trainer.step = 1
++    trainer.ntokens_seen = 4
++    trainer._rl_action_tokens_seen_global = 3
++    loader.mark_window_step_executed(window.dispatch_window_id, update_index=0)
++
++    original_unlink = Path.unlink
++    def fail_sidecar_unlink(path, *args, **kwargs):
++        if path.name.endswith(".partial") and "rl-dcp-complete.json" in path.name:
++            raise OSError("injected crash after marker link, before sidecar unlink")
++        return original_unlink(path, *args, **kwargs)
++    monkeypatch.setattr(Path, "unlink", fail_sidecar_unlink)
++    with pytest.raises(RuntimeError, match="marker"):
++        manager.save(1, last_step=False)
++    generation = loader.journal.db.execute(
++        "SELECT generation_id FROM dcp_transactions WHERE update_index=0 ORDER BY rowid DESC LIMIT 1"
++    ).fetchone()["generation_id"]
++    generation_path = Path(manager.folder) / f"generation-{generation}"
++    assert (generation_path / "rl-dcp-complete.json").is_file()
++    assert not list(generation_path.glob("*.partial"))
++    sidecars = list(generation_path.parent.glob(f".{generation_path.name}.*.partial"))
++    assert len(sidecars) == 1
++    _close_context(loader, manager)
++
++    # The fixture leaves the sidecar in the parent directory. Recovery verifies
++    # the exact sealed generation and completes the DCP_SAVING journal transition.
++    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
++    assert manager.load() is True
++    _assert_active(loader, trainer, optimizer, scheduler, step=1)
++    assert _digest_model(worker_model) == _digest_model(model)
++    assert sidecars[0].is_file()
++    _close_context(loader, manager)
++
++
++def test_durable_head_without_install_ack_reinstalls_before_cursor_advance(tmp_path):
++    """A marker/journal commit is durable, but dispatch waits for install ACK."""
++    assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
++    trainer, model, optimizer, scheduler, loader, manager, _worker = _make_context(tmp_path)
++    assert manager.load() is True
++    _complete_one_group(loader, update_index=0)
++    window = loader.prepare_window_before_step(0)
++    loader.mark_window_step_started(window.dispatch_window_id, update_index=0)
++    optimizer.zero_grad()
++    model(torch.ones((1, 4), dtype=torch.float32)).sum().backward()
++    optimizer.step()
++    scheduler.step()
++    trainer.step = 1
++    trainer.ntokens_seen = 4
++    trainer._rl_action_tokens_seen_global = 3
++    loader.mark_window_step_executed(window.dispatch_window_id, update_index=0)
++    loader.checkpoint_installer.failure = OSError("injected worker install interruption")
++    with pytest.raises(RuntimeError, match="install"):
++        manager.save(1, last_step=False)
++    assert loader.journal.meta("dcp_bridge_state") == "INSTALL_PENDING"
++    assert loader.journal.meta("dispatch_next_update") == 0
++    assert trainer._rl_terminal is True
++    _close_context(loader, manager)
++
++    trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(tmp_path)
++    assert manager.load() is True
++    _assert_active(loader, trainer, optimizer, scheduler, step=1)
++    assert _digest_model(worker_model) == _digest_model(model)
++    _close_context(loader, manager)
+diff --git a/rl/tests/test_torchtitan_trainer_contract.py b/rl/tests/test_torchtitan_trainer_contract.py
+index 62d3d37..7c86671 100644
+--- a/rl/tests/test_torchtitan_trainer_contract.py
++++ b/rl/tests/test_torchtitan_trainer_contract.py
+@@ -109,6 +109,9 @@ def test_real_rl_modules_import_and_window_protocol_is_structural():
+         def abort_prepared_window(self, dispatch_window_id, *, reason):
+             return None
+ 
++        def mark_window_step_started(self, dispatch_window_id, *, update_index):
++            return None
++
+         def mark_window_step_executed(self, dispatch_window_id, *, update_index):
+             return None
+ 
+diff --git a/rl/tests/test_zero_variance_dispatch.py b/rl/tests/test_zero_variance_dispatch.py
+index f579a01..15f3ef4 100644
+--- a/rl/tests/test_zero_variance_dispatch.py
++++ b/rl/tests/test_zero_variance_dispatch.py
+@@ -1,4 +1,4 @@
+-"""Unexecuted schema-v3 dispatch and TT pre-step regressions.
++"""Schema-v3 dispatch and TT pre-step regressions.
+ 
+ These tests use tiny synthetic SQLite result bodies and masks only. They do not
+ qualify model weights, DCP, multi-node storage, or GPU transport.
+@@ -266,6 +266,7 @@ class _PreStepSource:
+     def __init__(self, window):
+         self.window = window
+         self.aborted = []
++        self.started = []
+         self.marked = []
+ 
+     def prepare_window_before_step(self, update_index):
+@@ -275,6 +276,9 @@ class _PreStepSource:
+     def abort_prepared_window(self, window_id, *, reason):
+         self.aborted.append((window_id, reason))
+ 
++    def mark_window_step_started(self, window_id, *, update_index):
++        self.started.append((window_id, update_index))
++
+     def mark_window_step_executed(self, window_id, *, update_index):
+         self.marked.append((window_id, update_index))
+ 
+@@ -310,6 +314,8 @@ def test_trainer_pre_step_gate_admits_positive_window_without_incrementing_step(
+     assert trainer.step == 0
+     assert trainer._rl_prefetched_fetched.value.dispatch_manifest_sha256 == '2' * 64
+     assert trainer.dataloader.aborted == []
++    assert trainer.dataloader.started == [('1' * 64, 0)]
++    assert trainer.dataloader.marked == []
+ 
+ 
+ def test_trainer_pre_step_gate_rejects_global_zero_before_outer_step():
+@@ -320,6 +326,7 @@ def test_trainer_pre_step_gate_rejects_global_zero_before_outer_step():
+     assert trainer.dataloader.aborted == [
+         ('1' * 64, 'invalid_or_global_zero_target')]
+     assert trainer._rl_prefetched_fetched is None
++    assert trainer.dataloader.started == []
+ 
+ 
+ def test_trainer_pre_step_gate_rejects_active_tokens_with_zero_advantage():
+diff --git a/sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py b/sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py
+index 588d3e2..b6cee35 100644
+--- a/sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py
++++ b/sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py
+@@ -38,28 +38,124 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
+             trainer._sft_checkpoint_poisoned = True
+             trainer._sft_terminal = True
+ 
++    def _all_gather(self, value):
++        world = dist.get_world_size() if dist.is_available() and dist.is_initialized() else 1
++        gathered = [None] * world
++        if world == 1:
++            gathered[0] = value
++        else:
++            try:
++                dist.all_gather_object(gathered, value)
++            except BaseException:
++                self._poison()
++                raise
++        return gathered
++
+     def _collective_check(self, phase: str, *, checkpoint_step: int | None = None) -> None:
+         local_error = None
+         try:
+             self._validate_sft_clock(checkpoint_step=checkpoint_step)
+         except Exception as exc:
+             local_error = type(exc).__name__
+-        world = dist.get_world_size() if dist.is_available() and dist.is_initialized() else 1
+-        errors = [None] * world
+-        if world == 1:
+-            errors[0] = local_error
+-        else:
+-            dist.all_gather_object(errors, local_error)
++        errors = self._all_gather(local_error)
+         if any(error is not None for error in errors):
+             self._poison()
+             raise RuntimeError(f"SFT {phase} clock validation failed on at least one rank")
+ 
+-    def _save(self, curr_step: int, last_step: bool = False) -> bool:
++    def _collective_future_state(self, phase: str, attr: str) -> bool:
++        local = (
++            not self._sft_poisoned
++            and not getattr(self.states.get("train_state"), "_sft_terminal", False)
++            and not getattr(self.states.get("train_state"), "_sft_checkpoint_poisoned", False),
++            getattr(getattr(self, "async_mode", None), "value", getattr(self, "async_mode", None)),
++            getattr(self, attr, None) is not None,
++        )
++        states = self._all_gather(local)
++        if any(not isinstance(item, tuple) or len(item) != 3 for item in states):
++            self._poison()
++            raise RuntimeError(f"SFT {phase} future state was malformed across ranks")
++        if (not all(item[0] for item in states)
++                or any(item[1:] != states[0][1:] for item in states)):
++            self._poison()
++            raise RuntimeError(f"SFT {phase} future/configuration differs across ranks or Trainer is terminal")
++        return bool(states[0][2])
++
++    def _collective_wait(self, phase: str, wait) -> None:
++        local_exception = None
++        try:
++            wait()
++        except (KeyboardInterrupt, SystemExit):
++            # Control signals are not an in-process distributed failure protocol.
++            # Preserve them; the supervisor must terminate/reap the rank group.
++            self._poison()
++            raise
++        except BaseException as exc:
++            local_exception = exc
++        errors = self._all_gather(
++            type(local_exception).__name__ if local_exception is not None else None
++        )
++        if any(error is not None for error in errors):
++            self._poison()
++            raise RuntimeError(f"SFT async {phase} failed on at least one rank; discard this Trainer") from local_exception
++
++    def _maybe_wait_for_staging(self) -> None:
++        # TorchTitan calls this from every rank immediately before optimizer.step.
++        # Agree future presence/configuration before any rank waits or steps.
++        self._collective_future_state("pre-optimizer staging", "staging_future")
++        self._collective_wait("staging", super()._maybe_wait_for_staging)
++
++    def _wait_for_saving(self) -> None:
++        # Called by DCP's next-save path after _save has agreed save_future presence.
++        self._collective_wait("upload", super()._wait_for_saving)
++
++    def maybe_wait_for_saving(self) -> None:
++        # DCP calls this from _save; explicit callers must also enter on every rank.
++        # Base's conditional future check would otherwise let ranks diverge before
++        # the shared wait protocol.
++        if not getattr(self, "enable", False):
++            return
++        has_future = self._collective_future_state("upload wait", "save_future")
++        if has_future:
++            self._wait_for_saving()
++
++    def finalize_async(self) -> None:
++        """Collectively await stage/upload completion on an orderly success path.
++
++        Do not call from close(), __del__(), or an exception/failure handler.
++        Those paths are not safe distributed rendezvous points.
++        """
++        if not getattr(self, "enable", False):
++            return
++        self._maybe_wait_for_staging()
++        self.maybe_wait_for_saving()
++
++    def _collective_save_preflight(self, curr_step: int, last_step: bool) -> bool:
+         trainer = self.states.get("train_state")
+-        if (self._sft_poisoned or getattr(trainer, "_sft_terminal", False)
+-                or getattr(trainer, "_sft_checkpoint_poisoned", False)):
+-            raise RuntimeError("SFT checkpoint manager is poisoned; discard this Trainer")
+-        should_save = self._should_save(curr_step, last_step)
++        healthy = not (
++            self._sft_poisoned
++            or getattr(trainer, "_sft_terminal", False)
++            or getattr(trainer, "_sft_checkpoint_poisoned", False)
++        )
++        should_save = bool(self._should_save(curr_step, last_step))
++        mode = getattr(getattr(self, "async_mode", None), "value", getattr(self, "async_mode", None))
++        local = (healthy, should_save, mode, getattr(self, "save_future", None) is not None)
++        rows = self._all_gather(local)
++        if any(not isinstance(item, tuple) or len(item) != 4 for item in rows):
++            self._poison()
++            raise RuntimeError("SFT save preflight payload is malformed across ranks")
++        if not all(item[0] for item in rows):
++            self._poison()
++            raise RuntimeError("SFT save refused because a rank is terminal or checkpoint-poisoned")
++        if any(item[1] != rows[0][1] for item in rows):
++            self._poison()
++            raise RuntimeError("SFT save decision differs across ranks")
++        if rows[0][1] and any(item[2:] != rows[0][2:] for item in rows):
++            self._poison()
++            raise RuntimeError("SFT upload future/configuration differs across ranks before save")
++        return bool(rows[0][1])
++
++    def _save(self, curr_step: int, last_step: bool = False) -> bool:
++        should_save = self._collective_save_preflight(curr_step, last_step)
+         if not should_save:
+             return super()._save(curr_step, last_step=last_step)
+         # This method is called by TT each step. Do the full clock scan only on
+@@ -89,7 +185,7 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
+             self._poison()
+             if isinstance(local_exception, CheckpointException):
+                 raise local_exception
+-            raise RuntimeError("SFT DCP save failed or differed across ranks")
++            raise RuntimeError("SFT DCP save failed or differed across ranks") from local_exception
+         return result
+ 
+     def _load(self, step: int = -1) -> bool:
+@@ -131,5 +227,5 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
+             self._poison()
+             if isinstance(local_exception, CheckpointException):
+                 raise local_exception
+-            raise RuntimeError("SFT DCP restore failed or differed across ranks")
++            raise RuntimeError("SFT DCP restore failed or differed across ranks") from local_exception
+         return loaded
+diff --git a/sft/backends/torchtitan/yuformer_sft_ext/runtime.py b/sft/backends/torchtitan/yuformer_sft_ext/runtime.py
+index b483dee..e051c28 100644
+--- a/sft/backends/torchtitan/yuformer_sft_ext/runtime.py
++++ b/sft/backends/torchtitan/yuformer_sft_ext/runtime.py
+@@ -39,7 +39,9 @@ class SFTTrainer(Trainer):
+         try:
+             self._sft_global_target_guard_checked = False
+             return super().train_step(data_iterator)
+-        except Exception:
++        except BaseException:
++            # Preserve the original exception (including DCP CheckpointException,
++            # KeyboardInterrupt, and SystemExit) while preventing Trainer reuse.
+             self._sft_terminal = True
+             raise
+ 
+@@ -97,6 +99,10 @@ class SFTTrainer(Trainer):
+         cursor=self.dataloader.state_dict()['consumed_global_packs']
+         if self.step!=self.config.training.steps or cursor!=self.step*self.config.training.global_batch_size:
+             raise RuntimeError('SFT ended before its complete offline pack budget')
++        # TT's last-step save is synchronous, but this all-rank finalizer makes
++        # the orderly lifecycle contract explicit if a future TT path leaves an
++        # async completion outstanding. Never run it from exception cleanup or close.
++        self.checkpointer.finalize_async()
+         if getattr(self,'_resumed_final',False) and self.config.validator.enable:self.validator.validate(self.model_parts,self.step)
+         local=[None]*dist.get_world_size();dist.all_gather_object(local,getattr(self,'_assistant_targets',0))
+         if dist.get_rank()==0:
+diff --git a/sft/qualification/test_async_pinned_hardware.py b/sft/qualification/test_async_pinned_hardware.py
+new file mode 100644
+index 0000000..6b03147
+--- /dev/null
++++ b/sft/qualification/test_async_pinned_hardware.py
+@@ -0,0 +1,37 @@
++"""Separate pinned-memory/PROCESS async-DCP qualification; not standard suite."""
++from pathlib import Path
++import sys
++
++import torch
++import torch.distributed as dist
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "sft/tests"))
++from test_sft_async_checkpoint_candidate import _stack
++
++
++def test_tiny_sft_async_with_pinned_mem_waits_for_stage_and_upload(tmp_path):
++    """Run separately; preserve CPU allocator failure as blocked/failure."""
++    dist.init_process_group("gloo", init_method=f"file://{tmp_path / 'pinned-gloo'}", rank=0, world_size=1)
++    manager = None
++    try:
++        model, optimizer, scheduler, state, manager = _stack(
++            tmp_path / "pinned-dcp", async_mode="async_with_pinned_mem"
++        )
++        optimizer.zero_grad(set_to_none=True)
++        for parameter in model.parameters():
++            parameter.grad = torch.full_like(parameter, 0.125)
++        optimizer.step()
++        scheduler.step()
++        state.step = 1
++        assert manager.save(1, last_step=False) is True
++        assert manager.staging_future is not None
++        assert manager.save_future is not None
++        manager.finalize_async()
++        assert manager.staging_future is None and manager.save_future is None
++        checkpoint = Path(manager._create_checkpoint_id(1))
++        assert (checkpoint / ".metadata").is_file()
++    finally:
++        if manager is not None:
++            manager.close()
++        dist.destroy_process_group()
+diff --git a/sft/tests/test_sft_async_checkpoint_candidate.py b/sft/tests/test_sft_async_checkpoint_candidate.py
+new file mode 100644
+index 0000000..aa9f9e7
+--- /dev/null
++++ b/sft/tests/test_sft_async_checkpoint_candidate.py
+@@ -0,0 +1,325 @@
++"""Unrun tiny SFT async checkpoint lifecycle fixtures.
++
++Synthetic Future failures exercise manager wait hooks only. The standard CPU
++module covers real ordinary ASYNC DCP save/load; pinned-memory/PROCESS mode is
++isolated under sft/qualification and is not part of the standard CPU suite.
++"""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++from types import SimpleNamespace
++import sys
++
++import pytest
++import torch
++import torch.distributed as dist
++import torch.multiprocessing as mp
++from torch.distributed.checkpoint.api import CheckpointException
++from torch.distributed.checkpoint.stateful import Stateful
++from torchtitan.components.checkpointer.dcp import AsyncMode
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path[:0] = [str(ROOT / item) for item in (
++    "sft/backends/torchtitan", "pretrain/backends/torchtitan", "model/src"
++)]
++
++from yuformer_sft_ext.checkpoint import SFTCheckpointManager
++from yuformer_sft_ext.lr import SFTLRSchedulersContainer
++from yuformer_sft_ext.sft_clocked_optim import SFTClockedGuardedOptimizers, sft_adamw_config
++from yuformer_sft_ext.runtime import SFTTrainer
++from torchtitan.trainer import Trainer
++
++
++class TinyNet(torch.nn.Module):
++    def __init__(self):
++        super().__init__()
++        self.norm = torch.nn.LayerNorm(3)
++        self.linear = torch.nn.Linear(3, 2)
++
++
++class TinyTrainState(Stateful):
++    def __init__(self):
++        self.step = 0
++        self._sft_terminal = False
++        self._sft_checkpoint_poisoned = False
++
++    def state_dict(self):
++        return {"step": self.step}
++
++    def load_state_dict(self, state):
++        self.step = state["step"]
++
++
++class TinyCursor(Stateful):
++    def __init__(self):
++        self.consumed = 0
++
++    def state_dict(self):
++        return {"consumed_global_packs": self.consumed}
++
++    def load_state_dict(self, state):
++        if set(state) != {"consumed_global_packs"}:
++            raise ValueError("bad cursor state")
++        self.consumed = state["consumed_global_packs"]
++
++
++class ResultFuture:
++    """Hook-only future double; never presented as an async DCP worker."""
++    def __init__(self, exception=None):
++        self.exception = exception
++
++    def result(self):
++        if self.exception is not None:
++            raise self.exception
++        return None
++
++
++def _stack(root: Path, *, async_mode="disabled"):
++    model = TinyNet()
++    recipe = sft_adamw_config({
++        "lr": 0.01, "adam_betas": (0.9, 0.95), "adam_eps": 1e-8, "weight_decay": 0.01,
++    })
++    optimizer = SFTClockedGuardedOptimizers.Config(
++        param_groups=recipe.param_groups,
++        implementation="for-loop",
++        optimizer_factory_kwargs_by_name=recipe.optimizer_factory_kwargs_by_name,
++    ).build(model_parts=[model])
++    scheduler = SFTLRSchedulersContainer.Config(
++        total_steps=3, warmup_steps=1, min_lr_factor=0.1, decay_type="cosine",
++    ).build(optimizers=optimizer, training_steps=3)
++    trainer_state = TinyTrainState()
++    manager = SFTCheckpointManager.Config(
++        enable=True, folder="ckpt", interval=1, keep_latest_k=0,
++        async_mode=async_mode, last_save_model_only=False,
++        initial_load_model_only=False,
++    ).build(
++        dataloader=TinyCursor(), model_parts=[model], optimizers=optimizer,
++        lr_schedulers=scheduler, states={"train_state": trainer_state},
++        sd_adapter=None, base_folder=str(root),
++    )
++    return model, optimizer, scheduler, trainer_state, manager
++
++
++def _adam_steps(optimizer):
++    return [
++        int(state["step"].item())
++        for inner in optimizer.optimizers
++        for state in inner.state.values()
++    ]
++
++
++def _materialize_virgin(optimizer, scheduler, model):
++    before = {key: value.detach().clone() for key, value in model.state_dict().items()}
++    optimizer.state_dict()  # SFT adapter materializes canonical step-zero state without stepping.
++    steps = _adam_steps(optimizer)
++    assert steps and all(step == 0 for step in steps)
++    assert scheduler.state_dict()["last_epoch"] == 0
++    assert all(torch.equal(before[key], value) for key, value in model.state_dict().items())
++    return steps
++
++
++def _apply_update(model, optimizer, scheduler, state):
++    optimizer.zero_grad(set_to_none=True)
++    for parameter in model.parameters():
++        parameter.grad = torch.full_like(parameter, 0.125)
++    optimizer.step()
++    scheduler.step()
++    state.step += 1
++
++
++def _flat_equal(left, right):
++    assert set(left) == set(right)
++    for key in left:
++        a, b = left[key], right[key]
++        if isinstance(a, torch.Tensor):
++            assert isinstance(b, torch.Tensor) and torch.equal(a, b), key
++        else:
++            assert a == b, key
++
++
++def _rank_worker(rank, world, init_method, root):
++    dist.init_process_group("gloo", init_method=init_method, rank=rank, world_size=world)
++    try:
++        root = Path(root)
++        # A single rank's asynchronous staging failure must block both ranks
++        # before either can reach the actual optimizer step.
++        model, optimizer, scheduler, state, manager = _stack(root / f"stage-{rank}")
++        manager.async_mode = AsyncMode.ASYNC_WITH_PINNED_MEM
++        virgin_steps = _materialize_virgin(optimizer, scheduler, model)
++        before = [p.detach().clone() for p in model.parameters()]
++        before_steps = _adam_steps(optimizer)
++        assert before_steps == virgin_steps and all(step == 0 for step in before_steps)
++        assert scheduler.state_dict()["last_epoch"] == 0 and state.step == 0
++        manager.staging_future = (
++            ResultFuture(CheckpointException("injected stage", {}))
++            if rank == 0 else ResultFuture()
++        )
++        with pytest.raises(RuntimeError, match="async staging failed"):
++            manager.maybe_wait_for_staging()
++        assert manager._sft_poisoned and state._sft_terminal
++        assert all(torch.equal(a, b) for a, b in zip(before, model.parameters()))
++        after_steps = _adam_steps(optimizer)
++        assert before_steps == after_steps and all(step == 0 for step in after_steps)
++        assert scheduler.state_dict()["last_epoch"] == 0 and state.step == 0
++        manager.close()
++
++        # Future-presence disagreement is caught before one rank waits alone.
++        _, _, _, mismatch_state, mismatch = _stack(root / f"presence-{rank}")
++        mismatch.async_mode = AsyncMode.ASYNC_WITH_PINNED_MEM
++        mismatch.staging_future = None if rank == 0 else ResultFuture()
++        with pytest.raises(RuntimeError, match="differs across ranks"):
++            mismatch.maybe_wait_for_staging()
++        assert mismatch._sft_poisoned and mismatch_state._sft_terminal
++        mismatch.close()
++
++        # A previously poisoned rank must not take a local early raise while its
++        # peer enters save collectives. The common save preflight rejects both.
++        poisoned_model, poisoned_optimizer, poisoned_scheduler, poisoned_state, poisoned = _stack(root / f"poisoned-save-{rank}")
++        _materialize_virgin(poisoned_optimizer, poisoned_scheduler, poisoned_model)
++        if rank == 0:
++            poisoned._sft_poisoned = True
++            poisoned_state._sft_terminal = True
++        with pytest.raises(RuntimeError, match="save refused"):
++            poisoned.save(1, last_step=False)
++        assert poisoned._sft_poisoned and poisoned_state._sft_terminal
++        poisoned.close()
++
++        # CheckpointException is a BaseException; upload failure is fenced by
++        # the explicit public upload wait, then all ranks become unusable.
++        _, _, _, upload_state, upload = _stack(root / f"upload-{rank}")
++        upload.async_mode = AsyncMode.ASYNC
++        upload.save_future = (
++            ResultFuture(CheckpointException("injected upload", {}))
++            if rank == 0 else ResultFuture()
++        )
++        with pytest.raises(RuntimeError, match="async upload failed"):
++            upload.maybe_wait_for_saving()
++        assert upload._sft_poisoned and upload_state._sft_terminal
++        upload.close()
++
++        # Orderly all-rank finalize drains both synthetic future classes.
++        _, _, _, finalize_state, finalize = _stack(root / f"finalize-{rank}")
++        finalize.async_mode = AsyncMode.ASYNC_WITH_PINNED_MEM
++        finalize.staging_future = ResultFuture()
++        finalize.save_future = ResultFuture()
++        finalize.finalize_async()
++        assert finalize.staging_future is None and finalize.save_future is None
++        assert not finalize._sft_poisoned and not finalize_state._sft_terminal
++        finalize.close()
++    finally:
++        dist.destroy_process_group()
++
++
++def test_two_rank_future_failures_and_presence_mismatch_are_fenced(tmp_path):
++    init_file = tmp_path / "gloo-init"
++    mp.spawn(
++        _rank_worker,
++        args=(2, f"file://{init_file}", str(tmp_path)),
++        nprocs=2,
++        join=True,
++    )
++
++
++def test_control_signal_is_preserved_without_collective(tmp_path):
++    _, _, _, state, manager = _stack(tmp_path)
++    manager.async_mode = AsyncMode.ASYNC_WITH_PINNED_MEM
++    marker = KeyboardInterrupt("supervisor-owned stop")
++    manager.staging_future = ResultFuture(marker)
++    with pytest.raises(KeyboardInterrupt) as raised:
++        manager.maybe_wait_for_staging()
++    assert raised.value is marker
++    assert manager._sft_poisoned and state._sft_terminal
++    manager.close()
++
++
++class FinalizeProbe:
++    def __init__(self):
++        self.calls = 0
++
++    def finalize_async(self):
++        self.calls += 1
++
++
++class PackCursor:
++    def __init__(self, consumed):
++        self.consumed = consumed
++
++    def state_dict(self):
++        return {"consumed_global_packs": self.consumed}
++
++
++def test_sft_train_method_wires_finalize_only_after_complete_budget(tmp_path, monkeypatch):
++    """Method-only seam test; base Trainer loop and constructor are not qualified."""
++    dist.init_process_group("gloo", init_method=f"file://{tmp_path / 'train-method-gloo'}", rank=0, world_size=1)
++    try:
++        monkeypatch.setattr(Trainer, "train", lambda self: None)
++        config = SimpleNamespace(
++            training=SimpleNamespace(steps=2, global_batch_size=2),
++            dump_folder=str(tmp_path), sft_identity="fixture-identity",
++            validator=SimpleNamespace(enable=False),
++        )
++        trainer = object.__new__(SFTTrainer)
++        trainer.config = config
++        trainer.step = 2
++        trainer.dataloader = PackCursor(4)
++        trainer.checkpointer = FinalizeProbe()
++        trainer._assistant_targets = 5
++        trainer._resumed_final = False
++        SFTTrainer.train(trainer)
++        assert trainer.checkpointer.calls == 1
++        report = json.loads((tmp_path / "sft_training_accounting.json").read_text())
++        assert report["status"] == "PASS_ACCOUNTING_NOT_CAPABILITY"
++
++        incomplete = object.__new__(SFTTrainer)
++        incomplete.config = config
++        incomplete.step = 1
++        incomplete.dataloader = PackCursor(2)
++        incomplete.checkpointer = FinalizeProbe()
++        with pytest.raises(RuntimeError, match="complete offline pack budget"):
++            SFTTrainer.train(incomplete)
++        assert incomplete.checkpointer.calls == 0
++    finally:
++        dist.destroy_process_group()
++
++
++def test_real_cpu_async_dcp_upload_fresh_load_and_next_update_continuity(tmp_path):
++    """Real ASYNC path is separate from ASYNC_WITH_PINNED_MEM qualification."""
++    dist.init_process_group("gloo", init_method=f"file://{tmp_path / 'async-gloo'}", rank=0, world_size=1)
++    try:
++        checkpoint_root = tmp_path / "async-dcp"
++        model_a, optimizer_a, scheduler_a, state_a, manager_a = _stack(
++            checkpoint_root, async_mode="async"
++        )
++        _apply_update(model_a, optimizer_a, scheduler_a, state_a)
++        assert state_a.step == 1
++        assert manager_a.save(1, last_step=False) is True
++        assert manager_a.save_future is not None and manager_a.staging_future is None
++        manager_a.finalize_async()
++        assert manager_a.save_future is None
++        assert (Path(manager_a._create_checkpoint_id(1)) / ".metadata").is_file()
++
++        model_b, optimizer_b, scheduler_b, state_b, manager_b = _stack(
++            checkpoint_root, async_mode="disabled"
++        )
++        assert manager_b.load(step=1) is True
++        assert state_b.step == 1
++        for key, value in model_a.state_dict().items():
++            assert torch.equal(value, model_b.state_dict()[key]), key
++        _flat_equal(optimizer_a.state_dict(), optimizer_b.state_dict())
++        assert scheduler_a.state_dict()["last_epoch"] == scheduler_b.state_dict()["last_epoch"] == 1
++        assert [g["lr"] for inner in optimizer_a.optimizers for g in inner.param_groups] == [g["lr"] for inner in optimizer_b.optimizers for g in inner.param_groups]
++
++        # Continue the source and restored branches through the same real update.
++        _apply_update(model_a, optimizer_a, scheduler_a, state_a)
++        _apply_update(model_b, optimizer_b, scheduler_b, state_b)
++        assert state_a.step == state_b.step == 2
++        for key, value in model_a.state_dict().items():
++            assert torch.equal(value, model_b.state_dict()[key]), key
++        _flat_equal(optimizer_a.state_dict(), optimizer_b.state_dict())
++        assert scheduler_a.state_dict()["last_epoch"] == scheduler_b.state_dict()["last_epoch"] == 2
++        assert [g["lr"] for inner in optimizer_a.optimizers for g in inner.param_groups] == [g["lr"] for inner in optimizer_b.optimizers for g in inner.param_groups]
++        manager_a.close()
++        manager_b.close()
++    finally:
++        dist.destroy_process_group()

@@ -186,3 +186,15 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 - 状态MEASURED与PASS分开；tool/controller/child退出码分别保存。outer丢失留UNKNOWN，新独立attempt不得追认旧成功。
 
 案例与实际证据见[P142–P150](INCIDENTS.md)。
+
+
+## 2026-12-10 V51：异步完成与持久化事务
+
+- 在实际optimizer更新边界共同观察stage失败；upload完成后才能推进durable head。close/destructor不做collective，监督器负责信号中断后的全rank退出。
+- baseline元数据不能含自身最终manifest hash；DCP加载目标使用固定叶子/严格解码，避免None与嵌套dict改变key树。
+- owner先创建journal、worker后打开；局部installer明确no_dist或独立服务组。ACTIVE历史、RECOVERING当前fence、全worker新epoch ACK与cursor激活分别处理。
+- marker字节SHA必须与journal核对；atomic link的临时文件放在generation外，实际注入link/unlink窗口与回滚字段验证。
+- private lambda或recipe容器不代替真实运行scheduler/optimizer。修fixture必须保持生产检查并验证合法前态。
+- 资产查找覆盖repo和scratch；stat、writer-time SHA、新全量hash、record coverage、语义/rights release各自保留证明范围。
+
+实例与证据见[P151–P158](INCIDENTS.md)。

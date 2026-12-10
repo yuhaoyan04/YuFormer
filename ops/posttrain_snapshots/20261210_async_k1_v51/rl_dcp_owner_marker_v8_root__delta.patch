@@ -1,0 +1,177 @@
+--- a/rl/backends/torchtitan/yuformer_rl_ext/journal_action_windows.py
++++ b/rl/backends/torchtitan/yuformer_rl_ext/journal_action_windows.py
+@@ -142,31 +142,71 @@
+             raise TypeError('post-restore journal, candidate, and window-builder callables are required')
+ 
+     def discover_resume_context(self, *, trainer):
+-        """Open metadata before DCP load; rank zero reconciles journal rows."""
+-        journal = None
+-        local_error = None
+-        try:
++        world = self.dp_world_size
++        if world > 1:
++            if not dist.is_available() or not dist.is_initialized():
++                raise RuntimeError('DP process group is required before opening resume journals')
++            if dist.get_world_size() != world or dist.get_rank() != self.dp_rank:
++                raise RuntimeError('resume journal factory requires an exact DP-only world/rank mapping')
++
++        def open_and_validate():
+             if self.resume_context_factory is None:
+                 raise ValueError('schema-v4 loader lacks a resume-context factory')
+-            journal = self.resume_context_factory(trainer=trainer, dp_rank=self.dp_rank,
+-                dp_world_size=self.dp_world_size)
+-            if not isinstance(journal, RolloutJournal) or journal.schema_version != 4:
+-                raise ValueError('resume factory must return a fresh schema-v4 journal')
+-            if journal.config.get('dcp_checkpoint_contract_sha256') != self.dcp_checkpoint_contract_sha256:
+-                raise ValueError('resume journal DCP contract differs from loader configuration')
+-            if journal.config.get('window_source_identity') != self.window_source_identity:
+-                raise ValueError('resume journal window-source identity differs from loader')
+-        except (KeyboardInterrupt, SystemExit):
+-            raise
+-        except BaseException as exc:
+-            local_error = exc
+-        world = self.dp_world_size
++            opened = None
++            try:
++                opened = self.resume_context_factory(trainer=trainer, dp_rank=self.dp_rank,
++                    dp_world_size=self.dp_world_size)
++                if not isinstance(opened, RolloutJournal) or opened.schema_version != 4:
++                    raise ValueError('resume factory must return a fresh schema-v4 journal')
++                if opened.config.get('dcp_checkpoint_contract_sha256') != self.dcp_checkpoint_contract_sha256:
++                    raise ValueError('resume journal DCP contract differs from loader configuration')
++                if opened.config.get('window_source_identity') != self.window_source_identity:
++                    raise ValueError('resume journal window-source identity differs from loader')
++                return opened
++            except BaseException:
++                if isinstance(opened, RolloutJournal):
++                    try:
++                        opened.close()
++                    except (KeyboardInterrupt, SystemExit):
++                        raise
++                    except BaseException:
++                        pass
++                raise
++
++        # A worker journal cannot initialize the DB. Serialize fresh opening:
++        # rank zero opens/validates and holds the coordinator lock first, then
++        # broadcasts success before any non-owner calls its factory.
++        journal = None
++        owner_error = None
++        if self.dp_rank == 0:
++            try:
++                journal = open_and_validate()
++            except (KeyboardInterrupt, SystemExit):
++                raise
++            except BaseException as exc:
++                owner_error = exc
++        owner_packet = [None if owner_error is None else type(owner_error).__name__]
++        if world > 1:
++            dist.broadcast_object_list(owner_packet, src=0)
++        if owner_packet[0] is not None:
++            raise RuntimeError('coordinator failed to open the resume journal: ' + owner_packet[0]) from owner_error
++
++        local_error = None
++        if self.dp_rank != 0:
++            try:
++                journal = open_and_validate()
++            except (KeyboardInterrupt, SystemExit):
++                raise
++            except BaseException as exc:
++                local_error = exc
+         errors = [None] * world
+         if world == 1:
+             errors[0] = None if local_error is None else type(local_error).__name__
+         else:
+             dist.all_gather_object(errors, None if local_error is None else type(local_error).__name__)
+         if any(value is not None for value in errors):
++            if journal is not None:
++                journal.close()
+             raise RuntimeError('rank-local resume journal open failed: ' +
+                 ','.join(sorted({value for value in errors if value is not None}))) from local_error
+         self._resume_journal = journal
+--- a/rl/tests/test_rl_dcp_dispatch_bridge.py
++++ b/rl/tests/test_rl_dcp_dispatch_bridge.py
+@@ -15,6 +15,7 @@
+ import os
+ from pathlib import Path
+ import sys
++import time
+ from types import SimpleNamespace
+ 
+ import pytest
+@@ -161,7 +162,7 @@
+     )
+ 
+ 
+-def _make_context(tmp_path: Path, *, rank: int = 0, workers=None):
++def _make_context(tmp_path: Path, *, rank: int = 0, workers=None, resume_open_gate=None):
+     if workers is not None and workers != [WORKER]:
+         raise ValueError("this initial fixture is intentionally one sampler worker")
+     torch.manual_seed(1729)
+@@ -219,6 +220,14 @@
+     def journal_factory(*, trainer, dp_rank, dp_world_size, **_kwargs):
+         if dp_world_size != dp_world:
+             raise ValueError("fixture dataloader world size changed")
++        if dp_rank == 0 and resume_open_gate is not None:
++            if not resume_open_gate.wait(timeout=5):
++                raise TimeoutError("non-owner did not reach resume-open race gate")
++            # In the former concurrent-open implementation, rank one would
++            # enter its worker factory while rank zero is held here, before the
++            # journal DB exists. The fixed implementation keeps rank one at
++            # the owner-success broadcast until this factory has completed.
++            time.sleep(0.2)
+         return _open_journal(tmp_path / "journal", dp_rank=dp_rank,
+             groups_per_window=dp_world_size)
+ 
+@@ -454,7 +463,10 @@
+     resumed = loader._resume_journal
+     assert resumed is not None
+     after = resumed.active_dcp_resume_context()
+-    assert after["state"] == "ACTIVE"
++    assert after["state"] == "RECOVERING"
++    assert resumed.dcp_checkpoint_transaction(after["transaction_id"])["state"] == "ACTIVE"
++    with pytest.raises(ValueError, match="admission is fenced"):
++        resumed.ready()
+     assert after["generation_id"] == generation
+     assert after["marker_sha256"] == pinned_sha
+     assert hashlib.sha256(rewritten).hexdigest() != pinned_sha
+@@ -463,7 +475,7 @@
+     loader._resume_journal = None
+ 
+ 
+-def _two_rank_worker(rank: int, world_size: int, root: str) -> None:
++def _two_rank_worker(rank: int, world_size: int, root: str, resume_open_gate) -> None:
+     torch.set_num_threads(1)
+     init_file = Path(root) / "gloo-init"
+     dist.init_process_group(
+@@ -471,8 +483,12 @@
+     )
+     try:
+         trainer, model, optimizer, scheduler, loader, manager, worker_model = _make_context(
+-            Path(root), rank=rank
++            Path(root), rank=rank, resume_open_gate=resume_open_gate
+         )
++        if rank != 0:
++            # Release the coordinator factory only after the worker is poised
++            # to call manager.load/discover_resume_context.
++            resume_open_gate.set()
+         assert manager.load() is True
+         if rank == 0:
+             for group_index in range(world_size):
+@@ -496,11 +512,11 @@
+ def test_two_rank_manager_save_does_not_join_world_from_rank0_installer(tmp_path):
+     """Actual native DCP manager path; two CPU ranks, one local tiny installer."""
+     assert not torch.cuda.is_available(), "run this qualification with CUDA hidden"
+-    # Create the schema before child ranks start so the non-owner journal handle
+-    # can open an existing DB while rank zero owns the exclusive coordinator lock.
+-    journal = _open_journal(tmp_path / "journal", dp_rank=0, groups_per_window=2)
+-    journal.close()
+-    mp.spawn(_two_rank_worker, args=(2, str(tmp_path)), nprocs=2, join=True)
++    # Keep the DB absent: the owner-delay gate must exercise a genuinely fresh
++    # journal and prove non-owner opening cannot race ahead of creation.
++    assert not (tmp_path / "journal/journal.sqlite").exists()
++    resume_open_gate = mp.get_context("spawn").Event()
++    mp.spawn(_two_rank_worker, args=(2, str(tmp_path), resume_open_gate), nprocs=2, join=True)
+ 
+ 
+ def test_before_marker_failure_recovers_and_reinstalls_predecessor(tmp_path, monkeypatch):

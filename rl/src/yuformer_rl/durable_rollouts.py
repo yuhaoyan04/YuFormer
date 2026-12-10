@@ -126,7 +126,8 @@ class RolloutJournal:
             base_version, base_weight_sha256, limits=Limits(), coordinator=False,
             sampler_contract_sha256=None, model_config_sha256=None,
             trainer_incarnation=None, reward_contract_sha256=None,
-            dispatch_contract_sha256=None, dispatch_limits=DispatchLimits()):
+            dispatch_contract_sha256=None, dispatch_limits=DispatchLimits(),
+            dcp_checkpoint_contract_sha256=None, window_source_identity=None):
         self.directory = Path(directory)
         self.owner = coordinator
         self.db, self.owner_file = None, None
@@ -148,7 +149,12 @@ class RolloutJournal:
             from .objectives import GROUPED_ADVANTAGES_FILTER_CONTRACT
             if dispatch_contract_sha256 != digest(GROUPED_ADVANTAGES_FILTER_CONTRACT):
                 raise ValueError('dispatch contract must equal the source-defined grouped-advantage filter contract')
-        self.schema_version = (3 if dispatch_contract_sha256 is not None else
+        if dcp_checkpoint_contract_sha256 is not None and (dispatch_contract_sha256 is None or window_source_identity is None):
+            raise ValueError('DCP bridge requires fresh dispatch and window-source identities')
+        if dcp_checkpoint_contract_sha256 is not None and (len(workers) > 16 or dispatch_limits.max_windows_total > 10000):
+            raise ValueError('schema-v4 DCP history has explicit worker/window memory bounds (16 workers, 10k windows)')
+        self.schema_version = (4 if dcp_checkpoint_contract_sha256 is not None else
+            3 if dispatch_contract_sha256 is not None else
             2 if all(value is not None for value in sampler_values) else 1)
         self.dispatch_limits = dispatch_limits
         if (dispatch_limits.groups_per_window * limits.group_size > dispatch_limits.max_action_tokens_per_window
@@ -165,11 +171,14 @@ class RolloutJournal:
                 'reward_contract_sha256': identity(reward_contract_sha256),
                 'trainer_incarnation': self._bounded_identity(trainer_incarnation, 'trainer incarnation'),
             })
-        if self.schema_version == 3:
+        if self.schema_version >= 3:
             self.config.update({
                 'dispatch_contract_sha256': identity(dispatch_contract_sha256),
                 'dispatch_limits': asdict(dispatch_limits),
             })
+        if self.schema_version == 4:
+            self.config['dcp_checkpoint_contract_sha256'] = identity(dcp_checkpoint_contract_sha256)
+            self.config['window_source_identity'] = identity(window_source_identity)
         self.storage = require_local_storage(self.directory)
         if self.directory.is_symlink():
             raise ValueError('journal directory must not be a symlink')
@@ -215,7 +224,7 @@ class RolloutJournal:
                             raise ValueError('incomplete v2 journal schema; use a fresh journal directory') from exc
                         if not columns.issubset(actual):
                             raise ValueError('incomplete v2 journal schema; in-place schema repair is disabled')
-                if self.schema_version == 3:
+                if self.schema_version >= 3:
                     required_dispatch = {
                         'dispatch_windows': {'window_id','update_index','journal_epoch','policy_head_sha',
                             'filter_contract_sha','state','required_groups','accepted_tasks','scored_groups',
@@ -255,7 +264,7 @@ class RolloutJournal:
                         policy_head_sha TEXT,version INTEGER,weights TEXT,sampler_contract_sha TEXT,
                         acknowledged_epoch INTEGER);
                     ''')
-                if self.schema_version == 3:
+                if self.schema_version >= 3:
                     self.db.executescript('''CREATE TABLE IF NOT EXISTS dispatch_windows(
                         window_id TEXT PRIMARY KEY,update_index INTEGER NOT NULL,
                         journal_epoch INTEGER NOT NULL,policy_head_sha TEXT NOT NULL,
@@ -279,6 +288,22 @@ class RolloutJournal:
                         CREATE INDEX IF NOT EXISTS dispatch_group_window ON dispatch_groups(window_id,disposition);
                     ''')
                     self.db.execute('CREATE INDEX IF NOT EXISTS dispatch_window_update ON dispatch_windows(update_index,state)')
+                if self.schema_version == 4:
+                    self.db.executescript('''CREATE TABLE IF NOT EXISTS dcp_transactions(
+                        transaction_id TEXT PRIMARY KEY,window_id TEXT UNIQUE,update_index INTEGER NOT NULL,
+                        journal_epoch INTEGER NOT NULL,predecessor_generation TEXT,predecessor_manifest_sha TEXT,
+                        expected_post_step INTEGER NOT NULL,generation_id TEXT UNIQUE,source_state TEXT,
+                        actor_weight_sha TEXT,manifest_sha TEXT,marker_sha TEXT,state TEXT NOT NULL);
+                        CREATE TABLE IF NOT EXISTS dcp_install_acks(
+                        transaction_id TEXT NOT NULL,worker TEXT NOT NULL,incarnation TEXT NOT NULL,
+                        sync_epoch INTEGER NOT NULL,policy_head_sha TEXT NOT NULL,checkpoint_manifest_sha TEXT NOT NULL,
+                        observed_weight_sha TEXT NOT NULL,sampler_contract_sha TEXT NOT NULL,
+                        PRIMARY KEY(transaction_id,worker));
+                        CREATE TABLE IF NOT EXISTS dcp_generation_history(
+                        generation_id TEXT PRIMARY KEY,transaction_id TEXT NOT NULL UNIQUE,step INTEGER NOT NULL,
+                        predecessor_generation TEXT,manifest_sha TEXT NOT NULL,marker_sha TEXT NOT NULL,
+                        actor_weight_sha TEXT NOT NULL,state TEXT NOT NULL);
+                    ''')
             with self.transaction():
                 rows = dict(self.db.execute('SELECT key,value FROM meta'))
                 if not rows:
@@ -292,7 +317,7 @@ class RolloutJournal:
                     self.setmeta('submitted', 0)
                     if self.schema_version >= 2:
                         self.setmeta('policy_head_sha256', None)
-                    if self.schema_version == 3:
+                    if self.schema_version >= 3:
                         self.setmeta('dispatch_next_update', 0)
                         self.setmeta('dispatch_scored_total', 0)
                         self.setmeta('dispatch_replacements_total', 0)
@@ -303,9 +328,14 @@ class RolloutJournal:
                         self.setmeta('dispatch_windows_total', 0)
                         self.setmeta('dispatch_events_used', 0)
                         self.setmeta('dispatch_events_reserved', 0)
+                    if self.schema_version == 4:
+                        self.setmeta('dcp_bridge_state', 'EMPTY')
+                        self.setmeta('dcp_durable_generation_id', None)
+                        self.setmeta('dcp_durable_manifest_sha256', None)
+                        self.setmeta('dcp_durable_step', 0)
                 elif self.meta('config') != self.config:
                     raise ValueError('journal run/model/reward/prompt/sampling contract mismatch')
-                elif self.schema_version == 3:
+                elif self.schema_version >= 3:
                     required_meta = {
                         'dispatch_next_update', 'dispatch_scored_total',
                         'dispatch_replacements_total', 'dispatch_action_tokens_total',
@@ -315,6 +345,23 @@ class RolloutJournal:
                     }
                     if not required_meta.issubset(rows):
                         raise ValueError('incomplete v3 dispatch metadata; use a fresh journal directory')
+                    if self.schema_version == 4 and not {'dcp_bridge_state','dcp_durable_generation_id',
+                            'dcp_durable_manifest_sha256','dcp_durable_step'}.issubset(rows):
+                        raise ValueError('incomplete v4 DCP metadata; use a fresh journal directory')
+                    if self.schema_version == 4:
+                        required_dcp = {
+                            'dcp_transactions': {'transaction_id','window_id','update_index','journal_epoch',
+                                'predecessor_generation','predecessor_manifest_sha','expected_post_step',
+                                'generation_id','source_state','actor_weight_sha','manifest_sha','marker_sha','state'},
+                            'dcp_install_acks': {'transaction_id','worker','incarnation','sync_epoch',
+                                'policy_head_sha','checkpoint_manifest_sha','observed_weight_sha','sampler_contract_sha'},
+                            'dcp_generation_history': {'generation_id','transaction_id','step','predecessor_generation',
+                                'manifest_sha','marker_sha','actor_weight_sha','state'},
+                        }
+                        for table, columns in required_dcp.items():
+                            actual = {row['name'] for row in self.db.execute(f'PRAGMA table_info({table})')}
+                            if not columns.issubset(actual):
+                                raise ValueError('incomplete v4 DCP transaction schema; use a fresh journal directory')
                 if coordinator:
                     self.setmeta('epoch', self.meta('epoch')+1)
                     self.setmeta('ack_epoch', -1)
@@ -327,16 +374,26 @@ class RolloutJournal:
                             "payload_sha=NULL,payload_bytes=NULL,worker_incarnation=NULL,worker_sync_epoch=NULL,"
                             "policy_head_sha=NULL,sampler_contract_sha=NULL,reason='JOURNAL_EPOCH_RECOVERY' "
                             "WHERE state IN ('QUEUED','READY')")
-                        if self.schema_version == 3:
+                        if self.schema_version >= 3:
+                            preserved = " AND state!='STEP_EXECUTED_PENDING_DURABLE'" if self.schema_version == 4 else ""
                             self.db.execute("UPDATE dispatch_windows SET state='ABORTED_RECOVERY',"
                                 "reason='OWNER_RECOVERY',event_tickets=0 WHERE state IN "
-                                "('OPEN','READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE')")
-                            self.db.execute("UPDATE tasks SET state='DISCARDED',lease=NULL,deadline=NULL,payload=NULL,"
-                                "payload_sha=NULL,payload_bytes=NULL,reason='DISPATCH_WINDOW_RECOVERY' "
-                                "WHERE state='WINDOW_RESERVED'")
-                            self.db.execute("UPDATE dispatch_groups SET disposition='WINDOW_ABORTED' "
-                                "WHERE disposition='WINDOW_RESERVED'")
+                                "('OPEN','READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE')" + preserved)
+                            if self.schema_version < 4:
+                                self.db.execute("UPDATE tasks SET state='DISCARDED',lease=NULL,deadline=NULL,payload=NULL,"
+                                    "payload_sha=NULL,payload_bytes=NULL,reason='DISPATCH_WINDOW_RECOVERY' "
+                                    "WHERE state='WINDOW_RESERVED'")
+                                self.db.execute("UPDATE dispatch_groups SET disposition='WINDOW_ABORTED' "
+                                    "WHERE disposition='WINDOW_RESERVED'")
                             self.setmeta('dispatch_events_reserved', 0)
+                            if self.schema_version == 4:
+                                active = self.meta('dcp_durable_generation_id') is not None
+                                if active:
+                                    # The durable transaction/history are immutable
+                                    # facts. Recovery only fences worker installs;
+                                    # it does not rewrite the committed head's past.
+                                    self.db.execute('DELETE FROM dcp_install_acks')
+                                self.setmeta('dcp_bridge_state', 'RECOVERING' if active else 'EMPTY')
                         self.db.execute('UPDATE worker_bindings SET policy_head_sha=NULL,version=NULL,weights=NULL,'
                             'sampler_contract_sha=NULL,acknowledged_epoch=NULL')
                         self.setmeta('policy_head_sha256', None)
@@ -374,6 +431,8 @@ class RolloutJournal:
 
     def ready(self):
         self.check_coordinator_alive()
+        if self.schema_version == 4 and self.meta('dcp_bridge_state') != 'ACTIVE':
+            raise ValueError('schema-v4 DCP head is not installed/ACKed; admission is fenced')
         if self.meta('ack_epoch') != self.meta('epoch'):
             raise ValueError('all workers must ACK restored exact weights before work')
         if self.schema_version >= 2:
@@ -389,7 +448,7 @@ class RolloutJournal:
             raise ValueError('prepared optimizer transaction must be resolved from checkpoint')
 
     def _require_rollout_admission_open(self):
-        if self.schema_version == 3 and self.db.execute(
+        if self.schema_version >= 3 and self.db.execute(
                 "SELECT 1 FROM dispatch_windows WHERE state IN "
                 "('READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE') LIMIT 1").fetchone():
             raise ValueError('rollout admission fenced until durable-head commit and worker ACK')
@@ -534,7 +593,7 @@ class RolloutJournal:
                 or type(seed) is not int or not 0 <= seed < 2**63
                 or type(cap) is not int or not 1 <= cap <= self.limits.max_response_tokens):
             raise ValueError('invalid immutable generation request')
-        if self.schema_version == 3:
+        if self.schema_version >= 3:
             identity(source_cursor_sha256)
             if dispatch_window_id is not None:
                 identity(dispatch_window_id)
@@ -564,7 +623,7 @@ class RolloutJournal:
                     'reward_contract_sha256': self.config['reward_contract_sha256'],
                     'trainer_incarnation': self.config['trainer_incarnation'],
                 })
-            if self.schema_version == 3:
+            if self.schema_version >= 3:
                 spec['dispatch_contract_sha256'] = self.config['dispatch_contract_sha256']
                 spec['source_cursor_sha256'] = source_cursor_sha256
                 if dispatch_window_id is not None:
@@ -575,7 +634,7 @@ class RolloutJournal:
                     raise ValueError('task ID reused with another immutable request')
                 return False
             refill_count = None
-            if self.schema_version == 3:
+            if self.schema_version >= 3:
                 if self.db.execute('SELECT 1 FROM dispatch_task_inputs WHERE sampling_seed=? OR source_cursor_sha=?',
                         (seed, source_cursor_sha256)).fetchone():
                     raise ValueError('dispatch task must use a new run-wide seed and source cursor')
@@ -609,7 +668,7 @@ class RolloutJournal:
             self.db.execute("INSERT INTO tasks(id,spec,state,version,weights,reserved_tokens,reserved_bytes,attempts) "
                 "VALUES(?,?,'QUEUED',?,?,?,?,0)", (task_id, canonical(spec).decode(), spec['policy_version'],
                     spec['weight_sha256'], tokens, reserved))
-            if self.schema_version == 3:
+            if self.schema_version >= 3:
                 self.db.execute('INSERT INTO dispatch_task_inputs VALUES(?,?,?)',
                     (task_id, seed, source_cursor_sha256))
                 if dispatch_window_id is not None:
@@ -664,7 +723,7 @@ class RolloutJournal:
                     or spec.get('sampler_contract_sha256')!=self.config['sampler_contract_sha256']
                     or spec.get('reward_contract_sha256')!=self.config['reward_contract_sha256']):
                 raise StaleLease('queued sampler task is bound to a stale epoch/head/contract; enqueue a new immutable task')
-            if (self.schema_version == 3
+            if (self.schema_version >= 3
                     and spec.get('dispatch_contract_sha256') != self.config['dispatch_contract_sha256']):
                 raise StaleLease('queued task filter contract differs; enqueue a new immutable task')
             token = uuid.uuid4().hex
@@ -790,10 +849,10 @@ class RolloutJournal:
                 or spec['sampler_contract_sha256'] != self.config['sampler_contract_sha256']
                 or spec['reward_contract_sha256'] != self.config['reward_contract_sha256']):
             raise ValueError('sampler task contract is inconsistent')
-        if (self.schema_version == 3
+        if (self.schema_version >= 3
                 and spec.get('dispatch_contract_sha256') != self.config['dispatch_contract_sha256']):
             raise ValueError('dispatch filter contract differs from immutable task')
-        if self.schema_version == 3:
+        if self.schema_version >= 3:
             source = self.db.execute('SELECT sampling_seed,source_cursor_sha FROM dispatch_task_inputs WHERE task_id=?',
                 (spec['task_id'],)).fetchone()
             if (source is None or source['sampling_seed'] != spec['seed']
@@ -914,7 +973,7 @@ class RolloutJournal:
                 'delivery_provenance_sha,payload_sha '
                 'FROM tasks WHERE id=?', (task_id,)).fetchone()
             allowed = {'READY'}
-            if self.schema_version == 3:
+            if self.schema_version >= 3:
                 allowed.update({'WINDOW_RESERVED', 'FILTERED_LOW_SPREAD', 'NUMERIC_INVALID',
                     'DISPATCH_ABORTED', 'DISCARDED'})
             if row is None or row['state'] not in allowed or row['delivery_provenance_sha'] is None:
@@ -965,10 +1024,521 @@ class RolloutJournal:
                 "payload_bytes=NULL,reason='DISPATCH_TERMINAL_FENCE' WHERE state IN ('QUEUED','LEASED','READY') "
                 "AND version=?", (self.meta('version'),))
 
+    def dcp_bridge_state(self):
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        return {
+            'state': self.meta('dcp_bridge_state'),
+            'generation_id': self.meta('dcp_durable_generation_id'),
+            'manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
+            'step': self.meta('dcp_durable_step'),
+            'dispatch_next_update': self.meta('dispatch_next_update'),
+            'journal_epoch': self.meta('epoch'),
+        }
+
+    def dcp_checkpoint_transaction(self, transaction_id):
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        row = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+            (identity(transaction_id),)).fetchone()
+        return None if row is None else dict(row)
+
+    def make_pending_dcp_source_state(self, *, window_id, update_index, trainer_step, source_identity):
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        identity(window_id); identity(source_identity)
+        if (type(update_index) is not int or type(trainer_step) is not int
+                or trainer_step != update_index+1):
+            raise ValueError('pending checkpoint cursor and Trainer step must be adjacent')
+        manifest = self.dispatch_window_manifest(window_id)
+        if manifest['update_index'] != update_index:
+            raise ValueError('pending source window differs from the requested update')
+        transaction_id = digest({'bridge': self.config['dcp_checkpoint_contract_sha256'],
+            'run': self.config['run_sha256'], 'epoch': self.meta('epoch'),
+            'window': window_id, 'manifest': manifest['manifest_sha256']})
+        return {
+            'schema': 'journal-action-window-source-v2', 'kind': 'PENDING_DURABLE',
+            'window_source_identity': source_identity,
+            'journal_epoch': self.meta('epoch'),
+            'durable_generation_id': self.meta('dcp_durable_generation_id'),
+            'durable_manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
+            'committed_dispatch_cursor': update_index,
+            'checkpoint_resume_cursor': update_index+1,
+            'trainer_step': trainer_step,
+            'pending_update': {
+                'transaction_id': transaction_id, 'window_id': window_id,
+                'update_index': update_index, 'dispatch_manifest_sha256': manifest['manifest_sha256'],
+                'predecessor_generation_id': self.meta('dcp_durable_generation_id'),
+                'predecessor_manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
+                'source_cursor_digest': digest(manifest['task_payload_sha256']),
+            },
+        }
+
+    def dcp_source_state(self, *, trainer_step, generation_id=None):
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        if type(trainer_step) is not int or trainer_step < 0:
+            raise ValueError('invalid checkpoint Trainer step')
+        if generation_id is not None:
+            identity(generation_id)
+        tx = self.db.execute("SELECT * FROM dcp_transactions WHERE state IN "
+            "('BASELINE_SAVING','EXECUTING','STEP_EXECUTED_PENDING_DURABLE','DCP_SAVING','INSTALL_PENDING') "
+            "ORDER BY rowid DESC LIMIT 1").fetchone()
+        if tx is not None:
+            source_state = json.loads(tx['source_state']) if tx['source_state'] else None
+            if tx['state'] == 'EXECUTING':
+                raise ValueError('cannot checkpoint before optimizer execution has completed')
+            if not isinstance(source_state, dict):
+                raise ValueError('pending DCP transaction has no source cursor snapshot')
+            if generation_id is not None:
+                source_state = dict(source_state)
+                source_state['checkpoint_generation_id'] = generation_id
+                if source_state.get('trainer_step') != trainer_step:
+                    raise ValueError('pending source Trainer step differs from live Trainer')
+            return source_state
+        if self.meta('dcp_bridge_state') != 'ACTIVE':
+            raise ValueError('cannot save a full RL checkpoint without an active durable head')
+        cursor = self.meta('dispatch_next_update')
+        if trainer_step != cursor:
+            raise ValueError('idle checkpoint Trainer step differs from committed cursor')
+        return {
+            'schema': 'journal-action-window-source-v2', 'kind': 'BOUND_IDLE',
+            'window_source_identity': self.config.get('window_source_identity', ''),
+            'journal_epoch': self.meta('epoch'),
+            'durable_generation_id': self.meta('dcp_durable_generation_id'),
+            'durable_manifest_sha256': self.meta('dcp_durable_manifest_sha256'),
+            'committed_dispatch_cursor': cursor,
+            'checkpoint_resume_cursor': cursor,
+            'trainer_step': trainer_step,
+            'pending_update': None,
+            'checkpoint_generation_id': generation_id,
+        }
+
+    def reconcile_dcp_source_state(self, source_state, *, trainer_step, verified_resume_context):
+        """Reject unverified/stale cursor pairings; manager owns the marker verification."""
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        if not isinstance(verified_resume_context, dict) or verified_resume_context.get('marker_verified') is not True:
+            raise ValueError('DCP source state cannot bind before manager verifies a complete marker')
+        if (not isinstance(source_state, dict)
+                or source_state.get('schema') != 'journal-action-window-source-v2'
+                or source_state.get('kind') not in ('BOUND_IDLE','PENDING_DURABLE')
+                or type(trainer_step) is not int
+                or source_state.get('trainer_step') != trainer_step
+                or source_state.get('checkpoint_resume_cursor') != trainer_step):
+            raise ValueError('checkpoint source step/resume cursor is malformed or inconsistent')
+        if (source_state.get('window_source_identity') != verified_resume_context.get('window_source_identity')
+                or source_state.get('checkpoint_generation_id') != verified_resume_context.get('generation_id')
+                or source_state.get('journal_epoch') != verified_resume_context.get('saved_journal_epoch')):
+            raise ValueError('checkpoint source identity/generation/epoch differs from verified DCP context')
+        if source_state['kind'] == 'BOUND_IDLE':
+            cursor_matches = (source_state.get('committed_dispatch_cursor') == self.meta('dispatch_next_update')
+                and trainer_step == self.meta('dispatch_next_update'))
+            generation_matches = (source_state.get('durable_generation_id')
+                == self.meta('dcp_durable_generation_id')
+                == verified_resume_context.get('generation_id'))
+            manifest_matches = (source_state.get('durable_manifest_sha256')
+                == self.meta('dcp_durable_manifest_sha256')
+                == verified_resume_context.get('manifest_sha256'))
+            # The step-zero checkpoint cannot contain its own final manifest
+            # digest without a self-reference. Permit exactly that bootstrap
+            # shape only when the verified generation is the complete baseline
+            # transaction and the journal head/marker independently agree.
+            baseline_source = (
+                trainer_step == 0
+                and source_state.get('committed_dispatch_cursor') == 0
+                and source_state.get('checkpoint_resume_cursor') == 0
+                and source_state.get('durable_manifest_sha256') is None
+                and source_state.get('pending_update') is None
+                and verified_resume_context.get('step') == 0
+                and verified_resume_context.get('manifest_sha256') == self.meta('dcp_durable_manifest_sha256')
+            )
+            baseline_tx = None
+            if baseline_source:
+                baseline_tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                    (identity(verified_resume_context.get('transaction_id')),)).fetchone()
+            baseline_matches = (baseline_tx is not None
+                and baseline_tx['window_id'] is None
+                and baseline_tx['update_index'] == -1
+                and baseline_tx['expected_post_step'] == 0
+                and baseline_tx['predecessor_generation'] is None
+                and baseline_tx['generation_id'] == verified_resume_context.get('generation_id')
+                and baseline_tx['manifest_sha'] == verified_resume_context.get('manifest_sha256')
+                and baseline_tx['state'] in ('ACTIVE', 'INSTALL_PENDING'))
+            if not (cursor_matches and generation_matches and (manifest_matches or baseline_matches)):
+                raise ValueError('bound-idle source state differs from journal durable head/cursor')
+            if self.meta('dcp_bridge_state') == 'ACTIVE':
+                return 'BOUND_IDLE'
+            if self.meta('dcp_bridge_state') == 'RECOVERING' and verified_resume_context.get('generation_id') == self.meta('dcp_durable_generation_id'):
+                return 'REINSTALL_ACTIVE_HEAD'
+            raise ValueError('bound-idle source state cannot reconcile with current DCP transaction state')
+        pending = source_state.get('pending_update')
+        if not isinstance(pending, dict) or set(pending) != {
+                'transaction_id','window_id','update_index','dispatch_manifest_sha256',
+                'predecessor_generation_id','predecessor_manifest_sha256','source_cursor_digest'}:
+            raise ValueError('pending update descriptor is malformed')
+        tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+            (identity(pending['transaction_id']),)).fetchone()
+        if (tx is None or tx['window_id'] != pending['window_id']
+                or tx['update_index'] != pending['update_index']
+                or tx['journal_epoch'] != source_state.get('journal_epoch')
+                or tx['expected_post_step'] != trainer_step
+                or tx['manifest_sha'] != verified_resume_context.get('manifest_sha256')
+                or tx['generation_id'] != verified_resume_context.get('generation_id')
+                or tx['predecessor_generation'] != pending['predecessor_generation_id']
+                or tx['predecessor_manifest_sha'] != pending['predecessor_manifest_sha256']
+                or tx['state'] not in ('INSTALL_PENDING','ACTIVE')):
+            raise ValueError('verified checkpoint has no matching durable transaction history')
+        window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?',
+            (pending['window_id'],)).fetchone()
+        if window is None or window['manifest_sha'] != pending['dispatch_manifest_sha256'] or window['update_index'] != pending['update_index']:
+            raise ValueError('pending source cursor/window manifest differs from durable journal inputs')
+        payload_sha = {}
+        for task_id in json.loads(window['accepted_tasks']):
+            row = self.db.execute('SELECT payload_sha FROM tasks WHERE id=?', (task_id,)).fetchone()
+            if row is None or not row['payload_sha']:
+                raise ValueError('pending source cursor payload identity is unavailable')
+            payload_sha[task_id] = row['payload_sha']
+        expected_manifest = digest({'window_id':window['window_id'],'update_index':window['update_index'],
+            'journal_epoch':window['journal_epoch'],'policy_head_sha256':window['policy_head_sha'],
+            'filter_contract_sha256':window['filter_contract_sha'],'task_payload_sha256':payload_sha})
+        if (expected_manifest != pending['dispatch_manifest_sha256']
+                or pending['source_cursor_digest'] != digest(payload_sha)):
+            raise ValueError('pending source cursor digest differs from durable task inputs')
+        if (self.meta('dispatch_next_update') not in (pending['update_index'], trainer_step)
+                or source_state.get('committed_dispatch_cursor') != pending['update_index']
+                or source_state.get('durable_generation_id') != tx['predecessor_generation']
+                or source_state.get('durable_manifest_sha256') != tx['predecessor_manifest_sha']):
+            raise ValueError('pending checkpoint before/resume cursor/predecessor differs from journal transaction')
+        return tx['state']
+
+    def begin_dcp_baseline(self, *, transaction_id, generation_id, source_state):
+        """Start first full RL step-0 DCP generation; no rollout is admissible yet."""
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        identity(transaction_id); identity(generation_id)
+        body = canonical(source_state).decode()
+        if len(body.encode()) > 65536 or source_state.get('kind') != 'BOUND_IDLE' or source_state.get('checkpoint_resume_cursor') != 0:
+            raise ValueError('step-0 baseline source state must be a bounded bound-idle cursor-0 record')
+        with self.transaction():
+            if self.meta('dcp_bridge_state') == 'ACTIVE':
+                prior = self.db.execute("SELECT * FROM dcp_transactions WHERE transaction_id=?",
+                    (transaction_id,)).fetchone()
+                if prior is not None and prior['state'] == 'ACTIVE' and prior['generation_id'] == generation_id:
+                    return dict(prior)
+                raise ValueError('step-0 baseline already committed; generation IDs cannot be reused')
+            if self.meta('dcp_bridge_state') not in ('EMPTY', 'RECOVERING') or self.meta('dispatch_next_update') != 0:
+                raise ValueError('baseline can only initialize an empty/restoring cursor-0 journal')
+            existing = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone()
+            if existing is not None:
+                if existing['generation_id'] != generation_id or existing['state'] not in ('BASELINE_SAVING',):
+                    raise ValueError('baseline transaction ID conflicts with existing journal history')
+                return dict(existing)
+            if self.meta('dispatch_events_used') + self.meta('dispatch_events_reserved') + 1 > self.dispatch_limits.max_dispatch_events:
+                raise ValueError('DCP baseline event capacity exhausted before mutation')
+            self.db.execute('INSERT INTO dcp_transactions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (transaction_id, None, -1, self.meta('epoch'), None, None, 0, generation_id,
+                 body, None, None, None, 'BASELINE_SAVING'))
+            self.setmeta('dcp_bridge_state', 'BASELINE_SAVING')
+            self.setmeta('dispatch_events_used', self.meta('dispatch_events_used')+1)
+            self.event('RL_DCP_BASELINE_STARTED', {'transaction_id': transaction_id, 'generation_id': generation_id})
+            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone())
+
+    def begin_dcp_update_execution(self, *, window_id, update_index, transaction_id, source_state):
+        """Persist intent before the optimizer; recovery can distinguish executed work from a reservation."""
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        identity(window_id); identity(transaction_id)
+        body = canonical(source_state).decode()
+        if len(body.encode()) > 65536 or source_state.get('kind') != 'PENDING_DURABLE':
+            raise ValueError('pre-optimizer intent requires a bounded pending source record')
+        with self.transaction():
+            self.ready()
+            window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?', (window_id,)).fetchone()
+            if (window is None or window['state'] != 'READY_WINDOW' or window['update_index'] != update_index
+                    or update_index != self.meta('dispatch_next_update')
+                    or source_state.get('checkpoint_resume_cursor') != update_index+1
+                    or source_state.get('pending_update', {}).get('window_id') != window_id
+                    or source_state.get('pending_update', {}).get('dispatch_manifest_sha256') != window['manifest_sha']):
+                raise ValueError('pre-optimizer intent differs from the sealed ready window/cursor')
+            predecessor = self.meta('dcp_durable_generation_id')
+            predecessor_manifest = self.meta('dcp_durable_manifest_sha256')
+            if not predecessor or not predecessor_manifest or self.meta('dcp_bridge_state') != 'ACTIVE':
+                raise ValueError('pre-optimizer update requires an active complete durable predecessor')
+            prior = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone()
+            if prior is not None:
+                if (prior['window_id'] == window_id and prior['update_index'] == update_index
+                        and prior['state'] == 'EXECUTING' and prior['source_state'] == body):
+                    return dict(prior)
+                raise ValueError('update transaction ID reused for another window or state')
+            active = self.db.execute("SELECT 1 FROM dcp_transactions WHERE state IN "
+                "('EXECUTING','STEP_EXECUTED_PENDING_DURABLE','DCP_SAVING','INSTALL_PENDING') LIMIT 1").fetchone()
+            if active:
+                raise ValueError('another DCP update transaction is unresolved')
+            self.db.execute('INSERT INTO dcp_transactions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (transaction_id, window_id, update_index, self.meta('epoch'), predecessor,
+                 predecessor_manifest, update_index+1, None, body, None, None, None, 'EXECUTING'))
+            self._dispatch_record_event(window, 'RL_DCP_UPDATE_EXECUTING', {
+                'transaction_id': transaction_id, 'window_id': window_id,
+                'update_index': update_index, 'predecessor_generation': predecessor})
+            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone())
+
+    def mark_dcp_update_executed(self, *, window_id, update_index):
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        with self.transaction():
+            tx = self.db.execute("SELECT * FROM dcp_transactions WHERE window_id=? AND state='EXECUTING'",
+                (window_id,)).fetchone()
+            if tx is None or tx['update_index'] != update_index:
+                raise ValueError('post-optimizer execution lacks its pre-optimizer transaction intent')
+            self.db.execute("UPDATE dcp_transactions SET state='STEP_EXECUTED_PENDING_DURABLE' WHERE transaction_id=?",
+                (tx['transaction_id'],))
+            return tx['transaction_id']
+
+    def begin_dcp_checkpoint_write(self, *, transaction_id, generation_id, post_step, source_state, actor_weight_sha256):
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        identity(transaction_id); identity(generation_id); identity(actor_weight_sha256)
+        body = canonical(source_state).decode()
+        if len(body.encode()) > 65536 or type(post_step) is not int or post_step < 0:
+            raise ValueError('checkpoint transaction fields are malformed or oversized')
+        with self.transaction():
+            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone()
+            if tx is None:
+                raise ValueError('checkpoint write lacks a durable update intent')
+            if tx['state'] == 'DCP_SAVING':
+                if (tx['generation_id'] == generation_id and tx['expected_post_step'] == post_step
+                        and tx['source_state'] == body and tx['actor_weight_sha'] == actor_weight_sha256):
+                    return dict(tx)
+                raise ValueError('duplicate checkpoint write differs from the exact generation intent')
+            if tx['state'] not in ('EXECUTING', 'STEP_EXECUTED_PENDING_DURABLE', 'BASELINE_SAVING'):
+                raise ValueError('transaction is not eligible for DCP write')
+            if tx['expected_post_step'] != post_step:
+                raise ValueError('DCP trainer step differs from transaction intent')
+            exists = self.db.execute('SELECT 1 FROM dcp_generation_history WHERE generation_id=?',
+                (generation_id,)).fetchone()
+            if exists:
+                raise ValueError('DCP generation ID is immutable and cannot be reused')
+            self.db.execute("UPDATE dcp_transactions SET generation_id=?,source_state=?,actor_weight_sha=?,state='DCP_SAVING' "
+                "WHERE transaction_id=?", (generation_id, body, actor_weight_sha256, transaction_id))
+            self.setmeta('dcp_bridge_state', 'DCP_SAVING')
+            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone())
+
+    def commit_dcp_checkpoint_marker(self, *, transaction_id, manifest_sha256, marker_sha256, actor_weight_sha256):
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        identity(transaction_id); identity(manifest_sha256); identity(marker_sha256); identity(actor_weight_sha256)
+        with self.transaction():
+            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone()
+            if tx is None:
+                raise ValueError('unknown DCP transaction')
+            if tx['state'] == 'INSTALL_PENDING':
+                if tx['manifest_sha'] == manifest_sha256 and tx['marker_sha'] == marker_sha256:
+                    return dict(tx)
+                raise ValueError('conflicting DCP marker for already committed transaction')
+            if tx['state'] != 'DCP_SAVING' or tx['generation_id'] is None:
+                raise ValueError('DCP marker cannot commit before a started DCP write')
+            if tx['actor_weight_sha'] != actor_weight_sha256:
+                raise ValueError('marker actor digest differs from pending DCP intent')
+            if tx['window_id'] is not None:
+                window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?', (tx['window_id'],)).fetchone()
+                if (window is None or window['state'] != 'STEP_EXECUTED_PENDING_DURABLE'
+                        or window['manifest_sha'] is None or window['update_index'] != tx['update_index']):
+                    raise ValueError('DCP transaction no longer matches executed dispatch window')
+            self.db.execute("UPDATE dcp_transactions SET manifest_sha=?,marker_sha=?,state='INSTALL_PENDING' "
+                "WHERE transaction_id=?", (manifest_sha256, marker_sha256, transaction_id))
+            self.db.execute('INSERT INTO dcp_generation_history VALUES(?,?,?,?,?,?,?,?)',
+                (tx['generation_id'], transaction_id, tx['expected_post_step'],
+                 tx['predecessor_generation'], manifest_sha256, marker_sha256, actor_weight_sha256, 'INSTALL_PENDING'))
+            self.setmeta('dcp_durable_generation_id', tx['generation_id'])
+            self.setmeta('dcp_durable_manifest_sha256', manifest_sha256)
+            self.setmeta('dcp_durable_step', tx['expected_post_step'])
+            self.setmeta('version', tx['expected_post_step'])
+            self.setmeta('weights', actor_weight_sha256)
+            self.setmeta('policy_head_sha256', None)
+            self.setmeta('dcp_bridge_state', 'INSTALL_PENDING')
+            # Every new installation gets a strictly greater worker sync epoch.
+            for worker in self.config['workers']:
+                row = self.worker_binding(worker)
+                self.db.execute('UPDATE worker_bindings SET sync_epoch=?,policy_head_sha=NULL,version=NULL,weights=NULL,'
+                    'sampler_contract_sha=NULL,acknowledged_epoch=NULL WHERE worker=?',
+                    (row['sync_epoch']+1, worker))
+            self.setmeta('ack_epoch', -1)
+            self.db.execute('DELETE FROM dcp_install_acks WHERE transaction_id=?', (transaction_id,))
+            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone())
+
+    def acknowledge_dcp_install(self, transaction_id, acknowledgement):
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        required = {'worker_id','worker_incarnation','sync_epoch','policy_head_sha256',
+            'checkpoint_manifest_sha256','observed_weight_sha256','sampler_contract_sha256'}
+        if not isinstance(acknowledgement, dict) or set(acknowledgement) != required:
+            raise ValueError('manifest-bound sampler install ACK fields required')
+        for name in ('transaction_id','policy_head_sha256','checkpoint_manifest_sha256',
+                'observed_weight_sha256','sampler_contract_sha256'):
+            identity(transaction_id if name == 'transaction_id' else acknowledgement[name])
+        worker = acknowledgement['worker_id']
+        with self.transaction():
+            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone()
+            reinstall_active = (tx is not None and tx['state'] == 'ACTIVE'
+                and self.meta('dcp_bridge_state') == 'RECOVERING'
+                and tx['generation_id'] == self.meta('dcp_durable_generation_id'))
+            if tx is None or (tx['state'] != 'INSTALL_PENDING' and not reinstall_active):
+                raise ValueError('install ACK has no pending durable checkpoint transaction')
+            expected_head = self.sampler_policy_head()
+            binding = self.worker_binding(worker)
+            if (worker not in self.config['workers']
+                    or acknowledgement['worker_incarnation'] != binding['incarnation']
+                    or type(acknowledgement['sync_epoch']) is not int
+                    or acknowledgement['sync_epoch'] != binding['sync_epoch']
+                    or acknowledgement['policy_head_sha256'] != expected_head['policy_head_sha256']
+                    or acknowledgement['checkpoint_manifest_sha256'] != tx['manifest_sha']
+                    or acknowledgement['observed_weight_sha256'] != tx['actor_weight_sha']
+                    or acknowledgement['sampler_contract_sha256'] != self.config['sampler_contract_sha256']):
+                raise ValueError('install ACK is not bound to current worker incarnation/head/checkpoint')
+            prior = self.db.execute('SELECT * FROM dcp_install_acks WHERE transaction_id=? AND worker=?',
+                (transaction_id, worker)).fetchone()
+            values = (transaction_id, worker, binding['incarnation'], binding['sync_epoch'],
+                expected_head['policy_head_sha256'], tx['manifest_sha'], tx['actor_weight_sha'],
+                self.config['sampler_contract_sha256'])
+            if prior is not None:
+                if tuple(prior) != values:
+                    raise ValueError('duplicate worker ACK conflicts with prior manifest-bound ACK')
+                return dict(prior)
+            self.db.execute('INSERT INTO dcp_install_acks VALUES(?,?,?,?,?,?,?,?)', values)
+            self.db.execute('UPDATE worker_bindings SET policy_head_sha=?,version=?,weights=?,sampler_contract_sha=?,'
+                'acknowledged_epoch=? WHERE worker=?', (expected_head['policy_head_sha256'],
+                expected_head['policy_revision'], expected_head['actor_weight_sha256'],
+                expected_head['sampler_contract_sha256'], expected_head['journal_epoch'], worker))
+            return dict(self.db.execute('SELECT * FROM dcp_install_acks WHERE transaction_id=? AND worker=?',
+                (transaction_id, worker)).fetchone())
+
+    def activate_dcp_checkpoint(self, transaction_id):
+        self.coordinator()
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        identity(transaction_id)
+        with self.transaction():
+            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone()
+            if tx is None:
+                raise ValueError('unknown DCP transaction')
+            reinstall_active = (tx['state'] == 'ACTIVE'
+                and self.meta('dcp_bridge_state') == 'RECOVERING'
+                and tx['generation_id'] == self.meta('dcp_durable_generation_id'))
+            if tx['state'] == 'ACTIVE' and not reinstall_active:
+                return dict(tx)
+            if tx['state'] != 'INSTALL_PENDING' and not reinstall_active:
+                raise ValueError('DCP transaction is not awaiting worker installation')
+            count = self.db.execute('SELECT count(*) FROM dcp_install_acks WHERE transaction_id=?',
+                (transaction_id,)).fetchone()[0]
+            if count != len(self.config['workers']):
+                raise ValueError('cannot activate checkpoint before all manifest-bound worker ACKs')
+            if tx['window_id'] is not None:
+                window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?', (tx['window_id'],)).fetchone()
+                old_cursor = self.meta('dispatch_next_update')
+                if window is None or tx['expected_post_step'] != window['update_index']+1:
+                    raise ValueError('dispatch window is inconsistent with completed checkpoint')
+                if old_cursor == window['update_index'] and window['state'] == 'STEP_EXECUTED_PENDING_DURABLE':
+                    self.db.execute("UPDATE dispatch_windows SET state='DURABLE_COMMITTED',event_tickets=0 WHERE window_id=?",
+                        (tx['window_id'],))
+                    self.setmeta('dispatch_next_update', tx['expected_post_step'])
+                elif old_cursor == tx['expected_post_step'] and window['state'] == 'DURABLE_COMMITTED':
+                    pass  # Recovery after cursor activation; exact transaction makes this idempotent.
+                else:
+                    raise ValueError('dispatch cursor/window predecessor is inconsistent with completed checkpoint')
+            elif tx['expected_post_step'] != 0 or self.meta('dispatch_next_update') != 0:
+                raise ValueError('baseline activation must preserve cursor zero')
+            if not reinstall_active:
+                self.db.execute("UPDATE dcp_transactions SET state='ACTIVE' WHERE transaction_id=?", (transaction_id,))
+                self.db.execute("UPDATE dcp_generation_history SET state='ACTIVE' WHERE transaction_id=?", (transaction_id,))
+            self.setmeta('dcp_bridge_state', 'ACTIVE')
+            self.setmeta('policy_head_sha256', self.sampler_policy_head()['policy_head_sha256'])
+            self.setmeta('ack_epoch', self.meta('epoch'))
+            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone())
+
+    def recoverable_dcp_transactions(self):
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        rows = self.db.execute("SELECT * FROM dcp_transactions WHERE state IN "
+            "('DCP_SAVING','INSTALL_PENDING','ACTIVE','STEP_EXECUTED_PENDING_DURABLE','EXECUTING') ORDER BY rowid").fetchall()
+        return tuple(dict(row) for row in rows)
+
+    def abort_unmarked_dcp_transaction(self, transaction_id, *, reason_code):
+        self.coordinator()
+        if reason_code not in ('NO_COMPLETE_MARKER','PRE_OPTIMIZER_RECOVERY'):
+            raise ValueError('bounded DCP recovery reason required')
+        with self.transaction():
+            tx = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (identity(transaction_id),)).fetchone()
+            if tx is None:
+                raise ValueError('unknown DCP recovery transaction')
+            if tx['state'] == 'ABORTED_RECOVERY':
+                return dict(tx)
+            if tx['state'] not in ('EXECUTING','STEP_EXECUTED_PENDING_DURABLE','DCP_SAVING'):
+                raise ValueError('committed/active DCP transaction cannot be aborted as unmarked')
+            if tx['predecessor_generation'] is None:
+                raise ValueError('no complete predecessor exists for DCP rollback')
+            self.db.execute("UPDATE dcp_transactions SET state='ABORTED_RECOVERY' WHERE transaction_id=?",
+                (transaction_id,))
+            if tx['window_id'] is not None:
+                self.db.execute("UPDATE dispatch_windows SET state='ABORTED_RECOVERY',reason=?,event_tickets=0 WHERE window_id=?",
+                    (reason_code, tx['window_id']))
+                self.db.execute("UPDATE tasks SET state='DISPATCH_ABORTED',payload=NULL,payload_bytes=NULL,reason=? "
+                    "WHERE id IN (SELECT task_id FROM dispatch_groups WHERE window_id=?) AND state='WINDOW_RESERVED'",
+                    (reason_code, tx['window_id']))
+                self.db.execute("UPDATE dispatch_groups SET disposition='WINDOW_ABORTED' WHERE window_id=? AND disposition='WINDOW_RESERVED'",
+                    (tx['window_id'],))
+                self.setmeta('dispatch_next_update', tx['update_index'])
+            self.setmeta('dcp_durable_generation_id', tx['predecessor_generation'])
+            self.setmeta('dcp_durable_manifest_sha256', tx['predecessor_manifest_sha'])
+            predecessor = self.db.execute('SELECT step,actor_weight_sha FROM dcp_generation_history WHERE generation_id=?',
+                (tx['predecessor_generation'],)).fetchone()
+            if predecessor is None:
+                raise ValueError('predecessor generation history is missing')
+            self.setmeta('dcp_durable_step', predecessor['step'])
+            self.setmeta('version', predecessor['step'])
+            self.setmeta('weights', predecessor['actor_weight_sha'])
+            self.setmeta('dcp_bridge_state', 'RECOVERING')
+            self.setmeta('policy_head_sha256', None)
+            return dict(self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (transaction_id,)).fetchone())
+
+    def active_dcp_resume_context(self):
+        if self.schema_version != 4:
+            raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
+        state = self.meta('dcp_bridge_state')
+        generation = self.meta('dcp_durable_generation_id')
+        if not generation:
+            return None
+        row = self.db.execute('SELECT * FROM dcp_generation_history WHERE generation_id=?',
+            (generation,)).fetchone()
+        if row is None:
+            raise ValueError('journal durable head has no generation manifest history')
+        return {'state': state, 'generation_id': generation, 'manifest_sha256': row['manifest_sha'],
+            'marker_sha256': row['marker_sha'], 'step': row['step'], 'transaction_id': row['transaction_id'],
+            'dispatch_next_update': self.meta('dispatch_next_update'), 'journal_epoch': self.meta('epoch')}
+
     def begin_dispatch_window(self, update_index, window_id, *, filter_contract_sha256):
         """Open one bounded v3 window; repeated same-ID begin is idempotent."""
         self.coordinator()
-        if self.schema_version != 3:
+        if self.schema_version < 3:
             raise ValueError('zero-variance dispatch requires fresh journal schema v3')
         identity(window_id)
         if type(update_index) is not int or update_index < 0:
@@ -1028,7 +1598,7 @@ class RolloutJournal:
     def classify_next_ready_group(self, window_id):
         """Atomically classify the next READY task and reserve or terminally skip it."""
         self.coordinator()
-        if self.schema_version != 3:
+        if self.schema_version < 3:
             raise ValueError('zero-variance dispatch requires fresh journal schema v3')
         from .objectives import classify_reward_group
         limit = self.dispatch_limits
@@ -1160,7 +1730,7 @@ class RolloutJournal:
     def dispatch_candidate_state(self, window_id):
         """Bounded refill query for the source; no provider call is made in SQL."""
         self.coordinator()
-        if self.schema_version != 3:
+        if self.schema_version < 3:
             raise ValueError('dispatch refill requires journal schema v3')
         with self.transaction():
             self.ready()
@@ -1192,7 +1762,7 @@ class RolloutJournal:
 
     def dispatch_window_manifest(self, window_id):
         """Return only immutable IDs/hashes, for a small rank broadcast."""
-        if self.schema_version != 3:
+        if self.schema_version < 3:
             raise ValueError('zero-variance dispatch requires fresh journal schema v3')
         self.check_coordinator_alive()
         self.ready()
@@ -1252,7 +1822,7 @@ class RolloutJournal:
     def mark_dispatch_step_executed(self, window_id, *, update_index):
         """Record optimizer execution before TT save; block until DCP-head commit."""
         self.coordinator()
-        if self.schema_version != 3:
+        if self.schema_version < 3:
             raise ValueError('dispatch step tracking requires journal schema v3')
         with self.transaction():
             window = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?',
@@ -1264,6 +1834,13 @@ class RolloutJournal:
                 'window_id': window_id, 'update_index': update_index,
                 'manifest_sha256': window['manifest_sha'],
             })
+            if self.schema_version == 4:
+                pending = self.db.execute("SELECT * FROM dcp_transactions WHERE window_id=? AND state='EXECUTING'",
+                    (window_id,)).fetchone()
+                if pending is None or pending['update_index'] != update_index:
+                    raise ValueError('optimizer execution lacks pre-optimizer durable transaction intent')
+                self.db.execute("UPDATE dcp_transactions SET state='STEP_EXECUTED_PENDING_DURABLE' WHERE transaction_id=?",
+                    (pending['transaction_id'],))
             current = self.db.execute('SELECT * FROM dispatch_windows WHERE window_id=?',
                 (window_id,)).fetchone()
             self.setmeta('dispatch_events_reserved', self.meta('dispatch_events_reserved')-current['event_tickets'])
@@ -1273,7 +1850,7 @@ class RolloutJournal:
     def abort_dispatch_window(self, window_id, *, reason):
         """Abort a prepared window without requeueing or replaying its tasks."""
         self.coordinator()
-        if self.schema_version != 3:
+        if self.schema_version < 3:
             raise ValueError('dispatch window abort requires journal schema v3')
         if type(reason) is not str or not reason or len(reason.encode()) > 160:
             raise ValueError('bounded abort reason required')

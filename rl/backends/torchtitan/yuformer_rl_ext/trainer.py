@@ -70,6 +70,8 @@ class ActionWindowDataLoader(Protocol):
 
     def abort_prepared_window(self, dispatch_window_id: str, *, reason: str) -> None: ...
 
+    def mark_window_step_started(self, dispatch_window_id: str, *, update_index: int) -> None: ...
+
     def mark_window_step_executed(self, dispatch_window_id: str, *, update_index: int) -> None: ...
 
 
@@ -114,6 +116,7 @@ class RLActionTrainer(Trainer):
                 or not isinstance(self.dataloader, ActionWindowDataLoader)
                 or not callable(getattr(self.dataloader, 'prepare_window_before_step', None))
                 or not callable(getattr(self.dataloader, 'abort_prepared_window', None))
+                or not callable(getattr(self.dataloader, 'mark_window_step_started', None))
                 or not callable(getattr(self.dataloader, 'mark_window_step_executed', None))):
             raise TypeError("RLActionTrainer requires a stateful ActionWindowDataLoader")
         # The factory owns optimizer/scheduler/reduction derivation. Avoid
@@ -240,6 +243,30 @@ class RLActionTrainer(Trainer):
             raise RLWindowContractError(
                 'pre-step action mask/advantages invalid or globally zero-target; TT step was not advanced'
             )
+        # Record the exact pre-optimizer intent before TT increments the step
+        # and before any optimizer mutation. Rank zero owns the SQLite commit;
+        # all ranks fence on its result before returning True to the TT loop.
+        intent_error = None
+        try:
+            self.dataloader.mark_window_step_started(
+                window.dispatch_window_id, update_index=window.update_index
+            )
+        except Exception as exc:
+            intent_error = exc
+        intent_vote = torch.tensor(int(intent_error is None), dtype=torch.int32, device=self.device)
+        if dist.is_available() and dist.is_initialized():
+            dist.all_reduce(intent_vote, op=dist.ReduceOp.MIN)
+        if not bool(intent_vote.item()):
+            self._rl_terminal = True
+            try:
+                self.dataloader.abort_prepared_window(
+                    window.dispatch_window_id, reason='pre_optimizer_intent_failed'
+                )
+            except Exception:
+                pass
+            raise RLWindowContractError(
+                'pre-optimizer durable transaction intent failed; no optimizer step was admitted'
+            ) from intent_error
         self._rl_prefetched_fetched = fetched
         return True
 

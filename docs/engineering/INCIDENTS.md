@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 150 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 158 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -2320,3 +2320,128 @@ P132 后续：V47 attempt2实际outer/controller0，fresh391/staged audit/normal
 ### 2026-12-10T00:46UTC — P018/P019半日跟进
 
 2026-12-10T00:46:12.826540UTC半日复核：196520updates/824264622080labels85.3051356%，4Kdecay。786控制回执/19654LR与六计数/164Adam/8rank RNG/sourcepins通过，非全浮点新扫。192k/194k/196k宏CE2.210346937/2.210004330/2.202177286；web2.677999020/2.678431511/2.679200649，端点+0.0448704286%，其余8域端点改善。web仍ATTENTION，根因UNKNOWN，不归因噪声/配方或声称修复。exp宏CE9.044684944仅域PPL几何均值，P019逐文档CI/新公开最终能力OPEN。8GPU99–100%/ECC0，旧failcnt4/NVML extra3700MiB未增。该时点余5.522190天/总30.120444天/Dec15T13:17:46UTC含未执行长阶段、不保证。冻结运行输入和门禁，下一PT完整复核12:46:12.619001UTC。
+
+
+### P151 · Async stage等待旁路导致rank更新分歧
+
+现象：双CPU rank synthetic Future：rank0 CheckpointException/Adam0，rank1继续tiny Adam1；双方未terminal。
+
+原因：TT optimizer前公共wait未经过原_save/_load保护；BaseException也绕过旧train_step Exception。
+
+处置：所有rank核对状态、等待并共同拒绝；runtime保留BaseException并terminal；正常成功路径显式finalize。
+
+实测范围：10组合及Main595/14通过；反例非实际CUDA/DCP staging事故。
+
+复用规则：在真实参数更新边界协调异步失败，不把一个rank的局部异常当全局停止。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P152 · 保存的scheduled状态与durable及硬件资格混淆
+
+现象：独立pinned CPU尝试失败；原generic RuntimeError丢失底层原因。
+
+原因：异步stage/upload不同；异常wrapper未保留cause，CPU无accelerator无法做非阻塞复制。
+
+处置：SFT save/load保留from local_exception；pinned单独实测且保持失败，不skip或以普通ASYNC替代。
+
+实测范围：a1根因UNKNOWN保留；新a2明确DefaultStager accelerator assertion。真实普通CPU ASYNC save/load/nextstep通过。
+
+复用规则：保存完成须验证upload；保留每次错误的phase与异常链，后续诊断不追改旧UNKNOWN。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P153 · 跨组件配置与fixture取错运行对象
+
+现象：真实bridge读不存在self.config；fixture从recipe取live LR、用私有LR lambda、缺新intent hook或漏json import。
+
+原因：把TT不同组件的配置持有方式与运行对象混同，fixture未满足已强化的合法前置条件。
+
+处置：manager显式保存本类已验证字段；fixture用live optimizer groups、真实TT Config、完整intent协议，保持生产守卫。
+
+实测范围：0/5→0/6→3/6→5/6失败保留；最后10组合/隔离与Main595通过。
+
+复用规则：对接实际安装版本API，并以真实合法小组件构建fixture；不能靠放松守卫修测试。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P154 · 初始checkpoint自引用及可变DCP key树
+
+现象：baseline保存时最终manifest尚不存在；UNBOUND的None与正步嵌套dict会改变strict DCP目标布局。
+
+原因：试图让被hash的状态含自身最终hash；把可变结构直接作为DCP树。
+
+处置：固定浅层canonical JSON叶子；仅精确baseline0/无predecessor/已验证generation与marker允许空self-manifest。
+
+实测范围：静态拦截原设计缺陷；最终真实CPU baseline restore/正步restore与0→2通过，未声称原缺陷实际重现。
+
+复用规则：checkpoint schema必须同时满足保存与恢复，消除自引用并保持目标叶子稳定。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P155 · 协调者锁与局部installer进入训练collective
+
+现象：fresh bootstrap重复开coordinator flock；并发worker可先于DB创建；rank0本地DCP reader默认WORLD会与peer broadcast错配。
+
+原因：未区分owner创建、worker打开、独立installer读取与训练进程组的参与者。
+
+处置：复用已打开journal，owner-first成功广播后worker打开；tiny installer no_dist=True，生产分片服务另验。
+
+实测范围：真实空目录、owner延迟/Event双CPU rank恢复与安装通过；非完整生产transport/拓扑资格。
+
+复用规则：每个collective明确参与组与顺序，不能在单rank回调中隐式加入训练WORLD。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P156 · 回滚少选权重列及恢复fence与历史状态混同
+
+现象：实际before-marker恢复SELECT只取step却读actor_weight_sha，抛IndexError；旧fixture误要求bridge立即ACTIVE。
+
+原因：SQL投影未覆盖恢复字段；已提交历史ACTIVE与当前worker安装RECOVERING被混同。
+
+处置：显式选取step和actor_weight_sha；重装predecessor在新epoch ACK前保持fence，历史不回写。
+
+实测范围：3/6中的真实SQL失败修复后恢复通过；marker拒绝fixture断言RECOVERING且ready拒绝、历史/pins保持。
+
+复用规则：回滚恢复参数、计数和身份；已提交事实与当前admission许可是两种状态。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P157 · marker残留临时文件与原字节pin未被保护
+
+现象：link后unlink前中断可能把partial带入重算manifest；旧verify只比较解析JSON，未比journal中的marker bytes SHA。
+
+原因：临时文件放在被hash目录内；语义相等替代了不可变字节身份。
+
+处置：partial移到generation外并fsync目录；marker限长/canonical/精确journal bytepin，未提交marker另走核实commit。
+
+实测范围：真实tiny DCP注入发布异常与等价JSON重写拒绝通过；不是断电或SIGKILL证明。
+
+复用规则：定义完成marker的不可变字节和原子发布边界，外部残留不改变generation内容集合。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### P158 · 只查repo导致遗漏已有V5 scratch pack
+
+现象：早期库存说没有exact V5 pack，后在scratch发现六个绑定同curation的自然候选。
+
+原因：检索范围未覆盖既有scratch baseline，而candidate/release也需要分别盘点。
+
+处置：按curation清单、六manifest及90输入/42非SQLite输出stat建立库存，正式release仍false。
+
+实测范围：metadata/stat only；未读payload/旧DB，未新验binary SHA或签发36 gate evidence。
+
+复用规则：先查完整资产位置与来源，再判断缺失；物理存在、身份匹配与训练放行分别记录。
+
+证据：[V51](../../report/POSTTRAIN_PREPARATION_STATUS_20261210_v51.md)、[失败谱系](../../report/metrics/async_k1_failure_lineage_20261210_v51.json)。
+
+
+### V51 — P105严格JSON与单行审查跟进
+
+V51单行审查worker V1只用parse_constant拒NaN/Inf，静态发现1e309浮点溢出漏口；新V2加finite parse_float，实际9项synthetic fixtures通过。真实额外数据只一次3086B pread，optional后缀/default不是漏必填错误；语义覆盖仍review，无全池率/训练release。

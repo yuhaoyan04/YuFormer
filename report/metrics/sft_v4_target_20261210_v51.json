@@ -1,0 +1,73 @@
+{
+  "RSS_cap_exceeded": false,
+  "actual_tool_outer_returncode": 0,
+  "child_nice": 15,
+  "child_process": {
+    "pid": 1609851,
+    "process_start_ticks": 1207877165,
+    "rss_bytes": 4096,
+    "state": "R"
+  },
+  "child_returncode": 0,
+  "child_started": true,
+  "cleanup": {
+    "kill_signaled": [],
+    "members_after_kill": [],
+    "members_after_term": [],
+    "members_before": [],
+    "term_signaled": [],
+    "termination_complete": true
+  },
+  "command": [
+    "/opt/yuformer-cpu-tests/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "sft/tests/test_sft_async_checkpoint_candidate.py"
+  ],
+  "completed_at": "2026-12-10T02:17:08.094665+00:00",
+  "controller_returncode": 0,
+  "corpus_reads_allowed": false,
+  "cwd": "/opt/yuformer-build/posttrain_v51_candidate_worktree",
+  "gpu_allowed": false,
+  "included_subtests": 0,
+  "limits": {
+    "aggregate_parent_descendant_sampled_RSS_bytes": 4294967296,
+    "each_child_output_file_bytes": 67108864,
+    "effective_headroom_bytes": 34359738368,
+    "log_bytes": 2097152,
+    "parent_hard_AS_and_child_AS_bytes": 17179869184,
+    "parent_soft_AS_bytes": 134217728,
+    "raw_headroom_bytes": 18253611008,
+    "wall_seconds": 240
+  },
+  "log_bytes": 608,
+  "log_sha256": "7833395ea7ad083bec19278b58af87b525ce255911e4873e553f47e268c9795c",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 354318848000,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 210115981312,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 192936112128,
+    "under_oom": false,
+    "usage_bytes": 1757063884800,
+    "version": 1
+  },
+  "no_descendants": true,
+  "original_receipt_path": "/opt/yuformer-build/sft-async-v4-target-a1/status.json",
+  "original_receipt_sha256": "5d291f02a8db0ab316619bcf9fa1ca09aa3b8d03d126907757efbbe4ad25b22b",
+  "passed": 4,
+  "phase_census_ready": true,
+  "pins_stable": true,
+  "plan_sha256": "63f68895fbe49dbd7e943e2178a1c332d75438047fc694b1b20df38685e3ec20",
+  "rss_samples": 112,
+  "sampled_parent_descendant_RSS_max_bytes": 2634477568,
+  "schema_version": 1,
+  "scope": "Four SFT-only isolated CPU async lifecycle tests, including two Gloo ranks/synthetic Future rejection and actual CPU ASYNC DCP. Not CUDA pinned PROCESS mode, full Trainer constructor or GPU qualification. V4 fixture-only correction uses inner live LR groups; V3 failure retained.",
+  "source_pins_after_count": 302,
+  "source_pins_before_count": 302,
+  "started_at": "2026-12-10T02:16:56.631417+00:00",
+  "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+  "timed_out": false
+}

@@ -1,0 +1,72 @@
+{
+  "RSS_cap_exceeded": false,
+  "actual_tool_outer_returncode": 0,
+  "child_nice": 15,
+  "child_process": {
+    "pid": 1631973,
+    "process_start_ticks": 1208142790,
+    "rss_bytes": 4096,
+    "state": "R"
+  },
+  "child_returncode": 0,
+  "child_started": true,
+  "cleanup": {
+    "kill_signaled": [],
+    "members_after_kill": [],
+    "members_after_term": [],
+    "members_before": [],
+    "term_signaled": [],
+    "termination_complete": true
+  },
+  "command": [
+    "/opt/yuformer-torchtitan/bin/python",
+    "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/benchmark_group_prefill_reuse.py",
+    "--out",
+    "/opt/yuformer-build/main-v51-prefill-a1/artifacts"
+  ],
+  "completed_at": "2026-12-10T03:01:26.678093+00:00",
+  "controller_returncode": 0,
+  "corpus_reads_allowed": false,
+  "cwd": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer",
+  "execution_kind": "SCRIPT_PROCESS_ONLY_RECEIPT_VALIDATION_REQUIRED_BY_OUTER_CONTROLLER",
+  "gpu_allowed": false,
+  "limits": {
+    "aggregate_parent_descendant_sampled_RSS_bytes": 4294967296,
+    "each_child_output_file_bytes": 67108864,
+    "effective_headroom_bytes": 34359738368,
+    "log_bytes": 2097152,
+    "parent_hard_AS_and_child_AS_bytes": 17179869184,
+    "parent_soft_AS_bytes": 134217728,
+    "raw_headroom_bytes": 18253611008,
+    "wall_seconds": 600
+  },
+  "log_bytes": 1002,
+  "log_sha256": "e0e59ba25494ac2699741426b5da32dcb419350d239862518fbea4b2e584090b",
+  "memory_admission": {
+    "admitted": true,
+    "clean_inactive_file_bytes": 356851068928,
+    "conservative_reclaim_credit_bytes": 17179869184,
+    "effective_headroom_bytes": 210495893504,
+    "limit_bytes": 1949999996928,
+    "raw_headroom_bytes": 193316024320,
+    "under_oom": false,
+    "usage_bytes": 1756683972608,
+    "version": 1
+  },
+  "no_descendants": true,
+  "original_receipt_path": "/opt/yuformer-build/main-v51-prefill-a1/status.json",
+  "original_receipt_sha256": "502f3e1058f3e570341f1dfe144077a569213281347eef22f17787bfbf17dcc5",
+  "passed": 0,
+  "phase_census_ready": true,
+  "pins_stable": true,
+  "plan_sha256": "8910e89053ad98ee6d92408059d034fdc56b14e983dbddf4a50d219d45538b27",
+  "rss_samples": 129,
+  "sampled_parent_descendant_RSS_max_bytes": 637161472,
+  "schema_version": 1,
+  "scope": "Fresh Main V51 prefill CPU control after actual RL journal/trainer source changes. Script0 requires own receipt validation; no production train_step/constructor/GPU capability release.",
+  "source_pins_after_count": 338,
+  "source_pins_before_count": 338,
+  "started_at": "2026-12-10T03:01:12.883968+00:00",
+  "status": "PASS_CURRENT_SOURCE_CPU_TARGET_NOT_PRODUCTION_RELEASE",
+  "timed_out": false
+}

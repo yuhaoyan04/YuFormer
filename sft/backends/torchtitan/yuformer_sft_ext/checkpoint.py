@@ -38,28 +38,124 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
             trainer._sft_checkpoint_poisoned = True
             trainer._sft_terminal = True
 
+    def _all_gather(self, value):
+        world = dist.get_world_size() if dist.is_available() and dist.is_initialized() else 1
+        gathered = [None] * world
+        if world == 1:
+            gathered[0] = value
+        else:
+            try:
+                dist.all_gather_object(gathered, value)
+            except BaseException:
+                self._poison()
+                raise
+        return gathered
+
     def _collective_check(self, phase: str, *, checkpoint_step: int | None = None) -> None:
         local_error = None
         try:
             self._validate_sft_clock(checkpoint_step=checkpoint_step)
         except Exception as exc:
             local_error = type(exc).__name__
-        world = dist.get_world_size() if dist.is_available() and dist.is_initialized() else 1
-        errors = [None] * world
-        if world == 1:
-            errors[0] = local_error
-        else:
-            dist.all_gather_object(errors, local_error)
+        errors = self._all_gather(local_error)
         if any(error is not None for error in errors):
             self._poison()
             raise RuntimeError(f"SFT {phase} clock validation failed on at least one rank")
 
-    def _save(self, curr_step: int, last_step: bool = False) -> bool:
+    def _collective_future_state(self, phase: str, attr: str) -> bool:
+        local = (
+            not self._sft_poisoned
+            and not getattr(self.states.get("train_state"), "_sft_terminal", False)
+            and not getattr(self.states.get("train_state"), "_sft_checkpoint_poisoned", False),
+            getattr(getattr(self, "async_mode", None), "value", getattr(self, "async_mode", None)),
+            getattr(self, attr, None) is not None,
+        )
+        states = self._all_gather(local)
+        if any(not isinstance(item, tuple) or len(item) != 3 for item in states):
+            self._poison()
+            raise RuntimeError(f"SFT {phase} future state was malformed across ranks")
+        if (not all(item[0] for item in states)
+                or any(item[1:] != states[0][1:] for item in states)):
+            self._poison()
+            raise RuntimeError(f"SFT {phase} future/configuration differs across ranks or Trainer is terminal")
+        return bool(states[0][2])
+
+    def _collective_wait(self, phase: str, wait) -> None:
+        local_exception = None
+        try:
+            wait()
+        except (KeyboardInterrupt, SystemExit):
+            # Control signals are not an in-process distributed failure protocol.
+            # Preserve them; the supervisor must terminate/reap the rank group.
+            self._poison()
+            raise
+        except BaseException as exc:
+            local_exception = exc
+        errors = self._all_gather(
+            type(local_exception).__name__ if local_exception is not None else None
+        )
+        if any(error is not None for error in errors):
+            self._poison()
+            raise RuntimeError(f"SFT async {phase} failed on at least one rank; discard this Trainer") from local_exception
+
+    def _maybe_wait_for_staging(self) -> None:
+        # TorchTitan calls this from every rank immediately before optimizer.step.
+        # Agree future presence/configuration before any rank waits or steps.
+        self._collective_future_state("pre-optimizer staging", "staging_future")
+        self._collective_wait("staging", super()._maybe_wait_for_staging)
+
+    def _wait_for_saving(self) -> None:
+        # Called by DCP's next-save path after _save has agreed save_future presence.
+        self._collective_wait("upload", super()._wait_for_saving)
+
+    def maybe_wait_for_saving(self) -> None:
+        # DCP calls this from _save; explicit callers must also enter on every rank.
+        # Base's conditional future check would otherwise let ranks diverge before
+        # the shared wait protocol.
+        if not getattr(self, "enable", False):
+            return
+        has_future = self._collective_future_state("upload wait", "save_future")
+        if has_future:
+            self._wait_for_saving()
+
+    def finalize_async(self) -> None:
+        """Collectively await stage/upload completion on an orderly success path.
+
+        Do not call from close(), __del__(), or an exception/failure handler.
+        Those paths are not safe distributed rendezvous points.
+        """
+        if not getattr(self, "enable", False):
+            return
+        self._maybe_wait_for_staging()
+        self.maybe_wait_for_saving()
+
+    def _collective_save_preflight(self, curr_step: int, last_step: bool) -> bool:
         trainer = self.states.get("train_state")
-        if (self._sft_poisoned or getattr(trainer, "_sft_terminal", False)
-                or getattr(trainer, "_sft_checkpoint_poisoned", False)):
-            raise RuntimeError("SFT checkpoint manager is poisoned; discard this Trainer")
-        should_save = self._should_save(curr_step, last_step)
+        healthy = not (
+            self._sft_poisoned
+            or getattr(trainer, "_sft_terminal", False)
+            or getattr(trainer, "_sft_checkpoint_poisoned", False)
+        )
+        should_save = bool(self._should_save(curr_step, last_step))
+        mode = getattr(getattr(self, "async_mode", None), "value", getattr(self, "async_mode", None))
+        local = (healthy, should_save, mode, getattr(self, "save_future", None) is not None)
+        rows = self._all_gather(local)
+        if any(not isinstance(item, tuple) or len(item) != 4 for item in rows):
+            self._poison()
+            raise RuntimeError("SFT save preflight payload is malformed across ranks")
+        if not all(item[0] for item in rows):
+            self._poison()
+            raise RuntimeError("SFT save refused because a rank is terminal or checkpoint-poisoned")
+        if any(item[1] != rows[0][1] for item in rows):
+            self._poison()
+            raise RuntimeError("SFT save decision differs across ranks")
+        if rows[0][1] and any(item[2:] != rows[0][2:] for item in rows):
+            self._poison()
+            raise RuntimeError("SFT upload future/configuration differs across ranks before save")
+        return bool(rows[0][1])
+
+    def _save(self, curr_step: int, last_step: bool = False) -> bool:
+        should_save = self._collective_save_preflight(curr_step, last_step)
         if not should_save:
             return super()._save(curr_step, last_step=last_step)
         # This method is called by TT each step. Do the full clock scan only on
@@ -89,7 +185,7 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
             self._poison()
             if isinstance(local_exception, CheckpointException):
                 raise local_exception
-            raise RuntimeError("SFT DCP save failed or differed across ranks")
+            raise RuntimeError("SFT DCP save failed or differed across ranks") from local_exception
         return result
 
     def _load(self, step: int = -1) -> bool:
@@ -131,5 +227,5 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
             self._poison()
             if isinstance(local_exception, CheckpointException):
                 raise local_exception
-            raise RuntimeError("SFT DCP restore failed or differed across ranks")
+            raise RuntimeError("SFT DCP restore failed or differed across ranks") from local_exception
         return loaded

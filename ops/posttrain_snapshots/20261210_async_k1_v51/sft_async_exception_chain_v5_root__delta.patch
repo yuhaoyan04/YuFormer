@@ -1,0 +1,18 @@
+--- a/sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py
++++ b/sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py
+@@ -185,7 +185,7 @@
+             self._poison()
+             if isinstance(local_exception, CheckpointException):
+                 raise local_exception
+-            raise RuntimeError("SFT DCP save failed or differed across ranks")
++            raise RuntimeError("SFT DCP save failed or differed across ranks") from local_exception
+         return result
+ 
+     def _load(self, step: int = -1) -> bool:
+@@ -227,5 +227,5 @@
+             self._poison()
+             if isinstance(local_exception, CheckpointException):
+                 raise local_exception
+-            raise RuntimeError("SFT DCP restore failed or differed across ranks")
++            raise RuntimeError("SFT DCP restore failed or differed across ranks") from local_exception
+         return loaded
