@@ -3918,36 +3918,39 @@
       "action": "停止该读取路径，保留调用与未知字节事实；准备角色分离的有界JSON/JSONL reader，真实资产由root预算执行。",
       "evidence": [
         "report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md",
-        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md",
+        "report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md"
       ],
       "id": "P181",
       "reusable_rule": "先stat并核对角色/cap再open；JSON对象与JSONL单行/流接口分开，禁止用输出token截断代替读取/输出字节预算。",
       "root_cause": "文件角色与格式混淆；直接CLI没有在open前执行明确读取范围、字节与输出上限。",
       "stage": "posttrain_audit_io",
-      "status": "CONTAINED_SYNTHETIC_READER_QUALIFIED_REAL_PILOT_PENDING",
+      "status": "BOUNDED147_HASH_ONLY_PILOT_VERIFIED_RAW_SEMANTIC_MASK_PENDING",
       "symptom": "prepare-only子进程把jq .[0]用于三个JSONL，其中8k train frame314517524B；工具报告67320444B输出被省略。",
       "title": "JSONL误当JSON数组导致越界读取与海量stderr",
-      "validation": "报告无文件写入；确切读取/输出量未测。此前正式frame构建成功证据独立保留，不把误读当pilot或SHA验收。reader guard尚待独立资格。 后续递归rg又读取小receipt/controller metadata，exact scan bytes未知，未报告写入；旧agent已park。独立reader10、真实tiny producer-selector joint2通过，真实pilot未执行。"
+      "validation": "报告无文件写入；确切读取/输出量未测。此前正式frame构建成功证据独立保留，不把误读当pilot或SHA验收。reader guard尚待独立资格。 后续递归rg又读取小receipt/controller metadata，exact scan bytes未知，未报告写入；旧agent已park。独立reader10、真实tiny producer-selector joint2通过，真实pilot未执行。 V59实际147分层定位通过，source/arrays未读，真实mask/语义仍待验。"
     },
     {
       "action": "在隔离候选增加专用临时fence状态与继续处理安装Pipe的服务逻辑；ACTIVE身份损坏仍须terminal，不吞所有ValueError。",
       "evidence": [
         "report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md",
-        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md",
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md"
       ],
       "id": "P182",
       "reusable_rule": "训练与采样解耦必须区分正常可恢复背压、暂时fence与身份/数据错误；仅检查ACK结构不等于完整多步生命周期。",
       "root_cause": "worker在正常durable-head写入/安装期间继续claim，journal严格拒绝后服务把临时admission fence当fatal退出。",
       "stage": "rl_async_worker_lifecycle",
-      "status": "TINY_FRESH_CPU_MULTISTEP_VERIFIED_OWNED_POOL_RESTART_GPU_OPEN",
+      "status": "TINY_CPU_RECOVERY_SNAPSHOT_CLAIM_VERIFIED_GPU_ASYNC_OPEN",
       "symptom": "真实spawned cached worker/GRPO方法壳在第二次optimizer更新后的DCP安装遇BrokenPipe。",
       "title": "正常DCP暂时fence被采样服务误作终止异常",
-      "validation": "C7实际14PASS/1FAIL，源码稳定无后代。第二次更新后安装未完成；修复尚待实测，未合入Main。 C10定向19、C12定向89、legacyDP2/newpool6、隔离和Main完整700/21实测通过；同次运行恢复与GPU另验。"
+      "validation": "C7实际14PASS/1FAIL，源码稳定无后代。第二次更新后安装未完成；修复尚待实测，未合入Main。 C10定向19、C12定向89、legacyDP2/newpool6、隔离和Main完整700/21实测通过；同次运行恢复与GPU另验。 C19/Main704/21：ACTIVE/pending恢复、安装拒绝与cursor不推进、WAL snapshot和atomicclaim三处竞态均实测；保留fullctor/GPU等门禁。"
     },
     {
       "action": "相邻模块路径和SHA强绑定；用真实tiny producer生成联合fixture，不放宽validator。",
       "evidence": [
-        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md",
+        "report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md"
       ],
       "id": "P183",
       "reusable_rule": "资格绑定实际执行字节；联合测试从真正生产者输出开始，避免测试复制错误合同。",
@@ -3956,7 +3959,7 @@
       "status": "CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN",
       "symptom": "审核测试导入旧worker及手写receipt偏离真实producer",
       "title": "审核测试导入旧worker及手写receipt偏离真实producer",
-      "validation": "V58记录原失败、根因及最终实测范围；真实数据语义/GPU资格不由该修复推导。"
+      "validation": "V58记录原失败、根因及最终实测范围；真实数据语义/GPU资格不由该修复推导。 后续fixture还暴露递归monkeypatch、producer/selector plan与返回字段混淆、fake缺snapshot和stat字典别名。修复fixture合同并保留原拒绝断言；真实合成联合3项通过。"
     },
     {
       "action": "initial/refill显式域分离，保持重试稳定性和journal重复ID拒绝。",
@@ -3971,6 +3974,20 @@
       "symptom": "初始与补采样任务复用ordinal导致不可变ID冲突",
       "title": "初始与补采样任务复用ordinal导致不可变ID冲突",
       "validation": "V58记录原失败、根因及最终实测范围；真实数据语义/GPU资格不由该修复推导。"
+    },
+    {
+      "action": "有上限densebitmap保留跨shard去重；新增阶段/异常类型/真实budget计数；不提高guard。",
+      "evidence": [
+        "report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md"
+      ],
+      "id": "P185",
+      "reusable_rule": "流式I/O不保证内存有界，跨行状态必须按人口N与字节上限设计；异常路径也要记录实际累计bytes而非只给通用错误。",
+      "root_cause": "静态无界Python int集合；同128MiBAS合成于1258290插入后MemoryError。原实际异常与已读bytes未记录，仍UNKNOWN。",
+      "stage": "posttrain_streaming_memory",
+      "status": "BITMAP_SYNTHETIC_STRESS_AND_ACTUAL147_PASS_OLD_ERROR_DETAILS_UNKNOWN",
+      "symptom": "首次实际pilot失败，仅E_INTERNAL；定位器set累积全scope行号。",
+      "title": "hash-only定位用Python行号集合耗尽有界内存",
+      "validation": "13项真实producer联合/负例/160万ordinal压力测试通过，bitmap200000B；实际147定位PASS，树RSS41967616B，源码稳定无后代。未读source/arrays或签release。"
     }
   ],
   "schema_version": 1

@@ -6,6 +6,7 @@ independent-process service behavior, two-rank GRPO, or 1.52B shard transport.
 from __future__ import annotations
 
 import asyncio
+from contextlib import nullcontext
 from pathlib import Path
 import hashlib
 import sys
@@ -146,6 +147,9 @@ def test_worker_service_waits_only_in_named_dcp_transitions_and_fails_closed_on_
         def __init__(self, state):
             self.state = state
 
+        def read_snapshot(self):
+            return nullcontext()
+
         def meta(self, key):
             return {
                 "dcp_bridge_state": self.state,
@@ -195,10 +199,14 @@ def test_worker_service_waits_only_in_named_dcp_transitions_and_fails_closed_on_
         _worker_service_mode(WrongTransaction("ACTIVE"), worker)
     with pytest.raises(ValueError, match="unknown durable bridge state"):
         _worker_service_mode(Journal("CORRUPT"), worker)
-    # Pool recovery is not implemented in this candidate. Do not leave an old
-    # child in an unbounded wait state that could look like supported recovery.
-    with pytest.raises(ValueError, match="unknown durable bridge state"):
-        _worker_service_mode(Journal("RECOVERING"), worker)
+    # Recovery must have a complete journal-selected head. A missing recovery
+    # context remains stale even though exact active/pending restores are supported.
+    class MissingRecoveringHead(Journal):
+        def active_dcp_resume_context(self):
+            return None
+
+    with pytest.raises(StaleLease, match="recovering journal has no complete durable generation"):
+        _worker_service_mode(MissingRecoveringHead("RECOVERING"), worker)
 
 
 def test_dcp_model_state_prefix_is_selected_by_real_metadata_before_load(tmp_path):

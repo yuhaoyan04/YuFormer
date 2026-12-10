@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 184 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 185 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -186,10 +186,11 @@
 | P178 | posttrain_quality | 空机械review queue不能替代答案质量 | OPEN_SEMANTIC_AND_RIGHTS_EVIDENCE |
 | P179 | sft_recipe | 工具与长序列语言覆盖不能从总量推断 | OPEN_EXPLICIT_MIXTURE_AND_TOOL_RELEASE |
 | P180 | sft_release | 旧pack manifest缺完整来源与用途绑定 | OPEN_DERIVED_MANIFEST_RIGHTS_SEMANTIC_RELEASE_ARRAY_ACCOUNTING_PASSED |
-| P181 | posttrain_audit_io | JSONL误作JSON数组导致越界读取 | CONTAINED_SYNTHETIC_READER_QUALIFIED_REAL_PILOT_PENDING |
-| P182 | rl_async_worker_lifecycle | 正常DCP fence导致采样子进程退出 | TINY_FRESH_CPU_MULTISTEP_VERIFIED_OWNED_POOL_RESTART_GPU_OPEN |
+| P181 | posttrain_audit_io | JSONL误作JSON数组导致越界读取 | BOUNDED147_HASH_ONLY_PILOT_VERIFIED_RAW_SEMANTIC_MASK_PENDING |
+| P182 | rl_async_worker_lifecycle | 正常DCP fence导致采样子进程退出 | TINY_CPU_RECOVERY_SNAPSHOT_CLAIM_VERIFIED_GPU_ASYNC_OPEN |
 | P183 | posttrain_audit_provenance | 旧worker导入与手写receipt合同漂移 | CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN |
 | P184 | rl_sampling_identity | initial/refill不可变任务ID冲突 | CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN |
+| P185 | posttrain_streaming_memory | hash-only定位的Python行号set耗尽有界内存 | BITMAP_STRESS_AND_ACTUAL147_PASS_OLD_ERROR_DETAILS_UNKNOWN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2894,3 +2895,10 @@ P181原误读及未知字节事实保留；旧prepare agent因后续递归读取
 P183：审核器的新测试曾导入旧worker，手写producer-shaped receipt又不符合真实证据合同；用相邻模块路径/SHA强绑定和真实producer联合fixture验证，旧失败保留，不降低validator。P184：initial/refill ordinal0复用了不可变任务ID、cursor和seed；fixture显式域分离后连续三次GRPO/DCP更新通过，journal拒绝重复ID规则保持。
 
 详见[V58报告](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md)及机器案例库。
+
+
+## V59 / V60 后续核验
+
+P181有界147条hash-only定位已通过，原始回答/mask与语义未读；P182补齐ACTIVE/pending恢复、原子claim和服务/preclaim一致性snapshot实测，Main704/21通过，GPU与高吞吐异步仍OPEN。P183保留fake合同漂移、递归包装、plan/返回字段和stat别名等联合测试经验，不把fixture失败误判成真实数据错误。
+
+P185：原pilot仅E_INTERNAL、异常类型与bytes未知；独立合成证明Python行号set在128MiBAS下MemoryError，改有界bitmap后160万ordinal压力与实际147定位通过。流式扫描必须同时约束跨行状态，失败路径记录实际读量。见[V59](../../report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md)/[V60](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)。

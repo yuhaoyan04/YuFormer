@@ -302,20 +302,26 @@ class NativeRolloutWorker:
         if self.journal_binding is None or self.journal_head is None:
             raise ValueError('worker lacks a current sampler binding/head')
         if schema == 4:
-            bridge_state = journal.meta('dcp_bridge_state')
-            if bridge_state in DCP_ADMISSION_WAIT_STATES:
-                # A DCP writer/installer temporarily closes rollout admission.
-                # Let the service poll its Pipe for the exact install request;
-                # only this typed state is retryable by that loop.
-                raise RolloutAdmissionFenced('schema-v4 DCP head is temporarily fenced for durable install')
-            if bridge_state != 'ACTIVE':
-                raise StaleLease('schema-v4 journal has an unsupported or recovering DCP bridge state')
-            if (not self.journal_dcp_transaction_id or not self.journal_dcp_generation_id
-                    or not self.journal_dcp_manifest_sha256
-                    or journal.meta('dcp_durable_generation_id') != self.journal_dcp_generation_id
-                    or journal.meta('dcp_durable_manifest_sha256') != self.journal_dcp_manifest_sha256
-                    or journal.meta('policy_head_sha256') != self.journal_head.digest):
-                raise StaleLease('schema-v4 sampler is not installed on the active complete DCP head')
+            # This is a synchronous, bounded metadata read. Keep the bridge
+            # state, durable generation/manifest and policy head in one SQLite
+            # view, then release the snapshot before any await or claim. A
+            # transition after this view is pinned is classified atomically by
+            # RolloutJournal.claim()'s own BEGIN IMMEDIATE fence.
+            with journal.read_snapshot():
+                bridge_state = journal.meta('dcp_bridge_state')
+                if bridge_state in DCP_ADMISSION_WAIT_STATES:
+                    # A DCP writer/installer temporarily closes rollout admission.
+                    # Let the service poll its Pipe for the exact install request;
+                    # only this typed state is retryable by that loop.
+                    raise RolloutAdmissionFenced('schema-v4 DCP head is temporarily fenced for durable install')
+                if bridge_state != 'ACTIVE':
+                    raise StaleLease('schema-v4 journal has an unsupported or recovering DCP bridge state')
+                if (not self.journal_dcp_transaction_id or not self.journal_dcp_generation_id
+                        or not self.journal_dcp_manifest_sha256
+                        or journal.meta('dcp_durable_generation_id') != self.journal_dcp_generation_id
+                        or journal.meta('dcp_durable_manifest_sha256') != self.journal_dcp_manifest_sha256
+                        or journal.meta('policy_head_sha256') != self.journal_head.digest):
+                    raise StaleLease('schema-v4 sampler is not installed on the active complete DCP head')
         reward_sha=reward_callable_identity(reward_function)
         if reward_sha is None or reward_sha!=journal.config.get('reward_contract_sha256'):
             raise ValueError('verifier callable identity differs from immutable journal contract')

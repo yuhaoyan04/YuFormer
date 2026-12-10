@@ -424,8 +424,33 @@ class RolloutJournal:
                 self.db.execute('ROLLBACK')
                 raise
 
+    @contextmanager
+    def read_snapshot(self):
+        """Read journal state from one SQLite snapshot without reserving writes.
+
+        The service loop composes several independently queried journal fields
+        into one worker/head decision.  In WAL mode a deferred read transaction
+        gives those queries one committed view while allowing the coordinator to
+        publish the next DCP transition concurrently.  Nested callers reuse
+        their transaction; the context only closes a transaction it opened.
+        """
+        with self.lock:
+            owns_transaction = not self.db.in_transaction
+            if owns_transaction:
+                self.db.execute('BEGIN')
+            try:
+                yield
+            except BaseException:
+                if owns_transaction:
+                    self.db.execute('ROLLBACK')
+                raise
+            else:
+                if owns_transaction:
+                    self.db.execute('COMMIT')
+
     def meta(self, key):
-        return json.loads(self.db.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()[0])
+        with self.lock:
+            return json.loads(self.db.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()[0])
 
     def setmeta(self, key, value):
         self.db.execute('INSERT OR REPLACE INTO meta VALUES(?,?)', (key, canonical(value).decode()))
@@ -537,10 +562,11 @@ class RolloutJournal:
     def worker_binding(self, worker):
         if self.schema_version < 2:
             raise ValueError('worker binding requires journal schema v2')
-        row = self.db.execute('SELECT * FROM worker_bindings WHERE worker=?', (worker,)).fetchone()
-        if row is None:
-            raise ValueError('worker incarnation has not been registered')
-        return dict(row)
+        with self.lock:
+            row = self.db.execute('SELECT * FROM worker_bindings WHERE worker=?', (worker,)).fetchone()
+            if row is None:
+                raise ValueError('worker incarnation has not been registered')
+            return dict(row)
 
     def acknowledge_sampler_policy(self, head, acknowledgements):
         self.coordinator()
@@ -694,6 +720,19 @@ class RolloutJournal:
                 policy_head_sha256, sampler_contract_sha256)):
             raise ValueError('sampler worker lease fields require journal schema v2')
         with self.transaction():
+            if self.schema_version == 4:
+                # `ready()` reports a general invariant failure when DCP is
+                # fenced. Claim is also the atomic service/transition boundary:
+                # classify only known normal DCP phases as retryable before
+                # ready() can turn the same race into an untyped ValueError.
+                # The IMMEDIATE transaction pins this state through the claim
+                # commit; RECOVERING/unknown states remain stale/fatal.
+                bridge_state = self.meta('dcp_bridge_state')
+                if bridge_state in DCP_ADMISSION_WAIT_STATES:
+                    raise RolloutAdmissionFenced(
+                        'rollout claim fenced while a known DCP transition is in progress')
+                if bridge_state != 'ACTIVE':
+                    raise StaleLease('schema-v4 claim requires the active durable DCP head')
             now = self._monotonic_ns()
             if type(now) is not int or not 0 <= now < 2**62:
                 raise ValueError('invalid monotonic lease clock')
@@ -1047,9 +1086,10 @@ class RolloutJournal:
     def dcp_checkpoint_transaction(self, transaction_id):
         if self.schema_version != 4:
             raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
-        row = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
-            (identity(transaction_id),)).fetchone()
-        return None if row is None else dict(row)
+        with self.lock:
+            row = self.db.execute('SELECT * FROM dcp_transactions WHERE transaction_id=?',
+                (identity(transaction_id),)).fetchone()
+            return None if row is None else dict(row)
 
     def make_pending_dcp_source_state(self, *, window_id, update_index, trainer_step, source_identity):
         if self.schema_version != 4:
@@ -1531,17 +1571,18 @@ class RolloutJournal:
     def active_dcp_resume_context(self):
         if self.schema_version != 4:
             raise ValueError('DCP durable bridge requires fresh schema-v4 journal')
-        state = self.meta('dcp_bridge_state')
-        generation = self.meta('dcp_durable_generation_id')
-        if not generation:
-            return None
-        row = self.db.execute('SELECT * FROM dcp_generation_history WHERE generation_id=?',
-            (generation,)).fetchone()
-        if row is None:
-            raise ValueError('journal durable head has no generation manifest history')
-        return {'state': state, 'generation_id': generation, 'manifest_sha256': row['manifest_sha'],
-            'marker_sha256': row['marker_sha'], 'step': row['step'], 'transaction_id': row['transaction_id'],
-            'dispatch_next_update': self.meta('dispatch_next_update'), 'journal_epoch': self.meta('epoch')}
+        with self.lock:
+            state = self.meta('dcp_bridge_state')
+            generation = self.meta('dcp_durable_generation_id')
+            if not generation:
+                return None
+            row = self.db.execute('SELECT * FROM dcp_generation_history WHERE generation_id=?',
+                (generation,)).fetchone()
+            if row is None:
+                raise ValueError('journal durable head has no generation manifest history')
+            return {'state': state, 'generation_id': generation, 'manifest_sha256': row['manifest_sha'],
+                'marker_sha256': row['marker_sha'], 'step': row['step'], 'transaction_id': row['transaction_id'],
+                'dispatch_next_update': self.meta('dispatch_next_update'), 'journal_epoch': self.meta('epoch')}
 
     def begin_dispatch_window(self, update_index, window_id, *, filter_contract_sha256):
         """Open one bounded v3 window; repeated same-ID begin is idempotent."""

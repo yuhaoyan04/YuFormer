@@ -10,7 +10,7 @@ is not a verifier-truth or task-quality claim.
 from __future__ import annotations
 
 import asyncio
-from contextlib import nullcontext
+from contextlib import closing, nullcontext
 from dataclasses import fields, replace
 import copy
 import hashlib
@@ -18,6 +18,7 @@ import json
 import math
 import os
 from pathlib import Path
+import sqlite3
 import sys
 from types import SimpleNamespace
 
@@ -39,7 +40,7 @@ sys.path[:0] = [str(ROOT / "rl/backends/torchtitan"), str(ROOT / "rl/src"),
                 str(ROOT / "sft/src"), str(ROOT / "rl/tests"), str(TT)]
 
 from yuformer_rl.durable_rollouts import (  # noqa: E402
-    DispatchLimits, Limits, RolloutJournal, canonical, digest,
+    DispatchLimits, Limits, RolloutAdmissionFenced, RolloutJournal, canonical, digest,
 )
 from yuformer_rl.objectives import GROUPED_ADVANTAGES_FILTER_CONTRACT  # noqa: E402
 from yuformer_rl.online_training import (  # noqa: E402
@@ -50,7 +51,10 @@ from yuformer_rl.schema4_sampler_pool import Schema4SamplerPoolConfig, WorkerFac
 from yuformer_rl.tensor_cached_sampler import (  # noqa: E402
     PolicyHead, SAMPLER_CONTRACT_SHA256, WorkerBinding, model_config_sha256,
 )
-from yuformer_rl.schema4_sampler_worker import _process_once_or_wait_for_install  # noqa: E402
+from yuformer_rl.schema4_sampler_worker import (  # noqa: E402
+    DCPInstallRefused, _ADMISSION_FENCED, _process_once_or_wait_for_install,
+    _worker_service_mode,
+)
 import schema4_sampler_test_factories as sampler_factories  # noqa: E402
 from yuformer_rl_ext.actor import RLTitanActor  # noqa: E402
 from yuformer_rl_ext.journal_action_windows import JournalActionWindowDataLoader  # noqa: E402
@@ -58,6 +62,7 @@ from yuformer_rl_ext.model_registry import model_registry  # noqa: E402
 from yuformer_rl_ext.native_distributed_update import ActionMicrobatch  # noqa: E402
 from yuformer_rl_ext.rl_clocked_optim import RLClockedGuardedOptimizers  # noqa: E402
 from yuformer_rl_ext.rl_dcp_checkpoint import RLActionDurableCheckpointManager  # noqa: E402
+from yuformer_rl_ext.rl_dcp_checkpoint import _verify_generation  # noqa: E402
 from yuformer_rl_ext.rl_origin_launcher import (  # noqa: E402
     bind_origin_to_config_factory, load_same_run_origin, make_fresh_origin,
     validate_origin_for_recipe, write_origin_once,
@@ -473,6 +478,16 @@ def _digest_model(model: torch.nn.Module) -> str:
     return weight_digest(model)
 
 
+def _adam_step_vector(trainer):
+    steps = []
+    for inner in trainer.optimizers.optimizers:
+        for state in inner.state.values():
+            value = state.get("step")
+            if value is not None:
+                steps.append(int(value.detach().cpu().item()) if torch.is_tensor(value) else int(value))
+    return tuple(sorted(steps))
+
+
 def _finish(manager, loader, active_contexts):
     # Remove the pair before attempting cleanup so a partially failing close
     # is not accidentally repeated from the outer finally block.
@@ -518,6 +533,20 @@ def _cleanup_active_contexts(active_contexts):
             if hasattr(primary, "add_note"):
                 primary.add_note(f"additional cleanup failure: {type(exc).__name__}: {exc}")
         raise primary
+
+
+def _cleanup_active_contexts_preserving_primary(active_contexts):
+    """Never replace a fixture's primary failure with a secondary child-close error."""
+    primary = sys.exception()
+    try:
+        _cleanup_active_contexts(active_contexts)
+    except BaseException as cleanup_error:
+        if primary is None:
+            raise
+        if hasattr(primary, "add_note"):
+            primary.add_note(
+                f"fixture cleanup also failed: {type(cleanup_error).__name__}: {cleanup_error}"
+            )
 
 
 def _one_real_update(trainer, actor, loader, manager,
@@ -662,6 +691,9 @@ def test_real_cached_worker_schema4_dcp_and_grpo_three_updates(tmp_path):
         class RecoveringJournal:
             schema_version = 4
 
+            def read_snapshot(self):
+                return nullcontext()
+
             def meta(self, key):
                 assert key == 'dcp_bridge_state'
                 return 'RECOVERING'
@@ -700,14 +732,14 @@ def test_real_cached_worker_schema4_dcp_and_grpo_three_updates(tmp_path):
         assert third_dispositions.get('WINDOW_RESERVED', 0) >= 1
         assert pool._processes[WORKER].is_alive()
         replacement = pool.config.build()
-        with pytest.raises(ValueError, match='fresh EMPTY journal'):
+        with pytest.raises(ValueError, match='EMPTY bootstrap|fenced durable restore'):
             replacement.worker_incarnations(journal=loader.journal, trainer=trainer)
         assert not replacement._processes  # replacement never reuses the active head/old ACK
         _finish(manager, loader, active_contexts)
         assert not pool._processes
     finally:
         try:
-            _cleanup_active_contexts(active_contexts)
+            _cleanup_active_contexts_preserving_primary(active_contexts)
         except BaseException as cleanup_error:
             # When cleanup runs during another exception's propagation, keep
             # that original failure and attach cleanup failure details.
@@ -718,5 +750,459 @@ def test_real_cached_worker_schema4_dcp_and_grpo_three_updates(tmp_path):
                 primary_error.add_note(
                     f"fixture cleanup failed: {type(cleanup_error).__name__}: {cleanup_error}"
                 )
+        finally:
+            dist.destroy_process_group()
+
+
+def _window_semantic_rows(journal, update_index: int):
+    window = journal.db.execute(
+        "SELECT window_id,accepted_tasks,state FROM dispatch_windows WHERE update_index=?",
+        (update_index,),
+    ).fetchone()
+    assert window is not None and window["state"] == "DURABLE_COMMITTED"
+    task_ids = json.loads(window["accepted_tasks"])
+    rows = []
+    for task_id in task_ids:
+        task = journal.db.execute("SELECT spec,payload FROM tasks WHERE id=?", (task_id,)).fetchone()
+        source = journal.db.execute(
+            "SELECT sampling_seed,source_cursor_sha FROM dispatch_task_inputs WHERE task_id=?", (task_id,)
+        ).fetchone()
+        assert task is not None and task["payload"] and source is not None
+        spec = json.loads(task["spec"])
+        payload = json.loads(bytes(task["payload"]))
+        semantic_rollouts = tuple(
+            (row["rollout_id"], tuple(row["response_ids"]), tuple(row["behavior_logprobs"]),
+             row["reward"], row["terminated"])
+            for row in payload["rollouts"]
+        )
+        # Deliberately exclude journal_epoch/policy_head and delivery
+        # provenance: those fence a process incarnation, while seed/output/LP
+        # are the semantic sample whose deterministic continuation is tested.
+        rows.append((task_id, spec["seed"], source["source_cursor_sha"], semantic_rollouts))
+    return tuple(sorted(rows))
+
+
+def test_owned_pool_same_run_restore_reinstalls_exact_head_before_next_claim(tmp_path):
+    """Fresh pool incarnation resumes the same durable cursor and semantic task seed."""
+    assert not torch.cuda.is_available(), "CPU-only qualification; run with CUDA hidden"
+    assert not dist.is_initialized()
+    init_file = tmp_path / "gloo-init"
+    dist.init_process_group(backend="gloo", init_method=f"file://{init_file}", rank=0, world_size=1)
+    active_contexts = []
+    try:
+        continuous_root = tmp_path / "continuous-reference"
+        continuous_root.mkdir()
+        c_trainer, c_actor, _, _, c_loader, c_manager = _make_context(
+            continuous_root, run_intent="new_run")
+        active_contexts.append((c_manager, c_loader))
+        assert c_manager.load() is True
+        _one_real_update(c_trainer, c_actor, c_loader, c_manager, update_index=0)
+        _one_real_update(c_trainer, c_actor, c_loader, c_manager, update_index=1)
+        continuous_actor = _digest_model(c_actor)
+        continuous_rows = _window_semantic_rows(c_loader.journal, 1)
+        _finish(c_manager, c_loader, active_contexts)
+
+        resumed_root = tmp_path / "same-run-resume"
+        resumed_root.mkdir()
+        r_trainer, r_actor, _, _, r_loader, r_manager = _make_context(
+            resumed_root, run_intent="new_run")
+        active_contexts.append((r_manager, r_loader))
+        assert r_manager.load() is True
+        _one_real_update(r_trainer, r_actor, r_loader, r_manager, update_index=0)
+        prior_binding = r_loader.journal.worker_binding(WORKER)
+        old_incarnation = prior_binding["incarnation"]
+        old_sync_epoch = prior_binding["sync_epoch"]
+        old_active_context = r_loader.journal.active_dcp_resume_context()
+        old_ack_row = r_loader.journal.db.execute(
+            "SELECT * FROM dcp_install_acks WHERE transaction_id=? AND worker=?",
+            (old_active_context["transaction_id"], WORKER),
+        ).fetchone()
+        assert old_ack_row is not None
+        old_ack = {
+            "worker_id": old_ack_row["worker"],
+            "worker_incarnation": old_ack_row["incarnation"],
+            "sync_epoch": old_ack_row["sync_epoch"],
+            "policy_head_sha256": old_ack_row["policy_head_sha"],
+            "checkpoint_manifest_sha256": old_ack_row["checkpoint_manifest_sha"],
+            "observed_weight_sha256": old_ack_row["observed_weight_sha"],
+            "sampler_contract_sha256": old_ack_row["sampler_contract_sha"],
+        }
+        preserved_cursor = r_loader.journal.meta("dispatch_next_update")
+        preserved_seed_rows = _window_semantic_rows(r_loader.journal, 0)
+        _finish(r_manager, r_loader, active_contexts)
+
+        r_trainer, r_actor, _, _, r_loader, r_manager = _make_context(
+            resumed_root, run_intent="same_run_resume")
+        active_contexts.append((r_manager, r_loader))
+        assert r_manager.load() is True  # verified active DCP -> new pool -> exact reinstall ACK -> activate
+        assert r_trainer.step == preserved_cursor == 1
+        assert r_loader.journal.meta("dispatch_next_update") == preserved_cursor
+        assert r_loader.journal.dcp_bridge_state()["state"] == "ACTIVE"
+        new_binding = r_loader.journal.worker_binding(WORKER)
+        assert new_binding["incarnation"] != old_incarnation
+        assert new_binding["sync_epoch"] > old_sync_epoch
+        assert new_binding["acknowledged_epoch"] == r_loader.journal.meta("epoch")
+        with pytest.raises(ValueError, match="install ACK has no pending durable checkpoint transaction"):
+            r_loader.journal.acknowledge_dcp_install(old_active_context["transaction_id"], old_ack)
+        assert _window_semantic_rows(r_loader.journal, 0) == preserved_seed_rows
+        _one_real_update(r_trainer, r_actor, r_loader, r_manager, update_index=1)
+        assert _digest_model(r_actor) == continuous_actor
+        assert _window_semantic_rows(r_loader.journal, 1) == continuous_rows
+    finally:
+        try:
+            _cleanup_active_contexts_preserving_primary(active_contexts)
+        finally:
+            dist.destroy_process_group()
+
+
+def test_owned_pool_recovers_marker_complete_pending_update_and_refusal_stays_fenced(tmp_path):
+    """An install refusal cannot advance the cursor; retry reinstalls pending DCP exactly."""
+    assert not torch.cuda.is_available(), "CPU-only qualification; run with CUDA hidden"
+    assert not dist.is_initialized()
+    init_file = tmp_path / "gloo-init"
+    dist.init_process_group(backend="gloo", init_method=f"file://{init_file}", rank=0, world_size=1)
+    active_contexts = []
+    try:
+        run_root = tmp_path / "pending-recovery"
+        run_root.mkdir()
+        trainer, actor, _, schedulers, loader, manager = _make_context(run_root, run_intent="new_run")
+        active_contexts.append((manager, loader))
+        assert manager.load() is True
+        baseline_generation = loader.journal.db.execute(
+            "SELECT generation_id FROM dcp_generation_history WHERE step=0"
+        ).fetchone()[0]
+        old_binding = loader.journal.worker_binding(WORKER)
+        old_incarnation = old_binding["incarnation"]
+        before_first_update = _digest_model(actor)
+
+        # Execute exactly one optimizer step but fail after the real DCP marker
+        # commit and before worker installation. This leaves an actual
+        # INSTALL_PENDING generation and a still-unadvanced dispatch cursor.
+        real_installer = loader.checkpoint_installer
+        def stop_before_install(**_kwargs):
+            raise RuntimeError("fixture stop at durable-marker/install boundary")
+        loader.checkpoint_installer = stop_before_install
+        assert trainer.should_continue_training()
+        trainer.step += 1
+        trainer.train_step(None)
+        expected_restored_actor = _digest_model(actor)
+        expected_adam_steps = _adam_step_vector(trainer)
+        expected_scheduler_epoch = schedulers.schedulers[0].last_epoch
+        assert expected_restored_actor != before_first_update
+        with pytest.raises(RuntimeError, match="manifest-bound DCP worker install failed"):
+            manager.save(trainer.step, last_step=False)
+        pending = loader.journal.dcp_bridge_state()
+        assert pending["state"] == "INSTALL_PENDING"
+        assert pending["dispatch_next_update"] == 0 and pending["step"] == 1
+        pending_context = loader.journal.active_dcp_resume_context()
+        pending_tx = loader.journal.dcp_checkpoint_transaction(pending_context["transaction_id"])
+        assert pending_tx is not None and pending_tx["state"] == "INSTALL_PENDING"
+        assert loader.journal.worker_binding(WORKER)["incarnation"] == old_incarnation
+        loader.checkpoint_installer = real_installer
+        _finish(manager, loader, active_contexts)
+
+        # On reopen, the journal owner fences the previously marker-complete
+        # transaction as RECOVERING. A wrong-but-existing generation path makes
+        # the real worker refuse the manifest before loading any DCP tensors.
+        trainer, actor, _, schedulers, loader, manager = _make_context(
+            run_root, run_intent="same_run_resume")
+        active_contexts.append((manager, loader))
+        original_provider = loader.worker_incarnation_provider
+        def check_old_worker_is_fenced(*, journal, trainer):
+            incarnations = original_provider(journal=journal, trainer=trainer)
+            old_worker = NativeRolloutWorker(WORKER, actor.core, seed=17,
+                group_size=2, max_new_tokens=2, eos_token_id=0,
+                worker_incarnation=old_incarnation)
+            with pytest.raises(StaleLease, match="newly registered unacknowledged incarnation"):
+                _worker_service_mode(journal, old_worker)
+            return incarnations
+        loader.worker_incarnation_provider = check_old_worker_is_fenced
+        pool_install = loader.checkpoint_installer
+        wrong_existing_generation = Path(manager.folder) / f"generation-{baseline_generation}"
+        def refuse_wrong_generation(*, transaction_id, generation_path, manifest,
+                checkpoint_manifest_sha256):
+            return pool_install(transaction_id=transaction_id,
+                generation_path=str(wrong_existing_generation), manifest=manifest,
+                checkpoint_manifest_sha256=checkpoint_manifest_sha256)
+        loader.checkpoint_installer = refuse_wrong_generation
+        with pytest.raises(RuntimeError, match="manifest-bound DCP worker install failed") as caught:
+            manager.load()
+        assert isinstance(caught.value.__cause__, DCPInstallRefused)
+        assert trainer.step == 1 and _digest_model(actor) == expected_restored_actor
+        assert _adam_step_vector(trainer) == expected_adam_steps
+        assert schedulers.schedulers[0].last_epoch == expected_scheduler_epoch
+        journal = loader.journal
+        assert journal is not None
+        assert journal.meta("dcp_bridge_state") == "RECOVERING"
+        assert journal.meta("dispatch_next_update") == 0
+        assert journal.meta("dcp_durable_step") == 1
+        assert journal.worker_binding(WORKER)["acknowledged_epoch"] is None
+        recovering_tx = journal.active_dcp_resume_context()["transaction_id"]
+        assert journal.db.execute(
+            "SELECT count(*) FROM dcp_install_acks WHERE transaction_id=?", (recovering_tx,)
+        ).fetchone()[0] == 0
+        assert journal.db.execute(
+            "SELECT count(*) FROM dispatch_windows WHERE update_index=1"
+        ).fetchone()[0] == 0
+        _finish(manager, loader, active_contexts)
+
+        # A new owner reopen gets another epoch/incarnation and can complete the
+        # exact pending install; only then may the cursor advance and update 1
+        # claim a new task.
+        trainer, actor, _, _, loader, manager = _make_context(
+            run_root, run_intent="same_run_resume")
+        active_contexts.append((manager, loader))
+        assert manager.load() is True
+        assert trainer.step == 1
+        assert loader.journal.dcp_bridge_state()["state"] == "ACTIVE"
+        assert loader.journal.meta("dispatch_next_update") == 1
+        assert loader.journal.worker_binding(WORKER)["incarnation"] != old_incarnation
+        _one_real_update(trainer, actor, loader, manager, update_index=1)
+    finally:
+        try:
+            _cleanup_active_contexts_preserving_primary(active_contexts)
+        finally:
+            dist.destroy_process_group()
+
+
+def test_verified_bound_idle_reconcile_rejects_step_manifest_and_cursor_mismatch(tmp_path):
+    """The actual schema-v4 journal rejects each corrupted restore binding without mutation."""
+    assert not torch.cuda.is_available(), "CPU-only qualification; run with CUDA hidden"
+    assert not dist.is_initialized()
+    init_file = tmp_path / "gloo-init"
+    dist.init_process_group(backend="gloo", init_method=f"file://{init_file}", rank=0, world_size=1)
+    active_contexts = []
+    try:
+        run_root = tmp_path / "mismatch-reconcile"
+        run_root.mkdir()
+        trainer, _, _, _, loader, manager = _make_context(run_root, run_intent="new_run")
+        active_contexts.append((manager, loader))
+        assert manager.load() is True
+        journal = loader.journal
+        resume = journal.active_dcp_resume_context()
+        tx = journal.dcp_checkpoint_transaction(resume["transaction_id"])
+        source_state = json.loads(tx["source_state"])
+        generation = Path(manager.folder) / f"generation-{resume['generation_id']}"
+        verified_manifest, marker_sha = _verify_generation(generation, {
+            **resume, "journal_state": "ACTIVE",
+        })
+        verified = {
+            **resume,
+            "marker_verified": True,
+            "manifest_sha256": verified_manifest["manifest_sha256"],
+            "marker_sha256": marker_sha,
+            "saved_journal_epoch": source_state["journal_epoch"],
+            "window_source_identity": SOURCE_SHA,
+        }
+        assert journal.reconcile_dcp_source_state(source_state, trainer_step=trainer.step,
+            verified_resume_context=verified) == "BOUND_IDLE"
+        before = journal.dcp_bridge_state()
+
+        bad_step = dict(source_state)
+        bad_step["trainer_step"] = 1
+        with pytest.raises(ValueError, match="step/resume cursor"):
+            journal.reconcile_dcp_source_state(bad_step, trainer_step=1,
+                verified_resume_context=verified)
+
+        bad_manifest = dict(verified, manifest_sha256="0" * 64)
+        with pytest.raises(ValueError, match="durable head/cursor"):
+            journal.reconcile_dcp_source_state(source_state, trainer_step=trainer.step,
+                verified_resume_context=bad_manifest)
+
+        bad_cursor = dict(source_state)
+        bad_cursor["committed_dispatch_cursor"] = 1
+        with pytest.raises(ValueError, match="durable head/cursor"):
+            journal.reconcile_dcp_source_state(bad_cursor, trainer_step=trainer.step,
+                verified_resume_context=verified)
+
+        assert journal.dcp_bridge_state() == before
+        assert journal.meta("dispatch_next_update") == 0
+        assert journal.meta("dcp_bridge_state") == "ACTIVE"
+    finally:
+        try:
+            _cleanup_active_contexts_preserving_primary(active_contexts)
+        finally:
+            dist.destroy_process_group()
+
+
+def test_claim_atomically_classifies_dcp_transition_after_active_service_snapshot(tmp_path):
+    """A BEGIN IMMEDIATE DCP fence between service check and claim is retryable, not fatal."""
+    assert not torch.cuda.is_available(), "CPU-only qualification; run with CUDA hidden"
+    assert not dist.is_initialized()
+    init_file = tmp_path / "gloo-init"
+    dist.init_process_group(backend="gloo", init_method=f"file://{init_file}", rank=0, world_size=1)
+    active_contexts = []
+    try:
+        run_root = tmp_path / "claim-transition-race"
+        run_root.mkdir()
+        trainer, actor, _, _, loader, manager = _make_context(run_root, run_intent="new_run")
+        active_contexts.append((manager, loader))
+        assert manager.load() is True
+        # The supervised child is stopped so the queued fixture task can only
+        # be observed by this deterministic interleaving.
+        loader.close_sampler_workers()
+        journal = loader.journal
+        assert journal is not None and journal.dcp_bridge_state()["state"] == "ACTIVE"
+        fields = journal.sampler_policy_head()
+        binding = journal.worker_binding(WORKER)
+        resume = journal.active_dcp_resume_context()
+        worker = NativeRolloutWorker(WORKER, actor.core, seed=31,
+            group_size=2, max_new_tokens=2, eos_token_id=0,
+            worker_incarnation=binding["incarnation"])
+        worker.journal_sampler = object()
+        worker.journal_binding = WorkerBinding(WORKER, binding["incarnation"], binding["sync_epoch"])
+        worker.journal_head = PolicyHead(
+            run_id=fields["run_id"], trainer_incarnation=fields["trainer_incarnation"],
+            journal_epoch=fields["journal_epoch"], policy_revision=fields["policy_revision"],
+            actor_weight_sha256=fields["actor_weight_sha256"],
+            model_config_sha256=fields["model_config_sha256"],
+            sampler_contract_sha256=fields["sampler_contract_sha256"],
+        )
+        worker.journal_dcp_transaction_id = resume["transaction_id"]
+        worker.journal_dcp_generation_id = resume["generation_id"]
+        worker.journal_dcp_manifest_sha256 = resume["manifest_sha256"]
+        assert _worker_service_mode(journal, worker) == "ACTIVE"
+
+        # Commit a normal DCP transition from a second SQLite connection after
+        # the service has read ACTIVE but before it composes the remaining
+        # head/ACK fields. Without one read transaction, that mixed view looks
+        # like ACTIVE identity corruption and raises StaleLease.
+        original_meta = journal.meta
+        did_transition = False
+
+        def transition_after_state_read(key):
+            nonlocal did_transition
+            value = original_meta(key)
+            if key == "dcp_bridge_state" and not did_transition:
+                did_transition = True
+                with closing(sqlite3.connect(journal.directory / "journal.sqlite",
+                        timeout=5, isolation_level=None)) as writer:
+                    writer.execute("BEGIN IMMEDIATE")
+                    writer.execute("UPDATE meta SET value=? WHERE key='dcp_bridge_state'",
+                        (canonical("INSTALL_PENDING").decode(),))
+                    writer.execute("UPDATE meta SET value=? WHERE key='policy_head_sha256'",
+                        (canonical(None).decode(),))
+                    writer.execute("UPDATE worker_bindings SET policy_head_sha=NULL,"
+                        "acknowledged_epoch=NULL WHERE worker=?", (WORKER,))
+                    writer.execute("COMMIT")
+            return value
+
+        journal.meta = transition_after_state_read
+        try:
+            assert _worker_service_mode(journal, worker) == "ACTIVE"
+        finally:
+            journal.meta = original_meta
+        assert did_transition
+        assert journal.meta("dcp_bridge_state") == "INSTALL_PENDING"
+        assert _worker_service_mode(journal, worker) == "WAIT"
+        # Restore the exact fixture head so the following claim-transition
+        # test starts from a valid ACTIVE state.
+        with journal.transaction():
+            journal.setmeta("dcp_bridge_state", "ACTIVE")
+            journal.setmeta("policy_head_sha256", fields["policy_head_sha256"])
+            journal.db.execute("UPDATE worker_bindings SET policy_head_sha=?,"
+                "acknowledged_epoch=? WHERE worker=?",
+                (fields["policy_head_sha256"], binding["acknowledged_epoch"], WORKER))
+        with journal.transaction():
+            journal.setmeta("policy_head_sha256", "0" * 64)
+        with pytest.raises(StaleLease, match="active durable head"):
+            _worker_service_mode(journal, worker)
+        with journal.transaction():
+            journal.setmeta("policy_head_sha256", fields["policy_head_sha256"])
+
+        # Exercise NativeRolloutWorker's own multi-query pre-claim check, not
+        # only the service-mode check above. The transition commits after its
+        # first ACTIVE read; the coherent precheck must finish against that
+        # snapshot, release it, then let claim() classify the newer fence.
+        with journal.transaction():
+            journal.setmeta("policy_head_sha256", "0" * 64)
+        with pytest.raises(StaleLease, match="not installed on the active complete DCP head"):
+            asyncio.run(worker.process_journal_once(journal,
+                prompt_resolver=sampler_factories.prompt_resolver,
+                reward_function=sampler_factories.reward_function,
+                lease_seconds=30))
+        with journal.transaction():
+            journal.setmeta("policy_head_sha256", fields["policy_head_sha256"])
+
+        original_meta = journal.meta
+        did_process_transition = False
+
+        def process_transition_after_state_read(key):
+            nonlocal did_process_transition
+            value = original_meta(key)
+            if key == "dcp_bridge_state" and not did_process_transition:
+                did_process_transition = True
+                with closing(sqlite3.connect(journal.directory / "journal.sqlite",
+                        timeout=5, isolation_level=None)) as writer:
+                    writer.execute("BEGIN IMMEDIATE")
+                    writer.execute("UPDATE meta SET value=? WHERE key='dcp_bridge_state'",
+                        (canonical("INSTALL_PENDING").decode(),))
+                    writer.execute("UPDATE meta SET value=? WHERE key='policy_head_sha256'",
+                        (canonical(None).decode(),))
+                    writer.execute("UPDATE worker_bindings SET policy_head_sha=NULL,"
+                        "acknowledged_epoch=NULL WHERE worker=?", (WORKER,))
+                    writer.execute("COMMIT")
+            return value
+
+        journal.meta = process_transition_after_state_read
+        try:
+            result = asyncio.run(_process_once_or_wait_for_install(
+                worker, journal,
+                prompt_resolver=sampler_factories.prompt_resolver,
+                reward_function=sampler_factories.reward_function,
+                lease_seconds=30))
+        finally:
+            journal.meta = original_meta
+        assert did_process_transition
+        assert result is _ADMISSION_FENCED
+        assert journal.meta("dcp_bridge_state") == "INSTALL_PENDING"
+        with journal.transaction():
+            journal.setmeta("dcp_bridge_state", "ACTIVE")
+            journal.setmeta("policy_head_sha256", fields["policy_head_sha256"])
+            journal.db.execute("UPDATE worker_bindings SET policy_head_sha=?,"
+                "acknowledged_epoch=? WHERE worker=?",
+                (fields["policy_head_sha256"], binding["acknowledged_epoch"], WORKER))
+
+        candidate = _candidate_provider(window_id="race-window", update_index=91,
+            journal_epoch=fields["journal_epoch"], policy_head_sha256=fields["policy_head_sha256"],
+            replacement_required=False, replacement_ordinal=0, accepted_groups=0,
+            remaining_groups=1, remaining_seconds=1.0)
+        journal.enqueue(**candidate)
+
+        class TransitionBetweenSnapshotAndClaim:
+            """Inject one committed bridge-state write immediately before real claim()."""
+            def __getattr__(self, name):
+                return getattr(journal, name)
+
+            def claim(self, worker_id, **kwargs):
+                with journal.transaction():
+                    assert journal.meta("dcp_bridge_state") == "ACTIVE"
+                    journal.setmeta("dcp_bridge_state", "DCP_SAVING")
+                # This is the production RolloutJournal.claim, in its own
+                # BEGIN IMMEDIATE transaction after the service snapshot.
+                return journal.claim(worker_id, **kwargs)
+
+        result = asyncio.run(_process_once_or_wait_for_install(
+            worker, TransitionBetweenSnapshotAndClaim(),
+            prompt_resolver=sampler_factories.prompt_resolver,
+            reward_function=sampler_factories.reward_function,
+            lease_seconds=30,
+        ))
+        assert result is not None and not isinstance(result, dict)
+        task = journal.db.execute("SELECT state,attempts,lease FROM tasks WHERE id=?",
+            (candidate["task_id"],)).fetchone()
+        assert task is not None and tuple(task) == ("QUEUED", 0, None)
+        assert journal.meta("dcp_bridge_state") == "DCP_SAVING"
+        with pytest.raises(RolloutAdmissionFenced, match="claim fenced"):
+            journal.claim(WORKER, version=fields["policy_revision"],
+                weights=fields["actor_weight_sha256"], worker_incarnation=binding["incarnation"],
+                worker_sync_epoch=binding["sync_epoch"],
+                policy_head_sha256=fields["policy_head_sha256"],
+                sampler_contract_sha256=fields["sampler_contract_sha256"])
+        assert tuple(journal.db.execute("SELECT state,attempts,lease FROM tasks WHERE id=?",
+            (candidate["task_id"],)).fetchone()) == ("QUEUED", 0, None)
+    finally:
+        try:
+            _cleanup_active_contexts_preserving_primary(active_contexts)
         finally:
             dist.destroy_process_group()

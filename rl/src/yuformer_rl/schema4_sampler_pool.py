@@ -357,22 +357,77 @@ class Schema4SamplerPool:
         self.failed_exitcodes: dict[str, int] = {}
 
     def worker_incarnations(self, *, journal: RolloutJournal, trainer) -> Mapping[str, str]:
-        del trainer
         if self._terminal:
             raise RuntimeError("sampler pool is terminal")
         if not isinstance(journal, RolloutJournal) or journal.schema_version != 4 or not journal.owner:
             raise ValueError("pool startup requires the real owner schema-4 journal")
         if set(journal.config["workers"]) != set(self.config.worker_ids):
             raise ValueError("typed process roster differs from immutable journal worker roster")
-        if journal.meta("dcp_bridge_state") != "EMPTY" or journal.meta("version") != journal.config["base_version"]:
-            raise ValueError("C2 spawn integration only supports a fresh EMPTY journal; recovery needs fenced reinstall")
+        bridge = journal.dcp_bridge_state()
+        bridge_state = bridge.get("state")
+        if bridge_state not in ("EMPTY", "RECOVERING", "INSTALL_PENDING"):
+            raise ValueError("owned pool startup requires EMPTY bootstrap or a fenced durable restore")
+        if bridge_state == "EMPTY" and journal.meta("version") != journal.config["base_version"]:
+            raise ValueError("fresh owned pool version differs from immutable journal base")
+        restoring = bridge_state in ("RECOVERING", "INSTALL_PENDING")
+        resume = journal.active_dcp_resume_context() if restoring else None
+        if restoring:
+            cursor = journal.meta("dispatch_next_update")
+            tx = None if resume is None else journal.dcp_checkpoint_transaction(resume["transaction_id"])
+            if (resume is None or resume["state"] != bridge_state
+                    or tx is None
+                    or tx["state"] not in ("ACTIVE", "INSTALL_PENDING")
+                    or tx["generation_id"] != resume["generation_id"]
+                    or tx["manifest_sha"] != resume["manifest_sha256"]
+                    or tx["expected_post_step"] != resume["step"]
+                    or journal.meta("dcp_durable_step") != resume["step"]
+                    or trainer.step != resume["step"]
+                    or not resume["manifest_sha256"]):
+                raise ValueError("owned pool recovery requires the exact journal-selected DCP step and manifest")
+            if bridge_state == "RECOVERING":
+                if tx["state"] == "ACTIVE" and resume["step"] != cursor:
+                    raise ValueError("active-head reinstall must preserve the committed dispatch cursor")
+                if tx["state"] == "INSTALL_PENDING" and resume["step"] not in (cursor, cursor + 1):
+                    raise ValueError("marker-complete pending generation is not adjacent to the cursor")
+            if bridge_state == "INSTALL_PENDING" and resume["step"] not in (cursor, cursor + 1):
+                raise ValueError("pending durable restore is not adjacent to the unadvanced dispatch cursor")
+        old_bindings = {}
+        for worker_id in self.config.worker_ids:
+            try:
+                old_bindings[worker_id] = journal.worker_binding(worker_id)
+            except ValueError:
+                if restoring:
+                    raise ValueError("recovery refuses missing historical worker binding")
+                old_bindings[worker_id] = None
         if self._processes:
             raise RuntimeError("process pool startup is exactly once")
         self._journal = journal
+        # Bind each new process incarnation before it can observe the journal
+        # service loop. During recovery this advances the persisted sync epoch
+        # and invalidates every old lease/ACK before a worker can receive a
+        # DCP reinstall request.
+        for worker_id in self.config.worker_ids:
+            prior = old_bindings[worker_id]
+            if prior is None:
+                if restoring:
+                    raise ValueError("recovery cannot manufacture a missing worker epoch")
+                epoch = 1
+            else:
+                if (type(prior["sync_epoch"]) is not int or prior["sync_epoch"] < 1
+                        or not isinstance(prior["incarnation"], str) or not prior["incarnation"]):
+                    raise ValueError("pool restart refuses a malformed historical worker epoch")
+                if not restoring and (bridge_state != "EMPTY" or any(prior[name] is not None
+                        for name in ("policy_head_sha", "version", "weights", "sampler_contract_sha",
+                                     "acknowledged_epoch"))):
+                    raise ValueError("fresh pool may rotate only an unacknowledged empty-head binding")
+                epoch = prior["sync_epoch"] + 1
+            journal.register_sampler_worker(worker_id,
+                incarnation=secrets.token_hex(32), sync_epoch=epoch)
+            self._incarnations[worker_id] = journal.worker_binding(worker_id)["incarnation"]
         ctx = mp.get_context("spawn")
         try:
             for worker_id in self.config.worker_ids:
-                incarnation = secrets.token_hex(32)
+                incarnation = self._incarnations[worker_id]
                 bootstrap_packet = _encode_worker_bootstrap(self.config,
                     expected_journal_config=journal.config,
                     worker_id=worker_id, worker_incarnation=incarnation)
@@ -412,14 +467,6 @@ class Schema4SamplerPool:
                         or set(packet) != common | {"model_config_sha256"}
                         or packet["model_config_sha256"] != journal.config["model_config_sha256"]):
                     raise RuntimeError("sampler worker startup identity/config ACK mismatch")
-            for worker_id in self.config.worker_ids:
-                try:
-                    journal.worker_binding(worker_id)
-                except ValueError:
-                    journal.register_sampler_worker(worker_id,
-                        incarnation=self._incarnations[worker_id], sync_epoch=1)
-                    continue
-                raise ValueError("fresh sampler pool refuses an existing worker binding")
             self._coordinator = PipeDCPInstallCoordinator(journal=journal,
                 worker_connections=self._connections,
                 timeout_seconds=self.config.rpc_timeout_seconds)

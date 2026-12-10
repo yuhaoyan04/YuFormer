@@ -520,11 +520,18 @@ class PipeDCPInstallCoordinator:
     def __call__(self, *, transaction_id, generation_path, manifest,
                  checkpoint_manifest_sha256):
         tx = self.journal.dcp_checkpoint_transaction(transaction_id)
-        if (tx is None or tx["state"] != "INSTALL_PENDING"
+        bridge = self.journal.dcp_bridge_state()
+        pending_install = tx is not None and tx["state"] == "INSTALL_PENDING"
+        active_reinstall = (tx is not None and tx["state"] == "ACTIVE"
+            and bridge["state"] == "RECOVERING"
+            and bridge["generation_id"] == tx["generation_id"]
+            and bridge["manifest_sha256"] == tx["manifest_sha"]
+            and bridge["step"] == tx["expected_post_step"])
+        if (tx is None or not (pending_install or active_reinstall)
                 or tx["generation_id"] != manifest.get("generation_id")
                 or tx["manifest_sha"] != checkpoint_manifest_sha256
                 or manifest.get("manifest_sha256") != checkpoint_manifest_sha256):
-            raise ValueError("rank-0 installer request differs from pending journal DCP transaction")
+            raise ValueError("rank-0 installer request differs from pending or recovering durable DCP head")
         head = self.journal.sampler_policy_head()
         if head["actor_weight_sha256"] != tx["actor_weight_sha"]:
             raise ValueError("pending DCP actor digest differs from active sampler head candidate")
@@ -616,8 +623,39 @@ async def handle_one_install_message(connection, *, worker: NativeRolloutWorker,
 
 _ADMISSION_FENCED = object()
 def _worker_service_mode(journal, worker) -> str:
+    """Classify one worker against a consistent committed journal view."""
+    with journal.read_snapshot():
+        return _worker_service_mode_snapshot(journal, worker)
+
+
+def _worker_service_mode_snapshot(journal, worker) -> str:
     """Return WAIT only for known DCP transitions; active identity drift is fatal."""
     state = journal.meta("dcp_bridge_state")
+    if state == "RECOVERING":
+        # A replacement owned-pool process is registered before it starts its
+        # service loop. It may wait for the coordinator's exact active-head
+        # reinstall command, but it cannot claim work in this state. A stale
+        # process/epoch or a non-active transaction is terminal instead.
+        resume = journal.active_dcp_resume_context()
+        if resume is None:
+            raise StaleLease("recovering journal has no complete durable generation")
+        tx = journal.dcp_checkpoint_transaction(resume["transaction_id"])
+        binding = journal.worker_binding(worker.name)
+        if (tx is None or tx["state"] not in ("ACTIVE", "INSTALL_PENDING")
+                or tx["generation_id"] != resume["generation_id"]
+                or tx["manifest_sha"] != resume["manifest_sha256"]
+                or tx["expected_post_step"] != resume["step"]
+                or (tx["state"] == "ACTIVE"
+                    and resume["step"] != journal.meta("dispatch_next_update"))
+                or (tx["state"] == "INSTALL_PENDING"
+                    and resume["step"] not in (journal.meta("dispatch_next_update"),
+                        journal.meta("dispatch_next_update") + 1))
+                or binding["incarnation"] != worker.worker_incarnation
+                or type(binding["sync_epoch"]) is not int or binding["sync_epoch"] < 1
+                or binding["policy_head_sha"] is not None
+                or binding["acknowledged_epoch"] is not None):
+            raise StaleLease("recovering sampler process is not the newly registered unacknowledged incarnation")
+        return "WAIT"
     if state in DCP_ADMISSION_WAIT_STATES:
         return "WAIT"
     if state != "ACTIVE":

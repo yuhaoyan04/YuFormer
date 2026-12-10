@@ -457,17 +457,37 @@ class JournalActionWindowDataLoader(BaseDataLoader):
         if journal.dispatch_limits.groups_per_window != self.groups_per_window:
             raise ValueError('loader and immutable journal group-window budgets differ')
         restored = self._loaded_state
-        if self.sampler_pool is not None and restored is not None:
-            # Existing ACTIVE journals need a journal-owned RECOVERING transition
-            # and a strictly newer sync epoch before a replacement process can
-            # install. This candidate intentionally refuses that unqualified
-            # transition rather than reusing an old ACK.
-            raise ValueError('schema-v4 process-pool restart recovery is not qualified; refuse active-head reuse')
         if restored is not None:
-            journal.reconcile_dcp_source_state(
+            reconciled = journal.reconcile_dcp_source_state(
                 restored, trainer_step=trainer.step,
                 verified_resume_context=verified_resume_context,
             )
+            if self.sampler_pool is not None:
+                bridge_state = journal.meta('dcp_bridge_state')
+                if bridge_state == 'RECOVERING':
+                    active_source_reinstall = (
+                        restored.get('kind') == 'PENDING_DURABLE' and reconciled == 'ACTIVE'
+                    )
+                    interrupted_pending_install = (
+                        restored.get('kind') == 'PENDING_DURABLE' and reconciled == 'INSTALL_PENDING'
+                    )
+                    baseline_pending_install = (
+                        restored.get('kind') == 'BOUND_IDLE' and reconciled == 'REINSTALL_ACTIVE_HEAD'
+                    )
+                    if (not active_source_reinstall and not interrupted_pending_install
+                            and not baseline_pending_install):
+                        raise ValueError('owned-pool recovery requires an exact active or marker-complete pending head')
+                elif bridge_state == 'INSTALL_PENDING':
+                    if reconciled != 'INSTALL_PENDING':
+                        raise ValueError('owned-pool recovery requires the exact completed pending generation')
+                else:
+                    raise ValueError('owned-pool same-run restore must enter a journal-fenced reinstall state')
+                if self.worker_incarnation_provider is None:
+                    raise ValueError('owned-pool recovery lacks its typed worker-incarnation provider')
+                incarnations = self.worker_incarnation_provider(journal=journal, trainer=trainer)
+                if (not isinstance(incarnations, Mapping)
+                        or set(incarnations) != set(journal.config['workers'])):
+                    raise ValueError('recovery pool must start the complete immutable worker roster')
         elif journal.meta('dcp_bridge_state') != 'ACTIVE':
             raise ValueError('fresh RL bootstrap must create and ACK a complete step-0 DCP baseline')
         elif trainer.step != journal.meta('dispatch_next_update'):

@@ -12,7 +12,7 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V58 Main CPU 资格](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md)：700 项/21 子检查及五类独立控制通过；[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
+[V60 Main CPU 资格](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)：704 项/21 子检查及五类独立控制通过；[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
 
 ## 当前训练
 
@@ -32,8 +32,8 @@
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
 | `model/`、`pretrain/` | 生产 1.5166B 已过八卡资格，正式 4K 运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V58 SFT/RL CPU suite 700 项及 21 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
-| `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK已联合验证；同次运行恢复、1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |
+| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V60 SFT/RL CPU suite 704 项及 21 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
+| `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK及同次运行恢复、并发一致性已联合验证；1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |
 
 E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。
 
@@ -46,3 +46,5 @@ E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免�
 [V54 来源与划分审核](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)保留完整来源/roster证据；V56补齐数组机械核对。答案语义、逐样本掩码保真、工具数据混合及正式release仍待完成。
 
 [V57 数据证据](report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：全量hash-only抽样框和来源/use聚合候选已构建并核验；逐row归因、语义/teacher、使用权与正式release仍待完成。
+
+[V59 实际分层抽样](report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md)：147条定位通过，实际读1.028GB hash-only数据、RSS约40MiB；原始回答语义与实际mask审核尚待完成。

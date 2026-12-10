@@ -1,0 +1,83 @@
+{
+  "GPU_qualified": false,
+  "checked_at": "2026-12-10T16:51:54.219992+00:00",
+  "controls": [
+    {
+      "actual_owned_SIGKILLs": 4,
+      "all_resume_cases_parameter_max_delta": 0,
+      "artifact_name": "native_qualification.json",
+      "artifact_sha256": "4c260bc2310f23a3d81189c806cdb1c8216e351eb7c16fcd50219cf7f543095a",
+      "artifact_status": "PASS_NATIVE_KEY_CPU_JOURNALED_ONLINE_RESTART_NOT_GPU_RELEASE",
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "controller_status_sha256": "45e830b3e84d67951e1202451344d609686a6115876d9e41020d345ed7e80fbe",
+      "kind": "native",
+      "no_descendants": true,
+      "optimizer_updates_per_positive_case": 8,
+      "pins_stable": true,
+      "sampled_tree_RSS_bytes": 1442402304
+    },
+    {
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "controller_status_sha256": "82b885a4dbdb00d82b157089458471314265c2e360f2cf7a8861cd38847e6457",
+      "kind": "driver",
+      "no_descendants": true,
+      "passed": 21,
+      "pins_stable": true,
+      "sampled_tree_RSS_bytes": 742002688
+    },
+    {
+      "actual_owned_SIGKILLs": 4,
+      "all_resume_cases_parameter_max_delta": 0,
+      "artifact_name": "qualification.json",
+      "artifact_sha256": "cf3e42c563e58708d1904c6c961f0bfbd56dcf61dd6fe3e7e334d6ad89fa2c8b",
+      "artifact_status": "PASS_MULTISTEP_CPU_JOURNALED_ONLINE_RESTART_CONTROLS_NOT_GPU_RELEASE",
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "controller_status_sha256": "728903c0c6065b04d43c50be3d01740ad54bd6777fd50274ab9179ff36789ddf",
+      "kind": "durable",
+      "no_descendants": true,
+      "optimizer_updates_per_positive_case": 8,
+      "pins_stable": true,
+      "sampled_tree_RSS_bytes": 1410285568
+    },
+    {
+      "actual_owned_SIGKILLs": 2,
+      "all_resume_cases_parameter_max_delta": 0,
+      "artifact_name": "qualification.json",
+      "artifact_sha256": "041559335cfec7168e249206c511baccfbe5716fe23a169cb0a97736fd6e715c",
+      "artifact_status": "PASS_CPU_DIRECTED_ZERO_VARIANCE_RECOVERY_AND_VERIFIER_INFRA_CONTROLS_NOT_GPU_RELEASE",
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "controller_status_sha256": "83b7e904dc992fd6bc79db1b491b3972b9c7d53261faa5956cbc6e459e03f91f",
+      "kind": "zero-infra",
+      "no_descendants": true,
+      "optimizer_updates_per_positive_case": 4,
+      "pins_stable": true,
+      "sampled_tree_RSS_bytes": 1401397248,
+      "zero_variance_groups_after_bootstrap": 11
+    },
+    {
+      "artifact_name": "benchmark_status.json",
+      "artifact_sha256": "ab362ae347acdce04ba4d5ace1b17fd517e627ee8cf263092b229dcdc462e013",
+      "artifact_status": "MEASURED_CPU_GROUP_PREFILL_REUSE_NOT_GPU_OR_RUNTIME_RELEASE",
+      "cases": 5,
+      "child_returncode": 0,
+      "controller_returncode": 0,
+      "controller_status_sha256": "6f5dcb181f3de8497a58c30c3ede37324380caaf4944af3bd4745a6ad165aee4",
+      "kind": "prefill",
+      "no_descendants": true,
+      "pins_stable": true,
+      "sampled_tree_RSS_bytes": 635715584
+    }
+  ],
+  "formal_training_release": false,
+  "full_Trainer_constructor_qualified": false,
+  "independent_main_fullsuite_status_sha256": "73d399b1fd867b4acd289838d5d674870f036fe01b0ab571df8c079d02c8e621",
+  "original_root_five_control_proof_sha256": "26e34863e06cdf19780e33e951d164212859b61502e8682744d200ed660d762e",
+  "owned_pool_same_run_restart_qualified_by_these_five_controls": false,
+  "schema_version": 1,
+  "scope": "This receipt qualifies only five independent CPU controls. Tiny owned_pool recovery is a separate Main fullsuite proof; CPU-reference checkpoints and native DCP proofs are not combined.",
+  "status": "PASS_ROOT_SEMANTICALLY_VERIFIED_FRESH_MAIN_CPU_CONTROLS_NOT_GPU_RELEASE"
+}
