@@ -21,6 +21,8 @@ from yuformer_rl.durable_rollouts import RolloutJournal, canonical, digest
 from yuformer_rl_ext.native_distributed_update import ActionMicrobatch
 from yuformer_rl_ext.trainer import ActionUpdateWindow
 
+_SAMPLER_MODES = frozenset({'legacy_callbacks', 'owned_pool'})
+
 
 @dataclass(kw_only=True, slots=True)
 class JournalWindowBuilder:
@@ -37,10 +39,12 @@ class JournalActionWindowDataLoader(BaseDataLoader):
     A builder owns prompt rendering and actor-input packing. It receives only
     selected complete groups plus a global manifest and must return exactly the
     configured number of native ActionMicrobatches for this rank.
+    ``sampler_mode`` explicitly selects callback or owned-pool semantics.
     """
 
     @dataclass(kw_only=True, slots=True)
     class Config(BaseDataLoader.Config):
+        sampler_mode: str = ''
         window_source_identity: str = ""
         journal_factory: str = ""
         window_builder: str = ""
@@ -53,16 +57,19 @@ class JournalActionWindowDataLoader(BaseDataLoader):
         checkpoint_installer: str = ''
         actor_weight_digest_factory: str = ''
         worker_incarnation_provider: str = ''
+        sampler_pool_factory: str = ''
+        sampler_pool_config_json: str = ''
         builder_attestation_sha256: str = ''
         dcp_checkpoint_contract_sha256: str = ''
         checkpoint_root: str = ''
 
         def build(self, *, dp_world_size, dp_rank, **kwargs):
+            if type(self.sampler_mode) is not str or self.sampler_mode not in _SAMPLER_MODES:
+                raise ValueError('sampler_mode must explicitly be legacy_callbacks or owned_pool')
             if not self.journal_factory or not self.window_builder or not self.candidate_provider:
                 raise ValueError('schema-v4 loader requires trusted journal, candidate, and window-builder factories')
-            if (not self.resume_context_factory or not self.checkpoint_installer
-                    or not self.actor_weight_digest_factory or not self.worker_incarnation_provider):
-                raise ValueError('schema-v4 loader requires resume, DCP install, actor digest, and worker incarnation factories')
+            if (not self.resume_context_factory or not self.actor_weight_digest_factory):
+                raise ValueError('schema-v4 loader requires resume and actor digest factories')
             if (not isinstance(self.builder_attestation_sha256, str) or len(self.builder_attestation_sha256) != 64
                     or not isinstance(self.dcp_checkpoint_contract_sha256, str)
                     or len(self.dcp_checkpoint_contract_sha256) != 64):
@@ -71,12 +78,36 @@ class JournalActionWindowDataLoader(BaseDataLoader):
             builder = JournalWindowBuilder(function=_load_callable(self.window_builder))
             candidate_provider = _load_callable(self.candidate_provider)
             resume_context_factory = _load_callable(self.resume_context_factory)
-            checkpoint_installer = _load_callable(self.checkpoint_installer)
             actor_weight_digest_factory = _load_callable(self.actor_weight_digest_factory)
-            worker_incarnation_provider = _load_callable(self.worker_incarnation_provider)
+            sampler_pool = None
+            if self.sampler_mode == 'legacy_callbacks':
+                if self.sampler_pool_factory or self.sampler_pool_config_json:
+                    raise ValueError('legacy_callbacks refuses owned_pool factory/config fields')
+                if not self.checkpoint_installer or not self.worker_incarnation_provider:
+                    raise ValueError('legacy_callbacks requires explicit installer and worker-incarnation selectors')
+                checkpoint_installer = _load_callable(self.checkpoint_installer)
+                worker_incarnation_provider = _load_callable(self.worker_incarnation_provider)
+            else:
+                if self.checkpoint_installer or self.worker_incarnation_provider:
+                    raise ValueError('owned_pool refuses legacy installer/incarnation callback selectors')
+                if not self.sampler_pool_factory or not self.sampler_pool_config_json:
+                    raise ValueError('owned_pool requires a typed sampler process-pool factory/config')
+                if len(self.sampler_pool_config_json.encode()) > 32768:
+                    raise ValueError('typed sampler pool config exceeds 32 KiB')
+                sampler_pool_factory = _load_callable(self.sampler_pool_factory)
+                sampler_pool = sampler_pool_factory(self.sampler_pool_config_json)
+                if not callable(getattr(sampler_pool, 'worker_incarnations', None)) or not callable(
+                        getattr(sampler_pool, 'install_checkpoint', None)):
+                    raise TypeError('sampler pool factory returned an invalid typed owner')
+                if (dp_world_size != 1
+                        or getattr(getattr(sampler_pool, 'config', None), 'trainer_dp_world_size', None) != 1):
+                    raise ValueError('owned_pool Pipe roster is qualified for one trainer DP rank only')
+                checkpoint_installer = sampler_pool.install_checkpoint
+                worker_incarnation_provider = sampler_pool.worker_incarnations
             # The factory must defer opening/ACK until it can bind the restored
             # trainer policy. The source binds it from RLActionTrainer below.
             return JournalActionWindowDataLoader(
+                sampler_mode=self.sampler_mode,
                 journal_factory=journal_factory, window_builder=builder,
                 candidate_provider=candidate_provider,
                 window_source_identity=self.window_source_identity,
@@ -88,6 +119,7 @@ class JournalActionWindowDataLoader(BaseDataLoader):
                 dcp_checkpoint_contract_sha256=self.dcp_checkpoint_contract_sha256,
                 dp_rank=dp_rank, dp_world_size=dp_world_size,
                 groups_per_window=self.groups_per_window,
+                sampler_pool=sampler_pool,
                 gradient_accumulation_steps=self.gradient_accumulation_steps,
                 ready_timeout_seconds=self.ready_timeout_seconds,
                 poll_interval_seconds=self.poll_interval_seconds,
@@ -96,13 +128,28 @@ class JournalActionWindowDataLoader(BaseDataLoader):
             )
 
     def __init__(self, *, journal_factory, window_builder, window_source_identity,
-            dp_rank, dp_world_size, groups_per_window, gradient_accumulation_steps,
+            sampler_mode, dp_rank, dp_world_size, groups_per_window, gradient_accumulation_steps,
             ready_timeout_seconds=180.0, poll_interval_seconds=0.1,
             candidate_provider=None, tokenizer=None, seq_len=None, local_batch_size=None,
             resume_context_factory=None, checkpoint_installer=None,
             actor_weight_digest_factory=None, worker_incarnation_provider=None,
+            sampler_pool=None,
             builder_attestation_sha256='', dcp_checkpoint_contract_sha256='', checkpoint_root=''):
         super().__init__()
+        if type(sampler_mode) is not str or sampler_mode not in _SAMPLER_MODES:
+            raise ValueError('sampler_mode must explicitly be legacy_callbacks or owned_pool')
+        if sampler_mode == 'owned_pool' and sampler_pool is None:
+            raise ValueError('owned_pool mode requires its typed pool owner')
+        if sampler_mode == 'legacy_callbacks' and sampler_pool is not None:
+            raise ValueError('legacy_callbacks mode refuses a sampler pool owner')
+        if sampler_mode == 'owned_pool':
+            pool_installer = getattr(sampler_pool, 'install_checkpoint', None)
+            pool_incarnations = getattr(sampler_pool, 'worker_incarnations', None)
+            if not callable(pool_installer) or not callable(pool_incarnations):
+                raise TypeError('owned_pool requires a typed owner with install and incarnation methods')
+            if checkpoint_installer != pool_installer or worker_incarnation_provider != pool_incarnations:
+                raise ValueError('owned_pool callback fields must be the exact methods of its bound pool owner')
+        self.sampler_mode = sampler_mode
         self.journal_factory = journal_factory
         self.window_builder = window_builder
         self.candidate_provider = candidate_provider
@@ -110,6 +157,7 @@ class JournalActionWindowDataLoader(BaseDataLoader):
         self.checkpoint_installer = checkpoint_installer
         self.actor_weight_digest_factory = actor_weight_digest_factory
         self.worker_incarnation_provider = worker_incarnation_provider
+        self.sampler_pool = sampler_pool
         self.builder_attestation_sha256 = builder_attestation_sha256
         self.dcp_checkpoint_contract_sha256 = dcp_checkpoint_contract_sha256
         self.checkpoint_root = checkpoint_root
@@ -409,6 +457,12 @@ class JournalActionWindowDataLoader(BaseDataLoader):
         if journal.dispatch_limits.groups_per_window != self.groups_per_window:
             raise ValueError('loader and immutable journal group-window budgets differ')
         restored = self._loaded_state
+        if self.sampler_pool is not None and restored is not None:
+            # Existing ACTIVE journals need a journal-owned RECOVERING transition
+            # and a strictly newer sync epoch before a replacement process can
+            # install. This candidate intentionally refuses that unqualified
+            # transition rather than reusing an old ACK.
+            raise ValueError('schema-v4 process-pool restart recovery is not qualified; refuse active-head reuse')
         if restored is not None:
             journal.reconcile_dcp_source_state(
                 restored, trainer_step=trainer.step,
@@ -578,6 +632,7 @@ class JournalActionWindowDataLoader(BaseDataLoader):
                 raise ValueError('unconsumed prepared window belongs to another update')
             return self._prepared['window']
         packet = [None]
+        coordinator_error = None
         if self.dp_rank == 0:
             window_id = None
             try:
@@ -587,6 +642,7 @@ class JournalActionWindowDataLoader(BaseDataLoader):
                     'update_index': update_index, 'attempt': journal.meta('dispatch_windows_total')})
                 packet[0] = self._coordinator_prepare(update_index)
             except Exception as exc:
+                coordinator_error = exc
                 if window_id is not None:
                     try:
                         self.journal.abort_dispatch_window(window_id, reason='pre_step_prepare_failed')
@@ -603,7 +659,11 @@ class JournalActionWindowDataLoader(BaseDataLoader):
         if header['status'] == 'EXHAUSTED':
             return None
         if header['status'] != 'READY':
-            raise RuntimeError('journal coordinator failed pre-step dispatch: ' + header.get('error', header['status']))
+            failure = RuntimeError('journal coordinator failed pre-step dispatch: '
+                + header.get('error', header['status']))
+            if self.dp_rank == 0 and coordinator_error is not None:
+                raise failure from coordinator_error
+            raise failure
         local_indices = tuple(index for index in range(len(header['task_ids']))
             if index % self.dp_world_size == self.dp_rank)
         sealed = self.journal.dispatch_window_results(
@@ -648,6 +708,11 @@ class JournalActionWindowDataLoader(BaseDataLoader):
             self.journal.mark_dispatch_step_executed(dispatch_window_id, update_index=update_index)
         if self._prepared and self._prepared['window'].dispatch_window_id == dispatch_window_id:
             self._prepared = None
+
+    def close_sampler_workers(self) -> None:
+        """Explicit owner shutdown; the outer launcher must call this in finally."""
+        if self.sampler_pool is not None:
+            self.sampler_pool.close()
 
 
 def _load_callable(spec: str):

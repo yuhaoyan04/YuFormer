@@ -237,6 +237,7 @@ def _make_context(tmp_path: Path, *, rank: int = 0, workers=None,
         return (_make_batch(),)
 
     loader = JournalActionWindowDataLoader(
+        sampler_mode='legacy_callbacks',
         journal_factory=journal_factory,
         window_builder=window_builder,
         candidate_provider=lambda **_kwargs: None,

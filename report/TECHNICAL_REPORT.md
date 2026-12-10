@@ -1,20 +1,10 @@
-后训练数据最新[V57](POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：161万条hash-only抽样框和来源/use聚合候选已实测，尚无正式质量release；Main运行时资格仍680/21。
-
-最新PT完整复核（2026-12-10 12:46UTC）：200520 updates /87.0415%，20万步九域宏CE2.191683292，九域较19.6万步均改善；八卡98–99%利用率，无监督告警。预测PT及16K/64K余4.97天，长阶段尚未启动，不是最终能力验收。见[半日报告](PRETRAIN_HALF_DAY_REVIEW_20261210T1246.md)/[指标](metrics/pretrain_halfday_status_20261210T1246.json)。
-
-最新后训练状态（2026-12-10）：[V55](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) Main 680/21及五类CPU控制通过；[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)六scope全量数组机械审计通过。来源/use、语义/去污染、完整异步rollout与生产GPU/能力门禁仍开放；历史V53/V54是当时快照。此次未新增完整PT review。
-
 # YuFormer 阶段性技术报告
 
-数据更新（V54）：160.85万条SFT机械审核完成，逐字节readline缺陷已修。未读最终数组、未签数据release；工具专项和正式长SFT配比仍待准入。见[V54报告](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+当前后训练框架见[V58](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md)：Main 完整 CPU 回归700项/21子测试，五类 fresh controls 经独立产物核验；tiny 单rank独立缓存采样→GRPO→native DCP→权重安装ACK已完成三次更新联合验证，legacy双rank恢复对照保留。完整生产构造器、owned-pool同次运行恢复、1.52B/GPU吞吐与能力门禁仍开放。
 
-后训练更新（2026-12-10）：Main完整CPU回归651项/14子测试、124.32秒、394 pins，五项fresh controls均完成；tiny真实GRPO/Adam/非恒定LR与nativeDCP/journal恢复联合通过。完整Trainer、GPU、正式数据release和下游能力仍OPEN。见[V53](POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)。
+数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V57](POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：160.85万条SFT候选完成来源/roster核对、六scope全量数组机械审核、hash-only抽样框和来源/use聚合候选。reader、mask与真正producer→selector→locator合成验证已通过；真实样本审核、答案语义、使用条件、去污染与正式混合尚待放行。正式SFT/RL未开始。
 
-以下预训练曲线与表格保留原始复核时间；本次后训练发布没有新增PT观测。最新已发布PT观测为2026-12-10 00:46 UTC，见[当前运行快照](metrics/latest_pretrain_status.json)。
-
-更新依据：2026-12-09T12:46:12.833018+00:00 的完整半日复核。原始复核状态 **HALF_DAY_REVIEW_DOMAIN_REGRESSION_REQUIRES_ATTENTION**。
-
-**2026-12-09：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 192520 步，已消费 807.487B training labels，处于 decay 阶段；全链路预计 30.18 天，剩余约 6.08 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.210347，逐域回升观察为 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。
+最新PT完整复核仍为 **2026-12-10 12:46 UTC**：200520 updates，841.041838B labels/87.0415%，4K decay；20万步九域宏CE2.191683292，九域较19.6万步均改善。train loss2.04918，grad.2178，八卡98–99%，每卡48472 tokens/s，未纠正ECC0，无监督告警。预计包含16K/64K的PT余4.97天、总30.06天；长阶段未启动，最终能力未验收。见[半日报告](PRETRAIN_HALF_DAY_REVIEW_20261210T1246.md)/[指标](metrics/pretrain_halfday_status_20261210T1246.json)。本次后训练更新没有新增PT观测。带日期旧报告与旧曲线保留其历史状态，不作为当前运行事实。
 
 ## 数据与架构
 

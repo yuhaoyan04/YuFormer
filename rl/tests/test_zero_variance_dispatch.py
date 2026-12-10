@@ -345,6 +345,7 @@ def test_ready_result_returned_after_deadline_is_aborted_before_admission(tmp_pa
     try:
         task = _complete_task(store, 31, (0.0, 1.0))
         source = JournalActionWindowDataLoader(
+            sampler_mode='legacy_callbacks',
             journal_factory=lambda **kwargs: store, window_builder=lambda **kwargs: (),
             candidate_provider=lambda **kwargs: None, window_source_identity='f' * 64,
             dp_rank=0, dp_world_size=1, groups_per_window=1,

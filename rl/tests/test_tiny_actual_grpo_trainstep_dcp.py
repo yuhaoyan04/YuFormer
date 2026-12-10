@@ -291,6 +291,7 @@ def _make_context(tmp_path: Path, *, run_intent: str):
     _ACTIVE_FIXTURE.clear()
     _ACTIVE_FIXTURE.update(root=tmp_path, worker_actor=worker_actor)
     loader_config = JournalActionWindowDataLoader.Config(
+        sampler_mode="legacy_callbacks",
         window_source_identity=SOURCE_SHA,
         journal_factory=f"{__name__}:_journal_factory",
         window_builder=f"{__name__}:_window_builder",

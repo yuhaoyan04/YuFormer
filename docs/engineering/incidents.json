@@ -3917,30 +3917,60 @@
     {
       "action": "停止该读取路径，保留调用与未知字节事实；准备角色分离的有界JSON/JSONL reader，真实资产由root预算执行。",
       "evidence": [
-        "report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md"
+        "report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md",
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
       ],
       "id": "P181",
       "reusable_rule": "先stat并核对角色/cap再open；JSON对象与JSONL单行/流接口分开，禁止用输出token截断代替读取/输出字节预算。",
       "root_cause": "文件角色与格式混淆；直接CLI没有在open前执行明确读取范围、字节与输出上限。",
       "stage": "posttrain_audit_io",
-      "status": "CONTAINED_READER_GUARD_QUALIFICATION_PENDING",
+      "status": "CONTAINED_SYNTHETIC_READER_QUALIFIED_REAL_PILOT_PENDING",
       "symptom": "prepare-only子进程把jq .[0]用于三个JSONL，其中8k train frame314517524B；工具报告67320444B输出被省略。",
       "title": "JSONL误当JSON数组导致越界读取与海量stderr",
-      "validation": "报告无文件写入；确切读取/输出量未测。此前正式frame构建成功证据独立保留，不把误读当pilot或SHA验收。reader guard尚待独立资格。"
+      "validation": "报告无文件写入；确切读取/输出量未测。此前正式frame构建成功证据独立保留，不把误读当pilot或SHA验收。reader guard尚待独立资格。 后续递归rg又读取小receipt/controller metadata，exact scan bytes未知，未报告写入；旧agent已park。独立reader10、真实tiny producer-selector joint2通过，真实pilot未执行。"
     },
     {
       "action": "在隔离候选增加专用临时fence状态与继续处理安装Pipe的服务逻辑；ACTIVE身份损坏仍须terminal，不吞所有ValueError。",
       "evidence": [
-        "report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md"
+        "report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md",
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
       ],
       "id": "P182",
       "reusable_rule": "训练与采样解耦必须区分正常可恢复背压、暂时fence与身份/数据错误；仅检查ACK结构不等于完整多步生命周期。",
       "root_cause": "worker在正常durable-head写入/安装期间继续claim，journal严格拒绝后服务把临时admission fence当fatal退出。",
       "stage": "rl_async_worker_lifecycle",
-      "status": "OPEN_ISOLATED_CANDIDATE_FENCE_LIFECYCLE",
+      "status": "TINY_FRESH_CPU_MULTISTEP_VERIFIED_OWNED_POOL_RESTART_GPU_OPEN",
       "symptom": "真实spawned cached worker/GRPO方法壳在第二次optimizer更新后的DCP安装遇BrokenPipe。",
       "title": "正常DCP暂时fence被采样服务误作终止异常",
-      "validation": "C7实际14PASS/1FAIL，源码稳定无后代。第二次更新后安装未完成；修复尚待实测，未合入Main。"
+      "validation": "C7实际14PASS/1FAIL，源码稳定无后代。第二次更新后安装未完成；修复尚待实测，未合入Main。 C10定向19、C12定向89、legacyDP2/newpool6、隔离和Main完整700/21实测通过；同次运行恢复与GPU另验。"
+    },
+    {
+      "action": "相邻模块路径和SHA强绑定；用真实tiny producer生成联合fixture，不放宽validator。",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
+      ],
+      "id": "P183",
+      "reusable_rule": "资格绑定实际执行字节；联合测试从真正生产者输出开始，避免测试复制错误合同。",
+      "root_cause": "测试硬编码旧模块路径；手写producer-shaped receipt没有真实证据字段。",
+      "stage": "posttrain_audit_provenance",
+      "status": "CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN",
+      "symptom": "审核测试导入旧worker及手写receipt偏离真实producer",
+      "title": "审核测试导入旧worker及手写receipt偏离真实producer",
+      "validation": "V58记录原失败、根因及最终实测范围；真实数据语义/GPU资格不由该修复推导。"
+    },
+    {
+      "action": "initial/refill显式域分离，保持重试稳定性和journal重复ID拒绝。",
+      "evidence": [
+        "report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md"
+      ],
+      "id": "P184",
+      "reusable_rule": "任务语义身份与重试/运行时fence身份分开；补采样须有独立且可复现的命名域。",
+      "root_cause": "fixture initial与first-refill ordinal0共享taskID/sourcecursor/seed域。",
+      "stage": "rl_sampling_identity",
+      "status": "CPU_SCOPE_VERIFIED_PRODUCTION_GATES_OPEN",
+      "symptom": "初始与补采样任务复用ordinal导致不可变ID冲突",
+      "title": "初始与补采样任务复用ordinal导致不可变ID冲突",
+      "validation": "V58记录原失败、根因及最终实测范围；真实数据语义/GPU资格不由该修复推导。"
     }
   ],
   "schema_version": 1

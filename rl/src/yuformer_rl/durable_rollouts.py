@@ -21,6 +21,14 @@ from .policy_queue import Rollout
 
 CHECKPOINT_STATUS = 'COMPLETE_CPU_REFERENCE_QUIESCENT_RL_CHECKPOINT'
 
+DCP_ADMISSION_WAIT_STATES = frozenset({
+    'EMPTY', 'BASELINE_SAVING', 'DCP_SAVING', 'INSTALL_PENDING',
+})
+
+
+class RolloutAdmissionFenced(ValueError):
+    """Temporary schema-v3/v4 admission fence while an update becomes durable."""
+
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
@@ -451,7 +459,7 @@ class RolloutJournal:
         if self.schema_version >= 3 and self.db.execute(
                 "SELECT 1 FROM dispatch_windows WHERE state IN "
                 "('READY_WINDOW','STEP_EXECUTED_PENDING_DURABLE') LIMIT 1").fetchone():
-            raise ValueError('rollout admission fenced until durable-head commit and worker ACK')
+            raise RolloutAdmissionFenced('rollout admission fenced until durable-head commit and worker ACK')
 
     def _monotonic_ns(self):
         """Production clock. Tests may override this on a private subclass."""

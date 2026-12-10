@@ -1,0 +1,58 @@
+{
+  "formal_training_release": false,
+  "mask_fixture": {
+    "passed": 14,
+    "status_sha256": "1b01eb69adb0666c95b3cca9ee11317245d6a4aadfeaeee30a9ae87aa61da0df"
+  },
+  "old_synthetic_selector_regression": {
+    "cause": "Old handcrafted receipt evidence fields do not match producer; rejected before target negative paths. Replace fixtures with true producer outputs, do not relax validator.",
+    "errors": 4,
+    "failures": 4,
+    "ran": 11,
+    "status_sha256": "79c74a9eca8223e902d2bf05fa5b604eb17648c0fe987533d144f09473293125"
+  },
+  "reader_fixture": {
+    "passed": 10,
+    "status_sha256": "dcb247d0181d01baa9a01f1ae2af12c8edd04f6311843b951c6a8b7fdadcb79c"
+  },
+  "real_pilot_completed": false,
+  "schema_version": 1,
+  "selector_real_synthetic_producer_joint": {
+    "passed": 2,
+    "status_sha256": "21a48350b982312f68b434e96f1321012a36960fc1b84583db05741e9fe40091"
+  },
+  "semantic_quality_verified": false,
+  "snapshots": [
+    {
+      "bytes": 12238,
+      "path": "ops/posttrain_snapshots/20261210_audit_v58/reader_bounded_reader.py",
+      "role": "reader",
+      "sha256": "e6b51c5a45c3ada6ff60aca333252c197eca44d0b33e1bc45a1a0e05b33d0a8c"
+    },
+    {
+      "bytes": 40021,
+      "path": "ops/posttrain_snapshots/20261210_audit_v58/selector_selector_worker.py",
+      "role": "selector",
+      "sha256": "46f499aa5fc3505d5a5f7bca4842d72f88afc66ac7859e3869a00cd2bcc8d58f"
+    },
+    {
+      "bytes": 16241,
+      "path": "ops/posttrain_snapshots/20261210_audit_v58/selector_joint_test_joint_producer_selector.py",
+      "role": "selector_joint",
+      "sha256": "1573f3823a5cd08040b7730f2d30d2bdf62db07790d2da6a529c96d0354feba7"
+    },
+    {
+      "bytes": 46042,
+      "path": "ops/posttrain_snapshots/20261210_audit_v58/mask_worker.py",
+      "role": "mask",
+      "sha256": "b7464b9df8db1f737e1c9563214cf6b04f219ea1c8a1ac04dfa8b5f1f2a13be8"
+    },
+    {
+      "bytes": 20970,
+      "path": "ops/posttrain_snapshots/20261210_audit_v58/mask_test_test_mask_fidelity.py",
+      "role": "mask_test",
+      "sha256": "16b7f9a8b0d0bc2314210147b0404c410c2b9aec78271f1a49b9f6943ac664be"
+    }
+  ],
+  "status": "SYNTHETIC_BOUNDED_READER_SELECTOR_MASK_QUALIFIED_REAL_PILOT_PENDING"
+}

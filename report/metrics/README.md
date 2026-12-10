@@ -1,3 +1,5 @@
+最新后训练 CPU 资格：[V58完整套件](posttrain_cpu_qualification_20261210_v58.json)、[独立controls](posttrain_controls_root_verification_20261210_v58.json)、[数据审核辅助验证](posttrain_data_audit_20261210_v58.json)。范围和未完成门禁见[V58报告](../POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md)。
+
 后训练V57：[抽样框](posttrain_hash_frame_20261210_v57.json)、[来源/use聚合候选](posttrain_source_use_20261210_v57.json)；不含语义质量、许可或训练release。
 
 最新完整PT：[2026-12-10 12:46UTC快照](pretrain_halfday_status_20261210T1246.json)，200520 updates/87.0415%，九域宏CE2.191683292，九域均较196k改善。该快照不等于最终能力。

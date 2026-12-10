@@ -104,21 +104,29 @@ def _callable_source_sha(spec: str, *, dependency_closure: Sequence[str]) -> str
     })
 
 
-_LOADER_SELECTOR_FIELDS = (
+_COMMON_LOADER_SELECTOR_FIELDS = (
     'journal_factory', 'window_builder', 'candidate_provider',
-    'resume_context_factory', 'checkpoint_installer',
-    'actor_weight_digest_factory', 'worker_incarnation_provider',
+    'resume_context_factory', 'actor_weight_digest_factory',
 )
+_LOADER_SELECTOR_FIELDS_BY_MODE = {
+    'legacy_callbacks': _COMMON_LOADER_SELECTOR_FIELDS + (
+        'checkpoint_installer', 'worker_incarnation_provider',
+    ),
+    'owned_pool': _COMMON_LOADER_SELECTOR_FIELDS + ('sampler_pool_factory',),
+}
 
 
 def _loader_selector_manifest_json(selectors: Mapping[str, str],
-        dependency_closures: Mapping[str, Sequence[str]]) -> str:
-    if not isinstance(selectors, Mapping) or set(selectors) != set(_LOADER_SELECTOR_FIELDS):
-        raise ValueError('attestation requires exactly the seven schema-v4 loader selectors')
-    if not isinstance(dependency_closures, Mapping) or set(dependency_closures) != set(_LOADER_SELECTOR_FIELDS):
+        dependency_closures: Mapping[str, Sequence[str]], *, sampler_mode: str) -> str:
+    if type(sampler_mode) is not str or sampler_mode not in _LOADER_SELECTOR_FIELDS_BY_MODE:
+        raise ValueError('attestation requires explicit legacy_callbacks or owned_pool sampler mode')
+    fields_for_mode = _LOADER_SELECTOR_FIELDS_BY_MODE[sampler_mode]
+    if not isinstance(selectors, Mapping) or set(selectors) != set(fields_for_mode):
+        raise ValueError('attestation selector set does not exactly match the explicit sampler mode')
+    if not isinstance(dependency_closures, Mapping) or set(dependency_closures) != set(fields_for_mode):
         raise ValueError('loader dependency closure must explicitly name every loader selector')
     entries = []
-    for field_name in _LOADER_SELECTOR_FIELDS:
+    for field_name in fields_for_mode:
         selector = selectors[field_name]
         deps = dependency_closures[field_name]
         entries.append({
@@ -127,23 +135,30 @@ def _loader_selector_manifest_json(selectors: Mapping[str, str],
             'dependencies':list(deps) if isinstance(deps, (tuple, list)) else deps,
             'source_sha256':_callable_source_sha(selector, dependency_closure=deps),
         })
-    payload = {'schema':'yuformer-rl-loader-selector-attestation-v1','entries':entries}
+    payload = {'schema':'yuformer-rl-loader-selector-attestation-v3',
+        'sampler_mode':sampler_mode,'entries':entries}
     return json.dumps(payload, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
 
-def _parse_loader_selector_manifest(raw: str) -> tuple[dict[str, str], dict[str, tuple[str, ...]]]:
+def _parse_loader_selector_manifest(raw: str) -> tuple[str, dict[str, str], dict[str, tuple[str, ...]]]:
     if type(raw) is not str or len(raw.encode()) > 32_768:
         raise ValueError('loader selector manifest must be a bounded canonical JSON string')
     try:
         payload = json.loads(raw)
     except (json.JSONDecodeError, TypeError) as exc:
         raise ValueError('loader selector manifest is malformed JSON') from exc
-    if (type(payload) is not dict or payload.get('schema') != 'yuformer-rl-loader-selector-attestation-v1'
-            or type(payload.get('entries')) is not list or len(payload['entries']) != len(_LOADER_SELECTOR_FIELDS)):
+    if (type(payload) is not dict or set(payload) != {'schema','sampler_mode','entries'}
+            or payload.get('schema') != 'yuformer-rl-loader-selector-attestation-v3'
+            or payload.get('sampler_mode') not in _LOADER_SELECTOR_FIELDS_BY_MODE
+            or type(payload.get('entries')) is not list):
         raise ValueError('loader selector manifest schema is invalid')
+    sampler_mode = payload['sampler_mode']
+    fields_for_mode = _LOADER_SELECTOR_FIELDS_BY_MODE[sampler_mode]
+    if len(payload['entries']) != len(fields_for_mode):
+        raise ValueError('loader selector manifest field count differs from sampler mode')
     selectors: dict[str, str] = {}
     closures: dict[str, tuple[str, ...]] = {}
-    for expected, entry in zip(_LOADER_SELECTOR_FIELDS, payload['entries'], strict=True):
+    for expected, entry in zip(fields_for_mode, payload['entries'], strict=True):
         if type(entry) is not dict or set(entry) != {'field','selector','dependencies','source_sha256'}:
             raise ValueError('loader selector manifest entry has an invalid schema')
         if entry['field'] != expected or type(entry['selector']) is not str:
@@ -160,7 +175,7 @@ def _parse_loader_selector_manifest(raw: str) -> tuple[dict[str, str], dict[str,
     canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'), allow_nan=False)
     if canonical != raw:
         raise ValueError('loader selector manifest must use canonical JSON serialization')
-    return selectors, closures
+    return sampler_mode, selectors, closures
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,6 +209,7 @@ class RunOriginAttestation:
 @dataclass(frozen=True, slots=True)
 class RLSourceAttestation:
     schema: str
+    sampler_mode: str
     prompt_release_id: str
     prompt_license_id: str
     verifier_contract_sha256: str
@@ -213,8 +229,11 @@ class RLSourceAttestation:
     tokenizer_asset_manifest_json: str
 
     def __post_init__(self):
-        if self.schema != 'yuformer-rl-source-attestation-v4':
+        if self.schema != 'yuformer-rl-source-attestation-v6':
             raise ValueError('unsupported RL source-attestation schema')
+        if (type(self.sampler_mode) is not str
+                or self.sampler_mode not in _LOADER_SELECTOR_FIELDS_BY_MODE):
+            raise ValueError('source attestation requires an explicit supported sampler mode')
         if (type(self.prompt_release_id) is not str or not self.prompt_release_id
                 or len(self.prompt_release_id.encode()) > 256):
             raise ValueError('prompt release identity is required and bounded')
@@ -226,7 +245,9 @@ class RLSourceAttestation:
                 value = getattr(self, item.name)
                 if type(value) is not str or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
                     raise ValueError(f'{item.name} must be a lowercase SHA256')
-        _selectors, _closures = _parse_loader_selector_manifest(self.loader_selector_manifest_json)
+        manifest_mode, _selectors, _closures = _parse_loader_selector_manifest(self.loader_selector_manifest_json)
+        if manifest_mode != self.sampler_mode:
+            raise ValueError('source-attestation sampler mode differs from its loader selector manifest')
         entries = json.loads(self.loader_selector_manifest_json)['entries']
         by_name = {entry['field']:entry['source_sha256'] for entry in entries}
         if (self.window_builder_sha256 != by_name['window_builder']
@@ -249,6 +270,7 @@ def build_source_attestation(*, prompt_release_id: str, prompt_license_id: str,
         verifier_dependencies: Sequence[str], reward_dependencies: Sequence[str],
         tokenizer_asset_root: str, prompt_provider: str,
         prompt_provider_dependencies: Sequence[str],
+        sampler_mode: str,
         loader_selectors: Mapping[str, str],
         loader_selector_dependencies: Mapping[str, Sequence[str]], actor_source_path: str,
         model_config_path: str, sampler_contract_sha256: str) -> RLSourceAttestation:
@@ -262,11 +284,12 @@ def build_source_attestation(*, prompt_release_id: str, prompt_license_id: str,
         raise ValueError('prompt license identity is required and bounded')
     tokenizer_manifest = TokenizerAssetManifest.scan(tokenizer_asset_root)
     tokenizer_manifest_json = _tokenizer_manifest_json(tokenizer_manifest)
-    loader_manifest = _loader_selector_manifest_json(loader_selectors, loader_selector_dependencies)
+    loader_manifest = _loader_selector_manifest_json(loader_selectors,
+        loader_selector_dependencies, sampler_mode=sampler_mode)
     loader_hashes = {entry['field']:entry['source_sha256']
                      for entry in json.loads(loader_manifest)['entries']}
     return RLSourceAttestation(
-        schema='yuformer-rl-source-attestation-v4',
+        schema='yuformer-rl-source-attestation-v6', sampler_mode=sampler_mode,
         prompt_release_id=prompt_release_id, prompt_license_id=prompt_license_id,
         verifier_contract_sha256=verifier_contract_sha256,
         reward_contract_sha256=reward_contract_sha256,
@@ -296,6 +319,10 @@ _RUNTIME_SOURCE_MODULES = (
     'yuformer_rl.durable_rollouts',
     'yuformer_rl.objectives',
     'yuformer_rl.policy_queue',
+    'yuformer_rl.online_training',
+    'yuformer_rl.tensor_cached_sampler',
+    'yuformer_rl.schema4_sampler_worker',
+    'yuformer_rl.schema4_sampler_pool',
     'yuformer_ext',
     'yuformer_ext.parallelize',
     'yuformer_ext.model',
@@ -605,12 +632,23 @@ def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
     values: dict[str, Any] = {item.name: getattr(defaults, item.name) for item in fields(Trainer.Config)}
     if getattr(dataloader_config, '_owner', None) is not JournalActionWindowDataLoader:
         raise TypeError('DCP recipe requires the v4 journal action-window dataloader owner')
-    attested_selectors, selector_dependencies = _parse_loader_selector_manifest(
+    attested_mode, attested_selectors, selector_dependencies = _parse_loader_selector_manifest(
         attestation.loader_selector_manifest_json)
-    actual_selectors = {name:getattr(dataloader_config, name) for name in _LOADER_SELECTOR_FIELDS}
+    if (type(dataloader_config.sampler_mode) is not str
+            or dataloader_config.sampler_mode != attestation.sampler_mode
+            or dataloader_config.sampler_mode != attested_mode):
+        raise ValueError('journal loader sampler mode differs from source/run attestation')
+    if attested_mode == 'legacy_callbacks':
+        if dataloader_config.sampler_pool_factory or dataloader_config.sampler_pool_config_json:
+            raise ValueError('legacy_callbacks recipe refuses owned_pool fields')
+    elif dataloader_config.checkpoint_installer or dataloader_config.worker_incarnation_provider:
+        raise ValueError('owned_pool recipe refuses legacy callback fields')
+    fields_for_mode = _LOADER_SELECTOR_FIELDS_BY_MODE[attested_mode]
+    actual_selectors = {name:getattr(dataloader_config, name) for name in fields_for_mode}
     if actual_selectors != attested_selectors:
         raise ValueError('journal loader callable selectors differ from the source attestation')
-    if _loader_selector_manifest_json(actual_selectors, selector_dependencies) != attestation.loader_selector_manifest_json:
+    if _loader_selector_manifest_json(actual_selectors, selector_dependencies,
+            sampler_mode=attested_mode) != attestation.loader_selector_manifest_json:
         raise ValueError('a journal loader callable or declared dependency changed after attestation')
     if getattr(optimizer_config, '_owner', None) is not RLClockedGuardedOptimizers:
         raise TypeError('DCP recipe requires RLClockedGuardedOptimizers')

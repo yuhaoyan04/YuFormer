@@ -18,7 +18,9 @@ from types import CodeType,FunctionType,MappingProxyType
 import torch
 
 from .cached_policy import CachedYuFormerPolicy
-from .durable_rollouts import StaleLease, canonical
+from .durable_rollouts import (
+    DCP_ADMISSION_WAIT_STATES, RolloutAdmissionFenced, StaleLease, canonical,
+)
 from .objectives import clipped_policy_loss, grouped_advantages
 from .policy_queue import Rollout, VersionedGroupQueue
 from .tensor_cached_sampler import (
@@ -103,8 +105,15 @@ class NativeRolloutWorker:
         self.generated_tokens=0;self.terminated_responses=0
         self.worker_incarnation=worker_incarnation
         self.journal_sampler=None;self.journal_binding=None;self.journal_head=None
+        self.journal_dcp_transaction_id=None
+        self.journal_dcp_generation_id=None
+        self.journal_dcp_manifest_sha256=None
+        self._journal_install_terminal=False
+        self._journal_install_in_progress=False
 
     async def install(self,version,sha,state):
+        if self._journal_install_terminal or self._journal_install_in_progress or self.journal_dcp_generation_id:
+            raise RuntimeError('legacy whole-state install is forbidden for a schema-v4 DCP worker')
         async with self.lock:
             if self.journal_sampler is not None:
                 raise ValueError('legacy (version, weight SHA) install is forbidden after sampler-journal binding')
@@ -123,7 +132,9 @@ class NativeRolloutWorker:
         state mapping; sharded DCP transport is a separate unqualified gate.
         """
         if getattr(journal,'schema_version',None) not in (2, 3):
-            raise ValueError('sampler worker refuses legacy journal schema/ACK mode; upgrade to v3-aware worker')
+            raise ValueError('sampler worker refuses legacy journal schema/ACK mode; schema-v4 requires manifest-bound DCP install')
+        if self._journal_install_terminal or self._journal_install_in_progress or self.journal_dcp_generation_id:
+            raise RuntimeError('legacy journal install is forbidden for a schema-v4 DCP worker')
         if not self.worker_incarnation:
             raise ValueError('journal sampler worker requires an explicit process incarnation')
         async with self.lock:
@@ -199,7 +210,7 @@ class NativeRolloutWorker:
                 or spec['weight_sha256']!=head.actor_weight_sha256
                 or spec['journal_epoch']!=head.journal_epoch
                 or spec['sampler_contract_sha256']!=head.sampler_contract_sha256
-                or (journal.schema_version == 3 and spec.get('dispatch_contract_sha256')
+                or (journal.schema_version >= 3 and spec.get('dispatch_contract_sha256')
                     != journal.config.get('dispatch_contract_sha256'))
                 or spec['group_size']!=self.group_size
                 or spec['max_new_tokens']>self.max_new_tokens
@@ -281,10 +292,30 @@ class NativeRolloutWorker:
     async def process_journal_once(self,journal,*,prompt_resolver,reward_function,
             lease_seconds=30):
         """Claim, sample and complete one durable task through the real journal."""
-        if getattr(journal,'schema_version',None) not in (2, 3) or self.journal_sampler is None:
-            raise ValueError('journal sampling requires schema v2/v3 and structured worker install')
+        schema = getattr(journal, 'schema_version', None)
+        if self._journal_install_terminal:
+            raise RuntimeError('sampler worker is terminal after a failed DCP installation')
+        if self._journal_install_in_progress:
+            raise RuntimeError('sampler worker is paused during DCP installation')
+        if schema not in (2, 3, 4) or self.journal_sampler is None:
+            raise ValueError('journal sampling requires schema v2/v3 ACK or schema-v4 DCP installation')
         if self.journal_binding is None or self.journal_head is None:
             raise ValueError('worker lacks a current sampler binding/head')
+        if schema == 4:
+            bridge_state = journal.meta('dcp_bridge_state')
+            if bridge_state in DCP_ADMISSION_WAIT_STATES:
+                # A DCP writer/installer temporarily closes rollout admission.
+                # Let the service poll its Pipe for the exact install request;
+                # only this typed state is retryable by that loop.
+                raise RolloutAdmissionFenced('schema-v4 DCP head is temporarily fenced for durable install')
+            if bridge_state != 'ACTIVE':
+                raise StaleLease('schema-v4 journal has an unsupported or recovering DCP bridge state')
+            if (not self.journal_dcp_transaction_id or not self.journal_dcp_generation_id
+                    or not self.journal_dcp_manifest_sha256
+                    or journal.meta('dcp_durable_generation_id') != self.journal_dcp_generation_id
+                    or journal.meta('dcp_durable_manifest_sha256') != self.journal_dcp_manifest_sha256
+                    or journal.meta('policy_head_sha256') != self.journal_head.digest):
+                raise StaleLease('schema-v4 sampler is not installed on the active complete DCP head')
         reward_sha=reward_callable_identity(reward_function)
         if reward_sha is None or reward_sha!=journal.config.get('reward_contract_sha256'):
             raise ValueError('verifier callable identity differs from immutable journal contract')
@@ -318,6 +349,8 @@ class NativeRolloutWorker:
                 'task_id':lease['task_id'],'payload_sha256':journal.delivery_provenance(lease['task_id'])['payload_sha']}
 
     async def generate(self,prompt,reward_function):
+        if self._journal_install_terminal or self._journal_install_in_progress or self.journal_dcp_generation_id:
+            raise RuntimeError('legacy generation is forbidden for a schema-v4 DCP worker')
         async with self.lock:
             version,sha,cursor=self.version,self.sha,self.cursor
             if version<0:raise ValueError('worker has no acknowledged policy')

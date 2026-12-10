@@ -44,7 +44,8 @@ def source_attestation(*, tokenizer_path: str, model_config_path: str):
         verifier_dependencies=(), reward_dependencies=(),
         tokenizer_asset_root=tokenizer_path,
         prompt_provider="yuformer_rl_ext.rl_cpu_canary_config:_prompt_provider",
-        prompt_provider_dependencies=(), loader_selectors=selectors,
+        prompt_provider_dependencies=(), sampler_mode="legacy_callbacks",
+        loader_selectors=selectors,
         loader_selector_dependencies=dependencies,
         actor_source_path=inspect.getsourcefile(RLTitanActor),
         model_config_path=model_config_path,
@@ -83,6 +84,7 @@ def build_config(*, run_root: str, run_intent: str, origin,
         "worker_incarnation_provider": "yuformer_rl_ext.rl_cpu_two_rank_canary:_worker_incarnations",
     }
     loader = JournalActionWindowDataLoader.Config(
+        sampler_mode="legacy_callbacks",
         window_source_identity=attestation.sha256, **selectors,
         groups_per_window=2, gradient_accumulation_steps=1,
         ready_timeout_seconds=30.0, poll_interval_seconds=0.01,

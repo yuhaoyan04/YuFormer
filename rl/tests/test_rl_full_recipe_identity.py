@@ -59,7 +59,7 @@ from yuformer_rl_ext.native_runtime import (
 from yuformer_rl_ext.trainer import _validate_no_rl_config_overrides
 
 def _attestation(tokenizer: Path, model_config: Path,
-        loader_selectors, selector_dependencies):
+        loader_selectors, selector_dependencies, *, sampler_mode):
     actor_source = Path(__import__(RLTitanActor.__module__, fromlist=["x"]).__file__)
     return build_source_attestation(
         prompt_release_id="test-fixture-source-v1",
@@ -72,6 +72,7 @@ def _attestation(tokenizer: Path, model_config: Path,
         tokenizer_asset_root=str(tokenizer),
         prompt_provider="yuformer_rl.objectives:classify_reward_group",
         prompt_provider_dependencies=(),
+        sampler_mode=sampler_mode,
         loader_selectors=loader_selectors,
         loader_selector_dependencies=selector_dependencies,
         actor_source_path=str(actor_source), model_config_path=str(model_config),
@@ -105,7 +106,8 @@ def _parts(tmp_path: Path):
         "worker_incarnation_provider": "yuformer_rl.objectives:classify_reward_group",
     }
     selector_dependencies = {name:() for name in selector_specs}
-    att = _attestation(tokenizer, model_config, selector_specs, selector_dependencies)
+    att = _attestation(tokenizer, model_config, selector_specs, selector_dependencies,
+        sampler_mode="legacy_callbacks")
     origin = RunOriginAttestation(
         schema="yuformer-rl-run-origin-v1",
         origin_kind="weight_only_new_run",
@@ -131,6 +133,7 @@ def _parts(tmp_path: Path):
         source_identity=att.sha256, checkpoint_config=checkpoint, run_origin=origin)
     checkpoint = replace(checkpoint, dcp_checkpoint_contract_sha256=dcp)
     loader = JournalActionWindowDataLoader.Config(
+        sampler_mode="legacy_callbacks",
         window_source_identity=att.sha256,
         **selector_specs,
         groups_per_window=4,
@@ -224,6 +227,64 @@ def test_direct_builder_emits_same_run_identity_for_full_state_resume(tmp_path):
     assert build_rl_dcp_trainer_config(**path_only).rl_identity == initial.rl_identity
     path_only_config = build_rl_dcp_trainer_config(**path_only)
     assert path_only_config.entry_config_seal_sha256 != initial.entry_config_seal_sha256
+
+
+def test_sampler_mode_is_explicit_and_binds_exact_selector_set(tmp_path):
+    from yuformer_rl_ext.rl_dcp_recipe import _loader_selector_manifest_json, _parse_loader_selector_manifest
+
+    kwargs, _identity, _origin = _parts(tmp_path)
+    attestation = kwargs["attestation"]
+    assert attestation.sampler_mode == "legacy_callbacks"
+    mode, selectors, closures = _parse_loader_selector_manifest(
+        attestation.loader_selector_manifest_json)
+    assert mode == "legacy_callbacks"
+    assert set(selectors) == {
+        "journal_factory", "window_builder", "candidate_provider",
+        "resume_context_factory", "actor_weight_digest_factory",
+        "checkpoint_installer", "worker_incarnation_provider",
+    }
+    changed_loader = replace(kwargs["dataloader_config"], sampler_mode="owned_pool")
+    mismatched = dict(kwargs, dataloader_config=changed_loader)
+    with pytest.raises(ValueError, match="sampler mode differs"):
+        build_rl_dcp_trainer_config(**mismatched)
+
+    # An owned-pool attestation has its own exact six-selector schema. It may
+    # not silently retain legacy callback selectors or infer a mode.
+    owned = {key:value for key,value in selectors.items()
+        if key not in {"checkpoint_installer", "worker_incarnation_provider"}}
+    owned["sampler_pool_factory"] = "yuformer_rl.schema4_sampler_pool:build_schema4_sampler_pool"
+    owned_deps = {key:() for key in owned}
+    manifest = _loader_selector_manifest_json(owned, owned_deps, sampler_mode="owned_pool")
+    parsed_mode, parsed_selectors, _ = _parse_loader_selector_manifest(manifest)
+    assert parsed_mode == "owned_pool" and set(parsed_selectors) == set(owned)
+    owned_attestation = _attestation(Path(kwargs["tokenizer_path"]),
+        Path(kwargs["model_config_path"]), owned, owned_deps, sampler_mode="owned_pool")
+    assert owned_attestation.sha256 != attestation.sha256
+    with pytest.raises(ValueError, match="selector set"):
+        _loader_selector_manifest_json(selectors, closures, sampler_mode="owned_pool")
+    with pytest.raises(ValueError, match="explicit legacy_callbacks or owned_pool"):
+        _loader_selector_manifest_json(selectors, closures, sampler_mode="")
+    with pytest.raises(ValueError, match="sampler_mode must explicitly"):
+        replace(kwargs["dataloader_config"], sampler_mode="").build(dp_world_size=1, dp_rank=0)
+    with pytest.raises(ValueError, match="legacy_callbacks refuses owned_pool"):
+        replace(kwargs["dataloader_config"], sampler_pool_factory="module:factory",
+            sampler_pool_config_json="{}").build(dp_world_size=1, dp_rank=0)
+    with pytest.raises(ValueError, match="owned_pool refuses legacy"):
+        replace(kwargs["dataloader_config"], sampler_mode="owned_pool",
+            sampler_pool_factory="module:factory", sampler_pool_config_json="{}").build(
+                dp_world_size=1, dp_rank=0)
+    bad_legacy_loader = replace(kwargs["dataloader_config"],
+        sampler_pool_factory="module:factory", sampler_pool_config_json="{}")
+    with pytest.raises(ValueError, match="legacy_callbacks recipe refuses owned_pool"):
+        build_rl_dcp_trainer_config(**dict(kwargs, dataloader_config=bad_legacy_loader))
+    bad_owned_loader = replace(kwargs["dataloader_config"], sampler_mode="owned_pool",
+        sampler_pool_factory=owned["sampler_pool_factory"], sampler_pool_config_json="{}",
+        window_source_identity=owned_attestation.sha256,
+        builder_attestation_sha256=owned_attestation.sha256)
+    bad_owned = dict(kwargs, attestation=owned_attestation,
+        source_identity=owned_attestation.sha256, dataloader_config=bad_owned_loader)
+    with pytest.raises(ValueError, match="owned_pool recipe refuses legacy callback"):
+        build_rl_dcp_trainer_config(**bad_owned)
 
 
 def test_debug_seed_is_bound_into_recipe_identity(tmp_path):
