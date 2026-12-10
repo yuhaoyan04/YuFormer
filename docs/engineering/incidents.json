@@ -3573,6 +3573,126 @@
       "symptom": "早期库存说没有exact V5 pack，后在scratch发现六个绑定同curation的自然候选。",
       "title": "只查repo导致遗漏已有V5 scratch pack",
       "validation": "metadata/stat only；未读payload/旧DB，未新验binary SHA或签发36 gate evidence。"
+    },
+    {
+      "action": "隔离候选绑定完整typed recipe；真实origin producer/launcher继续OPEN。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P159",
+      "reusable_rule": "计算身份应覆盖未来更新行为，不能只校验当前LR。",
+      "root_cause": "字段未完整进入canonical payload。",
+      "stage": "rl_recipe_identity",
+      "status": "ISOLATED_CPU_QUALIFIED_NOT_MAIN_OR_PRODUCTION",
+      "symptom": "旧builder只绑定source/model/objective，未来LR及typed执行配置可漂移。",
+      "title": "完整未来更新配方未进入旧RL身份",
+      "validation": "V3直接18项和完整613/14通过；候选尚未合入。"
+    },
+    {
+      "action": "稳定origin与操作字段分离，checkpoint保存origin digest。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P160",
+      "reusable_rule": "同一运行的原始身份跨恢复保持，weight-only新运行另建身份。",
+      "root_cause": "将当前load mode/path当成原始运行身份。",
+      "stage": "rl_resume_origin",
+      "status": "ISOLATED_CPU_QUALIFIED_NOT_MAIN_OR_PRODUCTION",
+      "symptom": "weight-only初始运行切full-state恢复时身份变化。",
+      "title": "按当前加载操作重算run origin",
+      "validation": "隔离directbuilder验证默认-1/full-state及路径迁移；无真实生产恢复声明。"
+    },
+    {
+      "action": "接受int -1及非负步；只接绝对规范folder并绑定loader root。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P161",
+      "reusable_rule": "先核实际依赖默认值、路径拼接和load precedence。",
+      "root_cause": "未按锁定TT默认语义校准，输出folder又按CWD推断。",
+      "stage": "rl_config_compatibility",
+      "status": "ISOLATED_CPU_QUALIFIED_NOT_MAIN_OR_PRODUCTION",
+      "symptom": "V2实测10pass4fail，合法load_step=-1被误拒。",
+      "title": "默认latest-step与相对checkpoint目录边界",
+      "validation": "V3直接18PASS；更正方法壳必需origin字段，完整613/14。"
+    },
+    {
+      "action": "静态拦截，移到真实roster循环。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P162",
+      "reusable_rule": "对相似generator逐个核局部变量和实际执行分支。",
+      "root_cause": "编辑时把roster埋点插到相似source循环。",
+      "stage": "data_progress",
+      "status": "FIXED_BEFORE_REAL_DATA_SCAN",
+      "symptom": "源读取循环引用未定义artifact_ordinal/line_count。",
+      "title": "源循环误插roster进度变量",
+      "validation": "真实扫描前修复；最终21合成及90源全量通过。"
+    },
+    {
+      "action": "修exact progress_artifact/path；异常源恢复artifact/phase再传播。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P163",
+      "reusable_rule": "诊断必须绑定异常发生的consumer，保原链与errno。",
+      "root_cause": "fixture未跟真实字段更新；交错yield覆盖共享current状态。",
+      "stage": "data_diagnostics",
+      "status": "ACTUAL_SYNTHETIC_REPRO_FIXED_AND_REAL_SCAN_PASSED",
+      "symptom": "V4六fixture字段错误；V5 source SHA反例却显示PACK_ROSTER。",
+      "title": "旧诊断schema与交错generator误归因",
+      "validation": "21项最终通过；旧21/6error与20/1fail独立保留。"
+    },
+    {
+      "action": "显式require、拒-O、不升hard、路径和聚合输出审计、worker硬预算。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P164",
+      "reusable_rule": "准入、内存角色、写量硬预算和失败收尾分别定义。",
+      "root_cause": "将安全边界交给可删除assert或采样后的输出检查。",
+      "stage": "data_resource_controller",
+      "status": "QUALIFIED_BOUNDED_REAL_IDENTITY_SCAN_NOT_DATA_RELEASE",
+      "symptom": "早期controller依赖assert且缺继承hard/resolve/walk完整检查。",
+      "title": "流式角色门禁可被优化模式和路径边界破坏",
+      "validation": "12合成边界通过；真实流式扫描采样81,014,784B，无子进程残留。"
+    },
+    {
+      "action": "只允许省略时固定canonical basename，显式重定向仍拒。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P165",
+      "reusable_rule": "按真实producer契约解释optional字段，并保持字节/位置绑定。",
+      "root_cause": "与producer约定相比，controller/preparator过度要求字段。",
+      "stage": "data_metadata_contract",
+      "status": "ACTUAL_METADATA_PREFLIGHT_REPRO_FIXED",
+      "symptom": "真实预签票exit1，六份已有manifest均不写path。",
+      "title": "误要求manifest提供可选roster path",
+      "validation": "metadata-only拒绝后修复，0大payload误读；新预检与全扫描通过。"
+    },
+    {
+      "action": "并行补实际asset/template及所有loader selector/source绑定。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md",
+        "report/metrics/posttrain_data_identity_lineage_20261210_v52.json"
+      ],
+      "id": "P166",
+      "reusable_rule": "从实际consumer反追身份闭包，测试通过后继续独立审查。",
+      "root_cause": "只hash声明文件/部分selector，未追踪真实加载路径。",
+      "stage": "rl_asset_source_closure",
+      "status": "OPEN_CANDIDATE_BINDING_FIX_IN_PROGRESS",
+      "symptom": "613/14隔离通过，静态发现实际目录侧文件和callback实现未完全绑定。",
+      "title": "CPU回归通过仍漏实际tokenizer与loader实现",
+      "validation": "当前仍OPEN；613/14不能冒充完整生产资格。"
     }
   ],
   "schema_version": 1

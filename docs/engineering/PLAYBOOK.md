@@ -198,3 +198,11 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 - 资产查找覆盖repo和scratch；stat、writer-time SHA、新全量hash、record coverage、语义/rights release各自保留证明范围。
 
 实例与证据见[P151–P158](INCIDENTS.md)。
+
+## V52：全量身份核对与候选框架准入
+
+把source完整SHA、有序pack roster覆盖、token/target数组一致、答案质量、使用权分别声明。流式hash可在读取时完成，scope回执边扫边原子保存；失败保phase、artifact ordinal、bytes/rows与原异常链，不重读14GB来猜一个errno。交错generator共享current状态时，在异常源恢复自身归因后再传播。
+
+为实际IO角色设置独立且有依据的AS/RSS上限，同时保留原宿主准入；不能为了让任务起跑而降低原17/32GiB门槛。controller拒绝-O与继承hard提升、目录逃逸、walk静默错误；worker另有累计写量硬预算。producer合法省略的字段用唯一canonical默认，不放行显式重定向。
+
+完整CPU回归是证据的一部分。继续反查实际tokenizer目录/模板选择、loader所有callback实现、运行origin与未来LR配方；回归通过但身份闭包未完整的候选继续隔离，不升级成GPU/能力或数据release。见[V52实测](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。

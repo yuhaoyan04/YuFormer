@@ -93,6 +93,9 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 xLAM60000行typed review转换完成，后续分类真实执行在索引发布处失败，具体OSError原因UNKNOWN。已生成部分产物正在准备独立、有预算的本地索引恢复；原失败不回写为PASS，不以反复读整份145MB数据补证。逐行tool/call count未存入partial索引，后续只能明确限定字段绑定范围。失败和边界见[异常案例库](../docs/engineering/INCIDENTS.md)。
 
+
+V52 已完成真实 V5 90 源/6 roster/9 scope 一次身份核对，14,665,544,115 bytes、163.71 秒，采样任务树最大约 77.26 MiB；未读旧 SQLite 或数组。数据质量与正式 release 仍 OPEN。隔离 RL 613/14 回归通过，但 tokenizer/loader 源绑定待闭合，Main 保持595/14。见 [数据实测](POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
 ## 复用经验与证据
 
 [工程经验手册](../docs/engineering/PLAYBOOK.md) 和 [异常案例库](../docs/engineering/INCIDENTS.md) 覆盖预处理内存、缓存失效、顺序/配比、LR 边界、CUDA context、保存、恢复、评测和运维。新项目复用规则和反例，重新绑定自身数据、模型、依赖和硬件，不继承旧 PASS。

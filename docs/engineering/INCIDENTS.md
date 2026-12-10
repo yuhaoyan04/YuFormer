@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 158 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 166 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -105,6 +105,73 @@
 | P097 | sft_cpu_canary_scheduler_wiring | canary辅助函数把调度器类当作模块访问 | HARNESS_CLASS_MODULE_FIX_VERIFIED_LATER_ACTUAL_EXECUTION |
 | P098 | sft_cpu_ddp_chunked_tied_head | DDP同步模式不兼容chunked loss共享head的重入backward | CPU_HARNESS_FIXED_WITH_EXPLICIT_SUM_PRODUCTION_FSDP_UNQUALIFIED |
 | P099 | diagnostic_attempt_name_substring_replacement | 过宽attempt替换将历史baseline v40误改为v50 | EXACT_PATH_FIX_VERIFIED_ORIGINAL_PRELAUNCH_FAILURE_RETAINED |
+| P100 | multi_if_generation_binding | 多轮评测的响应、评分和内存run身份绑定不完整 | FIXED_CURRENT_REPO16_SYNTHETIC_NOT_OFFICIAL_GRADER_OR_MODEL |
+| P101 | evaluation_manifest_validation_cost | 逐case全量验证manifest造成二次复杂度 | PREPARED_RUN_SYNTHETIC_METADATA_MEASURED_NO_GENERATION_SPEED_CLAIM |
+| P102 | hf_metadata_http_client | SOCKS可选依赖缺失被误当成数据访问问题的风险 | STDLIB_FALLBACK_VERIFIED_PINNED_APIGEN_DOWNLOAD_XLAM_ACCESS_STILL_PENDING |
+| P103 | source_read_identity | 读取atime变化使整份stat相等判断误报 | ORIGINAL_FALSE_RETAINED_CONTENT_IDENTITY_FIELDS_MATCHED |
+| P104 | bounded_group_protocol_research | 有限协议事件预留算错及通过后源码变化导致资格失效 | FINAL19_FROZEN_SERIAL_ONLY_HISTORY_RETAINED |
+| P105 | toolace_research_asset_integrity | ToolACE标准JSONDecoder接受重复键与非有限数 | STRICT_ASSET_PARSER_FIXED_CURRENT_FULL484_AND_COMPLETE_RAW_STREAM_VERIFIED |
+| P106 | toolace_cross_chunk_raw_row_identity | JSON跨块压缩后行起点未同步导致来源哈希截短 | PARSER_FIXED_FULL484_AND_ONEPASS11300_VERIFIED_REVIEW_ID_REBUILD_PENDING |
+| P107 | posttrain_fixture_publication_and_receipt_wiring | 辅助审计接口仅编译通过仍遗漏真实调用契约 | CONCRETE_FIXES_VERIFIED_FAILURES_RETAINED_NOT_MODEL_BUG |
+| P108 | bounded_sample_review_context_and_tool_transport | 上下文预算与传递链失败不能升级为样本语义审核 | BOTH_ATTEMPTS_UNREVIEWED_NO_REREAD_OR_CONTENT_CLAIM |
+| P109 | dataset_acquisition_auth | HF child environment was missing the authorized token binding | AUTH_FAILURE_AND_PATH_CORRECTION; LATER_SOURCE_SHA_MATCH_REPORTED; SEMANTIC_REVIEW_OPEN |
+| P110 | dataset_publication | ESTALE publication failure has unknown syscall and recovery cause | ACTUAL_A4_FAILURE_CAUSE_UNKNOWN; SEPARATE_RECOVERY_VERIFIED |
+| P111 | candidate_runtime_import | Python dotted import resolved a package attribute instead of the module | ACTUAL_CANDIDATE_IMPORT_FAILURE_PRESERVED; FOLLOWUP_CPU_SCOPE_PASS |
+| P112 | qualification_supervision | Launcher timeout cleanup left a synthetic child process alive | SYNTHETIC_SUPERVISOR_FAILURE_THEN_FIXTURE_PASS; NO_MODEL_FAILURE |
+| P113 | training_state_snapshot | TorchTitan optimizer state snapshot materializes virtual Adam state | ACTUAL_CPU_WRAPPER_SIDE_EFFECT_AND_CLOCK_CONTROLS; GPU/FSDP_SCOPE_OPEN |
+| P114 | distributed_checkpoint_state | Rank-local action totals cannot be durably stored as same-name DCP scalars | ACTUAL_SCALAR_DCP_METHOD_PASS; FULL_CHECKPOINT_SCOPE_OPEN |
+| P115 | distributed_method_canary | CPU adapter fixture lifetime caused an incomplete method canary attempt | V4_FAILURE_PRESERVED; V4_1_AND_JOINT_V5_METHOD_SCOPE_PASS |
+| P116 | qualification_fixture_design | Malformed numerical fixtures failed before exercising model behavior | FIXTURE_DEFECTS_CAUGHT_PRE_MODEL; FOLLOWUP_CLOCK_CONTROLS_PASS |
+| P117 | qualification_execution | Qualification caller used the wrong interpreter and omitted metadata state | V44_CALLER_FAILURES_PRESERVED; V46_1_CURRENT_CPU_QUALIFICATION_TERMINAL_PASS |
+| P118 | source_patch_integrity | Patch applicability did not guarantee exact qualified source bytes | STALE_V44_PATCH_FAILURE_PRESERVED; V46_1_EXACT_SOURCE_FRESH_7_STAGE_PASS; GPU_RELEASE_OPEN |
+| P119 | qualification_process_tree_supervision | PGID-only supervision missed setsid descendants in resource and cleanup coverage | V46_1_FULL_CURRENT_CPU_QUALIFICATION_PASS; 153_DISCRETE_TREE_SAMPLES; NO_OOM_EVIDENCE; GPU_AND_CONTINUOUS_RSS_SCOPE_OPEN |
+| P120 | data_source_accounting | One-pass source read exceeded the authorized diagnostic budget with incomplete outer status | EXTRA_READ_RECORDED; OUTER_AND_CHILD_EXIT_UNKNOWN; NOT_A_QUALIFICATION |
+| P121 | artifact_identity_validation | A same-size six-byte content change was invisible to the recorded stat identity | SIX_BYTE_SYNTHETIC_DIAGNOSTIC_PASS; HISTORICAL_A4_CAUSE_UNKNOWN |
+| P122 | sft_release_gate_qualification | SFT gate progressed from fixture corrections to CPU loader and targeted v5 checks | V2_FIXTURE_FAILURES_PRESERVED; V4_STDLIB_AND_LOADER_SEPARATE; V5_TARGETED_5_PASS; V47_MAIN_512_14_PASS; REAL_DATA_RELEASE_OPEN |
+| P123 | candidate_source_freeze | A sampler candidate changed after it had been described as frozen and the earlier bytes were not locally preserved | V2_REVISIONS_NOT_RUN; ORIGINAL_7E44_BYTES_UNAVAILABLE_TO_AGENT_ELSEWHERE_UNKNOWN; V3_15_TESTS_ATTEMPTED_BUT_ERRORED_BEFORE_MODEL; PRODUCTION_DCP_ONLINE_BRIDGE_OPEN |
+| P124 | rl_durable_protocol_design | Two-head recovery and RPO invariants were narrowed with pure state-machine fixtures | V4_PURE_IN_MEMORY_20_FIXTURES_PASS; SQL_DCP_WORKER_AND_GPU_INTEGRATION_OPEN |
+| P125 | xlam_schema_review | Nested tool-call JSON follows a flat parameter map and integrity failures must not be quarantined as row defects | 10_SYNTHETIC_FIXTURES_PASS; REVIEW_ADAPTER_ONLY; NO_SOURCE_ASSET_SCAN_OR_EXECUTION |
+| P126 | candidate_source_freeze | SFT v4 staging was transiently edited and restored from content-addressed receipt bytes | NINE_FILES_CONTENT_HASH_RESTORED_FROM_CAS; MTIME_CTIME_CHANGED; ORIGINAL_EXECUTION_RECEIPT_PRESERVED |
+| P127 | rl_sampler_fixture_qualification | Sampler v3 tiny fixture configuration prevented all model-backed tests from reaching the model | V3_FIXTURE_CONFIGURATION_FAILURE_PRESERVED; V4_CORRECTED_CONFIG_16_PASS; NO_GPU_OR_PRODUCTION_INTEGRATION |
+| P128 | rl_sampler_fixture_qualification | Sampler v4 tiny CPU model/cache fixtures passed after correcting the vocabulary geometry | TINY_CPU_MODEL_CACHE_16_PASS; GPU_REAL_WEIGHT_INSTALL_JOURNAL_AND_SERVICE_OPEN |
+| P129 | data_conversion_contract | Census limits, derived timestamps and fixture caps disagreed with the execution contract | V5_V6_METADATA_FAILURES_AND_V7_11_OF_14_PRESERVED; V8_14_SYNTHETIC_AND_METADATA_PASS; DATA_QUALITY_OPEN |
+| P130 | data_conversion_entrypoint | A real worker refused execution because its controller omitted the required plan attestation | V8_REAL_ENTRY_FAILURE_AND_V9_16_OF_17_FIXTURE_FAILURE_PRESERVED; V10_17_FIXTURES_AND_60000_REVIEW_CONVERSION_PASS; QUALITY_RELEASE_OPEN |
+| P131 | artifact_and_authorization_provenance | Candidate directory copying carried older execution tickets into a new version | OLD_V8_COPIED_BYTES_PRESERVED_NOT_V10_AUTHORIZATION; UNIQUE_V10_TICKET_ISSUED_AND_EXECUTED |
+| P132 | publication_resource_contract | Publication child could not raise an inherited address-space hard limit | ACTUAL_V47_PUBLICATION_PREEXEC_FAILURE_PRESERVED; ATTEMPT2_PREPARED_NOT_YET_RUN |
+| P133 | RL_initial_optimizer | TorchTitan virgin Adam materialization advances a real step | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P134 | RL_LR_restore | Finite negative restored LR reverses a known positive-gradient update | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P135 | RL_LR_dtype | Converting Tensor base LR before multiplication rejects valid float32 schedule | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P136 | RL_worker_contract | Worker protocol and stale fixture messages diverged across journal revisions | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P137 | data_classification_bounds | Classification projection and final index identity exceeded draft assumptions | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P138 | data_classification_recovery | Classification publication OSError lost precise cause and left partial artifacts | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P139 | source_freeze | Manifest changed after LR candidate freeze announcement | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P140 | qualification_harness | Root CPU harness preparation confused Python import path and overlay stub | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P141 | data_recovery_contract | Prepared recovery fixture/schema keys disagreed before execution | ACTUAL_OR_STATIC_SCOPE_AS_STATED; FULL_DATA_GPU_CAPABILITY_GATES_OPEN |
+| P142 | sft_checkpoint | SFT空Adam状态的零LR物化仍推进step | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P143 | rl_checkpoint | 合法clock与LR不能阻止NaN矩污染 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P144 | dcp_recovery | 完整DCP拒绝不等于内存回滚 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P145 | dcp_failure | except Exception漏接CheckpointException | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P146 | scheduler_recovery | DCP专用defer破坏standalone LR公开语义 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P147 | numerical_fixture | 零方差边界fixture误判float32实际分支 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P148 | data_recovery | 恢复计划与SQL列提取未绑定实际schema | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P149 | tool_data_quality | 源类型别名与同名工具歧义不能自动正规化 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P150 | evidence_reporting | 测量状态与测试PASS不应使用统一假设 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P151 | async_checkpoint | Async stage等待旁路导致rank更新分歧 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P152 | checkpoint_diagnostics | 保存的scheduled状态与durable及硬件资格混淆 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P153 | component_contract | 跨组件配置与fixture取错运行对象 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P154 | dcp_schema | 初始checkpoint自引用及可变DCP key树 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P155 | distributed_lifecycle | 协调者锁与局部installer进入训练collective | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P156 | durable_recovery | 回滚少选权重列及恢复fence与历史状态混同 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P157 | checkpoint_publication | marker残留临时文件与原字节pin未被保护 | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P158 | artifact_inventory | 只查repo导致遗漏已有V5 scratch pack | ACTUAL_CPU_OR_STATIC_SCOPE_AS_STATED; PRODUCTION_DATA_GPU_CAPABILITY_OPEN |
+| P159 | rl_recipe_identity | 完整未来更新配方未进入旧RL身份 | ISOLATED_CPU_QUALIFIED_NOT_MAIN_OR_PRODUCTION |
+| P160 | rl_resume_origin | 按当前加载操作重算run origin | ISOLATED_CPU_QUALIFIED_NOT_MAIN_OR_PRODUCTION |
+| P161 | rl_config_compatibility | 默认latest-step与相对checkpoint目录边界 | ISOLATED_CPU_QUALIFIED_NOT_MAIN_OR_PRODUCTION |
+| P162 | data_progress | 源循环误插roster进度变量 | FIXED_BEFORE_REAL_DATA_SCAN |
+| P163 | data_diagnostics | 旧诊断schema与交错generator误归因 | ACTUAL_SYNTHETIC_REPRO_FIXED_AND_REAL_SCAN_PASSED |
+| P164 | data_resource_controller | 流式角色门禁可被优化模式和路径边界破坏 | QUALIFIED_BOUNDED_REAL_IDENTITY_SCAN_NOT_DATA_RELEASE |
+| P165 | data_metadata_contract | 误要求manifest提供可选roster path | ACTUAL_METADATA_PREFLIGHT_REPRO_FIXED |
+| P166 | rl_asset_source_closure | CPU回归通过仍漏实际tokenizer与loader实现 | OPEN_CANDIDATE_BINDING_FIX_IN_PROGRESS |
 
 
 ## P001 校准样本与筛选哈希相关
@@ -2445,3 +2512,115 @@ P132 后续：V47 attempt2实际outer/controller0，fresh391/staged audit/normal
 ### V51 — P105严格JSON与单行审查跟进
 
 V51单行审查worker V1只用parse_constant拒NaN/Inf，静态发现1e309浮点溢出漏口；新V2加finite parse_float，实际9项synthetic fixtures通过。真实额外数据只一次3086B pread，optional后缀/default不是漏必填错误；语义覆盖仍review，无全池率/训练release。
+
+### P159 · 完整未来更新配方未进入旧RL身份
+
+现象：旧builder只绑定source/model/objective，未来LR及typed执行配置可漂移。
+
+原因：字段未完整进入canonical payload。
+
+处置：隔离候选绑定完整typed recipe；真实origin producer/launcher继续OPEN。
+
+实测范围：V3直接18项和完整613/14通过；候选尚未合入。
+
+复用规则：计算身份应覆盖未来更新行为，不能只校验当前LR。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P160 · 按当前加载操作重算run origin
+
+现象：weight-only初始运行切full-state恢复时身份变化。
+
+原因：将当前load mode/path当成原始运行身份。
+
+处置：稳定origin与操作字段分离，checkpoint保存origin digest。
+
+实测范围：隔离directbuilder验证默认-1/full-state及路径迁移；无真实生产恢复声明。
+
+复用规则：同一运行的原始身份跨恢复保持，weight-only新运行另建身份。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P161 · 默认latest-step与相对checkpoint目录边界
+
+现象：V2实测10pass4fail，合法load_step=-1被误拒。
+
+原因：未按锁定TT默认语义校准，输出folder又按CWD推断。
+
+处置：接受int -1及非负步；只接绝对规范folder并绑定loader root。
+
+实测范围：V3直接18PASS；更正方法壳必需origin字段，完整613/14。
+
+复用规则：先核实际依赖默认值、路径拼接和load precedence。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P162 · 源循环误插roster进度变量
+
+现象：源读取循环引用未定义artifact_ordinal/line_count。
+
+原因：编辑时把roster埋点插到相似source循环。
+
+处置：静态拦截，移到真实roster循环。
+
+实测范围：真实扫描前修复；最终21合成及90源全量通过。
+
+复用规则：对相似generator逐个核局部变量和实际执行分支。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P163 · 旧诊断schema与交错generator误归因
+
+现象：V4六fixture字段错误；V5 source SHA反例却显示PACK_ROSTER。
+
+原因：fixture未跟真实字段更新；交错yield覆盖共享current状态。
+
+处置：修exact progress_artifact/path；异常源恢复artifact/phase再传播。
+
+实测范围：21项最终通过；旧21/6error与20/1fail独立保留。
+
+复用规则：诊断必须绑定异常发生的consumer，保原链与errno。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P164 · 流式角色门禁可被优化模式和路径边界破坏
+
+现象：早期controller依赖assert且缺继承hard/resolve/walk完整检查。
+
+原因：将安全边界交给可删除assert或采样后的输出检查。
+
+处置：显式require、拒-O、不升hard、路径和聚合输出审计、worker硬预算。
+
+实测范围：12合成边界通过；真实流式扫描采样81,014,784B，无子进程残留。
+
+复用规则：准入、内存角色、写量硬预算和失败收尾分别定义。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P165 · 误要求manifest提供可选roster path
+
+现象：真实预签票exit1，六份已有manifest均不写path。
+
+原因：与producer约定相比，controller/preparator过度要求字段。
+
+处置：只允许省略时固定canonical basename，显式重定向仍拒。
+
+实测范围：metadata-only拒绝后修复，0大payload误读；新预检与全扫描通过。
+
+复用规则：按真实producer契约解释optional字段，并保持字节/位置绑定。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+
+### P166 · CPU回归通过仍漏实际tokenizer与loader实现
+
+现象：613/14隔离通过，静态发现实际目录侧文件和callback实现未完全绑定。
+
+原因：只hash声明文件/部分selector，未追踪真实加载路径。
+
+处置：并行补实际asset/template及所有loader selector/source绑定。
+
+实测范围：当前仍OPEN；613/14不能冒充完整生产资格。
+
+复用规则：从实际consumer反追身份闭包，测试通过后继续独立审查。
+
+证据：[V52](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。

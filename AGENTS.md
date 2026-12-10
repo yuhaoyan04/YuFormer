@@ -1,4 +1,4 @@
-# 当前运行交接（2026-12-10，后训练 v51）
+# 当前运行交接（2026-12-10，数据 v52 / Main框架v51）
 
 用户明确授权三个Luna并行；root审核执行与发布。不要结束会话；完成有用工作后中断式安静等待。下一完整PT/GPU检查 **2026-12-10T12:46:12.619001UTC**，此前不轮询exec60530。queue `/opt/yuformer-build/queue_halfday_actual_review_20261210T1246.py` SHA ed814c69015d8df48e08df638833bec01da85af81156e5f795038f2163ef98bb。八张H800留给完整PT/context/capability/resource交接；114文件执行闭包/driver/env/data/lease冻结。
 
@@ -16,11 +16,13 @@ SFT/RL virgin Adam step0直接物化；保存/加载校验完整参数归属、�
 
 V5 SFT1597636/5451/5455、RL17571/132/208保持；真实六类release/语义/污染/use/recipe仍OPEN。UltraIF仅两已知ID拦截非全池质量率；ToolACE11300review；GPQA/HLE/IFEval eval/refonly。xLAM rev26d14ebfe18b1f7b524bd39b404b50af5dc97866/60000typedreview；旧分类器exit1/errno与read_started UNKNOWN不改。新本地恢复已有投影/60000ordinal-offset通过，但逐行tool/callcount UNBOUND。seek18row53192B、私有8detail13call源别名诊断15参数匹配/2冲突call不评分；两default注解不匹配不判工具错误。未执行/未release。见[数据](report/DATA_PREPARATION_20261210_v50.md)。
 
-三Luna只/opt准备，root审核/票据执行/应用；冻结后新目录，不带旧attempt/票。CAS显式小文件≤1MiB/总≤16MiB，旧字节丢失不重构冒充。近期经验158+历史44。Git发布前基线dadb7a493eeb1ad7bf58b7e876de8bc2a6dd6db1；终态看ignored canonical data/health/repository-publication-20261123.json。normalcommit/push已授权；391(389SHA+2stat) baseline ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5、新staged size/secret/boundary/link audit及remoteSHA必做。不force/raw/weights/credentials/private samples。
+三Luna只/opt准备，root审核/票据执行/应用；冻结后新目录，不带旧attempt/票。CAS显式小文件≤1MiB/总≤16MiB，旧字节丢失不重构冒充。近期经验166+历史44。本次data-only发布前基线6c204569f068ef1d38edad2f1d8038c0d582b8ce；终态看ignored canonical data/health/repository-publication-20261123.json。normalcommit/push已授权；391(389SHA+2stat) baseline ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5、新staged size/secret/boundary/link audit及remoteSHA必做。不force/raw/weights/credentials/private samples。
 
 GH_CONFIG_DIR=/opt/yuformer-build/github-auth-yuhaoyan04，CLI=/opt/yuformer-build/github-cli-2.105.0/gh，yuhaoyan04，HTTPSpush/SSHfetch。HF_HOME=/opt/yuformer-build/huggingface-posttrain-auth在fresh child import前设，Yuhao04已授权不需重登/输出token。持续工作后安静等待，不发final结束会话。
 
 V5六exact自然candidate packs在scratch已找到（8k/32k train/val/test），仍无release；90输入与42非SQLite输出仅stat复核，非binary SHA新验。source14.47GB+RL68MB/pack roster125MB拟一次stream binder核对，worker+tiny fixtures在/opt准备，不得未签root预算读全source/旧DB。六scope×6 typed gates及单独RL release仍缺。metadata旧库存只查repo漏scratch范围已纠正；不重编码优先，但不冒质量/rights/污染PASS。
+
+V52真实数据身份核对已完成：90source14,540,436,463B+6roster125,107,652B，9scope/1,626,453rows，163.71s；原始字节SHA/有序覆盖通过，array/旧SQLite0read，采样parent+desc81,014,784B，非连续峰值。rootverification f4bd40060e06650800c13b1e7f1e6190ee33e80651bb904d99b6707fc8ef7a3f，data session36470已exit0，不再active。完整release/质量/use仍OPEN。隔离RL V3+额外bridgefixture完整613/14 actual0(raw4e9f244855e0a56ce81091a5c06c6ad094527722d033c895b236c0fcd897557a)，Main保持595/14；tokenizer实际资产与loader全部callback实现绑定正在两Luna并行修，不得提前合并或称生产准入。数据Luna准备下一轮只读审核worker，未授权第二次全量读。
 
 > 本文件是 YuFormer 项目的开发宪法，指导 AI 协作者与人类开发者统一思路。
 > 调研基线见 [`docs/research/ZGCM-1-认知框架.md`](docs/research/ZGCM-1-认知框架.md)。

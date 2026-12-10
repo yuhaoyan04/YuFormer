@@ -2,7 +2,7 @@
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 
-**2026-12-09：1.5166B 正式预训练正在八张 H800 上运行。** 最近半日复核为第 192520 步，已消费 807.487B training labels，处于 decay 阶段；全链路预计 30.18 天，剩余约 6.08 天。这是运行时预测，最终能力尚未完成。最新验证聚合 loss 2.210347，逐域回升观察为 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。
+**2026-12-10：1.5166B 正式预训练在八张 H800 上运行。** 最近实际复核为 00:46 UTC：196520 updates、824.264622B labels（85.3051%），4K decay；该时点预测全链路约 30.12 天、剩余约 5.52 天，含未执行长阶段。最新验证宏 CE 2.202177286；web 相对 192k 端点回升约 0.04487%，保持观察。该快照不是实时状态，最终能力仍待验。
 
 | 入口 | 内容 |
 |---|---|
@@ -11,6 +11,8 @@
 | [工程经验手册](docs/engineering/PLAYBOOK.md) | 数据、内存、训练、恢复、评测与后训练排障 |
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
+
+[V52 后训练数据实测](report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)：90 源与六份 roster 一次核对完成；质量/使用权 release 未签发，Main CPU 资格保持 595/14。
 
 ## 当前训练
 

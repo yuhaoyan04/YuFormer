@@ -12,6 +12,8 @@
 
 ## 后训练数据与CPU资格
 
+[V52 真实 source/roster 身份核对](posttrain_data_identity_20261210_v52.json)：90 源/6 roster/9 scope，一次读取约 14.67 GB，163.71 秒；[谱系和源码](posttrain_data_identity_lineage_20261210_v52.json)。非数据 release；Main 框架 595/14，隔离候选 613/14 未合入。
+
 [动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。V51 当前 CPU suite 为 595 项及 14 个 subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
 
 - [V51 当前组件证据](posttrain_parallel_integration_20261210_v51.json)。
