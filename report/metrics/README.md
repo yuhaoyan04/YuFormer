@@ -1,3 +1,5 @@
+当前后训练：[V63完整Main CPU739/25](posttrain_cpu_qualification_20261210_v63.json)、[逐次诊断与数据范围](posttrain_diagnostic_progress_20261210_v63.json)。后文带版本的“最新”属于历史条目，以本行及带日期主报告为准。
+
 最新后训练：[V60完整CPU资格](posttrain_cpu_qualification_20261210_v60.json)、[独立controls](posttrain_controls_root_verification_20261210_v60.json)、[V59实际147抽样](posttrain_pilot147_20261210_v59.json)、[审核辅助资格](posttrain_data_audit_20261210_v59.json)。正式数据、GPU和能力门禁仍开放。
 
 最新后训练 CPU 资格：[V58完整套件](posttrain_cpu_qualification_20261210_v58.json)、[独立controls](posttrain_controls_root_verification_20261210_v58.json)、[数据审核辅助验证](posttrain_data_audit_20261210_v58.json)。范围和未完成门禁见[V58报告](../POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md)。

@@ -18,3 +18,5 @@
 
 
 最新框架修复：[V62 工具 JSON 契约](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)，Main709/21；明确 RL 64MiB/CPU/DP1 可达性阻塞。
+
+最新后训练：[V63 shadow DCP / 标注绑定](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)，主线739/25，保留逐轮失败与数据资产重复下载更正。

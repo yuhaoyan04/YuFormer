@@ -1,0 +1,116 @@
+{
+  "c27_optional_constructor_candidate": {
+    "full_constructor_executed": false,
+    "gpu_executed": false,
+    "isolated_passed": 722,
+    "main_integrated": false,
+    "status_sha256": "fccdf0838f83a43c6ceb6075148b5e703c17145b747e0ac1c6fba66096381a6d",
+    "subtests": 28
+  },
+  "checked_at": "2026-12-10T22:20:02.065446+00:00",
+  "formal_rl_started": false,
+  "formal_sft_started": false,
+  "isolated_attempts": [
+    {
+      "cause": "real owner actor core namespace omitted in shadow digest",
+      "failed": 3,
+      "name": "V5 pool",
+      "passed": 2,
+      "status_sha256": "adf2c7b25cbed3c32ecf7f8e975cb1ad0946b46a179041b382541e3a77434230"
+    },
+    {
+      "failed": 1,
+      "name": "V5 bounded typed diagnostic",
+      "passed": 0,
+      "status_sha256": "6a3e053751967424a884dda8fc293612e8f157a86ef6a5363fcf1cf1e519d1b5"
+    },
+    {
+      "cause": "fixtures mutated external model copy and did not ensure corrupted actor record",
+      "failed": 2,
+      "name": "V6 pool",
+      "passed": 8,
+      "status_sha256": "7e256cb34db553413ed72d8ff9452edbf23d21ea9fc143f51a6c668e3765c7bd"
+    },
+    {
+      "cause": "fixture process readiness/deadline placement; status circular handshake identified later",
+      "failed": 4,
+      "name": "V7 combined",
+      "passed": 23,
+      "status_sha256": "5326325ea201e8c716f7cd4b4ea32c582c3c4c63f4a0125c9faeedebfb2702ed",
+      "subtests": 4
+    },
+    {
+      "cause": "test peer waited for request before READY while caller waited READY before sending request",
+      "failed": 1,
+      "name": "V8 combined",
+      "passed": 29,
+      "status_sha256": "dc824181391d0e2eee26b38fc59b429c61cdacf99ec3e1e94363cbd1d7dae506",
+      "subtests": 4
+    },
+    {
+      "failed": 0,
+      "name": "V9 corrected STATUS case",
+      "passed": 1,
+      "status_sha256": "65a79f262692acd140ab3c9fc52e1822b65b1760e1a317f002c4f769f11cf184"
+    },
+    {
+      "failed": 0,
+      "name": "V9 isolated full",
+      "passed": 739,
+      "status_sha256": "cf29d9a0e057795e59dc2d1ab44ad84f720aed9283d1d63fb7e8a34b9d746ad0",
+      "subtests": 25
+    }
+  ],
+  "main_qualification": {
+    "passed": 739,
+    "status_sha256": "093fadb27434c5e2e43aadb7352ea75a548c12b1693a1a9b59d1d89df3c42fb1",
+    "subtests": 25
+  },
+  "new_PT_observation": false,
+  "rl_open_gates": [
+    "actual1.5166B/GPU/throughput",
+    "full production Trainer Config.build",
+    "FSDP2 shard-to-worker transport at scale",
+    "genericprovider resume-seed contract",
+    "actor data/verifier/contamination/use release",
+    "final capability"
+  ],
+  "schema_version": 1,
+  "semantic_binding": {
+    "independent_private_v2_label_binding": "INVALID_COUNTS_WITHDRAWN",
+    "private_payload_or_row_hashes_published": false,
+    "semantic_truth_release": false,
+    "status_sha256": "7d54f3d2cf98612643421f6e57ca0d907f098958c1a86290125fd5bb6b8f3b8d",
+    "synthetic_tests_passed": 12,
+    "v3_private_mechanical_bindings_verified": 10,
+    "v3_root_projection_read_bytes": 79915
+  },
+  "shadow_profile_limits_not_measured_capacity": {
+    "chunk_bytes_cap": 8388608,
+    "device": "cpu",
+    "generation_bytes_cap": 1073741824,
+    "legacy_default_state_bytes_cap": 67108864,
+    "model_state_bytes_cap": 268435456,
+    "tiny_test_not_full_cap_test": true,
+    "two_actor_state_bytes_cap": 536870912,
+    "workers": 1
+  },
+  "training_data_release": false,
+  "xlam_inventory_reconciliation": {
+    "additional_prefix_probe_bytes": 1048576,
+    "cleanup_payload_bytes_read": 0,
+    "cleanup_receipt_sha256": "987b65d0d5af218ef9520007f0cf2de34287e45b77a5c2da13707cfe23d6a4f4",
+    "historical_typed_review_rows": 60000,
+    "new_copy_removed_logical_bytes": 96116570,
+    "new_mapper_not_promoted": true,
+    "new_unique_dataset_rows": 0,
+    "old_source_stat_matches_historical_fullscan": true,
+    "prefix_records": 10,
+    "redundant_download_performed": true,
+    "revision": "26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+    "second_full_raw_conversion_started": false,
+    "source_bytes": 96116570,
+    "source_sha256": "4ef5c6f0dc552f2231f93f5853a9ef431e9e806d7aa514d0f6b615606ce576c6",
+    "why": "Legacy attempt path was omitted from the top-level asset lookup; existing v47/v50/v51 evidence is reused. New mapper changes error policy/output/ordinal contract, so old qualification cannot transfer."
+  }
+}

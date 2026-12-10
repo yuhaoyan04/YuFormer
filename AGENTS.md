@@ -1,3 +1,11 @@
+# 当前增量（V63）
+
+Main源已精确9文件应用并fresh739/25CPU通过；主线/远端提交以ignored canonical publication receipt为准。见[V63](report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。shadow_cpu_v2实际tiny GRPO/DCP/oldhead失败保护、canonical byte ACK及双向IPC门禁通过；默认legacy64MiB不变，新256MiB逻辑cap并非1.52B/GPU资格。C27隔离722/28未集成/fullconstructor未执行。源码279repo pins。
+
+下载前必须先核对带日期报告、历史attempt回执和known-asset索引；`data/health/posttrain-xlam-asset-inventory-20261210.json`指向已核验旧xLAM源。60000条旧review保持，重复新副本已清理，不再重新扫描raw或把新严格mapper当旧PASS。私有语义二审V2错位标签撤回；V3仅10条机械绑定通过，语义仍候选。标注合同Unicode span不能证明claim正确。近期196/历史44案例。
+
+PT下一完整review仍Dec11T00:46UTC，队列52071不可提前poll；GPU/114PTclosure冻结和半日频率保持。后文带V62/V61的资格为历史范围，执行边界继续有效。
+
 # 当前交接（2026-12-10 V62框架/V61真实mask）
 
 V62当前：Main两文件stricttoolJSON修复后fresh709/21PASS，状态SHA `8c819dd3cd32440c2b88ca30838bd5f747cadb505e5665700c3aa03e85d57adc`；validator63b365ab。V60五controls为历史独立证据，本轮未重跑；下一段保留C19历史验证范围。新RL诊断候选隔离85/14PASS未集成、Config.build/GPU未跑；sampler实际硬64MiB/CPU/DP1仍阻塞1.52B，文件暂存原型不算真实安装修复，shadowworker source准备中。见[V62](report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)。源数据全池未重验，V61mask保留旧API身份。
@@ -19,7 +27,7 @@ V61更新：19条真实mask（8K12+32K7）已PASS，监督targets21345+61410=827
 - 用户授权三Luna并行。agent只在新`/opt/yuformer-build`目录准备；root审核/签明确读取预算/执行/集成/发布。冻结交付后修改必须新目录，旧SHA测试不得继承给新字节。完成agent需`followup_task`唤醒；`send_message`不会启动已完成agent。具体新任务允许的小metadata范围优先，禁止自行读真实payload/index/arrays或跑tests/import/compile。
 - 原guard raw≥16GiB/effective≥32GiB，root留1GiB故启动raw≥17GiB；quarter clean inactive credit封顶16GiB，排除active/shmem/dirty/writeback。nice15、CUDA hidden、BLAS1；≤2 owned heavy；fullsuite/两rank对其他owned heavy独占。纯stdlib AS/tree128MiB，模型tree4GiB/full8GiB/childAS16GiB，已审核stream worker AS+tree512MiB。不要降低阈值、抬升继承hard cap、碰PT cache/dropcache或冷读旧DB。
 - 当前source-only准备：有界2stage maskexecutor（adapter128MiB→tokenizersauditor512MiB，不并发、不raise继承hardcap）和semantic private envelope extractor。agent禁止读实际assets/outputs或跑tests/import/compile；root审预算/执行/集成。旧源和SHA冻结，修改新目录。
-- CAS显式小文件≤1MiB/总≤16MiB/≤100files；只留精确字节，不把冻结当执行证明。当前批次a185，详见`/opt/yuformer-build/reviewed-small-artifacts-v1/receipts/`。动态本地状态见`data/health/posttrain-next-iteration-working-state-20261209.json`；工程过程见`/opt/yuformer-build/posttrain_v44_working_notes/ENGINEERING_NOTES.md`。近期192+历史44案例，P177/P180已有后续，不重复增列同一问题。
+- CAS显式小文件≤1MiB/总≤16MiB/≤100files；只留精确字节，不把冻结当执行证明。当前已冻结批次至少a194，详见`/opt/yuformer-build/reviewed-small-artifacts-v1/receipts/`。动态本地状态见`data/health/posttrain-next-iteration-working-state-20261209.json`；工程过程见`/opt/yuformer-build/posttrain_v44_working_notes/ENGINEERING_NOTES.md`。历史V62近期192+历史44案例，P177/P180已有后续，不重复增列同一问题。
 - normal commit/push已获用户授权；每次 fresh391(389SHA+2stat)、staged size/secret/boundary/link audit和remoteSHA必做，不force/raw/weights/credentials/private samples。受保护baseline SHA `ebb30981b3e7fea7f3914559c71dd1fd88f351dfba0a4fcaffd176685e9024d5`。后训练发布不得调用PT exporter/review或改`published_reviews`。
 - GitHub CLI=`/opt/yuformer-build/github-cli-2.105.0/gh`、GH_CONFIG_DIR=`/opt/yuformer-build/github-auth-yuhaoyan04`，账号yuhaoyan04，HTTPS push/SSH fetch。HF fresh child在import前设HF_HOME=`/opt/yuformer-build/huggingface-posttrain-auth`，Yuhao04已授权；不重复登录或输出token。GPQA/HLE/IFEval只eval/reference。
 - 用户要求会话持续，完成有用工作后中断式安静等待，保持半日PT监测，勿高频空转或发final结束会话。历史资格/失败保留在带日期报告与Git，不把历史数字当当前事实。

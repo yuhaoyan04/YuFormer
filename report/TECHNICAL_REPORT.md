@@ -1,5 +1,7 @@
 # YuFormer 阶段性技术报告
 
+当前增量见[V63](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)：Main739/25，新增shadowCPU实际权重安装/失败保护/IPC与审核绑定；仅CPU tiny范围，不关闭1.52B/GPU/fullconstructor/能力门禁。本轮未新增PT观测。下文带V62或更早编号、192k窗口的内容是历史证据。
+
 当前后训练框架见[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：Main严格工具JSON修复后完整CPU回归709项/21子测试；V60五组独立controls保留原范围，本轮未重跑。MainRL仍C19；新构造诊断候选85/14只在隔离CPU合同测试通过，未集成或运行GPU。sampler实际64MiB/CPU/DP1上限阻塞1.52B，暂存原型未接真实安装/ACK；完整生产构造、provider种子合同、GPU/规模/吞吐和能力仍开放。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
@@ -56,15 +58,15 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 ## 正式训练进展与可靠性
 
-正式训练于 2026-11-15 启动。最近复核：第 192520 步，807,487,406,080 labels，phase=decay，训练 loss=2.10143，每卡 TPS=48450，CUDA 峰值 67.46 GiB。共 770 份周期检查点历史验收记录、19254 个实际 LR 标量重新核对。结构/控制状态检查不等于每次都重扫全部浮点；首250步完整有限性扫描及独立保存另有证据。
+正式训练于 2026-11-15 启动。2026-12-09 12:46 UTC历史复核：第 192520 步，807,487,406,080 labels，phase=decay，训练 loss=2.10143，每卡 TPS=48450，CUDA 峰值 67.46 GiB。共 770 份周期检查点历史验收记录、19254 个实际 LR 标量重新核对。结构/控制状态检查不等于每次都重扫全部浮点；首250步完整有限性扫描及独立保存另有证据。
 
 实际故障资格包含八卡 SIGKILL 后完整优化器、调度器、数据游标与全 rank RNG 恢复，已测路径逐步 loss 差为0。2026-11-18 外围进程遭 SIGKILL，发送来源未知，cgroup OOM kill=0；原八卡训练存活，通过显式原 generation/token 接管恢复守护，训练未重启。不能仅凭旧 RUNNING、PID 存在或显存高判断健康。
 
 ![训练期验证曲线](figures/pretrain_validation.svg)
 
-最新固定九域验证第 192000 步，聚合 loss=2.210346937；逐域短窗回升 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。每域固定64样本、262144目标 tokens，聚合为等域宏平均。这是早期点估计，无此处置信区间，不代表公开 benchmark 或最终能力。2026-11-23 books +0.1208% 观察的跟进记录保留，未修改原复核状态或配方。
+该历史快照固定九域验证第 192000 步，聚合 loss=2.210346937；逐域短窗回升 `{"validation_metrics/domain/code/loss": 0.08264169689453649, "validation_metrics/domain/multilingual/loss": 0.15073445007074415, "validation_metrics/domain/web/loss": 0.26399727852948196}`。每域固定64样本、262144目标 tokens，聚合为等域宏平均。这是早期点估计，无此处置信区间，不代表公开 benchmark 或最终能力。2026-11-23 books +0.1208% 观察的跟进记录保留，未修改原复核状态或配方。
 
-参考窗口为第 188000–192000 步。最新聚合 loss 相对前一次第 190000 步变化 -0.119458%；短窗回退标记使用窗口首点作参照，两种口径不能混用。
+该历史参考窗口为第 188000–192000 步。当时聚合 loss 相对前一次第 190000 步变化 -0.119458%；短窗回退标记使用窗口首点作参照，两种口径不能混用。
 
 | 域 | 188000 | 190000 | 192000 |
 |---|---:|---:|---:|
@@ -93,7 +95,7 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 完整套件同次收集双CPU rank SFT/native DCP和RL actor报告；另测native CPU driver的8次durable更新/4个SIGKILL边界、driver21控制。旧durable/zero/prefill按自身runtime pins及日志复核原日期复用，不重复计数。CPU method fixture用Trainer方法壳，没有生产constructor或FSDP/NCCL/GPU资格。V47 SFT typed release gate保持，实际数据六类签发证据、内容质量、许可、完整分片checkpoint/在线权重同步与最终能力仍OPEN。
 
-xLAM60000行typed review转换完成，后续分类真实执行在索引发布处失败，具体OSError原因UNKNOWN。已生成部分产物正在准备独立、有预算的本地索引恢复；原失败不回写为PASS，不以反复读整份145MB数据补证。逐行tool/call count未存入partial索引，后续只能明确限定字段绑定范围。失败和边界见[异常案例库](../docs/engineering/INCIDENTS.md)。
+xLAM60000行typed review转换完成；旧分类发布失败原因UNKNOWN保留，随后V50已完成有界本地恢复和18行seek，逐行tool/call count仍UNBOUND。V63纠正遗漏历史资产导致的重复下载并删除新副本，未重新转换全量；源review与语义/执行/release门禁保持。失败和边界见[异常案例库](../docs/engineering/INCIDENTS.md)。
 
 
 V52 已完成真实 V5 90 源/6 roster/9 scope 一次身份核对，14,665,544,115 bytes、163.71 秒，采样任务树最大约 77.26 MiB；未读旧 SQLite 或数组。数据质量与正式 release 仍 OPEN。隔离 RL 613/14 回归通过，但 tokenizer/loader 源绑定待闭合，该V52时点 Main 保持595/14；随后已升级V53资格。见 [数据实测](POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。

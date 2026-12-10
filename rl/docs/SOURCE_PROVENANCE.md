@@ -16,3 +16,6 @@ YuFormer的QK norm、部分RoPE、门控SWA/全局层、QGKV布局与tied embedd
 - [SQLite WAL约束](https://www.sqlite.org/wal.html)
 
 原生候选新增独立online_cpu适配文件，复用RLTitanActor和既有cached decoder/queue/journal，未改旧rl/src/driver或生产pretrain后端。原生配置、core.*权重及sampling/概率契约绑定完整CPU checkpoint，实际多步与自有子进程强杀资格见[原生在线说明](NATIVE_ONLINE_20261205.md)。诊断harness以隔离module实例复用，wrapper和原harness字节均绑定；原进程命名空间不变。CPU reference torch.save包含native keys不等于原生DCP/GPU资格。
+
+
+2026-12-10 V63新增自研shadowCPU单worker DCP替换与有界POSIX Pipe；默认tiny v1 identity保留。主线739/25实际回归，含真实tiny GRPO更新、实际字节ACK与坏负载保旧head，未资格1.52B/GPU/fullconstructor或高吞吐。协议依赖当前固定Python/Linux实现，不声称公开跨版本framing标准。源码与失败链见[V63](../../report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。

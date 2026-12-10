@@ -12,7 +12,9 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V62 Main CPU 资格](report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：709 项/21 子检查通过，含严格工具 JSON 校验；V60 五类独立控制保留原范围。[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
+[V63 shadow DCP / 标注绑定](report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)：主线完整CPU739项/25子检查；真实tiny独立worker的GRPO/DCP/实际权重ACK、加载失败保旧head和双向IPC边界通过。1.52B/GPU、fullconstructor、数据release和最终能力仍开放。
+
+历史[V62 Main CPU 资格](report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：709 项/21 子检查通过，含严格工具 JSON 校验；V60 五类独立控制保留原范围。[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
 
 [V61 真实样本核验](report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：8K/32K 共 19 条源记录与打包 mask 一致；私有语义抽审发现内容问题及审核误报，仍在复核，未签发正式后训练放行。
 
@@ -34,7 +36,7 @@
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
 | `model/`、`pretrain/` | 生产 1.5166B 已过八卡资格，正式 4K 运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V60 SFT/RL CPU suite 704 项及 21 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
+| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V63 SFT/RL及标注合同 CPU suite 739 项及 25 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
 | `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK及同次运行恢复、并发一致性已联合验证；1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |
 
 E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。

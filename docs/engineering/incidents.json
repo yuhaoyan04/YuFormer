@@ -4086,6 +4086,62 @@
       "symptom": "静态审查发现可达worker硬64MiB、pool仅CPU/DP1，正式1.52B BF16约3.03GB。",
       "title": "tiny采样器64MiB资格不能支持1.52B",
       "validation": "仅源码确认与未运行原型；1.52B安装、GPU、并行拓扑和吞吐均未执行。"
+    },
+    {
+      "action": "复用canonical-prefix tensor digest；重复ACK重hash当前字节，区分实际SHA与缓存字段；故障注入命中worker自身与actor DCP负载。",
+      "evidence": [
+        "report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md"
+      ],
+      "id": "P193",
+      "reusable_rule": "跨组件identity需用真实producer与consumer联合校验；改变副本或无关文件字节不是有效故障注入。",
+      "root_cause": "替换模型用裸key哈希，journal用真实RLTitanActor core.* key；fixture未覆盖producer namespace。",
+      "stage": "rl_shadow_digest",
+      "status": "FIXED_FRESH_MAIN739_25_CPU_ONLY",
+      "symptom": "V5实际spawned baseline安装3项均被weight digest拒绝；方法fixture曾通过。",
+      "title": "裸模型哈希遗漏真实actor参数命名空间",
+      "validation": "真实tiny GRPO→DCP→child实际digest→ACK和损坏负载保旧head通过；旧2/3、8/2等失败保留。"
+    },
+    {
+      "action": "旧统计作废；新增纯内存身份和Unicode span合同，root另作私有机械核对并剔除不实counterexample。",
+      "evidence": [
+        "report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md"
+      ],
+      "id": "P194",
+      "reusable_rule": "每个标注携带不可混淆的样本身份和源引文；引文存在也不能证明解释正确。",
+      "root_cause": "自由列表标签未强绑定filename/record/hash；身份对应与语义正确被混为一谈。",
+      "stage": "sft_review_binding",
+      "status": "BINDING_CONTRACT12_AND_MAIN739_PASS_SEMANTIC_RELEASE_OPEN",
+      "symptom": "10条私有二审中内容描述与文件投影错位，修复身份后仍有语义过度解读。",
+      "title": "LLM内容结论附错样本身份",
+      "validation": "合成12项、私有10条机械绑定；没有据此修改原数据或签发语义truth。"
+    },
+    {
+      "action": "停止重复全量转换；旧源stat匹配历史扫描后仅删除新副本，保留回执并建立known-asset索引。",
+      "evidence": [
+        "report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md"
+      ],
+      "id": "P195",
+      "reusable_rule": "下载前先对齐历史报告和资产catalog；未在单个lock出现不等于未下载。",
+      "root_cause": "仅检索顶层download lock，遗漏历史报告与attempt目录下的已核验资产。",
+      "stage": "posttrain_asset_inventory",
+      "status": "DUPLICATE_REMOVED_ORIGINAL_PRESERVED_NO_SECOND_FULL_SCAN",
+      "symptom": "同rev/SHA xLAM此前60000条review已存在，root又下载96,116,570B并probe1MiB。",
+      "title": "遗漏legacy资产回执导致重复下载",
+      "validation": "清理逻辑96,116,570B、清理payload读取0；旧源未重hash，新增独特数据0。"
+    },
+    {
+      "action": "shadow双向精确有界帧+单调deadline；超时或坏帧关闭端点并terminal pool；恢复flags失败failclosed；测试startup与RPC分开。",
+      "evidence": [
+        "report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md"
+      ],
+      "id": "P196",
+      "reusable_rule": "超时覆盖完整传输且失败连接不可重用；fixture就绪握手先于请求，不把进程启动混入RPC测量。",
+      "root_cause": "将poll可读误当完整消息；socket dup共享flags与cleanup失败、fixture READY顺序缺少合同。",
+      "stage": "rl_ipc_deadline",
+      "status": "FIXED_FRESH_MAIN739_25_CPU_ONLY",
+      "symptom": "send_bytes无发送deadline；poll后recv_bytes仍可因半帧等待，status迟到响应可污染后续RPC。",
+      "title": "Pipe同步发送和半帧接收越过RPC超时",
+      "validation": "真实spawned发送背压、header/payload部分帧、status迟到、FD/flags/cleanup故障检查；当前Linux/Python范围。"
     }
   ],
   "schema_version": 1

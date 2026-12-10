@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 192 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 196 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -198,6 +198,10 @@
 | P190 | sft_tool_json | 宽松JSON与truthiness掩盖非法工具参数 | FIXED_ISOLATED709_AND_FRESH_MAIN709 |
 | P191 | rl_qualification_hook | 诊断stop参数误变为所有production必填 | CANDIDATE_CPU85_14_PASS_NOT_MAIN_OR_GPU |
 | P192 | rl_model_scale | tiny采样器64MiB资格不能支持1.52B | OPEN_STATIC_BLOCKER_NO_LARGE_MODEL_RUN |
+| P193 | rl_shadow_digest | 裸模型哈希遗漏真实actor参数命名空间 | FIXED_FRESH_MAIN739_25_CPU_ONLY |
+| P194 | sft_review_binding | LLM内容结论附错样本身份 | BINDING_CONTRACT12_AND_MAIN739_PASS_SEMANTIC_RELEASE_OPEN |
+| P195 | posttrain_asset_inventory | 遗漏legacy资产回执导致重复下载 | DUPLICATE_REMOVED_ORIGINAL_PRESERVED_NO_SECOND_FULL_SCAN |
+| P196 | rl_ipc_deadline | Pipe同步发送和半帧接收越过RPC超时 | FIXED_FRESH_MAIN739_25_CPU_ONLY |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2921,3 +2925,63 @@ P185：原pilot仅E_INTERNAL、异常类型与bytes未知；独立合成证明Py
 ## V62：严格工具JSON、诊断默认语义与真实模型规模
 
 P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main；P192仍是64MiB/CPU/DP1的静态规模阻塞，没有1.52B失败作业或GPU资格。详见[V62](../../report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)。
+
+
+## P193 裸模型哈希遗漏真实actor参数命名空间
+
+**症状：** V5实际spawned baseline安装3项均被weight digest拒绝；方法fixture曾通过。
+
+**根因/未知项：** 替换模型用裸key哈希，journal用真实RLTitanActor core.* key；fixture未覆盖producer namespace。
+
+**处置：** 复用canonical-prefix tensor digest；重复ACK重hash当前字节，区分实际SHA与缓存字段；故障注入命中worker自身与actor DCP负载。
+
+**验证与范围：** 真实tiny GRPO→DCP→child实际digest→ACK和损坏负载保旧head通过；旧2/3、8/2等失败保留。
+
+**可复用规则：** 跨组件identity需用真实producer与consumer联合校验；改变副本或无关文件字节不是有效故障注入。
+
+证据：[V63](../../report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。
+
+
+## P194 LLM内容结论附错样本身份
+
+**症状：** 10条私有二审中内容描述与文件投影错位，修复身份后仍有语义过度解读。
+
+**根因/未知项：** 自由列表标签未强绑定filename/record/hash；身份对应与语义正确被混为一谈。
+
+**处置：** 旧统计作废；新增纯内存身份和Unicode span合同，root另作私有机械核对并剔除不实counterexample。
+
+**验证与范围：** 合成12项、私有10条机械绑定；没有据此修改原数据或签发语义truth。
+
+**可复用规则：** 每个标注携带不可混淆的样本身份和源引文；引文存在也不能证明解释正确。
+
+证据：[V63](../../report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。
+
+
+## P195 遗漏legacy资产回执导致重复下载
+
+**症状：** 同rev/SHA xLAM此前60000条review已存在，root又下载96,116,570B并probe1MiB。
+
+**根因/未知项：** 仅检索顶层download lock，遗漏历史报告与attempt目录下的已核验资产。
+
+**处置：** 停止重复全量转换；旧源stat匹配历史扫描后仅删除新副本，保留回执并建立known-asset索引。
+
+**验证与范围：** 清理逻辑96,116,570B、清理payload读取0；旧源未重hash，新增独特数据0。
+
+**可复用规则：** 下载前先对齐历史报告和资产catalog；未在单个lock出现不等于未下载。
+
+证据：[V63](../../report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。
+
+
+## P196 Pipe同步发送和半帧接收越过RPC超时
+
+**症状：** send_bytes无发送deadline；poll后recv_bytes仍可因半帧等待，status迟到响应可污染后续RPC。
+
+**根因/未知项：** 将poll可读误当完整消息；socket dup共享flags与cleanup失败、fixture READY顺序缺少合同。
+
+**处置：** shadow双向精确有界帧+单调deadline；超时或坏帧关闭端点并terminal pool；恢复flags失败failclosed；测试startup与RPC分开。
+
+**验证与范围：** 真实spawned发送背压、header/payload部分帧、status迟到、FD/flags/cleanup故障检查；当前Linux/Python范围。
+
+**可复用规则：** 超时覆盖完整传输且失败连接不可重用；fixture就绪握手先于请求，不把进程启动混入RPC测量。
+
+证据：[V63](../../report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。

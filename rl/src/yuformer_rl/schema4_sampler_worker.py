@@ -32,6 +32,7 @@ from .tensor_cached_sampler import (
 
 INSTALL_SCHEMA = "yuformer-rl-sampler-dcp-install-v1"
 MAX_INSTALL_MESSAGE_BYTES = 16 << 10
+MAX_SHADOW_INSTALL_MESSAGE_BYTES = (8 << 20) + (16 << 10)
 MAX_TINY_WORKER_STATE_BYTES = 64 << 20
 _SHA = frozenset("0123456789abcdef")
 _REFUSAL_STAGES = frozenset({
@@ -318,6 +319,21 @@ def _prefixed_weight_digest(state: Mapping[str, torch.Tensor]) -> str:
     return h.hexdigest()
 
 
+def _live_actor_weight_digest(model: torch.nn.Module) -> str:
+    """Hash current tiny-worker tensors in the durable ``core.*`` namespace."""
+    state = model.state_dict()
+    if not state or any(not isinstance(value, torch.Tensor) for value in state.values()):
+        raise TypeError("live sampler actor must expose a nonempty tensor state")
+    has_core_prefix = [name.startswith("core.") for name in state]
+    if all(has_core_prefix):
+        actor_state = state
+    elif not any(has_core_prefix):
+        actor_state = {"core." + name: value for name, value in state.items()}
+    else:
+        raise ValueError("live sampler model mixes wrapped and bare actor state names")
+    return _prefixed_weight_digest(actor_state)
+
+
 async def install_tiny_cpu_dcp_generation(worker: NativeRolloutWorker, journal: RolloutJournal,
         request: DCPInstallRequest, *, sampler_limits: SamplerLimits,
         max_state_bytes: int = MAX_TINY_WORKER_STATE_BYTES,
@@ -595,10 +611,21 @@ class PipeDCPInstallCoordinator:
 
 async def handle_one_install_message(connection, *, worker: NativeRolloutWorker,
         journal: RolloutJournal, sampler_limits: SamplerLimits,
-        max_state_bytes: int = MAX_TINY_WORKER_STATE_BYTES) -> bool:
+        max_state_bytes: int = MAX_TINY_WORKER_STATE_BYTES,
+        install_mode: str = "tiny_inplace_v1", model_factory_pin=None,
+        model_config=None, shadow_profile=None,
+        pipe_send_timeout_seconds: float = 30.0) -> bool:
     """Handle one bounded Pipe command in the independent sampler process."""
     if not connection.poll(0):
         return False
+    if install_mode == "shadow_cpu_v2":
+        return await handle_one_shadow_install_message(connection, worker=worker,
+            journal=journal, sampler_limits=sampler_limits,
+            model_factory_pin=model_factory_pin, model_config=model_config,
+            shadow_profile=shadow_profile,
+            pipe_send_timeout_seconds=pipe_send_timeout_seconds)
+    if install_mode != "tiny_inplace_v1":
+        raise ValueError("sampler service install mode is unsupported")
     raw = connection.recv_bytes(MAX_INSTALL_MESSAGE_BYTES)
     progress = {"stage": "request_decode"}
     try:
@@ -618,6 +645,176 @@ async def handle_one_install_message(connection, *, worker: NativeRolloutWorker,
             worker_incarnation=worker.worker_incarnation,
             stage=progress["stage"], exc=exc)
     connection.send_bytes(_wire_bytes(response))
+    return True
+
+
+_SHADOW_CONTROL_SCHEMA = "yuformer-rl-shadow-worker-control-v1"
+_SHADOW_REFUSAL_STAGES = frozenset({
+    "request_decode", "preflight", "file_stage", "factory_source",
+    "state_budget", "model_factory",
+    "dcp_load_shadow", "weight_digest", "sampler_activation", "stage_cleanup",
+})
+_SHADOW_REFUSAL_CODES = frozenset({
+    "invalid_install_request", "stale_binding", "deadline_expired",
+    "generation_rejected", "factory_source_rejected", "state_budget_rejected",
+    "model_factory_rejected", "dcp_load_failed",
+    "weight_digest_mismatch", "sampler_activation_rejected", "stage_cleanup_rejected",
+    "install_contract_rejected",
+})
+
+
+def _shadow_refusal(raw: bytes, *, worker, stage: str, exc: BaseException) -> dict[str, Any]:
+    from .schema4_shadow_dcp_installer import SHADOW_INSTALL_SCHEMA
+    if stage not in _SHADOW_REFUSAL_STAGES:
+        stage = "preflight"
+    if stage == "request_decode":
+        reason = "invalid_install_request"
+    elif isinstance(exc, StaleLease):
+        reason = "stale_binding"
+    elif isinstance(exc, TimeoutError):
+        reason = "deadline_expired"
+    elif stage == "file_stage":
+        reason = "generation_rejected"
+    elif stage == "factory_source":
+        reason = "factory_source_rejected"
+    elif type(exc).__name__ == "ShadowStateBudgetError":
+        reason = "state_budget_rejected"
+    elif stage == "state_budget":
+        reason = "install_contract_rejected"
+    elif stage == "model_factory":
+        reason = "model_factory_rejected"
+    elif stage == "dcp_load_shadow":
+        reason = "dcp_load_failed"
+    elif stage == "weight_digest":
+        reason = "weight_digest_mismatch"
+    elif stage == "sampler_activation":
+        reason = "sampler_activation_rejected"
+    elif stage == "stage_cleanup":
+        reason = "stage_cleanup_rejected"
+    else:
+        reason = "install_contract_rejected"
+    error_type = type(exc).__name__
+    if (not isinstance(error_type, str) or not error_type.isascii()
+            or not error_type.replace("_", "").isalnum() or len(error_type) > 64):
+        error_type = "UnknownError"
+    return {
+        "schema": SHADOW_INSTALL_SCHEMA, "status": "REFUSED",
+        "worker_id": worker.name, "worker_incarnation": worker.worker_incarnation,
+        "request_sha256": hashlib.sha256(raw).hexdigest(), "stage": stage,
+        "reason_code": reason, "error_type": error_type,
+    }
+
+
+def _shadow_status_response(packet: Mapping[str, Any], worker: NativeRolloutWorker) -> dict[str, Any]:
+    required = {"schema", "operation", "worker_id", "worker_incarnation", "nonce"}
+    if (not isinstance(packet, dict) or set(packet) != required
+            or packet.get("schema") != _SHADOW_CONTROL_SCHEMA
+            or packet.get("operation") != "STATUS"
+            or packet.get("worker_id") != worker.name
+            or packet.get("worker_incarnation") != worker.worker_incarnation
+            or type(packet.get("nonce")) is not str or len(packet["nonce"]) != 32
+            or any(c not in "0123456789abcdef" for c in packet["nonce"])):
+        raise ValueError("shadow worker status request identity mismatch")
+    sampler = worker.journal_sampler
+    if sampler is not None:
+        sampler._assert_model_snapshot()
+    actual_weight_sha = _live_actor_weight_digest(worker.model)
+    generator_state = worker.generator.get_state().contiguous()
+    head = worker.journal_head
+    binding = worker.journal_binding
+    return {
+        "schema": _SHADOW_CONTROL_SCHEMA, "operation": "STATUS_ACK",
+        "worker_id": worker.name, "worker_incarnation": worker.worker_incarnation,
+        "nonce": packet["nonce"],
+        "policy_head_sha256": None if head is None else head.digest,
+        "actor_weight_sha256": worker.sha,
+        "observed_actual_weight_sha256": actual_weight_sha,
+        "sync_epoch": None if binding is None else binding.sync_epoch,
+        "transaction_id": worker.journal_dcp_transaction_id,
+        "generation_id": worker.journal_dcp_generation_id,
+        "manifest_sha256": worker.journal_dcp_manifest_sha256,
+        "rng_state_sha256": hashlib.sha256(
+            generator_state.reshape(-1).view(torch.uint8).numpy().tobytes()).hexdigest(),
+        "sampler_generation": getattr(worker, "_shadow_sampler_generation", 0),
+        "terminal": worker._journal_install_terminal,
+        "cursor": worker.cursor,
+        "generated_tokens": worker.generated_tokens,
+        "terminated_responses": worker.terminated_responses,
+    }
+
+
+async def handle_one_shadow_install_message(connection, *, worker: NativeRolloutWorker,
+        journal: RolloutJournal, sampler_limits: SamplerLimits,
+        model_factory_pin, model_config, shadow_profile,
+        pipe_send_timeout_seconds: float = 30.0) -> bool:
+    """Serialize all Pipe receive/response frames for one child worker."""
+    import asyncio
+    lock = getattr(worker, "_shadow_pipe_io_lock", None)
+    if lock is None:
+        lock = asyncio.Lock()
+        worker._shadow_pipe_io_lock = lock
+    async with lock:
+        return await _handle_one_shadow_install_message_locked(connection,
+            worker=worker, journal=journal, sampler_limits=sampler_limits,
+            model_factory_pin=model_factory_pin, model_config=model_config,
+            shadow_profile=shadow_profile,
+            pipe_send_timeout_seconds=pipe_send_timeout_seconds)
+
+
+async def _handle_one_shadow_install_message_locked(connection, *, worker: NativeRolloutWorker,
+        journal: RolloutJournal, sampler_limits: SamplerLimits,
+        model_factory_pin, model_config, shadow_profile,
+        pipe_send_timeout_seconds: float = 30.0) -> bool:
+    """Version-2 manifest install route; refusal keeps the old worker alive."""
+    from .schema4_sampler_pool import WorkerFactoryPin
+    from .schema4_shadow_dcp_installer import (
+        ShadowCPUInstallProfile, ShadowDCPInstallRequestV2,
+        install_shadow_cpu_dcp_generation,
+    )
+    if (not isinstance(model_factory_pin, WorkerFactoryPin)
+            or not isinstance(model_config, dict)
+            or not isinstance(shadow_profile, ShadowCPUInstallProfile)
+            or isinstance(pipe_send_timeout_seconds, bool)
+            or not isinstance(pipe_send_timeout_seconds, (int, float))
+            or not math.isfinite(pipe_send_timeout_seconds)
+            or not 0 < pipe_send_timeout_seconds <= 3600):
+        raise TypeError("shadow service requires the exact typed factory/config/profile")
+    from .schema4_sampler_pool import _recv_pipe_bytes_until
+    deadline = time.monotonic() + float(pipe_send_timeout_seconds)
+    raw = _recv_pipe_bytes_until(connection, max_bytes=MAX_SHADOW_INSTALL_MESSAGE_BYTES,
+        deadline=deadline)
+    progress = {"stage": "request_decode"}
+    try:
+        try:
+            control = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            control = None
+        if isinstance(control, dict) and control.get("operation") == "STATUS":
+            if canonical(control) != raw:
+                raise ValueError("shadow status packet is not canonical")
+            response = _shadow_status_response(control, worker)
+        else:
+            envelope = ShadowDCPInstallRequestV2.decode(raw)
+            if envelope.request.worker_id != worker.name:
+                raise StaleLease("shadow request targets another worker ID")
+            ack = await install_shadow_cpu_dcp_generation(worker, journal, envelope,
+                model_factory_pin=model_factory_pin, model_config=model_config,
+                sampler_limits=sampler_limits, profile=shadow_profile, progress=progress)
+            response = {**ack, "request_sha256": hashlib.sha256(raw).hexdigest()}
+    except (asyncio.CancelledError, KeyboardInterrupt, SystemExit):
+        raise
+    except BaseException as exc:
+        response = _shadow_refusal(raw, worker=worker,
+            stage=progress["stage"], exc=exc)
+    wire = canonical(response)
+    if not 0 < len(wire) <= MAX_SHADOW_INSTALL_MESSAGE_BYTES:
+        # A malformed local status cannot cause an unbounded/error packet.
+        response = _shadow_refusal(raw, worker=worker,
+            stage="preflight", exc=ValueError("bounded response overflow"))
+        wire = canonical(response)
+    from .schema4_sampler_pool import _send_pipe_bytes_until
+    _send_pipe_bytes_until(connection, wire,
+        deadline=deadline)
     return True
 
 
@@ -700,7 +897,10 @@ async def _process_once_or_wait_for_install(worker, journal, *, prompt_resolver,
 async def serve_schema4_sampler_worker(connection, *, worker: NativeRolloutWorker,
         journal: RolloutJournal, sampler_limits: SamplerLimits,
         prompt_resolver, reward_function, stop_event,
-        lease_seconds: int = 30, poll_seconds: float = 0.05) -> None:
+        lease_seconds: int = 30, poll_seconds: float = 0.05,
+        install_mode: str = "tiny_inplace_v1", model_factory_pin=None,
+        model_config=None, shadow_profile=None,
+        pipe_send_timeout_seconds: float = 30.0) -> None:
     """Run one already-created worker loop inside its separate process.
 
     The supervisor must create/open the non-coordinator journal connection in
@@ -718,9 +918,28 @@ async def serve_schema4_sampler_worker(connection, *, worker: NativeRolloutWorke
             or isinstance(poll_seconds, bool) or not isinstance(poll_seconds, (int, float))
             or not math.isfinite(poll_seconds) or not 0 < poll_seconds <= 5):
         raise ValueError("invalid bounded sampler worker service contract")
+    if install_mode == "tiny_inplace_v1":
+        if any(value is not None for value in (model_factory_pin, model_config, shadow_profile)):
+            raise ValueError("legacy sampler wire rejects shadow-v2 fields")
+    elif install_mode == "shadow_cpu_v2":
+        from .schema4_sampler_pool import WorkerFactoryPin
+        from .schema4_shadow_dcp_installer import ShadowCPUInstallProfile
+        if (not isinstance(model_factory_pin, WorkerFactoryPin)
+                or not isinstance(model_config, dict)
+                or not isinstance(shadow_profile, ShadowCPUInstallProfile)
+                or isinstance(pipe_send_timeout_seconds, bool)
+                or not isinstance(pipe_send_timeout_seconds, (int, float))
+                or not math.isfinite(pipe_send_timeout_seconds)
+                or not 0 < pipe_send_timeout_seconds <= 3600):
+            raise ValueError("shadow-v2 service requires its explicit factory/config/profile")
+    else:
+        raise ValueError("unsupported sampler install wire mode")
     while not stop_event.is_set():
         handled = await handle_one_install_message(connection, worker=worker,
-            journal=journal, sampler_limits=sampler_limits)
+            journal=journal, sampler_limits=sampler_limits,
+            install_mode=install_mode, model_factory_pin=model_factory_pin,
+            model_config=model_config, shadow_profile=shadow_profile,
+            pipe_send_timeout_seconds=pipe_send_timeout_seconds)
         if stop_event.is_set():
             break
         mode = _worker_service_mode(journal, worker)

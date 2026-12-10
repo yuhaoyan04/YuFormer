@@ -1,20 +1,24 @@
 """Prepare-only typed process pool around the reviewed schema-v4 Pipe adapter.
 
-This module is a candidate delta for C1, not applied to the repository.  It
-owns the Pipes and child processes; it deliberately supports fresh EMPTY
-journals only until a durable worker-reincarnation transition is qualified.
+The legacy tiny wire remains the default.  The explicit shadow CPU profile
+adds a separate manifest-bound install wire; neither profile qualifies a full
+GPU trainer, FSDP shard transport, or large-model memory/performance.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
 import importlib
+import math
 import json
 import multiprocessing as mp
 import os
 from pathlib import Path
 import secrets
+import socket
 import stat
+import struct
+import threading
 import time
 from typing import Any, Mapping
 
@@ -22,13 +26,24 @@ import torch
 
 from .durable_rollouts import RolloutJournal, canonical
 from .online_training import NativeRolloutWorker
-from .schema4_sampler_worker import PipeDCPInstallCoordinator, serve_schema4_sampler_worker
+from .schema4_sampler_worker import (
+    DCPInstallRequest, MAX_INSTALL_MESSAGE_BYTES, PipeDCPInstallCoordinator,
+    serve_schema4_sampler_worker,
+)
 from .tensor_cached_sampler import SamplerLimits, model_config_sha256
+from .schema4_shadow_dcp_stage import cleanup_empty_incarnation_stage_root
 
 _MAX_CONFIG_BYTES = 32 << 10
 _MAX_CONTROL_BYTES = 4096
 _MAX_BOOTSTRAP_BYTES = 64 << 10
 _SHA_CHARS = frozenset("0123456789abcdef")
+_SHADOW_WIRE_SCHEMA = "yuformer-rl-sampler-shadow-install-v2"
+_SHADOW_CONTROL_SCHEMA = "yuformer-rl-shadow-worker-control-v1"
+_SHADOW_MAX_CONTROL_BYTES = (8 << 20) + (16 << 10)
+
+
+class PipeEndpointStateError(RuntimeError):
+    """The Pipe descriptor could not be restored to a known usable state."""
 
 
 def _canonical_sha(value: Any, label: str) -> str:
@@ -41,6 +56,199 @@ def _canonical_sha(value: Any, label: str) -> str:
 def _canonical(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"),
                       ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def _restore_pipe_blocking(sock, was_blocking: bool) -> None:
+    """Small injection seam for descriptor-mode restoration and its tests."""
+    sock.setblocking(was_blocking)
+
+
+def _close_pipe_endpoint(connection):
+    """Close a Connection and fallback to its fd if its close wrapper fails."""
+    try:
+        fd = connection.fileno()
+    except (OSError, ValueError):
+        fd = -1
+    try:
+        connection.close()
+        return None
+    except Exception as exc:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        return exc
+
+
+def _safe_cleanup_note(primary_error: BaseException, phase: str, cleanup_error: BaseException) -> None:
+    add_note = getattr(primary_error, "add_note", None)
+    if callable(add_note):
+        error_type = type(cleanup_error).__name__
+        if not error_type.isascii() or not error_type.replace("_", "").isalnum():
+            error_type = "UnknownError"
+        add_note(f"Pipe cleanup failed during {phase} ({error_type}); endpoint was closed")
+
+
+def _finish_pipe_socket(connection, sock, duplicate_fd, original_blocking,
+                        primary_error: BaseException | None) -> None:
+    """Restore shared flags, close duplicate descriptors, and preserve failures."""
+    cleanup_errors = []
+    if primary_error is not None:
+        close_error = _close_pipe_endpoint(connection)
+        if close_error is not None:
+            cleanup_errors.append(("close_endpoint", close_error))
+    if sock is not None:
+        try:
+            if original_blocking is not None:
+                _restore_pipe_blocking(sock, original_blocking)
+        except Exception as exc:
+            cleanup_errors.append(("restore_blocking", exc))
+            close_error = _close_pipe_endpoint(connection)
+            if close_error is not None:
+                cleanup_errors.append(("close_endpoint", close_error))
+        try:
+            duplicate_socket_fd = sock.fileno()
+        except OSError:
+            duplicate_socket_fd = -1
+        try:
+            sock.close()
+        except Exception as exc:
+            cleanup_errors.append(("close_duplicate", exc))
+            if duplicate_socket_fd >= 0:
+                try:
+                    os.close(duplicate_socket_fd)
+                except OSError as fallback_error:
+                    cleanup_errors.append(("close_duplicate_fd", fallback_error))
+    if duplicate_fd is not None:
+        try:
+            os.close(duplicate_fd)
+        except OSError as exc:
+            cleanup_errors.append(("close_duplicate_fd", exc))
+    if cleanup_errors:
+        if primary_error is not None:
+            for phase, cleanup_error in cleanup_errors:
+                _safe_cleanup_note(primary_error, phase, cleanup_error)
+            return
+        close_error = _close_pipe_endpoint(connection)
+        if close_error is not None:
+            cleanup_errors.append(("close_endpoint", close_error))
+        phase, cause = cleanup_errors[0]
+        error = PipeEndpointStateError(
+            f"Pipe endpoint cleanup failed during {phase}; endpoint was closed")
+        for note_phase, cleanup_error in cleanup_errors[1:]:
+            _safe_cleanup_note(error, note_phase, cleanup_error)
+        raise error from cause
+
+
+def _send_pipe_bytes_until(connection, payload: bytes, *, deadline: float) -> None:
+    """Send one multiprocessing.Connection frame without a blocking write.
+
+    POSIX ``Pipe(duplex=True)`` uses a stream socket. We preserve its documented
+    ``send_bytes`` frame format (signed network-order 32-bit length then bytes),
+    but use a temporary socket wrapper with a deadline instead of the blocking
+    ``Connection.send_bytes`` implementation. A timeout may leave a partial
+    frame, so this closes the pool-owned endpoint; callers must terminalize the
+    pool and recover from the still-fenced journal rather than retrying it.
+    """
+    if type(payload) is not bytes or not 0 < len(payload) <= _SHADOW_MAX_CONTROL_BYTES:
+        raise ValueError("shadow Pipe payload is outside its explicit byte bound")
+    if os.name != "posix" or not hasattr(connection, "fileno"):
+        raise RuntimeError("hard-deadline shadow transport requires a POSIX stream Pipe")
+    sock = None
+    duplicate_fd = None
+    original_blocking = None
+    primary_error = None
+    try:
+        duplicate_fd = os.dup(connection.fileno())
+        original_blocking = os.get_blocking(duplicate_fd)
+        sock = socket.socket(fileno=duplicate_fd)
+        duplicate_fd = None
+        if sock.family != socket.AF_UNIX or (sock.type & 0xF) != socket.SOCK_STREAM:
+            raise RuntimeError("shadow Pipe endpoint is not the qualified POSIX stream socket")
+        header = struct.pack("!i", len(payload))
+        for segment in (header, payload):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("shadow Pipe send deadline expired")
+            sock.settimeout(remaining)
+            sock.sendall(segment)
+    except (socket.timeout, TimeoutError) as exc:
+        wrapped = TimeoutError("shadow Pipe send deadline expired; pool endpoint was closed")
+        primary_error = wrapped
+        raise wrapped from exc
+    except BaseException as exc:
+        primary_error = exc
+        raise
+    finally:
+        _finish_pipe_socket(connection, sock, duplicate_fd, original_blocking,
+            primary_error)
+
+
+def _recv_pipe_bytes_until(connection, *, max_bytes: int, deadline: float) -> bytes:
+    """Receive exactly one bounded multiprocessing Pipe frame by a deadline.
+
+    ``Connection.poll`` only says that some bytes are available; following it
+    with ``recv_bytes`` can still block forever on a partial frame. Shadow
+    endpoints therefore use this raw exact-read path for *every* response.
+    On any framing error/timeout the endpoint is closed because its stream
+    position cannot be safely reused. Do not mix this with ``recv_bytes`` on
+    the same endpoint.
+    """
+    try:
+        finite_deadline = float(deadline)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError("invalid bounded Pipe receive contract") from exc
+    if (type(max_bytes) is not int or max_bytes < 1 or max_bytes >= (1 << 31)
+            or isinstance(deadline, bool) or not isinstance(deadline, (int, float))
+            or not math.isfinite(finite_deadline)):
+        raise ValueError("invalid bounded Pipe receive contract")
+    deadline = finite_deadline
+    if os.name != "posix" or not hasattr(connection, "fileno"):
+        raise RuntimeError("hard-deadline shadow transport requires a POSIX stream Pipe")
+    sock = None
+    duplicate_fd = None
+    original_blocking = None
+    primary_error = None
+    try:
+        duplicate_fd = os.dup(connection.fileno())
+        original_blocking = os.get_blocking(duplicate_fd)
+        sock = socket.socket(fileno=duplicate_fd)
+        duplicate_fd = None
+        if sock.family != socket.AF_UNIX or (sock.type & 0xF) != socket.SOCK_STREAM:
+            raise RuntimeError("shadow Pipe endpoint is not the qualified POSIX stream socket")
+
+        def read_exact(size: int) -> bytes:
+            data = bytearray(size)
+            view = memoryview(data)
+            offset = 0
+            while offset < size:
+                remaining = float(deadline) - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("shadow Pipe receive deadline expired")
+                sock.settimeout(remaining)
+                try:
+                    count = sock.recv_into(view[offset:])
+                except socket.timeout as exc:
+                    raise TimeoutError("shadow Pipe receive deadline expired") from exc
+                if count == 0:
+                    raise EOFError("shadow Pipe closed during a framed receive")
+                offset += count
+            return bytes(data)
+
+        header = read_exact(4)
+        size = struct.unpack("!i", header)[0]
+        if size <= 0 or size > max_bytes:
+            raise ValueError("shadow Pipe frame length is invalid or exceeds its bound")
+        return read_exact(size)
+    except BaseException as exc:
+        # Partial header/payload leaves the stream unusable. Finalization
+        # closes the pool-owned Connection and preserves this primary error.
+        primary_error = exc
+        raise
+    finally:
+        _finish_pipe_socket(connection, sock, duplicate_fd, original_blocking,
+            primary_error)
 
 
 def _resolve_source_bound(selector: str, expected_file_sha256: str):
@@ -119,6 +327,13 @@ class Schema4SamplerPoolConfig:
     child_start_timeout_seconds: float = 30.0
     child_stop_timeout_seconds: float = 10.0
     max_install_state_bytes: int = 64 << 20
+    install_mode: str = "tiny_inplace_v1"
+    shadow_staging_root: str | None = None
+    shadow_max_model_state_bytes: int | None = None
+    shadow_max_two_actor_resident_bytes: int | None = None
+    shadow_max_generation_bytes: int | None = None
+    shadow_chunk_bytes: int | None = None
+    shadow_lock_timeout_seconds: float = 30.0
 
     def __post_init__(self):
         if (not isinstance(self.worker_ids, tuple) or not self.worker_ids
@@ -158,11 +373,45 @@ class Schema4SamplerPoolConfig:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value <= 3600:
                 raise ValueError(f"{name} must be finite, positive and bounded")
+        if self.install_mode not in {"tiny_inplace_v1", "shadow_cpu_v2"}:
+            raise ValueError("install_mode must explicitly select the legacy or shadow-v2 wire")
+        shadow_values = (self.shadow_staging_root, self.shadow_max_model_state_bytes,
+            self.shadow_max_two_actor_resident_bytes, self.shadow_max_generation_bytes,
+            self.shadow_chunk_bytes)
+        if self.install_mode == "tiny_inplace_v1":
+            if any(value is not None for value in shadow_values):
+                raise ValueError("legacy install mode rejects shadow profile fields")
+            if self.shadow_lock_timeout_seconds != 30.0:
+                raise ValueError("legacy install mode rejects shadow-only timeout changes")
+        else:
+            if len(self.worker_ids) != 1:
+                raise ValueError("shadow CPU v2 qualification profile is limited to one worker process")
+            root = self.shadow_staging_root
+            if (type(root) is not str or not root or not os.path.isabs(root)
+                    or os.path.normpath(root) != root or len(root.encode()) > 4096
+                    or str(Path(root).resolve(strict=False)) != root):
+                raise ValueError("shadow staging root must be a normalized absolute path without symlink aliases")
+            for name in ("shadow_max_model_state_bytes", "shadow_max_two_actor_resident_bytes",
+                         "shadow_max_generation_bytes", "shadow_chunk_bytes"):
+                value = getattr(self, name)
+                if type(value) is not int or value < 1:
+                    raise ValueError(f"{name} is required and must be a positive integer")
+            if (self.shadow_max_model_state_bytes > 256 << 20
+                    or self.shadow_max_two_actor_resident_bytes > 512 << 20
+                    or self.shadow_max_generation_bytes > 1 << 30
+                    or self.shadow_chunk_bytes > 8 << 20
+                    or self.shadow_max_two_actor_resident_bytes < self.shadow_max_model_state_bytes
+                    or isinstance(self.shadow_lock_timeout_seconds, bool)
+                    or not isinstance(self.shadow_lock_timeout_seconds, (int, float))
+                    or not 0 < self.shadow_lock_timeout_seconds <= 3600):
+                raise ValueError("shadow CPU install profile exceeds its explicit byte/chunk bounds")
         _canonical(self.identity_dict())
 
     def identity_dict(self) -> dict[str, Any]:
-        return {
-            "schema": "schema4-sampler-process-pool-config-v1",
+        body = {
+            "schema": ("schema4-sampler-process-pool-config-v1"
+                if self.install_mode == "tiny_inplace_v1"
+                else "schema4-sampler-process-pool-shadow-v2"),
             "worker_ids": list(self.worker_ids),
             "factories": {name: {"selector": getattr(self, name).selector,
                                   "module_file_sha256": getattr(self, name).module_file_sha256}
@@ -184,6 +433,16 @@ class Schema4SamplerPoolConfig:
             "child_stop_timeout_seconds": self.child_stop_timeout_seconds,
             "max_install_state_bytes": self.max_install_state_bytes,
         }
+        if self.install_mode == "shadow_cpu_v2":
+            body["shadow_profile"] = {
+                "staging_root": self.shadow_staging_root,
+                "max_model_state_bytes": self.shadow_max_model_state_bytes,
+                "max_two_actor_resident_bytes": self.shadow_max_two_actor_resident_bytes,
+                "max_generation_bytes": self.shadow_max_generation_bytes,
+                "chunk_bytes": self.shadow_chunk_bytes,
+                "lock_timeout_seconds": self.shadow_lock_timeout_seconds,
+            }
+        return body
 
     @property
     def sha256(self) -> str:
@@ -238,7 +497,7 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
     if type(raw) is not bytes or not 0 < len(raw) <= _MAX_BOOTSTRAP_BYTES:
         raise ValueError("worker bootstrap bytes exceed the configured bound")
     body = json.loads(raw)
-    identity_fields = {
+    base_identity_fields = {
         "schema", "worker_ids", "factories", "worker_journal_config", "model_config",
         "group_size", "max_new_tokens", "eos_token_id", "sampler_max_group_size",
         "sampler_max_prompt_tokens", "sampler_max_new_tokens", "sampler_max_group_action_tokens",
@@ -246,12 +505,17 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
         "trainer_dp_world_size", "lease_seconds", "rpc_timeout_seconds",
         "child_start_timeout_seconds", "child_stop_timeout_seconds", "max_install_state_bytes",
     }
+    schema = body.get("schema") if type(body) is dict else None
+    if schema == "schema4-sampler-process-pool-config-v1":
+        identity_fields = base_identity_fields
+    elif schema == "schema4-sampler-process-pool-shadow-v2":
+        identity_fields = base_identity_fields | {"shadow_profile"}
+    else:
+        raise ValueError("worker bootstrap install profile/schema is unsupported")
     required = identity_fields | {
         "expected_journal_config", "worker_id", "worker_incarnation", "recipe_sha256",
     }
-    if (type(body) is not dict or set(body) != required
-            or body.get("schema") != "schema4-sampler-process-pool-config-v1"
-            or _canonical(body) != raw):
+    if (type(body) is not dict or set(body) != required or _canonical(body) != raw):
         raise ValueError("worker bootstrap schema or canonical encoding mismatch")
     identity_body = {key: body[key] for key in identity_fields}
     if hashlib.sha256(_canonical(identity_body)).hexdigest() != body["recipe_sha256"]:
@@ -268,6 +532,12 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
             or type(body["expected_journal_config"]) is not dict
             or type(body["model_config"]) is not dict):
         raise ValueError("worker bootstrap typed field shapes mismatch")
+    if schema == "schema4-sampler-process-pool-shadow-v2":
+        profile = body["shadow_profile"]
+        if type(profile) is not dict or set(profile) != {
+                "staging_root", "max_model_state_bytes", "max_two_actor_resident_bytes",
+                "max_generation_bytes", "chunk_bytes", "lock_timeout_seconds"}:
+            raise ValueError("worker shadow profile shape mismatch")
     return body
 
 
@@ -276,6 +546,14 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
     """Spawn target; safe startup failures expose only stage and exception type."""
     journal = None
     stage = "bootstrap_decode"
+    # Select only the transport framing from this untrusted hint. Full schema,
+    # identity, and recipe validation still happens in _decode_worker_bootstrap.
+    try:
+        bootstrap_hint = json.loads(bootstrap_packet)
+        shadow_wire = (type(bootstrap_hint) is dict
+            and bootstrap_hint.get("schema") == "schema4-sampler-process-pool-shadow-v2")
+    except (UnicodeDecodeError, json.JSONDecodeError, TypeError):
+        shadow_wire = False
     try:
         config = _decode_worker_bootstrap(bootstrap_packet)
         if (config["worker_id"] != worker_id
@@ -309,8 +587,13 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
         worker = NativeRolloutWorker(worker_id, model, seed=int.from_bytes(os.urandom(8), "big"),
             group_size=config["group_size"], max_new_tokens=config["max_new_tokens"],
             eos_token_id=config["eos_token_id"], worker_incarnation=incarnation)
-        connection.send_bytes(_control_packet("READY", worker_id, incarnation,
-            model_sha=model_config_sha256(model)))
+        ready_packet = _control_packet("READY", worker_id, incarnation,
+            model_sha=model_config_sha256(model))
+        if config["schema"] == "schema4-sampler-process-pool-shadow-v2":
+            _send_pipe_bytes_until(connection, ready_packet,
+                deadline=time.monotonic() + float(config["child_start_timeout_seconds"]))
+        else:
+            connection.send_bytes(ready_packet)
         limits = SamplerLimits(max_group_size=config["sampler_max_group_size"],
             max_prompt_tokens=config["sampler_max_prompt_tokens"],
             max_new_tokens=config["sampler_max_new_tokens"],
@@ -318,10 +601,34 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
             max_estimated_kv_bytes=config["sampler_max_estimated_kv_bytes"],
             max_output_buffer_bytes=config["sampler_max_output_buffer_bytes"])
         import asyncio
+        service_kwargs = {
+            "sampler_limits": limits,
+            "prompt_resolver": prompt_resolver,
+            "reward_function": reward_function,
+            "stop_event": stop_event,
+            "lease_seconds": config["lease_seconds"],
+        }
+        if config["schema"] == "schema4-sampler-process-pool-shadow-v2":
+            profile = config["shadow_profile"]
+            worker_root = (Path(profile["staging_root"])
+                / hashlib.sha256(worker_id.encode()).hexdigest() / incarnation)
+            from .schema4_shadow_dcp_installer import ShadowCPUInstallProfile
+            service_kwargs.update(
+                install_mode="shadow_cpu_v2",
+                model_factory_pin=WorkerFactoryPin(**pins["model_factory"]),
+                model_config=config["model_config"],
+                shadow_profile=ShadowCPUInstallProfile(
+                    staging_root=str(worker_root),
+                    max_model_state_bytes=profile["max_model_state_bytes"],
+                    max_two_actor_resident_bytes=profile["max_two_actor_resident_bytes"],
+                    max_generation_bytes=profile["max_generation_bytes"],
+                    chunk_bytes=profile["chunk_bytes"],
+                    lock_timeout_seconds=profile["lock_timeout_seconds"],
+                ),
+                pipe_send_timeout_seconds=config["rpc_timeout_seconds"],
+            )
         asyncio.run(serve_schema4_sampler_worker(connection, worker=worker, journal=journal,
-            sampler_limits=limits, prompt_resolver=prompt_resolver,
-            reward_function=reward_function, stop_event=stop_event,
-            lease_seconds=config["lease_seconds"]))
+            **service_kwargs))
     except (KeyboardInterrupt, SystemExit):
         raise
     except BaseException as exc:
@@ -330,8 +637,16 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
             if (type(safe_type) is not str or not safe_type.isascii()
                     or not safe_type.replace("_", "").isalnum() or len(safe_type) > 64):
                 safe_type = "UnknownError"
-            connection.send_bytes(_control_packet("START_FAILED", worker_id, incarnation,
-                stage=stage, error_type=safe_type))
+            failed_packet = _control_packet("START_FAILED", worker_id, incarnation,
+                stage=stage, error_type=safe_type)
+            config_value = locals().get("config")
+            timeout = (config_value.get("child_start_timeout_seconds", 30.0)
+                if isinstance(config_value, dict) else 30.0)
+            if shadow_wire:
+                _send_pipe_bytes_until(connection, failed_packet,
+                    deadline=time.monotonic() + float(timeout))
+            else:
+                connection.send_bytes(failed_packet)
         except BaseException:
             pass
         raise
@@ -339,6 +654,214 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
         if journal is not None:
             journal.close()
         connection.close()
+
+
+class ShadowDCPInstallRefused(RuntimeError):
+    """A request-bound worker refusal; the journal head remains fenced."""
+
+    def __init__(self, refusals):
+        self.refusals = tuple(refusals)
+        # The coordinator already validated every field and hard-bounded these
+        # records. Preserve stage/reason/type for the owner without serializing
+        # exception text, paths, or data payloads.
+        summary = [{key: row[key] for key in (
+            "worker_id", "stage", "reason_code", "error_type")}
+            for row in self.refusals]
+        super().__init__("shadow sampler DCP install refused: "
+            + _canonical(summary).decode("utf-8"))
+
+
+class PipeShadowDCPInstallCoordinator:
+    """Manifest-bound, bounded Pipe coordinator for the opt-in shadow-v2 mode."""
+
+    def __init__(self, *, journal: RolloutJournal, worker_connections: Mapping[str, Any],
+            config: Schema4SamplerPoolConfig, timeout_seconds: float):
+        if (not isinstance(journal, RolloutJournal) or journal.schema_version != 4
+                or not journal.owner or config.install_mode != "shadow_cpu_v2"
+                or set(worker_connections) != set(config.worker_ids)):
+            raise ValueError("shadow coordinator requires the owner schema-v4 journal and exact typed roster")
+        self.journal = journal
+        self.worker_connections = dict(worker_connections)
+        self.config = config
+        self.timeout_seconds = float(timeout_seconds)
+        self._io_lock = threading.Lock()
+
+    def _verify_response(self, raw: bytes, *, request_bytes: bytes, request: DCPInstallRequest):
+        try:
+            body = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("shadow worker response is not JSON") from exc
+        if (type(body) is not dict or _canonical(body) != raw
+                or body.get("schema") != _SHADOW_WIRE_SCHEMA):
+            raise ValueError("shadow worker response schema/canonical bytes mismatch")
+        if body.get("status") == "REFUSED":
+            required = {"schema", "status", "worker_id", "worker_incarnation",
+                "request_sha256", "stage", "reason_code", "error_type"}
+            if (set(body) != required or body["worker_id"] != request.worker_id
+                    or body["worker_incarnation"] != request.worker_incarnation
+                    or body["request_sha256"] != hashlib.sha256(request_bytes).hexdigest()
+                    or body["stage"] not in {"request_decode", "preflight", "file_stage",
+                        "factory_source", "state_budget", "model_factory",
+                        "dcp_load_shadow", "weight_digest", "sampler_activation",
+                        "stage_cleanup"}
+                    or body["reason_code"] not in {"invalid_install_request", "stale_binding",
+                        "deadline_expired", "generation_rejected", "factory_source_rejected",
+                        "state_budget_rejected", "model_factory_rejected",
+                        "dcp_load_failed", "weight_digest_mismatch",
+                        "sampler_activation_rejected", "stage_cleanup_rejected",
+                        "install_contract_rejected"}
+                    or type(body["error_type"]) is not str
+                    or not body["error_type"].isascii()
+                    or not body["error_type"].replace("_", "").isalnum()
+                    or not 1 <= len(body["error_type"]) <= 64):
+                raise ValueError("shadow refusal does not bind the exact request/incarnation")
+            return body
+        required = {"schema", "status", "worker_id", "worker_incarnation", "sync_epoch",
+            "policy_head_sha256", "checkpoint_manifest_sha256", "observed_weight_sha256",
+            "sampler_contract_sha256", "request_sha256"}
+        if (set(body) != required or body["status"] != "ACK"
+                or body["worker_id"] != request.worker_id
+                or body["worker_incarnation"] != request.worker_incarnation
+                or body["sync_epoch"] != request.sync_epoch
+                or body["policy_head_sha256"] != request.policy_head_sha256
+                or body["checkpoint_manifest_sha256"] != request.checkpoint_manifest_sha256
+                or body["request_sha256"] != hashlib.sha256(request_bytes).hexdigest()):
+            raise ValueError("shadow ACK differs from the exact install request")
+        for key in ("observed_weight_sha256", "sampler_contract_sha256"):
+            _canonical_sha(body[key], key)
+        return body
+
+    def __call__(self, *, transaction_id, generation_path, manifest,
+            checkpoint_manifest_sha256):
+        from .schema4_shadow_dcp_installer import (
+            ShadowDCPInstallRequestV2, _read_marker_bounded,
+        )
+        from .schema4_shadow_dcp_stage import _manifest_rows, MARKER_NAME
+
+        with self._io_lock:
+            tx = self.journal.dcp_checkpoint_transaction(transaction_id)
+            bridge = self.journal.dcp_bridge_state()
+            pending = tx is not None and tx["state"] == "INSTALL_PENDING"
+            reinstall = (tx is not None and tx["state"] == "ACTIVE"
+                and bridge["state"] == "RECOVERING"
+                and bridge["generation_id"] == tx["generation_id"]
+                and bridge["manifest_sha256"] == tx["manifest_sha"]
+                and bridge["step"] == tx["expected_post_step"])
+            if (tx is None or not (pending or reinstall)
+                    or not isinstance(manifest, dict)
+                    or tx["generation_id"] != manifest.get("generation_id")
+                    or tx["manifest_sha"] != checkpoint_manifest_sha256
+                    or manifest.get("manifest_sha256") != checkpoint_manifest_sha256):
+                raise ValueError("shadow install request differs from the pending durable journal head")
+            head = self.journal.sampler_policy_head()
+            if head["actor_weight_sha256"] != tx["actor_weight_sha"]:
+                raise ValueError("shadow DCP actor SHA differs from the journal head")
+            rows, _ = _manifest_rows(manifest, max_total_bytes=self.config.shadow_max_generation_bytes)
+            if manifest["trainer_step"] != tx["expected_post_step"]:
+                raise ValueError("shadow manifest step differs from the journal transaction")
+            source = Path(generation_path)
+            if (not source.is_absolute() or source.is_symlink() or not source.is_dir()
+                    or source.resolve(strict=True) != source
+                    or source.name != f"generation-{tx['generation_id']}" ):
+                raise ValueError("shadow DCP source path is not the exact normalized generation")
+            marker = _read_marker_bounded(source / MARKER_NAME)
+            marker_sha = hashlib.sha256(marker).hexdigest()
+            if marker_sha != tx["marker_sha"]:
+                raise ValueError("shadow DCP marker bytes differ from the owner journal pin")
+
+            deadline = time.monotonic() + self.timeout_seconds
+            requests = {}
+            responses = {}
+            for worker in sorted(self.worker_connections):
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("shadow install deadline expired while sending requests")
+                binding = self.journal.worker_binding(worker)
+                request = DCPInstallRequest(
+                    transaction_id=transaction_id, generation_id=tx["generation_id"],
+                    generation_path=str(source),
+                    checkpoint_manifest_sha256=checkpoint_manifest_sha256,
+                    worker_id=worker, worker_incarnation=binding["incarnation"],
+                    sync_epoch=binding["sync_epoch"],
+                    policy_head_sha256=head["policy_head_sha256"],
+                )
+                envelope = ShadowDCPInstallRequestV2.from_manifest(
+                    request, manifest, marker_sha)
+                raw = envelope.encode()
+                if len(raw) > _SHADOW_MAX_CONTROL_BYTES:
+                    raise ValueError("shadow install envelope exceeds the configured Pipe bound")
+                _send_pipe_bytes_until(self.worker_connections[worker], raw,
+                    deadline=deadline)
+                requests[worker] = (request, raw)
+            for worker in sorted(self.worker_connections):
+                connection = self.worker_connections[worker]
+                request, sent = requests[worker]
+                raw = _recv_pipe_bytes_until(connection,
+                    max_bytes=_SHADOW_MAX_CONTROL_BYTES, deadline=deadline)
+                response = self._verify_response(raw, request_bytes=sent, request=request)
+                responses[worker] = response
+            refusals = [dict(worker_id=worker, stage=response["stage"],
+                    reason_code=response["reason_code"], error_type=response["error_type"])
+                for worker, response in responses.items() if response["status"] == "REFUSED"]
+            if refusals:
+                # Every worker reply has been drained, so a whole callback retry
+                # cannot misread an old ACK as the next request's response.
+                raise ShadowDCPInstallRefused(refusals)
+            acknowledgements = {}
+            for worker, response in responses.items():
+                if (response["observed_weight_sha256"] != tx["actor_weight_sha"]
+                        or response["sampler_contract_sha256"] != head["sampler_contract_sha256"]):
+                    raise ValueError("shadow worker ACK digest differs from the committed journal head")
+                acknowledgements[worker] = {key: response[key] for key in (
+                    "worker_id", "worker_incarnation", "sync_epoch", "policy_head_sha256",
+                    "checkpoint_manifest_sha256", "observed_weight_sha256", "sampler_contract_sha256")}
+            return acknowledgements
+
+    def worker_status(self, worker_id: str) -> dict[str, Any]:
+        """Bounded local diagnostic used by owner/tests; not an install ACK."""
+        with self._io_lock:
+            if worker_id not in self.worker_connections:
+                raise ValueError("unknown shadow worker")
+            binding = self.journal.worker_binding(worker_id)
+            nonce = secrets.token_hex(16)
+            request = {"schema": _SHADOW_CONTROL_SCHEMA, "operation": "STATUS",
+                "worker_id": worker_id, "worker_incarnation": binding["incarnation"],
+                "nonce": nonce}
+            raw_request = _canonical(request)
+            connection = self.worker_connections[worker_id]
+            deadline = time.monotonic() + self.timeout_seconds
+            _send_pipe_bytes_until(connection, raw_request,
+                deadline=deadline)
+            raw = _recv_pipe_bytes_until(connection, max_bytes=4096,
+                deadline=deadline)
+            response = json.loads(raw)
+            required = {"schema", "operation", "worker_id", "worker_incarnation", "nonce",
+                "policy_head_sha256", "actor_weight_sha256", "sync_epoch", "transaction_id",
+                "generation_id", "manifest_sha256", "observed_actual_weight_sha256",
+                "rng_state_sha256", "sampler_generation",
+                "terminal", "cursor", "generated_tokens", "terminated_responses"}
+            if (type(response) is not dict or set(response) != required
+                    or _canonical(response) != raw
+                    or response["schema"] != _SHADOW_CONTROL_SCHEMA
+                    or response["operation"] != "STATUS_ACK"
+                    or response["worker_id"] != worker_id
+                    or response["worker_incarnation"] != binding["incarnation"]
+                    or response["nonce"] != nonce or type(response["terminal"]) is not bool
+                    or type(response["sampler_generation"]) is not int
+                    or response["sampler_generation"] < 0
+                    or type(response["rng_state_sha256"]) is not str
+                    or len(response["rng_state_sha256"]) != 64
+                    or any(c not in _SHA_CHARS for c in response["rng_state_sha256"])
+                    or type(response["observed_actual_weight_sha256"]) is not str
+                    or len(response["observed_actual_weight_sha256"]) != 64
+                    or any(c not in _SHA_CHARS for c in response["observed_actual_weight_sha256"])
+                    or any(type(response[key]) is not int or response[key] < 0
+                        for key in ("cursor", "generated_tokens", "terminated_responses"))):
+                raise ValueError("shadow worker status response is malformed or stale")
+            return response
+
+    def close(self) -> None:
+        """Pipe endpoints remain owned and closed by Schema4SamplerPool."""
+        return None
 
 
 class Schema4SamplerPool:
@@ -351,10 +874,11 @@ class Schema4SamplerPool:
         self._connections: dict[str, Any] = {}
         self._events: dict[str, Any] = {}
         self._incarnations: dict[str, str] = {}
-        self._coordinator: PipeDCPInstallCoordinator | None = None
+        self._coordinator: PipeDCPInstallCoordinator | PipeShadowDCPInstallCoordinator | None = None
         self._journal: RolloutJournal | None = None
         self._terminal = False
         self.failed_exitcodes: dict[str, int] = {}
+        self.stage_cleanup_errors: dict[str, str] = {}
 
     def worker_incarnations(self, *, journal: RolloutJournal, trainer) -> Mapping[str, str]:
         if self._terminal:
@@ -447,10 +971,14 @@ class Schema4SamplerPool:
             deadline = time.monotonic() + self.config.child_start_timeout_seconds
             for worker_id in self.config.worker_ids:
                 conn = self._connections[worker_id]
-                remaining = deadline - time.monotonic()
-                if remaining <= 0 or not conn.poll(remaining):
-                    raise TimeoutError("sampler child startup deadline expired")
-                raw = conn.recv_bytes(_MAX_CONTROL_BYTES)
+                if self.config.install_mode == "shadow_cpu_v2":
+                    raw = _recv_pipe_bytes_until(conn, max_bytes=_MAX_CONTROL_BYTES,
+                        deadline=deadline)
+                else:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or not conn.poll(remaining):
+                        raise TimeoutError("sampler child startup deadline expired")
+                    raw = conn.recv_bytes(_MAX_CONTROL_BYTES)
                 packet = json.loads(raw)
                 common = {"schema", "kind", "worker_id", "worker_incarnation"}
                 if (not isinstance(packet, dict) or not common.issubset(packet)
@@ -467,9 +995,14 @@ class Schema4SamplerPool:
                         or set(packet) != common | {"model_config_sha256"}
                         or packet["model_config_sha256"] != journal.config["model_config_sha256"]):
                     raise RuntimeError("sampler worker startup identity/config ACK mismatch")
-            self._coordinator = PipeDCPInstallCoordinator(journal=journal,
-                worker_connections=self._connections,
-                timeout_seconds=self.config.rpc_timeout_seconds)
+            if self.config.install_mode == "shadow_cpu_v2":
+                self._coordinator = PipeShadowDCPInstallCoordinator(journal=journal,
+                    worker_connections=self._connections, config=self.config,
+                    timeout_seconds=self.config.rpc_timeout_seconds)
+            else:
+                self._coordinator = PipeDCPInstallCoordinator(journal=journal,
+                    worker_connections=self._connections,
+                    timeout_seconds=self.config.rpc_timeout_seconds)
             return dict(self._incarnations)
         except BaseException as startup_error:
             try:
@@ -491,7 +1024,27 @@ class Schema4SamplerPool:
             return self._coordinator(transaction_id=transaction_id,
                 generation_path=generation_path, manifest=manifest,
                 checkpoint_manifest_sha256=checkpoint_manifest_sha256)
+        except ShadowDCPInstallRefused:
+            # Worker refusal is typed and request-bound; every response was
+            # drained, old actors remain usable, and the journal stays fenced.
+            # A caller may retry the same durable transaction after diagnosis.
+            raise
         except BaseException:
+            self._terminal = True
+            raise
+
+    def worker_status(self, worker_id: str) -> dict[str, Any]:
+        if (self._terminal or self.config.install_mode != "shadow_cpu_v2"
+                or not isinstance(self._coordinator, PipeShadowDCPInstallCoordinator)):
+            raise RuntimeError("bounded shadow worker status is available only for a live shadow-v2 pool")
+        process = self._processes.get(worker_id)
+        if process is None or not process.is_alive():
+            raise RuntimeError("shadow worker process is not alive")
+        try:
+            return self._coordinator.worker_status(worker_id)
+        except BaseException:
+            # A timed-out status response may arrive late on the shared Pipe.
+            # Do not reuse that endpoint for a later install/ACK exchange.
             self._terminal = True
             raise
 
@@ -530,6 +1083,19 @@ class Schema4SamplerPool:
         self._terminal = True
         if surviving:
             raise RuntimeError("sampler children survived bounded terminate; caller must quarantine run output")
+        if self.config.install_mode == "shadow_cpu_v2":
+            for worker_id, incarnation in self._incarnations.items():
+                process = self._processes.get(worker_id)
+                if process is None or process.exitcode is None:
+                    self.stage_cleanup_errors[worker_id] = "child exit was not verified"
+                    continue
+                stage_root = (Path(self.config.shadow_staging_root)
+                    / hashlib.sha256(worker_id.encode()).hexdigest() / incarnation)
+                try:
+                    cleanup_empty_incarnation_stage_root(stage_root)
+                except BaseException as exc:
+                    # Unknown/orphan files are retained; cleanup never recurses.
+                    self.stage_cleanup_errors[worker_id] = type(exc).__name__
         for process in self._processes.values():
             process.close()
         self._processes.clear()
@@ -537,6 +1103,8 @@ class Schema4SamplerPool:
         self._events.clear()
         self._incarnations.clear()
         self._coordinator = None
+        if self.stage_cleanup_errors:
+            raise RuntimeError("shadow private stage roots require operator-owned quarantine cleanup")
         if failed_exits:
             raise RuntimeError("sampler child exited unexpectedly; failed worker exit codes are retained")
 
@@ -554,7 +1122,7 @@ def build_schema4_sampler_pool(config_json: str) -> Schema4SamplerPool:
     body = json.loads(config_json)
     if type(body) is not dict or _canonical(body).decode() != config_json:
         raise ValueError("sampler pool config must be canonical JSON")
-    expected = {
+    base_expected = {
         "schema", "worker_ids", "factories", "worker_journal_config",
         "model_config", "group_size", "max_new_tokens", "eos_token_id",
         "sampler_max_group_size", "sampler_max_prompt_tokens", "sampler_max_new_tokens",
@@ -563,7 +1131,29 @@ def build_schema4_sampler_pool(config_json: str) -> Schema4SamplerPool:
         "rpc_timeout_seconds", "child_start_timeout_seconds", "child_stop_timeout_seconds",
         "max_install_state_bytes",
     }
-    if set(body) != expected or body["schema"] != "schema4-sampler-process-pool-config-v1":
+    if body.get("schema") == "schema4-sampler-process-pool-config-v1":
+        expected = base_expected
+        install_mode = "tiny_inplace_v1"
+        profile_values = {}
+    elif body.get("schema") == "schema4-sampler-process-pool-shadow-v2":
+        expected = base_expected | {"shadow_profile"}
+        install_mode = "shadow_cpu_v2"
+        profile = body.get("shadow_profile")
+        if type(profile) is not dict or set(profile) != {
+                "staging_root", "max_model_state_bytes", "max_two_actor_resident_bytes",
+                "max_generation_bytes", "chunk_bytes", "lock_timeout_seconds"}:
+            raise ValueError("shadow sampler install profile schema mismatch")
+        profile_values = {
+            "shadow_staging_root": profile["staging_root"],
+            "shadow_max_model_state_bytes": profile["max_model_state_bytes"],
+            "shadow_max_two_actor_resident_bytes": profile["max_two_actor_resident_bytes"],
+            "shadow_max_generation_bytes": profile["max_generation_bytes"],
+            "shadow_chunk_bytes": profile["chunk_bytes"],
+            "shadow_lock_timeout_seconds": profile["lock_timeout_seconds"],
+        }
+    else:
+        raise ValueError("sampler pool config schema mismatch")
+    if set(body) != expected:
         raise ValueError("sampler pool config schema mismatch")
     factories = body["factories"]
     if type(factories) is not dict or set(factories) != {
@@ -580,8 +1170,10 @@ def build_schema4_sampler_pool(config_json: str) -> Schema4SamplerPool:
         prompt_resolver=pins["prompt_resolver"], reward_function=pins["reward_function"],
         worker_journal_config_json=_canonical(body["worker_journal_config"]).decode(),
         model_config_json=_canonical(body["model_config"]).decode(),
+        install_mode=install_mode,
+        **profile_values,
         **{key: body[key] for key in expected - {
             "schema", "worker_ids", "factories", "worker_journal_config",
-            "model_config"}},
+            "model_config", "shadow_profile"}},
     )
     return config.build()
