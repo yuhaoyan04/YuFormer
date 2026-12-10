@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 196 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 197 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -202,6 +202,7 @@
 | P194 | sft_review_binding | LLM内容结论附错样本身份 | BINDING_CONTRACT12_AND_MAIN739_PASS_SEMANTIC_RELEASE_OPEN |
 | P195 | posttrain_asset_inventory | 遗漏legacy资产回执导致重复下载 | DUPLICATE_REMOVED_ORIGINAL_PRESERVED_NO_SECOND_FULL_SCAN |
 | P196 | rl_ipc_deadline | Pipe同步发送和半帧接收越过RPC超时 | FIXED_FRESH_MAIN739_25_CPU_ONLY |
+| P197 | rl_bootstrap_model_lifetime | worker保留工厂原模型与deepcopy形成额外驻留 | FIXED_TINY_WEAKREF_AND_FRESH_MAIN755_29_CPU_ONLY |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -2985,3 +2986,18 @@ P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main�
 **可复用规则：** 超时覆盖完整传输且失败连接不可重用；fixture就绪握手先于请求，不把进程启动混入RPC测量。
 
 证据：[V63](../../report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。
+
+
+## P197 worker保留工厂原模型与deepcopy形成额外驻留
+
+**症状：** worker长寿命局部model与owned deepcopy同时存在，shadow替换时可能额外保留第三份模型。
+
+**根因/未知项：** 只核算active/shadow对象状态，忽略服务栈帧对工厂模型的强引用。
+
+**处置：** 短函数构造owned worker并释放工厂临时模型；READY从owned模型计算身份。
+
+**验证与范围：** tiny原模型/参数weakref在服务边界前不可达；隔离及Main755/29通过，大模型RSS/HBM和启动峰值未测。
+
+**可复用规则：** 资源核算要追踪引用所有者和生命周期；对象释放与allocator/RSS回收分别验证。
+
+证据：[V64](../../report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)。

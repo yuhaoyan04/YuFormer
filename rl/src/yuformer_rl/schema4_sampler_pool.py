@@ -541,6 +541,27 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
     return body
 
 
+def _build_worker_from_bootstrap_model(model_factory, model_config, *, expected_model_config_sha256: str,
+        worker_id: str, incarnation: str, seed: int, group_size: int,
+        max_new_tokens: int, eos_token_id: int):
+    """Build the worker's owned copy, then drop the temporary factory model."""
+    bootstrap_model = model_factory(model_config)
+    if not isinstance(bootstrap_model, torch.nn.Module):
+        raise TypeError("worker model factory did not return a torch module")
+    if any(parameter.device.type != "cpu" for parameter in bootstrap_model.parameters()):
+        raise ValueError("C2 worker pool is CPU-only")
+    if model_config_sha256(bootstrap_model) != expected_model_config_sha256:
+        raise ValueError("worker model config SHA differs from immutable journal")
+    worker = NativeRolloutWorker(worker_id, bootstrap_model, seed=seed,
+        group_size=group_size, max_new_tokens=max_new_tokens,
+        eos_token_id=eos_token_id, worker_incarnation=incarnation)
+    worker_model_sha = model_config_sha256(worker.model)
+    if worker_model_sha != expected_model_config_sha256:
+        raise ValueError("worker-owned model config SHA differs from immutable journal")
+    del bootstrap_model
+    return worker, worker_model_sha
+
+
 def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
                          incarnation: str, stop_event) -> None:
     """Spawn target; safe startup failures expose only stage and exception type."""
@@ -577,18 +598,16 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
                 or journal.config.get("workers") != sorted(config["worker_ids"])):
             raise ValueError("worker journal factory returned an incompatible non-owner schema-4 journal")
         stage = "model_build"
-        model = model_factory(config["model_config"])
-        if not isinstance(model, torch.nn.Module):
-            raise TypeError("worker model factory did not return a torch module")
-        if any(parameter.device.type != "cpu" for parameter in model.parameters()):
-            raise ValueError("C2 worker pool is CPU-only")
-        if model_config_sha256(model) != journal.config.get("model_config_sha256"):
-            raise ValueError("worker model config SHA differs from immutable journal")
-        worker = NativeRolloutWorker(worker_id, model, seed=int.from_bytes(os.urandom(8), "big"),
-            group_size=config["group_size"], max_new_tokens=config["max_new_tokens"],
-            eos_token_id=config["eos_token_id"], worker_incarnation=incarnation)
+        worker, worker_model_sha = _build_worker_from_bootstrap_model(
+            model_factory, config["model_config"],
+            expected_model_config_sha256=journal.config.get("model_config_sha256"),
+            worker_id=worker_id, incarnation=incarnation,
+            seed=int.from_bytes(os.urandom(8), "big"),
+            group_size=config["group_size"],
+            max_new_tokens=config["max_new_tokens"],
+            eos_token_id=config["eos_token_id"])
         ready_packet = _control_packet("READY", worker_id, incarnation,
-            model_sha=model_config_sha256(model))
+            model_sha=worker_model_sha)
         if config["schema"] == "schema4-sampler-process-pool-shadow-v2":
             _send_pipe_bytes_until(connection, ready_packet,
                 deadline=time.monotonic() + float(config["child_start_timeout_seconds"]))

@@ -1,5 +1,7 @@
 # YuFormer 阶段性技术报告
 
+当前增量见[V64](POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)：Main755/29 CPU，修复worker额外模型引用并加入元数据资产复用合同；后文V63及更早为历史范围，GPU/fullconstructor/数据/能力仍未放行。
+
 当前增量见[V63](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)：Main739/25，新增shadowCPU实际权重安装/失败保护/IPC与审核绑定；仅CPU tiny范围，不关闭1.52B/GPU/fullconstructor/能力门禁。本轮未新增PT观测。下文带V62或更早编号、192k窗口的内容是历史证据。
 
 当前后训练框架见[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：Main严格工具JSON修复后完整CPU回归709项/21子测试；V60五组独立controls保留原范围，本轮未重跑。MainRL仍C19；新构造诊断候选85/14只在隔离CPU合同测试通过，未集成或运行GPU。sampler实际64MiB/CPU/DP1上限阻塞1.52B，暂存原型未接真实安装/ACK；完整生产构造、provider种子合同、GPU/规模/吞吐和能力仍开放。

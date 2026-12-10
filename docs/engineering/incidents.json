@@ -4142,6 +4142,20 @@
       "symptom": "send_bytes无发送deadline；poll后recv_bytes仍可因半帧等待，status迟到响应可污染后续RPC。",
       "title": "Pipe同步发送和半帧接收越过RPC超时",
       "validation": "真实spawned发送背压、header/payload部分帧、status迟到、FD/flags/cleanup故障检查；当前Linux/Python范围。"
+    },
+    {
+      "action": "短函数构造owned worker并释放工厂临时模型；READY从owned模型计算身份。",
+      "evidence": [
+        "report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md"
+      ],
+      "id": "P197",
+      "reusable_rule": "资源核算要追踪引用所有者和生命周期；对象释放与allocator/RSS回收分别验证。",
+      "root_cause": "只核算active/shadow对象状态，忽略服务栈帧对工厂模型的强引用。",
+      "stage": "rl_bootstrap_model_lifetime",
+      "status": "FIXED_TINY_WEAKREF_AND_FRESH_MAIN755_29_CPU_ONLY",
+      "symptom": "worker长寿命局部model与owned deepcopy同时存在，shadow替换时可能额外保留第三份模型。",
+      "title": "worker保留工厂原模型与deepcopy形成额外驻留",
+      "validation": "tiny原模型/参数weakref在服务边界前不可达；隔离及Main755/29通过，大模型RSS/HBM和启动峰值未测。"
     }
   ],
   "schema_version": 1

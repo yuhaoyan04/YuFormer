@@ -1,0 +1,105 @@
+{
+  "byte_units": {
+    "GiB": 1073741824,
+    "MiB": 1048576
+  },
+  "caveats": [
+    "No physical allocator, temporary tensor, activation, CUDA context, graph, kernel workspace, DCP staging, or fragmentation cost is included.",
+    "SWA cache concatenation/prefill temporaries may overlap and exceed retained KV values.",
+    "The attention mask's inclusive window and actual cache truncation lifecycle must be checked against instrumented real sampler tensors; the sampler reservation helper explicitly says small chunks can understate live SWA tensors.",
+    "FSDP2 per-rank division is not a peak estimate; all-gather buffers and optimizer/gradient/master dtypes are not measured.",
+    "Partial RoPE does not reduce KV head width; use full head_dim=64 for K/V bytes.",
+    "Serialized state_dict/DCP bytes may exceed unique parameter arithmetic due to aliases and metadata."
+  ],
+  "kv_formula": {
+    "assumptions": {
+      "dtype": "BF16",
+      "global_layers": 3,
+      "head_dim": 64,
+      "kv_heads": 10,
+      "sequence_length_definition": "prompt plus generated tokens",
+      "sliding_window_layers": 15,
+      "window_size": 128
+    },
+    "expression": "2(K,V) * 10 kv_heads * 64 full head_dim * 2 BF16 bytes * (3 global_layers*T + 15 sliding_layers*min(T,128))",
+    "interpretation": "nominal logical retained-value arithmetic under the stated architecture assumptions only; not a lower bound on HBM, not a measurement of CachedYuFormerPolicy retained tensors, and not a peak estimate",
+    "rows": [
+      {
+        "GiB_batch_1": 0.033875,
+        "GiB_batch_32": 1.083984,
+        "GiB_batch_64": 2.167969,
+        "MiB_per_sequence": 34.6875,
+        "bytes_per_sequence": 36372480,
+        "total_tokens": 4096
+      },
+      {
+        "GiB_batch_1": 0.063171,
+        "GiB_batch_32": 2.021484,
+        "GiB_batch_64": 4.042969,
+        "MiB_per_sequence": 64.6875,
+        "bytes_per_sequence": 67829760,
+        "total_tokens": 8192
+      },
+      {
+        "GiB_batch_1": 0.121765,
+        "GiB_batch_32": 3.896484,
+        "GiB_batch_64": 7.792969,
+        "MiB_per_sequence": 124.6875,
+        "bytes_per_sequence": 130744320,
+        "total_tokens": 16384
+      },
+      {
+        "GiB_batch_1": 0.238953,
+        "GiB_batch_32": 7.646484,
+        "GiB_batch_64": 15.292969,
+        "MiB_per_sequence": 244.6875,
+        "bytes_per_sequence": 256573440,
+        "total_tokens": 32768
+      },
+      {
+        "GiB_batch_1": 0.473328,
+        "GiB_batch_32": 15.146484,
+        "GiB_batch_64": 30.292969,
+        "MiB_per_sequence": 484.6875,
+        "bytes_per_sequence": 508231680,
+        "total_tokens": 65536
+      }
+    ],
+    "simplified_bytes": "2560 * (3*T + 15*min(T,128))"
+  },
+  "parameter_count_unique": 1516600064,
+  "schema": "yuformer-152b-capacity-math-v1",
+  "status": "formula_payload_arithmetic_not_HBM_lower_bound_or_device_measurement",
+  "weight_optimizer_estimates": [
+    {
+      "GiB": 2.824887753,
+      "assumption": "2 bytes per unique parameter",
+      "bytes": 3033200128,
+      "name": "one BF16 model"
+    },
+    {
+      "GiB": 5.649775505,
+      "assumption": "actor and sampler/shadow; tied storage aliases may change physical bytes",
+      "bytes": 6066400256,
+      "name": "two BF16 copies"
+    },
+    {
+      "GiB": 5.649775505,
+      "assumption": "4 bytes per unique parameter",
+      "bytes": 6066400256,
+      "name": "one FP32 model or master"
+    },
+    {
+      "GiB": 11.29955101,
+      "assumption": "8 bytes per unique parameter",
+      "bytes": 12132800512,
+      "name": "Adam FP32 first and second moments"
+    },
+    {
+      "GiB": 25.423989773,
+      "assumption": "18 bytes per unique parameter; conditional only, not an asserted TorchTitan dtype contract",
+      "bytes": 27298801152,
+      "name": "BF16 model plus FP32 master, gradient, and two moments"
+    }
+  ]
+}

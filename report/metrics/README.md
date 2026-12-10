@@ -1,4 +1,6 @@
-当前后训练：[V63完整Main CPU739/25](posttrain_cpu_qualification_20261210_v63.json)、[逐次诊断与数据范围](posttrain_diagnostic_progress_20261210_v63.json)。后文带版本的“最新”属于历史条目，以本行及带日期主报告为准。
+当前后训练：[V64 Main755/29](posttrain_cpu_qualification_20261210_v64.json)、[生命周期/资产边界](posttrain_bootstrap_asset_diagnostics_20261210_v64.json)、[GPU容量公式（非实测）](rl_gpu_capacity_design_20261210_v1.json)。更早编号保留历史身份。
+
+历史后训练：[V63完整Main CPU739/25](posttrain_cpu_qualification_20261210_v63.json)、[逐次诊断与数据范围](posttrain_diagnostic_progress_20261210_v63.json)。后文带版本的“最新”属于历史条目，以本行及带日期主报告为准。
 
 最新后训练：[V60完整CPU资格](posttrain_cpu_qualification_20261210_v60.json)、[独立controls](posttrain_controls_root_verification_20261210_v60.json)、[V59实际147抽样](posttrain_pilot147_20261210_v59.json)、[审核辅助资格](posttrain_data_audit_20261210_v59.json)。正式数据、GPU和能力门禁仍开放。
 
