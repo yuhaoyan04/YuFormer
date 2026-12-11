@@ -8,7 +8,7 @@
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
 
-最新PT完整复核仍为 **2026-12-10 12:46 UTC**：200520 updates，841.041838B labels/87.0415%，4K decay；20万步九域宏CE2.191683292，九域较19.6万步均改善。train loss2.04918，grad.2178，八卡98–99%，每卡48472 tokens/s，未纠正ECC0，无监督告警。预计含16K/64K的PT余4.97天、总30.06天；长阶段未启动，最终能力未验收。见[半日报告](PRETRAIN_HALF_DAY_REVIEW_20261210T1246.md)/[指标](metrics/pretrain_halfday_status_20261210T1246.json)。本次后训练更新没有新增PT观测。带日期旧报告保留当时事实，当前状态以上述快照为准。
+最新PT完整复核为 **2026-12-11 00:46 UTC**：204500 updates，857.735168B labels/88.7691%，4K decay；20.4万步九域宏CE2.180730104，九域较20万步均改善（宏CE−0.49976%）。train loss2.08425，grad.2065，八卡99–100%，每卡48487 tokens/s，未纠正ECC0，无监督告警。818份控制回执、20452个实际LR标量复核通过；不是新全张量finite扫描。预计含16K/64K的PT余4.41天、总30.01天，约Dec15T10:35UTC；长阶段与最终能力未完成。见[本次报告](PRETRAIN_HALF_DAY_REVIEW_20261211T0046.md)/[指标](metrics/pretrain_halfday_status_20261211T0046.json)。下文192k表保留历史范围。
 
 ## 数据与架构
 

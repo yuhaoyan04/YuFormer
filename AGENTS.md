@@ -1,3 +1,9 @@
+# 最新PT半日交接（2026-12-11 00:46UTC）
+
+实际review866e3508d8dd11aa3db441af388a913153879f1f902657a26014916bf6414e2c通过：204500updates/857735168000labels88.769083%，4K decay；九域宏CE204k2.180730104较200k九域均改善，运行无告警，818控制/20452LR。预计PT+16K+64K余4.409659天/总30.007855天/Dec15T10:35UTC，非保证/最终能力。下文12-10数据为历史。
+
+下一完整review Dec11T12:46:12.619001UTC；queue session73810，`/opt/yuformer-build/queue_halfday_actual_review_20261211T1246.py` SHA4e43b39f8cebaae7e52f11abb1e3a3388f8191ee10925196cb8c282fd6bd4b1b，此前不poll。原52071已终态0不得重用。PT114closure/8H800仍冻结。Main运行时代码仍V64/755_29，不因纯报告刷新重跑。offlineQA V3另24syntheticPASS未Main/未真实QA，私有3行0标签；dtype审计指出转换改变v4权重身份，实际1.52B DCPdtype UNKNOWN，不能绕ACK。
+
 # 当前增量（V64）
 
 Main源码精确4文件应用后fresh755/29CPU通过，282repo pins；remote身份以ignored canonical publication receipt为准。见[V64](report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)。临时factory模型在服务前释放，ownedworker/sampler关系及既有shadow/IPC/恢复复验通过；资产复用纯metadata15fixtures，不自动hash/download/签release。1.52B/GPU/HBM/fullTorchTitan构造/吞吐/正式数据和能力仍OPEN；GPU设计是提案。额外3条32K QA两次失败0有效标签，禁止继承临时判断；offlinecontroller仅source准备，新的payload读取须新票据。197近期/44历史案例。
