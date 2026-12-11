@@ -1,3 +1,5 @@
+最新完整PT：[2026-12-11 12:46UTC](pretrain_halfday_status_20261211T1246.json)，90.5054%，九域宏CE2.170858860；[完整曲线CSV](pretrain_validation.csv)已补齐至208k。下文较早“最新”是历史条目。
+
 最新完整PT：[2026-12-11 00:46UTC](pretrain_halfday_status_20261211T0046.json)，88.7691%，九域宏CE2.180730104；[完整曲线CSV](pretrain_validation.csv)已补齐194k–204k。下文较早“最新”是历史条目。
 
 当前后训练：[V64 Main755/29](posttrain_cpu_qualification_20261210_v64.json)、[生命周期/资产边界](posttrain_bootstrap_asset_diagnostics_20261210_v64.json)、[GPU容量公式（非实测）](rl_gpu_capacity_design_20261210_v1.json)。更早编号保留历史身份。

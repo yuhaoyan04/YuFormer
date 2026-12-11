@@ -1,0 +1,220 @@
+{
+  "actual_lr_observations": 20854,
+  "attempt_id": "c5bc01ad619700958f8fdac0967605f2",
+  "checkpoint_receipt_count": 834,
+  "data_cursor_phase": {
+    "consumed_samples": 213504000,
+    "frozen_sample_limits": [
+      12207104,
+      174868480,
+      36620288
+    ],
+    "latest_native_step": 208500,
+    "phase_index": 2,
+    "stream": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/token_streams/pretrain-1t/anneal.tokens.bin"
+  },
+  "domain_ppl_geometric_mean": 8.76580941186865,
+  "final_capability_completed": false,
+  "fraction_total_labels": 90.5053977679676,
+  "gpu": [
+    {
+      "index": 0,
+      "memory_mib": 74309,
+      "temperature_c": 71,
+      "uncorrected_ecc": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 1,
+      "memory_mib": 70609,
+      "temperature_c": 60,
+      "uncorrected_ecc": 0,
+      "util_percent": 98
+    },
+    {
+      "index": 2,
+      "memory_mib": 70609,
+      "temperature_c": 70,
+      "uncorrected_ecc": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 3,
+      "memory_mib": 70609,
+      "temperature_c": 61,
+      "uncorrected_ecc": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 4,
+      "memory_mib": 70609,
+      "temperature_c": 60,
+      "uncorrected_ecc": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 5,
+      "memory_mib": 70609,
+      "temperature_c": 72,
+      "uncorrected_ecc": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 6,
+      "memory_mib": 70609,
+      "temperature_c": 59,
+      "uncorrected_ecc": 0,
+      "util_percent": 99
+    },
+    {
+      "index": 7,
+      "memory_mib": 70609,
+      "temperature_c": 69,
+      "uncorrected_ecc": 0,
+      "util_percent": 100
+    }
+  ],
+  "labels_at_last_logged_step": 874512384000,
+  "latest_validation_losses": {
+    "validation_metrics/domain/academic/loss": 2.1770083904266357,
+    "validation_metrics/domain/books/loss": 2.4158456325531006,
+    "validation_metrics/domain/chinese/loss": 2.7160239219665527,
+    "validation_metrics/domain/code/loss": 1.0395439863204956,
+    "validation_metrics/domain/encyclopedia/loss": 2.2202415466308594,
+    "validation_metrics/domain/math/loss": 1.7411764860153198,
+    "validation_metrics/domain/multilingual/loss": 2.4096992015838623,
+    "validation_metrics/domain/qa/loss": 2.1610329151153564,
+    "validation_metrics/domain/web/loss": 2.6571576595306396,
+    "validation_metrics/loss": 2.170858860015869
+  },
+  "latest_validation_step": 208000,
+  "learning_rate_contracts": [
+    {
+      "latest": {
+        "lr/AdamW/0": {
+          "actual": 2.6074894776684232e-05,
+          "expected": 2.6074894039897102e-05,
+          "step": 208520
+        },
+        "lr/AdamW/1": {
+          "actual": 2.6074894776684232e-05,
+          "expected": 2.6074894039897102e-05,
+          "step": 208520
+        }
+      },
+      "mismatches": [],
+      "observations_checked": 20854,
+      "status": "PASS_ALL_OBSERVED_LEARNING_RATES"
+    }
+  ],
+  "long_stages_status": "NOT_STARTED_AWAIT_COMPLETE_4K",
+  "memory_failcnt": 4,
+  "next_review_at": "2026-12-12T00:46:12.619001+00:00",
+  "original_review": "data/health/assistant-half-day-pretrain-review-20261211T1246.json",
+  "original_review_sha256": "9570dc656e02de4329fa9d64e3e7c480a9fe3b512d0994f16fa1159e97137e6a",
+  "phase": "decay",
+  "ppl_scope": "exp(equal-domain macro CE), geometric mean of per-domain PPL; NOT corpus-weighted PPL",
+  "projected_completion_utc": "2026-12-15T09:11:26.244270+00:00",
+  "projected_total_days": 29.94938105040419,
+  "qualifications": {
+    "final-all-cpu-suites.json": {
+      "source": "data/health/final-all-cpu-suites.json",
+      "source_sha256": "bf12924ff13e5bdbbc65a0f874a2ae17278f9ae0a8c4a7567121bdadd3b0eb29",
+      "status": "PASS"
+    },
+    "final-changed-cpu-suites-20261115.json": {
+      "source": "data/health/final-changed-cpu-suites-20261115.json",
+      "source_sha256": "e409e4302325c9a72906d764e8b8946c2ac251c58908ea83c5714a219d0525d7",
+      "status": "PASS"
+    },
+    "live-pretrain-supervisor-recovery-admission-20261118.json": {
+      "source": "data/health/live-pretrain-supervisor-recovery-admission-20261118.json",
+      "source_sha256": "a8b55620d7a30b5cc3b5936e1e2b3b771f4dbb0730db96d4e0f2d025e5869fa4",
+      "status": "PASS_LIVE_TRAINING_UNINTERRUPTED_OUTER_SUPERVISORS_RECOVERED"
+    },
+    "long-production-window-release-v2.json": {
+      "source": "data/health/long-production-window-release-v2.json",
+      "source_sha256": "c3bf3784e8cad3c469940bc7c85751f839693291287e95cd064152755dbfb996",
+      "status": "PASS_FULL_PRODUCTION_16K_64K_WINDOW_RELEASES_NOT_CAPABILITY_QUALIFICATION"
+    },
+    "midtrain-actual-eight-gpu-stage-qualification.json": {
+      "source": "data/health/midtrain-actual-eight-gpu-stage-qualification.json",
+      "source_sha256": "3020b9fc945246b49d151fb83ad91de703448602e8131d9f8d565ebe2500d1cd",
+      "status": "PASS_ACTUAL_8GPU_4K_TO_16K_TO_64K_WEIGHT_ONLY_AND_BOTH_FULL_STATE_SIGKILL_RESUMES"
+    },
+    "production-recovery-qualification.json": {
+      "source": "data/health/production-recovery-qualification.json",
+      "source_sha256": "83d16e1b3206c39f62fe5a7be1c2d0340cd4350923df8317b59a705e91c59221",
+      "status": "PASS"
+    }
+  },
+  "regressed_domains": {},
+  "reviewed_at": "2026-12-11T12:46:12.823684+00:00",
+  "schema_version": 1,
+  "scope": "ACTUAL_CONTROL_AND_FIXED_HELDOUT_PROGRESS_NOT_FINAL_CAPABILITY_NOT_REPEATED_FULL_TENSOR_FINITE_SCAN",
+  "sft_rl_training_completed": false,
+  "status": "PASS_HALF_DAY_OPERATIONAL_REVIEW",
+  "supervisor_alerts": [],
+  "total_training_labels": 966254395392,
+  "training_metrics": {
+    "grad_norm": 0.1866,
+    "log_timestamp_utc": "2026-12-11 12:42:08",
+    "loss": 2.0174,
+    "loss_is_finite": true,
+    "memory_gib": 67.46,
+    "mfu_pct": 46.85,
+    "step": 208500,
+    "tps_per_device": 48590
+  },
+  "validation_losses": {
+    "204000": {
+      "validation_metrics/domain/academic/loss": 2.1846463680267334,
+      "validation_metrics/domain/books/loss": 2.4263553619384766,
+      "validation_metrics/domain/chinese/loss": 2.727940797805786,
+      "validation_metrics/domain/code/loss": 1.045695185661316,
+      "validation_metrics/domain/encyclopedia/loss": 2.2316818237304688,
+      "validation_metrics/domain/math/loss": 1.7504631280899048,
+      "validation_metrics/domain/multilingual/loss": 2.4249024391174316,
+      "validation_metrics/domain/qa/loss": 2.1701314449310303,
+      "validation_metrics/domain/web/loss": 2.664754629135132,
+      "validation_metrics/loss": 2.180730104446411
+    },
+    "206000": {
+      "validation_metrics/domain/academic/loss": 2.1803789138793945,
+      "validation_metrics/domain/books/loss": 2.4231138229370117,
+      "validation_metrics/domain/chinese/loss": 2.723982095718384,
+      "validation_metrics/domain/code/loss": 1.0428506135940552,
+      "validation_metrics/domain/encyclopedia/loss": 2.2258830070495605,
+      "validation_metrics/domain/math/loss": 1.7451207637786865,
+      "validation_metrics/domain/multilingual/loss": 2.416856527328491,
+      "validation_metrics/domain/qa/loss": 2.166257381439209,
+      "validation_metrics/domain/web/loss": 2.6620633602142334,
+      "validation_metrics/loss": 2.176278591156006
+    },
+    "208000": {
+      "validation_metrics/domain/academic/loss": 2.1770083904266357,
+      "validation_metrics/domain/books/loss": 2.4158456325531006,
+      "validation_metrics/domain/chinese/loss": 2.7160239219665527,
+      "validation_metrics/domain/code/loss": 1.0395439863204956,
+      "validation_metrics/domain/encyclopedia/loss": 2.2202415466308594,
+      "validation_metrics/domain/math/loss": 1.7411764860153198,
+      "validation_metrics/domain/multilingual/loss": 2.4096992015838623,
+      "validation_metrics/domain/qa/loss": 2.1610329151153564,
+      "validation_metrics/domain/web/loss": 2.6571576595306396,
+      "validation_metrics/loss": 2.170858860015869
+    }
+  },
+  "validation_relative_changes_percent": {
+    "validation_metrics/domain/academic/loss": -0.34962077670248615,
+    "validation_metrics/domain/books/loss": -0.4331488103613723,
+    "validation_metrics/domain/chinese/loss": -0.43684510487979056,
+    "validation_metrics/domain/code/loss": -0.588240189413336,
+    "validation_metrics/domain/encyclopedia/loss": -0.512630294245342,
+    "validation_metrics/domain/math/loss": -0.5305248608531654,
+    "validation_metrics/domain/multilingual/loss": -0.6269628537757921,
+    "validation_metrics/domain/qa/loss": -0.4192616920475567,
+    "validation_metrics/domain/web/loss": -0.28509077426606133,
+    "validation_metrics/loss": -0.4526577777972163
+  },
+  "whole_chain_remaining_days": 3.851040560404626
+}
