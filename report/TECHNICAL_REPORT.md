@@ -1,6 +1,6 @@
 # YuFormer 阶段性技术报告
 
-当前增量见[V65](POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)：隔离审核工具28/14/11项通过，三条候选完成显示/绑定但均review，正式质量未放行；4K半日观察器不能验收长阶段，阶段适配OPEN。运行时代码保持[V64](POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)的755/29、282source pins，未重跑新的组合Main suite。历史[V63](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)/[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)按原资格范围保留。
+当前增量见[V66](LONG_CONTEXT_CPU_READINESS_20261212_v66.md)：阶段合同38项合成测试、实际production RoPE CPU观测；完整阶段collector仍OPEN，训练代码未改。此前[V65](POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)：隔离审核工具28/14/11项通过，三条候选完成显示/绑定但均review，正式质量未放行；4K半日观察器不能验收长阶段，阶段适配OPEN。运行时代码保持[V64](POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)的755/29、282source pins，未重跑新的组合Main suite。历史[V63](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)/[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)按原资格范围保留。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
 

@@ -4226,6 +4226,48 @@
       "symptom": "rg误含data/health，860行输出截断；又广搜build Python，实际读取文件与字节UNKNOWN。",
       "title": "source-only搜索意外纳入运行证据与广泛build路径",
       "validation": "无新合同文件写入，无运行资格；早先冻结source review独立保留，不重复搜索取证。"
+    },
+    {
+      "action": "按显式清单重建新manifest，路径改为真实repo位置，逐一核验13项实际SHA和bytes；保留旧失败。",
+      "evidence": [
+        "report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md"
+      ],
+      "id": "P203",
+      "reusable_rule": "路径、字节数与内容摘要都要校验；修元数据不能被写成修复训练代码。",
+      "root_cause": "旧元数据未经实际路径和字节重新核验；源码内容SHA均未变化。",
+      "stage": "source_identity",
+      "status": "FIXED_METADATA_REBASED_SOURCE_HASHES_UNCHANGED",
+      "symptom": "13项源清单中一条bytes错误、三条旧绝对路径不存在，固定清单复制中止。",
+      "title": "源码摘要一致但清单大小和绝对路径过期",
+      "validation": "13项实际SHA均匹配旧声明；1大小修正、3路径重定位，不是训练源漂移。"
+    },
+    {
+      "action": "保留V2实际观测，V3改用Complex128乘法和零相位/quarter-turn独立锚点，重新受限执行。",
+      "evidence": [
+        "report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md"
+      ],
+      "id": "P204",
+      "reusable_rule": "参考不能只换写法；用物理或代数锚点独立验证布局和配对，异常先定位再改训练代码。",
+      "root_cause": "参考和norm都采用交错布局，生产实现为split-half；原自检镜像了同一错误。",
+      "stage": "rope_diagnostics",
+      "status": "FIXED_REFERENCE_CPU_RECHECKED_NOT_GPU_ADMISSION",
+      "symptom": "V2 CPU探针实际观测Q/K误差约3.8–5.2，配对norm也偏离。",
+      "title": "独立参考误用交错布局导致虚假RoPE大偏差",
+      "validation": "V3实际production CPU函数在4K/16K/64K有限、44维suffix不变，4参考不变量通过；数值阈值/GPU/能力未签发。"
+    },
+    {
+      "action": "不复制该源码或输出到Git/CAS，不重复打印值；后续用值不外显的AST依赖筛选，不改变活跃lease。",
+      "evidence": [
+        "report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md"
+      ],
+      "id": "P205",
+      "reusable_rule": "source-only不等于无敏感信息；运维源码先提取允许结构，禁止全量显示或盲目归档。",
+      "root_cause": "只按源码路径白名单，未先考虑运维源码含运行控制信息。",
+      "stage": "source_output_scope",
+      "status": "CONTAINED_PRIVATE_TOOL_OUTPUT_NO_PUBLICATION",
+      "symptom": "root读取指定运维helper时，内部工具输出包含本地控制字面量。",
+      "title": "运维源码中的控制字面量进入内部工具输出",
+      "validation": "公开报告仅记录aggregate事件，无控制值；未作新的运行资格或控制操作。"
     }
   ],
   "schema_version": 1

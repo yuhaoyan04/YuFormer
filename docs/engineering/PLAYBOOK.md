@@ -230,3 +230,14 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 - 只在显式源文件清单搜索；4K观察器不能替代16K/64K身份、LR/游标和能力门禁。
 
 见[V65与剩余门禁](../../report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)、P198–P202。
+
+
+## 长阶段诊断的参考与信任边界（V66）
+
+- 分别核验source的真实路径、bytes和SHA；元数据过期不等于代码漂移。
+- 用zero-phase与quarter-turn检验RoPE布局，再比较独立复数参考；镜像错误的自检不会发现约定错误。
+- CPU选定位置测量、完整GPU位置轨迹、长能力与短能力分别验收，数值阈值不得事后挑选。
+- long counter-only观察不补全RNG/张量结构；observed-during attempt不等于origin attempt，跨阶段不得拼接旧PASS。
+- 运维source可能含控制字面量，先做值不外显的AST依赖提取，避免全量显示与归档。
+
+见[V66](../../report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md)、P203–P205。

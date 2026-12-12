@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 202 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 205 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -203,6 +203,14 @@
 | P195 | posttrain_asset_inventory | 遗漏legacy资产回执导致重复下载 | DUPLICATE_REMOVED_ORIGINAL_PRESERVED_NO_SECOND_FULL_SCAN |
 | P196 | rl_ipc_deadline | Pipe同步发送和半帧接收越过RPC超时 | FIXED_FRESH_MAIN739_25_CPU_ONLY |
 | P197 | rl_bootstrap_model_lifetime | worker保留工厂原模型与deepcopy形成额外驻留 | FIXED_TINY_WEAKREF_AND_FRESH_MAIN755_29_CPU_ONLY |
+| P198 | posttrain_semantic_review | 临时查看通道不完整及物理文件名误当逻辑身份 | FIXED_MECHANICAL_PIPELINE_NOT_QUALITY_RELEASE |
+| P199 | posttrain_review_memory | 总wire上限晚于输出积累，资源拒绝迟到 | FIXED_11_SYNTHETIC_AND_ACTUAL_BOUNDED_VIEW |
+| P200 | posttrain_review_resource_observer | durable发布后外围资源断言失败不能重写成整体成功 | FIXED_NEW_OWNED_QUALIFICATION_OLD_CAUSE_UNKNOWN |
+| P201 | long_context_monitoring | 4K半日观察器不能验收16K/64K | OPEN_STAGE_AWARE_OBSERVER_REQUIRED |
+| P202 | agent_read_scope | source-only搜索意外纳入运行证据与广泛build路径 | CONTAINED_NO_RUNTIME_QUALIFICATION |
+| P203 | source_identity | 源码摘要一致但清单大小和绝对路径过期 | FIXED_METADATA_REBASED_SOURCE_HASHES_UNCHANGED |
+| P204 | rope_diagnostics | 独立参考误用交错布局导致虚假RoPE大偏差 | FIXED_REFERENCE_CPU_RECHECKED_NOT_GPU_ADMISSION |
+| P205 | source_output_scope | 运维源码中的控制字面量进入内部工具输出 | CONTAINED_PRIVATE_TOOL_OUTPUT_NO_PUBLICATION |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3081,3 +3089,39 @@ P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main�
 复用规则：源代码、动态运行数据和私有样本检索必须有不同显式allowlist；未知I/O计数不能写0。
 
 详细证据见[V65](../../report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)。私有样本、标签、locators和控制密钥未发布。
+
+### P203 源码摘要一致但清单大小和绝对路径过期
+
+症状：13项源清单中一条bytes错误、三条旧绝对路径不存在，固定清单复制中止。
+
+根因/范围：旧元数据未经实际路径和字节重新核验；源码内容SHA均未变化。
+
+处置：按显式清单重建新manifest，路径改为真实repo位置，逐一核验13项实际SHA和bytes；保留旧失败。
+
+验证：13项实际SHA均匹配旧声明；1大小修正、3路径重定位，不是训练源漂移。 状态：`FIXED_METADATA_REBASED_SOURCE_HASHES_UNCHANGED`。
+
+复用规则：路径、字节数与内容摘要都要校验；修元数据不能被写成修复训练代码。
+
+### P204 独立参考误用交错布局导致虚假RoPE大偏差
+
+症状：V2 CPU探针实际观测Q/K误差约3.8–5.2，配对norm也偏离。
+
+根因/范围：参考和norm都采用交错布局，生产实现为split-half；原自检镜像了同一错误。
+
+处置：保留V2实际观测，V3改用Complex128乘法和零相位/quarter-turn独立锚点，重新受限执行。
+
+验证：V3实际production CPU函数在4K/16K/64K有限、44维suffix不变，4参考不变量通过；数值阈值/GPU/能力未签发。 状态：`FIXED_REFERENCE_CPU_RECHECKED_NOT_GPU_ADMISSION`。
+
+复用规则：参考不能只换写法；用物理或代数锚点独立验证布局和配对，异常先定位再改训练代码。
+
+### P205 运维源码中的控制字面量进入内部工具输出
+
+症状：root读取指定运维helper时，内部工具输出包含本地控制字面量。
+
+根因/范围：只按源码路径白名单，未先考虑运维源码含运行控制信息。
+
+处置：不复制该源码或输出到Git/CAS，不重复打印值；后续用值不外显的AST依赖筛选，不改变活跃lease。
+
+验证：公开报告仅记录aggregate事件，无控制值；未作新的运行资格或控制操作。 状态：`CONTAINED_PRIVATE_TOOL_OUTPUT_NO_PUBLICATION`。
+
+复用规则：source-only不等于无敏感信息；运维源码先提取允许结构，禁止全量显示或盲目归档。

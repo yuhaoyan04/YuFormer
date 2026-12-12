@@ -1,4 +1,6 @@
-# 当前交接：V65审核工具 / V64运行时代码（2026-12-12）
+# 当前交接：V66长阶段诊断 / V64运行时代码（2026-12-12）
+
+V66见[报告](report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md)：stage合同V5 fresh38合成PASS，实际production RoPE V3 CPU观测完成/4独立参考不变量，未签数值阈值/GPU/能力。V2参考误用interleaved，实际大误差保留为参考错误，不能说训练bug。collector I/O仍OPEN：long counter-only缺RNG/结构/identity-attempt，validation observed-during不可伪称origin。source清单13SHA全相同，修1bytes/3过期路径。P203–P205/近期205+历史44；运维source含控制字面量，禁止全量打印或CAS，AST仅筛允许依赖路径。
 
 当前事实见[技术报告](report/TECHNICAL_REPORT.md)、[V65](report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)与ignored canonical publication receipt。Core仍V64 fresh755/29 CPU、282仓库sourcepins/fullstatusc66889d28db621a87733ba1fc4597dfbbba13d200c647c7f8aa3458740a6e721；本轮无新组合Mainfullsuite。ops/20261212_qa_v65是隔离工具精确源码快照，28controller/14runner/11packetizer fixtures分别通过，不是Core/GPU/能力资格。历史V1packet10PASS后发现latecap；V2spy静态问题NOTRUN；V3fresh11。
 

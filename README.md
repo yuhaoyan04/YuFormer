@@ -12,6 +12,8 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
+[V66 长阶段诊断准备](report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md)：阶段合同38项合成测试；实际production RoPE的4K/16K/64K CPU观测完成。完整阶段collector仍OPEN，非GPU或能力放行。
+
 [V65 审核工具与监测准备](report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)：隔离工具28/14/11项通过，三候选均保留review；长阶段观察器适配仍OPEN。运行时代码仍V64的755/29，未新增GPU或正式数据资格。
 
 [V64 运行时代码CPU资格](report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)：755项/29子检查，临时模型生命周期和资产复用合同通过；1.52B/GPU/fullconstructor/正式数据与能力仍待验。
