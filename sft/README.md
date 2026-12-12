@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-12 V67：Main SFT/RL完整CPU782项/32子检查、294仓库源码pins通过。新增实际双Gloo/DDP空target指标/梯度/AdamW对照与SFT独立后端准备、加载边界；完整Trainer、GPU、数据release与能力仍OPEN。见[当前报告](../report/POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)。
+> 2026-12-12 V68：Main SFT/RL完整CPU832项/32子检查、304仓库源码pins通过。默认工具上下文与generation共用Recipe V4，完整消息盲审保留全部字段；完整Trainer、GPU、六类数据release与能力仍OPEN。见[当前报告](../report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)。
 
 SFT 使用锁定的 TorchTitan v0.3.0 独立源码副本，包含全padding rank的max-loss诊断补丁；活跃pretrain安装保持原样。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
@@ -65,3 +65,10 @@ python3 sft/backends/torchtitan/prepare_source.py \
 ```
 
 `YUFORMER_POSTTRAIN_TORCHTITAN_ROOT` 是配置 `source_roots` 的首项。launcher 与 fresh worker 在导入前主动选择它，校验器核对374个源码文件、锁/清单/ready及实际导入路径；不用额外手工调整PYTHONPATH。此步骤不加载权重或占用GPU，不签发正式训练资格。
+
+
+### Supplemental tool definitions
+
+`tool_context.prepare_record(record, input_identity)` is the shared preprocessing step used by default `build_packs`. `metadata.source_tool_schemas` is rendered into a leading system context, then encoded by the frozen chat contract. Normalize before calculating curated token counts; a newly changed message invalidates old counts, while an already normalized or ordinary message retains its count checks. Nonempty schemas always bind the exact recipe spec. Existing unbound tool caches do not inherit this identity.
+
+At inference, call `generation_prompt(messages, tokenizer, tool_definitions=definitions)` with the same supported declarations. Definitions are escaped JSON text and system tokens remain unsupervised. The supported primitive schema subset is explicit in `tool_context.py`; unsupported nested/union/reference schemas raise `UnsupportedToolSchema` for review rather than silently losing definitions. This is not full JSON Schema support or a release of the ToolACE/xLAM candidate pools.

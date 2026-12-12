@@ -1,6 +1,6 @@
 # YuFormer
 
-最新后训练：[V67分布式边界与源码准备](report/POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)，Main完整CPU782项/32子检查通过；正式数据质量、完整Trainer、1.52B/GPU与能力门禁仍开放。
+最新后训练：[V68数据、工具上下文与严格回归](report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)，Main完整CPU832项/32子检查通过；14条实际完整消息复核用于校准，六类数据release、完整Trainer、1.52B/GPU与能力门禁仍开放。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

@@ -256,3 +256,12 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 
 
 发布审计也要流式读取subprocess stdout，并在相同内存上限下实测真实仓库；独立进程临时配置应只信任已授权的精确工作区。源码交付先保留只读字节与CAS，再执行；稳定SHA检查不能替代历史字节留存。FD稳定身份比较排除读取会变化的atime，保留dev/inode/size/mode/nlink/mtime/ctime。见P215/P216及P212补记。
+
+
+## 工具上下文与内容审阅校准（V68）
+
+工具定义要在真实adapter→默认packer→generation共同路径验证模型可见与loss归属。规范化先于计长；幂等记录仍绑定recipe，普通记录不能丢计数守卫。spec hash与源码hash分别绑定，返回可变metadata使用副本；描述/参数名中的特殊chat token须转成普通JSON文本，且roundtrip保留原义。falsey错误类型不等于缺省字段；不支持的schema保留review。
+
+审阅完整messages和reasoning/tool/unknown字段，明确task mode与域前提，分别记录最终结论、推理、指令、边界与事实依据。引用存在与高置信度都不能替代语义复核；有未知即保留不确定性，且不要把小型偏样本一致率称作总体质量。外部file/projection/messages身份每次对当前字节重算，防旧hash和bool/int别名。
+
+RNG解析以真实writer格式的已知合成正例校准，再谈实际checkpoint与engine恢复。限制GLOBAL到有界wrapper，尺寸在分配前检查；合法header常数只作精确、局部例外。所有层次读取均计次数与字节，先lstat再FD绑定，源码偏差不能补发追溯PASS。见[V68](../../report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)、P217–P221。

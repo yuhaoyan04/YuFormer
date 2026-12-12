@@ -1,0 +1,126 @@
+{
+  "existing_data_inventory_not_new_scan": {
+    "rl_candidates_by_split": {
+      "test": 208,
+      "train": 17571,
+      "validation": 132
+    },
+    "rl_unit": "records per split; not groups or packs",
+    "sft_assistant_targets": 2198454191,
+    "sft_candidates": 1608542,
+    "sft_packs": 283664,
+    "source": "report/metrics/posttrain_preparation_20261204.json:selected_counts"
+  },
+  "pretraining": {
+    "gpu_reserved_until_complete_pt_context_capability_resource_handoff": true,
+    "last_complete_review_utc": "2026-12-12T12:48:37.132036+00:00",
+    "new_poll_this_iteration": false,
+    "next_review_utc": "2026-12-13T00:46:12.619001+00:00"
+  },
+  "release_gates": {
+    "history_supervision": "OPEN",
+    "quarantine": "OPEN",
+    "review": "OPEN",
+    "split_contamination": "OPEN",
+    "teacher_target": "OPEN",
+    "use_rights": "OPEN"
+  },
+  "remaining": [
+    "actual retained-data release evidence and final mixture",
+    "actual 1.52B full constructor and checkpoint mapping",
+    "post-handoff one/two/eight GPU numerical-memory-restart canaries",
+    "actual actor/verifier difficulty and rollout cost pilot",
+    "C0/C1/C2 capability and regression evaluation"
+  ],
+  "rng_descriptor_format": {
+    "P201_actual_stage_attempt_fullnative": "OPEN",
+    "actual_global_rng_capture": false,
+    "address_space_limit_bytes": 134217728,
+    "decoder_sha256": "c071aa9b04dc2f4441bca68ab76e73384e17ef7e0364f9ceae9af0463cf034b1",
+    "fixed_purestdlib_tests_passed": 15,
+    "fixed_status_sha256": "c73848c24720f15550a77766dccc3e8aeb3c3cb38cdceb6a45477c0615ba3f4e",
+    "format_scope": "known synthetic descriptors only; not actual CPU/CUDA RNG engine restoration or checkpoint qualification",
+    "gpu_query_or_use": false,
+    "known_local_synthetic_fixture_count": 4,
+    "prior_torch_loader_prototype_cpu_test": "1 ERROR before storage callback at rejected GLOBAL",
+    "public_snapshot": {
+      "exact_decoder_bytes_unchanged": true,
+      "path": "ops/posttrain_snapshots/20261212_rng_descriptor_v68",
+      "raw_status_sha256": "dce3e64f2a8bd56f96e60cd3c6939e99ac5152af2d9e5ae3a1a933a2e09da715",
+      "sampled_parent_descendant_peak_rss_bytes": 40804352,
+      "tests_passed": 15
+    },
+    "purestdlib_baseline": {
+      "cause": "legitimate legacy magic exceeds generic 64-bit integer cap",
+      "errors": 3,
+      "ok": 9,
+      "run": 12
+    },
+    "runtime_writer_called": false,
+    "sampled_parent_descendant_peak_rss_bytes": 21737472,
+    "synthetic_fixture_bytes": 94277,
+    "synthetic_fixture_sha256": "add17b87abe049cce3ab3961eb5e5055987573803bd4752f58c9980ec7a8aec5"
+  },
+  "schema_version": "yuformer-posttrain-deep-diagnostics-v68",
+  "semantic_review": {
+    "accuracy_estimate": false,
+    "actual_packets_rendered": 76,
+    "automatic_data_modification": false,
+    "expert_gold": false,
+    "formal_release": false,
+    "peer_root_agreement_first_batch": "7/12",
+    "peer_root_agreement_second_batch": "2/2",
+    "population_representative": false,
+    "private_cases_identifiers_quotes_controls_statuses_exported": false,
+    "provisional_model_assisted_root_counts": {
+      "CORRECT": 8,
+      "INCORRECT": 3,
+      "UNVERIFIABLE": 3
+    },
+    "renderer_baseline": {
+      "cause": "canonical JSON object digest versus serialized file trailing LF",
+      "failed": 1,
+      "ok": 13,
+      "run": 14
+    },
+    "renderer_fixed_synthetic_passed": 14,
+    "review_contract_fixed_synthetic_passed": 14,
+    "review_contract_v2_baseline": {
+      "cause": "mutated complete messages accepted with stale hashes",
+      "failed": 1,
+      "ok": 7,
+      "run": 8
+    },
+    "review_contract_v3_baseline": {
+      "cause": "boolean review case-number aliases integer one",
+      "failed": 1,
+      "ok": 13,
+      "run": 14
+    },
+    "root_independently_reviewed_cases": 14
+  },
+  "status": "QUALIFIED_CPU_SCOPE_REVIEW_CALIBRATION_NOT_DATA_OR_GPU_RELEASE",
+  "tool_context": {
+    "actual_affected_source_fraction": "UNKNOWN",
+    "adapter_default_packer_baseline_failed": 1,
+    "current_helper_sha256": "0ab8f5b895811aa0da7692d67fdb111dd10bb5b990003946d296264ebdbf29fa",
+    "falsey_call_shape_baseline": {
+      "failed": 1,
+      "ok": 2,
+      "run": 3
+    },
+    "final_control_type_regressions_passed": 3,
+    "htmlsafe_definition_fidelity_passed": 2,
+    "idempotent_nonempty_definitions_bind_recipe": true,
+    "input_counts_recomputed_only_if_messages_changed": true,
+    "isolated_adapter_packer_generation_tests_passed": 19,
+    "metadata_chat_control_baseline_failed": 1,
+    "natural_v5_typed_tool_pool": 0,
+    "recipe_version": 4,
+    "returned_recipe_copy_fix_passed": 1,
+    "returned_recipe_mutation_baseline_failed": 1,
+    "shared_training_generation_context": true,
+    "supported_schema": "typed function declarations with primitive string/integer/number/boolean properties; required and no-extra-key checks; complex unsupported schemas rejected for review",
+    "system_definitions_supervised": false
+  }
+}

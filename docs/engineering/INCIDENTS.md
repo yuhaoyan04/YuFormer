@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 216 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 221 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -222,6 +222,11 @@
 | P214 | metadata_read_accounting | 外层源码pin快照重复读取实际selector元数据 | METADATA_SCOPE_BREACH_CONTAINED_NO_SOURCE_OR_QA_READS |
 | P215 | repository_maintenance_memory | 仓库审计全量捕获Git blob stdout导致128MiB下OOM | STREAMING_FIX_MAIN782_AND_ACTUAL128MIB_AUDIT_VERIFIED |
 | P216 | source_handoff_identity | 交付SHA后同目录继续修改导致中间测试源码无法复原 | FINAL_IMMUTABLE_SOURCE_REQUALIFIED_INTERIM_SOURCE_RETENTION_GAP_RECORDED |
+| P217 | source_read_scope | 源码读取预算必须计入重复读取和先决 stat | CONTAINED_SOURCE_ONLY_PROCESS_DEVIATIONS_NOT_RETROACTIVE_PASS |
+| P218 | semantic_file_binding | 逻辑JSON哈希不能替代实际带LF文件哈希 | FIXED_SYNTHETIC14_AND_ACTUAL76_RENDER |
+| P219 | semantic_review | 有引用和高置信度仍可能误判任务语义 | CALIBRATED_ACTUAL14_NOT_POPULATION_RELEASE |
+| P220 | sft_tool_conditioning | 工具调用进入loss而补充函数定义留在metadata | FIXED_MAIN832_CPU_NOT_ACTUAL_TOOL_RELEASE |
+| P221 | native_rng_diagnostics | 只测假Tensor不能证明实际RNG序列化可解析 | FORMAT15_SYNTHETIC_PASS_ACTUAL_STAGE_FULLNATIVE_OPEN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3286,3 +3291,63 @@ P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main�
 **复用规则：** 先冻结精确字节，再交付并执行；发布SHA后任何编辑必须新目录。稳定hash证明一次运行输入一致，不自动保存历史字节。
 
 P212补记：root签票时完整stat equality含atime，读文件本身更新atime后误拒绝。新目录改用dev/inode/size/mode/nlink/mtime/ctime；原失败只读95404B元数据，源payload0，后续单独新签票及抽取成功。
+
+## P217 源码读取预算必须计入重复读取和先决 stat
+
+**症状：** 旧16KiB许可对应23,151B源码；联合准备中累计逻辑读取259,294B超过原102,400B。后续另有fstat先于lstat的流程偏差。
+
+**根因：** wc是否读取完整正文没有syscall证据；sed无提前退出及重复hash/import却未逐项计账。
+
+**处置：** 原偏差保留；新任务前瞻签累计2MiB范围，root重新以先lstat、O_NOFOLLOW、稳定FD和明确次数处理。
+
+**验证与范围：** 这些步骤没有读取实际训练payload/旧私有QA；wc读量记UNKNOWN 0..23151，不补造精确轨迹或追溯授权。
+
+**复用规则：** 把视图、复制、hash、import所需读取分层记账；一次FD绑定不替代约定的先stat，最好使用统一有界reader。
+
+## P218 逻辑JSON哈希不能替代实际带LF文件哈希
+
+**症状：** renderer自测可过，联合extractor却因projection SHA不一致失败。
+
+**根因：** 一侧对canonical object算SHA，另一侧对canonical JSON加LF后的文件算SHA。
+
+**处置：** 明确object/file/packet/projection哈希域，先固定只读源码，再修复LF并重新联测。
+
+**验证与范围：** baseline14项13OK1FAIL；修复14PASS，随后76实际包机械渲染完成，非语义release。
+
+**复用规则：** 外部身份必须绑定准确序列化字节，不能依靠两端分别自洽的测试。
+
+## P219 有引用和高置信度仍可能误判任务语义
+
+**症状：** 首批12条初审和root仅7条标签一致；旧候选契约还接受消息变化后的旧哈希。
+
+**根因：** 未分清fiction、示例编辑、固定域与未声明边界；最终答案与reasoning被合成单一标签，旧schema丢字段。
+
+**处置：** 保留完整消息、五轴与task mode，引用中央复核，重算当前messages及外部包哈希，拒绝bool/int身份别名。
+
+**验证与范围：** 实际14条暂记8C3I3U，非gold/总体错误率；新版结构14PASS；数据没有被自动删除或放行。
+
+**复用规则：** quote PASS只证明字符串位置；先判任务与前提，不能以新增细节直接判幻觉，也不能用最终正确掩盖推理问题。
+
+## P220 工具调用进入loss而补充函数定义留在metadata
+
+**症状：** 真实adapter→默认packer合成反例缺函数定义；后续检出共享recipe字典、定义中的聊天token和falsey非列表调用。
+
+**根因：** 仅messages被编码，supplemental schemas未注入；可变绑定被共享，metadata绕过聊天边界及类型检查。
+
+**处置：** 默认packer和generation共用V4处理；system定义不计loss，canonical spec绑定、幂等与counts守卫、HTMLsafe转义、list/null检查及返回副本。
+
+**验证与范围：** 独立19+1+最终3项；Main832/32通过。真实影响比例UNKNOWN，复杂schema待审，自然V5 typed pool0；未改PT环境/模板。
+
+**复用规则：** 测试真实adapter到pack和生成共同路径；同时验证输入可见、loss mask、旧缓存身份、原记录不变与错误类型拒绝。
+
+## P221 只测假Tensor不能证明实际RNG序列化可解析
+
+**症状：** 初版真实tiny tensor在GLOBAL前拒绝；后续纯stdlib格式候选12项出现3个Torch正例错误。
+
+**根因：** Tensor/Storage回调职责与NumPy BUILD未覆盖；通用64bit cap又拒绝legacy文件合法magic。
+
+**处置：** 用独立本地合成writer格式，受限wrapper输出descriptor；仅首header精确magic例外，保留尺寸/分配前边界和128MiB限制。
+
+**验证与范围：** 4格式正例、8原负例与3独立负例共15PASS，峰值21737472B；无真实RNG/checkpoint/GPU读取，非engine恢复资格。
+
+**复用规则：** 依序区分source推断、已知格式正例、真实状态和恢复；不能把post-allocation检查称作分配防御或以放宽白名单换PASS。

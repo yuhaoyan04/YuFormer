@@ -12,6 +12,7 @@ import torch
 
 from .packing import chat_contract_sha256, encode_chat, validate_tokenizer_contract
 from .release_gate import BlockerRegistry
+from .tool_context import prepare_record
 
 
 # The curated-record schemas distinguish these four training uses from RL and
@@ -77,6 +78,7 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
             raise ValueError('input identity must bind the exact blocker registry SHA-256')
     elif isinstance(input_identity, dict) and input_identity.get('release_blocker_registry_sha256'):
         raise ValueError('input identity claims a blocker registry that was not consumed')
+    manifest_identity=input_identity
     out=Path(out)
     if out.exists():raise ValueError('immutable packed output already exists')
     special=validate_tokenizer_contract(tokenizer);eos=special['<|endoftext|>']
@@ -131,6 +133,7 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         tokens=[];targets=[];boundaries=[0];sample_ids=[]
     try:
         for record in record_iterator:
+            record,manifest_identity=prepare_record(record,manifest_identity)
             if blockers is not None:
                 blockers.check_record(record)
             try:ids.execute('INSERT INTO ids VALUES(?)',(record['sample_id'],))
@@ -186,7 +189,7 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
             'source_serialized_tokens':dict(source_tokens),'source_assistant_targets':dict(source_targets),
             'source_mix_window_assistant_targets':window_size,'source_mix_windows':window_index,
             'tokenizer_sha256':tokenizer_sha256,'chat_contract_sha256':chat_contract_sha256(),
-            'input_identity':input_identity,'padding_id':eos,'shift':'reader_once_S_plus_1',
+            'input_identity':manifest_identity,'padding_id':eos,'shift':'reader_once_S_plus_1',
             'source_asset_sha256s':sorted(source_asset_sha256s),'source_asset_sha256s_complete':source_asset_sha256s_complete,
             'training_uses':sorted(training_uses),
             'release_blocker_registry':None if blockers is None else blockers.manifest_binding(),

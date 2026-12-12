@@ -1,10 +1,10 @@
 最新完整PT：[2026-12-12 12:46 UTC](pretrain_halfday_status_20261212T1246.json)，93.9867%，九域宏CE 2.157429695；[完整曲线CSV](pretrain_validation.csv)至216000步。
 
-当前后训练：[V67 Main782/32](posttrain_cpu_qualification_20261212_v67.json)与[独立诊断](posttrain_deep_diagnostics_20261212_v67.json)，294仓库源码pins稳定。CPU方法级和合成边界资格，不是完整Trainer、生产GPU或数据质量release。
+当前后训练：[V68 Main832/32](posttrain_cpu_qualification_20261212_v68.json)与[诊断](posttrain_deep_diagnostics_20261212_v68.json)，304仓库源码pins稳定；工具上下文、14条实际审阅校准与独立15项合成RNG格式检查分别注明范围，非GPU或数据release。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 
-当前后训练：[V65隔离工具及私有抽检汇总](posttrain_review_tools_qualification_20261212_v65.json)，28/14/11独立fixtures；运行时代码仍[V64 Main755/29](posttrain_cpu_qualification_20261210_v64.json)。三候选均review，质量和GPU未放行；长阶段观察器适配OPEN。
+历史V65：[隔离工具及私有抽检汇总](posttrain_review_tools_qualification_20261212_v65.json)，28/14/11独立fixtures；运行时代码仍[V64 Main755/29](posttrain_cpu_qualification_20261210_v64.json)。三候选均review，质量和GPU未放行；长阶段观察器适配OPEN。
 
 历史资格：[V63](posttrain_cpu_qualification_20261210_v63.json)、[V60独立controls](posttrain_controls_root_verification_20261210_v60.json)、[V59抽样](posttrain_pilot147_20261210_v59.json)、[V56数组核算](posttrain_pack_accounting_20261210_v56.json)。较早版本的“当前”均指当时时点，不代表最新资格。
 

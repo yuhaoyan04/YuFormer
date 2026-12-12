@@ -4430,6 +4430,81 @@
       "symptom": "root按首次runner/test SHA实际执行13项合成测试，before/after pins稳定；交付agent随后将同目录改为另一版本，原runner/test精确字节未冻结。",
       "title": "交付SHA后同目录继续修改导致中间测试源码无法复原",
       "validation": "最终runner SHA5f5881f46ef2cf4064c670d39f03ef5fe14c2f3ba0ac6c74dbc61afe775ccc2d，新13项PASS；真实76抽取仅使用此版本。没有使用中间runner读取真实数据，没有补造旧字节或资格。"
+    },
+    {
+      "action": "原偏差保留；新任务前瞻签累计2MiB范围，root重新以先lstat、O_NOFOLLOW、稳定FD和明确次数处理。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v68.json"
+      ],
+      "id": "P217",
+      "reusable_rule": "把视图、复制、hash、import所需读取分层记账；一次FD绑定不替代约定的先stat，最好使用统一有界reader。",
+      "root_cause": "wc是否读取完整正文没有syscall证据；sed无提前退出及重复hash/import却未逐项计账。",
+      "stage": "source_read_scope",
+      "status": "CONTAINED_SOURCE_ONLY_PROCESS_DEVIATIONS_NOT_RETROACTIVE_PASS",
+      "symptom": "旧16KiB许可对应23,151B源码；联合准备中累计逻辑读取259,294B超过原102,400B。后续另有fstat先于lstat的流程偏差。",
+      "title": "源码读取预算必须计入重复读取和先决 stat",
+      "validation": "这些步骤没有读取实际训练payload/旧私有QA；wc读量记UNKNOWN 0..23151，不补造精确轨迹或追溯授权。"
+    },
+    {
+      "action": "明确object/file/packet/projection哈希域，先固定只读源码，再修复LF并重新联测。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v68.json"
+      ],
+      "id": "P218",
+      "reusable_rule": "外部身份必须绑定准确序列化字节，不能依靠两端分别自洽的测试。",
+      "root_cause": "一侧对canonical object算SHA，另一侧对canonical JSON加LF后的文件算SHA。",
+      "stage": "semantic_file_binding",
+      "status": "FIXED_SYNTHETIC14_AND_ACTUAL76_RENDER",
+      "symptom": "renderer自测可过，联合extractor却因projection SHA不一致失败。",
+      "title": "逻辑JSON哈希不能替代实际带LF文件哈希",
+      "validation": "baseline14项13OK1FAIL；修复14PASS，随后76实际包机械渲染完成，非语义release。"
+    },
+    {
+      "action": "保留完整消息、五轴与task mode，引用中央复核，重算当前messages及外部包哈希，拒绝bool/int身份别名。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v68.json"
+      ],
+      "id": "P219",
+      "reusable_rule": "quote PASS只证明字符串位置；先判任务与前提，不能以新增细节直接判幻觉，也不能用最终正确掩盖推理问题。",
+      "root_cause": "未分清fiction、示例编辑、固定域与未声明边界；最终答案与reasoning被合成单一标签，旧schema丢字段。",
+      "stage": "semantic_review",
+      "status": "CALIBRATED_ACTUAL14_NOT_POPULATION_RELEASE",
+      "symptom": "首批12条初审和root仅7条标签一致；旧候选契约还接受消息变化后的旧哈希。",
+      "title": "有引用和高置信度仍可能误判任务语义",
+      "validation": "实际14条暂记8C3I3U，非gold/总体错误率；新版结构14PASS；数据没有被自动删除或放行。"
+    },
+    {
+      "action": "默认packer和generation共用V4处理；system定义不计loss，canonical spec绑定、幂等与counts守卫、HTMLsafe转义、list/null检查及返回副本。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v68.json"
+      ],
+      "id": "P220",
+      "reusable_rule": "测试真实adapter到pack和生成共同路径；同时验证输入可见、loss mask、旧缓存身份、原记录不变与错误类型拒绝。",
+      "root_cause": "仅messages被编码，supplemental schemas未注入；可变绑定被共享，metadata绕过聊天边界及类型检查。",
+      "stage": "sft_tool_conditioning",
+      "status": "FIXED_MAIN832_CPU_NOT_ACTUAL_TOOL_RELEASE",
+      "symptom": "真实adapter→默认packer合成反例缺函数定义；后续检出共享recipe字典、定义中的聊天token和falsey非列表调用。",
+      "title": "工具调用进入loss而补充函数定义留在metadata",
+      "validation": "独立19+1+最终3项；Main832/32通过。真实影响比例UNKNOWN，复杂schema待审，自然V5 typed pool0；未改PT环境/模板。"
+    },
+    {
+      "action": "用独立本地合成writer格式，受限wrapper输出descriptor；仅首header精确magic例外，保留尺寸/分配前边界和128MiB限制。",
+      "evidence": [
+        "report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v68.json"
+      ],
+      "id": "P221",
+      "reusable_rule": "依序区分source推断、已知格式正例、真实状态和恢复；不能把post-allocation检查称作分配防御或以放宽白名单换PASS。",
+      "root_cause": "Tensor/Storage回调职责与NumPy BUILD未覆盖；通用64bit cap又拒绝legacy文件合法magic。",
+      "stage": "native_rng_diagnostics",
+      "status": "FORMAT15_SYNTHETIC_PASS_ACTUAL_STAGE_FULLNATIVE_OPEN",
+      "symptom": "初版真实tiny tensor在GLOBAL前拒绝；后续纯stdlib格式候选12项出现3个Torch正例错误。",
+      "title": "只测假Tensor不能证明实际RNG序列化可解析",
+      "validation": "4格式正例、8原负例与3独立负例共15PASS，峰值21737472B；无真实RNG/checkpoint/GPU读取，非engine恢复资格。"
     }
   ],
   "schema_version": 1

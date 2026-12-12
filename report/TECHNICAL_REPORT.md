@@ -1,8 +1,8 @@
 # YuFormer 阶段性技术报告
 
-当前后训练代码资格见[V67](POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)：Main完整CPU782项/32子检查、294仓库源码pins通过；修复RL rank-local失败传播、SFT全padding rank的NaN指标，并打通独立SFT后端准备和启动器源码选择。真实完整Trainer构造仍阻塞于CPU隔离环境的CUDA选择，1.52B/GPU、数据质量与正式SFT/RL未放行。长阶段诊断见[V66](LONG_CONTEXT_CPU_READINESS_20261212_v66.md)，完整collector仍OPEN；[V65](POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)/[V64](POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)保留各自历史范围。
+当前后训练见[V68](POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)：Main完整CPU832项/32子检查、304仓库源码pins通过；修复默认工具定义conditioning及缓存/特殊token/类型边界，补全消息盲审与哈希复核。[V67](POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)保留RL分布式错误传播、SFT后端和历史资格。完整Trainer、1.52B/GPU、数据release与能力仍OPEN。
 
-数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
+数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万候选的机械审核及旧API19条mask保留历史范围。新76条源绑定包已渲染，14条完整消息已由审阅者/root复核，用于误报和多轴规则校准；选样非总体代表、root非gold。使用条件、teacher、去污染、正式混合及全部六类release仍OPEN，正式SFT/RL未开始。
 
 最新PT完整复核为 **2026-12-12 12:46 UTC**：216520 updates、908.150702080B labels（93.9867%），4K decay；九域宏CE 2.157429695，九域较212000步均改善；train loss 2.05058、grad 0.1743，每卡 48354 tokens/s，八卡 98–100%、ECC0、无监督告警。866份原生控制回执、21654个实际LR标量复核通过，非新全张量finite扫描。预计包含尚未启动16K/64K余2.74天、总29.84天，预计2026-12-15T06:31:06.940629+00:00；预测非保证。固定heldout64样本/域点估计，无逐文档CI，最终下游能力待验。见[本次报告](PRETRAIN_HALF_DAY_REVIEW_20261212T1246.md)/[指标](metrics/pretrain_halfday_status_20261212T1246.json)。下文192k表保留历史范围。
 
