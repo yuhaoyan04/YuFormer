@@ -1,6 +1,6 @@
 # YuFormer 阶段性技术报告
 
-当前后训练见[V68](POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)：Main完整CPU832项/32子检查、304仓库源码pins通过；修复默认工具定义conditioning及缓存/特殊token/类型边界，补全消息盲审与哈希复核。[V67](POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)保留RL分布式错误传播、SFT后端和历史资格。完整Trainer、1.52B/GPU、数据release与能力仍OPEN。
+当前后训练见[V69](POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)：Main完整CPU839项/32子检查、306仓库源码pins通过；新增批量EOS/重试与独立有限差分目标梯度核验。合成DCP metadata→控制→RNG descriptor30项单独资格，无实际checkpoint/RNG或GPU读取。[V68](POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)保留工具上下文修复与14条私有审阅校准。完整Trainer、1.52B/GPU、六类数据release与能力仍OPEN。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万候选的机械审核及旧API19条mask保留历史范围。新76条源绑定包已渲染，14条完整消息已由审阅者/root复核，用于误报和多轴规则校准；选样非总体代表、root非gold。使用条件、teacher、去污染、正式混合及全部六类release仍OPEN，正式SFT/RL未开始。
 

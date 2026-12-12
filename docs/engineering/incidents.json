@@ -4505,6 +4505,36 @@
       "symptom": "初版真实tiny tensor在GLOBAL前拒绝；后续纯stdlib格式候选12项出现3个Torch正例错误。",
       "title": "只测假Tensor不能证明实际RNG序列化可解析",
       "validation": "4格式正例、8原负例与3独立负例共15PASS，峰值21737472B；无真实RNG/checkpoint/GPU读取，非engine恢复资格。"
+    },
+    {
+      "action": "局部支持stateless metadata，八卡标签作为普通metadata，绑定tensor controls的shape/dtype/chunk/FQN；纯stdlib解析，不碰活跃训练。",
+      "evidence": [
+        "report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v69.json"
+      ],
+      "id": "P222",
+      "reusable_rule": "使用真实writer合成正例并明确控制与完整native范围；offset/numel与backingstorage不能混淆。",
+      "root_cause": "将每个NEWOBJ都假定必须BUILD，storage location只枚举cuda0..3；原控制reader又假定全为BytesStorageMetadata。",
+      "stage": "native_control_diagnostics",
+      "status": "SYNTHETIC30_PASS_ACTUAL_NATIVE_OPEN",
+      "symptom": "真实CPU DCP合成metadata的BytesStorageMetadata无BUILD报错；cuda4..7标签四个负例均拒绝。",
+      "title": "诊断器将无状态metadata及四卡标签假设用于八卡格式",
+      "validation": "root30合成测试通过，128MiB限额、峰值41963520B；无实际checkpoint/RNG读取或GPU调用，非fullfinite/engine恢复。"
+    },
+    {
+      "action": "分别修正合法vocab64、pickle编码/负例及已知bytes到SHA的显式表示规范化，不放宽decoder安全规则。",
+      "evidence": [
+        "report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md",
+        "report/metrics/posttrain_deep_diagnostics_20261212_v69.json"
+      ],
+      "id": "P223",
+      "reusable_rule": "先让反例满足无关先决条件；区分输入构造、oracle与被测代码缺陷，失败不可笼统当作生产bug。",
+      "root_cause": "夹具违反既有schema/序列化规则，oracle字段及表示约定未对齐。",
+      "stage": "test_fixture_calibration",
+      "status": "FIXTURES_CORRECTED_FAILURES_RETAINED",
+      "symptom": "vocab32在模型构造前四项失败；手写pickle缺GLOBAL/SETITEM等导致6FAIL8ERROR；base64/hash表示不同导致联合检查失败。",
+      "title": "手写pickle与不一致oracle表示把夹具错误误指为算法失败",
+      "validation": "批量4PASS，独立数值3PASS，root格式30PASS，Main839/32；portable快照两次准入拒绝无child，余量恢复第三attempt30PASS，单独记录。"
     }
   ],
   "schema_version": 1

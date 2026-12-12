@@ -265,3 +265,10 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 审阅完整messages和reasoning/tool/unknown字段，明确task mode与域前提，分别记录最终结论、推理、指令、边界与事实依据。引用存在与高置信度都不能替代语义复核；有未知即保留不确定性，且不要把小型偏样本一致率称作总体质量。外部file/projection/messages身份每次对当前字节重算，防旧hash和bool/int别名。
 
 RNG解析以真实writer格式的已知合成正例校准，再谈实际checkpoint与engine恢复。限制GLOBAL到有界wrapper，尺寸在分配前检查；合法header常数只作精确、局部例外。所有层次读取均计次数与字节，先lstat再FD绑定，源码偏差不能补发追溯PASS。见[V68](../../report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)、P217–P221。
+
+
+## 独立数值 oracle 与真实序列化格式（V69）
+
+已有K批量decode要用完整前缀对照token/logprob、混合EOS和版本失效；速度只能由实际GPUprofile声明。目标函数使用独立标量有限差分核对clipping两侧、KL与不等长归一化，检查未评分NaN不会污染梯度、行为策略/参考/advantage不会反传。
+
+诊断器也要对真实writer产生的已知合成格式测试：stateless dataclass可能没有BUILD，控制项可能是TensorStorageMetadata，八卡location标签不可只支持四卡。先校验dtype/shape/chunk/FQN，再解析控制记录；raw backing storage必须按view窗口消费。测试夹具编码和oracle表示问题要与产品代码缺陷分开记录；保持旧失败，不能通过放宽安全边界换PASS。执行准入拒绝不是测试失败，也不能被同源其他路径的资格覆盖。见[V69](../../report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)、P222–P223。

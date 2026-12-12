@@ -1,6 +1,6 @@
 # YuFormer
 
-最新后训练：[V68数据、工具上下文与严格回归](report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)，Main完整CPU832项/32子检查通过；14条实际完整消息复核用于校准，六类数据release、完整Trainer、1.52B/GPU与能力门禁仍开放。
+最新后训练：[V69数值回归与断点格式诊断](report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)，Main完整CPU839项/32子检查通过；新增批量采样和独立有限差分回归，合成断点格式30项另列范围。数据release、完整Trainer、1.52B/GPU与能力门禁仍开放。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 221 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 223 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -227,6 +227,8 @@
 | P219 | semantic_review | 有引用和高置信度仍可能误判任务语义 | CALIBRATED_ACTUAL14_NOT_POPULATION_RELEASE |
 | P220 | sft_tool_conditioning | 工具调用进入loss而补充函数定义留在metadata | FIXED_MAIN832_CPU_NOT_ACTUAL_TOOL_RELEASE |
 | P221 | native_rng_diagnostics | 只测假Tensor不能证明实际RNG序列化可解析 | FORMAT15_SYNTHETIC_PASS_ACTUAL_STAGE_FULLNATIVE_OPEN |
+| P222 | native_control_diagnostics | 无状态metadata与八卡location格式假设 | SYNTHETIC30_PASS_ACTUAL_NATIVE_OPEN |
+| P223 | test_fixture_calibration | 手写pickle和oracle表示导致夹具误报 | FIXTURES_CORRECTED_FAILURES_RETAINED |
 
 ## P001 校准样本与筛选哈希相关
 
