@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 197 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 202 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -3016,3 +3016,68 @@ P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main�
 ## 2026-12-12 00:46 UTC 半日跟进：P018 / P019
 
 212520 updates、891.373486080B labels（92.2504%），4K decay；九域宏CE 2.162971735，九域较208000步均改善；train loss 2.0342、grad 0.1778，每卡 48519 tokens/s，八卡 98–100%、ECC0、无监督告警。850份原生控制回执、21254个实际LR标量复核通过，非新全张量finite扫描。预计包含尚未启动16K/64K余3.29天、总29.89天，预计2026-12-15T07:49:16.083696+00:00；预测非保证。固定heldout64样本/域点估计，无逐文档CI，最终下游能力待验。域PPL几何均值8.69694，非corpus PPL；历史单域回退原因仍UNKNOWN，旧failcnt4未增。[实际报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261212T0046.md)。
+
+
+## 2026-12-12：审核工具与长阶段观察器边界
+
+### P198 临时查看通道不完整及物理文件名误当逻辑身份
+
+症状：NameError、stdin EOF、工具截断和磁盘/逻辑名不一致阻断候选审核；过宽的正确/错误标签被撤回。
+
+根因/范围：多套临时查看流程和完整性假设；V3把物理basename与canonical filename强制相等，早期root失败触发点UNKNOWN。
+
+处置：统一摘要固定的分片显示与外部digest重建；V4分离物理路径和逻辑字段；双向quote绑定，候选保持review。
+
+验证：28/14/11隔离fixtures分别通过；实际三个候选完成显示/绑定，但语义真值和producer归因未放行。 状态：`FIXED_MECHANICAL_PIPELINE_NOT_QUALITY_RELEASE`。
+
+复用规则：完整显示、身份绑定和语义正确性分开验收，source-fidelity应有输入/输出证据。
+
+### P199 总wire上限晚于输出积累，资源拒绝迟到
+
+症状：V1通过10个原fixtures，但独立审查发现输出可先积累超过8MiB再拒绝。
+
+根因/范围：总wire预算只在循环结束计算；V2新增测试spy也误计了无packet_sha256的hash-body。
+
+处置：V3逐包编码后、append前累计拒绝；spy仅计具有非零字符串packet_sha256的最终包。
+
+验证：V2夹具静态问题未运行；V3fresh11fixtures通过，阈值跨第二包时停止序列化。 状态：`FIXED_11_SYNTHETIC_AND_ACTUAL_BOUNDED_VIEW`。
+
+复用规则：资源预算应在分配/积累前约束；回归同时验证停止后不再继续生成。
+
+### P200 durable发布后外围资源断言失败不能重写成整体成功
+
+症状：controller0并发布2候选durable bundle，外围ru_maxrss断言失败，outer1。
+
+根因/范围：未隔离阶段/进程树的最大RSS口径；旧峰值具体阶段UNKNOWN，无baseline不能认定为继承或误报。
+
+处置：保留旧失败与bundle；新票据/新输出显式复核，使用已有owned进程树采样和原AS/内存门槛。
+
+验证：新执行器14合成测试；实际2+1绑定outer/child均0，无子进程；采样RSS不是连续峰值。 状态：`FIXED_NEW_OWNED_QUALIFICATION_OLD_CAUSE_UNKNOWN`。
+
+复用规则：发布状态、功能返回值和外围资格分别记录；可见输出后不要盲目重试或回写旧PASS。
+
+### P201 4K半日观察器不能验收16K/64K
+
+症状：旧reviewer固定4096状态、验证路径和4K顶层LR，阶段切换将要求人工分析。
+
+根因/范围：该工具的设计范围仅4K；加载long状态不等于实际校验各阶段。
+
+处置：冻结训练代码；准备阶段身份/receipt/LR观察器，保留操作检查与四组能力门禁分离。
+
+验证：仅源码审查；尚无本轮16K/64K运行资格，不把4K PASS迁移。 状态：`OPEN_STAGE_AWARE_OBSERVER_REQUIRED`。
+
+复用规则：观察器也有阶段与数据合同；拒绝旧证据比跨阶段继承PASS可靠。
+
+### P202 source-only搜索意外纳入运行证据与广泛build路径
+
+症状：rg误含data/health，860行输出截断；又广搜build Python，实际读取文件与字节UNKNOWN。
+
+根因/范围：未把检索范围限制到显式源文件清单。
+
+处置：立即停止任务，拒绝从污染上下文继续生成合同；不公开原始输出/lease；后续按已固定源清单读取。
+
+验证：无新合同文件写入，无运行资格；早先冻结source review独立保留，不重复搜索取证。 状态：`CONTAINED_NO_RUNTIME_QUALIFICATION`。
+
+复用规则：源代码、动态运行数据和私有样本检索必须有不同显式allowlist；未知I/O计数不能写0。
+
+详细证据见[V65](../../report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)。私有样本、标签、locators和控制密钥未发布。

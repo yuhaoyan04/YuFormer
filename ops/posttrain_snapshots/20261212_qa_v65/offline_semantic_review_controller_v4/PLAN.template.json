@@ -1,0 +1,78 @@
+{
+  "schema": "offline_semantic_review_controller_plan_v1",
+  "status": "SOURCE_ONLY_CANDIDATE_NOT_EXECUTED",
+  "execution_authorized": false,
+  "purpose": "Bind reviewer-proposed candidate labels and exact message quotes to immutable canonical projections, then call the existing in-memory structural contract.",
+  "inputs": {
+    "root_ticket": "created and SHA-pinned by the root for a future run; no ticket or projection path is embedded here",
+    "review_proposals": "write-once private JSON pinned by the root ticket",
+    "canonical_projections": "paths, sizes, SHA-256 values, full identities, scopes, and explicit stratum provenance are supplied by the root ticket"
+  },
+  "limits": {
+    "ticket_bytes_max": 262144,
+    "proposal_bytes_max": 1048576,
+    "projection_file_bytes_max": 2097152,
+    "projection_total_bytes_max": 4194304,
+    "projection_count_max": 64,
+    "quote_codepoints_max": 16384,
+    "address_space_bytes": 134217728,
+    "nice": 15,
+    "gpu_allowed": false,
+    "raw_headroom_floor_bytes": 18253611008,
+    "effective_headroom_floor_bytes": 34359738368,
+    "headroom_enforcement": "external original guard must be measured immediately before execution; this candidate enforces AS, nice, and CUDA visibility itself"
+  },
+  "stratum_binding": {
+    "required": true,
+    "accepted_modes": ["producer_field", "root_approved_derivation"],
+    "default_or_split_inference": false,
+    "ticket_must_be_bound_by_external_expected_sha256": true
+  },
+  "evidence_binding": {
+    "quote_matching": "exact Unicode string, unique occurrence in the declared message index and role",
+    "not_found_or_ambiguous": "REVIEW_REQUIRED; no offset guessing, normalization, or first-occurrence selection",
+    "control_words": "ordinary content; there is no stdin continuation protocol"
+  },
+  "projection_digest_binding": {
+    "expected_file_sha256": "hash of the exact raw projection file bytes",
+    "expected_projection_sha256": "qualified canonical object digest after strict JSON parse",
+    "equality_required": false,
+    "noncanonical_json_serialization": "accepted when raw file digest and canonical object digest each match their separately pinned value"
+  },
+  "projection_path_and_filename_binding": {
+    "filename": "logical filename in canonical projection and proposal; unique within ticket",
+    "path": "separately pinned physical snapshot path, byte count, and raw file SHA",
+    "physical_basename_must_equal_logical_filename": false,
+    "required": "path is inside projection_root, ancestor symlinks are rejected, and parsed projection filename equals ticket logical filename"
+  },
+  "publication": {
+    "final_bundle_write_once": true,
+    "all_review_and_contract_checks_before_staging": true,
+    "publish_method": "same-parent staging directory, fsync files and directory, persistent cooperative flock, destination absence recheck, rename, parent fsync",
+    "failure_capsule": "separate caller-pinned private path; code/type/phase/counters only; never quote or sample content",
+    "post_rename_parent_fsync_failure": "preserve final path and report PUBLISHED_DURABILITY_UNKNOWN; never report FAILED_NO_BUNDLE or automatically retry",
+    "publication_states": ["NOT_PUBLISHED", "PUBLISHED_DURABILITY_UNKNOWN", "PUBLISHED_DURABLE"],
+    "root_adjudication": "NOT_ISSUED",
+    "formal_release": false
+  },
+  "qualified_contract": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/semantic_review_contract.py",
+    "sha256": "e5edea1f0a51ed06dddb35953fa3d804e124656a0f3cacc6262fbfeebd065006"
+  },
+  "synthetic_tests": {
+    "path": "test_controller.py",
+    "case_count": 28,
+    "v4_added_cases": [
+      "physical snapshot basename differs from logical filename through CLI publication",
+      "wrong logical filename still fails parsed-object binding",
+      "outside-root physical path fails even when basename matches",
+      "duplicate logical filename fails for distinct physical paths"
+    ],
+    "status": "NOT_RUN_BY_PREPARING_AGENT"
+  },
+  "sample_source_reads": 0,
+  "private_projection_reads": 0,
+  "network": false,
+  "model_or_gpu": false,
+  "main_repository_changes": false
+}

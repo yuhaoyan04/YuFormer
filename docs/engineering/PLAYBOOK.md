@@ -218,3 +218,15 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 ## V54：大文件审核的IO合同
 
 O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节一次read。把大synthetic输入与底层read计数纳入合同，批量缓冲同时保存SHA/偏移/行数。长任务先有metadata preflight和进度回执，发现不可扩展行为应停止自有任务，保留失败证据后新票重跑。partial索引不是checkpoint。数组核验、语义、mask、来源用途分别给证据，不能用空queue替代。见[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+
+
+## 审核输入、显示与发布的边界（V65）
+
+- 显示完整性、身份/quote绑定、语义真值和训练release分别验收；截断或stdin EOF不提供标签。
+- 使用外部固定projection digest和完整分片重建；物理路径与逻辑filename分别绑定。
+- 同时引用source与assistant以支持保真比较；名字缺失须考虑别名，子串命中不等于实体覆盖。
+- 在积累每个输出前检查总wire预算，测试拒绝后不会继续生成；原测试PASS不能覆盖未测资源边界。
+- 记录durable发布与外围资格的不同结果；进程生命周期maxRSS不代表当前阶段/整棵树，不能回写旧PASS。
+- 只在显式源文件清单搜索；4K观察器不能替代16K/64K身份、LR/游标和能力门禁。
+
+见[V65与剩余门禁](../../report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)、P198–P202。

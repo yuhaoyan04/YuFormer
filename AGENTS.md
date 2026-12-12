@@ -1,50 +1,18 @@
-# 最新PT半日交接（2026-12-12 00:46 UTC）
+# 当前交接：V65审核工具 / V64运行时代码（2026-12-12）
 
-212520 updates、891.373486080B labels（92.2504%），4K decay；九域宏CE 2.162971735，九域较208000步均改善；train loss 2.0342、grad 0.1778，每卡 48519 tokens/s，八卡 98–100%、ECC0、无监督告警。850份原生控制回执、21254个实际LR标量复核通过，非新全张量finite扫描。预计包含尚未启动16K/64K余3.29天、总29.89天，预计2026-12-15T07:49:16.083696+00:00；预测非保证。固定heldout64样本/域点估计，无逐文档CI，最终下游能力待验。实际review SHA a3f5c00b33077311ed9f79631189d2ae7da65bf55851c27fecb63f31e1416bbd。
+当前事实见[技术报告](report/TECHNICAL_REPORT.md)、[V65](report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)与ignored canonical publication receipt。Core仍V64 fresh755/29 CPU、282仓库sourcepins/fullstatusc66889d28db621a87733ba1fc4597dfbbba13d200c647c7f8aa3458740a6e721；本轮无新组合Mainfullsuite。ops/20261212_qa_v65是隔离工具精确源码快照，28controller/14runner/11packetizer fixtures分别通过，不是Core/GPU/能力资格。历史V1packet10PASS后发现latecap；V2spy静态问题NOTRUN；V3fresh11。
 
-下一完整review 2026-12-12T12:46:12.619001+00:00；queue session4729，`/opt/yuformer-build/queue_halfday_actual_review_20261212T1246.py` SHA48afa35381480edfc6fa8eb6da5e61aa4341a23e3b80ca02af7352954ddc2ea4，此前不poll。原97715终态0。PT114closure/8H800冻结，MainV64/755_29CPU资格。历史交接如下，不能作为当前PT数据。
+最新完整PT：Dec12T00:46UTC，212520updates/891373486080labels92.250394%，4Kdecay，九域宏CE2.162971735较208k九域改善；850control/21254LR，GPUs98–100%/ECC0/无告警。余3.293864天/总29.892319天/Dec15T07:49UTC预测含未启动16K/64K，非保证/最终能力。下一review Dec12T12:46:12.619001UTC，queue4729，`/opt/yuformer-build/queue_halfday_actual_review_20261212T1246.py` SHA48afa35381480edfc6fa8eb6da5e61aa4341a23e3b80ca02af7352954ddc2ea4；此前不poll。旧97715终态0。八H800/114PTclosure/driver/env/data/lease冻结，不跑后训练GPU、不混装环境。
 
-# 最新PT半日交接（2026-12-11 12:46UTC）
+P201 OPEN：旧半日reviewer ff104f2c只适用4K，不能验收16K/64K；切换需阶段身份/receipt/LR观察器和实际四组能力门禁，RoPE Float64静态分析不是实际GPU/position证据。source-only后续合同任务因P202越界搜索已停止，无新合同写入；root应从显式源码清单独立恢复，禁止继承污染上下文为新资格。不要重用luna_sft_framework；luna_bounded_reader在宽范围发现任务出现一次scope breach，当前已停止，后续不能再给广域检索任务。
 
-实际review9570dc656e02de4329fa9d64e3e7c480a9fe3b512d0994f16fa1159e97137e6a通过：208500updates/874512384000labels 90.505398%，4K decay；九域宏CE208k2.170858860较204k九域均改善，运行无告警，834控制/20854LR。预计PT+16K+64K余3.851041天/总29.949381天/Dec15T09:11UTC，非保证/最终能力。下文00:46及12-10数据为历史。
+SFT候选1608542，assistant targets2198454191，283664packs；V54/V56来源/roster及数组机械审核保留原API/输入身份。19真实train masks匹配82755targets（8K12+32K7），不是完整语义/当前strictJSON全池资格。RL候选17571/132/208，actor难度校准/正式verifier仍OPEN。三条既有32K私有候选已完整显示并绑定，全部review、root adjudication NOT_ISSUED/formalfalse；source-producer归因未证明，不能当全池错误率。旧10条二审只机械绑定，语义仍未放行。
 
-下一完整review Dec12T00:46:12.619001UTC；queue session97715，`/opt/yuformer-build/queue_halfday_actual_review_20261212T0046.py` SHA172ada0333ec662e16543cdf652f5c69f60c3b20850fe895b8876ad3dad10cfc，此前不poll。原73810已终态0不得重用。PT114closure/8H800仍冻结。Main代码仍V64/755_29CPU资格，不因纯报告刷新重跑，GPU/真实大模型/能力待验。
+私有QA V6/V7/V8/V9原始projection确切读取787214B；更早V4/V5实际UNKNOWN<=278584，先前48538精确计数和摘要因果归因撤回，旧sidecar实际上均匹配raw/canonical。derivedviews实际120868B；最终sourcecontroller旧allocation已用尽。禁止在现有票据下继续读任何原projection/packet；需要新root exact读取票据。所有私有projection、proposal、review、locators、身份/摘要与日志均不得Git/CAS。仅允许公开aggregate和代码/合成control。V6实际durable2bundle/controller0但outer1的历史失败保留；V7/V9在新票据/输出下owned runner复核通过，不回写旧PASS，旧maxRSS具体阶段UNKNOWN。
 
-# 最新PT半日交接（2026-12-11 00:46UTC）
+xLAM60000旧V47 review/V50恢复已存在；先查`data/health/posttrain-xlam-asset-inventory-20261210.json`与带日期回执，禁止重复下载/转全池。新mapper只是source候选，不继承旧PASS。旧family408838144B与ID68431872B索引禁止无新ticket重读/hash；不扫冷DB/数组。训练use/teacher、语义、去污染、正式混合、fullconstructor/providerseed、真实1.52B dtype/DCP/GPU/HBM、异步rollout/能力均OPEN。GPU4actor+4rollout/strictK1仅提案，严禁silentdtypecast绕ACK。
 
-实际review866e3508d8dd11aa3db441af388a913153879f1f902657a26014916bf6414e2c通过：204500updates/857735168000labels88.769083%，4K decay；九域宏CE204k2.180730104较200k九域均改善，运行无告警，818控制/20452LR。预计PT+16K+64K余4.409659天/总30.007855天/Dec15T10:35UTC，非保证/最终能力。下文12-10数据为历史。
-
-下一完整review Dec11T12:46:12.619001UTC；queue session73810，`/opt/yuformer-build/queue_halfday_actual_review_20261211T1246.py` SHA4e43b39f8cebaae7e52f11abb1e3a3388f8191ee10925196cb8c282fd6bd4b1b，此前不poll。原52071已终态0不得重用。PT114closure/8H800仍冻结。Main运行时代码仍V64/755_29，不因纯报告刷新重跑。offlineQA V3另24syntheticPASS未Main/未真实QA，私有3行0标签；dtype审计指出转换改变v4权重身份，实际1.52B DCPdtype UNKNOWN，不能绕ACK。
-
-# 当前增量（V64）
-
-Main源码精确4文件应用后fresh755/29CPU通过，282repo pins；remote身份以ignored canonical publication receipt为准。见[V64](report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)。临时factory模型在服务前释放，ownedworker/sampler关系及既有shadow/IPC/恢复复验通过；资产复用纯metadata15fixtures，不自动hash/download/签release。1.52B/GPU/HBM/fullTorchTitan构造/吞吐/正式数据和能力仍OPEN；GPU设计是提案。额外3条32K QA两次失败0有效标签，禁止继承临时判断；offlinecontroller仅source准备，新的payload读取须新票据。197近期/44历史案例。
-
-PT队列52071、Dec11T00:46UTC及全部执行/资源边界保持；本轮无新PT观测。下文V63/V62交接为历史资格，不得当最新源码。
-
-# V63 历史增量
-
-Main源已精确9文件应用并fresh739/25CPU通过；主线/远端提交以ignored canonical publication receipt为准。见[V63](report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)。shadow_cpu_v2实际tiny GRPO/DCP/oldhead失败保护、canonical byte ACK及双向IPC门禁通过；默认legacy64MiB不变，新256MiB逻辑cap并非1.52B/GPU资格。C27隔离722/28未集成/fullconstructor未执行。源码279repo pins。
-
-下载前必须先核对带日期报告、历史attempt回执和known-asset索引；`data/health/posttrain-xlam-asset-inventory-20261210.json`指向已核验旧xLAM源。60000条旧review保持，重复新副本已清理，不再重新扫描raw或把新严格mapper当旧PASS。私有语义二审V2错位标签撤回；V3仅10条机械绑定通过，语义仍候选。标注合同Unicode span不能证明claim正确。近期196/历史44案例。
-
-PT下一完整review仍Dec11T00:46UTC，队列52071不可提前poll；GPU/114PTclosure冻结和半日频率保持。后文带V62/V61的资格为历史范围，执行边界继续有效。
-
-# 当前交接（2026-12-10 V62框架/V61真实mask）
-
-V62当前：Main两文件stricttoolJSON修复后fresh709/21PASS，状态SHA `8c819dd3cd32440c2b88ca30838bd5f747cadb505e5665700c3aa03e85d57adc`；validator63b365ab。V60五controls为历史独立证据，本轮未重跑；下一段保留C19历史验证范围。新RL诊断候选隔离85/14PASS未集成、Config.build/GPU未跑；sampler实际硬64MiB/CPU/DP1仍阻塞1.52B，文件暂存原型不算真实安装修复，shadowworker source准备中。见[V62](report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)。源数据全池未重验，V61mask保留旧API身份。
-
-V60时C19运行时 fresh **704 PASS / 21 subtests**、五组独立CPU controls通过；源码272仓库路径/317外层pins，状态SHA `73d399b1fd867b4acd289838d5d674870f036fe01b0ab571df8c079d02c8e621`。exact7个RL文件从隔离704/21应用后复验。见[V60](report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v60.md)。tiny fresh+same-run owned_pool ACTIVE/pending DCP安装/ACK恢复、服务和preclaim的只读snapshot、事务内claim typedfence均有真实CPU/WAL交错实测；legacy双rank恢复保留独立范围。full constructor、genericprovider恢复种子合同、1.52B GPU/异步吞吐/能力仍OPEN。历史V55 680、V58 700及失败保留。最新remote/publication终态见ignored canonical receipt。
-
-SFT 1,608,542 records；[V54](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)来源/roster 单遍 14,597,517,127B，383.582s；[V56](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)六 scope 全量数组机械审核 24,313,035,864B，283,664 packs、2,198,454,191 assistant targets 通过。新 family index 408,838,144B、新 ID-only index 68,431,872B 均仅由原 worker quick-check/hash，**禁止无新票据重读/重 hash**。F4 旧失败 key/read bytes UNKNOWN；失败回执保留，其8KiB partial 在 F6 完整通过后已 stat/unlink 清理。来源/use、语义与 mask 保真、基准去污染、正式混合和六类 release 仍 OPEN。V5 typed tool calls=0；xLAM/APIGen/ToolACE 是独立 review 候选。32K 自然候选中文451/53865，正式配方需语言/领域 floor 与短 replay。RL 候选17571/132/208，不是正式放行或 SFT actor 难度校准结果。
-
-PT 最新完整 review 为2026-12-10 12:46:12.782048UTC，200520 updates/87.04145%，4K decay，loss2.04918/grad.2178/每卡TPS48472；20万步九域宏CE2.191683292，九域较19.6万步改善，无监督告警；802份native control receipts与20054实际LR标量复核通过。固定heldout不是最终能力，P019逐文档CI仍OPEN。预计完整PT+16K/64K余4.9658天/总30.0642天/Dec15T11:56UTC；长阶段尚未启动。完整review SHA `0824769ade769a53d2b9f5c1b2e3fc0262c8524c812c9737d970286f64ae23ef`。**下一完整检查2026-12-11T00:46:12.619001UTC；此前不poll exec52071。** 队列 `/opt/yuformer-build/queue_halfday_actual_review_20261211T0046.py` SHA `d7a679d72e309e486c80cef41f76aaede4345889db675432d4371a8ac905cdbc`。八张H800留给PT→16K→64K→能力/资源交接，114文件闭包/driver/env/data/lease冻结，不启动后训练GPU、不混装环境、不改PT热代码。
-
-阶段预算966254395392labels=4K916258291712+16K29997662208+64K19998441472，4194304/update。16K micro2/acc16/7152updates；64K micro1/acc8/4768，HSDP2×4。RoPE5M/head64/rotary20(10pairs)/44unrotated，15SWA128+3global；25%短源windows不等于短attention。跨context weight-only、同context fullstate；warm72/48、peak2e-5→2e-6、check128。按[midtrain诊断](midtrain/docs/LONG_CONTEXT_DIAGNOSTICS_20261208.md)验真实父阶段与四能力gate；失败保parent隔离修复，不自动重训4K。
-
-V57全量hash-only frame已实测6scope/1608542rows/36files/1068596194B，root proof49c8e944...；11producer+4adapter fixtures另计。source/use候选8fixtures+actual198279B metadata派生，78assetSHA/328汇总/24array回执绑定，原pack manifest不改；root proof50c16b3e...。semantic labels仍0，teacher/rowasset未知。P181旧agent两次读范围错误已park，不唤醒。V59实际147分层定位PASS，1028122232B/预算1068595268B，15pointershard读/1未读，41967616B树RSS。未读source payload/roster/arrays/tokenizer/index；semantic labels0。V2旧失败E_INTERNAL的实际异常/bytes UNKNOWN；同128AS合成set在1258290插入后MemoryError，V3位图13fixture+actualPASS。actual19train subset已声明12+7/source441727B/roster7511B，真producer→selector→adapter→mask合成3、selectedguard9通过，当时actualpayload/mask尚未执行。P182正常fence和三处并发读/claim竞态已在C19 CPU范围修复；P185记录有界bitmap经验。
-
-V61更新：19条真实mask（8K12+32K7）已PASS，监督targets21345+61410=82755，positionreset/shift均通过，输入稳定无子进程。私有语义包441727B读取/418673B输出，Luna19条初标不是truth；root发现并纠正句柄类型/框内答案/余子式误报，确认单选歧义与证明符号问题；全19语义尚未完成独立复核。见[V61](report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)。新auditor94cb/controllerd90d回归各17PASS；旧失败保留，不修改真实输入。C20fullctorGPUharness仅隔离source候选，未测试/未集成/未GPU执行。V61时Main为V60 704/21。
+P198–P202已记录，近期202/历史44。Main/publication实际终态以ignored receipt为准；动态状态`data/health/posttrain-next-iteration-working-state-20261209.json`，过程`/opt/yuformer-build/posttrain_v44_working_notes/ENGINEERING_NOTES.md`。半日原始review含supervisor owner_handoff/活跃lease，禁止全量打印或复制；只导出显式allowlist。P202 data/health及广域build检索实际files/bytes UNKNOWN、860行输出截断，不计作有效PTreview；不得复制原输出或更换活跃lease来“修复”日志暴露。
 
 ## 执行与协作边界
 

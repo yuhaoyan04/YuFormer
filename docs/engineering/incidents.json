@@ -4156,6 +4156,76 @@
       "symptom": "worker长寿命局部model与owned deepcopy同时存在，shadow替换时可能额外保留第三份模型。",
       "title": "worker保留工厂原模型与deepcopy形成额外驻留",
       "validation": "tiny原模型/参数weakref在服务边界前不可达；隔离及Main755/29通过，大模型RSS/HBM和启动峰值未测。"
+    },
+    {
+      "action": "统一摘要固定的分片显示与外部digest重建；V4分离物理路径和逻辑字段；双向quote绑定，候选保持review。",
+      "evidence": [
+        "report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md"
+      ],
+      "id": "P198",
+      "reusable_rule": "完整显示、身份绑定和语义正确性分开验收，source-fidelity应有输入/输出证据。",
+      "root_cause": "多套临时查看流程和完整性假设；V3把物理basename与canonical filename强制相等，早期root失败触发点UNKNOWN。",
+      "stage": "posttrain_semantic_review",
+      "status": "FIXED_MECHANICAL_PIPELINE_NOT_QUALITY_RELEASE",
+      "symptom": "NameError、stdin EOF、工具截断和磁盘/逻辑名不一致阻断候选审核；过宽的正确/错误标签被撤回。",
+      "title": "临时查看通道不完整及物理文件名误当逻辑身份",
+      "validation": "28/14/11隔离fixtures分别通过；实际三个候选完成显示/绑定，但语义真值和producer归因未放行。"
+    },
+    {
+      "action": "V3逐包编码后、append前累计拒绝；spy仅计具有非零字符串packet_sha256的最终包。",
+      "evidence": [
+        "report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md"
+      ],
+      "id": "P199",
+      "reusable_rule": "资源预算应在分配/积累前约束；回归同时验证停止后不再继续生成。",
+      "root_cause": "总wire预算只在循环结束计算；V2新增测试spy也误计了无packet_sha256的hash-body。",
+      "stage": "posttrain_review_memory",
+      "status": "FIXED_11_SYNTHETIC_AND_ACTUAL_BOUNDED_VIEW",
+      "symptom": "V1通过10个原fixtures，但独立审查发现输出可先积累超过8MiB再拒绝。",
+      "title": "总wire上限晚于输出积累，资源拒绝迟到",
+      "validation": "V2夹具静态问题未运行；V3fresh11fixtures通过，阈值跨第二包时停止序列化。"
+    },
+    {
+      "action": "保留旧失败与bundle；新票据/新输出显式复核，使用已有owned进程树采样和原AS/内存门槛。",
+      "evidence": [
+        "report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md"
+      ],
+      "id": "P200",
+      "reusable_rule": "发布状态、功能返回值和外围资格分别记录；可见输出后不要盲目重试或回写旧PASS。",
+      "root_cause": "未隔离阶段/进程树的最大RSS口径；旧峰值具体阶段UNKNOWN，无baseline不能认定为继承或误报。",
+      "stage": "posttrain_review_resource_observer",
+      "status": "FIXED_NEW_OWNED_QUALIFICATION_OLD_CAUSE_UNKNOWN",
+      "symptom": "controller0并发布2候选durable bundle，外围ru_maxrss断言失败，outer1。",
+      "title": "durable发布后外围资源断言失败不能重写成整体成功",
+      "validation": "新执行器14合成测试；实际2+1绑定outer/child均0，无子进程；采样RSS不是连续峰值。"
+    },
+    {
+      "action": "冻结训练代码；准备阶段身份/receipt/LR观察器，保留操作检查与四组能力门禁分离。",
+      "evidence": [
+        "report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md"
+      ],
+      "id": "P201",
+      "reusable_rule": "观察器也有阶段与数据合同；拒绝旧证据比跨阶段继承PASS可靠。",
+      "root_cause": "该工具的设计范围仅4K；加载long状态不等于实际校验各阶段。",
+      "stage": "long_context_monitoring",
+      "status": "OPEN_STAGE_AWARE_OBSERVER_REQUIRED",
+      "symptom": "旧reviewer固定4096状态、验证路径和4K顶层LR，阶段切换将要求人工分析。",
+      "title": "4K半日观察器不能验收16K/64K",
+      "validation": "仅源码审查；尚无本轮16K/64K运行资格，不把4K PASS迁移。"
+    },
+    {
+      "action": "立即停止任务，拒绝从污染上下文继续生成合同；不公开原始输出/lease；后续按已固定源清单读取。",
+      "evidence": [
+        "report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md"
+      ],
+      "id": "P202",
+      "reusable_rule": "源代码、动态运行数据和私有样本检索必须有不同显式allowlist；未知I/O计数不能写0。",
+      "root_cause": "未把检索范围限制到显式源文件清单。",
+      "stage": "agent_read_scope",
+      "status": "CONTAINED_NO_RUNTIME_QUALIFICATION",
+      "symptom": "rg误含data/health，860行输出截断；又广搜build Python，实际读取文件与字节UNKNOWN。",
+      "title": "source-only搜索意外纳入运行证据与广泛build路径",
+      "validation": "无新合同文件写入，无运行资格；早先冻结source review独立保留，不重复搜索取证。"
     }
   ],
   "schema_version": 1

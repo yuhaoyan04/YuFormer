@@ -1,0 +1,39 @@
+{
+  "schema": "offline_semantic_review_controller_source_pins_v1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "candidate_root": "/opt/yuformer-build/offline_semantic_review_controller_v4",
+  "base_candidate": {
+    "root": "/opt/yuformer-build/offline_semantic_review_controller_v3",
+    "source_pins_sha256": "145357aa6e70b35f053ea7f6e30a8b6edce592c791f0589c4b738e3a700e166c",
+    "controller_sha256": "f9c19c617085887e0004be3c979c767dbfa666491f31799fcbc48cfc59d56742",
+    "test_controller_sha256": "4e7637bf93103685ad2cdddd6ab2d63c05864980eec54e76c22b9342ac7ee06f",
+    "readme_sha256": "4b6294c5540e9384cff86f064f3231c3a932e51e21497e31bb1ef5f4676e22c4",
+    "plan_template_sha256": "b3f874e525367b5a6bef9d35b77f277fe493757cc66e76c74bb41544843cbfc1",
+    "reported_fixtures": "24 PASS, parent-reported; does not qualify V4"
+  },
+  "artifacts": {
+    "controller.py": {"bytes": 35635, "sha256": "399909e9d08bc4cbf33109a159dc2f8b3f811fb42ce93d0bd9a406d734145d3d"},
+    "test_controller.py": {"bytes": 26850, "sha256": "1b70624a8ae99fddef1d99a5ca2ce7937cf85a2575a1d17f0f17e48eded016ec"},
+    "README.md": {"bytes": 5988, "sha256": "45320accedc82df90f91dbd82b6863dc80ff721535bd0a48a1ef5e2a96d91b65"},
+    "PLAN.template.json": {"bytes": 4169, "sha256": "88ae78dfd145d4801cbc072ede52e9e81bf739e566dfd39f12f9e3efda034d7f"}
+  },
+  "fix": {
+    "issue": "physical projection snapshot basename may differ from logical projection filename",
+    "change": "remove only physical basename equality; retain root containment, symlink ancestry, raw bytes/SHA, canonical projection SHA, FD/path identity, and parsed logical filename binding",
+    "added_synthetic_cases": 4
+  },
+  "qualified_contract": {
+    "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/tools/semantic_review_contract.py",
+    "sha256": "e5edea1f0a51ed06dddb35953fa3d804e124656a0f3cacc6262fbfeebd065006"
+  },
+  "reads_and_execution": {
+    "private_projections_read": 0,
+    "private_outputs_or_capsules_read": 0,
+    "raw_data_read": 0,
+    "tests_run": false,
+    "imports_or_compile_run": false,
+    "network_or_model": false,
+    "main_repository_changes": false
+  },
+  "release": {"root_adjudication": "NOT_ISSUED", "formal_release": false}
+}

@@ -1,10 +1,6 @@
 # YuFormer 阶段性技术报告
 
-当前增量见[V64](POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)：Main755/29 CPU，修复worker额外模型引用并加入元数据资产复用合同；后文V63及更早为历史范围，GPU/fullconstructor/数据/能力仍未放行。
-
-当前增量见[V63](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)：Main739/25，新增shadowCPU实际权重安装/失败保护/IPC与审核绑定；仅CPU tiny范围，不关闭1.52B/GPU/fullconstructor/能力门禁。本轮未新增PT观测。下文带V62或更早编号、192k窗口的内容是历史证据。
-
-当前后训练框架见[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：Main严格工具JSON修复后完整CPU回归709项/21子测试；V60五组独立controls保留原范围，本轮未重跑。MainRL仍C19；新构造诊断候选85/14只在隔离CPU合同测试通过，未集成或运行GPU。sampler实际64MiB/CPU/DP1上限阻塞1.52B，暂存原型未接真实安装/ACK；完整生产构造、provider种子合同、GPU/规模/吞吐和能力仍开放。
+当前增量见[V65](POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)：隔离审核工具28/14/11项通过，三条候选完成显示/绑定但均review，正式质量未放行；4K半日观察器不能验收长阶段，阶段适配OPEN。运行时代码保持[V64](POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)的755/29、282source pins，未重跑新的组合Main suite。历史[V63](POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)/[V62](POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)按原资格范围保留。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万条候选完成来源/roster和数组机械审核；147条分层定位与19条真实train样本mask匹配通过。语义抽审已有真实私有数据，发现内容问题及审核误报，root尚未逐条复核全部19条。使用条件、teacher、去污染和正式混合仍待放行。正式SFT/RL未开始。
 

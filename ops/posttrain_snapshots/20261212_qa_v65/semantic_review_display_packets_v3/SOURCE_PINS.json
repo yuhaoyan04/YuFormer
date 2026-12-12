@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "PREPARED_SOURCE_ONLY_NOT_RUN",
+  "candidate": {
+    "packetizer.py": "2d91a77f0fae7f25bb509c0eca1839eba17bddab9c741137f8ec5f0f61c9f866",
+    "test_packetizer.py": "b78a3f2985f81ca3fef298999ff6151c85c1b4e29b88a47d9c25d1e0aede438a",
+    "README.md": "c7d4a096c3a4544227de2ae4ba59f83380aadb3bfb7d829de4929c6713ac650b"
+  },
+  "reviewed_inputs": [
+    {
+      "path": "/opt/yuformer-build/semantic_review_display_packets_v2/packetizer.py",
+      "sha256": "2d91a77f0fae7f25bb509c0eca1839eba17bddab9c741137f8ec5f0f61c9f866",
+      "role": "byte-identical V2 packetizer baseline"
+    },
+    {
+      "path": "/opt/yuformer-build/semantic_review_display_packets_v2/test_packetizer.py",
+      "sha256": "5d323b5f23609829acffc4b7000f2981cbed412eeda20468f9df695b62711e49",
+      "role": "V2 test baseline containing the spy counting defect"
+    },
+    {
+      "path": "/opt/yuformer-build/semantic_review_display_packets_v2/README.md",
+      "sha256": "fb186b23a220481205a9860b6c743bb8510844430933d87667fd84154cc9e448",
+      "role": "V2 scope/API baseline; V2 was unrun"
+    },
+    {
+      "path": "/opt/yuformer-build/semantic_review_display_packets_v2/SOURCE_PINS.json",
+      "sha256": "d906f17bc95e6039b0b3923ea6393cacb6f879799907802896fea4d07cd6d3fd",
+      "role": "V2 source pin baseline"
+    },
+    {
+      "path": "/opt/yuformer-build/semantic_display_packets_independent_review_v1/review.md",
+      "sha256": "c81e97d8d3319661e0c50606f10d42a1f6e556b1b63b38bf8f71e827c70af4e6",
+      "role": "independent review finding addressed by V2 packetizer, with V2 spy correction in V3"
+    }
+  ],
+  "execution": {
+    "tests_run": false,
+    "imports_performed": false,
+    "compile_performed": false,
+    "private_data_read": false,
+    "model_or_gpu": false,
+    "network": false
+  }
+}

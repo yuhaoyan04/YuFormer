@@ -1,20 +1,8 @@
 最新完整PT：[2026-12-12 00:46 UTC](pretrain_halfday_status_20261212T0046.json)，92.2504%，九域宏CE 2.162971735；[完整曲线CSV](pretrain_validation.csv)至212000步。
 
-最新完整PT：[2026-12-11 00:46UTC](pretrain_halfday_status_20261211T0046.json)，88.7691%，九域宏CE2.180730104；[完整曲线CSV](pretrain_validation.csv)已补齐194k–204k。下文较早“最新”是历史条目。
+当前后训练：[V65隔离工具及私有抽检汇总](posttrain_review_tools_qualification_20261212_v65.json)，28/14/11独立fixtures；运行时代码仍[V64 Main755/29](posttrain_cpu_qualification_20261210_v64.json)。三候选均review，质量和GPU未放行；长阶段观察器适配OPEN。
 
-当前后训练：[V64 Main755/29](posttrain_cpu_qualification_20261210_v64.json)、[生命周期/资产边界](posttrain_bootstrap_asset_diagnostics_20261210_v64.json)、[GPU容量公式（非实测）](rl_gpu_capacity_design_20261210_v1.json)。更早编号保留历史身份。
-
-历史后训练：[V63完整Main CPU739/25](posttrain_cpu_qualification_20261210_v63.json)、[逐次诊断与数据范围](posttrain_diagnostic_progress_20261210_v63.json)。后文带版本的“最新”属于历史条目，以本行及带日期主报告为准。
-
-最新后训练：[V60完整CPU资格](posttrain_cpu_qualification_20261210_v60.json)、[独立controls](posttrain_controls_root_verification_20261210_v60.json)、[V59实际147抽样](posttrain_pilot147_20261210_v59.json)、[审核辅助资格](posttrain_data_audit_20261210_v59.json)。正式数据、GPU和能力门禁仍开放。
-
-最新后训练 CPU 资格：[V58完整套件](posttrain_cpu_qualification_20261210_v58.json)、[独立controls](posttrain_controls_root_verification_20261210_v58.json)、[数据审核辅助验证](posttrain_data_audit_20261210_v58.json)。范围和未完成门禁见[V58报告](../POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v58.md)。
-
-后训练V57：[抽样框](posttrain_hash_frame_20261210_v57.json)、[来源/use聚合候选](posttrain_source_use_20261210_v57.json)；不含语义质量、许可或训练release。
-
-最新完整PT：[2026-12-10 12:46UTC快照](pretrain_halfday_status_20261210T1246.json)，200520 updates/87.0415%，九域宏CE2.191683292，九域均较196k改善。该快照不等于最终能力。
-
-最新后训练指标：[V55完整CPU](posttrain_cpu_qualification_20261210_v55.json)、[五项控制](posttrain_controls_root_verification_20261210_v55.json)、[V56全量数组](posttrain_pack_accounting_20261210_v56.json)。680/21与各独立实验分别计数，正式数据/GPU/能力门禁仍开放。
+历史资格：[V63](posttrain_cpu_qualification_20261210_v63.json)、[V60独立controls](posttrain_controls_root_verification_20261210_v60.json)、[V59抽样](posttrain_pilot147_20261210_v59.json)、[V56数组核算](posttrain_pack_accounting_20261210_v56.json)。较早版本的“当前”均指当时时点，不代表最新资格。
 
 # 轻量实验数据
 
@@ -32,9 +20,9 @@
 
 [V52 真实 source/roster 身份核对](posttrain_data_identity_20261210_v52.json)：90 源/6 roster/9 scope，一次读取约 14.67 GB，163.71 秒；[谱系和源码](posttrain_data_identity_lineage_20261210_v52.json)。非数据 release；该V52时点Main框架595/14；随后V53已完成Main651/14。
 
-[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。V53当前CPU suite为651项及14个subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
+[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。V53当时CPU suite为651项及14个subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
 
-- [V51 当前组件证据](posttrain_parallel_integration_20261210_v51.json)。
+- [V51 历史组件证据](posttrain_parallel_integration_20261210_v51.json)。
 - [V51 主分支完整CPU资格](posttrain_cpu_qualification_20261210_v51.json)。
 - [V51 失败谱系](async_k1_failure_lineage_20261210_v51.json)。
 - [V50 历史组件证据](posttrain_parallel_integration_20261210_v50.json)。

@@ -12,7 +12,9 @@
 | [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
 | [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
 
-[V64 当前CPU资格](report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)：755项/29子检查，临时模型生命周期和资产复用合同通过；1.52B/GPU/fullconstructor/正式数据与能力仍待验。
+[V65 审核工具与监测准备](report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)：隔离工具28/14/11项通过，三候选均保留review；长阶段观察器适配仍OPEN。运行时代码仍V64的755/29，未新增GPU或正式数据资格。
+
+[V64 运行时代码CPU资格](report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)：755项/29子检查，临时模型生命周期和资产复用合同通过；1.52B/GPU/fullconstructor/正式数据与能力仍待验。
 
 历史[V63 shadow DCP / 标注绑定](report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)：主线完整CPU739项/25子检查；真实tiny独立worker的GRPO/DCP/实际权重ACK、加载失败保旧head和双向IPC边界通过。1.52B/GPU、fullconstructor、数据release和最终能力仍开放。
 

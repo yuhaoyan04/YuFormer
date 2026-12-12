@@ -1,0 +1,92 @@
+{
+  "schema": "source_only_readiness_pins_v1",
+  "status": "SOURCE_REVIEW_ONLY_NOT_RUNTIME_QUALIFICATION",
+  "files": [
+    {
+      "path": "/opt/yuformer-build/review_pretrain_every12h_20261118_v3.py",
+      "sha256": "ff104f2c5626f9fe0009e9599deda4e27706a54324b6fc6811f34a723ead0eca",
+      "bytes": 15964,
+      "role": "halfday observer under review"
+    },
+    {
+      "path": "/opt/yuformer-build/audit_first_formal_validation_2000_20261115.py",
+      "sha256": "7739c2bac4d8b4dab04b3fa3422844be7aa711d80cf178286c21817270cf206d",
+      "bytes": 9751,
+      "role": "observer-imported validation helper"
+    },
+    {
+      "path": "/opt/yuformer-build/observe_total_runtime_and_actual_lr_20261115_v3.py",
+      "sha256": "9ad6d868d607a5299eb7bef654d2ef520a0e3fbc0562e8a2d14ec50b6c8a3b46",
+      "bytes": 14808,
+      "role": "observer-imported actual LR/runtime helper"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/midtrain/docs/LONG_CONTEXT_DIAGNOSTICS_20261208.md",
+      "sha256": "23ca37877618b258809badf089f46406646cb3e96034d34089fba507ee6e27b9",
+      "bytes": 7965,
+      "role": "long-context diagnostic procedure"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/report/metrics/long_context_rope_static_inventory_20261208.json",
+      "sha256": "26bc168cd52f4b6ef584cf5c14c0a5ef15f00cc400863f3745a1a9b1e570658f",
+      "bytes": 12160,
+      "role": "static RoPE analysis referenced by the diagnostic document"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/eval/configs/context_stage_gate_v1.json",
+      "sha256": "8d27736e4d14bc72bb12e7879beb912988df9dd7f7523e98c598613a152561dd",
+      "bytes": 2097,
+      "role": "frozen 16K/64K capability policy referenced by the diagnostic document"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/midtrain/configs/production_total966b_stage_plan.yaml",
+      "sha256": "653249399c0d54b819b463a28fbdeebcede7244f8976963892bdbfae1ff2ccc4",
+      "bytes": 3678,
+      "role": "stage budgets and recipes referenced by the static inventory"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/midtrain/src/yuformer_midtrain/window_records.py",
+      "sha256": "9b35af059145436bfd1a2f955a9bb94419d97b39559a92fcf482d60608aaabc5",
+      "bytes": 4803,
+      "role": "window and cursor source referenced by the static inventory"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/experiments/e2_architecture/configs/long16k_final_source_confirm_20261115/context16k_24.model.yaml",
+      "sha256": "332e1ede3a836068da93db7a9e42c3a6866184b76459d40f9a557a920ffe6a95",
+      "bytes": 392,
+      "role": "qualified 16K model config referenced by the static inventory"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/experiments/e2_architecture/configs/long_context_confirm_gc_20261114/context64k_mlp_gc_chunks32_24.model.yaml",
+      "sha256": "b18bad79b808033b01e903c8aa8294e8ed1abeedcb43b49e2423e6133194104b",
+      "bytes": 421,
+      "role": "qualified 64K model config referenced by the static inventory"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/model/configs/pretrain_final_model_configs.yaml",
+      "sha256": "4029170d255aa425ee59221eb413eb4edc093615e8210d35a0b886689fe2eec6",
+      "bytes": 392,
+      "role": "model preset referenced by the static inventory"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/model/src/yuformer_model/attention.py",
+      "sha256": "b31d54b58da6e70c4ca6ddf0565450259294f6d8f615857d498be313b99f78a6",
+      "bytes": 14119,
+      "role": "attention/RoPE source referenced by the static inventory"
+    },
+    {
+      "path": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/model/src/yuformer_model/config.py",
+      "sha256": "abf813702258d614b2bbabc5625d87fc18b66dd105717e0f01a9b9b45a3a7219",
+      "bytes": 5831,
+      "role": "model config source referenced by the static inventory"
+    }
+  ],
+  "excluded": [
+    "live status and health files",
+    "run logs and checkpoint metadata",
+    "cadence and owner handoff state",
+    "training or validation payloads",
+    "GPU/process state"
+  ],
+  "execution": "NONE"
+}
