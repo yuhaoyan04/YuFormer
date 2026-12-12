@@ -444,3 +444,8 @@ Actual208500steps/874,512,384,000labels/phasedecay/loss2.0174/TPS48590. 834nativ
 ### 2026-12-12T00:46:12.876173+00:00 —12h review PASS_HALF_DAY_OPERATIONAL_REVIEW
 
 Actual212520steps/891,373,486,080labels/phasedecay/loss2.0342/TPS48519. 850nativecontrolreceipts250..212500 independentlyverified;21254LRscalarsmatched;actualcursorstreamanneal.tokens.bin. Fixedvalidation[208000, 210000, 212000],latestaggregate2.162971735,change-0.36%,domainregressions{};prefixesSHAandindependentreadPASS.8GPUECC0,memoryfailcnt4,sourceAF54 unchanged. Forecast29.8923days/remaining3.2939days includes4KWSD/16K/64K. Evidence `data/health/assistant-half-day-pretrain-review-20261212T0046.json`,SHAa3f5c00b33077311ed9f79631189d2ae7da65bf55851c27fecb63f31e1416bbd;report `report/PRETRAIN_HALF_DAY_REVIEW_20261212T0046.md`. Next2026-12-12T12:46:12.619001+00:00,no pollingbetween.
+
+
+### 2026-12-12T12:48:37.132036+00:00 —12h review PASS_HALF_DAY_OPERATIONAL_REVIEW
+
+Actual216520steps/908,150,702,080labels/phasedecay/loss2.05058/TPS48354. 866nativecontrolreceipts250..216500 independentlyverified;21654LRscalarsmatched;actualcursorstreamanneal.tokens.bin. Fixedvalidation[212000, 214000, 216000],latestaggregate2.157429695,change-0.26%,domainregressions{};prefixesSHAandindependentreadPASS.8GPUECC0,memoryfailcnt4,sourceAF54 unchanged. Forecast29.8380days/remaining2.7381days includes4KWSD/16K/64K. Evidence `data/health/assistant-half-day-pretrain-review-20261212T1246.json`,SHAf0cd70fc595fe9f4a95b38a6686381f405c111068f9abca23013283df494b2bb;report `report/PRETRAIN_HALF_DAY_REVIEW_20261212T1246.md`. Next2026-12-13T00:46:12.619001+00:00,no pollingbetween.

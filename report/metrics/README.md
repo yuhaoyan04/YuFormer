@@ -1,4 +1,4 @@
-最新完整PT：[2026-12-12 00:46 UTC](pretrain_halfday_status_20261212T0046.json)，92.2504%，九域宏CE 2.162971735；[完整曲线CSV](pretrain_validation.csv)至212000步。
+最新完整PT：[2026-12-12 12:46 UTC](pretrain_halfday_status_20261212T1246.json)，93.9867%，九域宏CE 2.157429695；[完整曲线CSV](pretrain_validation.csv)至216000步。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 
