@@ -1,4 +1,4 @@
-最新完整PT：[2026-12-11 12:46UTC](pretrain_halfday_status_20261211T1246.json)，90.5054%，九域宏CE2.170858860；[完整曲线CSV](pretrain_validation.csv)已补齐至208k。下文较早“最新”是历史条目。
+最新完整PT：[2026-12-12 00:46 UTC](pretrain_halfday_status_20261212T0046.json)，92.2504%，九域宏CE 2.162971735；[完整曲线CSV](pretrain_validation.csv)至212000步。
 
 最新完整PT：[2026-12-11 00:46UTC](pretrain_halfday_status_20261211T0046.json)，88.7691%，九域宏CE2.180730104；[完整曲线CSV](pretrain_validation.csv)已补齐194k–204k。下文较早“最新”是历史条目。
 
