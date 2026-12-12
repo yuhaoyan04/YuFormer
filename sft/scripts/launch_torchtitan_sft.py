@@ -17,11 +17,18 @@ def load_contract(path):
 
 def main(args):
     c=load_contract(args.config)
+    roots=c.get('source_roots')
+    if not isinstance(roots,list) or not roots or not isinstance(roots[0],str):
+        raise ValueError('SFT contract must declare the prepared TorchTitan root first in source_roots')
+    vendor_root=Path(roots[0])
+    if (not vendor_root.is_absolute() or vendor_root.is_symlink() or not vendor_root.is_dir()):
+        raise ValueError('configured SFT TorchTitan source root is missing or invalid: '+str(vendor_root))
+    vendor_root=str(vendor_root.resolve(strict=True))
     original_visibility=os.environ.get('CUDA_VISIBLE_DEVICES')
     if not args.worker:os.environ['CUDA_VISIBLE_DEVICES']=''
     # Dependencies are explicitly declared external sources. Neither the active
     # pretrain adapter nor its environment is modified by this launcher.
-    sys.path[:0]=[os.environ['YUFORMER_SFT_SRC'],os.environ['YUFORMER_MODEL_SRC'],
+    sys.path[:0]=[vendor_root,os.environ['YUFORMER_SFT_SRC'],os.environ['YUFORMER_MODEL_SRC'],
         os.environ['YUFORMER_PRETRAIN_ADAPTER_ROOT'],os.environ['YUFORMER_SFT_ADAPTER_ROOT']]
     from yuformer_sft_ext.config import build_config
     config=build_config(c)

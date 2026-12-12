@@ -1,8 +1,8 @@
 # YuFormer SFT
 
-> 2026-12-10 v53：当前Main SFT/RL完整CPU套件651项/14子测试、394源码与证据pins通过，五类fresh controls完成。tiny真实GRPO/Adam/变化LR与schema4 nativeDCP/journal/独立worker ACK恢复联合通过；使用方法壳与固定回答。完整Trainer、在线rollout、生产分片GPU、数据release与能力验收仍OPEN。见[当前准备报告](../report/POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)。
+> 2026-12-12 V67：Main SFT/RL完整CPU782项/32子检查、294仓库源码pins通过。新增实际双Gloo/DDP空target指标/梯度/AdamW对照与SFT独立后端准备、加载边界；完整Trainer、GPU、数据release与能力仍OPEN。见[当前报告](../report/POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)。
 
-SFT 与 pretrain 共用已锁定的 TorchTitan v0.3.0 后端。训练入口在 YuFormer BaseModel adapter、
+SFT 使用锁定的 TorchTitan v0.3.0 独立源码副本，包含全padding rank的max-loss诊断补丁；活跃pretrain安装保持原样。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
 segment-aware attention及独立TorchTitan model/loader/trainer/validator/config；正式八卡资格尚未完成。
 
@@ -53,3 +53,15 @@ TorchTitan SFT 使用 assistant-only loss mask 与 packed block-causal attention
 全池词面关系和监督盘点分别见[组件审查](docs/COMPONENT_REVIEW_20261205.md)与[监督权重](docs/SUPERVISION_PROFILE_20261205.md)。新增科学源仅独立下载候选，不直接合入V3或继承其PASS。
 
 实际global batch、padding尾部与LR执行端点协议见[启动几何与LR](docs/UPDATE_GEOMETRY_AND_LR_20261207.md)。当前模板需要显式optim.schedule，20步warmup不能直接用于只有16次更新的长阶段；门禁前置拒绝，不自动缩短。
+
+
+启动前先准备独立后端；`--output-root` 必须是不存在的新目录，ready 标记仅代表源码准备完成。共享文件系统不支持目录 rename 时采用校验后复制并最后写 ready。
+
+```bash
+python3 sft/backends/torchtitan/prepare_source.py \
+  --upstream-root "$TORCHTITAN_SOURCE" \
+  --output-root "$YUFORMER_POSTTRAIN_TORCHTITAN_ROOT" \
+  --patch sft/backends/torchtitan/patches/0001-zero-local-target-max-loss.patch
+```
+
+`YUFORMER_POSTTRAIN_TORCHTITAN_ROOT` 是配置 `source_roots` 的首项。launcher 与 fresh worker 在导入前主动选择它，校验器核对374个源码文件、锁/清单/ready及实际导入路径；不用额外手工调整PYTHONPATH。此步骤不加载权重或占用GPU，不签发正式训练资格。

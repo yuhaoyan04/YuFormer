@@ -25,6 +25,7 @@ from .checkpoint import SFTCheckpointManager
 from .sft_clocked_optim import sft_adamw_config
 from .runtime import SFTTrainer
 from .validation import SFTValidator
+from .backend_contract import validate_torchtitan_source
 
 
 def runtime_identity(contract):
@@ -51,6 +52,11 @@ def build_config(contract):
     c=contract
     if c['backend']!='torchtitan-v0.3.0':raise ValueError('SFT requires the pinned backend')
     if c['mode'] not in ('qualification','production'):raise ValueError('invalid SFT mode')
+    # Qualification may construct typed contracts directly; production also
+    # binds the explicit source root selected by its standalone launcher.
+    backend_root = (c['source_roots'][0] if c['mode']=='production' else
+                    Path(sys.modules['torchtitan.trainer'].__file__).resolve().parents[1])
+    validate_torchtitan_source(backend_root)
     data=c['data'];train=c['train'];parallel=c['parallel'];optim=c['optim']
     manifest=json.loads(Path(data['train_manifest']).read_text())
     if manifest['split']!='train':raise ValueError('SFT train manifest is not a train split')

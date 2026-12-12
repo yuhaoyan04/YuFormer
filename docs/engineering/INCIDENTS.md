@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 205 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 216 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -211,6 +211,17 @@
 | P203 | source_identity | 源码摘要一致但清单大小和绝对路径过期 | FIXED_METADATA_REBASED_SOURCE_HASHES_UNCHANGED |
 | P204 | rope_diagnostics | 独立参考误用交错布局导致虚假RoPE大偏差 | FIXED_REFERENCE_CPU_RECHECKED_NOT_GPU_ADMISSION |
 | P205 | source_output_scope | 运维源码中的控制字面量进入内部工具输出 | CONTAINED_PRIVATE_TOOL_OUTPUT_NO_PUBLICATION |
+| P206 | distributed_update_failure | 单rank更新抛错而peer仍返回UPDATED | CPU_FIX_VERIFIED_GPU_FAILURE_CANARY_OPEN |
+| P207 | sft_padding_metric | 全padding rank的local max loss出现NaN | CPU_FIX_VERIFIED_GPU_PARITY_OPEN |
+| P208 | backend_source_publication | 共享文件系统目录rename失败及ready检查顺序错误 | ACTUAL_SOURCE_PREPARATION_VERIFIED_NOT_TRAINING_RELEASE |
+| P209 | full_constructor_qualification | 真实Trainer构造诊断受fixture与CUDA设备选择阻塞 | BLOCKED_CUDA_SELECTION_PENDING_RESOURCE_HANDOFF |
+| P210 | test_source_closure | 测试收集改变sys.path导致spawn子进程加载旧后端 | FULL_CPU_REGRESSION_VERIFIED |
+| P211 | sft_launcher_source_selection | 配置声明vendor但启动器没有优先加载 | LAUNCH_PATH_CPU_TESTED_GPU_START_OPEN |
+| P212 | semantic_extraction_fixture | 抽审工具的receipt形状及负控fixture先决条件遗漏 | SYNTHETIC_TOOL_VERIFIED_ACTUAL_DATA_NOT_RUN |
+| P213 | source_card_research | 来源调研的配置歧义与split泄漏推断撤回 | INFERENCE_WITHDRAWN_PINNED_METADATA_AND_SOURCE_REVIEW |
+| P214 | metadata_read_accounting | 外层源码pin快照重复读取实际selector元数据 | METADATA_SCOPE_BREACH_CONTAINED_NO_SOURCE_OR_QA_READS |
+| P215 | repository_maintenance_memory | 仓库审计全量捕获Git blob stdout导致128MiB下OOM | STREAMING_FIX_MAIN782_AND_ACTUAL128MIB_AUDIT_VERIFIED |
+| P216 | source_handoff_identity | 交付SHA后同目录继续修改导致中间测试源码无法复原 | FINAL_IMMUTABLE_SOURCE_REQUALIFIED_INTERIM_SOURCE_RETENTION_GAP_RECORDED |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3130,3 +3141,148 @@ P190在Main709/21范围修复；P191在隔离85/14范围修复但未进入Main�
 ## 2026-12-12 12:46 UTC 半日跟进：P018 / P019
 
 216520 updates、908.150702080B labels（93.9867%），4K decay；九域宏CE 2.157429695，九域较212000步均改善；train loss 2.05058、grad 0.1743，每卡 48354 tokens/s，八卡 98–100%、ECC0、无监督告警。866份原生控制回执、21654个实际LR标量复核通过，非新全张量finite扫描。预计包含尚未启动16K/64K余2.74天、总29.84天，预计2026-12-15T06:31:06.940629+00:00；预测非保证。固定heldout64样本/域点估计，无逐文档CI，最终下游能力待验。域PPL几何均值8.64888，非corpus PPL；历史单域回退原因仍UNKNOWN，旧failcnt4未增。[实际报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261212T1246.md)。
+
+
+## P206 单rank更新抛错而peer仍返回UPDATED
+
+**症状：** 双Gloo实际反例中optimizer异常仅终止rank0，rank1返回UPDATED。
+
+**根因：** 原生更新对optimizer/hooks/scheduler的局部同步异常缺少跨rank错误汇合。
+
+**处置：** 四个阶段使用既有collective错误协议；任何rank失败后废弃整个Trainer并fresh restore，不原地继续。
+
+**验证与范围：** 五种注入/十rank结果独立通过，并进入Main772完整CPU回归。局部参数可能已变；无回滚或NCCL/CUDA异步故障保证。
+
+**复用规则：** 分布式成功必须共同确认；不能把局部异常当作整个step没有改变参数。
+
+
+## P207 全padding rank的local max loss出现NaN
+
+**症状：** 全局update有真实targets，但rank0 local target count为0时MAX输入NaN。
+
+**根因：** 原生诊断按local valid token数归一化，0/0；全局CE和梯度目标本身正确。
+
+**处置：** 独立SFT后端仅在local count为0时使用zero作为MAX中性值。
+
+**验证与范围：** 实际双Gloo/DDP/CE/AdamW检查SUM/MAX有限、preclip梯度和更新后参数与串行参考一致；非完整Trainer/GPU/FSDP。
+
+**复用规则：** global非零不推出每rank非零；逐rank零监督边界必须进入真实collective测试。
+
+
+## P208 共享文件系统目录rename失败及ready检查顺序错误
+
+**症状：** 源码准备A1遇EPERM；A2 fallback在ready生成前要求ready存在；两次均未发布可用后端。
+
+**根因：** 本地目录原子rename假设不适用于共享FS；pre-ready与post-ready校验没有分清。
+
+**处置：** 独占创建输出、校验复制、最后写ready；pre-ready校验显式不要求ready；已有目录拒绝覆盖。
+
+**验证与范围：** 实际A3准备374源码成功；独立fallback/既有输出/额外源码/pyc/symlink控制及Main772通过；ready不构成训练release。
+
+**复用规则：** 发布协议须适配真实FS语义，最后commit marker之前不能要求marker已经存在。
+
+
+## P209 真实Trainer构造诊断受fixture与CUDA设备选择阻塞
+
+**症状：** A1缺SFT import path、A2漏导入helper、A3缺LOCAL_RANK；修正后A4到达真实TT CUDA set_device并失败。
+
+**根因：** 前几项属于诊断fixture/启动环境遗漏；CUDA构建选择cuda，隐藏设备并不会自动使Trainer变成CPU实现。
+
+**处置：** 保留所有实际失败；只修fixture/import/单rank启动env，不修改活跃PT后端、全局设备函数或GPU可见性以伪造通过。
+
+**验证与范围：** CPU Linear FSDP2 probe另有PASS；A4未构造模型、未到provider/update/DCP恢复。完整constructor/GPU canary保持OPEN。
+
+**复用规则：** 方法壳、CPU FSDP小探针和完整Trainer是不同证据层，不能互借资格。
+
+
+## P210 测试收集改变sys.path导致spawn子进程加载旧后端
+
+**症状：** Main初次756/29、3失败：两个production fixture没有声明vendor首路径；一个Gloo child输出stock NaN而隔离测试已通过。
+
+**根因：** 四份RL测试默认无条件将安装stock后端前插；父进程模块已缓存，spawn重新导入产生源码身份分叉。
+
+**处置：** 默认根据实际import spec选后端；production fixture明确首路径；每个Gloo rank校验与父进程trainer路径/SHA一致。
+
+**验证与范围：** 三项定向PASS；最终Main772/29PASS。未放宽source validator。早期无效diff/fixture失败保留，不归因为训练实现。
+
+**复用规则：** 父进程import缓存不能证明spawn输入；组合测试须验证实际子进程来源而非只看PYTHONPATH。
+
+
+## P211 配置声明vendor但启动器没有优先加载
+
+**症状：** 配置source_roots含专用后端，launcher仍只前插四个adapter/env路径，可能导入stock后被strict校验拒绝。
+
+**根因：** 运行身份声明与实际import路径设置脱节。
+
+**处置：** parent/fresh worker都在导入前选取已展开配置首路径，缺失/无效路径提前拒绝，保留严格源码校验。
+
+**验证与范围：** 四个fake-module实际subprocess preflight通过，再纳入Main772；假后端测试不等于真实GPU启动。
+
+**复用规则：** 配置声明依赖必须直接决定导入，不能要求额外手工PYTHONPATH补救。
+
+
+## P212 抽审工具的receipt形状及负控fixture先决条件遗漏
+
+**症状：** V1静态将catalog identity arrays与stat dict混同，use枚举假设无来源保证；V2实际12项中receipt替换负控先被private output根校验挡住。
+
+**根因：** 结构合同适配不完整；合成负控没有满足临时私有输出路径先决条件。
+
+**处置：** V2分开receipt arrays/current stat，撤销无依据use枚举；root V3只修负控临时输出根mock，worker字节不变。
+
+**验证与范围：** V3实际12项完整合成76行/预算/篡改/错位/发布失败PASS；实际76样本未读。失败partial目录保留0700隔离且无最终bundle，不计已审样本。
+
+**复用规则：** 负控必须先满足无关先决条件，再证明命中目标门禁；内容审核与抽取机械正确性分开。
+
+
+## P213 来源调研的配置歧义与split泄漏推断撤回
+
+**症状：** 初稿将OpenR1 data路径当成configuration歧义，并将下载UltraChat test_sft视为可能训练泄漏。
+
+**根因：** 没有先核对实际acquisition revision的官方YAML与最终治理/loader split路径。
+
+**处置：** 以实际revision README确认OpenR1 default；确认UltraChat upstream test识别、holdout传播与final loader筛选，撤回初稿推断。
+
+**验证与范围：** 来源卡V2保留原V1修正轨迹；仅官方metadata与源码链证据，无新全池数据重扫/quality/use放行。
+
+**复用规则：** 下载清单不等于训练选中集；来源config和污染结论须沿实际版本与最终reader检查。
+
+
+## P214 外层源码pin快照重复读取实际selector元数据
+
+**症状：** 元数据seed worker按一次读取224315B成功，但外层runner将两份实际metadata列入source_pins，before/after快照各再读一次。
+
+**根因：** 只计worker ledger，没有将runner源码快照中的实际asset metadata读取计入新256KiB总预算。
+
+**处置：** 明确原总实际metadata读取672945B超过262144B；原私有seed/状态隔离，不继承预算PASS。修正为实际asset不列outer sourcepins，已pin worker内部SHA/FD单次读取，并在独立新票据重新准备。
+
+**验证与范围：** 新票据实际worker读取224315B，外层0次actualasset hash，exit0/pins stable/nochildren；原违规不追溯授权。两次源payload、旧QA、索引、数组读取0。只是元数据准备，不是76条内容审核或正式release。
+
+**复用规则：** 读取预算覆盖wrapper/preflight/postflight/worker全部层；sourcepins只能包含代码或显式计入预算的asset，不能隐含重复hash。
+
+
+## P215 仓库审计全量捕获Git blob stdout导致128MiB下OOM
+
+**症状：** 128MiB AS发布审计在subprocess.communicate的stdout join抛MemoryError，输出JSON为空；后续解析空输出亦失败，未作commit/push。
+
+**根因：** 一次性请求并接收全部暂存Git对象，随后再次拼接，内存随仓库总量增长。
+
+**处置：** 保留原失败；改为每次请求一个OID，严格验证header/body framing，以64KiB分块扫描、256B carry跨块匹配凭据模式，超20MiB仍拒绝，清理仅限自有git子进程；不提高内存限制。 隔离环境因缺少原Git信任配置而两次提前拒绝；经只读profile对照后使用仅列本工作区的临时GIT_CONFIG_GLOBAL，用户全局配置未改。
+
+**验证与范围：** 独立10项标准库fakeIO测试通过，含虚拟超20MiB、跨块secret、截断/非法header与body、错误OID/type及非零returncode。候选largest测试的静态顺序断言在首次执行前修正。新增Main完整782项/32子检查通过、294repo pins稳定；实际3282个blob/59169230B在128MiB限制下通过，RSS最大43798528B；最终文本更新后再核最终tree。
+
+**复用规则：** 流式处理不仅约束数据worker，也要约束subprocess stdout捕获；检查进程exit和非空有效回执后才解析结果。
+
+
+## P216 交付SHA后同目录继续修改导致中间测试源码无法复原
+
+**症状：** root按首次runner/test SHA实际执行13项合成测试，before/after pins稳定；交付agent随后将同目录改为另一版本，原runner/test精确字节未冻结。
+
+**根因：** 草稿完成消息与最终freeze边界不清，root在最终交付停止前执行且未先保留不可变副本。
+
+**处置：** 中间13结果仅保留原SHA/范围，不继承最终版本；逆向恢复只恢复README，runner/test明确UNKNOWN。最终源复制只读目录并CAS冻结，重新13项合成通过后才执行真实源抽取。
+
+**验证与范围：** 最终runner SHA5f5881f46ef2cf4064c670d39f03ef5fe14c2f3ba0ac6c74dbc61afe775ccc2d，新13项PASS；真实76抽取仅使用此版本。没有使用中间runner读取真实数据，没有补造旧字节或资格。
+
+**复用规则：** 先冻结精确字节，再交付并执行；发布SHA后任何编辑必须新目录。稳定hash证明一次运行输入一致，不自动保存历史字节。
+
+P212补记：root签票时完整stat equality含atime，读文件本身更新atime后误拒绝。新目录改用dev/inode/size/mode/nlink/mtime/ctime；原失败只读95404B元数据，源payload0，后续单独新签票及抽取成功。

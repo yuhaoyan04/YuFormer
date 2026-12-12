@@ -241,3 +241,18 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 - 运维source可能含控制字面量，先做值不外显的AST依赖提取，避免全量显示与归档。
 
 见[V66](../../report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md)、P203–P205。
+
+
+## 分布式更新、后端准备与诊断身份
+
+- 局部optimizer/hook/scheduler同步异常必须让全部rank共同拒绝；更新可能部分发生，失败后丢弃Trainer并从完整状态恢复。collective协议本身损坏或CUDA异步错误须独立故障canary。
+- 全局监督非零仍要测试某rank全padding。按有效target数归一化与max-loss诊断分别对拍，并比较真实collective下的梯度/参数。
+- 专用后端从锁定源码重建，逐文件SHA、实际import路径和最后ready共同绑定；普通pyc与额外源码分开处理。共享FS发布须实测rename/fallback，不覆盖已有输出。
+- 测试父进程缓存模块与spawn重新导入可能不同；子进程须绑定实际来源。配置声明应直接决定launcher与worker的导入次序。
+- CPU方法壳、小模型FSDP探针、完整Trainer和实际GPU资格分别报告。隐藏GPU不意味着CUDA构建会自动选CPU。
+- 数据抽取先做完整合成端到端与fail-closed边界，再读新授权范围；负控满足无关先决条件。下载来源卡、行级归属、最终split和内容质量须分别举证。
+
+见[V67](../../report/POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)、P206–P213。
+
+
+发布审计也要流式读取subprocess stdout，并在相同内存上限下实测真实仓库；独立进程临时配置应只信任已授权的精确工作区。源码交付先保留只读字节与CAS，再执行；稳定SHA检查不能替代历史字节留存。FD稳定身份比较排除读取会变化的atime，保留dev/inode/size/mode/nlink/mtime/ctime。见P215/P216及P212补记。

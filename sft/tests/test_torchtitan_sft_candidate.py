@@ -31,7 +31,7 @@ def fixture_contract(tmp_path,train_count=24):
         'max_seq_len':32,'window_size':4,'attention_every':2,'rope_percent':.5,'qk_norm':True,
         'attention_output_gate':True,'tie_word_embeddings':True}}}))
     return {'backend':'torchtitan-v0.3.0','mode':'qualification','seed':17,'out_dir':str(tmp_path/'run'),
-        'source_roots':[str(ROOT/'sft/src'),str(ROOT/'model/src'),str(ROOT/'pretrain/backends/torchtitan'),str(ROOT/'sft/backends/torchtitan')],
+        'source_roots':[str(Path(sys.modules['torchtitan.trainer'].__file__).resolve().parents[1]),str(ROOT/'sft/src'),str(ROOT/'model/src'),str(ROOT/'pretrain/backends/torchtitan'),str(ROOT/'sft/backends/torchtitan')],
         'model':{'preset':'tiny','configs':str(model_path),'vocab_size':64,'base_checkpoint':None},
         'data':{'train_manifest':str(tmp_path/'train/manifest.json'),'tokenizer':str(token_path),
             'validation_manifests':[str(tmp_path/'validation/manifest.json')],'validation_cohorts':['fixture']},

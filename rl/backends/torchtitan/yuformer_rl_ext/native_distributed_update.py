@@ -310,13 +310,65 @@ def _distributed_action_update(
     if not hook_ready:
         detail = f"; local pre-optimizer hook: {hook_error}" if hook_error is not None else ""
         raise RuntimeError("distributed pre-optimizer hook rejected on at least one rank" + detail) from hook_error
-    optimizer.step()
+
+    # Optimizer/scheduler operations are rank-local calls. Fence each mutable
+    # boundary so one rank cannot throw while peers return UPDATED and enter
+    # the Trainer's later metric collectives. A failed step may have mutated a
+    # subset of rank-local state, so every rank must discard this Trainer.
+    optimizer_error: Exception | None = None
+    try:
+        optimizer.step()
+    except Exception as exc:
+        optimizer_error = exc
+    optimizer_ready = _collective_min(
+        optimizer_error is None, device=device, process_group=process_group)
+    if not optimizer_ready:
+        detail = f"; local optimizer step: {optimizer_error}" if optimizer_error else ""
+        raise RuntimeError(
+            "distributed optimizer step failed; discard the partially updated Trainer" + detail
+        ) from optimizer_error
+
+    post_optimizer_hook_error: Exception | None = None
     if phase_hook is not None:
-        phase_hook("AFTER_OPTIMIZER_STEP")
-        phase_hook("BEFORE_SCHEDULER_STEP")
-    scheduler_step()
+        try:
+            phase_hook("AFTER_OPTIMIZER_STEP")
+            phase_hook("BEFORE_SCHEDULER_STEP")
+        except Exception as exc:
+            post_optimizer_hook_error = exc
+    hook_ready = _collective_min(
+        post_optimizer_hook_error is None, device=device, process_group=process_group)
+    if not hook_ready:
+        detail = f"; local post-optimizer hook: {post_optimizer_hook_error}" if post_optimizer_hook_error else ""
+        raise RuntimeError(
+            "distributed post-optimizer hook failed; discard the partially updated Trainer" + detail
+        ) from post_optimizer_hook_error
+
+    scheduler_error: Exception | None = None
+    try:
+        scheduler_step()
+    except Exception as exc:
+        scheduler_error = exc
+    scheduler_ready = _collective_min(
+        scheduler_error is None, device=device, process_group=process_group)
+    if not scheduler_ready:
+        detail = f"; local scheduler step: {scheduler_error}" if scheduler_error else ""
+        raise RuntimeError(
+            "distributed scheduler step failed; discard the partially updated Trainer" + detail
+        ) from scheduler_error
+
+    post_scheduler_hook_error: Exception | None = None
     if phase_hook is not None:
-        phase_hook("AFTER_SCHEDULER_STEP")
+        try:
+            phase_hook("AFTER_SCHEDULER_STEP")
+        except Exception as exc:
+            post_scheduler_hook_error = exc
+    hook_ready = _collective_min(
+        post_scheduler_hook_error is None, device=device, process_group=process_group)
+    if not hook_ready:
+        detail = f"; local post-scheduler hook: {post_scheduler_hook_error}" if post_scheduler_hook_error else ""
+        raise RuntimeError(
+            "distributed post-scheduler hook failed; discard the partially updated Trainer" + detail
+        ) from post_scheduler_hook_error
     return {"status": "UPDATED", "global_action_tokens": global_tokens,
             "local_action_tokens": local_tokens.detach(),
             "local_loss_token_sum": local_loss_sum.detach(),

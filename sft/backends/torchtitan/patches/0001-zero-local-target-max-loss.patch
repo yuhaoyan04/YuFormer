@@ -1,0 +1,20 @@
+--- a/torchtitan/trainer.py
++++ b/torchtitan/trainer.py
+@@ -970,9 +970,14 @@
+                 # local_avg_loss = local_loss_sum / local_valid_tokens
+                 #                = (accumulated_loss * global_valid_tokens) / local_valid_tokens
+                 # global_max_loss = max(local_avg_loss)
+-                local_avg_loss = (
+-                    accumulated_loss * global_valid_tokens / local_valid_tokens
+-                )
++                if local_valid_tokens.item() == 0:
++                    # A rank may receive only ignored SFT alignment padding
++                    # while other DP ranks have valid assistant targets.
++                    # Zero is the max-reduction identity here because CE NLL
++                    # is nonnegative; global_avg_loss still sums true losses.
++                    local_avg_loss = torch.zeros_like(accumulated_loss)
++                else:
++                    local_avg_loss = accumulated_loss * global_valid_tokens / local_valid_tokens
+                 global_avg_loss, global_max_loss, global_ntokens_seen = (
+                     dist_utils.dist_sum(accumulated_loss, loss_mesh),
+                     dist_utils.dist_max(local_avg_loss, loss_mesh),

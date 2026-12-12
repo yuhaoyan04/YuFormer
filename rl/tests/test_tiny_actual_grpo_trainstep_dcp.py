@@ -18,6 +18,7 @@ import math
 import os
 from pathlib import Path
 import sys
+import importlib.util
 from types import SimpleNamespace
 
 import torch
@@ -27,7 +28,7 @@ from torchtitan.trainer import Trainer
 from torchtitan.config.configs import DebugConfig
 
 ROOT = Path(__file__).resolve().parents[2]
-TT = Path(os.environ.get("TORCHTITAN_SOURCE", "/opt/torchtitan-v0.3.0")).resolve()
+TT = Path(os.environ.get("TORCHTITAN_SOURCE", str(Path(importlib.util.find_spec("torchtitan").origin).resolve().parents[1]))).resolve()
 if not (ROOT / "rl/src/yuformer_rl/durable_rollouts.py").is_file():
     raise RuntimeError("YUFORMER_REPO_ROOT does not identify the project")
 if not (TT / "torchtitan/trainer.py").is_file():

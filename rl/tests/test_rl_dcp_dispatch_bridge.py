@@ -15,6 +15,7 @@ import importlib
 import os
 from pathlib import Path
 import sys
+import importlib.util
 import time
 from types import SimpleNamespace
 
@@ -22,7 +23,7 @@ import pytest
 
 _REPO = Path(__file__).resolve().parents[2]
 _CANDIDATE = _REPO
-_TT_SOURCE = Path(os.environ.get("TORCHTITAN_SOURCE", "/opt/torchtitan-v0.3.0")).resolve()
+_TT_SOURCE = Path(os.environ.get("TORCHTITAN_SOURCE", str(Path(importlib.util.find_spec("torchtitan").origin).resolve().parents[1]))).resolve()
 if not (_REPO / "rl/src/yuformer_rl/durable_rollouts.py").is_file():
     raise RuntimeError("YUFORMER_REPO_ROOT does not identify the project worktree")
 if not (_CANDIDATE / "rl/backends/torchtitan/yuformer_rl_ext/rl_dcp_checkpoint.py").is_file():

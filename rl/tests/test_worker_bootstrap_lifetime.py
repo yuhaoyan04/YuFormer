@@ -5,10 +5,11 @@ import gc
 from pathlib import Path
 import os
 import sys
+import importlib.util
 import weakref
 
 ROOT = Path(os.environ.get("YUFORMER_REPO_ROOT", Path(__file__).resolve().parents[2])).resolve()
-TT = Path(os.environ.get("TORCHTITAN_SOURCE", "/opt/torchtitan-v0.3.0")).resolve()
+TT = Path(os.environ.get("TORCHTITAN_SOURCE", str(Path(importlib.util.find_spec("torchtitan").origin).resolve().parents[1]))).resolve()
 sys.path[:0] = [str(ROOT / "rl/backends/torchtitan"), str(ROOT / "rl/src"),
     str(ROOT / "pretrain/backends/torchtitan"), str(ROOT / "model/src"),
     str(ROOT / "sft/src"), str(ROOT / "rl/tests"), str(TT)]
