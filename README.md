@@ -4,7 +4,7 @@
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 
-**2026-12-12：1.5166B 正式预训练在八张 H800 上运行。** 最新复核2026-12-12 12:46 UTC：216520 updates、908.150702080B labels（93.9867%），4K decay；九域宏CE 2.157429695，九域较212000步均改善；train loss 2.05058、grad 0.1743，每卡 48354 tokens/s，八卡 98–100%、ECC0、无监督告警。866份原生控制回执、21654个实际LR标量复核通过，非新全张量finite扫描。预计包含尚未启动16K/64K余2.74天、总29.84天，预计2026-12-15T06:31:06.940629+00:00；预测非保证。固定heldout64样本/域点估计，无逐文档CI，最终下游能力待验。见[半日快照](report/metrics/pretrain_halfday_status_20261212T1246.json)。
+**2026-12-13：1.5166B 正式训练已进入 16K。** 4K 已完成218453步/916.258291712B labels，16K 当前1710/7152步；累计923.430551552B/966.254395392B（95.5681%）。16K宏CE1408→1536→1664为2.054538753→2.054113434→2.053354290，九域均较1408步改善；每域64样本/1048576目标tokens，无逐文档CI。第1710步loss1.70444；第1700步grad0.1834、每卡TPS40540、MFU43.73%、allocated峰值68.96GiB；八卡100%、58–71°C、ECC0、无观察器告警。342个LR观测匹配，root复算最新余弦值和第1664步六native计数/164Adam控制数量；八rank初始化weight-only/reset一致。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余2.196天、UTC12月15日05:34左右；最终能力评测另计，整链路完成时间UNKNOWN。见[半日报告](report/PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)与[机器快照](report/metrics/pretrain_halfday_status_20261213T0046.json)。
 
 | 入口 | 内容 |
 |---|---|
@@ -33,7 +33,7 @@
 - 总预算：**966,254,395,392 labels（约 0.966T），包含 4K WSD、16K 和 64K**；启动工期上限 33 天。
 - 4K：218453 updates，warmup/stable/decay 为 11921/170770/35762，peak LR 1e-4、末端比例 0.1。
 - 16K/64K：7152/4768 updates，各自 warmup 与 cosine decay，25% 短样本 replay。阶段间只加载权重，同阶段恢复完整状态。
-- 长阶段系统与数据资格通过；正式长阶段和长短能力验收等待真实父阶段完成。
+- 4K实际完成；16K运行中，64K等待阶段与能力门禁。最终长短能力仍待验。
 
 预算真源：[effective_total_training_budget.json](experiments/e4_curriculum/results/effective_total_training_budget.json)。其中启动标记属于冻结前快照，不能随运行状态修改；当前状态见带时间的 [metrics](report/metrics/README.md)。
 
@@ -42,7 +42,7 @@
 | 目录 | 作用与状态 |
 |---|---|
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
-| `model/`、`pretrain/` | 生产 1.5166B 已过八卡资格，正式 4K 运行中 |
+| `model/`、`pretrain/` | 生产1.5166B已过八卡资格，4K完成、16K运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
 | `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V64 SFT/RL及标注/资产合同 CPU suite 755 项及 29 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
 | `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK及同次运行恢复、并发一致性已联合验证；1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |

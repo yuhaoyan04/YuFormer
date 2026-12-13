@@ -1,4 +1,4 @@
-最新完整PT：[2026-12-12 12:46 UTC](pretrain_halfday_status_20261212T1246.json)，93.9867%，九域宏CE 2.157429695；[完整曲线CSV](pretrain_validation.csv)至216000步。
+最新PT阶段复核：[2026-12-13 00:46 UTC](pretrain_halfday_status_20261213T0046.json)，4K完成、16K第1710步，总labels95.5681%；16K九域宏CE2.053354290。4K[历史曲线CSV](pretrain_validation.csv)至216000步，不将16K行混入其step轴。
 
 当前后训练：[V70 Main914/54](posttrain_cpu_qualification_20261212_v70.json)与[隔离消费及入口诊断](posttrain_sourcebyte_and_entry_diagnostics_20261212_v70.json)，323仓库源码pins稳定；独立公开长阶段快照31/9。各范围有重叠，不能相加；非实际GPU或数据release。历史[V69](posttrain_cpu_qualification_20261212_v69.json)为839/32。
 
@@ -16,7 +16,7 @@
 - [生产阶段吞吐](qualified_stage_throughput.json)：实际 canary 与长阶段系统资格的预算预测，不代表最终能力。
 - [来源清单](provenance.json)：每份本地机器证据和导出文件的 SHA256、字节数。
 
-在有完整本地证据的工作区运行 `python tools/export_pretrain_report.py` 更新；只读取证据并写 README、技术报告及本目录，不加载权重、不启动训练、不更改冻结输入。曲线由 `tools/plot_pretrain_metrics.py` 输出独立 SVG。
+旧 `tools/export_pretrain_report.py` 与 `ops/active_sources/review_pretrain_every12h_20261118_v3.py` 的4K合同不适用于当前16K复核；不要直接运行它们覆盖当前阶段状态。当前快照按阶段显式导出。历史4K导出器只读取证据并写 README、技术报告及本目录，不加载权重、不启动训练、不更改冻结输入。曲线由 `tools/plot_pretrain_metrics.py` 输出独立 SVG。
 
 `data/` 路径指外部资产，Git 不包含语料、权重、DCP shard 或 TensorBoard 事件。当前快照并非远端服务，不随后台训练实时变化。冻结 JSON 的准备时点标记保留原样，当前运行状态看本目录的 `reviewed_at`。所有质量结论的范围遵循技术报告。
 

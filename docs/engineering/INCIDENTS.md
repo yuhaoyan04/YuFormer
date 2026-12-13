@@ -3394,3 +3394,7 @@ P212补记：root签票时完整stat equality含atime，读文件本身更新ati
 **复用规则：** 先证明真实合成正向CLI可达，再让每个负例触达目标边界；生成票据不等于授予执行权限。
 
 P226 发布补验：stage collector尾部空格清理改变了确切字节，collector的旧V3硬pin导致30/31回归拒绝；同步SHA后新attempt31/9通过。源码格式变化同样必须传播依赖pin并重新验证，不能借旧PASS。
+
+## P227：长阶段已运行，ETA顶层仍停留4K
+
+16K1710步时旧ETA顶层仍取4K终点、旧loss和旧metric age；这可能制造停滞误报。Root按chain的seq_len选择当前stage，绑定run/attempt/config/identity，并用16K实际日志、验证、LR与native计数复核。新快照只给训练更新ETA，未独立预算的最终能力评测保留UNKNOWN；不改hot observer/114闭包。[实测与限制](../../report/PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)。完整finite/RNG engine/origin/capability仍OPEN。

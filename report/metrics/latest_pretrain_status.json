@@ -1,87 +1,310 @@
 {
-  "actual_lr_observations": 21654,
-  "attempt_id": "c5bc01ad619700958f8fdac0967605f2",
-  "checkpoint_receipt_count": 866,
-  "data_cursor_phase": {
-    "consumed_samples": 221696000,
-    "frozen_sample_limits": [
-      12207104,
-      174868480,
-      36620288
-    ],
-    "latest_native_step": 216500,
-    "phase_index": 2,
-    "stream": "/opt/huawei/explorer-env/dataset/yyh_arcagi/YUFormer/YuFormer/data/token_streams/pretrain-1t/anneal.tokens.bin"
+  "4k_complete": {
+    "final_native_counter_and_validation_audit_status": "PASS_ACTUAL_COMPLETE_PRODUCTION_CHECKPOINT_FINAL_VALIDATION_AND_NATIVE_COUNTERS",
+    "full_tensor_finite_qualification": false,
+    "labels": 916258291712,
+    "process_returncode": 0,
+    "updates": 218453
   },
-  "final_capability_completed": false,
-  "labels_at_last_logged_step": 908150702080,
-  "latest_validation_losses": {
-    "validation_metrics/domain/academic/loss": 2.165680170059204,
-    "validation_metrics/domain/books/loss": 2.4020678997039795,
-    "validation_metrics/domain/chinese/loss": 2.6978843212127686,
-    "validation_metrics/domain/code/loss": 1.032997488975525,
-    "validation_metrics/domain/encyclopedia/loss": 2.204888105392456,
-    "validation_metrics/domain/math/loss": 1.731522798538208,
-    "validation_metrics/domain/multilingual/loss": 2.384309768676758,
-    "validation_metrics/domain/qa/loss": 2.1504476070404053,
-    "validation_metrics/domain/web/loss": 2.647068977355957,
-    "validation_metrics/loss": 2.1574296951293945
+  "GPUs": [
+    {
+      "index": 0,
+      "memory_MiB": 79667,
+      "temperature_C": 71,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 1,
+      "memory_MiB": 73633,
+      "temperature_C": 60,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 2,
+      "memory_MiB": 73633,
+      "temperature_C": 70,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 3,
+      "memory_MiB": 73633,
+      "temperature_C": 60,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 4,
+      "memory_MiB": 73633,
+      "temperature_C": 60,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 5,
+      "memory_MiB": 73633,
+      "temperature_C": 71,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 6,
+      "memory_MiB": 73633,
+      "temperature_C": 58,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 7,
+      "memory_MiB": 73633,
+      "temperature_C": 69,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    }
+  ],
+  "alerts": [],
+  "completed_labels": 923430551552,
+  "completed_updates_all_stages": 220163,
+  "gradient_and_throughput_point": {
+    "grad_norm": 0.1834,
+    "loss": 1.70622,
+    "mfu_percent": 43.73,
+    "peak_allocated_GiB": 68.96,
+    "step": 1700,
+    "tps_per_card": 40540
   },
-  "latest_validation_step": 216000,
-  "next_review_at": "2026-12-13T00:46:12.619001+00:00",
-  "original_review": "data/health/assistant-half-day-pretrain-review-20261212T1246.json",
-  "original_review_sha256": "f0cd70fc595fe9f4a95b38a6686381f405c111068f9abca23013283df494b2bb",
-  "phase": "decay",
-  "projected_completion_utc": "2026-12-15T06:31:06.940629+00:00",
-  "projected_total_days": 29.838046517521377,
-  "qualifications": {
-    "final-all-cpu-suites.json": {
-      "source": "data/health/final-all-cpu-suites.json",
-      "source_sha256": "bf12924ff13e5bdbbc65a0f874a2ae17278f9ae0a8c4a7567121bdadd3b0eb29",
-      "status": "PASS"
+  "latest_train_loss": 1.7044426202774048,
+  "latest_train_loss_step": 1710,
+  "lr": {
+    "full_model_or_Adam_moment_finite_or_RNG_engine_restore": false,
+    "latest": {
+      "lr/AdamW/0": {
+        "actual": 1.7754695363692008e-05,
+        "expected": 1.7754695698571708e-05,
+        "step": 1700
+      },
+      "lr/AdamW/1": {
+        "actual": 1.7754695363692008e-05,
+        "expected": 1.7754695698571708e-05,
+        "step": 1700
+      }
     },
-    "final-changed-cpu-suites-20261115.json": {
-      "source": "data/health/final-changed-cpu-suites-20261115.json",
-      "source_sha256": "e409e4302325c9a72906d764e8b8946c2ac251c58908ea83c5714a219d0525d7",
-      "status": "PASS"
+    "latest_native_control": {
+      "adam_groups": 164,
+      "native_scalars": {
+        "dataloader.consumed_samples": 425984,
+        "dataloader.seq_len": 16384,
+        "lr_scheduler.last_epoch": 1664,
+        "train_state.global_tokens_seen": 6979321856,
+        "train_state.samples_consumed": 425984,
+        "train_state.step": 1664
+      },
+      "saved_next_update_lr": 1.7846246619819457e-05,
+      "scope": "STORAGE_BOUNDS_AND_CONTROL_STATE_NOT_REPEATED_FULL_TENSOR_FINITE_SCAN",
+      "status": "PASS_ACTUAL_LONG_NATIVE_COUNTERS_AND_ADAM_LR",
+      "step": 1664
     },
-    "live-pretrain-supervisor-recovery-admission-20261118.json": {
-      "source": "data/health/live-pretrain-supervisor-recovery-admission-20261118.json",
-      "source_sha256": "a8b55620d7a30b5cc3b5936e1e2b3b771f4dbb0730db96d4e0f2d025e5869fa4",
-      "status": "PASS_LIVE_TRAINING_UNINTERRUPTED_OUTER_SUPERVISORS_RECOVERED"
+    "mismatches": [],
+    "observations_checked": 342,
+    "root_formula_and_six_counters_rechecked": true
+  },
+  "next_review_due_at": "2026-12-13T12:46:12.619001+00:00",
+  "not_qualified": [
+    "P201 exact builder-to-collector all-layer authority join and actual335-control/RNG admission",
+    "Full model and Adam moment finiteness",
+    "RNG engine restore",
+    "Actual long-stage origin and complete capability admission",
+    "Current GPU kernel/RoPE buffer and per-window source-trace diagnostics"
+  ],
+  "posttrain_GPU_started": false,
+  "progress_fraction": 0.9556805702057098,
+  "raw_review_sha256": "b3c10874f8d86bb74381cc625cfe6365fffbf41f3d1f1582058d0ccc07560a5f",
+  "recipe": {
+    "attention": {
+      "sdpa_backend": "flash_flex_swa"
     },
-    "long-production-window-release-v2.json": {
-      "source": "data/health/long-production-window-release-v2.json",
-      "source_sha256": "c3bf3784e8cad3c469940bc7c85751f839693291287e95cd064152755dbfb996",
-      "status": "PASS_FULL_PRODUCTION_16K_64K_WINDOW_RELEASES_NOT_CAPABILITY_QUALIFICATION"
+    "global_layers": 3,
+    "head_dim": 64,
+    "initial_load_model_only": true,
+    "model_configs_sha256": "332e1ede3a836068da93db7a9e42c3a6866184b76459d40f9a557a920ffe6a95",
+    "new_window_payload_trace_performed": false,
+    "online_RoPE_tensor_or_kernel_probe_performed": false,
+    "optim": {
+      "adam_betas": [
+        0.9,
+        0.95
+      ],
+      "adam_eps": 1e-08,
+      "clip_grad": 1.0,
+      "lr": 2e-05,
+      "lr_schedule": "cosine",
+      "min_lr_ratio": 0.1,
+      "optimizer": "adamw",
+      "warmup_steps": 72,
+      "weight_decay": 0.1
     },
-    "midtrain-actual-eight-gpu-stage-qualification.json": {
-      "source": "data/health/midtrain-actual-eight-gpu-stage-qualification.json",
-      "source_sha256": "3020b9fc945246b49d151fb83ad91de703448602e8131d9f8d565ebe2500d1cd",
-      "status": "PASS_ACTUAL_8GPU_4K_TO_16K_TO_64K_WEIGHT_ONLY_AND_BOTH_FULL_STATE_SIGKILL_RESUMES"
+    "optimizer_transition": "reset",
+    "parallel": {
+      "fsdp_reshard_after_forward": "never",
+      "replicate_degree": 2,
+      "shard_degree": 4,
+      "sharding": "hybrid_shard",
+      "world_size": 8
     },
-    "production-recovery-qualification.json": {
-      "source": "data/health/production-recovery-qualification.json",
-      "source_sha256": "83d16e1b3206c39f62fe5a7be1c2d0340cd4350923df8317b59a705e91c59221",
-      "status": "PASS"
+    "resolved_config_sha256": "7196f37960a5e6ca0a631ae4fc5d2ed111b668051d44e44a6bb832c602ac75bb",
+    "rope_base": 5000000,
+    "rotary_dim": 20,
+    "seq_len": 16384,
+    "short_source_replay_declared_fraction": 0.25,
+    "sliding_layers": 15,
+    "sliding_window": 128,
+    "train": {
+      "activation_checkpointing": false,
+      "bf16": true,
+      "budget_tokens": 29997662208,
+      "cuda_graphs": false,
+      "deterministic": true,
+      "eval_every": 128,
+      "expected_iters": 7152,
+      "grad_accum": 16,
+      "keep_every": 1024,
+      "keep_last_n": 3,
+      "log_every": 10,
+      "micro_batch_size": 2,
+      "save_every": 128
     }
   },
-  "regressed_domains": {},
-  "reviewed_at": "2026-12-12T12:48:37.132036+00:00",
-  "schema_version": 1,
-  "scope": "ACTUAL_CONTROL_AND_FIXED_HELDOUT_PROGRESS_NOT_FINAL_CAPABILITY_NOT_REPEATED_FULL_TENSOR_FINITE_SCAN",
-  "sft_rl_training_completed": false,
-  "status": "PASS_HALF_DAY_OPERATIONAL_REVIEW",
-  "total_training_labels": 966254395392,
-  "training_metrics": {
-    "grad_norm": 0.1743,
-    "log_timestamp_utc": "2026-12-12 12:46:20",
-    "loss": 2.05058,
-    "loss_is_finite": true,
-    "memory_gib": 67.46,
-    "mfu_pct": 46.62,
-    "step": 216520,
-    "tps_per_device": 48354
+  "reviewed_at": "2026-12-13T00:57:21.124597+00:00",
+  "schema_version": "yuformer-pretrain-stage-aware-public-status-v1",
+  "scope": "Bounded control/config/transition/validation receipt and log-tail review; independent latest LR formula and native six counters rechecked. Does not reload real model, optimizer moments, training RNG engine or checkpoint tensors; receipt event-prefix SHA not independently rescanned in this root review.",
+  "slot_due_at": "2026-12-13T00:46:12.619001+00:00",
+  "stage_seq_len": 16384,
+  "stage_target_updates": 7152,
+  "status": "PASS_OBSERVED_16K_OPERATIONAL_CHECKS_NOT_STAGE_CAPABILITY_OR_FULL_NATIVE_QUALIFICATION",
+  "step": 1710,
+  "target_labels": 966254395392,
+  "total_target_updates": 230373,
+  "training_only_forecast": {
+    "duty_cycle": 0.9,
+    "final_capability_time_budget_known": false,
+    "finish_utc": "2026-12-15T05:34:56.098169+00:00",
+    "legacy_observer_display_caveat": "Top-level step/loss/age/LR in frozen ETA observer remain 4K; selected verified stages[seq_len=16384]. final_capability_evaluation_pending field means current phase and does not reserve future evaluation time.",
+    "projected_total_training_days": 29.799032137202268,
+    "remaining_days": 2.1959839109760084,
+    "remaining_stages": [
+      {
+        "days": 0.0,
+        "p10_tps_per_card": 48386.157421875,
+        "remaining_labels": 0,
+        "stage": "4k-pretrain"
+      },
+      {
+        "days": 0.9066601939491359,
+        "p10_tps_per_card": 40469.4828125,
+        "remaining_labels": 22825402368,
+        "stage": "16k-midtrain"
+      },
+      {
+        "days": 1.2893237170268725,
+        "p10_tps_per_card": 24933.76953125,
+        "remaining_labels": 19998441472,
+        "stage": "64k-midtrain"
+      }
+    ],
+    "whole_chain_finish_utc": null
   },
-  "whole_chain_remaining_days": 2.7380509690556383
+  "transition": {
+    "initial_load_model_only": true,
+    "model_state_tensors_compared_per_rank": 165,
+    "optimizer_reset": true,
+    "parent_model_content_digest_present_on_rank0_only": true,
+    "ranks_verified": 8,
+    "step_scheduler_cursor_zero_per_rank": true
+  },
+  "validation": {
+    "PPL_scope": "exp(equal-domain-macro CE), geometric equal-domain PPL, not corpus-weighted or downstream capability",
+    "all9_improve_1408_to1664": true,
+    "completed_observed_groups": 14,
+    "confidence_intervals_available": false,
+    "root_verified_receipt_steps": [
+      1,
+      1408,
+      1536,
+      1664
+    ],
+    "rows": [
+      {
+        "domains_CE": {
+          "academic": 2.3397161960601807,
+          "books": 2.474973440170288,
+          "chinese": 3.064159631729126,
+          "code": 1.2279293537139893,
+          "encyclopedia": 2.4793927669525146,
+          "math": 1.4333981275558472,
+          "multilingual": 2.4979441165924072,
+          "qa": 2.4171602725982666,
+          "web": 2.8409008979797363
+        },
+        "equal_domain_macro_CE": 2.308397200372484,
+        "geometric_equal_domain_PPL": 10.058290304448683,
+        "receipt_sha256": "50120e5442e2bbb98b7e3e30c35d4ddcb12a692fa19708a18343f7d5a9276590",
+        "step": 1
+      },
+      {
+        "domains_CE": {
+          "academic": 2.094569206237793,
+          "books": 2.386685371398926,
+          "chinese": 2.710958242416382,
+          "code": 0.8909792900085449,
+          "encyclopedia": 2.182584762573242,
+          "math": 1.2595221996307373,
+          "multilingual": 2.2263545989990234,
+          "qa": 2.1660566329956055,
+          "web": 2.573138475418091
+        },
+        "equal_domain_macro_CE": 2.054538753297594,
+        "geometric_equal_domain_PPL": 7.803237824729866,
+        "receipt_sha256": "5df5f4a49f7eee921c999396daf92e408b8370308be160e66f2527570f187466",
+        "step": 1408
+      },
+      {
+        "domains_CE": {
+          "academic": 2.094789743423462,
+          "books": 2.385497808456421,
+          "chinese": 2.7109875679016113,
+          "code": 0.8905327916145325,
+          "encyclopedia": 2.182706117630005,
+          "math": 1.2589548826217651,
+          "multilingual": 2.225787401199341,
+          "qa": 2.165713310241699,
+          "web": 2.5720512866973877
+        },
+        "equal_domain_macro_CE": 2.0541134344206915,
+        "geometric_equal_domain_PPL": 7.799919666069826,
+        "receipt_sha256": "d0bb5b9f3e7d650d5b1f24a333b7f347a7d64bb1c673b3704e1ba7f143f7fa19",
+        "step": 1536
+      },
+      {
+        "domains_CE": {
+          "academic": 2.0944948196411133,
+          "books": 2.3843154907226562,
+          "chinese": 2.710634231567383,
+          "code": 0.8901675939559937,
+          "encyclopedia": 2.1820833683013916,
+          "math": 1.25863778591156,
+          "multilingual": 2.2223596572875977,
+          "qa": 2.165457010269165,
+          "web": 2.5720386505126953
+        },
+        "equal_domain_macro_CE": 2.0533542897966175,
+        "geometric_equal_domain_PPL": 7.794000645967526,
+        "receipt_sha256": "4e33fe08383a8575f43b9f9a3a4400a378f605a4e9066f3d252132a98b42e5cd",
+        "step": 1664
+      }
+    ],
+    "samples_per_domain": 64,
+    "tokens_per_domain": 1048576
+  }
 }

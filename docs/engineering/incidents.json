@@ -4583,6 +4583,21 @@
       "symptom": "collector引用未赋值source_bytes和V3未输出字段；metadata builder首轮8PASS/4FAIL，raw authority错误查shards键。",
       "title": "stage摘要字段、raw与normalized字典键及FD生命周期不一致",
       "validation": "独立collector19/6、修复builder12/3；可移植公开组合快照31/9通过。无实际PT/native/训练RNG读取，全tensor finite/engine/current attempt归属仍OPEN。 发布审计尾部空格修复后，30/31回归暴露未同步V3硬pin；同步精确SHA并新attempt31/9通过，旧失败保留。"
+    },
+    {
+      "action": "按权威chain seq_len、run/attempt/config/identity选择当前stages行，交叉验证实际16K日志和val/LR/native控制；新公开快照保留training-only ETA，整链路finish UNKNOWN。旧4Kreview/exporter禁止覆盖16K状态，训练闭包/hot observer不改。",
+      "evidence": [
+        "report/PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md",
+        "report/metrics/pretrain_halfday_status_20261213T0046.json"
+      ],
+      "id": "P227",
+      "reusable_rule": "当前阶段选择必须先绑定权威run/identity/attempt；历史已完成阶段的metric age不能冒充当前训练停滞，训练更新ETA也不能包含零成本未来评测。",
+      "root_cause": "顶层字段复用stages[0]与4K actual_lr_contracts；final_capability_evaluation_pending只判断当前phase，不能表达未来未执行评测。",
+      "stage": "stage_aware_observability",
+      "status": "CONTAINED_IN_NEW_STAGE_AWARE_PUBLIC_REVIEW_FROZEN_OBSERVER_UNCHANGED",
+      "symptom": "16K已运行1710步，旧ETA顶层仍为4K终点218453/loss2.08049及约6小时旧metric age；future capability时长未预算却有whole_chain剩余训练天数。",
+      "title": "长阶段已运行但冻结ETA顶层仍显示4K指标",
+      "validation": "16K1710、九域val1408/1536/1664与14组观察合同、342LR/最新独立公式及1664六计数验证；8rank weight-only初始化与GPU100%/ECC0。全finite/RNG engine/origin/capability仍OPEN。"
     }
   ],
   "schema_version": 1

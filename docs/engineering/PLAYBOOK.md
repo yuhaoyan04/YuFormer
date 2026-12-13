@@ -281,3 +281,7 @@ review registry的canonical ID、selector双重哈希、curated文件SHA、upstr
 入口预检要走真实factory依赖解析、source attestation、origin publisher和config seal。声明module依赖前检查API究竟接受module还是module:attribute。配置对象可在CPU构建，实际Trainer/模型与GPU仍单独验；fake dispatch只证明生命周期顺序。先完成frozen PT/capability交接，再持既有lease重查完整handoff与GPU roster。
 
 raw authority与normalized结构不要混用键名；stat阶段异常也必须释放已开的目录FD。读取前预留各层source/authority/metadata/control及输出验证预算，按admitted extent读，增长、路径变化与短读拒绝；有限float与geometry exact-int分开处理。observer解析失败不自动等同训练失败。完整字节、正确负例边界及真实退出码共同决定资格，预估测试数量错误的失败也应保留。
+
+### 切换阶段时先切换指标坐标
+
+完成4K后，step/loss/metric age/LR必须通过权威chain的seq_len和run/attempt选择；不能继续引用stages[0]。logical identity digest与run_identity文件SHA是两个角色，receipt使用哪一个就验证哪一个。Weight-only阶段切换应核对每rank step/scheduler/cursor归零与模型比较回执。训练吞吐能预测剩余更新时间，尚未执行的能力评测必须单独预算或标UNKNOWN。该复核范围不替代全张量finite、RNG engine restore或来源归属证明。参见P227。
