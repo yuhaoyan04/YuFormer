@@ -328,3 +328,10 @@ rollout审计不能用double方差阈值猜测float32训练标准差判定。dty
 producer正例要求输出行与assistant目标非零，核对source/index/decision/output计数；进程成功而全部drop不是训练数据成功。DCP只读工具则分别统计raw、metadata、scalar envelope、内层RNG与子协议字节，验证负例确实到达目标分支。用真实writer与接近规模的线格式补齐手工夹具，并在固定OS上限下单独核算allocation/memo/edge/walk，不用放宽内存来掩盖预算设计问题。
 
 Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fake authority接线成功不证明生产issuer，任意代码grader与完整1.52B/GPU/能力依然各自验收。见[V75](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)及P247–P251。
+
+
+## 数值与真实入口的边界验证
+
+有限输入不保证中间求和有限；均值反例同时覆盖1e308、正负抵消和最小subnormal。保持正常计算路径，只有已明确的溢出才进入精确比值fallback，避免预先除法造成下溢。诊断稳定性修复不能悄悄改变训练dtype、epsilon或目标。
+
+容量等声明先验证存在性、精确类型与正值，再验证消费者容量方向；bool属于Python int子类但不是合法序列长度。集成测试使用真实worker和精确回调签名，避免lambda *args把接口错误藏起来。负例同时断言目标分支、实际读取量和资源清理；提前失败不算撤销成功。缓存advice只证明向owned FD发送建议，不能据此宣称缓存已冷却或硬RSS受控。见[V76案例](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。

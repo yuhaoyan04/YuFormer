@@ -120,7 +120,11 @@ def build_config(contract):
         semantic=['vocab_size','hidden_size','intermediate_size','num_layers','num_heads','num_kv_heads',
             'window_size','attention_every','rope_every','rope_base','rope_percent','qk_norm',
             'attention_output_gate','norm_eps','tie_word_embeddings','bf16_hygiene','eos_token_id','pad_token_id','bos_token_id']
-        if any(declared.get(name)!=getattr(model_config,name) for name in semantic) or declared.get('max_seq_len',0)>model_config.max_seq_len:
+        declared_capacity = declared.get('max_seq_len')
+        if type(declared_capacity) is not int or declared_capacity < 1:
+            raise ValueError('SFT base model contract requires a positive integer max_seq_len')
+        if (any(declared.get(name)!=getattr(model_config,name) for name in semantic)
+                or declared_capacity > model_config.max_seq_len):
             raise ValueError('SFT model semantics/RoPE/capacity differ from the admitted base checkpoint')
         chain_path=Path(c['resource_release_receipt']);chain=json.loads(chain_path.read_text())
         if (chain.get('status')!='PASS_COMPLETE_4K_WSD_16K_64K_TRAINING_AND_ACTUAL_CAPABILITY_GATES'

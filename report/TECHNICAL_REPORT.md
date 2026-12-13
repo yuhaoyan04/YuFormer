@@ -1,6 +1,6 @@
 # YuFormer 阶段性技术报告
 
-当前后训练见[V75](POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)：Main完整CPU1002项/56子测试，395计划/398运行时/341公开源码pins，pytest539.13秒。RL审计现与训练共享float32/std/epsilon判定并对超大数值结构化拒绝，训练目标epsilon不变。数据闭包29→30，旧raw→pack产物必须重建；新9项非空producer、46项包内FD、10项桥接及22+4项purecontrol均保留独立范围，不加总。真实质量release、issuer/environment、可信函数grader、完整Trainer/1.52B/GPU、online吞吐和能力仍OPEN。
+当前后训练见 [V76](POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)：Main 完整 CPU 1026 项/62 子测试，398 计划/401 运行时/344 公开源码 pins。已修复有限指标均值中间溢出与 SFT 容量声明校验，训练公式/epsilon 不变。独立真实 worker 合成链路 4 项通过，实际 issuer/输出封存待验；数据重建与质量 release、完整 1.52B/GPU、online rollout 吞吐与能力仍 OPEN，正式 SFT/RL 未启动。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万候选的机械审核及旧API19条mask保留历史范围。新76条源绑定包已渲染，14条完整消息已由审阅者/root复核，用于误报和多轴规则校准；选样非总体代表、root非gold。使用条件、teacher、去污染、正式混合及全部六类release仍OPEN，正式SFT/RL未开始。
 

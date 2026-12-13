@@ -37,10 +37,23 @@ def _quantile(values: list[float], fraction: float) -> float | None:
     return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
 
 
+def _finite_fmean(values: list[float]) -> float | None:
+    """Use the normal fast path, with exact-ratio fallback on sum overflow."""
+    if not values:
+        return None
+    try:
+        return statistics.fmean(values)
+    except OverflowError:
+        # statistics.mean uses exact ratios for floats before converting the
+        # final mean, so finite inputs such as [max, max, -max, -max] cancel
+        # without overflowing an intermediate floating-point sum.
+        return statistics.mean(values)
+
+
 def _summary(values: list[float]) -> dict[str, float | None]:
     return {
         "min": min(values) if values else None,
-        "mean": statistics.fmean(values) if values else None,
+        "mean": _finite_fmean(values),
         "p50": _quantile(values, 0.5),
         "p95": _quantile(values, 0.95),
         "max": max(values) if values else None,

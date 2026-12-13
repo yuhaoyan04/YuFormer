@@ -1,8 +1,8 @@
-# 当前交接：V75 Main1002/56，后训练深测继续；PT按半日复核
+# 当前交接：V76 Main1026/62，真实worker合成4PASS/issuer待验；PT按半日复核
 
-当前Main完整CPU1002项/56子测试，pytest539.13秒，395计划/398运行时/341公开源码pins；raw status SHA `1b4f900852d23052b532d47b47b1c4e754767ab9d53c04c8770f7110c5c27f20`，峰值3355865088B，无子进程遗留。RL审计复用训练float32/std/epsilon classifier，处理超大数值，训练epsilon未变；新objectives间接依赖使数据implementation闭包29→30，旧raw→global→curation→audit→pack必须重建，不能改旧PASS身份。见[报告](report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)/[源码映射](report/metrics/posttrain_cpu_qualification_20261213_v75.json)。
+当前Main完整CPU1026项/62子测试，591.61秒pytest/594.258088秒控制器，398计划/401运行时/344公开源码pins；raw status SHA `8b16c0b096becf8b3d27bfbf88dc14a743a4f677d27ec6226d8e245005e87b54`，峰值3341832192B，pinsstable/无子进程遗留。可选finite指标均值只在fmean OverflowError时用精确比值mean；SFT admitted max_seq_len要求present exactpositiveint/nonbool，current>=admitted方向保留。训练公式/epsilon不变。见[V76报告](report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)/[源码映射](report/metrics/posttrain_cpu_qualification_20261213_v76.json)。数据闭包仍30文件，旧raw→global→curation→audit→pack必须重建，不能改旧PASS身份。
 
-独立CPU候选：SFT非空producer9（正式公开tokenizer/32rows/nonzeroassistant targets）、包内FD/锁/解析器46、Arrow6；桥接10只证明fakeauthority接线和真实FD/kernel-lock清理。pure大图control工具22stdlib+4CLI，包含335control/337children和835states/6000rows线格式，实际335/RNG引擎/fullAdam/origin仍未资格。这些不在Main1002内、不相加、不代表真实issuer/environment/sealing/其他7adapter或数据release。函数式代码grader保持GRADER_BLOCKED/rewardNone，可信任意代码判题、完整Trainer/1.52B/GPU、online外部rollout吞吐和能力仍OPEN。
+独立CPU：非空producer9、包内FD46、Arrow6、pure大图22stdlib+4CLI，均不相加。ownfile POSIX advice3PASS，40960B自建文件、81920B hash+parse、11真实OS advice，非实际语料或coldcache证明。旧bridge10仅fakeauthority接线/FD清理；真实worker基线1PASS/1FAIL/2ERROR揭示callback三/四参数、attempt_root覆盖raw/receipt；名义撤销PASS未到raw而撤回。V4桥接现已独立真实worker4PASS（status9ea4e10e909091326991c668dc1b5c2c5b0f8e3ced6ab5980b1626116a97bb2e），32非空候选/targets、unrostered/overlap/部分raw撤销清理。中间fixture重复str.decode与99500B<1MiBchunk失败保留；RootV9只修fixture和shadow路径，不改库语义，syntheticauthority仍NOT_QUALIFIED/WORKER_RETURNED_NOT_SEALED。实际issuer/environment/outputsealing/其他7adapter、真实数据release、可信函数grader、完整Trainer/1.52B/GPU、online吞吐/能力仍OPEN。实际335/RNG引擎/fullAdam/origin同样OPEN。
 
 最近PT快照仍为2026-12-13T12:46实际半日复核：4K完成218453步，16K observer5010/log5020 of7152，总937271754752/966254395392 labels=97.0005%；宏CE4736→4992为2.043219977→2.042590810，末值九域均改善，code/QA最后一段轻微回升，每域64样本/1048576tokens，无CI。八卡当时100%、ECC0、无alerts，非新状态声明。更新工期估计约Dec15T04:19UTC，不含未知64K实际速度变化/最终能力评测。实际16K/64K配方仍RoPE5M，未修改训练。见[PT半日报告](report/PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)。本轮无额外PT/GPU进度poll。
 
@@ -10,7 +10,7 @@
 
 本轮另一次固定保留checkpoint格式诊断仅读实际metadata1559755B，旧graph预算拒绝；tensor/control payload及后训练私有corpus/QA读取0。票据含未用额度已EXHAUSTED，原始metadata未快照，实际header重验OPEN。过去全部actual QA/metadata/source/index读范围同样EXHAUSTED；不能复读私有派生结果/计划/票据/locators，需root新的exact文件身份与逐层bytecap。严禁实际内容、IDs、quotes、locators、实际输入hash或privateplan/status进入Git/CAS。
 
-权威续接状态：`data/health/posttrain-next-iteration-working-state-20261209.json`与B/posttrain_v44_working_notes/ENGINEERING_NOTES.md，均private/不可整份CAS。公开工程库251近期/44历史案例；旧版本数字以带日期报告和Git保留，不再在本文件重复历史交接。当前发布远端/receipt以privatepublicationledger为准，不把本段视为已推送证明。
+权威续接状态：`data/health/posttrain-next-iteration-working-state-20261209.json`与B/posttrain_v44_working_notes/ENGINEERING_NOTES.md，均private/不可整份CAS。公开工程库254近期/44历史案例；旧版本数字以带日期报告和Git保留，不再在本文件重复历史交接。当前发布远端/receipt以privatepublicationledger为准，不把本段视为已推送证明。
 
 ## 当前执行边界
 

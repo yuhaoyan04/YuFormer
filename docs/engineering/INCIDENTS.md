@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 251 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 254 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -257,6 +257,9 @@
 | P249 | bounded_DCP_metadata | 惰性metadata对象语义与规模预算未覆盖真实线格式 | FIXED_SYNTHETIC_GRAPH_PROFILE_ACTUAL_HEADER_OPEN |
 | P250 | SFT_positive_fixture | 生产器正例全部丢弃仍被测试判为通过 | FIXED_NONEMPTY_SYNTHETIC_9_ACTUAL_REBUILD_OPEN |
 | P251 | RL_training_objective_audit | rollout审计与float32训练目标的有效组判定相反 | FIXED_MAIN1002_56_DATA_REBUILD_REQUIRED |
+| P252 | RL_diagnostics | 有限可选指标的均值在中间求和溢出 | FIXED_MAIN1026_62 |
+| P253 | SFT_base_admission | 容量声明缺失或非整数被默认值和比较运算掩盖 | FIXED_MAIN1026_62 |
+| P254 | posttrain_source_bridge | 模拟回调掩盖真实接口差异及提前失败的撤销假阳性 | FIXED_SYNTHETIC_REAL_WORKER4_PRODUCTION_OPEN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3710,3 +3713,45 @@ P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实
 **可复用规则**：审计、动态采样和训练共享同一dtype/scale/epsilon合同；使用独立双精度与float32边界反例，并把新间接依赖纳入产物来源身份。
 
 见 [V75报告](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)。
+
+## P252 有限可选指标的均值在中间求和溢出
+
+**现象**：有限KL/ratio为1e308时fmean中间求和抛OverflowError；divide-first候选还会将最小subnormal均值变零。
+
+**根因**：单值finite不能保证中间sum有限；预先除法也不能保证小值精度。
+
+**处置**：保持正常fmean，仅OverflowError时使用statistics.mean精确比值fallback；训练公式与epsilon不变。
+
+**验证与范围**：独立基线5方法2PASS/3错误方法/5错误事件；修复9PASS/6子例，Main1026PASS/62子测试。
+
+**可复用规则**：边界数值测试覆盖中间溢出、正负抵消和最小subnormal；报告计算稳定性与训练目标分别验收。
+
+见 [V76报告](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。
+
+## P253 容量声明缺失或非整数被默认值和比较运算掩盖
+
+**现象**：max_seq_len缺失、bool、非正值与float可误接纳，部分对象触发TypeError。
+
+**根因**：get默认0再比较没有验证被声明容量的存在性与精确类型。
+
+**处置**：要求present、exact int/nonbool且正值，保留current capacity>=admitted capacity方向。
+
+**验证与范围**：基线15方法3PASS/12FAIL：7错误放行、4TypeError、1Inf已拒但reason不精确；修复15PASS及Main1026/62。
+
+**可复用规则**：声明先验证类型与范围再比较；正例要覆盖容量相等和允许扩容，拒绝更小当前容量。
+
+见 [V76报告](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。
+
+## P254 模拟回调掩盖真实接口差异及提前失败的撤销假阳性
+
+**现象**：真实worker链4方法1PASS/1FAIL/2ERROR；三参数provider收到四参数advice而E_PARSE_ADVICE；attempt_root涵盖raw/receipt仍进入worker；名义撤销PASS尚未读raw。
+
+**根因**：variadic模拟回调没有验证接口；CLI输入投影遗漏raw/receipt；只断言异常类别未证明目标分支。
+
+**处置**：V4桥接适配三/四参数并检查fullticket attempt_root；修正fixture tokenizer_loader为str合同，撤销夹具扩大到>CHUNK_BYTES且绑定库常量。旧失败和假阳性保留。
+
+**验证与范围**：真实worker独立4PASS：32非空监督候选、unrostered拒绝、overlap读前拒绝、部分raw读取撤销与FD清理。中间2PASS/2ERROR及3PASS/1FAIL均保留；实际issuer/environment/sealing与release仍OPEN。
+
+**可复用规则**：集成测试用真实入口和精确callback签名；负例必须验证分支、读取进度与清理，提前错误不得当目标行为通过。
+
+见 [V76报告](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。

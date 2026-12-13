@@ -1,6 +1,6 @@
 # YuFormer
 
-当前后训练：[V75目标一致性与准备进度](report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)，Main完整CPU1002项/56子测试，398运行时pins/341公开源码pins。已修复rollout审计与float32训练目标的有效组判定差异，训练epsilon不变；数据闭包30文件，真实重建、质量release、完整1.52B/GPU、online吞吐与能力仍待验，正式SFT/RL未启动。
+当前后训练见 [V76](report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)：Main 完整 CPU 1026 项/62 子测试，398 计划/401 运行时/344 公开源码 pins。已修复有限指标均值中间溢出与 SFT 容量声明校验，训练公式/epsilon 不变。独立真实 worker 合成链路 4 项通过，实际 issuer/输出封存待验；数据重建与质量 release、完整 1.52B/GPU、online rollout 吞吐与能力仍 OPEN，正式 SFT/RL 未启动。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

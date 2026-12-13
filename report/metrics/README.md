@@ -1,6 +1,6 @@
 最新PT阶段复核：[2026-12-13 12:46 UTC](pretrain_halfday_status_20261213T1246.json)，4K完成、16K观察器5010步/日志5020步，总labels97.0005%；16K等权宏CE2.042590810，几何平均PPL7.710560。4K[历史曲线CSV](pretrain_validation.csv)保留其step轴，不混入16K。
 
-当前后训练：[V75 Main1002/56](posttrain_cpu_qualification_20261213_v75.json)及[独立深测](posttrain_readiness_diagnostics_20261213_v75.json)，395计划/398运行时/341公开源码pins。RL训练/审计数值合同已统一，数据闭包30须实际重建；独立9/46/10/22+4不是Main附加测试或生产放行。数据质量、真实issuer/environment、1.52B/GPU/吞吐/能力仍OPEN。旧[V74](posttrain_cpu_qualification_20261213_v74.json)保留984/56冻结范围。
+当前后训练：[V76 Main1026/62](posttrain_cpu_qualification_20261213_v76.json)及[独立深测](posttrain_readiness_diagnostics_20261213_v76.json)，398计划/401运行时/344公开源码pins，pytest591.61秒。有限指标均值和SFT容量声明已修复；独立真实worker合成链路4PASS，实际issuer/输出封存待验，旧撤销假阳性已撤回。数据闭包30须实际重建；独立结果不与Main相加。真实质量release、issuer/environment/sealing、完整1.52B/GPU、online吞吐/能力仍OPEN。旧[V75](posttrain_cpu_qualification_20261213_v75.json)保留1002/56冻结范围。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 

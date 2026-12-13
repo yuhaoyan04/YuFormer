@@ -4963,6 +4963,54 @@
       "symptom": "奖励[0,1e-7]可训练却被审计拒绝；[1e10,1e10+1]在float32变常量仍被审计接纳；有限超大double在pvariance溢出。",
       "title": "rollout审计与float32训练目标的有效组判定相反",
       "validation": "独立基线1PASS/2FAIL/1ERROR；专项47PASS，真实Main完整1002PASS/56子测试，395计划/398运行时/341公开源码pins，无遗留子进程。旧数据身份失效须重建，不能重签旧PASS。"
+    },
+    {
+      "action": "保持正常fmean，仅OverflowError时使用statistics.mean精确比值fallback；训练公式与epsilon不变。",
+      "evidence": [
+        "report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v76.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v76.json"
+      ],
+      "id": "P252",
+      "reusable_rule": "边界数值测试覆盖中间溢出、正负抵消和最小subnormal；报告计算稳定性与训练目标分别验收。",
+      "root_cause": "单值finite不能保证中间sum有限；预先除法也不能保证小值精度。",
+      "stage": "RL_diagnostics",
+      "status": "FIXED_MAIN1026_62",
+      "symptom": "有限KL/ratio为1e308时fmean中间求和抛OverflowError；divide-first候选还会将最小subnormal均值变零。",
+      "title": "有限可选指标的均值在中间求和溢出",
+      "validation": "独立基线5方法2PASS/3错误方法/5错误事件；修复9PASS/6子例，Main1026PASS/62子测试。"
+    },
+    {
+      "action": "要求present、exact int/nonbool且正值，保留current capacity>=admitted capacity方向。",
+      "evidence": [
+        "report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v76.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v76.json"
+      ],
+      "id": "P253",
+      "reusable_rule": "声明先验证类型与范围再比较；正例要覆盖容量相等和允许扩容，拒绝更小当前容量。",
+      "root_cause": "get默认0再比较没有验证被声明容量的存在性与精确类型。",
+      "stage": "SFT_base_admission",
+      "status": "FIXED_MAIN1026_62",
+      "symptom": "max_seq_len缺失、bool、非正值与float可误接纳，部分对象触发TypeError。",
+      "title": "容量声明缺失或非整数被默认值和比较运算掩盖",
+      "validation": "基线15方法3PASS/12FAIL：7错误放行、4TypeError、1Inf已拒但reason不精确；修复15PASS及Main1026/62。"
+    },
+    {
+      "action": "V4桥接适配三/四参数并检查fullticket attempt_root；修正fixture tokenizer_loader为str合同，撤销夹具扩大到>CHUNK_BYTES且绑定库常量。旧失败和假阳性保留。",
+      "evidence": [
+        "report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v76.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v76.json"
+      ],
+      "id": "P254",
+      "reusable_rule": "集成测试用真实入口和精确callback签名；负例必须验证分支、读取进度与清理，提前错误不得当目标行为通过。",
+      "root_cause": "variadic模拟回调没有验证接口；CLI输入投影遗漏raw/receipt；只断言异常类别未证明目标分支。",
+      "stage": "posttrain_source_bridge",
+      "status": "FIXED_SYNTHETIC_REAL_WORKER4_PRODUCTION_OPEN",
+      "symptom": "真实worker链4方法1PASS/1FAIL/2ERROR；三参数provider收到四参数advice而E_PARSE_ADVICE；attempt_root涵盖raw/receipt仍进入worker；名义撤销PASS尚未读raw。",
+      "title": "模拟回调掩盖真实接口差异及提前失败的撤销假阳性",
+      "validation": "真实worker独立4PASS：32非空监督候选、unrostered拒绝、overlap读前拒绝、部分raw读取撤销与FD清理。中间2PASS/2ERROR及3PASS/1FAIL均保留；实际issuer/environment/sealing与release仍OPEN。"
     }
   ],
   "schema_version": 1
