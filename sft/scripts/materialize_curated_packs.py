@@ -4,12 +4,67 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'sft/src'))
 from yuformer_sft.curated_reader import curated_records
 from yuformer_sft.offline_dataset import build_packs, file_sha
+
+HEX64=re.compile(r"^[0-9a-f]{64}$")
+BLOCKER_IDENTITY_FIELDS=(
+    "release_blocker_selector_kind", "release_blocker_source_output_sha256",
+    "release_blocker_source_recipe_sha256", "release_blocker_source_implementation_sha256",
+    "release_blocker_root_review_inventory_sha256")
+
+
+BLOCKER_RECIPE_FIELDS=frozenset({
+    'release_blocker_registry_sha256', *BLOCKER_IDENTITY_FIELDS})
+
+
+def blocker_identity_fields(source, registry_path, registry_sha256):
+    """Preserve genuinely unbound legacy statuses; never drop a source binding."""
+    if 'scoped_recipe' not in source:
+        return {}
+    recipe=source['scoped_recipe']
+    if not isinstance(recipe,dict):
+        raise ValueError('curation scoped_recipe must be an object')
+    declared={key for key in recipe if isinstance(key,str) and key.startswith('release_blocker_')}
+    if not declared:
+        return {}
+    unknown=declared-BLOCKER_RECIPE_FIELDS
+    if unknown:
+        raise ValueError('scoped recipe has unsupported blocker binding field: '+sorted(unknown)[0])
+    # The V5 producer writes these keys as explicit nulls when no registry was
+    # consumed. Treat only the complete all-null set as an unbound legacy state.
+    if declared == BLOCKER_RECIPE_FIELDS and all(recipe[key] is None for key in BLOCKER_RECIPE_FIELDS):
+        return {}
+    if registry_path is None or registry_sha256 is None:
+        raise ValueError('source-bound blocker recipe requires CLI registry path and SHA')
+    source_sha=recipe.get('release_blocker_registry_sha256')
+    if not isinstance(source_sha,str) or not HEX64.fullmatch(source_sha):
+        raise ValueError('source-bound blocker recipe has an invalid registry SHA pin')
+    if source_sha != registry_sha256:
+        raise ValueError('CLI blocker registry SHA differs from source-bound recipe')
+    if not isinstance(registry_sha256,str) or not HEX64.fullmatch(registry_sha256):
+        raise ValueError('CLI blocker registry SHA must be lowercase 64-hex')
+    values={key:recipe.get(key) for key in BLOCKER_IDENTITY_FIELDS}
+    if values['release_blocker_selector_kind'] != 'source_byte_v1':
+        raise ValueError('source-bound blocker recipe has incompatible selector kind')
+    for key,value in values.items():
+        if key == 'release_blocker_selector_kind':
+            continue
+        if not isinstance(value,str) or not HEX64.fullmatch(value):
+            raise ValueError('source-bound blocker recipe lacks complete valid pin: '+key)
+    return values
+
+
+def build_parser():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--corpus',type=Path,required=True);p.add_argument('--tokenizer',type=Path,required=True)
+    p.add_argument('--stage',required=True,choices=['8k','32k']);p.add_argument('--split',required=True,choices=['train','validation','test'])
+    p.add_argument('--seq-len',required=True,type=int);p.add_argument('--alignment-packs',required=True,type=int);p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--blocker-registry',type=Path);p.add_argument('--blocker-registry-sha256');return p
 
 
 def main(args):
@@ -27,6 +82,7 @@ def main(args):
         'packing_implementation_sha256':file_sha(ROOT/'sft/src/yuformer_sft/offline_dataset.py'),
         'release_blocker_registry_sha256':args.blocker_registry_sha256,
         'scope':'One declared stage/split only; 32K curriculum short replay needs a separately frozen mixture before production.'}
+    identity.update(blocker_identity_fields(source,args.blocker_registry,args.blocker_registry_sha256))
     manifest=build_packs(records,args.out,tokenizer=Tokenizer.from_file(str(args.tokenizer)),
         tokenizer_sha256=digest,input_identity=identity,seq_len=args.seq_len,alignment_packs=args.alignment_packs,split=args.split,
         blocker_registry_path=args.blocker_registry,blocker_registry_sha256=args.blocker_registry_sha256)
@@ -36,7 +92,4 @@ def main(args):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--corpus',type=Path,required=True);p.add_argument('--tokenizer',type=Path,required=True)
-    p.add_argument('--stage',required=True,choices=['8k','32k']);p.add_argument('--split',required=True,choices=['train','validation','test'])
-    p.add_argument('--seq-len',required=True,type=int);p.add_argument('--alignment-packs',required=True,type=int);p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--blocker-registry',type=Path);p.add_argument('--blocker-registry-sha256');main(p.parse_args())
+    main(build_parser().parse_args())

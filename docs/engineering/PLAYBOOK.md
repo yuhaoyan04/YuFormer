@@ -272,3 +272,12 @@ RNG解析以真实writer格式的已知合成正例校准，再谈实际checkpoi
 已有K批量decode要用完整前缀对照token/logprob、混合EOS和版本失效；速度只能由实际GPUprofile声明。目标函数使用独立标量有限差分核对clipping两侧、KL与不等长归一化，检查未评分NaN不会污染梯度、行为策略/参考/advantage不会反传。
 
 诊断器也要对真实writer产生的已知合成格式测试：stateless dataclass可能没有BUILD，控制项可能是TensorStorageMetadata，八卡location标签不可只支持四卡。先校验dtype/shape/chunk/FQN，再解析控制记录；raw backing storage必须按view窗口消费。测试夹具编码和oracle表示问题要与产品代码缺陷分开记录；保持旧失败，不能通过放宽安全边界换PASS。执行准入拒绝不是测试失败，也不能被同源其他路径的资格覆盖。见[V69](../../report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)、P222–P223。
+
+
+## 从候选到消费链的回归
+
+review registry的canonical ID、selector双重哈希、curated文件SHA、upstream asset SHA和完整messages digest各有职责。新增schema时先列共享字段，再拒绝新增字段，避免把旧合法字段判为混用。源recipe声明的隔离pins必须贯穿scoped producer、materializer、packer和训练release；漏参数或换旧registry应在写入前拒绝。用真实序列化tokenizer和默认reader/packer/loader做正反例，不能只测替身helper。
+
+入口预检要走真实factory依赖解析、source attestation、origin publisher和config seal。声明module依赖前检查API究竟接受module还是module:attribute。配置对象可在CPU构建，实际Trainer/模型与GPU仍单独验；fake dispatch只证明生命周期顺序。先完成frozen PT/capability交接，再持既有lease重查完整handoff与GPU roster。
+
+raw authority与normalized结构不要混用键名；stat阶段异常也必须释放已开的目录FD。读取前预留各层source/authority/metadata/control及输出验证预算，按admitted extent读，增长、路径变化与短读拒绝；有限float与geometry exact-int分开处理。observer解析失败不自动等同训练失败。完整字节、正确负例边界及真实退出码共同决定资格，预估测试数量错误的失败也应保留。

@@ -19,6 +19,10 @@ def sha(data):
 
 
 class ReleaseGateTests(unittest.TestCase):
+    def test_loaded_release_gate_is_the_isolated_candidate_file(self):
+        self.assertEqual(Path(gate.__file__).resolve(), MODULE.resolve())
+        self.assertEqual(gate.REGISTRY_SCHEMA_SOURCEBYTE, 2)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
@@ -58,6 +62,14 @@ class ReleaseGateTests(unittest.TestCase):
         self.roster_path.write_bytes(roster)
         identity = {"curation_status_sha256": "c" * 64, "stage": "8k", "split": "train",
                     "release_blocker_registry_sha256": ("d" * 64 if wrong_registry_identity else self.registry_sha)}
+        if self.registry["schema_version"] == 2:
+            identity.update({
+                "release_blocker_selector_kind": "source_byte_v1",
+                "release_blocker_source_output_sha256": self.registry["source_output_sha256"],
+                "release_blocker_source_recipe_sha256": self.registry["source_recipe_sha256"],
+                "release_blocker_source_implementation_sha256": self.registry["source_implementation_sha256"],
+                "release_blocker_root_review_inventory_sha256": self.registry["root_review_inventory_sha256"],
+            })
         identity_sha = gate._identity_sha256(identity)
         binding = {
             "schema_version": 1,
@@ -68,6 +80,10 @@ class ReleaseGateTests(unittest.TestCase):
             "blocked_matches": 0,
             "status": "PASS_NO_EXACT_BLOCKER_MATCH",
         }
+        if self.registry["schema_version"] == 2:
+            binding.update({key: self.registry[key] for key in (
+                "schema_version", "selector_kind", "source_recipe_sha256",
+                "source_implementation_sha256", "root_review_inventory_sha256")})
         manifest = {
             "schema_version": "yuformer-sft-packs-v1",
             "status": "PACKED_CANDIDATE_NOT_TRAINING_RELEASE",
@@ -159,6 +175,10 @@ class ReleaseGateTests(unittest.TestCase):
                                  "source_output_sha256": binding["source_output_sha256"]},
             "gates": gates,
         }
+        if self.registry["schema_version"] == 2:
+            release["blocker_registry"].update({key: self.registry[key] for key in (
+                "schema_version", "selector_kind", "source_recipe_sha256",
+                "source_implementation_sha256", "root_review_inventory_sha256")})
         self.release_path.write_text(json.dumps(release, sort_keys=True))
 
     def test_valid_typed_release_rechecks_exact_registry_and_roster(self):

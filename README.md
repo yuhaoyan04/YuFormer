@@ -1,6 +1,6 @@
 # YuFormer
 
-最新后训练：[V69数值回归与断点格式诊断](report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)，Main完整CPU839项/32子检查通过；新增批量采样和独立有限差分回归，合成断点格式30项另列范围。数据release、完整Trainer、1.52B/GPU与能力门禁仍开放。
+最新后训练：[V70隔离消费链与GPU交接入口](report/POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md)，Main完整CPU914项/54子检查通过；真实source-byte registry、scoped producer、Tokenizer→CLI→packer及typed factory/H0链路已测。独立公开长阶段快照31项/9子检查通过。正式数据release、1.52B/GPU完整构造与恢复、在线吞吐和能力仍待验。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

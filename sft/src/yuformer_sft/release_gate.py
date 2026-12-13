@@ -17,6 +17,20 @@ import stat
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 REGISTRY_STATUS = "REVIEW_BLOCKER_ANNOTATIONS_NOT_TRAINING_RELEASE"
 REGISTRY_SCHEMA = 1
+REGISTRY_SCHEMA_SOURCEBYTE = 2
+SOURCEBYTE_SELECTOR = "source_byte_v1"
+SOURCEBYTE_ROW_KEYS = frozenset({
+    "selector_kind", "sample_id_sha256", "decision", "positive_supervision",
+    "source_file_sha256", "source_asset_sha256", "source_file_bytes", "source_byte_offset",
+    "source_line_bytes", "source_line_sha256", "messages_sha256",
+    "root_review_evidence_sha256",
+})
+SOURCEBYTE_TOP_KEYS = frozenset({
+    "schema_version", "status", "registry_id", "source_output_sha256",
+    "selector_kind", "source_recipe_sha256", "source_implementation_sha256",
+    "root_review_inventory_sha256", "records",
+})
+MAX_SOURCE_FILE_BYTES = 1 << 40
 RELEASE_SCHEMA = "yuformer-sft-data-release-v1"
 GATE_EVIDENCE_SCHEMA = "yuformer-sft-release-gate-evidence-v1"
 SOURCE_EVIDENCE_SCHEMA = "yuformer-sft-gate-source-evidence-v1"
@@ -246,17 +260,40 @@ def _hash_stable(path, *, max_bytes):
 
 
 class BlockerRegistry:
-    """Bounded exact-ID view of a reviewed JSON registry; no prompt matching."""
-    def __init__(self, *, path, sha256, registry_id, source_output_sha256, entries):
+    """Bounded exact-ID view of legacy and source-byte review registries.
+
+    The source-byte locator is annotation evidence only. Loading it never opens
+    or hashes the curated file or upstream asset; exact upstream-asset and
+    candidate-message binding is checked only by matches_source_record().
+    """
+    SOURCEBYTE_IDENTITY_FIELDS = {
+        "selector_kind": "release_blocker_selector_kind",
+        "source_output_sha256": "release_blocker_source_output_sha256",
+        "source_recipe_sha256": "release_blocker_source_recipe_sha256",
+        "source_implementation_sha256": "release_blocker_source_implementation_sha256",
+        "root_review_inventory_sha256": "release_blocker_root_review_inventory_sha256",
+    }
+
+    def __init__(self, *, path, sha256, registry_id, source_output_sha256,
+                 entries, schema_version=REGISTRY_SCHEMA, selector_kind="normalized_line_v1",
+                 source_recipe_sha256=None, source_implementation_sha256=None,
+                 root_review_inventory_sha256=None):
         self.path = Path(path)
         self.sha256 = sha256
         self.registry_id = registry_id
         self.source_output_sha256 = source_output_sha256
         self.entries = entries
+        self.schema_version = schema_version
+        self.selector_kind = selector_kind
+        self.source_recipe_sha256 = source_recipe_sha256
+        self.source_implementation_sha256 = source_implementation_sha256
+        self.root_review_inventory_sha256 = root_review_inventory_sha256
         self.checked_records = 0
 
     @classmethod
-    def load(cls, path, expected_sha256):
+    def load(cls, path, expected_sha256, *, expected_source_output_sha256=None,
+             expected_source_recipe_sha256=None, expected_source_implementation_sha256=None,
+             expected_root_review_inventory_sha256=None):
         if not isinstance(expected_sha256, str) or not HEX64.fullmatch(expected_sha256):
             raise ValueError("blocker registry SHA-256 is required")
         registry, digest = _read_json(path, max_bytes=MAX_REGISTRY_BYTES,
@@ -265,7 +302,6 @@ class BlockerRegistry:
         if digest != expected_sha256:
             raise ValueError("blocker registry identity mismatch")
         if (not isinstance(registry, dict) or type(registry.get("schema_version")) is not int
-                or registry.get("schema_version") != REGISTRY_SCHEMA
                 or registry.get("status") != REGISTRY_STATUS
                 or not isinstance(registry.get("registry_id"), str) or not registry["registry_id"]
                 or not isinstance(registry.get("records"), list)
@@ -273,39 +309,134 @@ class BlockerRegistry:
                 or not isinstance(registry.get("source_output_sha256"), str)
                 or not HEX64.fullmatch(registry["source_output_sha256"])):
             raise ValueError("unsupported or incomplete blocker registry")
-        entries = {}
-        for item in registry["records"]:
-            if not isinstance(item, dict):
-                raise ValueError("invalid blocker registry row")
-            sample_hash = item.get("sample_id_sha256")
-            if (not isinstance(sample_hash, str) or not HEX64.fullmatch(sample_hash)
-                    or sample_hash in entries or item.get("decision") != "review"
-                    or item.get("positive_supervision") != "EXCLUDE_UNTIL_CORRECTED_AND_REVERIFIED"
-                    or type(item.get("normalized_line_ordinal_1based")) is not int
-                    or item["normalized_line_ordinal_1based"] < 1
-                    or type(item.get("normalized_byte_offset")) is not int
-                    or item["normalized_byte_offset"] < 0
-                    or type(item.get("normalized_line_bytes")) is not int
-                    or item["normalized_line_bytes"] < 1
-                    or not isinstance(item.get("normalized_line_sha256"), str)
-                    or not HEX64.fullmatch(item["normalized_line_sha256"])):
-                raise ValueError("invalid or duplicate exact blocker selector")
-            entries[sample_hash] = item
-        return cls(path=path, sha256=expected_sha256, registry_id=registry["registry_id"],
-                   source_output_sha256=registry["source_output_sha256"], entries=entries)
 
-    def check_record(self, record):
-        sample_id = record.get("sample_id")
+        version = registry["schema_version"]
+        entries = {}
+        if version == REGISTRY_SCHEMA:
+            # Keep schema 1 locator validation intact. Only reject fields that
+            # would mix the newly defined source-byte selector into this branch.
+            source_top = SOURCEBYTE_TOP_KEYS - {"schema_version", "status", "registry_id", "source_output_sha256", "records"}
+            source_locator = SOURCEBYTE_ROW_KEYS - {"sample_id_sha256", "decision", "positive_supervision"}
+            if set(registry) & source_top:
+                raise ValueError("schema-1 registry mixes source-byte fields")
+            for item in registry["records"]:
+                if not isinstance(item, dict):
+                    raise ValueError("invalid blocker registry row")
+                sample_hash = item.get("sample_id_sha256")
+                if (set(item) & source_locator
+                        or not isinstance(sample_hash, str) or not HEX64.fullmatch(sample_hash)
+                        or sample_hash in entries or item.get("decision") != "review"
+                        or item.get("positive_supervision") != "EXCLUDE_UNTIL_CORRECTED_AND_REVERIFIED"
+                        or type(item.get("normalized_line_ordinal_1based")) is not int
+                        or item["normalized_line_ordinal_1based"] < 1
+                        or type(item.get("normalized_byte_offset")) is not int
+                        or item["normalized_byte_offset"] < 0
+                        or type(item.get("normalized_line_bytes")) is not int
+                        or item["normalized_line_bytes"] < 1
+                        or not isinstance(item.get("normalized_line_sha256"), str)
+                        or not HEX64.fullmatch(item["normalized_line_sha256"])):
+                    raise ValueError("invalid or duplicate exact blocker selector")
+                entries[sample_hash] = item
+            selector_kind = "normalized_line_v1"
+            source_recipe_sha256 = source_implementation_sha256 = root_review_inventory_sha256 = None
+        elif version == REGISTRY_SCHEMA_SOURCEBYTE:
+            if set(registry) != SOURCEBYTE_TOP_KEYS or registry.get("selector_kind") != SOURCEBYTE_SELECTOR:
+                raise ValueError("invalid source-byte registry fields or selector kind")
+            source_recipe_sha256 = registry.get("source_recipe_sha256")
+            source_implementation_sha256 = registry.get("source_implementation_sha256")
+            root_review_inventory_sha256 = registry.get("root_review_inventory_sha256")
+            for name, value in (("source recipe", source_recipe_sha256),
+                                ("source implementation", source_implementation_sha256),
+                                ("root review inventory", root_review_inventory_sha256)):
+                if not isinstance(value, str) or not HEX64.fullmatch(value):
+                    raise ValueError("source-byte registry lacks a valid " + name + " SHA-256")
+            for field, expected in (("source_output_sha256", expected_source_output_sha256),
+                                    ("source_recipe_sha256", expected_source_recipe_sha256),
+                                    ("source_implementation_sha256", expected_source_implementation_sha256),
+                                    ("root_review_inventory_sha256", expected_root_review_inventory_sha256)):
+                if expected is not None and (not isinstance(expected, str) or not HEX64.fullmatch(expected)
+                                             or registry.get(field) != expected):
+                    raise ValueError("source-byte registry external pin mismatch: " + field)
+            expected_values = (expected_source_output_sha256, expected_source_recipe_sha256,
+                               expected_source_implementation_sha256, expected_root_review_inventory_sha256)
+            if any(x is not None for x in expected_values) and not all(x is not None for x in expected_values):
+                raise ValueError("source-byte registry external pins must be supplied as a complete set")
+            selector_kind = SOURCEBYTE_SELECTOR
+            locator_keys = {"normalized_line_ordinal_1based", "normalized_byte_offset",
+                            "normalized_line_bytes", "normalized_line_sha256"}
+            for item in registry["records"]:
+                if not isinstance(item, dict) or set(item) != SOURCEBYTE_ROW_KEYS:
+                    raise ValueError("source-byte selector has missing or unknown fields")
+                if set(item) & locator_keys:
+                    raise ValueError("source-byte selector mixes legacy locator fields")
+                sample_hash = item.get("sample_id_sha256")
+                file_size = item.get("source_file_bytes")
+                offset = item.get("source_byte_offset")
+                line_size = item.get("source_line_bytes")
+                hashes = (item.get("source_file_sha256"), item.get("source_asset_sha256"),
+                          item.get("source_line_sha256"), item.get("messages_sha256"),
+                          item.get("root_review_evidence_sha256"))
+                if (item.get("selector_kind") != SOURCEBYTE_SELECTOR
+                        or not isinstance(sample_hash, str) or not HEX64.fullmatch(sample_hash)
+                        or sample_hash in entries
+                        or item.get("decision") != "review"
+                        or item.get("positive_supervision") != "EXCLUDE_UNTIL_CORRECTED_AND_REVERIFIED"
+                        or type(file_size) is not int or not 1 <= file_size <= MAX_SOURCE_FILE_BYTES
+                        or type(offset) is not int or not 0 <= offset < file_size
+                        or type(line_size) is not int or not 1 <= line_size <= MAX_LINE_BYTES
+                        or offset + line_size > file_size
+                        or any(not isinstance(value, str) or not HEX64.fullmatch(value) for value in hashes)):
+                    raise ValueError("invalid or duplicate source-byte blocker selector")
+                entries[sample_hash] = item
+        else:
+            raise ValueError("unsupported blocker registry schema version")
+        return cls(path=path, sha256=expected_sha256, registry_id=registry["registry_id"],
+                   source_output_sha256=registry["source_output_sha256"], entries=entries,
+                   schema_version=version, selector_kind=selector_kind,
+                   source_recipe_sha256=source_recipe_sha256,
+                   source_implementation_sha256=source_implementation_sha256,
+                   root_review_inventory_sha256=root_review_inventory_sha256)
+
+    def _sample_selector(self, sample_id):
         if not isinstance(sample_id, str) or not sample_id:
             raise ValueError("record lacks canonical sample_id")
+        if self.selector_kind == SOURCEBYTE_SELECTOR and not HEX64.fullmatch(sample_id):
+            raise ValueError("source-byte registry requires canonical 64-hex sample_id")
+        # canonical sample_id is itself a lineage digest; the registry key is
+        # deliberately SHA256(sample_id UTF-8), not the raw lineage hex string.
+        return _sha256_bytes(sample_id.encode("utf-8"))
+
+    def check_record(self, record):
+        selector = self._sample_selector(record.get("sample_id"))
         self.checked_records += 1
-        selector = _sha256_bytes(sample_id.encode("utf-8"))
         if selector in self.entries:
             raise ValueError("exact sample is blocked by the bound review registry")
 
+    def matches_source_record(self, record):
+        """Producer-only exact filter plus upstream-asset and message binding.
+
+        Does not reread curated source bytes. The locator file SHA remains a
+        byte-proof annotation; this checks the normalized record's upstream
+        asset digest and canonical messages against the review annotation.
+        """
+        selector = self._sample_selector(record.get("sample_id"))
+        item = self.entries.get(selector)
+        if item is None:
+            return False
+        metadata = record.get("metadata")
+        # source_file_sha256 describes the curated JSONL file containing the
+        # byte locator. source_asset_sha256 is the upstream asset identity on
+        # the normalized record; these values are intentionally independent.
+        if not isinstance(metadata, dict) or metadata.get("source_asset_sha256") != item["source_asset_sha256"]:
+            raise ValueError("source-byte blocker matched ID but upstream asset binding differs")
+        messages = record.get("messages")
+        if not isinstance(messages, list) or _identity_sha256(messages) != item["messages_sha256"]:
+            raise ValueError("source-byte blocker matched ID but messages digest differs")
+        return True
+
     def manifest_binding(self):
-        return {
-            "schema_version": REGISTRY_SCHEMA,
+        result = {
+            "schema_version": self.schema_version,
             "registry_id": self.registry_id,
             "sha256": self.sha256,
             "source_output_sha256": self.source_output_sha256,
@@ -313,6 +444,12 @@ class BlockerRegistry:
             "blocked_matches": 0,
             "status": "PASS_NO_EXACT_BLOCKER_MATCH",
         }
+        if self.selector_kind == SOURCEBYTE_SELECTOR:
+            result.update({"selector_kind": self.selector_kind,
+                           "source_recipe_sha256": self.source_recipe_sha256,
+                           "source_implementation_sha256": self.source_implementation_sha256,
+                           "root_review_inventory_sha256": self.root_review_inventory_sha256})
+        return result
 
 
 def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sha256=None):
@@ -502,6 +639,25 @@ def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sh
             or registry.source_output_sha256 != packed_binding.get("source_output_sha256")
             or input_identity.get("release_blocker_registry_sha256") != registry.sha256):
         raise ValueError("release registry identity differs from the pack-time frozen input")
+    if registry.selector_kind == SOURCEBYTE_SELECTOR:
+        if (binding.get("schema_version") != REGISTRY_SCHEMA_SOURCEBYTE
+                or packed_binding.get("schema_version") != REGISTRY_SCHEMA_SOURCEBYTE):
+            raise ValueError("source-byte blocker binding has the wrong schema version")
+        for registry_field, identity_field in BlockerRegistry.SOURCEBYTE_IDENTITY_FIELDS.items():
+            expected = getattr(registry, registry_field)
+            if (packed_binding.get(registry_field) != expected
+                    or binding.get(registry_field) != expected
+                    or input_identity.get(identity_field) != expected):
+                raise ValueError("source-byte blocker pins differ from the pack-time frozen input")
+    else:
+        v2_fields = set(BlockerRegistry.SOURCEBYTE_IDENTITY_FIELDS.values())
+        # source_output_sha256 is shared with schema 1; only the additional
+        # selector/recipe/implementation/review fields are schema-2-only here.
+        v2_binding_fields = set(BlockerRegistry.SOURCEBYTE_IDENTITY_FIELDS) - {"source_output_sha256"}
+        if (any(field in input_identity for field in v2_fields)
+                or any(field in binding for field in v2_binding_fields)
+                or any(field in packed_binding for field in v2_binding_fields)):
+            raise ValueError("legacy blocker binding mixes source-byte fields")
 
     record_path = packed_manifest_path.parent / record_entry.get("path", "pack_records.jsonl")
     roster_digest = hashlib.sha256()

@@ -356,7 +356,7 @@ def stable_config_sha256(config: Any) -> str:
 
 
 def _validate_built_config(config: Any, *, origin: VerifiedRunOrigin,
-                           run_intent: str) -> None:
+                           run_intent: str, gpu_diagnostic: bool = False) -> None:
     """Check the actual typed owners, rather than trusting the factory label."""
     from torchtitan.config.configs import DebugConfig
     from yuformer_rl_ext.actor import RLTitanActor
@@ -371,7 +371,12 @@ def _validate_built_config(config: Any, *, origin: VerifiedRunOrigin,
         raise ValueError("typed Trainer.Config has a different stable run origin")
     if config.window_source_identity != origin.manifest.source_attestation_sha256:
         raise ValueError("typed Trainer.Config has a different source-attestation identity")
-    if getattr(config.dataloader, "_owner", None) is not JournalActionWindowDataLoader:
+    dataloader_owner = getattr(config.dataloader, "_owner", None)
+    if gpu_diagnostic:
+        from yuformer_rl_ext.rl_gpu_tiny_canary import SyntheticOneStepWindowDataLoader
+        if dataloader_owner is not SyntheticOneStepWindowDataLoader:
+            raise TypeError("GPU diagnostic requires its explicitly typed synthetic one-window loader")
+    elif dataloader_owner is not JournalActionWindowDataLoader:
         raise TypeError("typed Trainer.Config has an unsupported journal-loader owner")
     if getattr(config.checkpoint, "_owner", None) is not RLActionDurableCheckpointManager:
         raise TypeError("typed Trainer.Config has an unsupported DCP-manager owner")
@@ -455,7 +460,7 @@ class LaunchSpec:
         if (type(self.rendezvous_timeout_seconds) is not int
                 or not 1 <= self.rendezvous_timeout_seconds <= _MAX_WAIT_SECONDS):
             raise ValueError("rendezvous timeout is out of bounds")
-        if self.mode not in {"cpu_qualification", "production"}:
+        if self.mode not in {"cpu_qualification", "gpu_qualification", "production"}:
             raise ValueError("launch mode must be explicit")
         if self.mode == "production":
             if (not _RUNTIME_LAUNCH_APPROVAL_SHA256
@@ -469,6 +474,15 @@ class LaunchSpec:
                 raise ValueError("production launch cannot carry a CPU qualification runner")
         elif self.production_approval_sha256 or self.resource_approval_sha256:
             raise ValueError("CPU qualification spec cannot carry production receipts")
+        if self.mode == "gpu_qualification":
+            if self.nproc_per_node not in {1, 2, 8}:
+                raise ValueError("GPU qualification supports only 1/2/8 ranks")
+            if (self.run_intent != "new_run"
+                    or self.config_factory_selector != "yuformer_rl_ext.rl_gpu_tiny_config:build_config"):
+                raise ValueError("GPU diagnostic admits only its fresh tiny canary config factory")
+            if (self.cpu_runner_selector or self.cpu_runner_identity_sha256
+                    or self.cpu_runner_dependencies_json != "[]" or self.cpu_runner_args_json != "{}"):
+                raise ValueError("GPU qualification cannot carry a CPU method-shell runner")
         if self.mode == "cpu_qualification":
             if (type(self.cpu_runner_selector) is not str or not self.cpu_runner_selector
                     or len(self.cpu_runner_selector.encode()) > 256):
@@ -734,6 +748,10 @@ def worker_main(spec_path: str) -> None:
     manifest = OriginManifest.parse(_read_bounded(origin_path, 65_536))
     if manifest.sha256 != spec.origin_manifest_sha256:
         raise ValueError("launch spec and persisted run-origin manifest disagree")
+    if spec.mode == "gpu_qualification" and (
+            manifest.origin_kind != "fresh_initialization" or manifest.parent_proof is not None
+            or manifest.training_seed is None):
+        raise ValueError("GPU tiny diagnostic requires a producer-issued fresh origin and no parent proof")
     if (manifest.config_factory_selector != spec.config_factory_selector
             or manifest.config_factory_identity_sha256 != spec.config_factory_identity_sha256):
         raise ValueError("persisted origin and launch spec factory bindings differ")
@@ -752,7 +770,8 @@ def worker_main(spec_path: str) -> None:
         training_seed=getattr(config.debug, "seed", None),
         config_factory_selector=spec.config_factory_selector,
         config_factory_identity_sha256=spec.config_factory_identity_sha256)
-    _validate_built_config(config, origin=origin, run_intent=spec.run_intent)
+    _validate_built_config(config, origin=origin, run_intent=spec.run_intent,
+                           gpu_diagnostic=(spec.mode == "gpu_qualification"))
     observed_config_sha = stable_config_sha256(config)
     if observed_config_sha != spec.expected_config_sha256:
         raise ValueError("worker typed config differs from launcher preflight")
@@ -769,6 +788,15 @@ def worker_main(spec_path: str) -> None:
         return
     trainer = config.build()
     try:
+        if spec.mode == "gpu_qualification":
+            from yuformer_rl_ext.rl_gpu_tiny_canary import run_full_trainer_one_update
+            run_full_trainer_one_update(
+                trainer=trainer, config=config, run_root=root, rank=rank, world_size=world,
+                launch_id=spec.launch_id, selected_gpu_indices=kwargs["selected_gpu_indices"],
+                handoff_identity_sha256=json.loads(spec.factory_kwargs_json)["context_handoff_sha256"],
+                model_config_path=json.loads(spec.factory_kwargs_json)["model_config_path"],
+            )
+            return
         trainer.train()
     finally:
         close = getattr(trainer, "close", None)
@@ -784,7 +812,8 @@ def launch(*, run_root: str | Path, run_intent: str,
         resource_approval_sha256: str = "",
         cpu_runner_selector: str = "",
         cpu_runner_dependencies: tuple[str, ...] = (),
-        cpu_runner_args: dict[str, Any] | None = None) -> int:
+        cpu_runner_args: dict[str, Any] | None = None,
+        gpu_indices: tuple[int, ...] = ()) -> int:
     """Reserve output and invoke the pinned one-node torchrun worker.
 
     Production is disabled until its exact launcher qualification receipt is
@@ -797,7 +826,7 @@ def launch(*, run_root: str | Path, run_intent: str,
             or not _RUNTIME_RESOURCE_APPROVAL_SHA256
             or resource_approval_sha256 != _RUNTIME_RESOURCE_APPROVAL_SHA256):
         raise ValueError("production RL launcher has no admitted release and resource receipts")
-    if mode not in {"production", "cpu_qualification"}:
+    if mode not in {"production", "cpu_qualification", "gpu_qualification"}:
         raise ValueError("unsupported RL launch mode")
     if mode == "cpu_qualification":
         if not cpu_runner_selector:
@@ -805,8 +834,24 @@ def launch(*, run_root: str | Path, run_intent: str,
         cpu_runner_identity = _factory_identity(cpu_runner_selector, cpu_runner_dependencies)
     else:
         if cpu_runner_selector or cpu_runner_dependencies or cpu_runner_args:
-            raise ValueError("production launch cannot accept a CPU-only runner")
+            raise ValueError("non-CPU launch cannot accept a CPU-only runner")
         cpu_runner_identity = ""
+    if mode == "gpu_qualification":
+        if nproc_per_node not in {1, 2, 8} or len(gpu_indices) != nproc_per_node:
+            raise ValueError("GPU qualification requires an exact 1/2/8 physical device roster")
+        if (run_intent != "new_run"
+                or config_factory_selector != "yuformer_rl_ext.rl_gpu_tiny_config:build_config"):
+            raise ValueError("GPU qualification admits only a new run using the tiny diagnostic factory")
+        if (not isinstance(origin, VerifiedRunOrigin)
+                or origin.manifest.origin_kind != "fresh_initialization"
+                or origin.manifest.parent_proof is not None
+                or origin.manifest.training_seed is None):
+            raise ValueError("GPU tiny diagnostic cannot accept a parent or weight-only origin")
+        if (any(type(i) is not int or not 0 <= i < 8 for i in gpu_indices)
+                or len(set(gpu_indices)) != len(gpu_indices)):
+            raise ValueError("GPU qualification device roster is invalid")
+    elif gpu_indices:
+        raise ValueError("only GPU qualification may bind physical GPU indices")
     if cpu_runner_args is None:
         cpu_runner_args = {}
     if (type(cpu_runner_args) is not dict or len(_canonical(cpu_runner_args)) > 4096
@@ -852,7 +897,8 @@ def launch(*, run_root: str | Path, run_intent: str,
             preflight_config = factory(run_root=str(root), run_intent=run_intent,
                 origin=origin, config_factory_selector=config_factory_selector,
                 config_factory_identity_sha256=callback_identity, **factory_kwargs)
-            _validate_built_config(preflight_config, origin=origin, run_intent=run_intent)
+            _validate_built_config(preflight_config, origin=origin, run_intent=run_intent,
+                                   gpu_diagnostic=(mode == "gpu_qualification"))
             validate_origin_for_recipe(origin.manifest, run_intent=run_intent,
                 model_config_path=factory_kwargs["model_config_path"],
                 source_attestation_sha256=preflight_config.window_source_identity,
@@ -900,6 +946,8 @@ def launch(*, run_root: str | Path, run_intent: str,
         env = dict(os.environ)
         if mode == "cpu_qualification":
             env["CUDA_VISIBLE_DEVICES"] = ""
+        elif mode == "gpu_qualification":
+            env["CUDA_VISIBLE_DEVICES"] = ",".join(str(i) for i in gpu_indices)
         child = None
         _write_active_owner(root, launch_id=launch_id)
         try:

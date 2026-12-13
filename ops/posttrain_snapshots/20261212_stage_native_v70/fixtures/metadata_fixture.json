@@ -1,0 +1,238 @@
+{
+  "actual_checkpoint_read": false,
+  "actual_training_rng_capture": false,
+  "cpu_only_tensors": true,
+  "expected_entries": [
+    {
+      "fqn": "lr_schedulers.0._last_lr",
+      "kind": "BytesStorageMetadata"
+    },
+    {
+      "fqn": "lr_schedulers.0.base_lrs",
+      "kind": "BytesStorageMetadata"
+    },
+    {
+      "fqn": "lr_schedulers.0.last_epoch",
+      "kind": "BytesStorageMetadata"
+    },
+    {
+      "chunks": [
+        {
+          "offsets": [
+            0,
+            0
+          ],
+          "sizes": [
+            2,
+            3
+          ]
+        }
+      ],
+      "dtype": "torch.float32",
+      "fqn": "model.weight",
+      "kind": "TensorStorageMetadata",
+      "properties": {
+        "dtype": "torch.float32",
+        "layout": "torch.strided",
+        "memory_format": "torch.contiguous_format",
+        "pin_memory": false,
+        "requires_grad": false
+      },
+      "shape": [
+        2,
+        3
+      ]
+    },
+    {
+      "fqn": "optimizers.0.param_groups.0.lr",
+      "kind": "BytesStorageMetadata"
+    },
+    {
+      "chunks": [
+        {
+          "offsets": [],
+          "sizes": []
+        }
+      ],
+      "dtype": "torch.float32",
+      "fqn": "optimizers.0.state.p.step",
+      "kind": "TensorStorageMetadata",
+      "properties": {
+        "dtype": "torch.float32",
+        "layout": "torch.strided",
+        "memory_format": "torch.contiguous_format",
+        "pin_memory": false,
+        "requires_grad": false
+      },
+      "shape": []
+    },
+    {
+      "chunks": [
+        {
+          "offsets": [
+            0
+          ],
+          "sizes": [
+            55415
+          ]
+        }
+      ],
+      "dtype": "torch.uint8",
+      "fqn": "rng_state.payload",
+      "kind": "TensorStorageMetadata",
+      "properties": {
+        "dtype": "torch.uint8",
+        "layout": "torch.strided",
+        "memory_format": "torch.contiguous_format",
+        "pin_memory": false,
+        "requires_grad": false
+      },
+      "shape": [
+        55415
+      ]
+    },
+    {
+      "fqn": "train_state.step",
+      "kind": "BytesStorageMetadata"
+    },
+    {
+      "fqn": "train_state.total_tokens",
+      "kind": "BytesStorageMetadata"
+    }
+  ],
+  "expected_planner_data": {
+    "lr_schedulers.0._last_lr": [
+      "lr_schedulers",
+      "0",
+      "_last_lr"
+    ],
+    "lr_schedulers.0.base_lrs": [
+      "lr_schedulers",
+      "0",
+      "base_lrs"
+    ],
+    "lr_schedulers.0.last_epoch": [
+      "lr_schedulers",
+      "0",
+      "last_epoch"
+    ],
+    "model.weight": [
+      "model",
+      "weight"
+    ],
+    "optimizers.0.param_groups.0.lr": [
+      "optimizers",
+      "0",
+      "param_groups",
+      0,
+      "lr"
+    ],
+    "optimizers.0.state.p.step": [
+      "optimizers",
+      "0",
+      "state",
+      "p",
+      "step"
+    ],
+    "rng_state.payload": [
+      "rng_state",
+      "payload"
+    ],
+    "train_state.step": [
+      "train_state",
+      "step"
+    ],
+    "train_state.total_tokens": [
+      "train_state",
+      "total_tokens"
+    ]
+  },
+  "expected_storage": [
+    {
+      "fqn": "lr_schedulers.0._last_lr",
+      "index_hint": null,
+      "length": 1261,
+      "offset": 5044,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": null
+    },
+    {
+      "fqn": "lr_schedulers.0.base_lrs",
+      "index_hint": null,
+      "length": 1261,
+      "offset": 6305,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": null
+    },
+    {
+      "fqn": "lr_schedulers.0.last_epoch",
+      "index_hint": null,
+      "length": 1261,
+      "offset": 3783,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": null
+    },
+    {
+      "fqn": "model.weight",
+      "index_hint": 0,
+      "length": 1577,
+      "offset": 7566,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "fqn": "optimizers.0.param_groups.0.lr",
+      "index_hint": null,
+      "length": 1261,
+      "offset": 2522,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": null
+    },
+    {
+      "fqn": "optimizers.0.state.p.step",
+      "index_hint": 0,
+      "length": 1577,
+      "offset": 9143,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": []
+    },
+    {
+      "fqn": "rng_state.payload",
+      "index_hint": 0,
+      "length": 56937,
+      "offset": 10720,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": [
+        0
+      ]
+    },
+    {
+      "fqn": "train_state.step",
+      "index_hint": null,
+      "length": 1261,
+      "offset": 0,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": null
+    },
+    {
+      "fqn": "train_state.total_tokens",
+      "index_hint": null,
+      "length": 1261,
+      "offset": 1261,
+      "relative_path": "__0_0.distcp",
+      "tensor_offset": null
+    }
+  ],
+  "explicit_cuda_api_calls": 0,
+  "metadata_pickle_base64": "gASVdAcAAAAAAACMJXRvcmNoLmRpc3RyaWJ1dGVkLmNoZWNrcG9pbnQubWV0YWRhdGGUjAhNZXRhZGF0YZSTlCmBlH2UKIwTc3RhdGVfZGljdF9tZXRhZGF0YZR9lCiMDG1vZGVsLndlaWdodJRoAIwVVGVuc29yU3RvcmFnZU1ldGFkYXRhlJOUKYGUfZQojApwcm9wZXJ0aWVzlGgAjBBUZW5zb3JQcm9wZXJ0aWVzlJOUKYGUKIwFdG9yY2iUjAdmbG9hdDMylJOUjBN0b3JjaC5zZXJpYWxpemF0aW9ulIwLX2dldF9sYXlvdXSUk5SMDXRvcmNoLnN0cmlkZWSUhZRSlIloAIwUX01FTV9GT1JNQVRfRU5DT0RJTkeUk5RLAIWUUpSJdJRijARzaXpllIwFdG9yY2iUjARTaXpllJOUSwJLA4aUhZRSlIwGY2h1bmtzlF2UaACMFENodW5rU3RvcmFnZU1ldGFkYXRhlJOUKYGUfZQojAdvZmZzZXRzlGghSwBLAIaUhZRSlIwFc2l6ZXOUaCFLAksDhpSFlFKUdWJhdWKMEHRyYWluX3N0YXRlLnN0ZXCUaACMFEJ5dGVzU3RvcmFnZU1ldGFkYXRhlJOUKYGUjBh0cmFpbl9zdGF0ZS50b3RhbF90b2tlbnOUaDUpgZSMGW9wdGltaXplcnMuMC5zdGF0ZS5wLnN0ZXCUaAkpgZR9lChoDGgOKYGUKGgSaBiJaByJdJRiaB5oISmFlFKUaCVdlGgoKYGUfZQoaCtoISmFlFKUaC9oISmFlFKUdWJhdWKMHm9wdGltaXplcnMuMC5wYXJhbV9ncm91cHMuMC5scpRoNSmBlIwabHJfc2NoZWR1bGVycy4wLmxhc3RfZXBvY2iUaDUpgZSMGGxyX3NjaGVkdWxlcnMuMC5fbGFzdF9scpRoNSmBlIwYbHJfc2NoZWR1bGVycy4wLmJhc2VfbHJzlGg1KYGUjBFybmdfc3RhdGUucGF5bG9hZJRoCSmBlH2UKGgMaA4pgZQoaBCMBXVpbnQ4lJOUaBiJaByJdJRiaB5oIU132IWUhZRSlGglXZRoKCmBlH2UKGgraCFLAIWUhZRSlGgvaCFNd9iFlIWUUpR1YmF1YnWMDHBsYW5uZXJfZGF0YZR9lChoB4wFbW9kZWyUjAZ3ZWlnaHSUhpRoM4wLdHJhaW5fc3RhdGWUjARzdGVwlIaUaDdoZ4wMdG90YWxfdG9rZW5zlIaUaDkojApvcHRpbWl6ZXJzlIwBMJSMBXN0YXRllIwBcJRoaHSUaEcoaGxobYwMcGFyYW1fZ3JvdXBzlEsAjAJscpR0lGhJjA1scl9zY2hlZHVsZXJzlGhtjApsYXN0X2Vwb2NolIeUaEtodGhtjAhfbGFzdF9scpSHlGhNaHRobYwIYmFzZV9scnOUh5RoT4wJcm5nX3N0YXRllIwHcGF5bG9hZJSGlHWMDHN0b3JhZ2VfZGF0YZR9lChoAIwNTWV0YWRhdGFJbmRleJSTlCmBlH2UKIwDZnFulGgzjAVpbmRleJROdWKMJ3RvcmNoLmRpc3RyaWJ1dGVkLmNoZWNrcG9pbnQuZmlsZXN5c3RlbZSMDF9TdG9yYWdlSW5mb5STlCmBlH2UKIwNcmVsYXRpdmVfcGF0aJSMDF9fMF8wLmRpc3RjcJSMBm9mZnNldJRLAIwGbGVuZ3RolE3tBHViaIEpgZR9lChohGg3aIVOdWJoiCmBlH2UKGiLaIxojU3tBGiOTe0EdWJogSmBlH2UKGiEaEdohU51YmiIKYGUfZQoaItojGiNTdoJaI5N7QR1YmiBKYGUfZQoaIRoSWiFTnViaIgpgZR9lChoi2iMaI1Nxw5ojk3tBHViaIEpgZR9lChohGhLaIVOdWJoiCmBlH2UKGiLaIxojU20E2iOTe0EdWJogSmBlH2UKGiEaE1ohU51YmiIKYGUfZQoaItojGiNTaEYaI5N7QR1YmiBKYGUfZQoaIRoB2iFSwBojWghSwBLAIaUhZRSlHViaIgpgZR9lChoi2iMaI1Njh1ojk0pBnViaIEpgZR9lChohGg5aIVLAGiNaCEphZRSlHViaIgpgZR9lChoi2iMaI1NtyNojk0pBnViaIEpgZR9lChohGhPaIVLAGiNaCFLAIWUhZRSlHViaIgpgZR9lChoi2iMaI1N4Clojk1p3nVidYwMc3RvcmFnZV9tZXRhlGgAjAtTdG9yYWdlTWV0YZSTlCmBlH2UKIwNY2hlY2twb2ludF9pZJSMB3BhdGhsaWKUjAlQb3NpeFBhdGiUk5QojAEvlIwDb3B0lIwOeXVmb3JtZXItYnVpbGSUjB5kY3AtY29udHJvbC1mb3JtYXQtZml4dHVyZXMtdjGUjBRzeW50aGV0aWNfY2hlY2twb2ludJR0lFKUjAdzYXZlX2lklIwkNGFhMmI5ZjAtMTVmNy00MjRhLWE3YzQtN2NlNWRiY2U5ZGM0lIwHbG9hZF9pZJROjAdtb2R1bGVzlF2UdWKMB3ZlcnNpb26UjAUxLjAuMJR1Yi4=",
+  "metadata_pickle_bytes": 1919,
+  "metadata_pickle_sha256": "3eb4ad865a856ecc99b2292d3debc3fb1e8cae378d373a5c1132c9ffd35b6a6c",
+  "model_constructed": false,
+  "schema": "known-synthetic-dcp-metadata-format-v1",
+  "synthetic_dcp_world_size": 1,
+  "synthetic_rng_payload_world_size": 8,
+  "torch": "2.14.0+cu126"
+}

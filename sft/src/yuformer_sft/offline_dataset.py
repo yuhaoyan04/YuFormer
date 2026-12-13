@@ -76,7 +76,27 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         if (not isinstance(input_identity, dict)
                 or input_identity.get('release_blocker_registry_sha256') != blockers.sha256):
             raise ValueError('input identity must bind the exact blocker registry SHA-256')
-    elif isinstance(input_identity, dict) and input_identity.get('release_blocker_registry_sha256'):
+        if blockers.selector_kind == 'source_byte_v1':
+            registry_pins = {
+                'release_blocker_selector_kind': blockers.selector_kind,
+                'release_blocker_source_output_sha256': blockers.source_output_sha256,
+                'release_blocker_source_recipe_sha256': blockers.source_recipe_sha256,
+                'release_blocker_source_implementation_sha256': blockers.source_implementation_sha256,
+                'release_blocker_root_review_inventory_sha256': blockers.root_review_inventory_sha256,
+            }
+            if any(input_identity.get(key) != value for key, value in registry_pins.items()):
+                raise ValueError('input identity must bind every source-byte blocker pin')
+        elif any(key in input_identity for key in (
+                'release_blocker_selector_kind', 'release_blocker_source_output_sha256',
+                'release_blocker_source_recipe_sha256', 'release_blocker_source_implementation_sha256',
+                'release_blocker_root_review_inventory_sha256')):
+            raise ValueError('legacy blocker identity mixes source-byte fields')
+    elif isinstance(input_identity, dict) and (
+            input_identity.get('release_blocker_registry_sha256')
+            or any(key in input_identity for key in (
+                'release_blocker_selector_kind', 'release_blocker_source_output_sha256',
+                'release_blocker_source_recipe_sha256', 'release_blocker_source_implementation_sha256',
+                'release_blocker_root_review_inventory_sha256'))):
         raise ValueError('input identity claims a blocker registry that was not consumed')
     manifest_identity=input_identity
     out=Path(out)

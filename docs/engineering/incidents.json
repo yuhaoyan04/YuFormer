@@ -4525,7 +4525,9 @@
       "action": "分别修正合法vocab64、pickle编码/负例及已知bytes到SHA的显式表示规范化，不放宽decoder安全规则。",
       "evidence": [
         "report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md",
-        "report/metrics/posttrain_deep_diagnostics_20261212_v69.json"
+        "report/metrics/posttrain_deep_diagnostics_20261212_v69.json",
+        "report/POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md",
+        "report/metrics/posttrain_sourcebyte_and_entry_diagnostics_20261212_v70.json"
       ],
       "id": "P223",
       "reusable_rule": "先让反例满足无关先决条件；区分输入构造、oracle与被测代码缺陷，失败不可笼统当作生产bug。",
@@ -4534,7 +4536,53 @@
       "status": "FIXTURES_CORRECTED_FAILURES_RETAINED",
       "symptom": "vocab32在模型构造前四项失败；手写pickle缺GLOBAL/SETITEM等导致6FAIL8ERROR；base64/hash表示不同导致联合检查失败。",
       "title": "手写pickle与不一致oracle表示把夹具错误误指为算法失败",
+      "v70_followup": "保留无效helper导致负例未到SHA边界、只读FD截断、buffered tempfile未flush及Main focus79/预估80失败；分别修夹具或使用新Main914执行，不覆盖旧失败。",
       "validation": "批量4PASS，独立数值3PASS，root格式30PASS，Main839/32；portable快照两次准入拒绝无child，余量恢复第三attempt30PASS，单独记录。"
+    },
+    {
+      "action": "scope/producer/materializer/packer/release绑定registry与四外部SHA；区分真正unbound与partial绑定，修复legacy共享字段集合，保持schema1。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md",
+        "report/metrics/posttrain_sourcebyte_and_entry_diagnostics_20261212_v70.json"
+      ],
+      "id": "P224",
+      "reusable_rule": "先测完整消费路径及legacy正例，再测漏参、替换清单和重哈希roster；SHA的相同字符串类型不代表相同语义。",
+      "root_cause": "只验证局部helper，未完整传递源身份；新旧字段差集包含旧共享字段。",
+      "stage": "sft_review_registry_consumption",
+      "status": "FIXED_CURRENT_MAIN_CPU914_ACTUAL_DATA_RELEASE_OPEN",
+      "symptom": "源scope已声明隔离pins，漏传或改换CLI registry仍可产生candidate；新schema verifier又拒绝旧清单共享的source_output_sha256。",
+      "title": "隔离清单绑定在CLI丢失且新旧schema共享字段误判",
+      "validation": "初29项2FAIL/1ERROR保留，修复33PASS、真实packer7、producer27、真实Tokenizer/CLI8；合入Main完整914/54。实际私有registry与数据release仍按独立回执。"
+    },
+    {
+      "action": "改真实callable selectors，Main按项目位置派生根目录；持RunLease后完整重查identity/output/roster，覆盖dispatch和清理；测试恢复模块缓存。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md",
+        "report/metrics/posttrain_sourcebyte_and_entry_diagnostics_20261212_v70.json"
+      ],
+      "id": "P225",
+      "reusable_rule": "用真实factory验证声明，不以mock dispatch证明构造可达；持有lease后重新核验会变化的完整状态。",
+      "root_cause": "把module字符串传给module:attribute API；检查与持有资源之间缺少重验证。",
+      "stage": "rl_factory_and_resource_handoff",
+      "status": "FIXED_CPU_ENTRY_CHAIN_GPU_AND_PRODUCTION_PENDING",
+      "symptom": "5项真实typed factory实验均在依赖解析前失败；初H0只在取得租约前检查handoff。",
+      "title": "真实factory拒绝bare module依赖且资源交接有租约窗口",
+      "validation": "真实source/origin publisher/Config/seal5PASS含3sub，生命周期及真实临时RunLease14PASS；Main914/54。无实际GPU/fullconstructor/online吞吐资格。"
+    },
+    {
+      "action": "沿权威training selector和已验证identity绑定；修raw checkpoint.shards及normalized config/reference aliases；精确extent读取、有限identity float与exact整数分开；pre-read异常也关目录FD。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md",
+        "report/metrics/posttrain_sourcebyte_and_entry_diagnostics_20261212_v70.json"
+      ],
+      "id": "P226",
+      "reusable_rule": "先证明真实合成正向CLI可达，再让每个负例触达目标边界；生成票据不等于授予执行权限。",
+      "root_cause": "跨层结构契约未逐字段对齐；目录FD创建后部分stat异常未纳入finally。",
+      "stage": "bounded_native_metadata_ticketing",
+      "status": "FIXED_SYNTHETIC_READ_ONLY_SCOPE_ACTUAL_P201_OPEN",
+      "symptom": "collector引用未赋值source_bytes和V3未输出字段；metadata builder首轮8PASS/4FAIL，raw authority错误查shards键。",
+      "title": "stage摘要字段、raw与normalized字典键及FD生命周期不一致",
+      "validation": "独立collector19/6、修复builder12/3；可移植公开组合快照31/9通过。无实际PT/native/训练RNG读取，全tensor finite/engine/current attempt归属仍OPEN。 发布审计尾部空格修复后，30/31回归暴露未同步V3硬pin；同步精确SHA并新attempt31/9通过，旧失败保留。"
     }
   ],
   "schema_version": 1

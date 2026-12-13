@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 223 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 226 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -229,6 +229,9 @@
 | P221 | native_rng_diagnostics | 只测假Tensor不能证明实际RNG序列化可解析 | FORMAT15_SYNTHETIC_PASS_ACTUAL_STAGE_FULLNATIVE_OPEN |
 | P222 | native_control_diagnostics | 无状态metadata与八卡location格式假设 | SYNTHETIC30_PASS_ACTUAL_NATIVE_OPEN |
 | P223 | test_fixture_calibration | 手写pickle和oracle表示导致夹具误报 | FIXTURES_CORRECTED_FAILURES_RETAINED |
+| P224 | sft_review_registry_consumption | 隔离清单绑定在CLI丢失且新旧schema共享字段误判 | FIXED_CURRENT_MAIN_CPU914_ACTUAL_DATA_RELEASE_OPEN |
+| P225 | rl_factory_and_resource_handoff | 真实factory拒绝bare module依赖且资源交接有租约窗口 | FIXED_CPU_ENTRY_CHAIN_GPU_AND_PRODUCTION_PENDING |
+| P226 | bounded_native_metadata_ticketing | stage摘要字段、raw与normalized字典键及FD生命周期不一致 | FIXED_SYNTHETIC_READ_ONLY_SCOPE_ACTUAL_P201_OPEN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3353,3 +3356,41 @@ P212补记：root签票时完整stat equality含atime，读文件本身更新ati
 **验证与范围：** 4格式正例、8原负例与3独立负例共15PASS，峰值21737472B；无真实RNG/checkpoint/GPU读取，非engine恢复资格。
 
 **复用规则：** 依序区分source推断、已知格式正例、真实状态和恢复；不能把post-allocation检查称作分配防御或以放宽白名单换PASS。
+
+## P224 隔离清单绑定在CLI丢失且新旧schema共享字段误判
+
+**症状：** 源scope已声明隔离pins，漏传或改换CLI registry仍可产生candidate；新schema verifier又拒绝旧清单共享的source_output_sha256。
+
+**根因：** 只验证局部helper，未完整传递源身份；新旧字段差集包含旧共享字段。
+
+**处置：** scope/producer/materializer/packer/release绑定registry与四外部SHA；区分真正unbound与partial绑定，修复legacy共享字段集合，保持schema1。
+
+**验证与范围：** 初29项2FAIL/1ERROR保留，修复33PASS、真实packer7、producer27、真实Tokenizer/CLI8；合入Main完整914/54。实际私有registry与数据release仍按独立回执。
+
+**复用规则：** 先测完整消费路径及legacy正例，再测漏参、替换清单和重哈希roster；SHA的相同字符串类型不代表相同语义。
+
+## P225 真实factory拒绝bare module依赖且资源交接有租约窗口
+
+**症状：** 5项真实typed factory实验均在依赖解析前失败；初H0只在取得租约前检查handoff。
+
+**根因：** 把module字符串传给module:attribute API；检查与持有资源之间缺少重验证。
+
+**处置：** 改真实callable selectors，Main按项目位置派生根目录；持RunLease后完整重查identity/output/roster，覆盖dispatch和清理；测试恢复模块缓存。
+
+**验证与范围：** 真实source/origin publisher/Config/seal5PASS含3sub，生命周期及真实临时RunLease14PASS；Main914/54。无实际GPU/fullconstructor/online吞吐资格。
+
+**复用规则：** 用真实factory验证声明，不以mock dispatch证明构造可达；持有lease后重新核验会变化的完整状态。
+
+## P226 stage摘要字段、raw与normalized字典键及FD生命周期不一致
+
+**症状：** collector引用未赋值source_bytes和V3未输出字段；metadata builder首轮8PASS/4FAIL，raw authority错误查shards键。
+
+**根因：** 跨层结构契约未逐字段对齐；目录FD创建后部分stat异常未纳入finally。
+
+**处置：** 沿权威training selector和已验证identity绑定；修raw checkpoint.shards及normalized config/reference aliases；精确extent读取、有限identity float与exact整数分开；pre-read异常也关目录FD。
+
+**验证与范围：** 独立collector19/6、修复builder12/3；可移植公开组合快照31/9通过。无实际PT/native/训练RNG读取，全tensor finite/engine/current attempt归属仍OPEN。
+
+**复用规则：** 先证明真实合成正向CLI可达，再让每个负例触达目标边界；生成票据不等于授予执行权限。
+
+P226 发布补验：stage collector尾部空格清理改变了确切字节，collector的旧V3硬pin导致30/31回归拒绝；同步SHA后新attempt31/9通过。源码格式变化同样必须传播依赖pin并重新验证，不能借旧PASS。

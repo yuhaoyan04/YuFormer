@@ -1,6 +1,6 @@
 最新完整PT：[2026-12-12 12:46 UTC](pretrain_halfday_status_20261212T1246.json)，93.9867%，九域宏CE 2.157429695；[完整曲线CSV](pretrain_validation.csv)至216000步。
 
-当前后训练：[V69 Main839/32](posttrain_cpu_qualification_20261212_v69.json)与[诊断](posttrain_deep_diagnostics_20261212_v69.json)，306仓库源码pins稳定；新增批量采样4项、独立数值3项及另列合成DCP30项，非GPU或数据release。历史[V68](posttrain_cpu_qualification_20261212_v68.json)为832/32。
+当前后训练：[V70 Main914/54](posttrain_cpu_qualification_20261212_v70.json)与[隔离消费及入口诊断](posttrain_sourcebyte_and_entry_diagnostics_20261212_v70.json)，323仓库源码pins稳定；独立公开长阶段快照31/9。各范围有重叠，不能相加；非实际GPU或数据release。历史[V69](posttrain_cpu_qualification_20261212_v69.json)为839/32。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 
