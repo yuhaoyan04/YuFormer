@@ -287,7 +287,7 @@ class TrustedOriginTests(unittest.TestCase):
 
     def test_launch_spec_roundtrip_and_bounds(self):
         runner_selector = "yuformer_rl_ext.rl_production_launcher:validate_worker_roster"
-        spec = LaunchSpec(schema="yuformer-rl-launch-spec-v3", run_root="/tmp/run",
+        spec = LaunchSpec(schema="yuformer-rl-launch-spec-v4", run_root="/tmp/run",
             run_intent="new_run", origin_manifest_sha256=_sha("origin"),
             config_factory_selector="example.module:build",
             config_factory_identity_sha256=_sha("factory"),

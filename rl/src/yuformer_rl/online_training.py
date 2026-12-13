@@ -6,6 +6,7 @@ separate production gates.
 """
 import asyncio
 import copy
+import contextvars
 import hashlib
 import json
 import math
@@ -84,12 +85,29 @@ def response_logprobs(model,prompt_ids,responses):
 
 
 async def settled_thread(function,*args):
-    """Cancellation must not release a model lock while its thread still runs."""
-    task=asyncio.create_task(asyncio.to_thread(function,*args))
-    try:return await asyncio.shield(task)
-    except asyncio.CancelledError:
-        await task
-        raise
+    """Drain executor work before propagating caller cancellation.
+
+    The executor Future is shielded again after every cancellation. Unlike a
+    Task wrapping ``to_thread``, it cannot be cancelled by a repeated caller
+    cancellation while the underlying function still owns model state. The
+    copied Context preserves ``asyncio.to_thread`` context-variable behavior.
+    If both caller cancellation and worker failure occur, the worker failure
+    wins; a normal worker result is followed by the caller cancellation.
+    """
+    loop=asyncio.get_running_loop()
+    context=contextvars.copy_context()
+    work=loop.run_in_executor(None,context.run,function,*args)
+    caller_cancel=None
+    while not work.done():
+        try:
+            await asyncio.shield(work)
+        except asyncio.CancelledError as exc:
+            if caller_cancel is None:
+                caller_cancel=exc
+    result=work.result()
+    if caller_cancel is not None:
+        raise caller_cancel
+    return result
 
 
 class VerifierInfrastructureUnavailable(RuntimeError):

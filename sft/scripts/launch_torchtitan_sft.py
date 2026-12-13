@@ -15,6 +15,21 @@ def load_contract(path):
     return json.loads(value)
 
 
+def _load_node_context(contract):
+    control_src = os.environ.get('YUFORMER_POSTTRAIN_CONTROL_SRC')
+    roots = contract.get('source_roots')
+    if (not isinstance(control_src, str) or not Path(control_src).is_absolute()
+            or os.path.normpath(control_src) != control_src
+            or not isinstance(roots, list) or control_src not in roots):
+        raise RuntimeError('SFT node-fence source root is not pinned by contract')
+    # The outer controller pins this exact source root; no arbitrary module search.
+    sys.path.insert(0, control_src)
+    from yuformer_posttrain_control.runtime_context import (
+        install_train_step_fence, require_node_context,
+    )
+    return require_node_context(contract), install_train_step_fence
+
+
 def main(args):
     c=load_contract(args.config)
     roots=c.get('source_roots')
@@ -24,8 +39,14 @@ def main(args):
     if (not vendor_root.is_absolute() or vendor_root.is_symlink() or not vendor_root.is_dir()):
         raise ValueError('configured SFT TorchTitan source root is missing or invalid: '+str(vendor_root))
     vendor_root=str(vendor_root.resolve(strict=True))
+    # Preflight remains CPU-only and does not require a node lease. Every
+    # actual parent or worker execution requires a fresh Root-issued context
+    # before importing/building TorchTitan config or constructing a trainer.
+    node_context, install_train_step_fence = (None, None)
+    if not args.preflight_only:
+        node_context, install_train_step_fence = _load_node_context(c)
     original_visibility=os.environ.get('CUDA_VISIBLE_DEVICES')
-    if not args.worker:os.environ['CUDA_VISIBLE_DEVICES']=''
+    if args.preflight_only or not args.worker:os.environ['CUDA_VISIBLE_DEVICES']=''
     # Dependencies are explicitly declared external sources. Neither the active
     # pretrain adapter nor its environment is modified by this launcher.
     sys.path[:0]=[vendor_root,os.environ['YUFORMER_SFT_SRC'],os.environ['YUFORMER_MODEL_SRC'],
@@ -53,6 +74,7 @@ def main(args):
         if active:raise RuntimeError('GPUs already have compute processes; SFT launch refused')
         out=Path(c['out_dir']);out.mkdir(parents=True,exist_ok=True)
         lock=(out/'launch.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        node_context.assert_current()
         command=[sys.executable,'-m','torch.distributed.run','--standalone',
             '--nproc_per_node',str(c['parallel']['world_size']),str(Path(__file__).resolve()),'--config',str(args.config.resolve()),'--worker']
         worker_env={**os.environ,'YUFORMER_SFT_LAUNCH_IDENTITY':config.sft_identity}
@@ -62,9 +84,14 @@ def main(args):
         if result.returncode:raise RuntimeError('SFT workers failed; inspect original logs')
         return
     if os.environ.get('YUFORMER_SFT_LAUNCH_IDENTITY')!=config.sft_identity:raise ValueError('worker identity differs from launcher preflight')
+    # The inherited identity alone is replayable; re-check the current node
+    # generation, Root-registered leader ancestry, and expected output binding.
+    node_context.assert_current()
     trainer=None
     try:
-        trainer=config.build();trainer.train()
+        trainer=config.build()
+        install_train_step_fence(trainer, node_context)
+        trainer.train()
     finally:
         if trainer is not None:trainer.close()
         import torch.distributed as dist

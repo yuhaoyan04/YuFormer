@@ -335,3 +335,12 @@ Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fak
 有限输入不保证中间求和有限；均值反例同时覆盖1e308、正负抵消和最小subnormal。保持正常计算路径，只有已明确的溢出才进入精确比值fallback，避免预先除法造成下溢。诊断稳定性修复不能悄悄改变训练dtype、epsilon或目标。
 
 容量等声明先验证存在性、精确类型与正值，再验证消费者容量方向；bool属于Python int子类但不是合法序列长度。集成测试使用真实worker和精确回调签名，避免lambda *args把接口错误藏起来。负例同时断言目标分支、实际读取量和资源清理；提前失败不算撤销成功。缓存advice只证明向owned FD发送建议，不能据此宣称缓存已冷却或硬RSS受控。见[V76案例](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。
+
+
+## V77：异步终点、持有式输入与节点交接
+
+取消测试覆盖最后采样、返回前、重复取消及线程结算；使用事件握手证明正在运行，检查租约/锁和journal，不能把提前错误当目标行为。模型eval合同覆盖所有子模块。
+
+分布式新session/rank必须独立验节点身份；打开FD后先登记清理责任，再做fstat等可失败检查。执行已核验源码字节，覆盖pyc/preload及同inode变化。step后fence只能阻止后续使用，不能回滚已完成更新。
+
+路径注册不是held-FD I/O证明；producer/sealer小链路不等于生产issuer或完整DAG。依赖缺失/候选草案必须保持未运行，完整数据和GPU资格单独取得。准备拒绝、fixture故障与产品bug分别记录，修复后用相同源码身份重跑完整回归。见[V77](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)及[P255–P261](INCIDENTS.md)。

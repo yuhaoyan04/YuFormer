@@ -103,8 +103,14 @@ def _read_plan(path: str, expected_sha256: str) -> dict:
 
 def run_plan(plan: dict) -> int:
     validate_plan(plan)
-    handoff_identity, gpu_indices, context_output = verify_handoff(plan)
+    # The Root node reservation is scoped to this RL run root, not the prior
+    # context pipeline's output directory. Admit it before opening PT context
+    # metadata or running the first H0 inventory check.
     run_root = Path(plan["run_root"])
+    from yuformer_rl_ext.rl_production_launcher import _require_common_node_context
+    node_control_root, node_control_identity, _node_context = _require_common_node_context(
+        str(run_root))
+    handoff_identity, gpu_indices, context_output = verify_handoff(plan)
     model_config_path = str(REPO / "model/configs/model_configs.yaml")
 
     import sys
@@ -162,6 +168,9 @@ def run_plan(plan: dict) -> int:
                 factory_kwargs=kwargs,
                 nproc_per_node=plan["world_size"], timeout_seconds=plan["timeout_seconds"],
                 mode="gpu_qualification", gpu_indices=gpu_indices,
+                node_control_source_root=node_control_root,
+                node_control_identity_sha256=node_control_identity,
+                node_output_dir=str(run_root),
             )
             if code != 0:
                 raise RuntimeError("torchrun GPU diagnostic returned nonzero")

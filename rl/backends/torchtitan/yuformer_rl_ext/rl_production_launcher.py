@@ -19,6 +19,7 @@ import signal
 import stat
 import subprocess
 import sys
+import types
 import time
 from typing import Any
 
@@ -28,10 +29,195 @@ from yuformer_rl_ext.rl_origin_launcher import (
     validate_origin_for_recipe, write_origin_once,
 )
 
-_LAUNCH_SPEC_SCHEMA = "yuformer-rl-launch-spec-v3"
+_LAUNCH_SPEC_SCHEMA = "yuformer-rl-launch-spec-v4"
 _MAX_SPEC_BYTES = 65_536
 _MAX_RANKS = 8
 _MAX_WAIT_SECONDS = 3600
+_NODE_CONTROL_ENV = "YUFORMER_POSTTRAIN_CONTROL_SRC"
+_NODE_CONTROL_FILES = ("__init__.py", "config.py", "lease.py", "managed_child.py",
+                       "node_reservation.py", "runtime_context.py")
+_NODE_CONTROL_IDENTITY_SHA256 = "8035c416bab7520fb630f954d7ed40e73bf2ccd326ce6368e63f1f10047cb8f5"
+
+
+_NODE_CONTROL_LOAD_ORDER = ("config.py", "lease.py", "node_reservation.py",
+                           "managed_child.py", "runtime_context.py")
+_NODE_MAX_FILE_BYTES = 128 * 1024
+_NODE_MAX_TOTAL_BYTES = 512 * 1024
+
+
+def _directory_key(st):
+    return (st.st_dev, st.st_ino, st.st_mode, st.st_uid, st.st_gid)
+
+
+def _file_key(st):
+    return (st.st_dev, st.st_ino, st.st_mode, st.st_nlink, st.st_uid, st.st_gid,
+            st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+def _node_control_snapshot(root: str):
+    source_root = Path(root)
+    if not source_root.is_absolute() or os.path.normpath(root) != root:
+        raise ValueError("node control source root must be absolute and normalized")
+    if not _NODE_CONTROL_FILES:
+        raise ValueError("node control source roster is empty")
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    held = []
+    package_fd = None
+    opened_files = []
+    members = {}
+    sources = {}
+    total = 0
+    try:
+        current_fd = os.open("/", flags)
+        held.append((current_fd, None, None, None))
+        root_st = os.fstat(current_fd)
+        held[-1] = (current_fd, None, None, _directory_key(root_st))
+        parts = source_root.parts[1:]
+        if not parts:
+            raise ValueError("node control source root cannot be filesystem root")
+        for part in parts:
+            parent_fd = current_fd
+            before_named = os.stat(part, dir_fd=parent_fd, follow_symlinks=False)
+            if not stat.S_ISDIR(before_named.st_mode):
+                raise ValueError("node control source path has a symlink or non-directory component")
+            child_fd = os.open(part, flags, dir_fd=parent_fd)
+            held.append((child_fd, parent_fd, part, None))
+            opened = os.fstat(child_fd)
+            if _directory_key(before_named) != _directory_key(opened):
+                raise ValueError("node control source directory changed during open")
+            held[-1] = (child_fd, parent_fd, part, _directory_key(opened))
+            current_fd = child_fd
+
+        source_fd = current_fd
+        package_named = os.stat("yuformer_posttrain_control", dir_fd=source_fd,
+                                follow_symlinks=False)
+        if not stat.S_ISDIR(package_named.st_mode):
+            raise ValueError("node control package directory is not real")
+        package_fd = os.open("yuformer_posttrain_control", flags, dir_fd=source_fd)
+        package_opened = os.fstat(package_fd)
+        if _directory_key(package_named) != _directory_key(package_opened):
+            raise ValueError("node control package directory changed during open")
+
+        for name in _NODE_CONTROL_FILES:
+            before_named = os.stat(name, dir_fd=package_fd, follow_symlinks=False)
+            if not stat.S_ISREG(before_named.st_mode) or before_named.st_nlink != 1:
+                raise ValueError("node control source member is not a single-link regular file")
+            fd = os.open(name, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0), dir_fd=package_fd)
+            opened_files.append(fd)
+            before_fd = os.fstat(fd)
+            if _file_key(before_named) != _file_key(before_fd):
+                raise ValueError("node control source member changed during open")
+            if before_fd.st_size > _NODE_MAX_FILE_BYTES:
+                raise ValueError("node control source member exceeds its byte cap")
+            total += before_fd.st_size
+            if total > _NODE_MAX_TOTAL_BYTES:
+                raise ValueError("node control package exceeds its aggregate byte cap")
+            raw = bytearray()
+            while len(raw) < before_fd.st_size:
+                chunk = os.read(fd, min(65536, before_fd.st_size - len(raw)))
+                if not chunk:
+                    raise ValueError("node control source member was truncated")
+                raw.extend(chunk)
+            after_fd = os.fstat(fd)
+            after_named = os.stat(name, dir_fd=package_fd, follow_symlinks=False)
+            if (_file_key(before_fd) != _file_key(after_fd)
+                    or _file_key(before_fd) != _file_key(after_named)):
+                raise ValueError("node control source member changed while reading")
+            content = bytes(raw)
+            sources[name] = content
+            members[name] = _sha(content)
+
+        package_after = os.fstat(package_fd)
+        package_named_after = os.stat("yuformer_posttrain_control", dir_fd=source_fd,
+                                      follow_symlinks=False)
+        if (_directory_key(package_opened) != _directory_key(package_after)
+                or _directory_key(package_opened) != _directory_key(package_named_after)):
+            raise ValueError("node control package directory identity changed")
+        for fd, parent_fd, part, expected in held[1:]:
+            opened_after = os.fstat(fd)
+            named_after = os.stat(part, dir_fd=parent_fd, follow_symlinks=False)
+            if (_directory_key(opened_after) != expected or _directory_key(named_after) != expected):
+                raise ValueError("node control source ancestor identity changed")
+        identity = _sha(_canonical(members))
+        return identity, sources, members
+    finally:
+        for fd in reversed(opened_files):
+            os.close(fd)
+        if package_fd is not None:
+            os.close(package_fd)
+        for fd, _parent, _part, _key in reversed(held):
+            os.close(fd)
+
+
+def _node_control_identity(root: str) -> str:
+    return _node_control_snapshot(root)[0]
+
+
+def _load_verified_node_package(root: str, identity: str, sources: dict, member_hashes: dict):
+    package_dir = Path(root) / "yuformer_posttrain_control"
+    package_name = "yuformer_posttrain_control"
+    module_files = [(package_name, "__init__.py")] + [
+        (package_name + "." + name[:-3], name) for name in _NODE_CONTROL_LOAD_ORDER]
+    present = [fullname in sys.modules for fullname, _filename in module_files]
+    if any(present):
+        if not all(present):
+            raise ValueError("E_NODE_CONTROL_PARTIAL_PRELOAD")
+        for fullname, filename in module_files:
+            module = sys.modules[fullname]
+            expected_path = str(package_dir / filename)
+            if (getattr(module, "__file__", None) != expected_path
+                    or getattr(module, "_posttrain_node_source_sha256", None) != member_hashes[filename]
+                    or getattr(module, "_posttrain_node_source_identity", None) != identity):
+                raise ValueError("E_NODE_CONTROL_FOREIGN_PRELOAD")
+        return sys.modules[package_name + ".runtime_context"]
+
+    inserted = []
+    try:
+        package = types.ModuleType(package_name)
+        package.__file__ = str(package_dir / "__init__.py")
+        package.__package__ = package_name
+        package.__path__ = [str(package_dir)]
+        package._posttrain_node_source_sha256 = member_hashes["__init__.py"]
+        package._posttrain_node_source_identity = identity
+        sys.modules[package_name] = package
+        inserted.append(package_name)
+        exec(compile(sources["__init__.py"].decode("utf-8"), package.__file__, "exec"), package.__dict__)
+        for filename in _NODE_CONTROL_LOAD_ORDER:
+            short = filename[:-3]
+            fullname = package_name + "." + short
+            module = types.ModuleType(fullname)
+            module.__file__ = str(package_dir / filename)
+            module.__package__ = package_name
+            module._posttrain_node_source_sha256 = member_hashes[filename]
+            module._posttrain_node_source_identity = identity
+            sys.modules[fullname] = module
+            inserted.append(fullname)
+            exec(compile(sources[filename].decode("utf-8"), module.__file__, "exec"), module.__dict__)
+            setattr(package, short, module)
+        return sys.modules[package_name + ".runtime_context"]
+    except BaseException:
+        for fullname in reversed(inserted):
+            sys.modules.pop(fullname, None)
+        raise
+
+
+def _require_common_node_context(output_dir: str, *, expected_root: str = "",
+                                 expected_identity: str = ""):
+    env_root = os.environ.get(_NODE_CONTROL_ENV, "")
+    if expected_root and env_root != expected_root:
+        raise ValueError("node control source root differs from launch binding")
+    root = expected_root or env_root
+    if not root:
+        raise ValueError("E_NODE_CONTROL_SOURCE_MISSING")
+    if expected_identity and expected_identity != _NODE_CONTROL_IDENTITY_SHA256:
+        raise ValueError("E_NODE_CONTROL_SOURCE_PIN")
+    identity, sources, member_hashes = _node_control_snapshot(root)
+    if identity != _NODE_CONTROL_IDENTITY_SHA256:
+        raise ValueError("E_NODE_CONTROL_SOURCE_CHANGED")
+    runtime = _load_verified_node_package(root, identity, sources, member_hashes)
+    context = runtime.require_node_context({"out_dir": output_dir})
+    return root, identity, context
+
 _RUNTIME_LAUNCH_APPROVAL_SHA256 = ""
 _RUNTIME_RESOURCE_APPROVAL_SHA256 = ""
 
@@ -440,6 +626,9 @@ class LaunchSpec:
     cpu_runner_identity_sha256: str
     cpu_runner_dependencies_json: str
     cpu_runner_args_json: str
+    node_control_source_root: str = ""
+    node_control_identity_sha256: str = ""
+    node_output_dir: str = ""
 
     def validate(self) -> None:
         if self.schema != _LAUNCH_SPEC_SCHEMA:
@@ -484,10 +673,23 @@ class LaunchSpec:
                     or self.cpu_runner_dependencies_json != "[]" or self.cpu_runner_args_json != "{}"):
                 raise ValueError("GPU qualification cannot carry a CPU method-shell runner")
         if self.mode == "cpu_qualification":
+            if self.node_control_source_root or self.node_control_identity_sha256 or self.node_output_dir:
+                raise ValueError("CPU qualification cannot carry a node-control admission")
             if (type(self.cpu_runner_selector) is not str or not self.cpu_runner_selector
                     or len(self.cpu_runner_selector.encode()) > 256):
                 raise ValueError("CPU qualification requires an explicit method-shell runner selector")
             _hex(self.cpu_runner_identity_sha256, "CPU method-shell runner identity")
+        if self.mode != "cpu_qualification":
+            if (type(self.node_control_source_root) is not str
+                    or not Path(self.node_control_source_root).is_absolute()
+                    or os.path.normpath(self.node_control_source_root) != self.node_control_source_root):
+                raise ValueError("GPU-capable modes require an absolute common node-control source root")
+            if self.node_control_identity_sha256 != _NODE_CONTROL_IDENTITY_SHA256:
+                raise ValueError("GPU-capable modes require the source-pinned node-control identity")
+            if (type(self.node_output_dir) is not str or not Path(self.node_output_dir).is_absolute()
+                    or os.path.normpath(self.node_output_dir) != self.node_output_dir
+                    or self.node_output_dir != self.run_root):
+                raise ValueError("GPU-capable modes require the RL run root as node output binding")
         try:
             runner_dependencies = json.loads(self.cpu_runner_dependencies_json)
         except (TypeError, json.JSONDecodeError) as exc:
@@ -735,6 +937,11 @@ def worker_main(spec_path: str) -> None:
     path = Path(spec_path)
     spec = LaunchSpec.parse(_read_bounded(path, _MAX_SPEC_BYTES))
     rank, world = validate_worker_roster(os.environ, expected_world_size=spec.nproc_per_node)
+    node_context = None
+    if spec.mode != "cpu_qualification":
+        _root, _identity, node_context = _require_common_node_context(
+            spec.node_output_dir, expected_root=spec.node_control_source_root,
+            expected_identity=spec.node_control_identity_sha256)
     dependencies = tuple(json.loads(spec.config_factory_dependencies_json))
     if _factory_identity(spec.config_factory_selector, dependencies) != spec.config_factory_identity_sha256:
         raise ValueError("launch config-factory identity mismatch")
@@ -788,6 +995,9 @@ def worker_main(spec_path: str) -> None:
         return
     trainer = config.build()
     try:
+        if node_context is not None:
+            from yuformer_posttrain_control.runtime_context import install_train_step_fence
+            install_train_step_fence(trainer, node_context, terminal_attribute="_rl_terminal")
         if spec.mode == "gpu_qualification":
             from yuformer_rl_ext.rl_gpu_tiny_canary import run_full_trainer_one_update
             run_full_trainer_one_update(
@@ -812,8 +1022,11 @@ def launch(*, run_root: str | Path, run_intent: str,
         resource_approval_sha256: str = "",
         cpu_runner_selector: str = "",
         cpu_runner_dependencies: tuple[str, ...] = (),
-        cpu_runner_args: dict[str, Any] | None = None,
-        gpu_indices: tuple[int, ...] = ()) -> int:
+         cpu_runner_args: dict[str, Any] | None = None,
+         gpu_indices: tuple[int, ...] = (),
+         node_control_source_root: str = "",
+         node_control_identity_sha256: str = "",
+         node_output_dir: str = "") -> int:
     """Reserve output and invoke the pinned one-node torchrun worker.
 
     Production is disabled until its exact launcher qualification receipt is
@@ -828,6 +1041,20 @@ def launch(*, run_root: str | Path, run_intent: str,
         raise ValueError("production RL launcher has no admitted release and resource receipts")
     if mode not in {"production", "cpu_qualification", "gpu_qualification"}:
         raise ValueError("unsupported RL launch mode")
+    if mode == "cpu_qualification":
+        if node_control_source_root or node_control_identity_sha256 or node_output_dir:
+            raise ValueError("CPU qualification cannot request node admission")
+    else:
+        if not node_control_source_root:
+            node_control_source_root = os.environ.get(_NODE_CONTROL_ENV, "")
+        if not node_control_identity_sha256:
+            node_control_identity_sha256 = _NODE_CONTROL_IDENTITY_SHA256
+        if not node_output_dir:
+            node_output_dir = str(root)
+        if node_output_dir != str(root):
+            raise ValueError("node reservation output must equal the RL run root")
+        _require_common_node_context(node_output_dir, expected_root=node_control_source_root,
+                                     expected_identity=node_control_identity_sha256)
     if mode == "cpu_qualification":
         if not cpu_runner_selector:
             raise ValueError("CPU qualification must name a method-shell runner; Config.build is not CPU-safe")
@@ -931,7 +1158,10 @@ def launch(*, run_root: str | Path, run_intent: str,
             cpu_runner_selector=cpu_runner_selector,
             cpu_runner_identity_sha256=cpu_runner_identity,
             cpu_runner_dependencies_json=_canonical(list(cpu_runner_dependencies)).decode(),
-            cpu_runner_args_json=_canonical(cpu_runner_args).decode())
+            cpu_runner_args_json=_canonical(cpu_runner_args).decode(),
+            node_control_source_root=node_control_source_root,
+            node_control_identity_sha256=node_control_identity_sha256,
+            node_output_dir=node_output_dir)
         spec_path = root.parent / f".{root.name}.rl-launch-spec-{launch_id}.json"
         fd = os.open(spec_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:

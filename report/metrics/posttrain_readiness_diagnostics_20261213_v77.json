@@ -1,0 +1,113 @@
+{
+  "actual_private_corpus_or_QA_reads_this_iteration": 0,
+  "extra_pretrain_gpu_progress_polls_this_iteration": 0,
+  "failed_or_rejected_attempts_preserved": [
+    {
+      "name": "Main A1 collection import",
+      "raw_status_sha256": "fc0640f9f614d5e3181d9d5dbb8ae1bdea4ba97dd1594043164f0db95feff97c",
+      "repair": "Correct fixture import to current repository test path; no runtime algorithm change.",
+      "result": "0 tests / 1 ERROR"
+    },
+    {
+      "name": "Main B2 old lifecycle fixtures",
+      "raw_status_sha256": "8109c8a33ac56b7d42b179882eb30507496d29b703d4f83b479fedcaa31cbd6f",
+      "repair": "Add mock node admission and preserve first-before-H0 ordering, both handoff checks, run lease ownership, changed-handoff rejection and exception cleanup. Remove redundant CLI config pre-read; existing handoff verification still hashes config twice.",
+      "result": "448 PASS / 4 FAIL / 16 subtests"
+    },
+    {
+      "name": "Run-plan targeted after repair",
+      "raw_status_sha256": "83ccfb3c3620bff6849bffc35f0cdd7ca6e1e11df13d3ab47004c15de80c9d62",
+      "result": "4 PASS"
+    },
+    {
+      "name": "Frozen NodeContext fixture",
+      "repair": "Patch fixture class rather than frozen instance; subsequently actual baseline 7/3 and candidate 10.",
+      "result": "baseline 6 PASS / 3 FAIL / 1 ERROR; candidate 9 PASS / 1 ERROR"
+    },
+    {
+      "name": "Preparation-only refusals",
+      "result": "Wrong placeholder digest and self-induced atime identity mismatch rejected before tests; not production runtime bugs. Oversized/truncated source-output attempts are unqualified; use exact closed per-file cache."
+    }
+  ],
+  "independent_results": [
+    {
+      "baseline": "9 PASS / 5 FAIL",
+      "baseline_status_sha256": "18da09ae06d4a9796e740cdab2f07938fb3856d593e96b7b68cdb2a64a967eb5",
+      "fixed": "14 PASS",
+      "fixed_status_sha256": "faa474551897ea962d4a3cb13affe873d5a24bc079e5706e59962528575e3d98",
+      "name": "cached_sampler_final_cancellation_and_all_module_mode",
+      "scope": "6 new cases and 8 previous controls; cancellation after multinomial and before final return, constructor/forward root and child eval flags. T=1 objective unchanged."
+    },
+    {
+      "baseline": "7 PASS / 3 FAIL",
+      "baseline_status_sha256": "e4fbf647b82c82930717b44ef983c9a977e6d92370657fd4b12e12bfd97c0acd",
+      "fixed": "10 PASS",
+      "fixed_status_sha256": "489a5dd9e6148c2a5e5d9ddbef45f6d66dd7893181730e5c3d254cae4b154d54",
+      "name": "sft_node_admission_actual_parent_worker_chain",
+      "scope": "Genuine NodeReservation, launcher parent and new-session worker. Typed model/config/trainer are fixtures. Not GPU/full constructor qualification."
+    },
+    {
+      "baseline": "1 PASS / 2 FAIL",
+      "baseline_status_sha256": "707ae07f4f9415fd4010c476c397fcd4f2e24be3adfc0487c9c4fe1b5a3d1b95",
+      "fixed": "3 PASS",
+      "fixed_status_sha256": "6b525eec8be6d41424c8e559ad1c92955fb2d59cc3ddb6af04d6ef529249dc07",
+      "name": "repeated_cancel_waits_for_thread_settlement",
+      "scope": "Private executor future plus reshielded settlement; contextvars and worker exception priority preserved. Event-driven two/three cancellation tests, actual schema2 worker and SQLite journal."
+    },
+    {
+      "fixed": "3 PASS",
+      "fixed_status_sha256": "476ca74afce4e714871b7d260193dc75e83a3bf2cb08c3665e38ece351063afa",
+      "name": "durable_worker_real_journal_boundaries",
+      "scope": "Actual tiny NativeRolloutWorker/schema2 SQLite: expire/reclaim stale token, cancellation during blocked reward, EOS0 selected logprob vs teacher force. Source audit did not establish a durable-commit atomicity bug."
+    },
+    {
+      "baseline": "2 FAIL at directory fstat FD cleanup",
+      "baseline_status_sha256": "536706a3a2ec4059a3a45e50b2c8dbee54e0db4e08b477a5cb9d6e3521b86473",
+      "fixed": "17 PASS",
+      "fixed_status_sha256": "02d776ea207e8e79e678f467084031313b4d1326425b1da877e11c3c62522e89",
+      "name": "rl_shared_node_fence_and_verified_source_loader",
+      "scope": "15 common-node cases plus 2 real FD fault-injection cases. RL run_root binding, parent/worker rejection before factory, checked bytes/pyc/preload and terminal train-step fence. Fake factory, no full TT/GPU qualification."
+    },
+    {
+      "fixed": "3 PASS",
+      "fixed_status_sha256": "ed03eb563346419b71ae85630dd9bc72e185dddf9458de226f9e6b4073b4846a",
+      "name": "held_input_real_producer_sealer_join",
+      "scope": "Root-owned synthetic authority; 32 nonempty candidates/targets and locks through proposal fsync. Output is UNSEALED_PROPOSAL_NOT_PRODUCTION. Separate sealer suite 19 PASS, not added to 3 or Main."
+    },
+    {
+      "baseline": "7 PASS / 2 FAIL",
+      "baseline_status_sha256": "115ea6ade97bef0e4131429a656bec9c0fe1bc962be5473ad0641dd3f002f4bd",
+      "fixed": "9 PASS",
+      "fixed_status_sha256": "78aa38d7af79c96bfdbb38ed6a401d56aa2988dcd1a46ff93758aa000bc5514d",
+      "name": "node_reservation_torchelastic_and_same_inode_identity",
+      "scope": "Real new-session rank and before/open/after/named identity. Local callbacks are not authenticated H0 or NFS qualification."
+    },
+    {
+      "baseline": "17 methods: 1 PASS / 16 method ERROR, 18 error instances including subtests",
+      "baseline_status_sha256": "0a3104133ecc7baa8d20f622291b72c037ea88fe467acb1f3fe51ca5921168e8",
+      "fixed": "21 PASS",
+      "fixed_status_sha256": "84f393f5b77594787d6e6b820f2000453794102f06dfe7836ff28065ffb801fa",
+      "helper_sha256": "64a61cbd25ce226139a722206b37a6a699e37e64b9c880b8cecad637abdbf593",
+      "intermediate": "16 PASS / 1 FAIL after signature and fixture hash fix",
+      "intermediate_status_sha256": "4fb55fba4bcce63ef133016b3e77f8cdefc91c7292cb9ec5d75510b8e9785f4a",
+      "name": "held_fd_zip_cmmlu_provider",
+      "scope": "Independent synthetic stdlib AS/tree128MiB. Fix missing exact-positive CSV limit arguments, reserve full 16B descriptor probe before reading and charge all read bytes, correct null extra-column JSON key size. Existing provider fixture now hashes before parse. Includes real locks/hash/OwnedFDParser/provider, both descriptor variants, CRLF/multiline/empty first header/filtered members and invalid cap read-before-allocation checks. Not integrated into Main or seven remaining stage adapters; no actual corpus/DAG release. Signatureless descriptor extent12B but conservative probe budget16B.",
+      "tests_sha256": "d729afe5ae179ec4fb12035db1fa9bd1624e7926eac5a4db4ffcf87b708271e6"
+    }
+  ],
+  "main_qualification": "posttrain_cpu_qualification_20261213_v77.json",
+  "open_gates": [
+    "actual raw-global-curation-audit-pack rebuild under current lineage and all six quality releases",
+    "root issuer/environment/output sealing, remaining seven held-input stage adapters, conservative 30-file Main closure versus 35-file independent shadow",
+    "ZIP reader independent synthetic21 PASS, not yet stage-integrated; SQLite8 tests NOT_RUN because APSW absent, no install during PT",
+    "BF16 cached/full-prefix independent CPU diagnostic NOT_RUN at V77; GPU/FlashAttention parity OPEN",
+    "trusted function/code verifier and sandbox capability",
+    "PT final checkpoint format335, RNG engine, full Adam finite and model origin/capability",
+    "actual full 1.52B constructor and post-handoff GPU/DCP resume canary",
+    "online rollout throughput, policy-update freshness, long-run recovery and measured ability gain",
+    "worker-pool stop-event drain versus immediate cancellation policy"
+  ],
+  "production_approval": false,
+  "schema_version": "yuformer-posttrain-readiness-diagnostics-v77",
+  "status": "INDEPENDENT_SYNTHETIC_CHECKS_NOT_ADDITIVE_TO_MAIN_NOT_PRODUCTION_RELEASE"
+}

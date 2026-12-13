@@ -60,7 +60,13 @@ class RunPlanLifecycleTests(unittest.TestCase):
         changed = ("d" * 64, (0,), "/tmp/context-output")
         handoffs = [initial, changed if handoff_changes else initial]
 
+        def admit_node(output_dir):
+            self.assertEqual(output_dir, plan()["run_root"])
+            events.append("node.admit")
+            return "/tmp/synthetic-node-src", "9" * 64, object()
+
         def verify(_plan):
+            self.assertEqual(events[0], "node.admit")
             events.append("verify_handoff")
             return handoffs.pop(0)
 
@@ -73,6 +79,9 @@ class RunPlanLifecycleTests(unittest.TestCase):
             return "/tmp/synthetic-tokenizer"
 
         def launch(**_kwargs):
+            self.assertEqual(_kwargs["node_control_source_root"], "/tmp/synthetic-node-src")
+            self.assertEqual(_kwargs["node_control_identity_sha256"], "9" * 64)
+            self.assertEqual(_kwargs["node_output_dir"], plan()["run_root"])
             events.append("torchrun.dispatch")
             if launch_error:
                 raise RuntimeError("synthetic dispatch exception")
@@ -88,6 +97,7 @@ class RunPlanLifecycleTests(unittest.TestCase):
         launcher = types.ModuleType("yuformer_rl_ext.rl_production_launcher")
         launcher._factory_identity = lambda *_args: "f" * 64
         launcher.launch = launch
+        launcher._require_common_node_context = admit_node
         package = types.ModuleType("yuformer_rl_ext")
         package.__path__ = []
         package.rl_origin_launcher = origin
@@ -122,7 +132,11 @@ class RunPlanLifecycleTests(unittest.TestCase):
         result, events = self._run_with_stubs()
         self.assertEqual(result, 0)
         self.assertLess(events.index("lease.acquire"), events.index("tokenizer.create"))
-        self.assertLess(events.index("verify_handoff", 1), events.index("tokenizer.create"))
+        self.assertEqual(events[0], "node.admit")
+        verifications = [index for index, name in enumerate(events) if name == "verify_handoff"]
+        self.assertEqual(len(verifications), 2)
+        self.assertLess(events.index("lease.acquire"), verifications[1])
+        self.assertLess(verifications[1], events.index("tokenizer.create"))
         self.assertLess(events.index("tokenizer.create"), events.index("torchrun.dispatch"))
         self.assertEqual(events[-1], "lease.release")
 

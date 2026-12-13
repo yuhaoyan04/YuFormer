@@ -5011,6 +5011,118 @@
       "symptom": "真实worker链4方法1PASS/1FAIL/2ERROR；三参数provider收到四参数advice而E_PARSE_ADVICE；attempt_root涵盖raw/receipt仍进入worker；名义撤销PASS尚未读raw。",
       "title": "模拟回调掩盖真实接口差异及提前失败的撤销假阳性",
       "validation": "真实worker独立4PASS：32非空监督候选、unrostered拒绝、overlap读前拒绝、部分raw读取撤销与FD清理。中间2PASS/2ERROR及3PASS/1FAIL均保留；实际issuer/environment/sealing与release仍OPEN。"
+    },
+    {
+      "action": "修复候选sealer19PASS；真实合成producer→sealer3PASS，32非空候选/targets与锁持有到fsync。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P255",
+      "reusable_rule": "检查应先于打开读取；局部真实链路不能替代完整DAG与生产授权。",
+      "root_cause": "预算、身份和命名空间检查不完整；提案链与生产授权混淆。",
+      "stage": "posttrain_sealer",
+      "status": "FIXED_SYNTHETIC_PROPOSAL_PRODUCTION_OPEN",
+      "symptom": "独立sealer基线7PASS/5FAIL/1ERROR，实际生产封存仍未验。",
+      "title": "持有式输入、真实producer与封存提案的边界",
+      "validation": "输出仍UNSEALED_PROPOSAL_NOT_PRODUCTION；issuer/environment/其他7adapter/真实release OPEN。"
+    },
+    {
+      "action": "共用严格文件身份合同；父进程与worker构造前独立检查，preflight CUDA隐藏。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P256",
+      "reusable_rule": "逐入口验证完整身份与rank关系；本地callback不是H0认证或NFS资格。",
+      "root_cause": "rank可能进入新session；只校验父进程或inode不能覆盖rank与同inode元数据变化。",
+      "stage": "posttrain_node_admission",
+      "status": "FIXED_CPU_DISTRIBUTED_FIXTURES_GPU_OPEN",
+      "symptom": "NodeReservation基线7PASS/2FAIL；SFT基线7PASS/3FAIL。",
+      "title": "TorchElastic新进程组与SFT父子进程节点准入",
+      "validation": "NodeReservation独立9PASS，SFT真实父子进程10PASS，模型/config/trainer仍fixture。"
+    },
+    {
+      "action": "最后multinomial之后和最终return前检查取消，构造/forward校验整个模块树eval。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P257",
+      "reusable_rule": "终点和返回边界也需取消检查；模型状态合同覆盖全部子模块。",
+      "root_cause": "检查发生在循环前而最终产物后无检查，且仅根module.training不足。",
+      "stage": "rl_cached_sampler",
+      "status": "FIXED_CPU_MAIN_QUALIFIED_GPU_OPEN",
+      "symptom": "原实现9PASS/5FAIL；末次采样取消和child/root模式变化可能漏检。",
+      "title": "采样终点取消和子模块训练态漂移",
+      "validation": "独立14PASS含6新例/8旧控制；T=1/目标函数未改，非吞吐或能力证明。"
+    },
+    {
+      "action": "私有executor future与重复shield等待；保留contextvars和线程异常优先级。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P258",
+      "reusable_rule": "底层工作结算前不释放锁/租约；stop_event排空策略须独立裁定。",
+      "root_cause": "首次取消后对to_thread task的无shield等待可被再次取消。",
+      "stage": "rl_async_settlement",
+      "status": "FIXED_CPU_MAIN_QUALIFIED_POOL_POLICY_OPEN",
+      "symptom": "基线1PASS/2FAIL；重复cancel后线程仍运行，caller已完成。",
+      "title": "重复cancel可使等待线程结算的协程提前退出",
+      "validation": "修复3PASS，事件驱动两/三次取消与真实schema2 worker/journal；另3项worker边界独立通过。"
+    },
+    {
+      "action": "先登记打开FD再检查；只执行核验过源码，绑定run_root，worker/factory与step前后fence。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P259",
+      "reusable_rule": "先取得资源清理责任再执行可能失败的检查，源码身份覆盖pyc与preload。",
+      "root_cause": "目录FD未在首次fstat之前登记，异常路径可能丢失清理所有权。",
+      "stage": "rl_node_source_loader",
+      "status": "FIXED_CPU_MAIN_QUALIFIED_GPU_OPEN",
+      "symptom": "候选源码loader的2项真实FD故障基线均失败。",
+      "title": "RL共同节点准入与目录fstat失败FD泄漏",
+      "validation": "独立17PASS含15共同准入/2真实FD回归；fakefactory不是完整TT/GPU；事后fence不能回滚更新。"
+    },
+    {
+      "action": "ZIP补齐限额参数及完整descriptor probe读前预算，修正null扩展列JSON长度；非ZIP夹具补provider hash前置，增加4项真实held-FD边界回归。SQLite/其他adapter继续独立审阅，不提升Main闭包。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P260",
+      "reusable_rule": "完整DAG必须按当前源码重建与验收；不能沿用旧结果身份或把草案记为通过。",
+      "root_cause": "角色注册与路径校验不能证明实际解析仍使用同一锁定FD。",
+      "stage": "posttrain_stage_io",
+      "status": "ZIP_FIXED_SYNTHETIC21_ACTUAL_DAG_OPEN",
+      "symptom": "source_prepare之外仍7个adapter未完成；ZIP基线17方法1PASS/16ERROR，补参数后16PASS/1FAIL；SQLite依赖缺失。",
+      "title": "路径式adapter尚未具备持有式输入读取",
+      "validation": "ZIP独立21PASS、AS/tree128MiB、源码稳定无遗留，未接入Main/DAG。Main30/独立shadow35；SQLite8草案依赖缺失及BF16诊断仍待验。"
+    },
+    {
+      "action": "闭合单文件源码cache及SHA；修复路径/冻结对象mock/生命周期夹具，保留失败，当前Main完整A3+B3重跑。",
+      "evidence": [
+        "report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md",
+        "report/metrics/posttrain_cpu_qualification_20261213_v77.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v77.json"
+      ],
+      "id": "P261",
+      "reusable_rule": "区分执行前拒绝与运行时缺陷，负例断言到达目标分支；不要追认旧预算。",
+      "root_cause": "fixture import/mocks未随接口更新；超长输出即使可解析也可能丢字节；读取改变atime。",
+      "stage": "posttrain_review_workflow",
+      "status": "FIXED_WORKFLOW_CURRENT_MAIN_RETESTED",
+      "symptom": "Main A1 0测试/1ERROR；B2 448PASS/4FAIL；源输出截断和摘要/atime准备拒绝。",
+      "title": "准备拒绝、旧夹具与源码输出截断不得混入产品缺陷",
+      "validation": "当前1065/62通过，同一358公开源码map；独立run_plan4PASS非完整替代。"
     }
   ],
   "schema_version": 1

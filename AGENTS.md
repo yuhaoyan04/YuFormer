@@ -1,6 +1,6 @@
-# 当前交接：V76 Main1026/62，真实worker合成4PASS/issuer待验；PT按半日复核
+# 当前交接：V77 Main1065/62，取消/节点准入修复；实际数据与GPU资格OPEN
 
-当前Main完整CPU1026项/62子测试，591.61秒pytest/594.258088秒控制器，398计划/401运行时/344公开源码pins；raw status SHA `8b16c0b096becf8b3d27bfbf88dc14a743a4f677d27ec6226d8e245005e87b54`，峰值3341832192B，pinsstable/无子进程遗留。可选finite指标均值只在fmean OverflowError时用精确比值mean；SFT admitted max_seq_len要求present exactpositiveint/nonbool，current>=admitted方向保留。训练公式/epsilon不变。见[V76报告](report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)/[源码映射](report/metrics/posttrain_cpu_qualification_20261213_v76.json)。数据闭包仍30文件，旧raw→global→curation→audit→pack必须重建，不能改旧PASS身份。
+当前Main完整CPU1065项/62子测试：A3 SFT/7tools613/46，B3 RL452/16，两组顺序独占且同416计划/419运行时/358公开源码pins，pinsstable/无子进程遗留。原600秒/8GiB树RSS及17/32GiB准入不变。采样终点/子module eval、重复取消线程结算、SFT/RL共同节点准入已修复，训练公式/T=1不变。见[V77报告](report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)/[源码映射](report/metrics/posttrain_cpu_qualification_20261213_v77.json)。数据闭包仍30、独立shadow35，实际DAG重建/六类质量release、完整1.52B/GPU和online能力仍OPEN。
 
 独立CPU：非空producer9、包内FD46、Arrow6、pure大图22stdlib+4CLI，均不相加。ownfile POSIX advice3PASS，40960B自建文件、81920B hash+parse、11真实OS advice，非实际语料或coldcache证明。旧bridge10仅fakeauthority接线/FD清理；真实worker基线1PASS/1FAIL/2ERROR揭示callback三/四参数、attempt_root覆盖raw/receipt；名义撤销PASS未到raw而撤回。V4桥接现已独立真实worker4PASS（status9ea4e10e909091326991c668dc1b5c2c5b0f8e3ced6ab5980b1626116a97bb2e），32非空候选/targets、unrostered/overlap/部分raw撤销清理。中间fixture重复str.decode与99500B<1MiBchunk失败保留；RootV9只修fixture和shadow路径，不改库语义，syntheticauthority仍NOT_QUALIFIED/WORKER_RETURNED_NOT_SEALED。实际issuer/environment/outputsealing/其他7adapter、真实数据release、可信函数grader、完整Trainer/1.52B/GPU、online吞吐/能力仍OPEN。实际335/RNG引擎/fullAdam/origin同样OPEN。
 
@@ -10,7 +10,7 @@
 
 本轮另一次固定保留checkpoint格式诊断仅读实际metadata1559755B，旧graph预算拒绝；tensor/control payload及后训练私有corpus/QA读取0。票据含未用额度已EXHAUSTED，原始metadata未快照，实际header重验OPEN。过去全部actual QA/metadata/source/index读范围同样EXHAUSTED；不能复读私有派生结果/计划/票据/locators，需root新的exact文件身份与逐层bytecap。严禁实际内容、IDs、quotes、locators、实际输入hash或privateplan/status进入Git/CAS。
 
-权威续接状态：`data/health/posttrain-next-iteration-working-state-20261209.json`与B/posttrain_v44_working_notes/ENGINEERING_NOTES.md，均private/不可整份CAS。公开工程库254近期/44历史案例；旧版本数字以带日期报告和Git保留，不再在本文件重复历史交接。当前发布远端/receipt以privatepublicationledger为准，不把本段视为已推送证明。
+权威续接状态：`data/health/posttrain-next-iteration-working-state-20261209.json`与B/posttrain_v44_working_notes/ENGINEERING_NOTES.md，均private/不可整份CAS。公开工程库261近期/44历史案例；旧版本数字以带日期报告和Git保留，不再在本文件重复历史交接。当前发布远端/receipt以privatepublicationledger为准，不把本段视为已推送证明。
 
 ## 当前执行边界
 

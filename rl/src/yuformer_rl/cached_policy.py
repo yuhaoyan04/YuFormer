@@ -22,8 +22,13 @@ class CachedYuFormerPolicy:
     def __init__(self,model,*,policy_version=0):
         self.model=model;self.config=model.config;self.version=policy_version
         self.parameter_versions=tuple(p._version for p in model.parameters())
-        if model.training:raise ValueError('cached policy requires eval mode')
+        self._modules=tuple(model.modules())
+        self._assert_eval_mode()
         if self.config.attn_impl!='sdpa':raise ValueError('reference cached path qualifies SDPA model semantics only')
+
+    def _assert_eval_mode(self):
+        if any(module.training for module in self._modules):
+            raise ValueError('cached policy requires eval mode')
 
     def new_cache(self,batch_size,*,max_tokens=None):
         capacity=self.config.max_seq_len if max_tokens is None else max_tokens
@@ -35,6 +40,7 @@ class CachedYuFormerPolicy:
 
     @torch.inference_mode()
     def forward_chunk(self,input_ids,cache):
+        self._assert_eval_mode()
         from yuformer_model.attention import apply_rope
         if cache.policy_version!=self.version or tuple(p._version for p in self.model.parameters())!=self.parameter_versions:
             raise ValueError('policy weights changed or cache has a different version')
@@ -131,3 +137,4 @@ class CachedYuFormerPolicy:
         return [{'response_ids':tuple(ids),'behavior_logprobs':tuple(lp),
                  'terminated':bool(ids and ids[-1]==eos_token_id),'policy_version':self.version}
                 for ids,lp in zip(responses,scores)]
+

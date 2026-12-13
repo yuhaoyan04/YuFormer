@@ -472,6 +472,9 @@ class TensorCachedSampler:
                 sampled = torch.multinomial(
                     logprobs.exp(), 1, generator=generator
                 ).squeeze(-1)
+                # Cancellation arriving during sampling discards this group.
+                if cancel_event is not None and cancel_event.is_set():
+                    raise SamplerCancelled("sampler lease was lost during decode; group discarded")
                 selected = logprobs.gather(1, sampled[:, None]).squeeze(1)
                 was_active = active
                 token_buffer[:, step].copy_(torch.where(was_active, sampled, 0))
@@ -509,6 +512,9 @@ class TensorCachedSampler:
                     truncated=truncated,
                 ))
             self._assert_model_snapshot()
+            # Final cancellation linearization point before local group return.
+            if cancel_event is not None and cancel_event.is_set():
+                raise SamplerCancelled("sampler lease was lost before group return")
             return SampledGroup(
                 task_id=task_id,
                 prompt_id=prompt_id,
@@ -523,3 +529,4 @@ class TensorCachedSampler:
             )
         finally:
             self._busy = False
+

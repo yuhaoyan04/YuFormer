@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 254 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 261 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -260,6 +260,13 @@
 | P252 | RL_diagnostics | 有限可选指标的均值在中间求和溢出 | FIXED_MAIN1026_62 |
 | P253 | SFT_base_admission | 容量声明缺失或非整数被默认值和比较运算掩盖 | FIXED_MAIN1026_62 |
 | P254 | posttrain_source_bridge | 模拟回调掩盖真实接口差异及提前失败的撤销假阳性 | FIXED_SYNTHETIC_REAL_WORKER4_PRODUCTION_OPEN |
+| P255 | posttrain_sealer | 持有式输入、真实producer与封存提案的边界 | FIXED_SYNTHETIC_PROPOSAL_PRODUCTION_OPEN |
+| P256 | posttrain_node_admission | TorchElastic新进程组与SFT父子进程节点准入 | FIXED_CPU_DISTRIBUTED_FIXTURES_GPU_OPEN |
+| P257 | rl_cached_sampler | 采样终点取消和子模块训练态漂移 | FIXED_CPU_MAIN_QUALIFIED_GPU_OPEN |
+| P258 | rl_async_settlement | 重复cancel可使等待线程结算的协程提前退出 | FIXED_CPU_MAIN_QUALIFIED_POOL_POLICY_OPEN |
+| P259 | rl_node_source_loader | RL共同节点准入与目录fstat失败FD泄漏 | FIXED_CPU_MAIN_QUALIFIED_GPU_OPEN |
+| P260 | posttrain_stage_io | 路径式adapter尚未具备持有式输入读取 | ZIP_FIXED_SYNTHETIC21_ACTUAL_DAG_OPEN |
+| P261 | posttrain_review_workflow | 准备拒绝、旧夹具与源码输出截断不得混入产品缺陷 | FIXED_WORKFLOW_CURRENT_MAIN_RETESTED |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3755,3 +3762,108 @@ P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实
 **可复用规则**：集成测试用真实入口和精确callback签名；负例必须验证分支、读取进度与清理，提前错误不得当目标行为通过。
 
 见 [V76报告](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。
+
+
+## P255 持有式输入、真实producer与封存提案的边界
+
+**现象**：独立sealer基线7PASS/5FAIL/1ERROR，实际生产封存仍未验。
+
+**根因**：预算、身份和命名空间检查不完整；提案链与生产授权混淆。
+
+**处置**：修复候选sealer19PASS；真实合成producer→sealer3PASS，32非空候选/targets与锁持有到fsync。
+
+**验证与范围**：输出仍UNSEALED_PROPOSAL_NOT_PRODUCTION；issuer/environment/其他7adapter/真实release OPEN。
+
+**可复用规则**：检查应先于打开读取；局部真实链路不能替代完整DAG与生产授权。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
+
+
+## P256 TorchElastic新进程组与SFT父子进程节点准入
+
+**现象**：NodeReservation基线7PASS/2FAIL；SFT基线7PASS/3FAIL。
+
+**根因**：rank可能进入新session；只校验父进程或inode不能覆盖rank与同inode元数据变化。
+
+**处置**：共用严格文件身份合同；父进程与worker构造前独立检查，preflight CUDA隐藏。
+
+**验证与范围**：NodeReservation独立9PASS，SFT真实父子进程10PASS，模型/config/trainer仍fixture。
+
+**可复用规则**：逐入口验证完整身份与rank关系；本地callback不是H0认证或NFS资格。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
+
+
+## P257 采样终点取消和子模块训练态漂移
+
+**现象**：原实现9PASS/5FAIL；末次采样取消和child/root模式变化可能漏检。
+
+**根因**：检查发生在循环前而最终产物后无检查，且仅根module.training不足。
+
+**处置**：最后multinomial之后和最终return前检查取消，构造/forward校验整个模块树eval。
+
+**验证与范围**：独立14PASS含6新例/8旧控制；T=1/目标函数未改，非吞吐或能力证明。
+
+**可复用规则**：终点和返回边界也需取消检查；模型状态合同覆盖全部子模块。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
+
+
+## P258 重复cancel可使等待线程结算的协程提前退出
+
+**现象**：基线1PASS/2FAIL；重复cancel后线程仍运行，caller已完成。
+
+**根因**：首次取消后对to_thread task的无shield等待可被再次取消。
+
+**处置**：私有executor future与重复shield等待；保留contextvars和线程异常优先级。
+
+**验证与范围**：修复3PASS，事件驱动两/三次取消与真实schema2 worker/journal；另3项worker边界独立通过。
+
+**可复用规则**：底层工作结算前不释放锁/租约；stop_event排空策略须独立裁定。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
+
+
+## P259 RL共同节点准入与目录fstat失败FD泄漏
+
+**现象**：候选源码loader的2项真实FD故障基线均失败。
+
+**根因**：目录FD未在首次fstat之前登记，异常路径可能丢失清理所有权。
+
+**处置**：先登记打开FD再检查；只执行核验过源码，绑定run_root，worker/factory与step前后fence。
+
+**验证与范围**：独立17PASS含15共同准入/2真实FD回归；fakefactory不是完整TT/GPU；事后fence不能回滚更新。
+
+**可复用规则**：先取得资源清理责任再执行可能失败的检查，源码身份覆盖pyc与preload。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
+
+
+## P260 路径式adapter尚未具备持有式输入读取
+
+**现象**：source_prepare之外仍7个adapter未完成；ZIP基线17方法1PASS/16ERROR，补参数后16PASS/1FAIL；SQLite依赖缺失。
+
+**根因**：角色注册与路径校验不能证明实际解析仍使用同一锁定FD。
+
+**处置**：ZIP补齐限额参数及完整descriptor probe读前预算，修正null扩展列JSON长度；非ZIP夹具补provider hash前置，增加4项真实held-FD边界回归。SQLite/其他adapter继续独立审阅，不提升Main闭包。
+
+**验证与范围**：ZIP独立21PASS、AS/tree128MiB、源码稳定无遗留，未接入Main/DAG。Main30/独立shadow35；SQLite8草案依赖缺失及BF16诊断仍待验。
+
+**可复用规则**：完整DAG必须按当前源码重建与验收；不能沿用旧结果身份或把草案记为通过。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
+
+
+## P261 准备拒绝、旧夹具与源码输出截断不得混入产品缺陷
+
+**现象**：Main A1 0测试/1ERROR；B2 448PASS/4FAIL；源输出截断和摘要/atime准备拒绝。
+
+**根因**：fixture import/mocks未随接口更新；超长输出即使可解析也可能丢字节；读取改变atime。
+
+**处置**：闭合单文件源码cache及SHA；修复路径/冻结对象mock/生命周期夹具，保留失败，当前Main完整A3+B3重跑。
+
+**验证与范围**：当前1065/62通过，同一358公开源码map；独立run_plan4PASS非完整替代。
+
+**可复用规则**：区分执行前拒绝与运行时缺陷，负例断言到达目标分支；不要追认旧预算。
+
+见 [V77报告](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)。
