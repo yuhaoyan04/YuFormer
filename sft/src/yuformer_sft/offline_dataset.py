@@ -14,6 +14,7 @@ from .packing import chat_contract_sha256, encode_chat, validate_tokenizer_contr
 from .data_contract import validate_messages
 from .missing_context import inspect_message_fields
 from .release_gate import BlockerRegistry
+from .source_lineage import validate_binding_current, implementation_closure, assert_unchanged
 from .tool_context import prepare_record
 
 
@@ -121,6 +122,17 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
                 'release_blocker_root_review_inventory_sha256'))):
         raise ValueError('input identity claims a blocker registry that was not consumed')
     manifest_identity=input_identity
+    materialize_root=Path(__file__).resolve().parents[3]
+    materialize_start=None
+    if isinstance(manifest_identity, dict):
+        bound=manifest_identity.get('posttrain_lineage')
+        if bound is None:
+            manifest_identity={**manifest_identity,'posttrain_lineage_status':'UNBOUND_SYNTHETIC_CANDIDATE'}
+        else:
+            validate_binding_current(materialize_root,bound,expected_stage='materialize')
+            materialize_start=implementation_closure(materialize_root,'materialize')
+            if manifest_identity.get('record_to_messages_recipe_implementation_sha256') != bound.get('implementation_files',{}).get('sft/src/yuformer_sft/tool_context.py'):
+                raise ValueError('pack identity tool-context implementation differs from lineage')
     out=Path(out)
     if out.exists():raise ValueError('immutable packed output already exists')
     special=validate_tokenizer_contract(tokenizer);eos=special['<|endoftext|>']
@@ -224,6 +236,8 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         if sum(source_targets.values())!=counts['assistant_targets']:raise ValueError('packed source target accounting differs from actual loss targets')
         ids.commit()
         resources.close()
+        if materialize_start is not None:
+            assert_unchanged(materialize_root,'materialize',materialize_start)
         manifest={'schema_version':'yuformer-sft-packs-v1','status':'PACKED_CANDIDATE_NOT_TRAINING_RELEASE',
             'seq_len':seq_len,'stored_width':seq_len+1,'split':split,'alignment_packs':alignment_packs,
             'num_packs':counts['real_packs']+counts['padding_packs'],'counts':counts,

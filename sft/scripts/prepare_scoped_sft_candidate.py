@@ -26,6 +26,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "sft/src"))
 
 from yuformer_sft.release_gate import BlockerRegistry
+from yuformer_sft.source_lineage import implementation_closure, add_lineage, validate_embedded, status_upstream_digest, validate_candidate_audit
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 REVISION = re.compile(r"^[0-9a-fA-F]{40,64}$")
@@ -560,6 +561,7 @@ def produce(*, scope_path, scope_sha256, parent_status_path, parent_status_sha25
             reservation_status_sha256, family_evidence_path, family_evidence_sha256,
             output_dir, tool_context_source=None, blocker_registry_path=None,
             blocker_registry_sha256=None):
+    lineage_start = implementation_closure(PROJECT_ROOT, "scoped_candidate")
     output_dir = Path(output_dir)
     # Exclusive directory creation: never overwrite or clean an unknown attempt.
     output_dir.mkdir(mode=0o700, parents=False, exist_ok=False)
@@ -588,6 +590,13 @@ def produce(*, scope_path, scope_sha256, parent_status_path, parent_status_sha25
         audit, audit_sha = read_pinned_json(parent_audit_path, parent_audit_sha256)
         reservation, reservation_sha = read_pinned_json(reservation_status_path, reservation_status_sha256)
         family, family_sha = read_pinned_json(family_evidence_path, family_evidence_sha256)
+        validate_embedded(PROJECT_ROOT,parent,expected_stage='curation')
+        validate_embedded(PROJECT_ROOT,audit,expected_stage='candidate_audit')
+        validate_embedded(PROJECT_ROOT,reservation,expected_stage='question_reservation')
+        validate_candidate_audit(
+            PROJECT_ROOT,audit,candidate=parent,candidate_status_sha256=parent_sha,
+            candidate_stage="curation",tokenizer_sha256=parent.get("tokenizer_sha256"),
+            reservation=reservation,reservation_status_sha256=reservation_sha)
         constraints = _verify_evidence(scope, parent_sha, audit, audit_sha,
                                        reservation, reservation_sha, family, family_sha)
         parent_dir = parent_path.parent.resolve()
@@ -794,6 +803,14 @@ def produce(*, scope_path, scope_sha256, parent_status_path, parent_status_sha25
             "release_gates": {name: "OPEN" for name in ("review","quarantine","teacher","history_supervision","split_contamination","use_rights")},
             "scope_warning": "Parent split labels are preserved. This status does not issue semantic/use receipts and does not clear excluded parent records.",
         }
+        # Logical parent labels are bound by exact parsed-byte digests; artifact
+        # storage is independent of the implementation checkout root.
+        add_lineage(PROJECT_ROOT, "scoped_candidate", status, lineage_start,
+                    input_bindings=[{"name":"scope","sha256":scope_sha256},{"name":"family_evidence","sha256":family_sha},*([{"name":"blocker_registry","sha256":blockers.sha256}] if blockers is not None else [])],
+                    upstream_statuses=[
+                        status_upstream_digest("curation","parent",str(Path(parent_path.parent.name)/parent_path.name),parent_sha,parent),
+                        status_upstream_digest("candidate_audit","audit",str(Path(Path(parent_audit_path).parent.name)/Path(parent_audit_path).name),audit_sha,audit),
+                        status_upstream_digest("question_reservation","reservation",str(Path(Path(reservation_status_path).parent.name)/Path(reservation_status_path).name),reservation_sha,reservation)])
         status_path = output_dir / "curation_status.json"
         payload = json.dumps(status, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False).encode("utf-8") + b"\n"
         fd = os.open(status_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0), 0o600)

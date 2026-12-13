@@ -81,3 +81,33 @@ class GovernanceTests(unittest.TestCase):
         a=adapt({'messages':[{'role':'user','content':'Please write a function.'},{'role':'assistant','content':'<think>Plan first.</think>\n'+code}]},ASSET,0)
         self.assertEqual(a['messages'][-1]['reasoning_content'],'Plan first.')
         self.assertEqual(a['messages'][-1]['content'],code)
+
+    def test_single_digit_math_with_matching_upstream_answer_is_preserved_as_candidate(self):
+        record = adapt({'messages': [
+            {'role': 'user', 'content': 'Calculate 2 + 2.'},
+            {'role': 'assistant', 'content': '4'}],
+            'answer': '4'}, ASSET, 0)
+        self.assertEqual(record['metadata']['task'], 'math')
+        self.assertEqual(quality(record), ('candidate', []))
+
+    def test_single_digit_math_without_matching_upstream_answer_requires_review(self):
+        for raw in (
+            {'messages': [{'role': 'user', 'content': 'Calculate 2 + 2.'},
+                          {'role': 'assistant', 'content': '4'}]},
+            {'messages': [{'role': 'user', 'content': 'Calculate 2 + 2.'},
+                          {'role': 'assistant', 'content': '4'}], 'answer': '5'},
+        ):
+            with self.subTest(raw=raw):
+                record = adapt(raw, ASSET, 0)
+                decision, reasons = quality(record)
+                self.assertEqual(decision, 'review')
+                self.assertIn('single_character_answer_requires_review', reasons)
+
+    def test_single_digit_exact_answer_does_not_override_missing_context_review(self):
+        record = adapt({'messages': [
+            {'role': 'user', 'content': 'Calculate 2 + 2.', 'image_url': 'synthetic-image-ref'},
+            {'role': 'assistant', 'content': '4'}],
+            'answer': '4'}, ASSET, 0)
+        decision, reasons = quality(record)
+        self.assertEqual(decision, 'review')
+        self.assertIn('message_has_nontext_context', reasons)

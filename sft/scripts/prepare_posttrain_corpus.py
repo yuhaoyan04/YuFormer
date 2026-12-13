@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'sft/src'))
 from yuformer_sft.governance import adapt, quality, stable_hash
 from yuformer_sft.packing import encode_chat
+from yuformer_sft.source_lineage import implementation_closure, add_lineage
 
 
 def sha(path):
@@ -85,6 +86,8 @@ def json_records(path):
 
 
 def main(args):
+    lineage_stage = "source_prepare"
+    lineage_start = implementation_closure(ROOT, lineage_stage)
     from tokenizers import Tokenizer
     os.environ['TOKENIZERS_PARALLELISM']='false'
     raw=json.loads((args.acquisition/'source_assets.lock.json').read_text())
@@ -111,7 +114,7 @@ def main(args):
       CREATE TABLE completed_assets(path TEXT PRIMARY KEY, sha TEXT, rows INTEGER);
     ''')
     tokenizer=Tokenizer.from_file(str(args.tokenizer))
-    stats=Counter();sources=Counter();reasons=Counter()
+    stats=Counter();sources=Counter();reasons=Counter();verified_assets=[]
     status={'status':'BUILDING_STRUCTURAL_CANDIDATE','started_at':datetime.now(timezone.utc).isoformat(),
             'source_lock_sha256':sha(args.acquisition/'source_assets.lock.json'),'tokenizer_sha256':sha(args.tokenizer)}
     rejects=(args.out/'decisions.jsonl').open('w')
@@ -122,6 +125,7 @@ def main(args):
         if receipt['status']!='VERIFIED_DOWNLOAD' or receipt['revision']!=asset['revision'] or path.stat().st_size!=asset['bytes']:
             raise ValueError('download receipt/file geometry mismatch')
         digest=sha(path)
+        verified_assets.append({'source_id':asset['source_id'],'revision':asset['revision'],'file':asset['file'],'sha256':digest,'bytes':path.stat().st_size})
         if digest!=receipt['actual_sha256'] or (asset['sha256'] and digest!=asset['sha256']):raise ValueError('source file changed')
         rows=0
         for i,row in source_rows(path):
@@ -199,6 +203,7 @@ def main(args):
         source_selection=args.source_id or 'ALL_PINNED_SOURCES',
         remaining_gates=['cross-source global prompt split protection/dedup and SFT/RL separation','semantic answer correctness/local verifiers','public benchmark decontamination including near duplicates','independent content review and source/license scope','actual packed training and resume qualifications'],
         scope='Full selected source assets processed; exact dialogue dedup and normalized prompt-group split protection. No claim of semantic quality, near dedup, certified contamination freedom or full production readiness.')
+    add_lineage(ROOT, 'source_prepare', status, lineage_start, input_bindings=[{'name':'source_lock','sha256':sha(args.acquisition/'source_assets.lock.json')},{'name':'download_status','sha256':sha(args.acquisition/'download_status.json')},{'name':'tokenizer','sha256':sha(args.tokenizer)},{'name':'verified_asset_set','sha256':hashlib.sha256(json.dumps(verified_assets,sort_keys=True,separators=(',',':')).encode()).hexdigest()}])
     atomic(args.out/'preparation_status.json',status);print(json.dumps(status,ensure_ascii=False),flush=True)
 
 

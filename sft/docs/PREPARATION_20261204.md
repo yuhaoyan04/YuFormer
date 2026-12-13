@@ -1,5 +1,7 @@
 # SFT/RL数据与框架准备
 
+当前结果见[V74](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)：Main984/56，真实重建/质量release/GPU/能力仍OPEN。以下来源、处理进度和实施叙述保留原日期范围，不表示旧任务仍在运行；当前任务状态以[维护入口](../../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)为准。
+
 当前正式1.5166B八卡pretrain持续运行。后训练仅使用限资源CPU/I/O；所有GPU入口等待真实4K WSD→16K→64K完整训练及能力链PASS和资源交接。正式SFT/RL均未启动。本文保留实施契约，最新计数/时间见[动态状态](../../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)，失败及根因见[案例库](../../docs/engineering/INCIDENTS.md)。历史逐小时交接由Git及原回执保留。
 
 ## 来源、获取与许可

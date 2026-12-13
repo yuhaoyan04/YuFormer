@@ -13,6 +13,8 @@ import os
 from pathlib import Path
 import re
 import stat
+from .source_lineage import validate_binding_current, validate_materialized_recipe
+from .tool_context import RECIPE_BINDING
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 REGISTRY_STATUS = "REVIEW_BLOCKER_ANNOTATIONS_NOT_TRAINING_RELEASE"
@@ -477,6 +479,12 @@ def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sh
     if not isinstance(input_identity, dict):
         raise ValueError("packed manifest lacks the frozen input identity")
     identity_sha = _identity_sha256(input_identity)
+    posttrain_lineage = input_identity.get("posttrain_lineage")
+    if input_identity.get("posttrain_lineage_status") == "UNBOUND_SYNTHETIC_CANDIDATE" or not isinstance(posttrain_lineage, dict):
+        raise ValueError("formal SFT release rejects unbound synthetic/legacy pack identity")
+    repo_root = Path(__file__).resolve().parents[3]
+    validate_binding_current(repo_root, posttrain_lineage, expected_stage="materialize")
+    validate_materialized_recipe(input_identity, posttrain_lineage, RECIPE_BINDING)
     counts = manifest.get("counts")
     audit_files = manifest.get("audit_files")
     record_entry = audit_files.get("pack_records.jsonl") if isinstance(audit_files, dict) else None

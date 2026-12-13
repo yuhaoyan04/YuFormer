@@ -15,6 +15,7 @@ sys.path.insert(0,str(ROOT/'sft/src'))
 from yuformer_sft.decontamination import BenchmarkIndex, benchmark_rows, question
 from yuformer_sft.global_corpus import initialize, ingest, inspect_record, emit
 from yuformer_sft.packing import encode_chat
+from yuformer_sft.source_lineage import implementation_closure, add_lineage, validate_embedded, status_upstream
 
 
 def sha(path):
@@ -30,17 +31,26 @@ def atomic(path,value):
 
 
 def main(args):
+    lineage_stage = "global_merge"
+    lineage_start = implementation_closure(ROOT, lineage_stage)
     if args.out.exists():raise ValueError('immutable output already exists; use a new attempt')
     config=json.loads(args.config.read_text())
     from tokenizers import Tokenizer
     tokenizer_path=Path(os.environ['YUFORMER_ROOT'])/config['tokenizer']
     tokenizer=Tokenizer.from_file(str(tokenizer_path));tokenizer_sha=sha(tokenizer_path)
-    sources=[]
+    sources=[];parent_refs=[]
     for entry in config['sources']:
         directory=Path(os.environ['YUFORMER_ROOT'])/entry['directory']
-        status=json.loads((directory/'preparation_status.json').read_text())
+        status_path=directory/'preparation_status.json';status_raw=status_path.read_bytes();status=json.loads(status_raw)
         if status['status']!='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':
             raise ValueError('selected source not complete: '+entry['id'])
+        stage=entry.get('lineage_stage')
+        if stage not in ('source_prepare','rl_source_prepare'):
+            raise ValueError('merge config must explicitly pin each source lineage_stage')
+        if status.get('lineage',{}).get('stage')!=stage:
+            raise ValueError('selected source lineage differs from configured stage')
+        validate_embedded(ROOT,status,expected_stage=stage)
+        parent_refs.append(status_upstream(stage,entry['id'],str(Path(entry['directory'])/'preparation_status.json'),status_raw,status))
         if status['tokenizer_sha256']!=tokenizer_sha:raise ValueError('source tokenizer differs from final tokenizer')
         sources.append((entry,directory,status))
     references=[];benchmarks=[]
@@ -111,6 +121,7 @@ def main(args):
             'near duplicates beyond NFKC whitespace variants and three-of-four benchmark anchors',
             'local code reward gold calibration and adversarial grader tests',
             'final packed release identity and full-size GPU/distributed training qualification'])
+    add_lineage(ROOT, 'global_merge', status, lineage_start, input_bindings=[{'name':'merge_config','sha256':sha(args.config)},{'name':'tokenizer','sha256':tokenizer_sha},{'name':'benchmark_assets','sha256':hashlib.sha256(json.dumps(benchmarks,sort_keys=True,separators=(',',':')).encode()).hexdigest()}],upstream_statuses=parent_refs)
     atomic(args.out/'merge_status.json',status)
     print(json.dumps({'status':status['status'],'counts':dict(counts),'outputs':status['outputs']}),flush=True)
 

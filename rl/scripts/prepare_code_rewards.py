@@ -17,6 +17,7 @@ from yuformer_rl.verifiers import grade_stdio, grade_literal_calls, literal_call
 from yuformer_sft.governance import stable_hash
 from yuformer_sft.packing import REQUIRED_SPECIAL_TOKENS
 from prepare_posttrain_corpus import source_rows
+from yuformer_sft.source_lineage import implementation_closure, add_lineage
 
 
 def sha(path):
@@ -99,6 +100,8 @@ def calibrate(job):
 
 
 def main(args):
+    lineage_stage = "rl_source_prepare"
+    lineage_start = implementation_closure(ROOT, lineage_stage)
     from tokenizers import Tokenizer
     if args.out.exists():raise ValueError('immutable output already exists')
     lock=json.loads((args.acquisition/'source_assets.lock.json').read_text())
@@ -155,6 +158,7 @@ def main(args):
     if any(sha(ROOT/p)!=v for p,v in pins.items()):raise ValueError('code grader/preparation sources changed; no final receipt')
     status.update(status='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE',updated_at=datetime.now(timezone.utc).isoformat(),counts=dict(stats),reasons=dict(reasons),
         outputs={k:{'rows':out_counts[k],'file':k+'.jsonl','sha256':sha(args.out/(k+'.jsonl'))} for k in outputs})
+    add_lineage(ROOT, 'rl_source_prepare', status, lineage_start, input_bindings=[{'name':'source_lock','sha256':sha(args.acquisition/'source_assets.lock.json')},{'name':'download_status','sha256':sha(args.acquisition/'download_status.json')},{'name':'tokenizer','sha256':sha(args.tokenizer)},{'name':'verified_asset_set','sha256':hashlib.sha256(json.dumps([{'source_id':a['source_id'],'revision':a['revision'],'file':a['file'],'sha256':a['actual_sha256'],'bytes':path.stat().st_size} for a,path in verified],sort_keys=True,separators=(',',':')).encode()).hexdigest()}])
     atomic(args.out/'preparation_status.json',status);print(json.dumps(status),flush=True)
 
 

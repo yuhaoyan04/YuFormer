@@ -1,5 +1,7 @@
 # YuFormer 后训练与 RLVR 工程方案（2026-12-04）
 
+当前结果见[V74](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)：Main984/56，真实重建/质量release/GPU/能力仍OPEN。以下来源、处理进度和实施叙述保留原日期范围，不表示旧任务仍在运行；当前任务状态以[维护入口](../../report/POSTTRAIN_PREPARATION_STATUS_20261204.md)为准。
+
 本文件是实施方案和当前验证范围，不是已完成正式RL的报告。1.5166B八卡pretrain仍运行；数据准备与CPU验证并行，正式SFT/RL等待真实父checkpoint及独立资格。不得把前沿实验室未披露的预算、算法或配方写成已复现。
 
 ## 公开工作能复用什么

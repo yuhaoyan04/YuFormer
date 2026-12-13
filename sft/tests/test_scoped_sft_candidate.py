@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from lineage_test_fixtures import write_bound_status, make_audit_status
+
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "sft/scripts/prepare_scoped_sft_candidate.py"
 spec = importlib.util.spec_from_file_location("prepare_scope_candidate", MODULE_PATH)
@@ -41,11 +43,13 @@ def row(*, sample="row-a", split="train", family="e" * 64, decision="candidate",
                          {"role": "assistant", "content": "answer"}], "metadata": metadata}
 
 
-def fixture(tmp, records=None, *, parent_rows_override=None, scope_splits=None):
+def fixture(tmp, records=None, *, parent_rows_override=None, scope_splits=None, tokenizer_raw=b"synthetic tokenizer fixture\n"):
+    tokenizer_sha = hashlib.sha256(tokenizer_raw).hexdigest()
     records = records or [row()]
     root = Path(tmp)
     parent_dir = root / "parent"
     outputs = {}
+    candidate_inputs = {"tokenizer": tokenizer_raw}
     grouped = {}
     for record in records:
         grouped.setdefault((record["split"], record["metadata"]["source_id"]), []).append(record)
@@ -55,21 +59,36 @@ def fixture(tmp, records=None, *, parent_rows_override=None, scope_splits=None):
         shard.parent.mkdir(parents=True, exist_ok=True)
         shard_raw = b"".join(producer.canonical_bytes(r) + b"\n" for r in split_records)
         shard.write_bytes(shard_raw)
+        candidate_inputs["parent_shard:" + rel] = shard_raw
         outputs[rel] = {"file": rel,
             "rows": len(split_records) if parent_rows_override is None else parent_rows_override,
             "bytes": len(shard_raw), "sha256": hashlib.sha256(shard_raw).hexdigest()}
     parent_status = {"status": "CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE",
-                     "tokenizer_sha256": "c" * 64, "inputs": [], "source_pins": {},
+                     "tokenizer_sha256": tokenizer_sha, "inputs": [], "source_pins": {},
                      "counts": {}, "outputs": outputs}
     parent_status_path = parent_dir / "curation_status.json"
-    parent_sha = dump(parent_status_path, parent_status)
+    parent_status, parent_raw, parent_sha = write_bound_status(
+        parent_status_path, ROOT, parent_status, "curation", inputs=candidate_inputs)
     audit_path = root / "audit.json"
-    audit_sha = dump(audit_path, {"status": "PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE",
-                                  "curation_status_sha256": parent_sha})
-    reservation_path = root / "reservation.json"
-    roster_sha = "d" * 64
-    reservation_sha = dump(reservation_path, {"status": "PASS_SELECTED_RL_TASK_RESERVATION_ROSTER_NOT_TRAINING_RELEASE",
-                                               "output": {"sha256": roster_sha, "file": "not-opened.jsonl"}})
+    reservation_dir = root / "reservation"
+    reservation_dir.mkdir(parents=True, exist_ok=True)
+    reservation_path = reservation_dir / "reservation_status.json"
+    roster_path = reservation_dir / "synthetic-roster.jsonl"
+    roster_raw = b'{"sample_id":"synthetic-reserved"}\n'
+    roster_path.write_bytes(roster_raw)
+    reservation, reservation_raw, reservation_sha = write_bound_status(
+        reservation_path, ROOT,
+        {"status": "PASS_SELECTED_RL_TASK_RESERVATION_ROSTER_NOT_TRAINING_RELEASE",
+         "output": {"sha256": hashlib.sha256(roster_raw).hexdigest(), "file": roster_path.name}},
+        "question_reservation", inputs={"synthetic_roster": roster_raw})
+    audit, audit_raw, _ = make_audit_status(
+        ROOT, tokenizer_raw=tokenizer_raw, candidate_status=parent_status,
+        candidate_raw=parent_raw, candidate_path="parent/curation_status.json",
+        reservation_status=reservation, reservation_raw=reservation_raw,
+        reservation_path="reservation/reservation_status.json", audit_path=audit_path,
+        fixture_payload=b"synthetic audit input\n")
+    audit_sha = hashlib.sha256(audit_raw).hexdigest()
+    roster_sha = hashlib.sha256(roster_raw).hexdigest()
     family_path = root / "family.json"
     family_sha = dump(family_path, {"schema_version": producer.FAMILY_SCHEMA,
         "status": "PASS_GLOBAL_FAMILY_SPLIT_NOT_TRAINING_RELEASE",

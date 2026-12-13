@@ -1,13 +1,9 @@
-后训练数据最新[V57](POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：161万条hash-only抽样框和来源/use聚合候选已实测，尚无正式质量release；Main运行时资格仍680/21。
+# 后训练准备当前入口
 
-最新后训练（2026-12-12）：[V67](POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md) Main782/32、294仓库源码pins通过。RL同步rank-local失败汇合、SFT空target指标与独立后端准备/加载路径已修复。76条真实源精确机械抽取已完成，内容抽审/root裁定尚未执行；完整Trainer/GPU、来源/teacher/语义/去污染配方和能力门禁仍开放。
+2026-12-13 UTC，当前实施与结果见 [V74来源闭包与数据边界](POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。主线完整CPU **984项/56子测试**通过；393计划/396运行时pins，339公开源码pins。正式SFT/RL未启动，后训练GPU尚未使用。
 
-最新后训练状态（2026-12-10）：[V55](POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v55.md) Main 680/21及五类CPU控制通过；[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)六scope全量数组机械审计通过。来源/use、语义/去污染、完整异步rollout与生产GPU/能力门禁仍开放；历史V53/V54是当时快照。此次未新增完整PT review。
+八阶段来源闭包及consumer拒绝旧版本、audit精确输入绑定和短目标策略已通过合成真实CLI/packing及完整回归。原始来源字段变化后，旧候选数与pack数不能升级为新资格；下一步是按新实现重建raw/global/roster/curation/audit/pack，完成许可、去污染、语义与实际目标审核及六类release。可信函数式代码grader仍未启用。
 
-# 后训练准备入口
+完整1.52B权重/Trainer、GPU数值与native恢复、外部online rollout吞吐和能力提升仍待独立资格；资源交接遵循pretrain→16K→64K→能力检查。预训练最新完整观测为[00:46半日复核](PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)，下一次约12:46 UTC；本轮没有新增PT/GPU轮询。
 
-最新SFT核对见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)：160.85万条机械审核完成，数组/mask/语义/使用权与六类release仍OPEN。原[V52](POSTTRAIN_DATA_IDENTITY_20261210_v52.md)的90源/9scope身份事实保留；RL质量不由本次SFT核对替代。
-
-Main框架已更新至 [V53](POSTTRAIN_PREPARATION_STATUS_20261210_v53.md)：651项/14子测试及五类fresh controls实际通过；完整recipe/tokenizer/callback绑定和tiny真实GRPO/非恒定LR/nativeDCP恢复联合测试已验。[组件证据](metrics/posttrain_parallel_integration_20261210_v53.json)。生产完整Trainer、rollout服务、分片GPU及数据release仍OPEN。
-
-[构建入口边界](POSTTRAIN_BUILDER_CONTRACT_20261210.md)、[V50 数据准备](DATA_PREPARATION_20261210_v50.md)、[V51 数据附页](DATA_PREPARATION_ADDENDUM_20261210_v51.md)。历史报告保留原时间与范围。
+历史范围保留于[V56数组审计](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)、[V61真实mask/语义](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)、[V73上下文与奖励门禁](POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。历史实验与真实抽审不能代替当前数据放行。实施细节见[SFT准备](../sft/docs/PREPARATION_20261204.md)与[RL方案](../rl/docs/INDUSTRIAL_PLAN_20261204.md)，经验见[案例库](../docs/engineering/INCIDENTS.md)。

@@ -47,19 +47,7 @@ class ScopedBlockerBridgeTests(unittest.TestCase):
                 encoded=encode_chat(record["messages"],tok)
                 record["metadata"]["token_count"]=len(encoded.input_ids)
                 record["metadata"]["assistant_target_tokens"]=sum(x!=-100 for x in encoded.labels[1:])
-            args=scope_test.fixture(td,[blocked,safe1,safe2])
-            parent=json.loads(args["parent_status_path"].read_text())
-            parent["tokenizer_sha256"]=tokenizer_sha
-            parent_sha=scope_test.dump(args["parent_status_path"],parent)
-            audit=json.loads(args["parent_audit_path"].read_text())
-            audit["curation_status_sha256"]=parent_sha
-            audit_sha=scope_test.dump(args["parent_audit_path"],audit)
-            family=json.loads(args["family_evidence_path"].read_text())
-            family["parent_curation_status_sha256"]=parent_sha
-            family["parent_audit_sha256"]=audit_sha
-            family_sha=scope_test.dump(args["family_evidence_path"],family)
-            args.update(parent_status_sha256=parent_sha,parent_audit_sha256=audit_sha,
-                        family_evidence_sha256=family_sha)
+            args=scope_test.fixture(td,[blocked,safe1,safe2],tokenizer_raw=tokenizer.read_bytes())
 
             policy_sha="2"*64; implementation_sha="3"*64
             inventory_sha="1"*64; evidence_sha="9"*64
@@ -103,12 +91,23 @@ class ScopedBlockerBridgeTests(unittest.TestCase):
 
             # Exercise the real materializer CLI and its actual reader/packer on
             # the produced candidate, with the same nonempty registry.
+            from lineage_test_fixtures import make_audit_status
+            scoped_status_raw=(args["output_dir"]/"curation_status.json").read_bytes()
+            reservation_raw=args["reservation_status_path"].read_bytes()
+            scoped_audit_path=td/"scoped-candidate-audit.json"
+            make_audit_status(
+                ROOT,tokenizer_raw=tokenizer.read_bytes(),
+                candidate_status=json.loads(scoped_status_raw),candidate_raw=scoped_status_raw,
+                candidate_path="scoped/curation_status.json",
+                reservation_status=json.loads(reservation_raw),reservation_raw=reservation_raw,
+                reservation_path="reservation/reservation_status.json",audit_path=scoped_audit_path)
             packs=td/"packs"
             env=os.environ.copy(); env["CUDA_VISIBLE_DEVICES"]=""; env["HF_HUB_OFFLINE"]="1"
             command=[sys.executable,str(isolated/"sft/scripts/materialize_curated_packs.py"),
                 "--corpus",str(args["output_dir"]),"--tokenizer",str(tokenizer),
                 "--stage","8k","--split","train","--seq-len","8192",
                 "--alignment-packs","1","--out",str(packs),
+                "--candidate-audit-status",str(scoped_audit_path),"--candidate-lineage-stage","scoped_candidate",
                 "--blocker-registry",str(registry_path),"--blocker-registry-sha256",registry_sha]
             result=subprocess.run(command,capture_output=True,text=True,timeout=90,env=env,check=False)
             self.assertEqual(result.returncode,0,result.stderr)

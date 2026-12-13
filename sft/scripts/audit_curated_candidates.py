@@ -17,6 +17,7 @@ from yuformer_sft.generation import generation_prompt
 from yuformer_sft.packing import encode_chat
 from yuformer_sft.question_reservation import QuestionReservations
 from yuformer_sft.reward_sources import validate_candidate_reward_variants, load_reward_families, raw_task_reference_map
+from yuformer_sft.source_lineage import implementation_closure, add_lineage, validate_embedded, status_upstream
 
 
 def sha(path):
@@ -27,12 +28,22 @@ def sha(path):
 
 
 def main(args):
+    lineage_stage = "candidate_audit"
+    lineage_start = implementation_closure(ROOT, lineage_stage)
     import jsonschema
     from tokenizers import Tokenizer
     if args.out.exists() or args.scratch.exists():raise ValueError('immutable candidate audit attempt already exists')
-    root=Path(os.environ['YUFORMER_ROOT']);state=json.loads((args.corpus/'curation_status.json').read_text())
+    root=Path(os.environ['YUFORMER_ROOT']);curation_path=args.corpus/'curation_status.json';curation_raw=curation_path.read_bytes();state=json.loads(curation_raw)
     if state['status']!='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':raise ValueError('candidate curation is incomplete')
-    roster=json.loads((args.roster/'reservation_status.json').read_text());path=args.roster/roster['output']['file']
+    candidate_stage=args.expected_lineage_stage
+    if candidate_stage not in ('curation','scoped_candidate'):
+        raise ValueError('expected lineage stage must be explicitly pinned by the invocation')
+    if state.get('lineage',{}).get('stage')!=candidate_stage:
+        raise ValueError('candidate lineage stage differs from invocation pin')
+    validate_embedded(ROOT,state,expected_stage=candidate_stage)
+    roster_path=args.roster/'reservation_status.json';roster_raw=roster_path.read_bytes();roster=json.loads(roster_raw)
+    validate_embedded(ROOT,roster,expected_stage='question_reservation')
+    path=args.roster/roster['output']['file']
     if sha(path)!=roster['output']['sha256']:raise ValueError('task roster changed')
     with path.open() as handle:index=QuestionReservations(json.loads(line) for line in handle)
     reward_families=load_reward_families(root,state['inputs'],raw_task_references=raw_task_reference_map(path))
@@ -109,16 +120,21 @@ def main(args):
         for split in ['train','validation','test']:
             if counts[f'{branch}.{split}']!=state['counts'].get(f'selected_{branch}_{split}',0):raise ValueError('aggregate selected counts disagree')
     if any(sha(ROOT/p)!=digest for p,digest in source_pins.items()):raise ValueError('candidate audit implementation changed during run')
-    result={'status':'PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE','checked_at':datetime.now(timezone.utc).isoformat(),
-        'curation_status_sha256':sha(args.corpus/'curation_status.json'),'reservation_roster_status_sha256':sha(args.roster/'reservation_status.json'),
+    if sha(curation_path)!=hashlib.sha256(curation_raw).hexdigest():
+        raise ValueError('candidate status changed while auditing')
+    if sha(roster_path)!=hashlib.sha256(roster_raw).hexdigest():
+        raise ValueError('reservation status changed while auditing')
+    result={'status':'PASS_CANDIDATE_CONTRACT_AUDIT_NOT_TRAINING_RELEASE' ,'checked_at':datetime.now(timezone.utc).isoformat(),
+        'candidate_lineage_stage':candidate_stage,'curation_status_sha256':hashlib.sha256(curation_raw).hexdigest(),'reservation_roster_status_sha256':hashlib.sha256(roster_raw).hexdigest(),
         'schema_sha256':sha(args.schema),'tokenizer_sha256':tokenizer_sha,'source_pins':source_pins,'counts':dict(counts),'cohorts':dict(cohorts),
         'serialized_tokens':dict(source_tokens),'assistant_targets':dict(source_targets),'sft_token_count_samples':dict(token_samples),
         'scope':'Full selected schema/identity/count/message state/canonical split/reservation check, full RL prompt counts, stratified SFT count sample and integer metadata check. Full SFT token counts are recomputed during packing. Same declared task-matching policy, not independent semantic/paraphrase contamination proof.',
         'remaining_gates':['semantic/content and broader near-duplicate review','packed stream qualification','full-size GPU parity/throughput/native SIGKILL resume']}
+    add_lineage(ROOT, 'candidate_audit', result, lineage_start, input_bindings=[{'name':'schema','sha256':sha(args.schema)},{'name':'tokenizer','sha256':tokenizer_sha}], upstream_statuses=[status_upstream(candidate_stage,'candidate',str(Path(args.corpus.name)/'curation_status.json'),curation_raw,state),status_upstream('question_reservation','reservation',str(Path(args.roster.name)/'reservation_status.json'),roster_raw,roster)])
     args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+'\n');print(json.dumps({'status':result['status'],'counts':dict(counts)}),flush=True)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--corpus',required=True,type=Path);p.add_argument('--roster',required=True,type=Path)
     p.add_argument('--schema',required=True,type=Path);p.add_argument('--tokenizer',required=True,type=Path);p.add_argument('--scratch',required=True,type=Path)
-    p.add_argument('--out',required=True,type=Path);main(p.parse_args())
+    p.add_argument('--out',required=True,type=Path);p.add_argument('--expected-lineage-stage',required=True,choices=['curation','scoped_candidate']);main(p.parse_args())

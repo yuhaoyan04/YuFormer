@@ -305,3 +305,13 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 - 作业的外层源码pins不能代替产物自带的实现来源链。新策略需要raw重建，消费端核对完整keyset与上游身份；不能给旧status补当前源码hash来伪造继承。
 
 详见 [P235–P238/V73](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
+
+## 数据来源闭包与可消费资格
+
+将处理实现、规范化策略、精确原始输入摘要和直接上游身份随产物传递；producer结束及consumer读取时核验当前源码。当前八阶段用保守的29实现文件union，任何相关实现变化都使旧链失效；这可能增加重建，不能给旧PASS补标签。配方spec、实现字节、实际执行和来源/语义授权是四个不同事实。候选audit必须绑定实际调用阶段、候选与roster原始字节、schema和tokenizer。
+
+短答案用任务语义判断；一位数字与上游整数标签相等仍不是语义gold，不能覆盖缺上下文、许可或其他review原因。测试真实raw到pack链，并保留无GT与错误stage负控。
+
+多进程测试启动器必须有main guard；只记录最外层terminal与实际计数。输入扫描每次读取前预留，失败不回滚；单次扫描状态在首次pread前消耗，按role核算，检测增长的额外字节也要记账。哈希读取与后续JSON/Parquet解析是不同pass；同FD、真实持有锁、解析预算、内核隔离和缓存行为均需另验。参见[V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+隔离runner省略交互环境后，Git信任、HOME和依赖路径可能不同；先做同等环境的最小元数据probe。按进程选择仅含当前仓库safe.directory的独立配置并绑定SHA，审计器保持原逻辑；每次修正文档/index后再审。目录所有权失败不能当作已完成扫描，也不能由交互shell的成功覆盖。

@@ -4,6 +4,7 @@ import hashlib
 import heapq
 import json
 from pathlib import Path
+from .source_lineage import validate_embedded
 
 
 def sha(path):
@@ -13,9 +14,14 @@ def sha(path):
     return digest.hexdigest()
 
 
-def curated_records(directory,*,branch,stage,split):
+def curated_records(directory,*,branch,stage,split,expected_lineage_stage):
     directory=Path(directory);path=directory/'curation_status.json';raw=path.read_bytes();status=json.loads(raw)
     if status['status']!='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':raise ValueError('curated candidate pool is incomplete')
+    if expected_lineage_stage not in ('curation','scoped_candidate'):
+        raise ValueError('reader requires an invocation-pinned lineage stage')
+    if status.get('lineage',{}).get('stage')!=expected_lineage_stage:
+        raise ValueError('candidate lineage stage differs from invocation pin')
+    validate_embedded(Path(__file__).resolve().parents[3],status,expected_stage=expected_lineage_stage)
     prefix=f'{branch}/{stage}/{split}/';streams=defaultdict(list)
     for relative,entry in status['outputs'].items():
         if not relative.startswith(prefix):continue

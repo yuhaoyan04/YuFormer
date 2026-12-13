@@ -7,11 +7,13 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from lineage_test_fixtures import make_release_parent_bundle, make_materialized_input_identity
+
 REPO = Path(__file__).resolve().parents[2]
 MODULE = REPO / "sft/src/yuformer_sft/release_gate.py"
-spec = importlib.util.spec_from_file_location("candidate_release_gate", MODULE)
-gate = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gate)
+import sys
+sys.path.insert(0, str(REPO / "sft/src"))
+from yuformer_sft import release_gate as gate
 
 
 def sha(data):
@@ -44,6 +46,7 @@ class ReleaseGateTests(unittest.TestCase):
             }],
         }
         self.registry_path = self.root / "registry.json"
+        self.parent_bundle = make_release_parent_bundle(REPO, self.root, b"synthetic tokenizer fixture\n")
         self.registry_path.write_text(json.dumps(self.registry, sort_keys=True))
         self.registry_sha = gate._read_json(self.registry_path, max_bytes=gate.MAX_REGISTRY_BYTES)[1]
         self.roster_path = self.root / "pack_records.jsonl"
@@ -60,8 +63,17 @@ class ReleaseGateTests(unittest.TestCase):
         roster = (roster_bytes_override if roster_bytes_override is not None else
                   (json.dumps({"pack": 0, "sample_ids": sample_ids}, separators=(",", ":")) + "\n").encode())
         self.roster_path.write_bytes(roster)
-        identity = {"curation_status_sha256": "c" * 64, "stage": "8k", "split": "train",
-                    "release_blocker_registry_sha256": ("d" * 64 if wrong_registry_identity else self.registry_sha)}
+        base_identity = {"stage": "8k", "split": "train",
+                         "release_blocker_registry_sha256": ("d" * 64 if wrong_registry_identity else self.registry_sha)}
+        bundle = self.parent_bundle
+        tokenizer_raw = b"synthetic tokenizer fixture\n"
+        identity = make_materialized_input_identity(
+            REPO, candidate_status=bundle["candidate_status"],
+            candidate_raw=bundle["candidate_raw"], candidate_path=bundle["candidate_path"],
+            audit_status=bundle["audit_status"], audit_raw=bundle["audit_raw"],
+            audit_path=bundle["audit_path"], reservation_status=bundle["reservation_status"],
+            reservation_raw=bundle["reservation_raw"], tokenizer_raw=tokenizer_raw,
+            recipe_binding=gate.RECIPE_BINDING, base_identity=base_identity)
         if self.registry["schema_version"] == 2:
             identity.update({
                 "release_blocker_selector_kind": "source_byte_v1",

@@ -1,6 +1,6 @@
 # YuFormer
 
-最新后训练：[V73上下文与奖励门禁复核](report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)，Main完整CPU968项/54子测试、336公开源码pins通过。修复上下文review到真实pack、v5配方消费链；函数式代码奖励因可伪造完成证据而关闭，数学/stdio回归保留。产物实现来源闭包、真实数据重建/release、1.52B/GPU与能力仍待验。
+当前后训练：[V74来源闭包与数据边界](report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)，Main完整CPU984项/56子测试，396运行时pins/339公开源码pins。raw→pack当前实现绑定和短目标规则已验；真实重建、数据质量release、完整1.52B/GPU、online rollout吞吐及能力仍待验，正式SFT/RL未启动。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

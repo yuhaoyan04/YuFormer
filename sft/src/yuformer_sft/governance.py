@@ -9,6 +9,7 @@ import unicodedata
 from .data_contract import validate_record
 from .packing import REQUIRED_SPECIAL_TOKENS
 from .missing_context import has_structured_tool_calls, inspect_source
+from .tool_context import UnsupportedToolSchema, record_to_messages
 
 SCHEMA = 'yuformer-posttrain-v1'
 
@@ -161,17 +162,44 @@ def quality(record):
     pending_context = list(dict.fromkeys(pending_context))
     def combine(values):
         return list(dict.fromkeys([*values, *pending_context]))
-    reasons = []
-    if not is_rl: reasons.extend(validate_record(record))
-    elif messages[-1]['role']!='user': reasons.append('rl_prompt_must_end_user')
+    message_errors = [] if is_rl else validate_record(record)
+    reasons = list(message_errors)
+    if is_rl and messages[-1]['role']!='user': reasons.append('rl_prompt_must_end_user')
     strings = [str(m.get(k,'')) for m in messages for k in ('content','reasoning_content')]
     text = '\n'.join(strings)
+    assistant_text = ''
+    action_present = False
+    if not is_rl:
+        assistant_text = ''.join(m['content']+str(m.get('reasoning_content','')) for m in messages
+                                 if m['role']=='assistant').strip()
+        action_present = has_structured_tool_calls(messages)
+        action_supervised = False
+        if action_present:
+            if not message_errors:
+                try:
+                    record_to_messages(record)
+                except (UnsupportedToolSchema, ValueError, TypeError, RecursionError, OverflowError):
+                    pending_context.append('structured_tool_action_unverified')
+                else:
+                    action_supervised = True
+            else:
+                pending_context.append('structured_tool_action_unverified')
+            pending_context = list(dict.fromkeys(pending_context))
     if len(text.encode())>1024*1024: reasons.append('over_1MiB_record')
     if any(t in text for t in REQUIRED_SPECIAL_TOKENS): reasons.append('raw_control_token_injection')
     if '\x00' in text or '\ufffd' in text: reasons.append('invalid_text_or_replacement_character')
     if len(''.join(m['content'] for m in messages if m['role']=='user').strip())<8: reasons.append('too_short_prompt')
-    if not is_rl and len(''.join(m['content']+str(m.get('reasoning_content','')) for m in messages if m['role']=='assistant').strip())<2: reasons.append('empty_answer')
     upstream = record['metadata']['upstream_metadata']
+    if not is_rl and len(assistant_text) < 2:
+        if assistant_text:
+            verified_single_digit = (record['metadata'].get('task')=='math' and len(assistant_text)==1
+                                     and assistant_text in '0123456789'
+                                     and upstream.get('answer')==assistant_text)
+            if not verified_single_digit:
+                pending_context.append('single_character_answer_requires_review')
+        elif not action_supervised and not action_present:
+            reasons.append('empty_answer')
+        pending_context = list(dict.fromkeys(pending_context))
     if upstream.get('is_reasoning_complete') is False: reasons.append('upstream_reasoning_incomplete')
     if upstream.get('correctness_math_verify') is False: reasons.append('upstream_math_verifier_rejected')
     if upstream.get('selected_is_reasoning_complete') is False: reasons.append('selected_reasoning_incomplete')

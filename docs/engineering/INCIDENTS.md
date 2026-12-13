@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 238 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 245 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -244,6 +244,13 @@
 | P236 | sft_context_and_pack | 规范化丢掉非文本上下文且打包可绕过review | SOURCE_CHAIN_FIXED_ACTUAL_DATA_REBUILD_OPEN |
 | P237 | recipe_and_source_closure | 新配方没有贯穿scoped producer与CLI源码镜像 | FIXED_CURRENT_SOURCE_SYNTHETIC_CHAIN |
 | P238 | artifact_implementation_lineage | 外层源码pins没有完整随数据产物移交 | OPEN_ARTIFACT_IMPLEMENTATION_LINEAGE |
+| P239 | artifact_lineage_dependency | 只绑定本阶段无法在祖先实现变化后使下游产物失效 | SYNTHETIC_SOURCE_CHAIN_FIXED_ACTUAL_REBUILD_OPEN |
+| P240 | short_target_quality | 最短回答长度误删合法单数字数学标签 | FIXED_SYNTHETIC_QUALITY_BOUNDARIES_ACTUAL_COVERAGE_OPEN |
+| P241 | qualification_launcher | 测试启动器缺main guard导致spawn子进程递归跑pytest | FIXED_QUALIFICATION_HARNESS |
+| P242 | data_controller_budget | 执行票字段和日志溢出探测字节未对齐读取预算 | SYNTHETIC_CONTROLLER14_PASS_PRODUCTION_DISABLED |
+| P243 | owned_input_read_budget | 重复扫描先读取后报预算不足且不同role可借用额度 | SYNTHETIC_IO17_PASS_AUTHORITY_PARSER_OPEN |
+| P244 | qualification_reporting | 计划pins与运行时注入控制的计数口径混淆 | FIXED_REPORTING_SCOPE_NO_CODE_COVERAGE_CHANGE |
+| P245 | publication_worker_environment | 隔离审计环境没有交互Git的信任配置 | ISOLATED_GIT_AUDIT_FIXED_FINAL_INDEX_RECHECK_REQUIRED |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3515,3 +3522,101 @@ P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实
 **可复用规则**：源策略改变后，consumer必须核验完整keyset、current source和上游身份；禁止给旧PASS后补标签升级。
 
 见 [V73报告](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
+
+## P239 只绑定本阶段无法在祖先实现变化后使下游产物失效
+
+**现象**：本阶段源码与上游旧摘要一致时，祖先清洗策略已变仍可能消费旧产物；新增scoped候选还曾引用未定义ROOT（未部署Main）。
+
+**根因**：直接父摘要不能替代当前祖先处理实现，独立audit还需绑定实际调用阶段和输入字节。
+
+**处置**：八阶段绑定保守的29文件union，完整keyset和canonical refs，producer起止与consumer当前源码检查；audit绑定stage、candidate、roster、schema与tokenizer。
+
+**验证与范围**：隔离完整984/56、combined38与portable28/5分别通过；真实数据尚未重建或release。
+
+**可复用规则**：处理来源必须随产物传递；祖先实现变化后重建，不能为旧PASS补新标签。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P240 最短回答长度误删合法单数字数学标签
+
+**现象**：真实tiny CLI链未生成selected_sft_train；最小长度2把答案2当空回答。
+
+**根因**：把文本长度代理当作答案有效性，短目标审核与数学标签语义未分开。
+
+**处置**：仅math任务的单ASCII数字且与上游答案精确相等时保留candidate；无标准答案或不一致review，真空文本drop，缺上下文仍review。
+
+**验证与范围**：旧8方法为1通过、7失败（含子例共8失败事件）；修复后8专项、真实合成CLI全链与隔离完整984/56通过。
+
+**可复用规则**：短答案不等于空答案；标签匹配是结构证据，不能取代问题或标准答案的语义审核。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P241 测试启动器缺main guard导致spawn子进程递归跑pytest
+
+**现象**：完整尝试600秒超时；SFT分组490PASS/5FAIL，日志出现多个嵌套pytest汇总。
+
+**根因**：root新增的qualification脚本在模块顶层启动pytest；multiprocessing spawn重新导入主模块触发递归。
+
+**处置**：所有入口置于main guard；精确补齐公开tokenizer/lease依赖，保留生产来源门禁，修正合成fixtures。
+
+**验证与范围**：真实双进程和audit专项6PASS；修复后隔离完整984/56；不是生产训练或算法发散证据。
+
+**可复用规则**：测试驱动自身也要验证spawn；只取最外层终态和实际汇总，递归输出不能累计为覆盖率。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P242 执行票字段和日志溢出探测字节未对齐读取预算
+
+**现象**：V1检查时间窗口读取不存在的issued_at_utc；log和synthetic增长probe可多消耗1字节却未计账。
+
+**根因**：精确schema、优先级契约和reserve-before-read没有在控制器内共同闭合。
+
+**处置**：对齐issued/expiry，保留更低优先级并校验nice>=15；明确预留并观测日志检测字节，文件增长改用FD/path状态围栏。
+
+**验证与范围**：独立14项合成生命周期/边界检查通过；生产入口在读取plan/ticket前仍拒绝，硬隔离/真实输入锁和worker registry尚未资格。
+
+**可复用规则**：拒绝结果不代表没有越界读取；每个检测字节也须先预留并记账，生命周期测试不能冒充生产硬隔离。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P243 重复扫描先读取后报预算不足且不同role可借用额度
+
+**现象**：旧helper成功或hash失败后重试先执行第二次pread；空文件可重复扫描，observe可消耗另一role预留。
+
+**根因**：扫描状态可复用且只检查全局预算，缺少单次尝试与逐role边界。
+
+**处置**：首读前将扫描从READY标为IN_PROGRESS，成功或任何失败都终结该尝试；observe同时检查本role和全局额度，rewind不恢复扫描资格。
+
+**验证与范围**：独立旧实现0PASS/4FAIL，新实现17PASS含重入负控；所有缓存建议为替换回调/合成异常，实际fadvise和真实输入读取均0。
+
+**可复用规则**：预算必须在读取前成立；失败不回滚消耗，单次hash资格不代表多遍解析、锁authority或端到端缓存控制已成立。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P244 计划pins与运行时注入控制的计数口径混淆
+
+**现象**：V73正文/机器字段把计划387称总pins；实际原始运行时前后映射390，schema标称沿用v72。
+
+**根因**：报告从plan计数而没有区分runner加入的控制pins及版本标签。
+
+**处置**：新V74明确393计划/396运行时/339公开源码；对照旧原始receipt说明387/390差别，保留旧冻结证据。
+
+**验证与范围**：逐键读取V73和V74实际前后映射及plan核对；V73测试968/54、源码336未变，新Main984/56实际通过。
+
+**可复用规则**：计划、实际运行时依赖和可公开源码分别统计；从实际终态生成当前报告并校验schema版本。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P245 隔离审计环境没有交互Git的信任配置
+
+**现象**：发布audit在读取index前返回dubious ownership；隔离环境下GIT_CONFIG_COUNT与显式-c两次尝试仍拒绝。
+
+**根因**：隔离runner省略交互HOME/配置，不能继承交互Git成功；当前Git在这些尝试中未接受相应信任来源。
+
+**处置**：先做同等最小环境的只读Git元数据probe；指定仅含本仓库safe.directory的独立配置文件，以进程GIT_CONFIG_GLOBAL选择；审计源码不变，无用户全局配置或ownership改动。
+
+**验证与范围**：前三次失败全部保留；同等环境probe成功，首次成功扫描3417文件、无failure；最终文档补记后需按新index再次审计。
+
+**可复用规则**：外层shell命令成功不等于隔离worker可运行；先验证环境契约，并绑定最小仓库范围配置，不改写扫描器或忽略失败。
+
+见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。

@@ -18,6 +18,7 @@ from yuformer_sft.generation import generation_prompt
 from yuformer_sft.packing import encode_chat
 from yuformer_sft.governance import stable_hash
 from yuformer_sft.question_reservation import QuestionReservations
+from yuformer_sft.source_lineage import implementation_closure, add_lineage, validate_embedded, status_upstream
 
 
 def sha(path):
@@ -49,13 +50,17 @@ class Shards:
 
 
 def main(args):
+    lineage_stage = "curation"
+    lineage_start = implementation_closure(ROOT, lineage_stage)
     from tokenizers import Tokenizer
     if args.out.exists() or args.scratch.exists():raise ValueError('immutable output/scratch attempt already exists')
     root=Path(os.environ['YUFORMER_ROOT']);c=json.loads(args.config.read_text())
-    parent=root/c['global_pool'];parent_status=json.loads((parent/'merge_status.json').read_text())
+    parent=root/c['global_pool'];parent_status_path=parent/'merge_status.json';parent_raw=parent_status_path.read_bytes();parent_status=json.loads(parent_raw)
     if parent_status['status']!='GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE':raise ValueError('global pool not complete')
-    roster=root/c['reservation_roster'];roster_status=json.loads((roster/'reservation_status.json').read_text())
+    validate_embedded(ROOT,parent_status,expected_stage='global_merge')
+    roster=root/c['reservation_roster'];roster_status_path=roster/'reservation_status.json';roster_raw=roster_status_path.read_bytes();roster_status=json.loads(roster_raw)
     if roster_status['status']!='PASS_SELECTED_RL_TASK_RESERVATION_ROSTER_NOT_TRAINING_RELEASE':raise ValueError('RL task roster incomplete')
+    validate_embedded(ROOT,roster_status,expected_stage='question_reservation')
     roster_path=roster/roster_status['output']['file']
     if sha(roster_path)!=roster_status['output']['sha256']:raise ValueError('RL question roster changed')
     with roster_path.open() as h:reservations=QuestionReservations(json.loads(line) for line in h)
@@ -81,10 +86,13 @@ def main(args):
     if tokenizer_sha!=parent_status['tokenizer_sha256']:raise ValueError('curation tokenizer differs from global pool')
     from yuformer_sft.reward_sources import validate_reward_source, validate_candidate_reward_variants, RewardFamilyContracts
     reward_families=RewardFamilyContracts()
-    addons=[]
+    addons=[];addon_refs=[]
     for relative in c['code_reward_sources']:
-        directory=root/relative;state=json.loads((directory/'preparation_status.json').read_text())
+        directory=root/relative;addon_status_path=directory/'preparation_status.json';addon_raw=addon_status_path.read_bytes();state=json.loads(addon_raw)
         if state['status']!='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':raise ValueError('code reward source incomplete')
+        if state.get('lineage',{}).get('stage')!='rl_source_prepare':raise ValueError('code reward source lacks configured RL preparation lineage')
+        validate_embedded(ROOT,state,expected_stage='rl_source_prepare')
+        addon_refs.append(status_upstream('rl_source_prepare',relative,str(Path(relative)/'preparation_status.json'),addon_raw,state))
         validate_reward_source(directory,state)
         addons.append((relative,directory,state))
     args.out.mkdir(parents=True);args.scratch.mkdir(parents=True)
@@ -196,6 +204,7 @@ def main(args):
         remaining_gates=['independent semantic/content and broader near-duplicate review','independent full selected-pool schema/hash/split/reservation audit',
             'actual offline packed release and qualified GPU training','broader adversarial code verifier qualification beyond local gold/negative controls'],
         scope=c['scope'])
+    add_lineage(ROOT, 'curation', status, lineage_start, input_bindings=[{'name':'curation_config','sha256':sha(args.config)},{'name':'tokenizer','sha256':tokenizer_sha},{'name':'curation_external_inputs','sha256':hashlib.sha256(json.dumps(status.get('inputs',[]),sort_keys=True,separators=(',',':')).encode()).hexdigest()}], upstream_statuses=[status_upstream('global_merge','global_pool',str(Path(c['global_pool'])/'merge_status.json'),parent_raw,parent_status),status_upstream('question_reservation','reservation_roster',str(Path(c['reservation_roster'])/'reservation_status.json'),roster_raw,roster_status),*addon_refs])
     atomic(args.out/'curation_status.json',status);print(json.dumps({'status':status['status'],'counts':dict(stats),'source_train_counts':dict(selected)}),flush=True)
 
 

@@ -11,15 +11,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 CANDIDATE = ROOT / 'sft/scripts/materialize_curated_packs.py'
-SOURCE_FILES = {
-    'curated_reader.py': (ROOT / 'sft/src/yuformer_sft/curated_reader.py', 'bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4'),
-    'packing.py': (ROOT / 'sft/src/yuformer_sft/packing.py', 'be7e0b77916b4de66ab132ff4f7b07aeb34d6039f471109dd0d44ef697835b0e'),
-    'tool_context.py': (ROOT / 'sft/src/yuformer_sft/tool_context.py', '544a5444d3ad164e99440dd3649b10b97b3a64546eff2ab2ad5b97c99070ee49'),
-    'offline_dataset.py': (ROOT / 'sft/src/yuformer_sft/offline_dataset.py', '56a229872cb7e8d4dfc13cd51fca3683f409e106d09dab6dfd4fe9ef62258f65'),
-    'data_contract.py': (ROOT / 'sft/src/yuformer_sft/data_contract.py', '208edca65d2b75ad78bbfeab7c96f49e75f1fe73146c10dea89d40b58f40489e'),
-    'missing_context.py': (ROOT / 'sft/src/yuformer_sft/missing_context.py', '102b81a33d8342be4e681eca72b3baf6478d754d6ab9b8a2dcf2c3675bf3b2ea'),
-    'release_gate.py': (ROOT / 'sft/src/yuformer_sft/release_gate.py', '4d7dea9d2c3bb891afb0bf4b560ac6ef47b4bb2d3866397267cc4385adc8b82e'),
-}
+from lineage_test_fixtures import (
+    copy_full_materialize_closure, write_bound_status, make_audit_status,
+)
 PINS = {
     'release_blocker_selector_kind': 'source_byte_v1',
     'release_blocker_source_output_sha256': '1' * 64,
@@ -42,12 +36,7 @@ def prepare_project(root):
     scripts = root / 'sft/scripts'
     package.mkdir(parents=True)
     scripts.mkdir(parents=True)
-    (package / '__init__.py').write_text('"""Synthetic isolated package for CLI integration."""\n')
-    for name, (source, expected) in SOURCE_FILES.items():
-        raw = source.read_bytes()
-        if sha(raw) != expected:
-            raise AssertionError('approved source pin changed: ' + name)
-        (package / name).write_bytes(raw)
+    copy_full_materialize_closure(ROOT, root)
     shutil.copyfile(CANDIDATE, scripts / 'materialize_curated_packs.py')
     return root
 
@@ -65,7 +54,7 @@ def write_tokenizer(path):
     return sha(path.read_bytes())
 
 
-def write_corpus(corpus, tokenizer_sha):
+def write_corpus(corpus, tokenizer_sha, tokenizer_raw, repo_root, audit_path):
     messages = [{'role': 'user', 'content': 'synthetic question'},
                 {'role': 'assistant', 'content': 'synthetic answer'}]
     record = {
@@ -89,9 +78,26 @@ def write_corpus(corpus, tokenizer_sha):
         'tokenizer_sha256': tokenizer_sha,
         'outputs': {rel: {'file': rel, 'rows': 1, 'bytes': len(raw), 'sha256': sha(raw)}},
     }
-    status_raw = canonical(status) + b'\n'
-    (corpus / 'curation_status.json').write_bytes(status_raw)
-    return status
+    candidate_inputs = {'synthetic_curation_shard': raw, 'tokenizer': tokenizer_raw}
+    status, status_raw, _ = write_bound_status(
+        corpus / 'curation_status.json', repo_root, status, 'curation', inputs=candidate_inputs)
+    reservation_raw = b'{"synthetic_reservation":true}\n'
+    reservation_path = corpus.parent / 'reservation' / 'reservation_status.json'
+    reservation, reservation_bytes, _ = write_bound_status(
+        reservation_path, repo_root,
+        {'status': 'PASS_SELECTED_RL_TASK_RESERVATION_ROSTER_NOT_TRAINING_RELEASE',
+         'output': {'file': 'synthetic-roster.jsonl', 'sha256': sha(reservation_raw)}},
+        'question_reservation', inputs={'synthetic_reservation_roster': reservation_raw})
+    audit, audit_raw, _ = make_audit_status(
+        repo_root, tokenizer_raw=tokenizer_raw, candidate_status=status,
+        candidate_raw=status_raw, candidate_path='corpus/curation_status.json',
+        reservation_status=reservation, reservation_raw=reservation_bytes,
+        reservation_path='reservation/reservation_status.json', audit_path=audit_path,
+        fixture_payload=raw)
+    context = {'candidate_inputs': candidate_inputs, 'reservation_status': reservation,
+               'reservation_raw': reservation_bytes,
+               'reservation_path': 'reservation/reservation_status.json'}
+    return status, context
 
 
 def write_registry(path, schema):
@@ -119,10 +125,13 @@ class RealMaterializerCliTests(unittest.TestCase):
         corpus = Path(temp) / 'corpus'; corpus.mkdir()
         tokenizer = Path(temp) / 'tokenizer.json'
         tokenizer_sha = write_tokenizer(tokenizer)
-        status = write_corpus(corpus, tokenizer_sha)
+        tokenizer_raw = tokenizer.read_bytes()
+        audit_path = Path(temp) / 'candidate-audit.json'
+        status, fixture_context = write_corpus(corpus, tokenizer_sha, tokenizer_raw, root, audit_path)
         args = [sys.executable, str(root / 'sft/scripts/materialize_curated_packs.py'),
                 '--corpus', str(corpus), '--tokenizer', str(tokenizer), '--stage', '8k',
                 '--split', 'train', '--seq-len', '8192', '--alignment-packs', '1',
+                '--candidate-audit-status', str(audit_path), '--candidate-lineage-stage', 'curation',
                 '--out', str(Path(temp) / 'packs')]
         source_bound_sha = None
         if scoped_registry_schema is not None:
@@ -140,7 +149,16 @@ class RealMaterializerCliTests(unittest.TestCase):
             elif cli_registry_sha is not None:
                 scoped_recipe.setdefault('release_blocker_registry_sha256', cli_registry_sha)
             status['scoped_recipe'] = scoped_recipe
-            (corpus / 'curation_status.json').write_bytes(canonical(status) + b'\n')
+            status, status_raw, _ = write_bound_status(
+                corpus / 'curation_status.json', root, status, 'curation',
+                inputs=fixture_context['candidate_inputs'])
+            audit, _, _ = make_audit_status(
+                root, tokenizer_raw=tokenizer_raw, candidate_status=status,
+                candidate_raw=status_raw, candidate_path='corpus/curation_status.json',
+                reservation_status=fixture_context['reservation_status'],
+                reservation_raw=fixture_context['reservation_raw'],
+                reservation_path=fixture_context['reservation_path'], audit_path=audit_path,
+                fixture_payload=fixture_context['candidate_inputs']['synthetic_curation_shard'])
         env = os.environ.copy()
         env['CUDA_VISIBLE_DEVICES'] = ''
         env['HF_HUB_OFFLINE'] = '1'

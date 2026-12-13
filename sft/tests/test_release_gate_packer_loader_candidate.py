@@ -27,8 +27,10 @@ from yuformer_sft.release_gate import (
     REQUIRED_POLICIES,
     RELEASE_SCHEMA,
     SOURCE_EVIDENCE_SCHEMA,
+    RECIPE_BINDING,
     _identity_sha256,
 )
+from lineage_test_fixtures import make_materialized_input_identity, make_release_parent_bundle
 from yuformer_sft_ext.data import PackedSFTDataLoader
 
 
@@ -175,15 +177,33 @@ def _issue_synthetic_release(pack_dir, registry_path, registry, release_path, *,
 def _pack_one(tmp_path, sample_id="safe-id"):
     registry_path = tmp_path / "registry.json"
     registry, registry_sha = _registry(registry_path, "blocked-id")
-    identity = {
-        "stage": "8k",
-        "split": "train",
-        "fixture": "synthetic",
-        "release_blocker_registry_sha256": registry_sha,
-    }
+    tokenizer_raw = b"synthetic FixtureTokenizer identity for source-lineage fixture"
+    tokenizer_sha = _sha(tokenizer_raw)
+    parents_dir = tmp_path / "lineage-parents"
+    parents_dir.mkdir()
+    parents = make_release_parent_bundle(ROOT, parents_dir, tokenizer_raw)
+    identity = make_materialized_input_identity(
+        ROOT,
+        candidate_status=parents["candidate_status"],
+        candidate_raw=parents["candidate_raw"],
+        candidate_path=parents["candidate_path"],
+        audit_status=parents["audit_status"],
+        audit_raw=parents["audit_raw"],
+        audit_path=parents["audit_path"],
+        reservation_status=parents["reservation_status"],
+        reservation_raw=parents["reservation_raw"],
+        tokenizer_raw=tokenizer_raw,
+        recipe_binding=RECIPE_BINDING,
+        base_identity={
+            "stage": "8k",
+            "split": "train",
+            "fixture": "synthetic",
+            "release_blocker_registry_sha256": registry_sha,
+        },
+    )
     pack_dir = tmp_path / "packs"
     manifest = build_packs(
-        [_row(sample_id)], pack_dir, tokenizer=FixtureTokenizer(), tokenizer_sha256="c" * 64,
+        [_row(sample_id)], pack_dir, tokenizer=FixtureTokenizer(), tokenizer_sha256=tokenizer_sha,
         input_identity=identity, seq_len=64, alignment_packs=1, split="train",
         blocker_registry_path=registry_path, blocker_registry_sha256=registry_sha,
     )
