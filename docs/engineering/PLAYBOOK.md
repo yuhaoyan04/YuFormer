@@ -319,3 +319,12 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 ## Dec13 半日监控：覆盖与身份不能靠 exit code 推断
 
 阶段选择正确后，仍需断言验证回执非空且数量满足要求，检查实际已遍历的步骤集合。缺失字段不能默认为空列表再返回成功；脚本运行结束和检查覆盖完整分别报告。producer的identity文件SHA、逻辑run identity及观察attempt分别命名，结合生产者源码建立映射后逐项核对，不把同名摘要当同一契约。失败读范围耗尽后，新读操作单独签发明确预算；只读检查失败不等于训练失败。见[P246](INCIDENTS.md#p246-零回执覆盖与文件身份逻辑身份混淆)。
+
+
+## V75：审计与训练共享数值合同
+
+rollout审计不能用double方差阈值猜测float32训练标准差判定。dtype、epsilon、比较方向、完整组和numeric-invalid策略应由同一训练classifier提供。用[0,1e-7]、[1e10,1e10+1]和超大有限数分别检验可训练小差异、float32舍入和溢出；非法数应结构化拒绝，不能变成零奖励或进程崩溃。改动审计的间接依赖后，数据产物的实现来源也必须失效重建。
+
+producer正例要求输出行与assistant目标非零，核对source/index/decision/output计数；进程成功而全部drop不是训练数据成功。DCP只读工具则分别统计raw、metadata、scalar envelope、内层RNG与子协议字节，验证负例确实到达目标分支。用真实writer与接近规模的线格式补齐手工夹具，并在固定OS上限下单独核算allocation/memo/edge/walk，不用放宽内存来掩盖预算设计问题。
+
+Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fake authority接线成功不证明生产issuer，任意代码grader与完整1.52B/GPU/能力依然各自验收。见[V75](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)及P247–P251。

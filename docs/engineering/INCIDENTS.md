@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 246 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 251 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -252,6 +252,11 @@
 | P244 | qualification_reporting | 计划pins与运行时注入控制的计数口径混淆 | FIXED_REPORTING_SCOPE_NO_CODE_COVERAGE_CHANGE |
 | P245 | publication_worker_environment | 隔离审计环境没有交互Git的信任配置 | ISOLATED_GIT_AUDIT_FIXED_FINAL_INDEX_RECHECK_REQUIRED |
 | P246 | half_day_monitoring_contract | 零回执覆盖与文件身份/逻辑身份混淆 | FIXED_READONLY_MONITORING_NO_TRAINING_MUTATION |
+| P247 | posttrain_fixed_worker_cli | 固定路由builder与真实worker parser及角色数量不一致 | FIXED_ISOLATED_CLI_10_PRODUCTION_AUTHORITY_OPEN |
+| P248 | native_control_observer | DCP控制项envelope与纯解析器迁移中的前置拒绝及类型错误 | FIXED_SYNTHETIC_22_PLUS4_ACTUAL335_ENGINE_OPEN |
+| P249 | bounded_DCP_metadata | 惰性metadata对象语义与规模预算未覆盖真实线格式 | FIXED_SYNTHETIC_GRAPH_PROFILE_ACTUAL_HEADER_OPEN |
+| P250 | SFT_positive_fixture | 生产器正例全部丢弃仍被测试判为通过 | FIXED_NONEMPTY_SYNTHETIC_9_ACTUAL_REBUILD_OPEN |
+| P251 | RL_training_objective_audit | rollout审计与float32训练目标的有效组判定相反 | FIXED_MAIN1002_56_DATA_REBUILD_REQUIRED |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3635,3 +3640,73 @@ P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实
 **可复用规则**：检查结果必须同时验证覆盖数量与非空集合；文件字节身份、逻辑运行身份、观察attempt身份分别命名和绑定，不从相似键名推断等价。
 
 见 [半日报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)。
+
+## P247 固定路由builder与真实worker parser及角色数量不一致
+
+**现象**：重复acquisition来源角色未拒绝；global merge builder附加真实worker没有的tokenizer参数。
+
+**根因**：把角色转成set掩盖多重性，只检查builder字符串而未对照实际parser。
+
+**处置**：要求精确两个acquisition成员、固定直接/scoped路由，移除merge未知flag并保留外部tokenizer依赖。
+
+**验证与范围**：基线8方法7PASS/1failed method含2子例；独立parser2方法1PASS/1failed method含2子例；新CLI10PASS。未放行真实issuer/environment。
+
+**可复用规则**：核对每条真实入口的参数合同和角色多重性，不能以配置解析成功替代CLI可执行性。
+
+见 [V75报告](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)。
+
+## P248 DCP控制项envelope与纯解析器迁移中的前置拒绝及类型错误
+
+**现象**：raw RNG解析未先解Torch Bytes envelope；纯解析器夹具cap过大在读前拒绝，后又在metadata后tuple+list抛TypeError。
+
+**根因**：手工夹具未匹配真实序列化层和当前8MiB合同；335项遍历没有真正穿过两次metadata后的控制分支。
+
+**处置**：有界隔离解析Torch primitive ZIP和RNG内部格式，夹具cap与worker对齐；使用展开tuple组合roster并断言实际控制读数/337children/九类IPC。
+
+**验证与范围**：最终组合stdlib22、CLI4分别PASS，含335控制项正例、坏RNG、错stage和大图framedcodec；全部合成，实际335/RNG引擎/fullAdam仍OPEN。
+
+**可复用规则**：拒绝的exit码不能说明负例到达目标分支；同时验证分支阶段、读取量与子调用数量，格式观察与真实恢复分别验收。
+
+见 [V75报告](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)。
+
+## P249 惰性metadata对象语义与规模预算未覆盖真实线格式
+
+**现象**：MetadataIndex哈希后可BUILD修改，StorageMeta的PosixPath未支持；单次实际1,559,755B metadata在旧对象图预算拒绝。
+
+**根因**：手写夹具遗漏真实Torch writer类型；将分配节点、容器边、memo引用和遍历访问混为一个规模估计。
+
+**处置**：冻结哈希键，保留有界惰性路径/planner/storage descriptor；分开固定计数上限并用835states/6000rows/6000chunks实际Torch类pickle压测。
+
+**验证与范围**：旧哈希基线6PASS/1失败方法含3子例；最终stdlib22、真实tiny writer1及实际类线格式1分别PASS。保持AS128MiB/CPU3/raw8MiB/literal6MiB/depth64；实际读scope耗尽且无tensor/control读取，实际header重验仍OPEN。
+
+**可复用规则**：先用真实writer及接近规模的合成线格式验证资源上限，固定OS限制；格式兼容不等于origin、完整张量finite或RNG引擎恢复。
+
+见 [V75报告](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)。
+
+## P250 生产器正例全部丢弃仍被测试判为通过
+
+**现象**：旧source_prepare8项PASS，但正例revision=rev1无效，32/32样本被过滤，空产物仍满足测试。
+
+**根因**：只断言进程/status成功，未要求有效revision、非空产物、candidate计数与assistant目标。
+
+**处置**：修正不可变版本夹具，强制source/index/candidate/output均32、assistant targets非零，并实际使用正式公开tokenizer。
+
+**验证与范围**：新9项PASS，tokenizers0.23.3/from_str调用实际公开YF64K；独立包内helpers46PASS，bridge10只限fakeauthority接线/真实FD清理，不代表实际语料质量。
+
+**可复用规则**：正例必须证明目标数据真的进入输出和loss，而不只是程序完成；同时保留全部drop的负例与空输出语义。
+
+见 [V75报告](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)。
+
+## P251 rollout审计与float32训练目标的有效组判定相反
+
+**现象**：奖励[0,1e-7]可训练却被审计拒绝；[1e10,1e10+1]在float32变常量仍被审计接纳；有限超大double在pvariance溢出。
+
+**根因**：审计double population variance<=1e-12，训练float32 population std>1e-8，量纲/舍入/数值域不一致。
+
+**处置**：复用现有classify_reward_group，训练epsilon不变；legacy variance只描述，numeric-invalid组不入方差统计；巨型JSON integer转换变结构化拒绝。补objectives间接依赖使数据闭包29→30。
+
+**验证与范围**：独立基线1PASS/2FAIL/1ERROR；专项47PASS，真实Main完整1002PASS/56子测试，395计划/398运行时/341公开源码pins，无遗留子进程。旧数据身份失效须重建，不能重签旧PASS。
+
+**可复用规则**：审计、动态采样和训练共享同一dtype/scale/epsilon合同；使用独立双精度与float32边界反例，并把新间接依赖纳入产物来源身份。
+
+见 [V75报告](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)。

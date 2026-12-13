@@ -27,6 +27,7 @@ STAGE_FILES = {
         "rl/scripts/prepare_code_rewards.py",
         "rl/src/yuformer_rl/__init__.py",
         "rl/src/yuformer_rl/diagnostics.py",
+        "rl/src/yuformer_rl/objectives.py",
         "rl/src/yuformer_rl/verifiers.py",
         "rl/src/yuformer_rl/python_sandbox.py",
         "sft/scripts/prepare_posttrain_corpus.py",

@@ -4883,6 +4883,86 @@
       "symptom": "16K半日快照脚本取不存在的completed_steps而取得零回执；后续回执检查将producer的identity文件SHA误当逻辑identitySHA，首份检查失败。",
       "title": "零回执覆盖与文件身份/逻辑身份混淆",
       "validation": "原snapshot过程exit0但覆盖0不作完整PASS；回执A1失败保留；A2三份4736/4864/4992回执与当前file/logical身份分别匹配，宏CE独立复算一致。没有重读事件前缀、完整模型/Adam/RNG恢复或能力评测。"
+    },
+    {
+      "action": "要求精确两个acquisition成员、固定直接/scoped路由，移除merge未知flag并保留外部tokenizer依赖。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v75.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v75.json"
+      ],
+      "id": "P247",
+      "reusable_rule": "核对每条真实入口的参数合同和角色多重性，不能以配置解析成功替代CLI可执行性。",
+      "root_cause": "把角色转成set掩盖多重性，只检查builder字符串而未对照实际parser。",
+      "stage": "posttrain_fixed_worker_cli",
+      "status": "FIXED_ISOLATED_CLI_10_PRODUCTION_AUTHORITY_OPEN",
+      "symptom": "重复acquisition来源角色未拒绝；global merge builder附加真实worker没有的tokenizer参数。",
+      "title": "固定路由builder与真实worker parser及角色数量不一致",
+      "validation": "基线8方法7PASS/1failed method含2子例；独立parser2方法1PASS/1failed method含2子例；新CLI10PASS。未放行真实issuer/environment。"
+    },
+    {
+      "action": "有界隔离解析Torch primitive ZIP和RNG内部格式，夹具cap与worker对齐；使用展开tuple组合roster并断言实际控制读数/337children/九类IPC。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v75.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v75.json"
+      ],
+      "id": "P248",
+      "reusable_rule": "拒绝的exit码不能说明负例到达目标分支；同时验证分支阶段、读取量与子调用数量，格式观察与真实恢复分别验收。",
+      "root_cause": "手工夹具未匹配真实序列化层和当前8MiB合同；335项遍历没有真正穿过两次metadata后的控制分支。",
+      "stage": "native_control_observer",
+      "status": "FIXED_SYNTHETIC_22_PLUS4_ACTUAL335_ENGINE_OPEN",
+      "symptom": "raw RNG解析未先解Torch Bytes envelope；纯解析器夹具cap过大在读前拒绝，后又在metadata后tuple+list抛TypeError。",
+      "title": "DCP控制项envelope与纯解析器迁移中的前置拒绝及类型错误",
+      "validation": "最终组合stdlib22、CLI4分别PASS，含335控制项正例、坏RNG、错stage和大图framedcodec；全部合成，实际335/RNG引擎/fullAdam仍OPEN。"
+    },
+    {
+      "action": "冻结哈希键，保留有界惰性路径/planner/storage descriptor；分开固定计数上限并用835states/6000rows/6000chunks实际Torch类pickle压测。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v75.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v75.json"
+      ],
+      "id": "P249",
+      "reusable_rule": "先用真实writer及接近规模的合成线格式验证资源上限，固定OS限制；格式兼容不等于origin、完整张量finite或RNG引擎恢复。",
+      "root_cause": "手写夹具遗漏真实Torch writer类型；将分配节点、容器边、memo引用和遍历访问混为一个规模估计。",
+      "stage": "bounded_DCP_metadata",
+      "status": "FIXED_SYNTHETIC_GRAPH_PROFILE_ACTUAL_HEADER_OPEN",
+      "symptom": "MetadataIndex哈希后可BUILD修改，StorageMeta的PosixPath未支持；单次实际1,559,755B metadata在旧对象图预算拒绝。",
+      "title": "惰性metadata对象语义与规模预算未覆盖真实线格式",
+      "validation": "旧哈希基线6PASS/1失败方法含3子例；最终stdlib22、真实tiny writer1及实际类线格式1分别PASS。保持AS128MiB/CPU3/raw8MiB/literal6MiB/depth64；实际读scope耗尽且无tensor/control读取，实际header重验仍OPEN。"
+    },
+    {
+      "action": "修正不可变版本夹具，强制source/index/candidate/output均32、assistant targets非零，并实际使用正式公开tokenizer。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v75.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v75.json"
+      ],
+      "id": "P250",
+      "reusable_rule": "正例必须证明目标数据真的进入输出和loss，而不只是程序完成；同时保留全部drop的负例与空输出语义。",
+      "root_cause": "只断言进程/status成功，未要求有效revision、非空产物、candidate计数与assistant目标。",
+      "stage": "SFT_positive_fixture",
+      "status": "FIXED_NONEMPTY_SYNTHETIC_9_ACTUAL_REBUILD_OPEN",
+      "symptom": "旧source_prepare8项PASS，但正例revision=rev1无效，32/32样本被过滤，空产物仍满足测试。",
+      "title": "生产器正例全部丢弃仍被测试判为通过",
+      "validation": "新9项PASS，tokenizers0.23.3/from_str调用实际公开YF64K；独立包内helpers46PASS，bridge10只限fakeauthority接线/真实FD清理，不代表实际语料质量。"
+    },
+    {
+      "action": "复用现有classify_reward_group，训练epsilon不变；legacy variance只描述，numeric-invalid组不入方差统计；巨型JSON integer转换变结构化拒绝。补objectives间接依赖使数据闭包29→30。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md",
+        "report/metrics/posttrain_readiness_diagnostics_20261213_v75.json",
+        "report/metrics/posttrain_cpu_qualification_20261213_v75.json"
+      ],
+      "id": "P251",
+      "reusable_rule": "审计、动态采样和训练共享同一dtype/scale/epsilon合同；使用独立双精度与float32边界反例，并把新间接依赖纳入产物来源身份。",
+      "root_cause": "审计double population variance<=1e-12，训练float32 population std>1e-8，量纲/舍入/数值域不一致。",
+      "stage": "RL_training_objective_audit",
+      "status": "FIXED_MAIN1002_56_DATA_REBUILD_REQUIRED",
+      "symptom": "奖励[0,1e-7]可训练却被审计拒绝；[1e10,1e10+1]在float32变常量仍被审计接纳；有限超大double在pvariance溢出。",
+      "title": "rollout审计与float32训练目标的有效组判定相反",
+      "validation": "独立基线1PASS/2FAIL/1ERROR；专项47PASS，真实Main完整1002PASS/56子测试，395计划/398运行时/341公开源码pins，无遗留子进程。旧数据身份失效须重建，不能重签旧PASS。"
     }
   ],
   "schema_version": 1

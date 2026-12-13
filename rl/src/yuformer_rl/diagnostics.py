@@ -6,6 +6,23 @@ import statistics
 from collections import defaultdict
 from typing import Any, Iterable
 
+from .objectives import classify_reward_group
+
+
+def _finite_numeric_float(value: Any) -> float | None:
+    """Return a finite float for accepted numeric inputs, else None.
+
+    Python JSON integers can be arbitrarily large; float(value) may raise
+    OverflowError even though the original integer is a valid JSON number.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        converted = float(value)
+    except (OverflowError, TypeError, ValueError):
+        return None
+    return converted if math.isfinite(converted) else None
+
 
 def _quantile(values: list[float], fraction: float) -> float | None:
     if not values:
@@ -227,12 +244,13 @@ def audit_rollouts(
     max_response_tokens: int,
     variance_epsilon: float = 1e-12,
 ) -> dict[str, Any]:
-    """Validate one rollout batch and identify groups eligible for GRPO updates.
+    """Validate a rollout batch and identify groups eligible for GRPO updates.
 
-    Every record requires ``prompt_id``, globally unique ``rollout_id``, finite
-    ``reward``, and ``response_tokens``. Optional trainer metrics are aggregated
-    when present: ``kl``, ``importance_ratio``, ``clip_low``, ``clip_high``, and
-    ``truncated``.
+    Training eligibility uses the exact float32/std/epsilon contract from
+    ``classify_reward_group``. ``variance_epsilon`` remains a legacy
+    population-variance cutoff for descriptive ``zero_variance`` fields only;
+    it does not change training eligibility. Numeric-invalid objective groups
+    are reported separately and omitted from reward/variance summaries.
     """
     if type(expected_group_size) is not int or expected_group_size < 2:
         raise ValueError("expected_group_size must be at least 2")
@@ -248,7 +266,7 @@ def audit_rollouts(
     errors: list[dict[str, Any]] = []
     optional: dict[str, list[float]] = defaultdict(list)
     lengths: list[float] = []
-    rewards: list[float] = []
+    rewards: list[float] = []  # float32-objective-valid groups, including incomplete ones
     truncated_count = 0
     rows = 0
 
@@ -272,7 +290,7 @@ def audit_rollouts(
         reward = record.get("reward")
         if isinstance(reward, bool) or not isinstance(reward, (int, float)):
             row_errors.append("reward must be numeric")
-        elif not math.isfinite(float(reward)):
+        elif _finite_numeric_float(reward) is None:
             row_errors.append("reward must be finite")
         length = record.get("response_tokens")
         if isinstance(length, bool) or not isinstance(length, int) or length < 1:
@@ -286,9 +304,7 @@ def audit_rollouts(
         for name in ("kl", "importance_ratio"):
             value = record.get(name)
             if value is not None and (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not math.isfinite(float(value))
+                _finite_numeric_float(value) is None
             ):
                 row_errors.append(f"{name} must be finite numeric when present")
         for name in ("clip_low", "clip_high"):
@@ -300,8 +316,6 @@ def audit_rollouts(
             errors.append({"row": row_number, "rollout_id": rollout_id, "errors": row_errors})
             continue
         groups[prompt_id].append(record)
-        reward_value = float(reward)
-        rewards.append(reward_value)
         lengths.append(float(length))
         truncated_count += int(truncated)
         for name in ("kl", "importance_ratio"):
@@ -314,41 +328,52 @@ def audit_rollouts(
     group_diagnostics: list[dict[str, Any]] = []
     eligible_prompt_ids: list[str] = []
     zero_variance = 0
+    variance_diagnostic_groups = 0
+    numeric_invalid_groups = 0
     all_zero = 0
     all_one = 0
     for prompt_id in sorted(groups):
         group = groups[prompt_id]
-        if len(group) != expected_group_size:
-            errors.append(
-                {
-                    "prompt_id": prompt_id,
-                    "errors": [
-                        f"group has {len(group)} rollouts; expected {expected_group_size}"
-                    ],
-                }
-            )
         group_rewards = [float(record["reward"]) for record in group]
+        complete = len(group) == expected_group_size
+        if not complete:
+            errors.append({"prompt_id": prompt_id,
+                "errors": [f"group has {len(group)} rollouts; expected {expected_group_size}"]})
+        # The classifier requires at least two rewards. Duplicate a singleton
+        # solely for float32 representability validation; it cannot make an
+        # incomplete prompt group eligible.
+        numeric_probe = group_rewards if len(group_rewards) >= 2 else group_rewards * 2
+        objective = classify_reward_group(numeric_probe)
+        if objective["status"] == "NUMERIC_INVALID":
+            numeric_invalid_groups += 1
+            errors.append({"prompt_id": prompt_id,
+                "errors": ["reward group invalid for training objective: " + objective["reason"]]})
+            group_diagnostics.append({"prompt_id": prompt_id, "rollouts": len(group),
+                "reward_mean": None, "reward_variance": None, "zero_variance": None,
+                "objective_status": "NUMERIC_INVALID", "numeric_reason": objective["reason"]})
+            continue
+
+        # classify_reward_group has already established finite float32 values and
+        # finite population scale, so descriptive double-precision stats cannot
+        # receive values that overflow the training objective's numeric domain.
         variance = statistics.pvariance(group_rewards)
-        is_zero_variance = variance <= variance_epsilon
-        zero_variance += int(is_zero_variance)
+        is_legacy_low_variance = variance <= variance_epsilon
+        variance_diagnostic_groups += 1
+        zero_variance += int(is_legacy_low_variance)
+        rewards.extend(group_rewards)
         all_zero += int(all(value == 0.0 for value in group_rewards))
         all_one += int(all(value == 1.0 for value in group_rewards))
-        if not is_zero_variance and len(group) == expected_group_size:
+        if complete and objective["status"] == "ELIGIBLE":
             eligible_prompt_ids.append(prompt_id)
-        group_diagnostics.append(
-            {
-                "prompt_id": prompt_id,
-                "rollouts": len(group),
-                "reward_mean": statistics.fmean(group_rewards),
-                "reward_variance": variance,
-                "zero_variance": is_zero_variance,
-            }
-        )
+        group_diagnostics.append({"prompt_id": prompt_id, "rollouts": len(group),
+            "reward_mean": statistics.fmean(group_rewards), "reward_variance": variance,
+            "zero_variance": is_legacy_low_variance,
+            "objective_status": objective["status"] if complete else "INCOMPLETE"})
 
     if rows == 0:
         errors.append({"row": None, "errors": ["rollout batch is empty"]})
     if groups and not eligible_prompt_ids:
-        errors.append({"row": None, "errors": ["batch has no non-zero-variance complete group"]})
+        errors.append({"row": None, "errors": ["batch has no training-objective-eligible complete group"]})
 
     valid_rows = sum(len(group) for group in groups.values())
     group_count = len(groups)
@@ -363,6 +388,8 @@ def audit_rollouts(
         "eligible_prompt_ids": eligible_prompt_ids,
         "zero_variance_groups": zero_variance,
         "zero_variance_fraction": zero_variance / group_count if group_count else None,
+        "variance_diagnostic_groups": variance_diagnostic_groups,
+        "numeric_invalid_groups": numeric_invalid_groups,
         "all_zero_groups": all_zero,
         "all_one_groups": all_one,
         "reward": _summary(rewards),

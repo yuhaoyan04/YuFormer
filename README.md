@@ -1,6 +1,6 @@
 # YuFormer
 
-当前后训练：[V74来源闭包与数据边界](report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)，Main完整CPU984项/56子测试，396运行时pins/339公开源码pins。raw→pack当前实现绑定和短目标规则已验；真实重建、数据质量release、完整1.52B/GPU、online rollout吞吐及能力仍待验，正式SFT/RL未启动。
+当前后训练：[V75目标一致性与准备进度](report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)，Main完整CPU1002项/56子测试，398运行时pins/341公开源码pins。已修复rollout审计与float32训练目标的有效组判定差异，训练epsilon不变；数据闭包30文件，真实重建、质量release、完整1.52B/GPU、online吞吐与能力仍待验，正式SFT/RL未启动。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

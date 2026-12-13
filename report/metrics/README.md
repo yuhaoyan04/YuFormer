@@ -1,6 +1,6 @@
 最新PT阶段复核：[2026-12-13 12:46 UTC](pretrain_halfday_status_20261213T1246.json)，4K完成、16K观察器5010步/日志5020步，总labels97.0005%；16K等权宏CE2.042590810，几何平均PPL7.710560。4K[历史曲线CSV](pretrain_validation.csv)保留其step轴，不混入16K。
 
-当前后训练：[V74 Main984/56](posttrain_cpu_qualification_20261213_v74.json)及[来源闭包/独立诊断](posttrain_data_lineage_20261213_v74.json)，393计划/396运行时pins、339公开源码pins。八阶段实现绑定已过合成资格；真实重建、质量release、可信函数grader、1.52B/GPU与能力仍OPEN。[V73](posttrain_cpu_qualification_20261213_v73.json)保留原历史字段，计划/运行时计数差异在V74明确更正。
+当前后训练：[V75 Main1002/56](posttrain_cpu_qualification_20261213_v75.json)及[独立深测](posttrain_readiness_diagnostics_20261213_v75.json)，395计划/398运行时/341公开源码pins。RL训练/审计数值合同已统一，数据闭包30须实际重建；独立9/46/10/22+4不是Main附加测试或生产放行。数据质量、真实issuer/environment、1.52B/GPU/吞吐/能力仍OPEN。旧[V74](posttrain_cpu_qualification_20261213_v74.json)保留984/56冻结范围。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 
