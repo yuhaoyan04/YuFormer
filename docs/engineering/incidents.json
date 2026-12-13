@@ -4598,6 +4598,66 @@
       "symptom": "16K已运行1710步，旧ETA顶层仍为4K终点218453/loss2.08049及约6小时旧metric age；future capability时长未预算却有whole_chain剩余训练天数。",
       "title": "长阶段已运行但冻结ETA顶层仍显示4K指标",
       "validation": "16K1710、九域val1408/1536/1664与14组观察合同、342LR/最新独立公式及1664六计数验证；8rank weight-only初始化与GPU100%/ECC0。全finite/RNG engine/origin/capability仍OPEN。"
+    },
+    {
+      "action": "补齐构造hook与身份字段；journal-less load明确失败/poison，保存false；加入真实sealed config+manager测试。",
+      "evidence": [
+        "report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md",
+        "report/metrics/posttrain_full_loop_and_data_evidence_20261213_v71.json"
+      ],
+      "id": "P228",
+      "reusable_rule": "配置对象可构建不等于其运行组件可构造，必须继续走到真实依赖边界。",
+      "root_cause": "typed factory测试停在config对象，未继续验证真实manager构造。",
+      "stage": "posttrain_constructor_protocol",
+      "status": "FIXED_MAIN918_SCOPE_FULLCTOR_GPU_OPEN",
+      "symptom": "tiny loader缺discover_resume_context及bridge身份/目录；实际manager两个负例确认构造边界拒绝。",
+      "title": "typed Config通过但真实DCP manager拒绝tiny loader",
+      "validation": "focused9/3与Main918/54通过；真实Trainer.train另2个Gloo method-shell正负例走完journal/DCP/ACK，非完整构造/GPU。"
+    },
+    {
+      "action": "按真实source_train_counts/cohorts维度归并，并从scoped行扫描证明精确revision/use；真实reservation/audit CLI全合成输入生成报告供helper消费。family保持NOT_READY，准备独立严格subset proof。",
+      "evidence": [
+        "report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md",
+        "report/metrics/posttrain_full_loop_and_data_evidence_20261213_v71.json"
+      ],
+      "id": "P229",
+      "reusable_rule": "跨层合同应消费真实producer产物；未知证据必须保留NOT_READY，不能从计数拼PASS。",
+      "root_cause": "未让真实producer生成测试报告，schema labels/counts不能证明完整population或revision/use。",
+      "stage": "posttrain_data_evidence_contract",
+      "status": "ACTUAL_FAMILY_SUBSET_NOT_READY_AUTHENTIC_CLI_HELPER8_2_PASS",
+      "symptom": "family真实auditor输出与scoped consumer所需schema/status不同；草案另误认parent有source_scope_counts。",
+      "title": "父池证据校验使用手写fixture形状，遗漏真实producer字段差异",
+      "validation": "独立8/2通过，尚未合入Main/读取实际corpus；source manifest一个63位SHA在执行前被拒绝，负例regex错误7PASS/1FAIL保留。 metadata/stat helper另因误认global manifest有file字段在内容读取前停止；新fresh票兼容两种真实格式，180文件stat完整，corpus仍0B。"
+    },
+    {
+      "action": "root scope pin authority/result/ticket/plan；校验builder角色账和identity/config/source，强制B+C+W≤P，C预留stdout/stderr上限。",
+      "evidence": [
+        "report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md",
+        "report/metrics/posttrain_full_loop_and_data_evidence_20261213_v71.json"
+      ],
+      "id": "P230",
+      "reusable_rule": "分层限额必须由实际消费链连成一份预算，生成candidate不授予执行权。",
+      "root_cause": "分层分别有cap，却没有把builder B、collector C及worker W连接到同一外部P。",
+      "stage": "native_metadata_control_budget_join",
+      "status": "FIXED_SYNTHETIC33_9_ACTUAL_P201_OPEN",
+      "symptom": "collector原只收flat worker ticket，不核builder wrapper/实际B账与root authority。",
+      "title": "builder预算输出未被collector消费，遗漏跨层读取衔接",
+      "validation": "B与公开R位置各33/9独立通过；实际335控制/RNG/fullfinite/engine/origin/capability仍OPEN。"
+    },
+    {
+      "action": "loop采用真实单rank Gloo monitored_barrier/timeout，修manager.folder路径和清理顺序；meta新候选转TorchDispatch分配前拒绝，未放松后置检查。 Meta改为TorchDispatchMode/ATen delegate前拒绝，保持原工厂identity并测试device=None。",
+      "evidence": [
+        "report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md",
+        "report/metrics/posttrain_full_loop_and_data_evidence_20261213_v71.json"
+      ],
+      "id": "P231",
+      "reusable_rule": "测试工具的设备与缓存行为本身也要验证；不能用测试壳失败推断训练崩溃或把后置检测当分配前保护。",
+      "root_cause": "GPU helper被CPU method-shell调用；monkeypatch工厂与torch.device构造函数分派存在交互。",
+      "stage": "test_harness_device_scope",
+      "status": "FIXED_SYNTHETIC_GLOO_LOOP_AND_META_GUARD_SCOPE_FULLCTOR_GPU_OPEN",
+      "symptom": "真实train loop在CUDA专用PGtimeout尾段失败；meta工厂device=None返回CPU后才被检查中止。",
+      "title": "CPU测试设备边界和meta工厂封装互相干扰",
+      "validation": "完整train-loop2正负例通过并纳入918；meta首轮1PASS/1FAIL保留，无GPU/parent访问。 新meta公开位置3PASS：实际1516600064参数/165state entries三模型键/形状/dtype/绑定相同，未权重物化/forward/DCP/GPU。"
     }
   ],
   "schema_version": 1

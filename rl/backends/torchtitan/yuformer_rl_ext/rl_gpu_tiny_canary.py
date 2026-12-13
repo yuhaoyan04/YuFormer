@@ -22,7 +22,14 @@ FIXTURE_SCHEMA = "yuformer-gpu-tiny-single-window-v1"
 
 
 class SyntheticOneStepWindowDataLoader(BaseDataLoader):
-    """Typed diagnostic-only loader supplying one explicit toy action window."""
+    """Typed diagnostic loader with fail-closed DCP construction hooks.
+
+    The explicit ``discover_resume_context`` method lets the real checkpoint
+    manager validate and construct with this diagnostic loader. It always
+    refuses an actual restore/bootstrap because this one-window fixture has no
+    journal. ``checkpoint_save_allowed`` remains false, so it cannot create a
+    synthetic-success DCP record or masquerade as a resumable source.
+    """
 
     @dataclass(kw_only=True, slots=True)
     class Config(BaseDataLoader.Config):
@@ -48,23 +55,43 @@ class SyntheticOneStepWindowDataLoader(BaseDataLoader):
                 raise ValueError("invalid bounded synthetic diagnostic loader config")
             return SyntheticOneStepWindowDataLoader(
                 source_identity=self.window_source_identity,
+                dcp_checkpoint_contract_sha256=self.dcp_checkpoint_contract_sha256,
                 world_size=dp_world_size, rank=dp_rank,
                 seq_len=self.seq_len, local_batch_size=self.local_batch_size,
+                checkpoint_root=self.checkpoint_root,
             )
 
     def __init__(self, *, source_identity: str, world_size: int, rank: int,
-                 seq_len: int, local_batch_size: int):
+                 dcp_checkpoint_contract_sha256: str,
+                 seq_len: int, local_batch_size: int, checkpoint_root: str):
         super().__init__()
         if (world_size not in (1, 2, 8) or type(rank) is not int
                 or not 0 <= rank < world_size or seq_len != MAX_SEQUENCE
-                or local_batch_size != LOCAL_BATCH or len(source_identity) != 64):
+                or local_batch_size != LOCAL_BATCH or len(source_identity) != 64
+                or len(dcp_checkpoint_contract_sha256) != 64
+                or not isinstance(checkpoint_root, str) or not checkpoint_root):
             raise ValueError("synthetic one-step loader geometry is invalid")
         self.source_identity = source_identity
+        self.window_source_identity = source_identity
+        self.dcp_checkpoint_contract_sha256 = dcp_checkpoint_contract_sha256
         self.world_size, self.rank = world_size, rank
+        self.dp_world_size, self.dp_rank = world_size, rank
+        self.checkpoint_root = checkpoint_root
         self.seq_len, self.local_batch_size = seq_len, local_batch_size
         self._window = None
         self._started = False
         self._executed = False
+        self._rl_bridge_terminal = False
+
+    def discover_resume_context(self, *, trainer):
+        """Reject real Trainer.load() before journal/checkpoint state is touched."""
+        raise RuntimeError(
+            "synthetic one-step diagnostic has no schema-v4 journal; full Trainer.train is unsupported"
+        )
+
+    def checkpoint_save_allowed(self) -> bool:
+        """Never permit the real DCP bridge to publish from a journal-less fixture."""
+        return False
 
     def prime(self, trainer, *, model_config_path: str) -> None:
         """Bind target/reference logits to the actual freshly built actor."""

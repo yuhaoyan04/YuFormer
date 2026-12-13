@@ -285,3 +285,7 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 ### 切换阶段时先切换指标坐标
 
 完成4K后，step/loss/metric age/LR必须通过权威chain的seq_len和run/attempt选择；不能继续引用stages[0]。logical identity digest与run_identity文件SHA是两个角色，receipt使用哪一个就验证哪一个。Weight-only阶段切换应核对每rank step/scheduler/cursor归零与模型比较回执。训练吞吐能预测剩余更新时间，尚未执行的能力评测必须单独预算或标UNKNOWN。该复核范围不替代全张量finite、RNG engine restore或来源归属证明。参见P227。
+
+### 让真实组件越过配置边界
+
+构建typed Config之后，继续构造真实loader/checkpoint manager并检查其生命周期，不用同形状mock代替producer或manager。报告消费测试应实际运行上游producer生成小型合成报告；源行扫描提供revision/use等真实维度。meta-device预检应在底层分配前拒绝CPU/CUDA大tensor，避免Python工厂封装改变默认device分派；完整模型、DCP、GPU和能力资格仍各自实测。跨层IO预算还要包含builder结果和子进程输出读取，见P228–P231。

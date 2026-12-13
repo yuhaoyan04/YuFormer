@@ -1,6 +1,6 @@
 # YuFormer 阶段性技术报告
 
-当前后训练见[V70](POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md)：Main完整CPU914项/54子检查、323仓库源码pins通过，279.70秒；source-byte隔离消费、scoped候选及真实Tokenizer/CLI与typed factory/H0链路合入。独立公开长阶段collector/metadata builder快照31项/9子检查通过。实际数据六类release、1.52B/GPU完整构造和恢复、在线吞吐及能力仍OPEN。历史[V69](POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)保留数值与格式实验，[V68](POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)保留14条私有审阅校准。
+当前后训练见[V71](POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)：Main完整CPU918项/54子检查，373总pins/326公开源码pins，290.72秒；修复真实tiny-loader/DCP构造接口，加入实际Trainer.train CPU/Gloo method-shell全journal/DCP/ACK与非空SFT blocker端到端回归。独立native B+C+W预算快照33/9、真实reservation/audit CLI合同8/2通过。Actual family/subset证据、六类数据release、完整Trainer构造、真实1.52B/GPU/HBM、外部online吞吐和能力仍OPEN。历史[V70](POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md)保留914/54与三条实际review-only annotations准备范围。
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万候选的机械审核及旧API19条mask保留历史范围。新76条源绑定包已渲染，14条完整消息已由审阅者/root复核，用于误报和多轴规则校准；选样非总体代表、root非gold。使用条件、teacher、去污染、正式混合及全部六类release仍OPEN，正式SFT/RL未开始。
 

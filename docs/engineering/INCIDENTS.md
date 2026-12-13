@@ -3398,3 +3398,7 @@ P226 发布补验：stage collector尾部空格清理改变了确切字节，col
 ## P227：长阶段已运行，ETA顶层仍停留4K
 
 16K1710步时旧ETA顶层仍取4K终点、旧loss和旧metric age；这可能制造停滞误报。Root按chain的seq_len选择当前stage，绑定run/attempt/config/identity，并用16K实际日志、验证、LR与native计数复核。新快照只给训练更新ETA，未独立预算的最终能力评测保留UNKNOWN；不改hot observer/114闭包。[实测与限制](../../report/PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)。完整finite/RNG engine/origin/capability仍OPEN。
+
+## P228–P231：真实构造、producer产物、跨层预算与测试设备
+
+P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实报告CLI helper8/2通过，但actual family/subset尚未就绪；P230 root外部绑定B+C+W预算链公开33/9，actual P201仍OPEN；P231真实train-loop的Gloo硬件适配已测2项，meta工厂守卫首轮失败保留，改为ATen分配前检查的新3项已通过。[详细发现、旧失败与实测边界](../../report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)。

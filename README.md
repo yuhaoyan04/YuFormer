@@ -1,6 +1,6 @@
 # YuFormer
 
-最新后训练：[V70隔离消费链与GPU交接入口](report/POSTTRAIN_SOURCEBYTE_AND_GPU_ENTRY_20261212_v70.md)，Main完整CPU914项/54子检查通过；真实source-byte registry、scoped producer、Tokenizer→CLI→packer及typed factory/H0链路已测。独立公开长阶段快照31项/9子检查通过。正式数据release、1.52B/GPU完整构造与恢复、在线吞吐和能力仍待验。
+最新后训练：[V71真实训练循环与数据证据链](report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)，Main完整CPU918项/54子检查、326仓库源码pins通过。真实tiny loader/DCP manager构造接口已修复；真实Trainer.train的CPU/Gloo method-shell、journal/DCP/ACK及非空blocker物化回归已测。独立native预算快照33/9、真实audit/reservation CLI合同8/2通过。完整Trainer构造、实际数据release、1.52B/GPU及能力仍待验。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 
@@ -44,7 +44,7 @@
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
 | `model/`、`pretrain/` | 生产1.5166B已过八卡资格，4K完成、16K运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前 V64 SFT/RL及标注/资产合同 CPU suite 755 项及 29 个 subtests 实测通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
+| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前V71 SFT/RL完整CPU suite918项/54子检查通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
 | `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK及同次运行恢复、并发一致性已联合验证；1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |
 
 E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。
