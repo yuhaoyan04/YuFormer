@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 2026-12-13 V71：Main SFT/RL完整CPU918项/54子检查、326公开源码pins通过。新增非空schema2 blocker→scoped producer→实际Tokenizer/materializer/packer回归；真实上游报告合同独立8/2通过，family/subset与六类实际release仍OPEN。见[当前报告](../report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)。
+> 2026-12-13 V72：Main完整CPU923项/54子测试、328公开源码pins通过；真实packed assistant-only next-token loss/全部参数梯度对逐段参考，全ignore chunk及跨段mask已测。独立subset18、证据adapter16项合成通过，实际全量subset和六类release仍OPEN。见[当前报告](../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
 
 SFT 使用锁定的 TorchTitan v0.3.0 独立源码副本，包含全padding rank的max-loss诊断补丁；活跃pretrain安装保持原样。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、

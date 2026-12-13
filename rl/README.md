@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 2026-12-13 V71：Main完整CPU918项/54子检查通过。修复tiny-loader与真实DCP manager构造接口；实际Trainer.train CPU/Gloo method-shell已覆盖step0 baseline、真实journal/window、GRPO更新、DCP/ACK/ACTIVE及源耗尽负例。该scope不覆盖完整Trainer.__init__/sealed GPU入口/实际1.52B或外部sampler；journal-less tiny GPU诊断仍拒绝完整load/save。见[当前报告](../report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)。
+> 2026-12-13 V72：Main完整CPU923项/54子测试通过。真实tiny DCP PT→SFT→RL逐值交接，actor action log-prob及双侧clip/referenceKL loss/全参数梯度对独立oracle通过。V71的真实Trainer.train CPU/Gloo journal/DCP/ACK范围保留；完整Trainer/GPU/实际1.52B、外部online sampler和能力仍未放行。见[当前报告](../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 

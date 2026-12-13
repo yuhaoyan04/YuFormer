@@ -1,6 +1,6 @@
 # YuFormer
 
-最新后训练：[V71真实训练循环与数据证据链](report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)，Main完整CPU918项/54子检查、326仓库源码pins通过。真实tiny loader/DCP manager构造接口已修复；真实Trainer.train的CPU/Gloo method-shell、journal/DCP/ACK及非空blocker物化回归已测。独立native预算快照33/9、真实audit/reservation CLI合同8/2通过。完整Trainer构造、实际数据release、1.52B/GPU及能力仍待验。
+最新后训练：[V72目标函数与数据完整性复核](report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)，Main完整CPU923项/54子测试、328公开源码pins通过。真实tiny nativeDCP PT→SFT→RL交接、packed SFT next-token loss/全参数梯度、RL clip/KL loss/梯度已测；独立subset工具18项、审核证据适配16项通过。实际全量subset扫描、六类数据release、完整1.52B/GPU与能力仍待验。
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 

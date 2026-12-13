@@ -1,0 +1,92 @@
+{
+  "PT_polled_in_this_posttrain_iteration": false,
+  "actual_1p52B_checkpoint_loaded": false,
+  "downstream_ability_gain_demonstrated": false,
+  "formal_rl_started": false,
+  "formal_sft_started": false,
+  "independent_scopes_not_summed": {
+    "blind_evidence": {
+      "actual_corpus_or_QA_or_parent_or_GPU_read": false,
+      "completed_at": "2026-12-13T03:03:57.593919+00:00",
+      "formal_release": false,
+      "outside_main_suite": true,
+      "passed": 16,
+      "raw_status_sha256": "7bd732a922e4fa4f0de2c0d8322f8876b6c9a13440c0b5fd66575523e563905d",
+      "sampled_parent_descendant_peak_rss_bytes": 60862464,
+      "schema_version": 1,
+      "status": "PASS_PUBLIC_LOCATION_GENERATED_SYNTHETIC_CPU_ONLY"
+    },
+    "selected_subset": {
+      "actual_corpus_or_QA_or_parent_or_GPU_read": false,
+      "completed_at": "2026-12-13T03:04:00.734617+00:00",
+      "formal_release": false,
+      "outside_main_suite": true,
+      "passed": 18,
+      "raw_status_sha256": "20e9f0dc72761e0a65ef6ea0d7a3a4029624a3e2b287191d393236977e50d774",
+      "sampled_parent_descendant_peak_rss_bytes": 84938752,
+      "schema_version": 1,
+      "status": "PASS_PUBLIC_LOCATION_GENERATED_SYNTHETIC_CPU_ONLY"
+    }
+  },
+  "main": {
+    "passed": 923,
+    "public_repository_source_pins": 328,
+    "pytest_seconds": 287.97,
+    "raw_status_sha256": "ef231910cc55d3e3480953721075c66ceaaeca24723cb3d744032d4ddd6ba358",
+    "subtests": 54,
+    "total_source_pins": 377
+  },
+  "native_tiny_transport": {
+    "included_in_main": true,
+    "independent_passed": 3,
+    "raw_status_sha256": "ec58090b6969036efb91f1ff022c092932f0f49b79c04e5f98adae5531094b6f",
+    "real_TT_ModelWrapper_and_native_DCP": true,
+    "tiny_CPU_only": true
+  },
+  "objective_reference": {
+    "first_attempt": {
+      "cause": "Test used CrossEntropyLoss.set_lm_head API instead of actual configured ChunkedLossWrapper",
+      "failed": 1,
+      "passed": 1,
+      "raw_status_sha256": "783ae7c8d293f0afc41a3503e2a8956e462c687a23150094d2ea35c2772c1035"
+    },
+    "fixed_passed": 2,
+    "included_in_main": true,
+    "independent_advantages_and_nonzero_parameter_gradients": true,
+    "next_token_label_alignment_corrected_before_execution": true,
+    "raw_status_sha256": "d3536a77ad4ee69b2e5a51eb86ef3761194457d6159733300e96b9cad9ac6411"
+  },
+  "posttrain_GPU_run": false,
+  "private_blind_review_allowlisted_aggregate_only": {
+    "actual_source_corpus_bytes_read": 0,
+    "cases": 8,
+    "expert_gold": false,
+    "first_review_literal_span_failures": 3,
+    "formal_source_authority_or_release": false,
+    "population_quality_estimate": false,
+    "private_cases_ids_quotes_locators_artifacts_or_hashes_published": false,
+    "review_only_counts": {
+      "correct": 4,
+      "incorrect": 3,
+      "unverifiable": 1
+    },
+    "root_and_luna_pre_adjudication_label_agreement": 7,
+    "root_final_verified_view_only_locators": 19,
+    "root_short_exact_quote_repairs": 1,
+    "second_review_literal_span_failures": 1,
+    "uses_correct_message_relative_pointer_and_zero_based_occurrence_adapter": true
+  },
+  "schema_version": "yuformer-posttrain-objective-and-data-integrity-v72",
+  "selected_parent_child_integrity": {
+    "actual_declared_child_rows": 1626453,
+    "actual_declared_parent_rows": 1634598,
+    "actual_full_subset_proof": "NOT_RUN_SEPARATE_512MiB_CONTROLLER_QUALIFICATION_PENDING",
+    "actual_selected_content_bytes_read_this_iteration": 0,
+    "declared_removed_rows": 8145,
+    "declared_selected_input_bytes": 29210533559,
+    "full_record_canonical_comparison_required": true,
+    "old_index_or_database_content_read": false,
+    "selected_file_stat_entries": 180,
+    "six_actual_release_gates": "OPEN"
+  }
+}

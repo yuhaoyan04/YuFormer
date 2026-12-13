@@ -4658,6 +4658,51 @@
       "symptom": "真实train loop在CUDA专用PGtimeout尾段失败；meta工厂device=None返回CPU后才被检查中止。",
       "title": "CPU测试设备边界和meta工厂封装互相干扰",
       "validation": "完整train-loop2正负例通过并纳入918；meta首轮1PASS/1FAIL保留，无GPU/parent访问。 新meta公开位置3PASS：实际1516600064参数/165state entries三模型键/形状/dtype/绑定相同，未权重物化/forward/DCP/GPU。"
+    },
+    {
+      "action": "执行前修正shift/跨段mask，改用正式ChunkedLossWrapper，加入allignore chunk、独立优势及非零参数梯度检查。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md",
+        "report/metrics/posttrain_objective_and_data_integrity_20261213_v72.json"
+      ],
+      "id": "P232",
+      "reusable_rule": "先验证oracle目标语义与真实入口API，再对loss/gradient；两份相同错位不能证明正确。",
+      "root_cause": "把目标函数两条路径一致误当成next-token语义已成立，且混淆普通CE与实际chunkwrapper接口。",
+      "stage": "posttrain_numerical_oracle",
+      "status": "FIXED_TEST_ORACLES_MAIN923_SYNTHETIC_CPU_ONLY",
+      "symptom": "SFT草案比较同token目标；首轮真实执行1PASS/1FAIL，普通CE没有set_lm_head。",
+      "title": "数值测试自身的next-token标签和loss接口不正确",
+      "validation": "修复后独立2PASS，真实DCP交接3PASS，两文件纳入完整Main923/54；无实际1.52B/GPU或父权重。"
+    },
+    {
+      "action": "40–64hex、SFT/RL全pool、动态短ticket、完整canonical相等、逐record branch/stage/split/source路径绑定；32GiB内保留16MiB outer控制预算。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md",
+        "report/metrics/posttrain_objective_and_data_integrity_20261213_v72.json"
+      ],
+      "id": "P233",
+      "reusable_rule": "从真实schema和producer产物推导checker；subset成员相同还须防止训练课程/split路径重标。",
+      "root_cause": "未完整对齐生产schema/全pool组成和实际file-cohort语义；控制器的source/metadata预算与worker文件extent也需分开。",
+      "stage": "selected_parent_subset_contract",
+      "status": "SYNTHETIC18_PASS_ACTUAL_FULL_SUBSET_NOT_RUN",
+      "symptom": "草案仅准64hex revision和SFT路径；固定24小时测试票又违反1小时有效期，搬移相同record的课程路径未逐条核对。",
+      "title": "完整父池的revision、branch和课程路径被草案错误假设",
+      "validation": "公开位置18项合成CLI/内存/预算/FD/改写/路径负例通过；实际29.21GB扫描尚未开始，独立512MiB执行器仍待资格。"
+    },
+    {
+      "action": "保留失败私有产物，root以原文短literal另出候选；Python任意精度整数比较stat；显式pointer/occurrence适配，分别记录semantic标签与source-authority状态。",
+      "evidence": [
+        "report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md",
+        "report/metrics/posttrain_objective_and_data_integrity_20261213_v72.json"
+      ],
+      "id": "P234",
+      "reusable_rule": "引用必须逐字段逐字定位；不要根据猜测改markup；hash匹配只能证明字节，不能授予来源权威或语义gold。",
+      "root_cause": "模型复述不能作为逐字quote；审核view与正式source-bound packet是不同契约，JS Number还会舍入纳秒stat。",
+      "stage": "semantic_evidence_byte_binding",
+      "status": "VIEW_LITERAL19_FIXED_ADAPTER16_PASS_SOURCE_AUTH_RELEASE_OPEN",
+      "symptom": "8条review的19处引用首轮3错，修订仍1错；reasoning/content字段混淆、语法或markup改写、自定义1-based与公开0-based occurrence混用风险。",
+      "title": "审核标签看似一致而原文引用、字段与索引约定不一致",
+      "validation": "独立adapter16项通过；实际19个VIEW_ONLY locator经root修复后通过，7/8预adjudication标签一致；非expert gold/总体质量/正式source绑定或release。"
     }
   ],
   "schema_version": 1

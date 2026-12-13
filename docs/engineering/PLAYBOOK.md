@@ -289,3 +289,10 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 ### 让真实组件越过配置边界
 
 构建typed Config之后，继续构造真实loader/checkpoint manager并检查其生命周期，不用同形状mock代替producer或manager。报告消费测试应实际运行上游producer生成小型合成报告；源行扫描提供revision/use等真实维度。meta-device预检应在底层分配前拒绝CPU/CUDA大tensor，避免Python工厂封装改变默认device分派；完整模型、DCP、GPU和能力资格仍各自实测。跨层IO预算还要包含builder结果和子进程输出读取，见P228–P231。
+
+
+## Dec13：测试oracle、完整子集和逐字证据
+
+- 数值oracle先锁定autoregressive next-token标签、跨对话mask和真实loss wrapper，再比较loss及全部参数梯度；加入非零优势/非零梯度、双侧clip与全ignore分块。[P232/V72](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
+- 全记录subset证明保留所有metadata，按实际40–64hex revision和SFT/RL全pool构造；相同record也不能换课程/split/source文件路径。输入读取上界与实际读取、outer代码控制预算、SQLite pager IO分别说明，不把小metadata统计当29GB内容验证。
+- 审核者的quote是待验证输入：字面量、字段、role、Unicode codepoint、重叠occurrence都要核对，禁改写/模糊匹配。自定义review格式显式适配公开span格式；view hash、来源权威、semantic gold与数据release逐项保留各自结论。纳秒stat使用Python整数，不能容忍JS浮点舍入。

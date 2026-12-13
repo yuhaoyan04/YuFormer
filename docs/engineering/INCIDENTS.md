@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 226 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 234 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -232,6 +232,14 @@
 | P224 | sft_review_registry_consumption | 隔离清单绑定在CLI丢失且新旧schema共享字段误判 | FIXED_CURRENT_MAIN_CPU914_ACTUAL_DATA_RELEASE_OPEN |
 | P225 | rl_factory_and_resource_handoff | 真实factory拒绝bare module依赖且资源交接有租约窗口 | FIXED_CPU_ENTRY_CHAIN_GPU_AND_PRODUCTION_PENDING |
 | P226 | bounded_native_metadata_ticketing | stage摘要字段、raw与normalized字典键及FD生命周期不一致 | FIXED_SYNTHETIC_READ_ONLY_SCOPE_ACTUAL_P201_OPEN |
+| P227 | stage_aware_observability | 长阶段已运行但冻结ETA顶层仍显示4K指标 | CONTAINED_IN_NEW_STAGE_AWARE_PUBLIC_REVIEW_FROZEN_OBSERVER_UNCHANGED |
+| P228 | posttrain_constructor_protocol | typed Config通过但真实DCP manager拒绝tiny loader | FIXED_MAIN918_SCOPE_FULLCTOR_GPU_OPEN |
+| P229 | posttrain_data_evidence_contract | 父池证据校验使用手写fixture形状，遗漏真实producer字段差异 | ACTUAL_FAMILY_SUBSET_NOT_READY_AUTHENTIC_CLI_HELPER8_2_PASS |
+| P230 | native_metadata_control_budget_join | builder预算输出未被collector消费，遗漏跨层读取衔接 | FIXED_SYNTHETIC33_9_ACTUAL_P201_OPEN |
+| P231 | test_harness_device_scope | CPU测试设备边界和meta工厂封装互相干扰 | FIXED_SYNTHETIC_GLOO_LOOP_AND_META_GUARD_SCOPE_FULLCTOR_GPU_OPEN |
+| P232 | posttrain_numerical_oracle | 数值测试自身的next-token标签和loss接口不正确 | FIXED_TEST_ORACLES_MAIN923_SYNTHETIC_CPU_ONLY |
+| P233 | selected_parent_subset_contract | 完整父池的revision、branch和课程路径被草案错误假设 | SYNTHETIC18_PASS_ACTUAL_FULL_SUBSET_NOT_RUN |
+| P234 | semantic_evidence_byte_binding | 审核标签看似一致而原文引用、字段与索引约定不一致 | VIEW_LITERAL19_FIXED_ADAPTER16_PASS_SOURCE_AUTH_RELEASE_OPEN |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3402,3 +3410,48 @@ P226 发布补验：stage collector尾部空格清理改变了确切字节，col
 ## P228–P231：真实构造、producer产物、跨层预算与测试设备
 
 P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实报告CLI helper8/2通过，但actual family/subset尚未就绪；P230 root外部绑定B+C+W预算链公开33/9，actual P201仍OPEN；P231真实train-loop的Gloo硬件适配已测2项，meta工厂守卫首轮失败保留，改为ATen分配前检查的新3项已通过。[详细发现、旧失败与实测边界](../../report/POSTTRAIN_FULL_LOOP_AND_DATA_EVIDENCE_20261213_v71.md)。
+
+
+## P232 数值测试自身的next-token标签和loss接口不正确
+
+**现象**：SFT草案比较同token目标；首轮真实执行1PASS/1FAIL，普通CE没有set_lm_head。
+
+**根因**：把目标函数两条路径一致误当成next-token语义已成立，且混淆普通CE与实际chunkwrapper接口。
+
+**修复**：执行前修正shift/跨段mask，改用正式ChunkedLossWrapper，加入allignore chunk、独立优势及非零参数梯度检查。
+
+**验证与范围**：修复后独立2PASS，真实DCP交接3PASS，两文件纳入完整Main923/54；无实际1.52B/GPU或父权重。
+
+**可复用规则**：先验证oracle目标语义与真实入口API，再对loss/gradient；两份相同错位不能证明正确。
+
+见 [V72报告](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
+
+
+## P233 完整父池的revision、branch和课程路径被草案错误假设
+
+**现象**：草案仅准64hex revision和SFT路径；固定24小时测试票又违反1小时有效期，搬移相同record的课程路径未逐条核对。
+
+**根因**：未完整对齐生产schema/全pool组成和实际file-cohort语义；控制器的source/metadata预算与worker文件extent也需分开。
+
+**修复**：40–64hex、SFT/RL全pool、动态短ticket、完整canonical相等、逐record branch/stage/split/source路径绑定；32GiB内保留16MiB outer控制预算。
+
+**验证与范围**：公开位置18项合成CLI/内存/预算/FD/改写/路径负例通过；实际29.21GB扫描尚未开始，独立512MiB执行器仍待资格。
+
+**可复用规则**：从真实schema和producer产物推导checker；subset成员相同还须防止训练课程/split路径重标。
+
+见 [V72报告](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
+
+
+## P234 审核标签看似一致而原文引用、字段与索引约定不一致
+
+**现象**：8条review的19处引用首轮3错，修订仍1错；reasoning/content字段混淆、语法或markup改写、自定义1-based与公开0-based occurrence混用风险。
+
+**根因**：模型复述不能作为逐字quote；审核view与正式source-bound packet是不同契约，JS Number还会舍入纳秒stat。
+
+**修复**：保留失败私有产物，root以原文短literal另出候选；Python任意精度整数比较stat；显式pointer/occurrence适配，分别记录semantic标签与source-authority状态。
+
+**验证与范围**：独立adapter16项通过；实际19个VIEW_ONLY locator经root修复后通过，7/8预adjudication标签一致；非expert gold/总体质量/正式source绑定或release。
+
+**可复用规则**：引用必须逐字段逐字定位；不要根据猜测改markup；hash匹配只能证明字节，不能授予来源权威或语义gold。
+
+见 [V72报告](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。

@@ -1,0 +1,5 @@
+# 20261213_selected_subset_v72
+
+Root-reviewed, generated-synthetic proper-subset proof candidate. Tests cover full canonical-record equality, duplicate/add/change refusal, mixed SFT/RL, revision 40–64 lowercase hex, exact branch/curriculum/split/source path consistency, live short ticket window, byte reservations versus observed reads, FD cleanup, and unchanged 17/32 GiB memory floors. Worker AS512MiB; outer CPU test harness4GiB. Actual streaming requires a separate qualified512MiB owned-tree controller and fresh exact private root authority; NOT YET RUN. Worker explicit read cap32GiB−16MiB, reserving16MiB for root code/control/metadata/output accounting. SQLite pager IO is not metered by that logical read budget; new DB≤2GiB/scratch≤3GiB. No old DB or actual corpus/QA/weights/GPU reads. A mechanical subset PASS does not establish semantic, legal, teacher, contamination, formal mixture, or training release.
+
+The qualification receipt is written separately after executing these exact public-location bytes. This snapshot is outside the Main923 suite; overlapping scopes are not added into one test count.

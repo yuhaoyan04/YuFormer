@@ -1,3 +1,15 @@
+# 最新交接：Dec13 V72 Main923 / subset实际扫描待执行
+
+当前Main完整CPU **923/54**，377总pins/328公开仓库源码pins，287.97秒；raw ef231910cc55d3e3480953721075c66ceaaeca24723cb3d744032d4ddd6ba358，峰值3369799680B，无子进程遗留。新增两份tools测试：真实TT ModelWrapper/nativeDCP tiny PT→SFT→RL值/alias/logits/actionLP和缺键/namespace拒绝；SFT packed assistant NEXTtoken、crosssegment/allignore chunk对serialloss/全部梯度，RL clip/KL/full-logit scalaroracle与独立groupadvantage。Main运行时代码未变。[V72](report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)及[328源码映射](report/metrics/posttrain_cpu_qualification_20261213_v72.json)。独立tiny DCP3、objective2已包含在923；旧V71及下文历史陈述不替代本轮scope。
+
+独立公开subset18 PASS raw20e9f0dc72761e0a65ef6ea0d7a3a4029624a3e2b287191d393236977e50d774，证据adapter16 PASS raw7bd732a922e4fa4f0de2c0d8322f8876b6c9a13440c0b5fd66575523e563905d；独立范围不与923相加。实际parent/child1634598/1626453，各90文件stat齐、29,210,533,559B声明内容，actual selected payload仍0B。worker支持40–64hex和SFT/RL全pool，fullcanonical相等+branch/stage/split/source路径一致；AS512MiB/17-32floor/64MiB重检，root scope32GiB中固定16MiB留给outer代码/元数据/结果；新SQLite2GiB/scratch3GiB，pagerIO不按logicalsourcebudget计。实际执行前还需独立512MiB ownedtree controller资格和fresh exact root private票；不使用通用CPUrunner（只准4/8GiB测试），不抬升继承hardcap或FSIZE。Luna source-only controller在新B目录准备，禁止actual先跑。
+
+新8条实际完整消息盲审，root先独立锁标签再读Luna：7/8一致，review-only4C3I1U；一项输入域条件、一项方法与结果真实性分轴。首份19quote3错，修订仍1错；root新私有候选精确短原文+qualifiedadapter最终19 VIEW_ONLY locators通过。不是expertgold/总体质量/sourceauthority/schema2正式release，实际corpus未改。绝不公开actualcase/IDs/quotes/locators/私有artifact路径或SHA。所有旧actual读票EXHAUSTED，不能读取旧privateQA/metadata/projections/packet/locators，须新exact root票；当前私有状态只记在ignored workingstate。纳秒stat必须Python整数，禁JS四舍五入容忍。
+
+当前半日PT事实与timer以下00:46条目仍有效；本后训练轮未poll PT/GPU，下次2026-12-13T12:46:12.619001UTC，仅到时triage→root stage-aware。P201实际fullnative/finite/RNG engine/origin/capability、六类数据release、完整1.52B权重/DCP/Trainer/GPU、外部sampler/吞吐/能力仍OPEN，不点火posttrain。近期234/历史44工程案例。V72本地待发布；已发布V71 e08d8efffb5d7df5fed563ba1ce4e6ea59650176已remote双核，receipt935d2b7a26ea30cf9832f461a9d8be97035895d4c48ba9380b86b84112f0b1f8；PT published_reviews38 compactSHA d942a041c56923e4c379efc510e3d145dd88e2c04f979dff30a7f5c8a0c317f3必须原样保持。用户要求不断会话，完成有效工作后中断式安静等待，勿final或高频空转。
+
+---
+
 # 当前交接：Dec13 16K PT / V71 Main918 / 数据父池证据
 
 最新实际PT时段2026-12-13 00:46UTC：4K已完成218453步/916258291712labels，16K第1710/7152步；累计923430551552/966254395392labels（95.5681%）。16K宏CE1408→1536→1664为2.054538753→2.054113434→2.053354290，九域均较1408步改善；每域64样本/1048576tokens，无逐文档CI。1710 loss1.70444；1700 grad0.1834/TPS40540每卡/MFU43.73%/allocated峰值68.96GiB；八卡100%、58–71°C、ECC0，无观察器告警。342LR观察及最新独立公式、1664六native计数/164Adam控制数量通过；8rank weight-only/reset初始化一致。非全tensor finite、335控制/RNG engine、完整origin或capability资格，P201仍OPEN。训练更新预计余2.196天/UTC12月15日05:34；最终能力评测时长UNKNOWN。报告[16K半日复核](report/PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)，raw SHA b3c10874f8d86bb74381cc625cfe6365fffbf41f3d1f1582058d0ccc07560a5f。
