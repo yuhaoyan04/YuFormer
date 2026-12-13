@@ -4703,6 +4703,66 @@
       "symptom": "8条review的19处引用首轮3错，修订仍1错；reasoning/content字段混淆、语法或markup改写、自定义1-based与公开0-based occurrence混用风险。",
       "title": "审核标签看似一致而原文引用、字段与索引约定不一致",
       "validation": "独立adapter16项通过；实际19个VIEW_ONLY locator经root修复后通过，7/8预adjudication标签一致；非expert gold/总体质量/正式source绑定或release。"
+    },
+    {
+      "action": "移除不可信wrapper；literal调用在执行前GRADER_BLOCKED/None，合法gold也review，旧PASS不能进入candidate；保留数学/stdio。",
+      "evidence": [
+        "report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md",
+        "report/metrics/posttrain_context_reward_gates_20261213_v73.json"
+      ],
+      "id": "P235",
+      "reusable_rule": "错误答案0、可信完成、不可评分None须分开；不以打印、exitcode或同进程nonce证明函数返回。",
+      "root_cause": "候选stdout和exit0被当成可信完成证据；类型检查不能证明检查路径真正执行。",
+      "stage": "reward_verification",
+      "status": "BLOCKED_UNSAFE_CAPABILITY_TRUSTED_EVALUATOR_OPEN",
+      "symptom": "旧函数grader允许自定义repr伪造；进一步实测打印YF_RETURN并提前exit仍得reward1，实际函数没有返回。",
+      "title": "stdout 与提前退出可以伪造函数返回奖励",
+      "validation": "旧实现攻击回归0PASS/1FAIL，reward1.0与预期None冲突；新专项150/6、Main968/54通过；可信函数判题器尚未实现。"
+    },
+    {
+      "action": "保留context原因到adapter/quality/packer；重新校验完整SFT消息与工具定义、损坏审核状态；生成prefix保留。",
+      "evidence": [
+        "report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md",
+        "report/metrics/posttrain_context_reward_gates_20261213_v73.json"
+      ],
+      "id": "P236",
+      "reusable_rule": "测真实adapter到pack，不只测helper；丢失原字段必须从raw重建，不能靠旧canonical hash宣称重审。",
+      "root_cause": "字段规范化与审核/实际packer入口未共同闭合；部分决策覆盖上下文原因。",
+      "stage": "sft_context_and_pack",
+      "status": "SOURCE_CHAIN_FIXED_ACTUAL_DATA_REBUILD_OPEN",
+      "symptom": "旧adapter可丢image字段；仅metadata审核标志不一定阻断直接pack，缺工具定义仍可能被消费。",
+      "title": "规范化丢掉非文本上下文且打包可绕过review",
+      "validation": "旧链路两项已知合成负例复现；新实际adapter/packer和完整Main968/54通过，实际语料影响与重建仍待验。"
+    },
+    {
+      "action": "producer精确支持v5并分开spec/implementation SHA；补齐镜像依赖，保留旧v4、假hash、漏registry拒绝。",
+      "evidence": [
+        "report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md",
+        "report/metrics/posttrain_context_reward_gates_20261213_v73.json"
+      ],
+      "id": "P237",
+      "reusable_rule": "变更recipe须逐个验证生产者与消费者；精确源码pin不能只改字符串跳过负例或自动继承旧缓存。",
+      "root_cause": "只更新运行时helper，遗漏静态AST契约提取与实际CLI的显式源码依赖闭包。",
+      "stage": "recipe_and_source_closure",
+      "status": "FIXED_CURRENT_SOURCE_SYNTHETIC_CHAIN",
+      "symptom": "完整回归16FAIL/958PASS，scoped producer仅接受v4，materializer测试镜像锁旧tool实现且缺新helper。",
+      "title": "新配方没有贯穿scoped producer与CLI源码镜像",
+      "validation": "失败完整保留；修复后150/6专项含实际tokenizer/reader/materializer/packer，完整968/54通过。"
+    },
+    {
+      "action": "保持正式数据门禁关闭；准备逐阶段完整implementation closure与消费者拒绝旧证书，并计划raw→global→curation→audit→pack重建。",
+      "evidence": [
+        "report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md",
+        "report/metrics/posttrain_context_reward_gates_20261213_v73.json"
+      ],
+      "id": "P238",
+      "reusable_rule": "源策略改变后，consumer必须核验完整keyset、current source和上游身份；禁止给旧PASS后补标签升级。",
+      "root_cause": "作业进程的源码绑定与可转交给后续消费者的产物来源证书不是同一层。",
+      "stage": "artifact_implementation_lineage",
+      "status": "OPEN_ARTIFACT_IMPLEMENTATION_LINEAGE",
+      "symptom": "部分producer status、audit与pack未包含完整可消费的处理代码来源；reader主要验证数据hash/shape，旧文本可能满足结构检查。",
+      "title": "外层源码pins没有完整随数据产物移交",
+      "validation": "仅公开源码审查，NOT_RUN；实际29GB内容读取0B，未给旧artifact补新pins，没有正式release。"
     }
   ],
   "schema_version": 1

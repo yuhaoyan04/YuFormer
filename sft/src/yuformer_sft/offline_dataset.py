@@ -11,6 +11,8 @@ import numpy as np
 import torch
 
 from .packing import chat_contract_sha256, encode_chat, validate_tokenizer_contract
+from .data_contract import validate_messages
+from .missing_context import inspect_message_fields
 from .release_gate import BlockerRegistry
 from .tool_context import prepare_record
 
@@ -27,8 +29,17 @@ _REVIEW_METADATA_FIELDS = frozenset({
 })
 
 
+_PENDING_CONTEXT_CODES = frozenset({
+    'message_has_nontext_context', 'message_context_inspection_over_limit',
+    'message_context_text_over_limit', 'explicit_external_context_reference',
+    'structured_tool_calls_without_bound_schema', 'context_review_state_malformed',
+})
+
+
 def validate_pack_candidate(record):
-    """Fail closed on rows outside the canonical SFT candidate contract."""
+    """Fail closed on SFT review signals and malformed message conversations."""
+    if not isinstance(record, dict):
+        raise ValueError('packing requires a record object')
     meta = record.get('metadata')
     if not isinstance(meta, dict):
         raise ValueError('packing requires explicitly selected SFT candidates with metadata')
@@ -37,6 +48,17 @@ def validate_pack_candidate(record):
     if (not isinstance(use, str) or use not in SFT_TRAINING_USES or not isinstance(quality, dict)
             or quality.get('decision') != 'candidate'):
         raise ValueError('packing requires explicitly selected SFT candidates with an allowed training use')
+    reasons = quality.get('reasons', [])
+    if not isinstance(reasons, list) or any(not isinstance(reason, str) for reason in reasons):
+        raise ValueError('packing requires a list of string quality reason codes')
+    if any(isinstance(reason, str) and reason in _PENDING_CONTEXT_CODES for reason in reasons):
+        raise ValueError('packing rejects pending missing-context review')
+    context = inspect_message_fields(record.get('messages'))
+    if context:
+        raise ValueError('packing rejects structured message context requiring review')
+    message_errors = validate_messages(record.get('messages'))
+    if message_errors:
+        raise ValueError('packing requires a complete valid SFT conversation: ' + '; '.join(message_errors))
     review_fields = sorted(_REVIEW_METADATA_FIELDS.intersection(meta))
     if meta.get('canonical_task_reference_only') is True or review_fields:
         raise ValueError('packing rejects explicit review/reference metadata: ' + ','.join(review_fields))

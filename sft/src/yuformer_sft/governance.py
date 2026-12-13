@@ -8,6 +8,7 @@ import unicodedata
 
 from .data_contract import validate_record
 from .packing import REQUIRED_SPECIAL_TOKENS
+from .missing_context import has_structured_tool_calls, inspect_source
 
 SCHEMA = 'yuformer-posttrain-v1'
 
@@ -64,6 +65,11 @@ def classify(messages, source_id, raw):
 def adapt(raw, asset, row_index):
     source_id = asset['source_id']
     extra = {}
+    raw_rows = next((raw.get(key) for key in ('messages', 'conversations', 'prompt')
+                     if isinstance(raw.get(key), list)), [])
+    context_review_reasons = inspect_source(raw, raw_rows)
+    if has_structured_tool_calls(raw_rows) and not raw.get('source_tool_schemas'):
+        context_review_reasons = sorted(set(context_review_reasons + ['structured_tool_calls_without_bound_schema']))
     if source_id in ('smoltalk','ultrachat','openr1_math'):
         messages = canonical_messages(raw['messages'])
         extra = {k:raw[k] for k in ('problem','answer','solution','problem_type','source','correctness_math_verify','correctness_llama','is_reasoning_complete') if k in raw}
@@ -123,7 +129,7 @@ def adapt(raw, asset, row_index):
             'source_asset_sha256':asset['sha256'] or asset.get('actual_sha256'),
             'upstream_split':source_split,'prompt_group_id':group,'task':classify(messages,source_id,raw),
             'language':'zh' if sum('\u4e00'<=c<='\u9fff' for m in messages for c in m['content'])>=20 else 'en_or_other',
-            'use':asset['use'],'upstream_metadata':extra,'quality':{'decision':'candidate','reasons':[],
+            'use':asset['use'],'upstream_metadata':extra,'quality':{'decision':'review' if context_review_reasons else 'candidate','reasons':context_review_reasons,
                 'answer_verification':'NOT_LOCALLY_VERIFIED','classification':'SOURCE_OR_RULE_NOT_LEARNED_CLASSIFIER'}}}
     if source_id in ('dapo_math','codeforces'):
         record['metadata']['use']='rl_math' if source_id=='dapo_math' else 'rl_code'
@@ -134,6 +140,27 @@ def adapt(raw, asset, row_index):
 def quality(record):
     messages = record['messages']
     is_rl = record['metadata']['use'].startswith('rl_')
+    meta_quality = record.get('metadata', {}).get('quality', {})
+    if not isinstance(meta_quality, dict):
+        meta_quality = {'reasons': ['context_review_state_malformed']}
+    pending_context = meta_quality.get('reasons', []) if isinstance(meta_quality, dict) else []
+    if not isinstance(pending_context, list):
+        pending_context = ['context_review_state_malformed']
+    context_codes = {
+        'message_has_nontext_context', 'message_context_inspection_over_limit',
+        'message_context_text_over_limit', 'explicit_external_context_reference',
+        'structured_tool_calls_without_bound_schema', 'context_review_state_malformed',
+    }
+    if any(not isinstance(reason, str) for reason in pending_context):
+        pending_context = ['context_review_state_malformed']
+    elif meta_quality.get('decision') != 'review':
+        pending_context = [reason for reason in pending_context if reason in context_codes]
+    pending_context = list(pending_context)
+    if has_structured_tool_calls(messages) and not record.get('metadata', {}).get('source_tool_schemas'):
+        pending_context.append('structured_tool_calls_without_bound_schema')
+    pending_context = list(dict.fromkeys(pending_context))
+    def combine(values):
+        return list(dict.fromkeys([*values, *pending_context]))
     reasons = []
     if not is_rl: reasons.extend(validate_record(record))
     elif messages[-1]['role']!='user': reasons.append('rl_prompt_must_end_user')
@@ -153,7 +180,8 @@ def quality(record):
     if set(reasons)=={'too_short_prompt'}:
         review=['short_prompt_requires_language_context_review']
         if record['license'].startswith('UNKNOWN'):review.append('license_scope_unresolved')
-        return 'review',review
-    if reasons: return 'drop',reasons
-    if record['license'].startswith('UNKNOWN'): return 'review',['license_scope_unresolved']
+        return 'review',combine(review)
+    if reasons: return 'drop',combine(reasons)
+    if record['license'].startswith('UNKNOWN'): return 'review',combine(['license_scope_unresolved'])
+    if pending_context: return 'review',pending_context
     return 'candidate',[]

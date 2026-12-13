@@ -68,7 +68,7 @@ def _ast_value(node, names):
 
 
 def extract_tool_context_binding(source_bytes):
-    """Derive the public V4 recipe pin without importing/executing its source."""
+    """Derive the public V5 recipe pin without importing/executing its source."""
     try:
         tree = ast.parse(source_bytes.decode("utf-8"))
     except (UnicodeDecodeError, SyntaxError) as exc:
@@ -94,9 +94,9 @@ def extract_tool_context_binding(source_bytes):
         raise ValueError("tool-context recipe specification/binding is missing")
     spec = _ast_value(assignments["RECIPE_SPEC"], names)
     if (not isinstance(spec, dict) or spec.get("schema") != "yuformer_tool_context_recipe_spec_v1"
-            or spec.get("name") != "yuformer-tool-context-record-to-messages-v4"
-            or type(spec.get("version")) is not int or spec["version"] != 4):
-        raise ValueError("tool-context source does not declare the supported V4 recipe")
+            or spec.get("name") != "yuformer-tool-context-record-to-messages-v5"
+            or type(spec.get("version")) is not int or spec["version"] != 5):
+        raise ValueError("tool-context source does not declare the supported V5 recipe")
     canonical = json.dumps(spec, ensure_ascii=False, sort_keys=True,
                            separators=(",", ":"), allow_nan=False).encode("utf-8")
     actual = {"name": spec["name"], "hash_kind": "canonical_recipe_spec_sha256",
@@ -720,7 +720,7 @@ def produce(*, scope_path, scope_sha256, parent_status_path, parent_status_sha25
         db_path = None
         tool_binding = scope.get("tool_context_binding")
         if saw_tool_schema and tool_binding is None:
-            raise ValueError("tool-schema rows need a V4 recipe and implementation binding")
+            raise ValueError("tool-schema rows need a V5 recipe and implementation binding")
         if tool_binding is not None:
             tool_binding, tool_sha = validate_tool_context_pin(scope, tool_context_source)
         else:
@@ -747,7 +747,7 @@ def produce(*, scope_path, scope_sha256, parent_status_path, parent_status_sha25
             "tool_context_binding": tool_binding,
             "tool_context_source_sha256": tool_sha,
             "preexcluded_review_rows": preexcluded_review_rows,
-            "count_semantics": "source token/target counts are inherited pre-pack hints; offline packer must render V4 tool context, invalidate affected hints, and recompute exact encoded tokens/assistant targets",
+            "count_semantics": "source token/target counts are inherited pre-pack hints; offline packer must render V5 tool context, invalidate affected hints, and recompute exact encoded tokens/assistant targets",
             "release_status": "CANDIDATE_ONLY_ALL_SIX_RELEASE_GATES_OPEN",
         }
         if blockers is not None:

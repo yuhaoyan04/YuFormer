@@ -8,6 +8,47 @@ import time
 from .python_sandbox import run_python
 
 
+LITERAL_CALL_GRADER_V1 = "isolated_python_literal_calls_v1"
+LITERAL_CALL_GRADER_V2 = "isolated_python_literal_calls_v2"
+
+
+def _finite_literal_tree(root, *, max_nodes=10000, max_depth=64):
+    """Bounded exact-builtin literal validation for AST-parsed values."""
+    stack = [(root, 1)]
+    nodes = 0
+    while stack:
+        value, depth = stack.pop()
+        nodes += 1
+        if nodes > max_nodes or depth > max_depth:
+            return False
+        value_type = type(value)
+        if (value_type is type(None) or value_type is bool or value_type is int
+                or value_type is str or value_type is bytes):
+            continue
+        if value_type is float:
+            if not math.isfinite(value):
+                return False
+            continue
+        if value_type is complex:
+            if not math.isfinite(value.real) or not math.isfinite(value.imag):
+                return False
+            continue
+        if value_type is list or value_type is tuple or value_type is set:
+            if len(value) > max_nodes - nodes:
+                return False
+            stack.extend((item, depth + 1) for item in value)
+            continue
+        if value_type is dict:
+            if len(value) * 2 > max_nodes - nodes:
+                return False
+            for key, item in value.items():
+                stack.append((key, depth + 1))
+                stack.append((item, depth + 1))
+            continue
+        return False
+    return True
+
+
 def sandbox_diagnostics(result):
     """Keep bounded private failure evidence without changing reward/status."""
     stderr = result.get('stderr', '')
@@ -94,12 +135,19 @@ def literal_call_cases(assertions):
             not isinstance(comparison.ops[0],ast.Eq) or not isinstance(comparison.left,ast.Call) or
             not isinstance(comparison.left.func,ast.Name)):raise ValueError('unsupported literal call assertion')
         call=comparison.left
-        if any(k.arg is None for k in call.keywords):raise ValueError('unpacked call arguments unsupported')
+        keyword_names=[k.arg for k in call.keywords]
+        if any(name is None for name in keyword_names):raise ValueError('unpacked call arguments unsupported')
+        if len(set(keyword_names)) != len(keyword_names):
+            raise ValueError('duplicate call keyword unsupported')
         try:
-            cases.append({'function':call.func.id,'args':[ast.literal_eval(a) for a in call.args],
-                'kwargs':{k.arg:ast.literal_eval(k.value) for k in call.keywords},
-                'expected':ast.literal_eval(comparison.comparators[0])})
+            args=[ast.literal_eval(a) for a in call.args]
+            kwargs={k.arg:ast.literal_eval(k.value) for k in call.keywords}
+            expected=ast.literal_eval(comparison.comparators[0])
         except (ValueError,TypeError,SyntaxError):raise ValueError('nonliteral call or answer') from None
+        if (not _finite_literal_tree(args) or not _finite_literal_tree(kwargs)
+                or not _finite_literal_tree(expected)):
+            raise ValueError('nonfinite or overbudget literal argument/answer unsupported')
+        cases.append({'function':call.func.id,'args':args,'kwargs':kwargs,'expected':expected})
     if len({repr((x['function'],x['args'],x['kwargs'])) for x in cases})!=len(cases):
         raise ValueError('duplicate callable test inputs')
     return cases
@@ -113,38 +161,21 @@ def _time_budget(value, name, *, maximum):
 
 
 def grade_literal_calls(source,cases,*,setup='',wall_seconds=3,total_wall_seconds=120):
-    if not isinstance(cases,list) or not 3<=len(cases)<=256:raise ValueError('invalid callable test roster')
-    case_budget=_time_budget(wall_seconds,'wall_seconds',maximum=15)
-    total_budget=_time_budget(total_wall_seconds,'total_wall_seconds',maximum=3600)
-    deadline=time.monotonic()+total_budget
-    passed=0
-    for i,case in enumerate(cases):
-        remaining=deadline-time.monotonic()
-        if remaining<=0:
-            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(cases),
-                    'reason':'total deadline elapsed before the next sandbox case'}
-        case_timeout=min(case_budget,remaining)
-        # Expected answers stay in this parent, outside the sandbox. There is no
-        # appended hidden assert that a submitted sys.exit(0) could bypass.
-        if not re.fullmatch(r'[A-Za-z_]\w*',case['function']):raise ValueError('invalid function identifier')
-        payload=setup+'\n'+source
-        harness=("import os\n_yf_write=os.write\n_yf_repr=repr\n_yf_scope={}\n"+
-            f"exec(compile({payload!r},'<candidate>','exec'),_yf_scope)\n"+
-            f"_yf_result=_yf_scope[{case['function']!r}](*{case['args']!r},**{case['kwargs']!r})\n"+
-            "_yf_write(1,('\\nYF_RETURN:'+_yf_repr(_yf_result)+'\\n').encode())\n")
-        result=run_python(harness,wall_seconds=case_timeout)
-        if time.monotonic()>=deadline:
-            return {'status':'INFRA_BUDGET_EXHAUSTED','reward':None,'passed':passed,'total':len(cases),
-                    'reason':'sandbox returned at or after the total deadline'}
-        if result['status']=='INFRA_ERROR':return {'status':'INFRA_ERROR','reward':None,'case':i,'sandbox_diagnostics':sandbox_diagnostics(result)}
-        if result['status']!='OK':return {'status':'INCORRECT_'+result['status'],'reward':0.,'case':i,'sandbox_diagnostics':sandbox_diagnostics(result)}
-        try:
-            final=result['stdout'].splitlines()[-1]
-            if not final.startswith('YF_RETURN:'):raise ValueError('no result')
-            value=ast.literal_eval(final[len('YF_RETURN:'):])
-            if value!=case['expected']:raise ValueError('incorrect result')
-        except (ValueError,SyntaxError,IndexError,RecursionError,TypeError):
-            return {'status':'INCORRECT_OUTPUT','reward':0.,'case':i}
-        passed+=1
-    return {'status':'ALL_DECLARED_TESTS_PASS','reward':1.,'passed':len(cases),'total':len(cases),
-            'grader':'isolated_python_literal_calls_v1'}
+    """Fail closed until a trusted candidate-completion channel is available."""
+    if not isinstance(cases,list) or not 3<=len(cases)<=256:
+        raise ValueError('invalid callable test roster')
+    for case in cases:
+        if (type(case) is not dict or set(case) != {'function','args','kwargs','expected'}
+                or type(case['function']) is not str or type(case['args']) is not list
+                or type(case['kwargs']) is not dict or any(type(k) is not str for k in case['kwargs'])):
+            raise ValueError('malformed callable case')
+        if (not _finite_literal_tree(case['args']) or not _finite_literal_tree(case['kwargs'])
+                or not _finite_literal_tree(case['expected'])):
+            raise ValueError('nonfinite or overbudget callable case unsupported')
+        if not re.fullmatch(r'[A-Za-z_]\w*', case['function']):
+            raise ValueError('invalid function identifier')
+    _time_budget(wall_seconds,'wall_seconds',maximum=15)
+    _time_budget(total_wall_seconds,'total_wall_seconds',maximum=3600)
+    return {'status':'GRADER_BLOCKED','reward':None,'passed':0,'total':len(cases),
+            'grader':LITERAL_CALL_GRADER_V2,
+            'reason':'literal-call grading is disabled: trusted candidate completion channel unavailable'}

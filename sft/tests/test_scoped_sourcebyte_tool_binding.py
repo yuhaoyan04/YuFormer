@@ -1,4 +1,4 @@
-"""Synthetic source-byte, V4 recipe binding, and V5 stability tests. NOT RUN."""
+"""Synthetic source-byte, V5 recipe binding, and V5 stability tests. NOT RUN."""
 import hashlib
 import importlib.util
 import json
@@ -14,15 +14,17 @@ from unittest.mock import patch
 from test_scoped_sft_candidate import fixture, row, dump, run, producer
 
 TOOL_CONTEXT = Path(__file__).resolve().parents[2] / "sft/src/yuformer_sft/tool_context.py"
-TOOL_SHA = "0ab8f5b895811aa0da7692d67fdb111dd10bb5b990003946d296264ebdbf29fa"
+TOOL_SHA = "544a5444d3ad164e99440dd3649b10b97b3a64546eff2ab2ad5b97c99070ee49"
 
 class ToolBindingTests(unittest.TestCase):
-    def test_actual_v4_helper_spec_and_implementation_are_separate_pins(self):
+    def test_actual_v5_helper_spec_and_implementation_are_separate_pins(self):
         raw = TOOL_CONTEXT.read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(), TOOL_SHA)
         binding = producer.extract_tool_context_binding(raw)
-        self.assertEqual(binding["name"], "yuformer-tool-context-record-to-messages-v4")
+        self.assertEqual(binding["name"], "yuformer-tool-context-record-to-messages-v5")
         self.assertEqual(binding["hash_kind"], "canonical_recipe_spec_sha256")
+        self.assertIn(b"<ToolDefinitionsV4>", raw)
+        self.assertIn(b"</ToolDefinitionsV4>", raw)
         self.assertNotEqual(binding["sha256"], TOOL_SHA)
         scope = {"tool_context_binding": binding, "tool_context_source_sha256": TOOL_SHA}
         with tempfile.TemporaryDirectory() as td:
@@ -42,6 +44,23 @@ class ToolBindingTests(unittest.TestCase):
             bad_source = dict(scope, tool_context_source_sha256="8" * 64)
             with self.assertRaisesRegex(ValueError, "implementation"):
                 producer.validate_tool_context_pin(bad_source, path)
+
+    def test_old_v4_binding_and_source_are_rejected_without_downgrade(self):
+        raw = TOOL_CONTEXT.read_bytes()
+        binding = producer.extract_tool_context_binding(raw)
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "tool_context.py"
+            path.write_bytes(raw)
+            legacy = {"name": "yuformer-tool-context-record-to-messages-v4",
+                      "hash_kind": "canonical_recipe_spec_sha256", "sha256": "0" * 64}
+            scope = {"tool_context_binding": legacy, "tool_context_source_sha256": TOOL_SHA}
+            with self.assertRaisesRegex(ValueError, "recipe binding"):
+                producer.validate_tool_context_pin(scope, path)
+        legacy_source = raw.replace(b"yuformer-tool-context-record-to-messages-v5",
+                                    b"yuformer-tool-context-record-to-messages-v4", 1)
+        legacy_source = legacy_source.replace(b'"version": 5', b'"version": 4', 1)
+        with self.assertRaisesRegex(ValueError, "supported V5 recipe"):
+            producer.extract_tool_context_binding(legacy_source)
 
     def test_lstat_and_open_reject_symlink_swap_with_nofollow(self):
         raw = TOOL_CONTEXT.read_bytes(); binding = producer.extract_tool_context_binding(raw)
@@ -132,7 +151,7 @@ class ToolBindingTests(unittest.TestCase):
             selected = json.loads((args["output_dir"] / next(iter(status["outputs"]))).read_text())
             self.assertEqual(selected["messages"], row(tool_schema=schema)["messages"])
             self.assertEqual(selected["metadata"]["token_count"], 17)
-            self.assertIn("packer must render V4 tool context", status["scoped_recipe"]["count_semantics"])
+            self.assertIn("packer must render V5 tool context", status["scoped_recipe"]["count_semantics"])
 
 class SourceByteFilterTests(unittest.TestCase):
     def test_any_scope_blocker_pin_requires_cli_registry(self):

@@ -35,32 +35,36 @@ def test_test_suite_policy_rejects_count_example_only_and_constant_output():
         with pytest.raises(ValueError):validate_stdio_tests(tests)
 
 
-def test_callable_expected_answers_remain_outside_candidate_process():
+def test_callable_grader_blocks_gold_wrong_and_early_exit_without_sandbox(monkeypatch):
     cases=literal_call_cases(['assert add(2,3)==5','assert add(3,9)==12','assert add(-2,9)==7'])
-    assert grade_literal_calls('def add(a,b): return a+b',cases)['reward']==1
-    assert grade_literal_calls('def add(a,b): return 5',cases)['reward']==0
-    assert grade_literal_calls('import sys;sys.exit(0)',cases)['reward']==0
+    marker_source="""import os
+
+def add(a,b):
+    os.write(1,b'YF_RETURN:5'+bytes([10]))
+    os._exit(0)
+"""
+    monkeypatch.setattr(verifiers,'run_python',lambda *a,**k:pytest.fail('literal candidate must not run'))
+    for source in ('def add(a,b): return a+b','def add(a,b): return 5',marker_source):
+        result=grade_literal_calls(source,cases)
+        assert result['status']=='GRADER_BLOCKED' and result['reward'] is None
     with pytest.raises(ValueError):literal_call_cases(['assert f(x)==42']*3)
 
+
+def test_callable_identifier_preflight_is_preserved_without_execution(monkeypatch):
+    case={'function':'bad-name','args':[1],'kwargs':{},'expected':2}
+    monkeypatch.setattr(verifiers,'run_python',lambda *a,**k:pytest.fail('must reject before sandbox'))
+    with pytest.raises(ValueError,match='invalid function identifier'):
+        grade_literal_calls('unused',[case,case,case])
 
 def _same_answer_cases():
     return literal_call_cases(['assert add(2,3)==5','assert add(1,4)==5','assert add(-1,6)==5'])
 
 
-def test_callable_budget_clips_each_case_and_passes_positive_subsecond_remainder(monkeypatch):
-    cases=_same_answer_cases()
-    # The first two mocked cases consume 3.5s total; the third receives the
-    # remaining positive 0.5s. Its completion at the deadline is infra, not 0.
-    clock=iter([0.,0.,1.5,1.5,3.5,3.5,4.])
-    timeouts=[]
-    monkeypatch.setattr(verifiers.time,'monotonic',lambda:next(clock))
-    monkeypatch.setattr(verifiers,'run_python',lambda *args,**kwargs:(timeouts.append(kwargs['wall_seconds']) or
-        {'status':'OK','stdout':'YF_RETURN:5\n'}))
-    result=grade_literal_calls('def add(a,b): return a+b',cases,wall_seconds=3,total_wall_seconds=4)
-    assert timeouts==[3.,2.5,.5]
-    assert result['status']=='INFRA_BUDGET_EXHAUSTED' and result['reward'] is None
-    assert result['passed']==2 and 'at or after' in result['reason']
-
+def test_callable_grader_returns_blocked_before_deadline_or_sandbox(monkeypatch):
+    monkeypatch.setattr(verifiers,'run_python',lambda *a,**k:pytest.fail('must not start candidate'))
+    result=grade_literal_calls('def add(a,b): return a+b',_same_answer_cases())
+    assert result['status']=='GRADER_BLOCKED' and result['reward'] is None
+    assert result['passed']==0 and result['total']==3
 
 def test_stdio_budget_also_clips_each_sandbox_and_keeps_exhaustion_unscored(monkeypatch):
     tests=[{'input':str(i),'output':str(i+5)} for i in range(3)]
@@ -76,23 +80,10 @@ def test_stdio_budget_also_clips_each_sandbox_and_keeps_exhaustion_unscored(monk
     assert result['passed']==2
 
 
-def test_callable_exact_deadline_completion_is_infrastructure_not_zero_reward(monkeypatch):
-    cases=_same_answer_cases();clock=iter([0.,0.,2.])
-    monkeypatch.setattr(verifiers.time,'monotonic',lambda:next(clock))
-    monkeypatch.setattr(verifiers,'run_python',lambda *args,**kwargs:{'status':'RUNTIME_ERROR','returncode':1,
-        'wall_seconds':2.,'reason':'candidate error','stderr':''})
-    result=grade_literal_calls('bad candidate',cases,total_wall_seconds=2)
-    assert result['status']=='INFRA_BUDGET_EXHAUSTED' and result['reward'] is None
-    assert result['passed']==0
-
-
-def test_callable_sandbox_infrastructure_failure_remains_unscored(monkeypatch):
-    cases=_same_answer_cases();clock=iter([0.,0.,.5])
-    monkeypatch.setattr(verifiers.time,'monotonic',lambda:next(clock))
-    monkeypatch.setattr(verifiers,'run_python',lambda *args,**kwargs:{'status':'INFRA_ERROR','reason':'setup unavailable',
-        'stderr':'','wall_seconds':.5})
-    result=grade_literal_calls('def add(a,b): return a+b',cases)
-    assert result['status']=='INFRA_ERROR' and result['reward'] is None
+def test_callable_sandbox_failure_cases_are_not_reached_while_blocked(monkeypatch):
+    monkeypatch.setattr(verifiers,'run_python',lambda *a,**k:pytest.fail('must not start candidate'))
+    result=grade_literal_calls('def add(a,b): return a+b',_same_answer_cases())
+    assert result['status']=='GRADER_BLOCKED' and result['reward'] is None
 
 
 @pytest.mark.parametrize('field,value',[

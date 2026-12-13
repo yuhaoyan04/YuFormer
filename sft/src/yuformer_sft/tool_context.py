@@ -7,7 +7,7 @@ import json
 import math
 from typing import Any
 
-RECIPE = "yuformer-tool-context-record-to-messages-v4"
+RECIPE = "yuformer-tool-context-record-to-messages-v5"
 MARKER = "\n\n<ToolDefinitionsV4>\n"
 END_MARKER = "\n</ToolDefinitionsV4>"
 
@@ -29,7 +29,7 @@ def _definition_context_json(value: Any) -> str:
 RECIPE_SPEC = {
     "schema": "yuformer_tool_context_recipe_spec_v1",
     "name": RECIPE,
-    "version": 4,
+    "version": 5,
     "markers": {"start": MARKER, "end": END_MARKER},
     "definition_json": "canonical JSON with ensure_ascii=False then HTML-safe escapes for less-than,greater-than,ampersand,apostrophe; no frozen chat control tokens in definitions",
     "schema_subset": {
@@ -40,7 +40,7 @@ RECIPE_SPEC = {
     },
     "call_validation": "tool_calls-list-or-null; declared-name; strict-JSON-object; duplicate-key-reject; NaN-Infinity-overflow-reject; required-keys; no-extra-keys; primitive-types",
     "insertion": "append-once-to-leading-system-or-prepend-system; an existing block must be unique, exact, and final-suffix; marker literals inside serialized schema are rejected",
-    "unchanged": "no supplemental definitions preserves messages and cached counts; nonempty definitions always bind recipe",
+    "unchanged": "no supplemental definitions preserves messages only when no structured calls; schema-less structured calls reject; nonempty definitions always bind recipe",
     "identity": "sha256-of-canonical-RECIPE_SPEC; implementation-source-sha-is-separately-pinned-by-run",
 }
 RECIPE_SPEC_BYTES = _canonical(RECIPE_SPEC).encode("utf-8")
@@ -178,7 +178,13 @@ def record_to_messages(record: dict[str, Any]) -> list[dict[str, Any]]:
     result = copy.deepcopy(messages)
     metadata = record.get("metadata")
     definitions = metadata.get("source_tool_schemas") if isinstance(metadata, dict) else None
+    for message in result:
+        calls = message.get("tool_calls")
+        if calls is not None and not isinstance(calls, list):
+            raise UnsupportedToolSchema("tool_calls must be a list or null")
     if definitions is None or definitions == []:
+        if any(message.get("tool_calls") for message in result):
+            raise UnsupportedToolSchema("structured tool calls require bound source_tool_schemas")
         return result
     declared = _validate_definitions(definitions)
     _validate_calls(result, declared)

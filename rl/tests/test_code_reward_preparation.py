@@ -26,5 +26,8 @@ def test_actual_code_calibration_checks_gold_negative_controls_and_upstream_hold
     raw={'text':'Add two Python integers.', 'code':'def add(a,b): return a+b',
         'test_list':['assert add(2,3)==5','assert add(3,9)==12','assert add(-2,9)==7']}
     record,_=module.calibrate((asset,0,raw))
-    assert record['metadata']['quality']['decision']=='candidate', record['metadata']
+    assert record['metadata']['quality']['decision']=='review', record['metadata']
     assert record['split']=='test'
+    calibration=record['metadata']['reward_contract']['calibration']
+    assert calibration['gold_trials'][0]['status']=='GRADER_BLOCKED'
+    assert calibration['gold_trials'][0]['reward'] is None

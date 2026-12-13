@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 2026-12-13 V72：Main完整CPU923项/54子测试通过。真实tiny DCP PT→SFT→RL逐值交接，actor action log-prob及双侧clip/referenceKL loss/全参数梯度对独立oracle通过。V71的真实Trainer.train CPU/Gloo journal/DCP/ACK范围保留；完整Trainer/GPU/实际1.52B、外部online sampler和能力仍未放行。见[当前报告](../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
+> 2026-12-13 V73：Main完整CPU968项/54子测试通过。函数式代码评分因stdout/提前退出漏洞而在执行前GRADER_BLOCKED/None，合法gold也review；历史literal PASS不能选入奖励。数学/stdio评分和GRPO既有回归保留。可信函数判题、数据release、完整Trainer/1.52B/GPU、外部online吞吐与能力仍OPEN。见[当前报告](../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 
@@ -14,7 +14,7 @@
 - `backends/torchtitan/yuformer_rl_ext/actor.py`：原生动作logprob分块重算、显式DP归约与dummy rank边界；[22项专项及真实双CPU rank/DCP候选验证](docs/NATIVE_ACTOR_20261205.md)，GPU与分布式在线尚未合格。
 - `backends/torchtitan/yuformer_rl_ext/online_cpu.py`：[原生actor/cache rollout/journal候选接口](docs/NATIVE_ONLINE_20261205.md)，保留core.*，实际CPU重启/强杀验证；完整GPU准入另做。
 - `durable_rollouts.py`、`online_checkpoint.py`：有界租约、整组持久结果、actor checkpoint绑定与恢复消费；仅已验证的单机本地文件系统/CPU路径。
-- `verifiers.py`、`python_sandbox.py`：严格整数答案及隔离Python stdio/literal-call校验，基础设施失败不写reward=0。
+- `verifiers.py`、`python_sandbox.py`：严格整数答案及隔离Python stdio校验；literal-call当前关闭并返回GRADER_BLOCKED/None，可信函数判题仍待实现。
 - `scripts/run_cpu_async_grpo_smoke.py`、`scripts/qualify_cpu_online_recovery.py`及[`tools/qualify_rl_durable_delivery.py`](../tools/qualify_rl_durable_delivery.py)：真实CPU诊断，不是GPU launcher。
 
 普通rollout诊断可以先运行：

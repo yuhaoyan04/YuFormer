@@ -82,21 +82,9 @@ def _canonical_dialogue(messages: list[dict[str, Any]]) -> str:
     ).hexdigest()
 
 
-def validate_record(record: Any) -> list[str]:
+def validate_messages(messages: Any) -> list[str]:
+    """Validate message ordering, targets, tool calls and observations only."""
     errors: list[str] = []
-    if not isinstance(record, dict):
-        return ["record must be an object"]
-    for field in ("sample_id", "source", "source_revision", "license", "split"):
-        if not isinstance(record.get(field), str) or not record[field].strip():
-            errors.append(f"{field} must be a non-empty string")
-    if isinstance(record.get("source_revision"), str) and not REVISION_RE.fullmatch(
-        record["source_revision"]
-    ):
-        errors.append("source_revision must be a 40-64 hex immutable revision/content hash")
-    if record.get("split") not in SPLITS:
-        errors.append(f"split must be one of {sorted(SPLITS)}")
-
-    messages = record.get("messages")
     if not isinstance(messages, list) or not messages:
         errors.append("messages must be a non-empty list")
         return errors
@@ -237,6 +225,24 @@ def validate_record(record: Any) -> list[str]:
     if last_message.get("role") != "assistant":
         errors.append("conversation must end with an assistant message")
     return errors
+
+
+def validate_record(record: Any) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(record, dict):
+        return ["record must be an object"]
+    for field in ("sample_id", "source", "source_revision", "license", "split"):
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            errors.append(f"{field} must be a non-empty string")
+    if isinstance(record.get("source_revision"), str) and not REVISION_RE.fullmatch(
+        record["source_revision"]
+    ):
+        errors.append("source_revision must be a 40-64 hex immutable revision/content hash")
+    if record.get("split") not in SPLITS:
+        errors.append(f"split must be one of {sorted(SPLITS)}")
+    errors.extend(validate_messages(record.get("messages")))
+    return errors
+
 
 
 def audit_jsonl(path: Path) -> dict[str, Any]:

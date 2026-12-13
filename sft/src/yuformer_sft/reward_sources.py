@@ -88,7 +88,7 @@ def effective_tests_sha256(bundle):
     kind = bundle['kind']
     if kind == 'isolated_python_stdio_whitespace_v1':
         effective = {'kind': kind, 'tests': bundle['tests']}
-    elif kind == 'isolated_python_literal_calls_v1':
+    elif kind in ('isolated_python_literal_calls_v1', 'isolated_python_literal_calls_v2'):
         effective = {'kind': kind, 'assertions': bundle['assertions'], 'setup': bundle.get('setup', '')}
     else:
         raise ValueError('unsupported effective code reward contract kind')
@@ -128,6 +128,8 @@ def validate_reward_source(directory, state):
 
 
 def validate_candidate_reward_variants(record, bundle):
+    if bundle.get('kind') in ('isolated_python_literal_calls_v1', 'isolated_python_literal_calls_v2'):
+        raise ValueError('literal-call reward is blocked pending a trusted completion evaluator')
     m = record['metadata']
     provenance = m.get('reward_source_variants', {})
     variants = provenance.get('variants', [])

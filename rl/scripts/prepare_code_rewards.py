@@ -53,7 +53,7 @@ def calibrate(job):
             prompt=row['text'];assertions=row['test_list'];cases=literal_call_cases(assertions)
             if len({repr(c['expected']) for c in cases})<2:raise ValueError('constant-answer callable suite requires review')
             setup=row.get('test_setup_code') or '';golds=[row['code']]
-            kind='isolated_python_literal_calls_v1';bundle={'kind':kind,'assertions':assertions,'setup':setup,'reference_solutions':golds}
+            kind='isolated_python_literal_calls_v2';bundle={'kind':kind,'assertions':assertions,'setup':setup,'reference_solutions':golds}
             grade=lambda code:grade_literal_calls(code,cases,setup=setup,wall_seconds=3)
             if len({c['function'] for c in cases})!=1:raise ValueError('multiple callable entry points need review')
             function=cases[0]['function'];prompt+=f'\n\nImplement the Python function `{function}`.'
@@ -65,7 +65,12 @@ def calibrate(job):
         for candidate in golds[:3]:
             if not isinstance(candidate,str):raise ValueError('nontext gold solution')
             result=grade(candidate);trials.append(result)
-            if result['reward'] is None:raise ValueError('sandbox infrastructure/budget failure; do not label wrong')
+            if result.get('status')=='GRADER_BLOCKED':
+                raise ValueError('literal-call grader disabled; function-code RL capability remains OPEN; review only')
+            if result['reward'] is None:
+                if result.get('status')=='UNVERIFIABLE_RESULT_TYPE':
+                    raise ValueError('unverifiable callable return type; review instead of labeling wrong')
+                raise ValueError('sandbox infrastructure/budget failure; do not label wrong')
             if result['reward']==1:passed=hashlib.sha256(candidate.encode()).hexdigest();break
         if passed is None:raise ValueError('none of first three gold solutions passes every declared test')
         negative=[grade(code) for code in controls]

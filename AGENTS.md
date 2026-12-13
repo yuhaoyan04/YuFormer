@@ -1,4 +1,18 @@
-# 最新交接：Dec13 V72 Main923 / subset实际扫描待执行
+# 最新交接：Dec13 V73 Main968 / literal关闭 / 数据来源闭包OPEN
+
+当前Main完整CPU **968/54**，387总pins/336公开源码pins，286.50秒；raw f949e0f5dbb986a6ad1ac0d0db9ec3debd06258fd76bce98f22a2fc4ddc48560，peak3364147200B，无子进程遗留。专项150/6已包含，raw1a34c0d3cb908e0c853bcba1af95540d5131d338381b4494026e964c8669f2d2。实际adapter→quality→pack完整消息/context、tool recipeV5/scopedproducer/真实CLI依赖闭包通过；旧v4拒绝。首轮完整958/16FAIL/51sub保留，不继承其资格。见[当前报告](report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)/[源码映射](report/metrics/posttrain_cpu_qualification_20261213_v73.json)。
+
+旧frozen literal grader用已知合成stdout marker+os._exit0攻击实测reward1.0，回归0PASS/1FAIL rawefaf07754ccbf23d89ca2a9d18a77a4b4beea42426f75fbe7a135277b31c4f28。当前移除unsafewrapper，在candidate执行前GRADER_BLOCKED/rewardNone，合法gold也review，历史v1/v2 PASS不允许candidate variants；历史hash审计保留。数学/stdio及GRPO回归保留。可信函数代码判题器没有完成，不能以关闭路径冒充能力。独立AST解释语言原型仍source-only，未入Main/未资格/无新graderkind，发现min/iterator/sum/listalias等语义问题后继续修正，不能混入968数字。
+
+新增真实启动阻塞P238：外层orchestrator全包pins不能替代producer/status/audit/pack可验证的implementation lineage。旧raw规范化丢字段需raw→global→curation→audit→pack重建，不能给旧PASS补新policy。Luna正在B独立目录准备最小source lineage补丁，禁止Main直接改。当前真实candidate/pack计数保留旧版本范围；六类release、1.52B/GPU/Trainer/吞吐/能力仍OPEN，正式SFT/RL未启。
+
+新独立controller首轮30PASS/1FAIL raw457804de4c57a84cb30f4032fecc77de3e3e0e73215cf8c100841f148c67d449：仅合成TMPDIR在runner私有B目录、超严格synthetic path scope，E_SYNTHETIC_INPUT_SCOPE；不是实际数据失败。root将fixture放回source自己的fixtures后新资格。实际selected payload仍0B/无实际executionticket；29GB旧parent-child与新raw重建的先后须先锁版本，不能盲扫或继承旧证据。所有旧actualmetadata/QA读取scope仍EXHAUSTED。守住原17/32、ownedworker、AS/source预算、PT114/driver/lease/GPU不改；禁止读P205脚本或其副本。
+
+PT事实仍00:46半日报告，下次12:46:12.619001UTC唯一timer。此轮未pollPT/GPU。近期238/历史44工程案例。V73本地准备发布；V72远端8c364a413514215d86522aa5c3b7a6ae55966d1c已双核，完成以私有publication receipt为准。published_reviews38 compactSHA d942a041c56923e4c379efc510e3d145dd88e2c04f979dff30a7f5c8a0c317f3后训练发布必须原样保持。用户要求保持会话，完成有效工作后中断式安静等待，勿final或高频空转。
+
+---
+
+# 历史交接：Dec13 V72 Main923 / subset实际扫描待执行
 
 当前Main完整CPU **923/54**，377总pins/328公开仓库源码pins，287.97秒；raw ef231910cc55d3e3480953721075c66ceaaeca24723cb3d744032d4ddd6ba358，峰值3369799680B，无子进程遗留。新增两份tools测试：真实TT ModelWrapper/nativeDCP tiny PT→SFT→RL值/alias/logits/actionLP和缺键/namespace拒绝；SFT packed assistant NEXTtoken、crosssegment/allignore chunk对serialloss/全部梯度，RL clip/KL/full-logit scalaroracle与独立groupadvantage。Main运行时代码未变。[V72](report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)及[328源码映射](report/metrics/posttrain_cpu_qualification_20261213_v72.json)。独立tiny DCP3、objective2已包含在923；旧V71及下文历史陈述不替代本轮scope。
 

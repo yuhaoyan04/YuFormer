@@ -205,7 +205,7 @@ class ScopedProducerTests(unittest.TestCase):
             tool_source = Path(td) / "tool_context.py"
             tool_source.write_bytes((ROOT / "sft/src/yuformer_sft/tool_context.py").read_bytes())
             scope = json.loads(args["scope_path"].read_text())
-            scope["tool_context_binding"] = {"name": "yuformer-tool-context-record-to-messages-v4",
+            scope["tool_context_binding"] = {"name": "yuformer-tool-context-record-to-messages-v5",
                                               "hash_kind": "canonical_recipe_spec_sha256", "sha256": "9" * 64}
             scope["tool_context_source_sha256"] = hashlib.sha256(tool_source.read_bytes()).hexdigest()
             args["scope_sha256"] = dump(args["scope_path"], scope)

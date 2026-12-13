@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 234 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 238 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -240,6 +240,10 @@
 | P232 | posttrain_numerical_oracle | 数值测试自身的next-token标签和loss接口不正确 | FIXED_TEST_ORACLES_MAIN923_SYNTHETIC_CPU_ONLY |
 | P233 | selected_parent_subset_contract | 完整父池的revision、branch和课程路径被草案错误假设 | SYNTHETIC18_PASS_ACTUAL_FULL_SUBSET_NOT_RUN |
 | P234 | semantic_evidence_byte_binding | 审核标签看似一致而原文引用、字段与索引约定不一致 | VIEW_LITERAL19_FIXED_ADAPTER16_PASS_SOURCE_AUTH_RELEASE_OPEN |
+| P235 | reward_verification | stdout 与提前退出可以伪造函数返回奖励 | BLOCKED_UNSAFE_CAPABILITY_TRUSTED_EVALUATOR_OPEN |
+| P236 | sft_context_and_pack | 规范化丢掉非文本上下文且打包可绕过review | SOURCE_CHAIN_FIXED_ACTUAL_DATA_REBUILD_OPEN |
+| P237 | recipe_and_source_closure | 新配方没有贯穿scoped producer与CLI源码镜像 | FIXED_CURRENT_SOURCE_SYNTHETIC_CHAIN |
+| P238 | artifact_implementation_lineage | 外层源码pins没有完整随数据产物移交 | OPEN_ARTIFACT_IMPLEMENTATION_LINEAGE |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3455,3 +3459,59 @@ P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实
 **可复用规则**：引用必须逐字段逐字定位；不要根据猜测改markup；hash匹配只能证明字节，不能授予来源权威或语义gold。
 
 见 [V72报告](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
+
+## P235 stdout 与提前退出可以伪造函数返回奖励
+
+**现象**：旧函数grader允许自定义repr伪造；进一步实测打印YF_RETURN并提前exit仍得reward1，实际函数没有返回。
+
+**根因**：候选stdout和exit0被当成可信完成证据；类型检查不能证明检查路径真正执行。
+
+**处置**：移除不可信wrapper；literal调用在执行前GRADER_BLOCKED/None，合法gold也review，旧PASS不能进入candidate；保留数学/stdio。
+
+**验证与范围**：旧实现攻击回归0PASS/1FAIL，reward1.0与预期None冲突；新专项150/6、Main968/54通过；可信函数判题器尚未实现。
+
+**可复用规则**：错误答案0、可信完成、不可评分None须分开；不以打印、exitcode或同进程nonce证明函数返回。
+
+见 [V73报告](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
+
+## P236 规范化丢掉非文本上下文且打包可绕过review
+
+**现象**：旧adapter可丢image字段；仅metadata审核标志不一定阻断直接pack，缺工具定义仍可能被消费。
+
+**根因**：字段规范化与审核/实际packer入口未共同闭合；部分决策覆盖上下文原因。
+
+**处置**：保留context原因到adapter/quality/packer；重新校验完整SFT消息与工具定义、损坏审核状态；生成prefix保留。
+
+**验证与范围**：旧链路两项已知合成负例复现；新实际adapter/packer和完整Main968/54通过，实际语料影响与重建仍待验。
+
+**可复用规则**：测真实adapter到pack，不只测helper；丢失原字段必须从raw重建，不能靠旧canonical hash宣称重审。
+
+见 [V73报告](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
+
+## P237 新配方没有贯穿scoped producer与CLI源码镜像
+
+**现象**：完整回归16FAIL/958PASS，scoped producer仅接受v4，materializer测试镜像锁旧tool实现且缺新helper。
+
+**根因**：只更新运行时helper，遗漏静态AST契约提取与实际CLI的显式源码依赖闭包。
+
+**处置**：producer精确支持v5并分开spec/implementation SHA；补齐镜像依赖，保留旧v4、假hash、漏registry拒绝。
+
+**验证与范围**：失败完整保留；修复后150/6专项含实际tokenizer/reader/materializer/packer，完整968/54通过。
+
+**可复用规则**：变更recipe须逐个验证生产者与消费者；精确源码pin不能只改字符串跳过负例或自动继承旧缓存。
+
+见 [V73报告](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
+
+## P238 外层源码pins没有完整随数据产物移交
+
+**现象**：部分producer status、audit与pack未包含完整可消费的处理代码来源；reader主要验证数据hash/shape，旧文本可能满足结构检查。
+
+**根因**：作业进程的源码绑定与可转交给后续消费者的产物来源证书不是同一层。
+
+**处置**：保持正式数据门禁关闭；准备逐阶段完整implementation closure与消费者拒绝旧证书，并计划raw→global→curation→audit→pack重建。
+
+**验证与范围**：仅公开源码审查，NOT_RUN；实际29GB内容读取0B，未给旧artifact补新pins，没有正式release。
+
+**可复用规则**：源策略改变后，consumer必须核验完整keyset、current source和上游身份；禁止给旧PASS后补标签升级。
+
+见 [V73报告](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。

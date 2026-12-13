@@ -296,3 +296,12 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 - 数值oracle先锁定autoregressive next-token标签、跨对话mask和真实loss wrapper，再比较loss及全部参数梯度；加入非零优势/非零梯度、双侧clip与全ignore分块。[P232/V72](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
 - 全记录subset证明保留所有metadata，按实际40–64hex revision和SFT/RL全pool构造；相同record也不能换课程/split/source文件路径。输入读取上界与实际读取、outer代码控制预算、SQLite pager IO分别说明，不把小metadata统计当29GB内容验证。
 - 审核者的quote是待验证输入：字面量、字段、role、Unicode codepoint、重叠occurrence都要核对，禁改写/模糊匹配。自定义review格式显式适配公开span格式；view hash、来源权威、semantic gold与数据release逐项保留各自结论。纳秒stat使用Python整数，不能容忍JS浮点舍入。
+
+## Dec13：上下文、奖励与产物来源
+
+- adapter输出要走真实质量决策、reader、packer和生成入口；审核标志须在消费边界生效，完整SFT消息与user-ended生成prefix分别验证。
+- stdout/exit0不能证明函数返回；无法取得可信完成证据就不可评分，不能当作错误0。关闭有漏洞的能力要明确声明能力仍OPEN，合法gold也不能假校准通过。
+- recipe spec hash与实现源码SHA分开；修改helper后，更新实际producer/CLI依赖闭包，并保留旧版本拒绝。
+- 作业的外层源码pins不能代替产物自带的实现来源链。新策略需要raw重建，消费端核对完整keyset与上游身份；不能给旧status补当前源码hash来伪造继承。
+
+详见 [P235–P238/V73](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。

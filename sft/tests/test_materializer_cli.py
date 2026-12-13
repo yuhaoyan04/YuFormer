@@ -14,8 +14,10 @@ CANDIDATE = ROOT / 'sft/scripts/materialize_curated_packs.py'
 SOURCE_FILES = {
     'curated_reader.py': (ROOT / 'sft/src/yuformer_sft/curated_reader.py', 'bef20b014b1433f93fb917be02dc5ef6e301a1ef7c750a4e28dbc499cae70cf4'),
     'packing.py': (ROOT / 'sft/src/yuformer_sft/packing.py', 'be7e0b77916b4de66ab132ff4f7b07aeb34d6039f471109dd0d44ef697835b0e'),
-    'tool_context.py': (ROOT / 'sft/src/yuformer_sft/tool_context.py', '0ab8f5b895811aa0da7692d67fdb111dd10bb5b990003946d296264ebdbf29fa'),
-    'offline_dataset.py': (ROOT / 'sft/src/yuformer_sft/offline_dataset.py', '092c75d2f0d7144bc31f458c24294125a300b0d83be5b4879c2c2b38c8ce5f28'),
+    'tool_context.py': (ROOT / 'sft/src/yuformer_sft/tool_context.py', '544a5444d3ad164e99440dd3649b10b97b3a64546eff2ab2ad5b97c99070ee49'),
+    'offline_dataset.py': (ROOT / 'sft/src/yuformer_sft/offline_dataset.py', '56a229872cb7e8d4dfc13cd51fca3683f409e106d09dab6dfd4fe9ef62258f65'),
+    'data_contract.py': (ROOT / 'sft/src/yuformer_sft/data_contract.py', '208edca65d2b75ad78bbfeab7c96f49e75f1fe73146c10dea89d40b58f40489e'),
+    'missing_context.py': (ROOT / 'sft/src/yuformer_sft/missing_context.py', '102b81a33d8342be4e681eca72b3baf6478d754d6ab9b8a2dcf2c3675bf3b2ea'),
     'release_gate.py': (ROOT / 'sft/src/yuformer_sft/release_gate.py', '4d7dea9d2c3bb891afb0bf4b560ac6ef47b4bb2d3866397267cc4385adc8b82e'),
 }
 PINS = {
