@@ -2,7 +2,7 @@
 
 `data/` 与 `report/history/` 路径是外部运行证据；公开源码、轻量指标和对应SHA见 `ops/` 与 `report/metrics/`。保留证据引用不表示原始权重或日志已上传。
 
-已索引 44 条历史记录与 245 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
+已索引 44 条历史记录与 246 条近期案例。原始 E 编号存在重复，H 编号按原文顺序消歧；历史状态和适用版本不改写。机器数据见 [incidents.json](incidents.json)。
 
 | ID | 阶段 | 案例 | 状态 |
 |---|---|---|---|
@@ -251,6 +251,7 @@
 | P243 | owned_input_read_budget | 重复扫描先读取后报预算不足且不同role可借用额度 | SYNTHETIC_IO17_PASS_AUTHORITY_PARSER_OPEN |
 | P244 | qualification_reporting | 计划pins与运行时注入控制的计数口径混淆 | FIXED_REPORTING_SCOPE_NO_CODE_COVERAGE_CHANGE |
 | P245 | publication_worker_environment | 隔离审计环境没有交互Git的信任配置 | ISOLATED_GIT_AUDIT_FIXED_FINAL_INDEX_RECHECK_REQUIRED |
+| P246 | half_day_monitoring_contract | 零回执覆盖与文件身份/逻辑身份混淆 | FIXED_READONLY_MONITORING_NO_TRAINING_MUTATION |
 
 ## P001 校准样本与筛选哈希相关
 
@@ -3620,3 +3621,17 @@ P228已修复tiny loader/DCP manager构造接口，完整Main918/54；P229真实
 **可复用规则**：外层shell命令成功不等于隔离worker可运行；先验证环境契约，并绑定最小仓库范围配置，不改写扫描器或忽略失败。
 
 见 [V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+
+## P246 零回执覆盖与文件身份/逻辑身份混淆
+
+**现象**：16K半日快照脚本取不存在的completed_steps而取得零回执；后续回执检查将producer的identity文件SHA误当逻辑identitySHA，首份检查失败。
+
+**根因**：没有要求非空且恰好三份回执；相似字段名称掩盖不同producer的身份口径，进程exit0只能证明脚本运行结束。
+
+**处置**：root在完整检查声明前发现零覆盖；按冻结watcher源码核对file SHA与逻辑SHA契约，另发明确三份回执读取范围后复核配置/当前attempt/回执绑定。
+
+**验证与范围**：原snapshot过程exit0但覆盖0不作完整PASS；回执A1失败保留；A2三份4736/4864/4992回执与当前file/logical身份分别匹配，宏CE独立复算一致。没有重读事件前缀、完整模型/Adam/RNG恢复或能力评测。
+
+**可复用规则**：检查结果必须同时验证覆盖数量与非空集合；文件字节身份、逻辑运行身份、观察attempt身份分别命名和绑定，不从相似键名推断等价。
+
+见 [半日报告](../../report/PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)。

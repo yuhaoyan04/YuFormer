@@ -4868,6 +4868,21 @@
       "symptom": "发布audit在读取index前返回dubious ownership；隔离环境下GIT_CONFIG_COUNT与显式-c两次尝试仍拒绝。",
       "title": "隔离审计环境没有交互Git的信任配置",
       "validation": "前三次失败全部保留；同等环境probe成功，首次成功扫描3417文件、无failure；最终文档补记后需按新index再次审计。"
+    },
+    {
+      "action": "root在完整检查声明前发现零覆盖；按冻结watcher源码核对file SHA与逻辑SHA契约，另发明确三份回执读取范围后复核配置/当前attempt/回执绑定。",
+      "evidence": [
+        "report/PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md",
+        "report/metrics/pretrain_halfday_status_20261213T1246.json"
+      ],
+      "id": "P246",
+      "reusable_rule": "检查结果必须同时验证覆盖数量与非空集合；文件字节身份、逻辑运行身份、观察attempt身份分别命名和绑定，不从相似键名推断等价。",
+      "root_cause": "没有要求非空且恰好三份回执；相似字段名称掩盖不同producer的身份口径，进程exit0只能证明脚本运行结束。",
+      "stage": "half_day_monitoring_contract",
+      "status": "FIXED_READONLY_MONITORING_NO_TRAINING_MUTATION",
+      "symptom": "16K半日快照脚本取不存在的completed_steps而取得零回执；后续回执检查将producer的identity文件SHA误当逻辑identitySHA，首份检查失败。",
+      "title": "零回执覆盖与文件身份/逻辑身份混淆",
+      "validation": "原snapshot过程exit0但覆盖0不作完整PASS；回执A1失败保留；A2三份4736/4864/4992回执与当前file/logical身份分别匹配，宏CE独立复算一致。没有重读事件前缀、完整模型/Adam/RNG恢复或能力评测。"
     }
   ],
   "schema_version": 1

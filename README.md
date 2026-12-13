@@ -4,7 +4,7 @@
 
 从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
 
-**2026-12-13：1.5166B 正式训练已进入 16K。** 4K 已完成218453步/916.258291712B labels，16K 当前1710/7152步；累计923.430551552B/966.254395392B（95.5681%）。16K宏CE1408→1536→1664为2.054538753→2.054113434→2.053354290，九域均较1408步改善；每域64样本/1048576目标tokens，无逐文档CI。第1710步loss1.70444；第1700步grad0.1834、每卡TPS40540、MFU43.73%、allocated峰值68.96GiB；八卡100%、58–71°C、ECC0、无观察器告警。342个LR观测匹配，root复算最新余弦值和第1664步六native计数/164Adam控制数量；八rank初始化weight-only/reset一致。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余2.196天、UTC12月15日05:34左右；最终能力评测另计，整链路完成时间UNKNOWN。见[半日报告](report/PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)与[机器快照](report/metrics/pretrain_halfday_status_20261213T0046.json)。
+**2026-12-13 12:46 UTC：1.5166B 正式训练在16K阶段。** 4K 已完成218453步/916.258291712B labels，16K 观察器5010/7152步、同次日志5020步；累计937.271754752B/966.254395392B（97.0005%）。验证4736→4864→4992等权宏CE为2.043219977→2.042866793→2.042590810，九域区间末值均改善，code/QA在最后一小段轻微回升；每域64样本/1048576目标tokens，无CI。日志5020步loss1.81513、grad0.1720、TPS40606/卡、MFU43.80%、allocated峰值68.96GiB；八卡100%、55–68°C、ECC0，无观察器告警。1004个LR观测匹配，root复核最新余弦公式与4992步六计数/164Adam控制数量。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余约1.646天，约UTC12月15日04:19；64K实际速度及最终能力评测时长未知。 见[半日报告](report/PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)与[机器快照](report/metrics/pretrain_halfday_status_20261213T1246.json)。
 
 | 入口 | 内容 |
 |---|---|
@@ -44,7 +44,7 @@
 | `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
 | `model/`、`pretrain/` | 生产1.5166B已过八卡资格，4K完成、16K运行中 |
 | `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前V71 SFT/RL完整CPU suite918项/54子检查通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
+| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前V74 SFT/RL完整CPU suite984项/56子检查通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
 | `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK及同次运行恢复、并发一致性已联合验证；1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |
 
 E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。

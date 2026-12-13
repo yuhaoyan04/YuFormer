@@ -1,4 +1,14 @@
-# 最新交接：Dec13 V73 Main968 / literal关闭 / 数据来源闭包OPEN
+# 当前交接：Dec13T1246 16K PT / V74 Main984 / 后训练深测继续
+
+4K 已完成218453步/916.258291712B labels，16K 观察器5010/7152步、同次日志5020步；累计937.271754752B/966.254395392B（97.0005%）。验证4736→4864→4992等权宏CE为2.043219977→2.042866793→2.042590810，九域区间末值均改善，code/QA在最后一小段轻微回升；每域64样本/1048576目标tokens，无CI。日志5020步loss1.81513、grad0.1720、TPS40606/卡、MFU43.80%、allocated峰值68.96GiB；八卡100%、55–68°C、ECC0，无观察器告警。1004个LR观测匹配，root复核最新余弦公式与4992步六计数/164Adam控制数量。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余约1.646天，约UTC12月15日04:19；64K实际速度及最终能力评测时长未知。 实际原始复核SHA dc6b81c623a06b8f6dd68ec63a834f4187c43d75cc539ec94a5a24aac3f8305b。下一次2026-12-14T00:46:12.619001UTC唯一triage PID3589252/start1237612400，source /opt/yuformer-build/queue_halfday_safe_triage_20261214T0046_v1.py SHA617e91de3b165de3e6ce756fce4b2d501db6e88bf158ec9c4f348ba3cfd562c6，到时root按实际阶段复核，不提前poll或重复起timer。
+
+当前Main/已发布代码为V74完整984/56，393计划/396运行时/339公开源码pins，raw7cad990a138fdea6a5ac09948a749feca2115801e8312b8366d96b6ca677d789；实际来源闭包已修、raw重建与六类质量release仍OPEN。独立输入锁/解析器46、当前PyArrow6、native合成28+3均是各自冻结CPU候选范围，未合入、不加总为Main、更不代表actual335/RNG engine/全Adam有限性或数据放行。函数式代码grader仍GRADER_BLOCKED/None；后训练GPU和完整1.52B物化保持禁止直到PT→16K→64K→评测交接。
+
+私有工作状态仍data/health/posttrain-next-iteration-working-state-20261209.json及B/posttrain_v44_working_notes/ENGINEERING_NOTES.md；实际QA/数据读票耗尽，当前actual payload/checkpoint读取0。P205脚本及副本仍禁止读取，原17/32、AS/ownedtree和fresh391发布边界不改。用户要求会话持续，继续有效工作或可中断安静等待，勿final。以下旧“当前/下次”均保留历史时点，不覆盖本段。
+
+---
+
+# 历史交接：Dec13 V73 Main968 / literal关闭 / 数据来源闭包OPEN
 
 当前Main完整CPU **968/54**，387总pins/336公开源码pins，286.50秒；raw f949e0f5dbb986a6ad1ac0d0db9ec3debd06258fd76bce98f22a2fc4ddc48560，peak3364147200B，无子进程遗留。专项150/6已包含，raw1a34c0d3cb908e0c853bcba1af95540d5131d338381b4494026e964c8669f2d2。实际adapter→quality→pack完整消息/context、tool recipeV5/scopedproducer/真实CLI依赖闭包通过；旧v4拒绝。首轮完整958/16FAIL/51sub保留，不继承其资格。见[当前报告](report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)/[源码映射](report/metrics/posttrain_cpu_qualification_20261213_v73.json)。
 

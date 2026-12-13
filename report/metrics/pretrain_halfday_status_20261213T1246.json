@@ -1,0 +1,219 @@
+{
+  "GPU": [
+    {
+      "index": 0,
+      "memory_MiB": 79667,
+      "temperature_C": 68,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 1,
+      "memory_MiB": 73633,
+      "temperature_C": 58,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 2,
+      "memory_MiB": 73633,
+      "temperature_C": 68,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 3,
+      "memory_MiB": 73633,
+      "temperature_C": 58,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 4,
+      "memory_MiB": 73633,
+      "temperature_C": 57,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 5,
+      "memory_MiB": 73633,
+      "temperature_C": 66,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 6,
+      "memory_MiB": 73633,
+      "temperature_C": 55,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    },
+    {
+      "index": 7,
+      "memory_MiB": 73633,
+      "temperature_C": 65,
+      "uncorrected_volatile_ECC": 0,
+      "util_percent": 100
+    }
+  ],
+  "LR": {
+    "full_model_or_Adam_moment_finite_or_RNG_engine_restore": false,
+    "latest": {
+      "lr/AdamW/0": {
+        "actual": 5.771506039309315e-06,
+        "expected": 5.771506153297537e-06,
+        "step": 5010
+      },
+      "lr/AdamW/1": {
+        "actual": 5.771506039309315e-06,
+        "expected": 5.771506153297537e-06,
+        "step": 5010
+      }
+    },
+    "latest_native_control": {
+      "adam_groups": 164,
+      "native_scalars": {
+        "dataloader.consumed_samples": 1277952,
+        "dataloader.seq_len": 16384,
+        "lr_scheduler.last_epoch": 4992,
+        "train_state.global_tokens_seen": 20937965568,
+        "train_state.samples_consumed": 1277952,
+        "train_state.step": 4992
+      },
+      "saved_next_update_lr": 5.826913308070339e-06,
+      "scope": "STORAGE_BOUNDS_AND_CONTROL_STATE_NOT_REPEATED_FULL_TENSOR_FINITE_SCAN",
+      "status": "PASS_ACTUAL_LONG_NATIVE_COUNTERS_AND_ADAM_LR",
+      "step": 4992
+    },
+    "mismatches": [],
+    "observations_checked": 1004,
+    "root_formula_and_six_counters_rechecked": true
+  },
+  "latest_log_step": 5020,
+  "log_metric": {
+    "grad_norm": 0.172,
+    "loss": 1.81513,
+    "mfu_percent": 43.8,
+    "peak_allocated_GiB": 68.96,
+    "step": 5020,
+    "tps_per_card": 40606
+  },
+  "monitoring_issues_preserved": [
+    "snapshot V1 used absent completed_steps; root detected0 receipt coverage before full review claim",
+    "validation A1 logical identity was incorrectly compared to producer file identity; failed closed on first receipt, then fresh A2 3-read scope passed"
+  ],
+  "not_qualified": [
+    "P201 exact builder-to-collector all-layer authority join and actual335-control/RNG admission",
+    "Full model and Adam moment finiteness",
+    "RNG engine restore",
+    "Actual long-stage origin and complete capability admission",
+    "Current GPU kernel/RoPE buffer and per-window source-trace diagnostics"
+  ],
+  "observational_alerts": [],
+  "observed_at": "2026-12-13T12:48:58.548055+00:00",
+  "posttrain_GPU_started": false,
+  "raw_review_sha256": "dc6b81c623a06b8f6dd68ec63a834f4187c43d75cc539ec94a5a24aac3f8305b",
+  "reviewed_at": "2026-12-13T12:52:16.293165+00:00",
+  "schema_version": "yuformer-stage-aware-half-day-review-v1",
+  "scope": "Actual half-day operational observations, no final capability/full native/whole-model qualification",
+  "slot_due_at": "2026-12-13T12:46:12.619001+00:00",
+  "stage_seq_len": 16384,
+  "stage_step": 5010,
+  "stage_target_updates": 7152,
+  "status": "PASS_OBSERVED_16K_OPERATIONAL_CHECKS_NOT_STAGE_CAPABILITY_OR_FULL_NATIVE_QUALIFICATION",
+  "total_completed_labels_observed": 937271754752,
+  "total_fraction_observed": 0.9700051655358918,
+  "total_target_labels": 966254395392,
+  "training_only_forecast": {
+    "16k_bounded_log_step_samples": 87,
+    "16k_min_per_step_tps_p10": 40517,
+    "16k_remaining_days": 0.3564477279313027,
+    "64k_remaining_days": 1.2893237170268725,
+    "64k_tps_per_card_unstarted_prediction": 24933.76953125,
+    "duty_cycle": 0.9,
+    "final_capability_time_budget_known": false,
+    "finish_utc": "2026-12-15T04:18:53.200899+00:00",
+    "remaining_days": 1.6457714449581753,
+    "scope": "Root forecast from bounded current16Klog throughput plus prior64K qualification; future64K actual speed and capability duration unproven.",
+    "whole_chain_finish_utc": null
+  },
+  "validation": {
+    "PPL_scope": "exp(equal-domain-macro CE), geometric equal-domain PPL, not corpus-weighted or downstream capability",
+    "all9_improve_4736_to4992": true,
+    "completed_observed_groups": 40,
+    "confidence_intervals_available": false,
+    "domain_CE_endpoint_change": {
+      "academic": -0.000385284423828125,
+      "books": -0.0010066032409667969,
+      "chinese": -0.0002472400665283203,
+      "code": -0.000575721263885498,
+      "encyclopedia": -0.00033736228942871094,
+      "math": -0.00034630298614501953,
+      "multilingual": -0.0013813972473144531,
+      "qa": -0.000453948974609375,
+      "web": -0.0009286403656005859
+    },
+    "receipt_identity_scope": "Producer binds run_identity FILE SHA; attempt binds logical identity. Root rechecked current file and logical identities separately. Event prefix provenance relies on existing frozen watcher; root did not rehash event payloads.",
+    "root_verified_receipt_steps": [
+      4736,
+      4864,
+      4992
+    ],
+    "rows": [
+      {
+        "domains_CE": {
+          "academic": 2.090773820877075,
+          "books": 2.36691951751709,
+          "chinese": 2.704498291015625,
+          "code": 0.8787903785705566,
+          "encyclopedia": 2.1752305030822754,
+          "math": 1.251247763633728,
+          "multilingual": 2.1962058544158936,
+          "qa": 2.16079044342041,
+          "web": 2.564523220062256
+        },
+        "equal_domain_macro_CE": 2.04321997695499,
+        "geometric_equal_domain_PPL": 7.715412695181734,
+        "receipt_sha256": "797c4cc3d2b7f557804ccef2d8a0996861f06ee63c7222a5317ab3bb1cc6b108",
+        "step": 4736
+      },
+      {
+        "domains_CE": {
+          "academic": 2.090589761734009,
+          "books": 2.366612672805786,
+          "chinese": 2.7043895721435547,
+          "code": 0.8781593441963196,
+          "encyclopedia": 2.1749820709228516,
+          "math": 1.2510852813720703,
+          "multilingual": 2.1955857276916504,
+          "qa": 2.160280466079712,
+          "web": 2.5641162395477295
+        },
+        "equal_domain_macro_CE": 2.0428667929437427,
+        "geometric_equal_domain_PPL": 7.712688215927199,
+        "receipt_sha256": "7f956c40aa91d9624c415fb7e75948414bb56512ccf79ee1d65fbc32e9b1f797",
+        "step": 4864
+      },
+      {
+        "domains_CE": {
+          "academic": 2.090388536453247,
+          "books": 2.365912914276123,
+          "chinese": 2.7042510509490967,
+          "code": 0.8782146573066711,
+          "encyclopedia": 2.1748931407928467,
+          "math": 1.250901460647583,
+          "multilingual": 2.194824457168579,
+          "qa": 2.160336494445801,
+          "web": 2.5635945796966553
+        },
+        "equal_domain_macro_CE": 2.042590810192956,
+        "geometric_equal_domain_PPL": 7.710559940714539,
+        "receipt_sha256": "b708d65d2bf6d3bc3aed879d15ebade45222fb6c038c61bcfb3b3b7c00f1f6d3",
+        "step": 4992
+      }
+    ],
+    "samples_per_domain": 64,
+    "tokens_per_domain": 1048576
+  }
+}

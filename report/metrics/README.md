@@ -1,4 +1,4 @@
-最新PT阶段复核：[2026-12-13 00:46 UTC](pretrain_halfday_status_20261213T0046.json)，4K完成、16K第1710步，总labels95.5681%；16K九域宏CE2.053354290。4K[历史曲线CSV](pretrain_validation.csv)至216000步，不将16K行混入其step轴。
+最新PT阶段复核：[2026-12-13 12:46 UTC](pretrain_halfday_status_20261213T1246.json)，4K完成、16K观察器5010步/日志5020步，总labels97.0005%；16K等权宏CE2.042590810，几何平均PPL7.710560。4K[历史曲线CSV](pretrain_validation.csv)保留其step轴，不混入16K。
 
 当前后训练：[V74 Main984/56](posttrain_cpu_qualification_20261213_v74.json)及[来源闭包/独立诊断](posttrain_data_lineage_20261213_v74.json)，393计划/396运行时pins、339公开源码pins。八阶段实现绑定已过合成资格；真实重建、质量release、可信函数grader、1.52B/GPU与能力仍OPEN。[V73](posttrain_cpu_qualification_20261213_v73.json)保留原历史字段，计划/运行时计数差异在V74明确更正。
 

@@ -4,7 +4,7 @@
 
 数据见[V54](POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万候选的机械审核及旧API19条mask保留历史范围。新76条源绑定包已渲染，14条完整消息已由审阅者/root复核，用于误报和多轴规则校准；选样非总体代表、root非gold。使用条件、teacher、去污染、正式混合及全部六类release仍OPEN，正式SFT/RL未开始。
 
-最新PT阶段复核为 **2026-12-13 00:46 UTC**：4K 已完成218453步/916.258291712B labels，16K 当前1710/7152步；累计923.430551552B/966.254395392B（95.5681%）。16K宏CE1408→1536→1664为2.054538753→2.054113434→2.053354290，九域均较1408步改善；每域64样本/1048576目标tokens，无逐文档CI。第1710步loss1.70444；第1700步grad0.1834、每卡TPS40540、MFU43.73%、allocated峰值68.96GiB；八卡100%、58–71°C、ECC0、无观察器告警。342个LR观测匹配，root复算最新余弦值和第1664步六native计数/164Adam控制数量；八rank初始化weight-only/reset一致。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余2.196天、UTC12月15日05:34左右；最终能力评测另计，整链路完成时间UNKNOWN。见[本次报告](PRETRAIN_HALF_DAY_REVIEW_20261213T0046.md)/[指标](metrics/pretrain_halfday_status_20261213T0046.json)。冻结ETA观察器顶层仍取4K，当前值需按stages.seq_len选择。下文192k表保留历史范围。
+最新PT阶段复核为 **2026-12-13 12:46 UTC**：4K 已完成218453步/916.258291712B labels，16K 观察器5010/7152步、同次日志5020步；累计937.271754752B/966.254395392B（97.0005%）。验证4736→4864→4992等权宏CE为2.043219977→2.042866793→2.042590810，九域区间末值均改善，code/QA在最后一小段轻微回升；每域64样本/1048576目标tokens，无CI。日志5020步loss1.81513、grad0.1720、TPS40606/卡、MFU43.80%、allocated峰值68.96GiB；八卡100%、55–68°C、ECC0，无观察器告警。1004个LR观测匹配，root复核最新余弦公式与4992步六计数/164Adam控制数量。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余约1.646天，约UTC12月15日04:19；64K实际速度及最终能力评测时长未知。 见[本次报告](PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)/[指标](metrics/pretrain_halfday_status_20261213T1246.json)。冻结ETA顶层4K字段不用于当前16K；下文192k表保留历史范围。
 
 ## 数据与架构
 
