@@ -1,6 +1,6 @@
 # 异常案例索引
 
-44 条历史记录与 284 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
+44 条历史记录与 293 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
 
 移出当前目录的报告和原始日志通过[历史索引](HISTORY_INDEX.md)追溯已发布 Git 原件；失败没有改成通过，历史适用版本保留。完整旧版 Markdown 见[018d19d](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/docs/engineering/INCIDENTS.md)。
 
@@ -292,9 +292,19 @@
 | <a id="p279"></a>P279 | real_global_audit_capacity | 全池审计超时后缺失败receipt并遗留临时SQLite | REAL_ATTEMPT_INCOMPLETE_FRESH_PHASED_AUDIT_REQUIRED |
 | <a id="p280"></a>P280 | native_checkpoint_eval_interop | 完整训练DCP的模型键空间不能凭接口名称猜测 | CPU_TINY_ROUNDTRIPS_PASS_GPU_PRODUCER_OPEN |
 | <a id="p281"></a>P281 | checkpoint_metadata_binding | 声明metadata指纹不等于加载时执行了核验 | INDEPENDENT_REAL_BASELINE_FAIL_FIXED_5PASS |
-| <a id="p282"></a>P282 | dataset_identity_roles | 基础token数据集与长窗口dataset被候选混用 | ACTUAL_CONTROL_BINDING_BLOCKER_REPAIR_PENDING |
-| <a id="p283"></a>P283 | runtime_source_identity | 同版本Titan的CPU与PT副本仍有训练循环差异 | PRODUCTION_SOURCE_REQUALIFICATION_PENDING |
-| <a id="p284"></a>P284 | identity_dag_and_gate_binding | runtime identity与引用它的gate不能互相包含hash | SOURCE_CYCLE_FOUND_BEFORE_DEPLOYMENT |
+| <a id="p282"></a>P282 | dataset_identity_roles | 基础token数据集与长窗口dataset被候选混用 | SOURCE_DUAL_ID_REPAIRED_SYNTHETIC85_PASS_ACTUAL_OPEN |
+| <a id="p283"></a>P283 | runtime_source_identity | 同版本Titan的CPU与PT副本仍有训练循环差异 | ACTUAL_PRODUCTION_SOURCE_TINY_GLOO85_PASS_GPU_OPEN |
+| <a id="p284"></a>P284 | identity_dag_and_gate_binding | runtime identity与引用它的gate不能互相包含hash | ISOLATED_PRODUCER_EVAL11_8_PASS_REAL_AUTHORITY_OPEN |
+
+| <a id="p285"></a>P285 | queue_process_priority | 嵌套nice包装器让预设优先级不可恢复 | PREEXEC_FAILURE_RECORDED_IDEMPOTENT_QUEUE_FIX |
+| <a id="p286"></a>P286 | selected_backend_dependency | 隔离后端遗漏同级backend.lock导致真实预检分支失败 | ISOLATED_RECOVERY85_PASS_GPU_OPEN |
+| <a id="p287"></a>P287 | phased_audit_contract | 路径映射与hash映射混比及receipt计费/pending状态不闭合 | SYNTHETIC_PHASED12_PASS_ACTUAL90_OPEN |
+| <a id="p288"></a>P288 | sft_eval_nll_control_flow | NLL路径无条件访问generation_tokens及目标mask几何遗漏 | ISOLATED_SFT11_8_PASS_FULL_REGRESSION_OPEN |
+| <a id="p289"></a>P289 | source_scope_and_freeze | 冻结输出被修改及后续复核越过精确源范围 | INVALID_SOURCE_REVIEW_STOPPED_NO_INHERITANCE |
+| <a id="p290"></a>P290 | native_preflight_import_integrity | 原生子进程先导入runner后核验hash | V14_SOURCE_FIX_PENDING_FRESH_CORE_AND_PROCESS |
+| <a id="p291"></a>P291 | metadata_receipt_role_binding | metadata复制回执复用验证循环的最后role | BYTE_PROOF_RETAINED_V14_ROLE_FIX_PENDING |
+| <a id="p292"></a>P292 | metadata_cli_exit_semantics | 正常SystemExit0被广义异常包装器记为失败 | V12_METADATA_CORE5_PASS_V14_FRESH_TESTS_PENDING |
+| <a id="p293"></a>P293 | native_mmap_resource_profile | TB级token mmap虚拟地址不能套用通用16GiB AS限制 | DEDICATED_SOURCE_PROFILE_PENDING_SYNTHETIC_PROCESS |
 
 详见[本次独立诊断与边界](../../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
 

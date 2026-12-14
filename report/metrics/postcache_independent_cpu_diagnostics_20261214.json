@@ -1,197 +1,284 @@
 {
-  "schema_version": 1,
+  "actual_full90_attempt": {
+    "actual_elapsed_seconds": 600.140814255923,
+    "actual_payload_read_bytes": "UNKNOWN_PARTIAL_WITHIN_ENFORCED_GRANT",
+    "aggregate_produced": false,
+    "cleanup_input_payload_reads": 0,
+    "declared_input_bytes": 14540436463,
+    "declared_rows": 1626453,
+    "next_step": "Freshly qualified phased persistent global index; retain cross-file duplicates and split checks.",
+    "partial_scratch_bytes_removed_by_root": 1192493056,
+    "planned_files": 90,
+    "scope_exhausted": true,
+    "status": "INCOMPLETE_NOT_DATA_RELEASE",
+    "wall_timeout_seconds": 600
+  },
   "date": "2026-12-14",
-  "scope": "Independent synthetic CPU targets are not additive to Main V78 1069/62. Separately record incomplete actual full90 audit; no GPU/production/semantic release.",
   "independent_targets": [
     {
       "name": "replay_helper_attention_loader_tiny_titan",
-      "passed": 21,
-      "status_sha256": "035df1905a957766015e20b8a2dc93ef876234757cbd3d692d7029a67e5474a3",
-      "plan_sha256": "39d124c7eb102968bc4fb7689ec1c908dba219dd7c8bdd9bfdeb9fea46030a9a",
-      "pins_stable": true,
       "no_descendants": true,
-      "rss_peak_bytes": 740872192
+      "passed": 21,
+      "pins_stable": true,
+      "plan_sha256": "39d124c7eb102968bc4fb7689ec1c908dba219dd7c8bdd9bfdeb9fea46030a9a",
+      "rss_peak_bytes": 740872192,
+      "status_sha256": "035df1905a957766015e20b8a2dc93ef876234757cbd3d692d7029a67e5474a3"
     },
     {
       "name": "sft_global_target_gloo_and_zero_guard",
+      "no_descendants": true,
       "passed": 2,
-      "status_sha256": "1d06ec1ef0caccd3a4ad6c61532e7129090c3f47abdaf3dd4491ec8210c154c0",
+      "pins_stable": true,
       "plan_sha256": "ceabaa0be2411f15dbeef941f9e07c7f2c414cbe7472aa9c12a2152e4a0f1706",
-      "pins_stable": true,
-      "no_descendants": true,
-      "rss_peak_bytes": 2110566400
+      "rss_peak_bytes": 2110566400,
+      "status_sha256": "1d06ec1ef0caccd3a4ad6c61532e7129090c3f47abdaf3dd4491ec8210c154c0"
     },
     {
+      "historical_scope": "Superseded by later37 synthetic tests;443-plan closure limitation remains a historical finding.",
       "name": "recovery_config_factory_sft_compat",
-      "passed": 11,
-      "status_sha256": "e85d955545a0b10701055da7b84c71ef47f60ad0e09e4f50e12f422b735c9485",
-      "plan_sha256": "dd52fcfdcce2c447c7eac987af088de2257dc6fb4bcb63eb2a2d46071796b61f",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 11,
+      "pins_stable": true,
+      "plan_sha256": "dd52fcfdcce2c447c7eac987af088de2257dc6fb4bcb63eb2a2d46071796b61f",
       "rss_peak_bytes": 948760576,
-      "historical_scope": "Superseded by later37 synthetic tests;443-plan closure limitation remains a historical finding."
+      "status_sha256": "e85d955545a0b10701055da7b84c71ef47f60ad0e09e4f50e12f422b735c9485"
     },
     {
+      "historical_scope": "Earlier controller fixture; not the actual full90 controller or corpus qualification.",
       "name": "selected_controller_synthetic",
-      "passed": 12,
-      "status_sha256": "859b7c8523dc6af2821b36eb5c1cc5eb8c2311943bc6ff91ce8f68fb179a184a",
-      "plan_sha256": "aa3609be41d9c67502286bbba4c29c4e0e66a50c3810b630b4ff9ec8909ef3ed",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 12,
+      "pins_stable": true,
+      "plan_sha256": "aa3609be41d9c67502286bbba4c29c4e0e66a50c3810b630b4ff9ec8909ef3ed",
       "rss_peak_bytes": 86687744,
-      "historical_scope": "Earlier controller fixture; not the actual full90 controller or corpus qualification."
+      "status_sha256": "859b7c8523dc6af2821b36eb5c1cc5eb8c2311943bc6ff91ce8f68fb179a184a"
     },
     {
       "name": "compact_key_whole_report_differential",
-      "passed": 1,
-      "status_sha256": "91236214470749a83a87c1156c527fa7add0d70982bc7fbcfe8f1f7caade181c",
-      "plan_sha256": "406b0012094614a86e6a3a1781b7eca067fe96f2e5d2fb38580844a3efb602ef",
-      "pins_stable": true,
       "no_descendants": true,
-      "rss_peak_bytes": 57589760
+      "passed": 1,
+      "pins_stable": true,
+      "plan_sha256": "406b0012094614a86e6a3a1781b7eca067fe96f2e5d2fb38580844a3efb602ef",
+      "rss_peak_bytes": 57589760,
+      "status_sha256": "91236214470749a83a87c1156c527fa7add0d70982bc7fbcfe8f1f7caade181c"
     },
     {
+      "historical_scope": "Historical37, superseded by independent85 on a new pinned candidate. Actual physical/window binding fixed in synthetic85; actual-asset preflight and GPU remain open.",
+      "limits": "Synthetic37 includes priorfactory/policy cases; actual different physical/window IDs still block the real-entry recipe, and production Titan vendor needs fresh qualification.",
       "name": "recovery_native_helpers_factory_resume_v3_1",
-      "passed": 37,
-      "status_sha256": "7cba4b3aedb4d0d39fedb681b2267b4e2cedae82f29804801c2161dbe3c4742a",
-      "plan_sha256": "91ea03307edd483098ca36a55b4dca90abd21e0fa68b9ee66fb1a396326b534e",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 37,
+      "pins_stable": true,
+      "plan_sha256": "91ea03307edd483098ca36a55b4dca90abd21e0fa68b9ee66fb1a396326b534e",
       "rss_peak_bytes": 929460224,
       "runtime_pin_count": 471,
-      "limits": "Synthetic37 includes priorfactory/policy cases; actual different physical/window IDs still block the real-entry recipe, and production Titan vendor needs fresh qualification."
+      "status_sha256": "7cba4b3aedb4d0d39fedb681b2267b4e2cedae82f29804801c2161dbe3c4742a"
     },
     {
+      "limits": "Selected12 tests; real full90 timeout later exposed missing disk-scratch/failure-receipt coverage.",
       "name": "manifest_only_controller",
-      "passed": 12,
-      "status_sha256": "4d98a015a4f30eec70452a8b5eb8654f6bfe428b5cceb29ff0b3877cf2d0d172",
-      "plan_sha256": "5f935de1d35afa9a21aa87865a0822b1b1f95608abdd37433d74fd42b28cfca7",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 12,
+      "pins_stable": true,
+      "plan_sha256": "5f935de1d35afa9a21aa87865a0822b1b1f95608abdd37433d74fd42b28cfca7",
       "rss_peak_bytes": 85135360,
       "runtime_pin_count": 15,
-      "limits": "Selected12 tests; real full90 timeout later exposed missing disk-scratch/failure-receipt coverage."
+      "status_sha256": "4d98a015a4f30eec70452a8b5eb8654f6bfe428b5cceb29ff0b3877cf2d0d172"
     },
     {
+      "limits": "18 planning/bootstrap/API wiring tests; native preflight API is stubbed in these tests; no GPU launch qualification.",
       "name": "recovery_runner_planning_v5",
-      "passed": 18,
-      "status_sha256": "ef47027f2cba3468529013e2480fde47ea34cfd58624bb5fe034bc3a7f586dac",
-      "plan_sha256": "c2db2fcc1fe1a4542868b4f0c0786594b5546909ca032ca89d639a609ea894bf",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 18,
+      "pins_stable": true,
+      "plan_sha256": "c2db2fcc1fe1a4542868b4f0c0786594b5546909ca032ca89d639a609ea894bf",
       "rss_peak_bytes": 43298816,
       "runtime_pin_count": 11,
-      "limits": "18 planning/bootstrap/API wiring tests; native preflight API is stubbed in these tests; no GPU launch qualification."
+      "status_sha256": "ef47027f2cba3468529013e2480fde47ea34cfd58624bb5fe034bc3a7f586dac"
     },
     {
+      "limits": "25 selected parser/provider/merge/reference cases; producer/curation/audit/pack production DAG and external issuer remain open.",
       "name": "indexed_fd_global_prequality_references_v4",
-      "passed": 25,
-      "status_sha256": "6bbfafa72ea45cb28345ed2f903f3ea0cf5e8cadd2bdea706ecb000c29e3c98c",
-      "plan_sha256": "bc7f719cd7289371769f53768c0ad61fb59db8dfbb9637e2529d0479522fb2a2",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 25,
+      "pins_stable": true,
+      "plan_sha256": "bc7f719cd7289371769f53768c0ad61fb59db8dfbb9637e2529d0479522fb2a2",
       "rss_peak_bytes": 64618496,
       "runtime_pin_count": 49,
-      "limits": "25 selected parser/provider/merge/reference cases; producer/curation/audit/pack production DAG and external issuer remain open."
+      "status_sha256": "6bbfafa72ea45cb28345ed2f903f3ea0cf5e8cadd2bdea706ecb000c29e3c98c"
     },
     {
+      "limits": "6 synthetic WordLevel/EOS0 prompt-prefix and typed-routing tests, no model capability measurement.",
       "name": "prompt_training_prefix_protocol_v3_1",
-      "passed": 6,
-      "status_sha256": "ca5ac49ef85a01005806583d11142252c152a8b075a07c04f659f8c2e10eb613",
-      "plan_sha256": "58dad7437e978156aa21d25ea46c87742610cb47edff9fbc1ba94d6352ec7f7b",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 6,
+      "pins_stable": true,
+      "plan_sha256": "58dad7437e978156aa21d25ea46c87742610cb47edff9fbc1ba94d6352ec7f7b",
       "rss_peak_bytes": 22044672,
       "runtime_pin_count": 13,
-      "limits": "6 synthetic WordLevel/EOS0 prompt-prefix and typed-routing tests, no model capability measurement."
+      "status_sha256": "ca5ac49ef85a01005806583d11142252c152a8b075a07c04f659f8c2e10eb613"
     },
     {
+      "limits": "2 tests: real RL manager with tinyLinear model and trainer state-method shell; no RL train_step/full-size/FSDP/GPU/CLI proof.",
       "name": "rl_native_dcp_bare_model_roundtrip_v2_2",
-      "passed": 2,
-      "status_sha256": "245515dfbbe12b095775d21f535f9c4bd25c1fe2b3332ca1254142190a22ad53",
-      "plan_sha256": "d110fa32f859d632527f8fb5fb56f90f5ea74cd37934d2ee1d0bef10af132963",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 2,
+      "pins_stable": true,
+      "plan_sha256": "d110fa32f859d632527f8fb5fb56f90f5ea74cd37934d2ee1d0bef10af132963",
       "rss_peak_bytes": 885374976,
       "runtime_pin_count": 427,
-      "limits": "2 tests: real RL manager with tinyLinear model and trainer state-method shell; no RL train_step/full-size/FSDP/GPU/CLI proof."
+      "status_sha256": "245515dfbbe12b095775d21f535f9c4bd25c1fe2b3332ca1254142190a22ad53"
     },
     {
+      "historical_scope": "Historical5, superseded by isolated R-relative SFT11/8 including actual tiny SFTCheckpointManager and no-op baseTrainer. No Main integration or GPU qualification inherited.",
+      "limits": "5 tests: actual tiny SFT model bare-state roundtrip via native mapping/durable DCP writer and metadata guard. No SFTCheckpointManager or real producer/gate compatibility qualification.",
       "name": "sft_tiny_native_dcp_metadata_guard_v2_1",
-      "passed": 5,
-      "status_sha256": "2840e65da03de5ebad5104cf9f02b86a89056b92aa108f717b26036bb03ed8c8",
-      "plan_sha256": "b9e9cb8aafe83463feeabb88c09d025be88b508a27c2609def069d5e0b311988",
-      "pins_stable": true,
       "no_descendants": true,
+      "passed": 5,
+      "pins_stable": true,
+      "plan_sha256": "b9e9cb8aafe83463feeabb88c09d025be88b508a27c2609def069d5e0b311988",
       "rss_peak_bytes": 894545920,
       "runtime_pin_count": 466,
-      "limits": "5 tests: actual tiny SFT model bare-state roundtrip via native mapping/durable DCP writer and metadata guard. No SFTCheckpointManager or real producer/gate compatibility qualification."
+      "status_sha256": "2840e65da03de5ebad5104cf9f02b86a89056b92aa108f717b26036bb03ed8c8"
+    },
+    {
+      "included_subtests": 0,
+      "limits": "85 synthetic CPU tests include actual two-rank Gloo tinyLinear native full-DCP save-stop86/full-state restore, active AdamW/scheduler perturbation, rank RNG, cursor fixture. No actual parent/assets/GPU/1.52B proof.",
+      "name": "recovery_integrated_production_vendor_v10_2",
+      "no_descendants": true,
+      "passed": 85,
+      "pins_stable": true,
+      "plan_sha256": "06a32f1bc40bc0ad8e772a19a66a2db09b1b2d0beb37e775ca7256adfc448cfb",
+      "planned_pin_count": 473,
+      "rss_peak_bytes": 2695430144,
+      "runtime_pin_count": 476,
+      "status_sha256": "3087b81f5a10366744e8fdd43da636516de65dce6f274462b04e72bb16f9d02f"
+    },
+    {
+      "included_subtests": 8,
+      "limits": "11/8 includes actual tiny SFTCheckpointManager and bare-model native DCP load. Base Trainer.train is no-op; two actual evaluate-control-flow tests stub GPU/accounting/inference. Full A/B isolated regression queued; no R promotion, real SFT gate authority or GPU proof.",
+      "name": "sft_eval_r_relative_worktree_v8",
+      "no_descendants": true,
+      "passed": 11,
+      "pins_stable": true,
+      "plan_sha256": "319e0fa384a626e7ce2c3496f3bae81ef74bf711a320d32ad4618fb5b4dd947e",
+      "planned_pin_count": 396,
+      "rss_peak_bytes": 901378048,
+      "runtime_pin_count": 401,
+      "status_sha256": "6917e9b222842be1627fbfd114fd47a5b095088a0b94a7c4d626e1b7b2ba3071"
+    },
+    {
+      "included_subtests": 0,
+      "limits": "12 tests: six old-vs-phased whole-report comparisons on one global SQLite, four failure states, two real tiny controller normal/finalize/SIGTERM cases. No actual90 or large-row throughput proof.",
+      "name": "phased_global_audit_controller_worker_v8_4",
+      "no_descendants": true,
+      "passed": 12,
+      "pins_stable": true,
+      "plan_sha256": "b7e0c0f827c071a8e59ea70f86c8e0e98d5e9b6c45552425030dbf1ec5ffa744",
+      "planned_pin_count": 35,
+      "rss_peak_bytes": 104423424,
+      "runtime_pin_count": 36,
+      "status_sha256": "29c105a5dba5275f1945829a8b1a9ab251a0c41a1297e37a85f483a90c11e133"
+    },
+    {
+      "included_subtests": 0,
+      "limits": "5 synthetic helper tests. V12 metadata byte-copy scope executed separately, but receipt-role loop leakage and native runner verify-after-exec later found. New V14 source fixes and9 fresh core tests pending; no AS-infinity/native-API qualification inherited.",
+      "name": "native_metadata_helper_core_v12",
+      "no_descendants": true,
+      "passed": 5,
+      "pins_stable": true,
+      "plan_sha256": "b388bf396f44bb1b3a1f8ad5aee2584919857f818795c485002e7a8dc730099a",
+      "planned_pin_count": 9,
+      "rss_peak_bytes": 50642944,
+      "runtime_pin_count": 11,
+      "status_sha256": "3160e2825a9f11037f60e957a8b8656d84f05ae0f1f80ea67bcb0cf66e34999e"
     }
   ],
-  "minimal_scale": {
-    "status_sha256": "cc92dbf382ac58a5688392c2cdb8726238b873086b16f75c52db89150d310578",
-    "rows": 100000,
-    "intentionally_schema_invalid": 100000,
-    "sources": 128,
-    "fixture_bytes": 10800000,
-    "wall_seconds": 11.268222821876407,
-    "rss_peak_bytes": 78508032,
-    "sampled_scratch_peak_bytes_lower_bound_only": 119910400,
-    "scratch_removed": true
-  },
-  "valid_schema_capacity_negative": {
-    "rows": 100000,
-    "expected_cohorts": 768,
-    "status": "FAIL_CLOSED_REPORT512KiB_CAP",
-    "report_cap_bytes": 524288,
-    "sampled_scratch_peak_bytes_lower_bound_only": 99110912,
-    "rss_peak_bytes": 61976576
-  },
   "known_failed_baselines": [
     "Missing DataloaderExhaustedError: real2PASS/1FAIL",
     "V4 factory fixture:9PASS/2FAIL; keep_last_n must be>=2 and native FP64 product differs oneULP",
     "Differential fixture omitted manifest/schema read allowance, then used unequal-length labels",
     "Valid100k768-cohort report exceeded existing512KiB output cap",
-    "SFT candidate loader ignored binding metadata SHA: actual focused regression reached DCP load with changed metadata; fixed independent5 passed."
-  ],
-  "remaining": [
-    "Fresh physical/window dataset identity separation and actual production-Titan source qualification",
-    "Actual-asset native recovery preflight, then8-rank checkpoint-commit probe and same-config full-state resume within256-step horizon",
-    "Phased real90-file global audit, complete downstream data DAG and six releases",
-    "Acyclic real SFT producer/accounting gate binding and RL generation identity/CLI integration",
-    "Original short_core/RepoQA capability re-evaluation;64K remains unstarted"
+    "SFT candidate loader ignored binding metadata SHA: actual focused regression reached DCP load with changed metadata; fixed independent5 passed.",
+    "Recovery integrated V9 73PASS11FAIL, V10 81PASS4FAIL, V10.1 83PASS2FAIL retained; finalV10.2 85PASS after evidence-role/backend-lock and fixture corrections.",
+    "Data phased integration10PASS2FAIL exposed path-map/hash-map and worker charge_next/pending-state mismatches; finalV8.4 12PASS.",
+    "SFT evaluate NLL receipt accessed generation_tokens unconditionally; native CLI regression repaired, current isolated11/8PASS.",
+    "Nested nice15 wrappers produced nice30; attempt to reset15 failed EACCES before tests. Queue now sets priority idempotently."
   ],
   "limitations": [
     "Recovery11 tests actually passed, but443 plan omitted active midtrain runtime pins; add exact runtime import closure before new qualification/GPU. Pin stability only covers listed files.",
     "Synthetic37 does not cover real physical/window dataset identity semantics; actual metadata exposed that mismatch before GPU launch.",
     "CPU posttrain Titan trainer differs from actual PT trainer only at the zero-local-target metric guard; shared version string does not establish identical runtime source.",
-    "SFT5 proves tiny weight mapping/guard and manual accounting fixture only; including a gate own SHA in an identity embedded by that gate creates a cycle and is being repaired separately."
+    "SFT5 proves tiny weight mapping/guard and manual accounting fixture only; including a gate own SHA in an identity embedded by that gate creates a cycle and is being repaired separately.",
+    "New85/11/12/5 versions do not replace Main qualification. Planned and observed runtime pin counts differ and are reported separately.",
+    "Metadata receipt labeling defect affects first3 role/cache tags, not the byte-hash correspondence validated against the original exact input roster. New helper tests pending.",
+    "V13 source-only review exceeded exact-path/byte scope with partially unknown reads; stopped, retained as invalid, no test/assets/runtime qualification."
   ],
-  "valid_schema_capacity_positive": {
+  "metadata_only_observation": {
+    "actual_bytes_read": 1227933,
+    "actual_input_hashes_and_paths_published": false,
+    "byte_proof_retained_original_receipt_unchanged": true,
+    "extra_asset_reads_for_addendum": 0,
+    "files": 12,
+    "input_roles_validated_before_reads": true,
+    "metadata_helper_synthetic_process_added_tests": 0,
+    "native_preflight_calls": 0,
+    "new_sha_observations_without_prior_provenance_sha": 9,
+    "no_owned_descendants": true,
+    "prebound_sha_matches": 3,
+    "receipt_role_label_errors": 3,
+    "role_fix_status": "V14_SOURCE_FIX_PENDING_FRESH9_CORE_AND_SYNTHETIC_NATIVE_BRANCH",
+    "scope_exhausted": true,
+    "source_pins_stable": true,
+    "tokenizer_index_token_scalar_weight_reads": 0
+  },
+  "minimal_scale": {
+    "fixture_bytes": 10800000,
+    "intentionally_schema_invalid": 100000,
     "rows": 100000,
+    "rss_peak_bytes": 78508032,
+    "sampled_scratch_peak_bytes_lower_bound_only": 119910400,
+    "scratch_removed": true,
     "sources": 128,
+    "status_sha256": "cc92dbf382ac58a5688392c2cdb8726238b873086b16f75c52db89150d310578",
+    "wall_seconds": 11.268222821876407
+  },
+  "pending_not_results": {
+    "gates": "Original17GiB raw/32GiB effective, nice15, CUDAhidden, BLAS1 and resource-specific limits unchanged. Fresh Root scope required for actual90/native payload; no extra cache advice executed.",
+    "isolated_sft_full_regression_expected_A": 626,
+    "isolated_sft_full_regression_expected_B": 454,
+    "sparse_extent_sigterm_added_tests": 0,
+    "synthetic_native_profile_added_tests": 0,
+    "v14_core_expected": 9
+  },
+  "remaining": [
+    "Actual-asset native recovery preflight after new V14 core and AS-infinity branch qualification, then fresh8-rank admission/checkpoint probe/full-state resume within256-update horizon",
+    "Real90-file phased GLOBAL audit, report-cap/extent/initialization boundaries, complete production DAG and six releases",
+    "Fresh full A/B isolated SFT eval integration regression, then independent promotion/Main qualification; acyclic real gate authority remains open",
+    "Actual RL generation/accounting/CLI/online throughput and full-size GPU SFT/RL qualification",
+    "Original short_core/RepoQA re-evaluation;64K remains unstarted; no valid new completion ETA"
+  ],
+  "schema_version": 1,
+  "scope": "Independent version-specific synthetic CPU results, never additive to Main V78 1069/62 or to superseded versions. Main runtime baseline64ea2fb6 unchanged. Separately record actual metadata-only observation and incomplete full90; no real-asset native API, GPU/production/semantic release.",
+  "valid_schema_capacity_negative": {
+    "expected_cohorts": 768,
+    "report_cap_bytes": 524288,
+    "rows": 100000,
+    "rss_peak_bytes": 61976576,
+    "sampled_scratch_peak_bytes_lower_bound_only": 99110912,
+    "status": "FAIL_CLOSED_REPORT512KiB_CAP"
+  },
+  "valid_schema_capacity_positive": {
     "cohorts": 128,
-    "schema_invalid": 0,
     "fixture_bytes": 149179628,
-    "wall_seconds": 21.354046497493982,
+    "report_sha256": "e4405925fba260e658021f9c5d51531a28f1cff788c977fee08b6259826d522a",
+    "rows": 100000,
     "rss_peak_bytes": 58384384,
     "sampled_scratch_peak_bytes_lower_bound_only": 98955264,
+    "schema_invalid": 0,
     "scratch_removed": true,
-    "report_sha256": "e4405925fba260e658021f9c5d51531a28f1cff788c977fee08b6259826d522a",
-    "semantic_data_release": false
-  },
-  "actual_full90_attempt": {
-    "status": "INCOMPLETE_NOT_DATA_RELEASE",
-    "planned_files": 90,
-    "declared_rows": 1626453,
-    "declared_input_bytes": 14540436463,
-    "wall_timeout_seconds": 600,
-    "actual_elapsed_seconds": 600.140814255923,
-    "actual_payload_read_bytes": "UNKNOWN_PARTIAL_WITHIN_ENFORCED_GRANT",
-    "aggregate_produced": false,
-    "scope_exhausted": true,
-    "partial_scratch_bytes_removed_by_root": 1192493056,
-    "cleanup_input_payload_reads": 0,
-    "next_step": "Freshly qualified phased persistent global index; retain cross-file duplicates and split checks."
+    "semantic_data_release": false,
+    "sources": 128,
+    "wall_seconds": 21.354046497493982
   }
 }

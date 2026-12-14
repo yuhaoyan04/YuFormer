@@ -1,42 +1,31 @@
-# 后训练接力状态
+# 后训练就绪状态
 
-当前目标：预训练收尾期间完成数据与框架验收；拿到最终基模后，先保留基线评测，再进行SFT与RL对照。能力改善必须由相同评测协议实测，不能由loss下降、结构测试或代码测试数量推断。
+**2026-12-14 独立诊断快照。** Main V78保持独立基线；PT原能力门禁仍STOP。Recovery、SFT、data worker与metadata-helper结果是独立候选证据，不合并到Main。
 
-## 已完成与正在等待
+## 当前状态
 
-| 环节 | 事实 | 下一步 |
-|---|---|---|
-| 当前完整框架资格 | [V78](../report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)完整CPU1069项/62子测试 | 真实数据/生产GPU/能力仍需验收 |
-| 工作区V78回归 | SFT/工具615项、46子测试通过；RL454项、16子测试通过，完整1069/62 | A/B共同源码身份完全一致；首次启动限制失败保留证据 |
-| 数值诊断 | tiny模型24条件完成，FP32选中LP216项满足现有容差；BF16误差已量化 | 完整模型/真实GPU同策略LP与采样分布验收 |
-| 停机恢复 | 真实tiny schema4 pool独立2项通过 | 正式模型/online吞吐/长期恢复仍待验；owner重启与worker替换不能混作同一重试协议 |
-| 数据交接 | 独立索引FD/provider/global/prequality链25项通过；仍是隔离合成范围 | 生产issuer、输出封存及剩余stage实际接线；不能继承旧数据资格 |
-| 问题预留 | 质量筛选前teacher-free引用候选及空流输出修复已在25项中通过 | Main接线与实际DAG仍待验；同问题heldout/RL标志全局归并 |
-| curation | 持有式输入adapter和格式接口候选已准备 | 实际worker尚需显式接入；代码奖励输入需新版typed导出 |
-| 全池审计工具 | [流式审计V5.1](../experiments/e8_posttrain_stream_audit/README.md)独立20项合成测试通过 | 完整格式10万条/128分组已完成；768分组保留报告上限失败。真实90文件审计600秒超时，无聚合报告；须有界分阶段继续全局索引 |
+- **Main：** 运行时基线 `64ea2fb6`；V78运行时1069项、62子测试，保持不变。
+- **PT：** 4K完成916,258,291,712 labels；16K完成29,997,662,208 labels、7,152步；已完成链累计946,255,953,920。RULER 13×32、Long-BPB 3×8通过；short-domain逐域零回退门禁失败。RepoQA official pass@.8两侧均0，192条输出到768-token上限且无EOS。64K计划19,998,441,472 labels，未启动。
+- **Recovery integrated：** 隔离CPU 85项通过，含Gloo双ranktiny AdamW/scheduler、状态扰动、完整checkpoint保存和受控exit86恢复/RNG恢复；473计划/476运行时pins稳定，tree峰值2.695430144GB。未证明完整模型或GPU资格。
+- **SFT评估：** R-relative隔离worktree 11项通过、8个子用例、396计划/401运行时pins；含真实tiny SFT manager DCP/native bare-model load。两个CLI流程GPU/accounting/inference为stub，producer夹具对基础Trainer.train使用no-op。尚无Main集成回归或R运行时推广。
+- **Data worker：** 新合成phased controller/worker流程12项通过；真实90文件全池尚未重新验收，不能声称真实data release PASS。
+- **Native metadata：** CORE 5项通过；合成metadata-profile流程成功且新增测试为0。之后metadata-only bootstrap成功核对12个文件、1,227,933 bytes，3个已绑定hash匹配、9个新观察hash。无tokenizer/index/token/scalar/weight内容读取、native API或GPU/64K/SFT/RL启动。一次性grant已耗尽。
+- **NLL几何：** 已计入上述SFT 11项/8子用例，不再另计。partial claim与committed claim保持不同含义。
 
-表中独立实验不能与Main测试总数相加；工作区预期值不作为通过结果。
+## 工程问题记录
 
-## 数据验收
+V11 source-freeze草稿5个文件修改在读取任何实际asset/scope payload前发现；source code已读。事件保留，后续capture不继承旧资格。公开流程教训是使用规范绝对输出路径，并在follow-up前完成基线capture。另有source review发现包装器曾错误捕获`SystemExit(0)`为`BaseException`；候选修复和metadata授权边界增强仍需资格化。
 
-下载完成后逐层验收：来源与不可变revision/使用范围 → 原始格式adapter → 唯一身份与canonical split隔离 → tokenizer/chat渲染与assistant-only mask → 长度/分桶与混合 → 完整pack记账 → 六类release。
+此前dataworker合成测试发现的path/hash映射和receipt charge/pending问题在新12项合成流程内通过；真实90文件范围仍开放。metadata helper通过及metadata-only bootstrap不能代替实际内容/API检查。
 
-机械审计应报告各来源/任务/语言/split/use的样本与token分布、空答案/超长/重复率、SFT/RL交叉、review/drop原因及verifier覆盖。上游reported token_count需与重新编码的计数明确区分。工具调用还需核验函数schema、参数、回复关联及上下文是否充分；STEM奖励需要真实独立答案或测试，拒绝把格式正确当答案正确。
+## 未运行的PT对照预算
 
-六项release是review、quarantine、teacher、history_supervision、split_contamination、use_rights。每项须绑定当前选中population、方法和来源证据；生成一份PASS JSON不代表语义质量。先由Root给出明确输入名单、哈希、每层字节与输出预算，再读实际数据；候选/抽检不能冒充全池验收。
+两个256-update arm，每arm每update 4,194,304 labels；新增总量2,147,483,648。原计划含剩余64K为966,254,395,392 labels；合计规划968,401,879,040。保持RoPE base 5,000,000、head_dim 64、20旋转维度；对同一输入/source order比较legacy full-S与独立4K attention。新LR peak 5e-6、warmup 16、cosine、end 5e-7；旧LR peak 2e-5、end约2e-6。未启动GPU canary，也未做真实1.52B原生预检。
 
-## 基模到训练的交接顺序
+## 后续handoff
 
-1. PT→16K→64K完成，并验收最终checkpoint完整性、身份与资源交接。当前保持八卡和训练环境冻结。
-2. 保留不可变base checkpoint与tokenizer/chat模板、模型配置、数据与源码身份。固定同一评测版本、任务、prompt、seed和解码口径，取得base基线。
-3. 数据release通过后跑正式模型SFT构造、8卡loss/mask/梯度与DCP恢复canary；配置warmup和总更新数，使用有效assistant tokens报告吞吐。完成后对比base的指令、数学、代码及长短能力，报告回退。
-4. RL先验收可信verifier、同策略old/new logprob与ratio、权重更新ACK、policy staleness、rollout吞吐与断点恢复，再扩大预算。函数调用式代码grader尚未合格时保持阻塞；已验收的数学/stdio任务与未验收任务用显式配置区分。
-5. Base、SFT、RL均使用隔离评测数据和一致协议；只把正式测量写进能力结果表，不将smoke分数用于宣称收益。
+PT按原short-domain/RepoQA门禁停止；64K未开始。真实90文件全池待重新验收，且没有64K/SFT/RL执行。只在原门禁与既定handoff规则通过后继续后续阶段；所有candidate状态与Main分开记账。
 
-## 运行与证据
+补充边界：metadata输入role/count/文件名在读取前已正确校验；随后copy loop复用了末次role，导致回执前3项的role/cache标签错误。原回执保留，Root按原scope逐索引复核了字节/hash对应关系，没有重复读取asset。新的V14修复逐项role、runner先导入后验hash及保守计费校验，9项核心测试和原生AS无限地址空间合成进程仍待运行，不继承V12资格。另一次source-only复核越过精确路径/字节范围，已停止并保留UNKNOWN读取账本；未用于资格或真实asset准入。
 
-PT按半日解释性复核，轻量后台队列负责等待资源。最新[停止原因诊断](../report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)确认16K已完成但未通过进入64K的能力门禁；正式SFT/RL仍等待最终基模放行与资源交接。此前半日报告保留其历史范围。
-
-进一步发现[短来源replay与独立短上下文的语义差异](../report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。[新增独立CPU诊断](../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)中，回放21项、SFT双rank全局目标/零目标2项、恢复配置与原生helper37项、索引FD/问题引用25项、prompt6项，以及RL/SFT tiny权重桥接2/5项实际通过，各范围有重叠。真实接线暴露基础与长窗口dataset双身份混用，正在修复；同一canary全状态恢复、八卡smoke、真实SFT producer与能力对照仍待完成；不能据此宣称已证实回退根因、已恢复训练或64K已放行。
-
-[目录结构](PROJECT_LAYOUT.md)负责导航，[技术报告](../report/TECHNICAL_REPORT.md)解释已测结果，[历史索引](engineering/HISTORY_INDEX.md)定位旧报告/日志，[工程手册](engineering/PLAYBOOK.md)与[异常索引](engineering/INCIDENTS.md)保留可复用经验。
+运行队列：隔离SFT完整A/B回归（预计626/454项，非结果）、V14核心9项及合成原生进程、稀疏大文件SIGTERM过程按依赖串行排队。后两者过程新增测试计数为0。主机内存曾低于原17/32 GiB门槛，未降低门槛或追加缓存回收；真实90文件全池和实际native API仍OPEN。最新数字见[独立指标](../report/metrics/postcache_independent_cpu_diagnostics_20261214.json)。

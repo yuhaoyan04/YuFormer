@@ -5436,10 +5436,10 @@
       "reusable_rule": "为每个数据视图声明独立身份与来源关系；不能改写既有release/gate ID来通过检查，夹具必须使用不同合法ID。",
       "root_cause": "合成工厂夹具将不同来源角色设置成同一ID，未覆盖真实多层数据身份。",
       "stage": "dataset_identity_roles",
-      "status": "ACTUAL_CONTROL_BINDING_BLOCKER_REPAIR_PENDING",
+      "status": "SOURCE_DUAL_ID_REPAIRED_SYNTHETIC85_PASS_ACTUAL_OPEN",
       "symptom": "实际控制显示gate与基础release同ID，长窗口另有ID且tokenizer一致；候选要求两者ID相同会拒绝真实接线。",
       "title": "基础token数据集与长窗口dataset被候选混用",
-      "validation": "七项实际模型/tokenizer/父交接/预算控制绑定一致；身份混用在GPU启动前拦下；新修复尚待实际资格。"
+      "validation": "七项实际模型/tokenizer/父交接/预算控制绑定一致；身份混用在GPU启动前拦下；新修复尚待实际资格。 后续新候选分离window与physical身份，隔离85项通过；真实native API仍未执行。"
     },
     {
       "action": "保持PT原副本，分别记录关键源码与实际import origin；诊断恢复按实际生产副本重新验收。",
@@ -5451,10 +5451,10 @@
       "reusable_rule": "按环境和实际模块来源限定测试结论，不能把CPU副本资格直接套到另一个训练循环。",
       "root_cause": "CPU后训练测试和实际PT使用不同源码副本；库版本字符串不能代表字节相同。",
       "stage": "runtime_source_identity",
-      "status": "PRODUCTION_SOURCE_REQUALIFICATION_PENDING",
+      "status": "ACTUAL_PRODUCTION_SOURCE_TINY_GLOO85_PASS_GPU_OPEN",
       "symptom": "十个已固定关键模块中九个相同，trainer.py存在后训练zero-local-target日志分支补丁。",
       "title": "同版本Titan的CPU与PT副本仍有训练循环差异",
-      "validation": "实际源码逐文件比较已完成；新GPU恢复配方重新资格仍待完成。"
+      "validation": "实际源码逐文件比较已完成；新GPU恢复配方重新资格仍待完成。 后续隔离整合85含实际PT vendor tiny Gloo；完整1.52B/GPU仍开放。"
     },
     {
       "action": "保留既有runtime identity，将gate/resource receipt SHA独立绑定到会计sidecar并在准入/结束/消费时复核。",
@@ -5466,10 +5466,145 @@
       "reusable_rule": "构建无环的身份依赖图；实际gate格式和生成顺序必须进入测试，字段存在或hash可算不足以证明可生产。",
       "root_cause": "身份前像形成循环；简单合成gate文本没有体现真实生产schema。",
       "stage": "identity_dag_and_gate_binding",
-      "status": "SOURCE_CYCLE_FOUND_BEFORE_DEPLOYMENT",
+      "status": "ISOLATED_PRODUCER_EVAL11_8_PASS_REAL_AUTHORITY_OPEN",
       "symptom": "候选SFT会计桥接拟把gate自身SHA纳入runtime identity，但实际gate内容又包含该identity。",
       "title": "runtime identity与引用它的gate不能互相包含hash",
-      "validation": "源码分析在接入真实producer前发现；producer修复与真实格式回归尚未执行，不归入独立5项资格。"
+      "validation": "源码分析在接入真实producer前发现；producer修复与真实格式回归尚未执行，不归入独立5项资格。 后续R-relative tiny producer/eval11项与8子测试通过；真实gate/accounting authority及Main完整集成未通过。"
+    },
+    {
+      "action": "将nice操作改为绝对且幂等的至少15，并保留失败attempt与未执行事实。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P285",
+      "reusable_rule": "包装层应继承并验证资源边界；每次增加nice不是幂等操作。",
+      "root_cause": "两个包装器各累加nice15，使nice变成30；子启动尝试设回15触发EACCES，测试没有开始。",
+      "stage": "queue_process_priority",
+      "status": "PREEXEC_FAILURE_RECORDED_IDEMPOTENT_QUEUE_FIX",
+      "symptom": "两个包装器各累加nice15，使nice变成30；子启动尝试设回15触发EACCES，测试没有开始。",
+      "title": "嵌套nice包装器让预设优先级不可恢复",
+      "validation": "新队列源码已修；后续实际小范围测试执行过；新完整回归仍待资源准入。"
+    },
+    {
+      "action": "固定exact同级lock并纳入选中源码manifest，不修改生产原件。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P286",
+      "reusable_rule": "依赖闭包包括同级锁和运行时控制；仅复制Python包不保证后端可用。",
+      "root_cause": "复制shared backend时遗漏同级backend.lock.json；有效fixture到达真实验证时失败。",
+      "stage": "selected_backend_dependency",
+      "status": "ISOLATED_RECOVERY85_PASS_GPU_OPEN",
+      "symptom": "复制shared backend时遗漏同级backend.lock.json；有效fixture到达真实验证时失败。",
+      "title": "隔离后端遗漏同级backend.lock导致真实预检分支失败",
+      "validation": "先前整合81/4与83/2失败保留；最终隔离85项通过，476运行时pins稳定。"
+    },
+    {
+      "action": "比较路径映射keyset，随后仍逐文件核hash；补齐保守计费、明确COMMIT和第三种pending状态。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P287",
+      "reusable_rule": "跨进程协议要覆盖成功、中断和提交后待聚合状态，不能把intent当COMMIT。",
+      "root_cause": "source path值直接与SHA值比较而总拒绝；worker另遗漏charge_next和明确phase_committed，controller未接受全部phase提交后待finalize状态。",
+      "stage": "phased_audit_contract",
+      "status": "SYNTHETIC_PHASED12_PASS_ACTUAL90_OPEN",
+      "symptom": "source path值直接与SHA值比较而总拒绝；worker另遗漏charge_next和明确phase_committed，controller未接受全部phase提交后待finalize状态。",
+      "title": "路径映射与hash映射混比及receipt计费/pending状态不闭合",
+      "validation": "实际tiny controller/worker整合12项通过，含global去重/拆分隔离、finalizer与SIGTERM；真实90及大库throughput未通过。"
+    },
+    {
+      "action": "按measurement类型生成receipt；模型前检查全roster、词表、N-1 mask和至少一个目标。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P288",
+      "reusable_rule": "完整执行到receipt，并用真实tokenizer几何验证输入；路由可构造不等于路径可完成。",
+      "root_cause": "NLL生成的measurement没有generation_tokens；旧stub还把3个input_ids配成3个target mask，遮蔽真实NLL约束。",
+      "stage": "sft_eval_nll_control_flow",
+      "status": "ISOLATED_SFT11_8_PASS_FULL_REGRESSION_OPEN",
+      "symptom": "NLL生成的measurement没有generation_tokens；旧stub还把3个input_ids配成3个target mask，遮蔽真实NLL约束。",
+      "title": "NLL路径无条件访问generation_tokens及目标mask几何遗漏",
+      "validation": "隔离R-relative11项/8子测试通过，含真实tiny producer DCP及两条CLI控制流；GPU/accounting/inference仍部分stub。"
+    },
+    {
+      "action": "停止该源复核，保留原记录和UNKNOWN账本；Root新目录独立捕获，不采用越界任务资格。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P289",
+      "reusable_rule": "任务切换要重新核对精确目录/额度；复制和重复源读取同样计费；未知不能写成零。",
+      "root_cause": "一次followup误改5个冻结文件；后续source-only复核又读了名单外旧输出与副本，预算至少1,432,148B超过1MiB，额外读取UNKNOWN。",
+      "stage": "source_scope_and_freeze",
+      "status": "INVALID_SOURCE_REVIEW_STOPPED_NO_INHERITANCE",
+      "symptom": "一次followup误改5个冻结文件；后续source-only复核又读了名单外旧输出与副本，预算至少1,432,148B超过1MiB，额外读取UNKNOWN。",
+      "title": "冻结输出被修改及后续复核越过精确源范围",
+      "validation": "未读实际asset/scope payload、未执行测试；Root独立修复的新V14仍待资格。"
+    },
+    {
+      "action": "新V14先FD身份与hash校验，再compile/exec同一份已校验bytes；不重开loader。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P290",
+      "reusable_rule": "身份验证必须先于代码执行；避免验证与执行之间重新打开路径。",
+      "root_cause": "invoke_preflight经import loader执行runner后才核SHA，校验顺序不能保护首次执行。",
+      "stage": "native_preflight_import_integrity",
+      "status": "V14_SOURCE_FIX_PENDING_FRESH_CORE_AND_PROCESS",
+      "symptom": "invoke_preflight经import loader执行runner后才核SHA，校验顺序不能保护首次执行。",
+      "title": "原生子进程先导入runner后核验hash",
+      "validation": "新核心测试包含坏hash不得执行、验证后替换路径仍只执行已验bytes；预计9项与AS无限合成进程尚非结果。"
+    },
+    {
+      "action": "原回执不改写；按原scope索引和字节/hash对应关系出addendum，无asset重读；新V14逐项role并增加行为回归。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P291",
+      "reusable_rule": "校验循环和写回执循环必须独立绑定当前记录；测试回执身份而不只测试文件数量。",
+      "root_cause": "预读时正确验证12项role/count/filename，但copy loop没逐项更新role，前3项回执/cache标签都标成heldout。",
+      "stage": "metadata_receipt_role_binding",
+      "status": "BYTE_PROOF_RETAINED_V14_ROLE_FIX_PENDING",
+      "symptom": "预读时正确验证12项role/count/filename，但copy loop没逐项更新role，前3项回执/cache标签都标成heldout。",
+      "title": "metadata复制回执复用验证循环的最后role",
+      "validation": "12文件共1,227,933B，3预绑定SHA匹配、9新观察；字节证明保留，错误标签不当作role证明。"
+    },
+    {
+      "action": "将正常返回码与异常失败分开；用真实CLI进程exit0回归，并保留原失败。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P292",
+      "reusable_rule": "CLI的进程返回值、结构化receipt和控制器状态要一致。",
+      "root_cause": "CLI主函数正常退出码0被BaseException捕获，产生失败语义。",
+      "stage": "metadata_cli_exit_semantics",
+      "status": "V12_METADATA_CORE5_PASS_V14_FRESH_TESTS_PENDING",
+      "symptom": "CLI主函数正常退出码0被BaseException捕获，产生失败语义。",
+      "title": "正常SystemExit0被广义异常包装器记为失败",
+      "validation": "V12核心5项和受控metadata过程通过；随后V14改动需新9项，不继承旧资格。"
+    },
+    {
+      "action": "新profile要求原继承hard AS已为infinity、父soft128MiB，原生child AS infinity但整树RSS4GiB、wall600、FSIZE64MiB、GPU隐藏，先做无触页20GiB虚拟映射合成过程。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P293",
+      "reusable_rule": "区分虚拟地址、驻留内存和逻辑读取量；专用profile不等于放宽RSS或数据读取授权。",
+      "root_cause": "原生window loader映射TB级只读token数组，实际读边缘和索引；16GiB虚拟地址上限不能表达其RSS工作集。",
+      "stage": "native_mmap_resource_profile",
+      "status": "DEDICATED_SOURCE_PROFILE_PENDING_SYNTHETIC_PROCESS",
+      "symptom": "原生window loader映射TB级只读token数组，实际读边缘和索引；16GiB虚拟地址上限不能表达其RSS工作集。",
+      "title": "TB级token mmap虚拟地址不能套用通用16GiB AS限制",
+      "validation": "已完成的metadata-only child仍AS128MiB；新原生AS-infinity过程未执行，真实native API和GPU仍OPEN。"
     }
   ],
   "schema_version": 1
