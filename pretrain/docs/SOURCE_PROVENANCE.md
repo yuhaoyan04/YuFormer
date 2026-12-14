@@ -36,7 +36,7 @@
 
 ## 2026-10-22 adapter 修复
 
-完整缺陷、证据和边界见 [`PRETRAIN_DEEP_AUDIT_20261022`](../../report/PRETRAIN_DEEP_AUDIT_20261022.md)。
+完整缺陷、证据和边界见 [`PRETRAIN_DEEP_AUDIT_20261022`](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/PRETRAIN_DEEP_AUDIT_20261022.md)。
 改动仅位于本仓库，外部 TorchTitan tracked tree 保持 clean：
 `yuformer_ext/runtime.py` 保存逐 rank RNG/token/cursor 并验证恢复；`checkpoint.py` 接入保留策略；
 `optim.py` 显式 AdamW 分组与非有限梯度阻断；`metrics.py` 隔离 eval 计数及声明 H800 峰值；
@@ -63,7 +63,7 @@ cuDNN 使用显式严格上下文与连续 Q/K/V，避免进程级开关被缓�
 正式 1T 物化子进程使用锁定 Python。旧兼容 GPU 验证改为显式启用并要求空闲卡，
 普通 CPU 回归不再隐式覆盖父进程 GPU mask。完整 CPU 回归为 444 PASS、28 SKIP，
 证据见 `data/health/pretrain-cpu-regression.{json,xml}`。执行记录和实测边界见
-[`FULL_PRETRAIN_EXECUTION_20261113`](../../report/FULL_PRETRAIN_EXECUTION_20261113.md)。
+[`FULL_PRETRAIN_EXECUTION_20261113`](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/FULL_PRETRAIN_EXECUTION_20261113.md)。
 
 ## MFU 实测记录
 

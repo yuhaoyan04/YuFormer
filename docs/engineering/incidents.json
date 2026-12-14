@@ -5123,6 +5123,117 @@
       "symptom": "Main A1 0测试/1ERROR；B2 448PASS/4FAIL；源输出截断和摘要/atime准备拒绝。",
       "title": "准备拒绝、旧夹具与源码输出截断不得混入产品缺陷",
       "validation": "当前1065/62通过，同一358公开源码map；独立run_plan4PASS非完整替代。"
+    },
+    {
+      "action": "夹具改为epoch1；保留实际失败；增加可移植24条件数值实验，不放宽原容差。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
+        "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+      ],
+      "id": "P262",
+      "reusable_rule": "保持真实EOS/同batch/同策略与生产flags；repeat不累加实验条件。",
+      "root_cause": "采样生命周期要求新activation epoch；dtype/kernel误差必须按选中LP/分布测量，finite不足以验收。",
+      "stage": "posttrain_numerics",
+      "status": "CPU_QUANTIFIED_FULL_MODEL_GPU_OPEN",
+      "symptom": "FP32与BF16可能产生不同幅度的prefill/decode误差；初始诊断夹具把constructor epoch0当首次安装epoch。",
+      "title": "缓存生成数值误差与activation epoch夹具边界",
+      "validation": "FP32216项LP满足原容差；BF16最大LP差约.00847，尚无BF16/GPU正式阈值。"
+    },
+    {
+      "action": "测试真实schema4 pool/DCP ACK与10秒强停；以新task/draw续同prompt。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
+        "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+      ],
+      "id": "P263",
+      "reusable_rule": "分别定义owner、worker、任务重试的恢复合同，断言真实分支与持久化状态。",
+      "root_cause": "完整owner启动推进journal epoch并淘汰旧任务；runwide采样身份不能复用。",
+      "stage": "rl_shutdown",
+      "status": "FIXED_MAIN_V78_FULL_REGRESSION",
+      "symptom": "停机端到端夹具先期待旧epoch任务重领，再复用seed/sourcecursor，两次失败。",
+      "title": "owner重启不能误当worker-only attempt2",
+      "validation": "独立2PASS且纳入当前Main RL重跑；强停无partial READY/非零退出。"
+    },
+    {
+      "action": "Main增加致命SourceIdentityConflict回滚/关闭；独立heldFD消费者先同FD hash/size预检再建输出。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
+        "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+      ],
+      "id": "P264",
+      "reusable_rule": "身份冲突必须致命；不同ID同对话仍可正常去重，实际数据另验。",
+      "root_cause": "宽泛adapter异常捕获掩盖源身份冲突；消费者预检时序晚于输出副作用。",
+      "stage": "posttrain_identity",
+      "status": "MAIN_FIXED_HELD_FD_CANDIDATE_SEPARATE",
+      "symptom": "基线冲突负例1PASS/1FAIL；独立global坏hash曾在输出目录创建后才拒绝。",
+      "title": "同sample ID不同内容被普通review路径掩盖",
+      "validation": "Main身份2PASS且完整1069/62；独立37闭包3PASS，不能当实际DAG放行。"
+    },
+    {
+      "action": "保留a1，用新父进程soft8MiB/hard64MiB启动独立a2，原runner不变。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
+        "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+      ],
+      "id": "P265",
+      "reusable_rule": "排队前核对父/子完整RLIMIT契约；启动拒绝不能记成测试失败或通过。",
+      "root_cause": "queue hard8MiB无法允许子进程请求64MiB；修改soft不能提高继承hard。",
+      "stage": "cpu_launch_limits",
+      "status": "FIXED_FRESH_LAUNCH_NOT_PRODUCT_CHANGE",
+      "symptom": "V78 RL a1 child_started=false、0测试，preexec_fn异常。",
+      "title": "后台队列hard FSIZE限制导致preexec拒绝",
+      "validation": "a2真实454/16、pins稳定无后代；原17/32GiB准入及树8GiB/wall600保持。"
+    },
+    {
+      "action": "保留测量与停止状态，聚合192生成及50688条配对NLL，诊断源码与逐域变化；不绕过。",
+      "evidence": [
+        "report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md",
+        "report/metrics/pretrain_stage_gate_diagnosis_20261214.json"
+      ],
+      "id": "P266",
+      "reusable_rule": "阶段训练完成不等于能力准入；历史正常快照/ETA不能覆盖新FAIL，宏改善不替代逐域门禁。",
+      "root_cause": "已确认冻结门禁触发；具体能力/生成原因未完全确定，未证实评分实现bug。",
+      "stage": "long_context_capability",
+      "status": "OPEN_DIAGNOSIS_64K_AND_FINAL_RELEASE_BLOCKED",
+      "symptom": "7152更新完成；RULER/BPB PASS，RepoQA0与academic/chinese短CE回退导致FAIL。",
+      "title": "16K训练完成但长短实际能力门禁阻止64K",
+      "validation": "RULER.08213→.38910；长BPB.72240→.66530；两短域CE约+.1306%/+.0812%；所有RepoQA达到768 cap。"
+    },
+    {
+      "action": "Root独立重建exact名单，比较已发布Git blob/live FD/391保护/Main420pins；旧报告日志转永久链接。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
+        "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+      ],
+      "id": "P267",
+      "reusable_rule": "年龄不能授权删除；源完整读取/输出截断/maintenance asset hashes均须独立记账，不能继承旧资格。",
+      "root_cause": "目录深度与字节读取账本未作为显式边界；保护路径未归一到同一基准。",
+      "stage": "repository_maintenance",
+      "status": "CLEANUP_EXECUTED_ROOT_EXACT_PLAN",
+      "symptom": "Luna旧清理计划fnmatch星号跨目录、relative对absolute保护比较导致错误候选；其计划未执行。",
+      "title": "清理候选的glob边界和保护路径基准不一致",
+      "validation": "本地224旧报告/日志、6781已完成自有synthetic文件、250pyc移除；保护与当前源码未变化。"
+    },
+    {
+      "action": "V2保持未合格，准备parse同pass再hash与空间预算修复；真实候选内容尚未由工具读取。",
+      "evidence": [
+        "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
+        "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+      ],
+      "id": "P268",
+      "reusable_rule": "同FD+stat不等于两次读内容相同；listdir不能证明native临时文件总空间，真实全池前先有对抗验证。",
+      "root_cause": "文件系统时间戳粒度允许同大小快速变化；hash后parse缺少第二pass内容hash。SQLite临时文件可unlink后仍开着。",
+      "stage": "posttrain_audit_integrity",
+      "status": "OPEN_CANDIDATE_BLOCKED_NOT_MAIN_RUNTIME",
+      "symptom": "新流式审计V2真实9例8PASS/1FAIL：内容变化未被stat检查识别。",
+      "title": "stat同大小快速改写与SQLite临时空间审计盲区",
+      "validation": "实际失败回执和原稿保留；schema/cap/cleanup等八例通过不能替代完整资格。"
     }
   ],
   "schema_version": 1

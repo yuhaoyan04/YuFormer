@@ -21,6 +21,24 @@ from yuformer_sft.packing import encode_chat
 from yuformer_sft.source_lineage import implementation_closure, add_lineage
 
 
+
+
+class SourceIdentityConflict(RuntimeError):
+    """A stable sample identity was reused for different record content."""
+
+
+def _abort_source_identity_conflict(db, rejects, code):
+    """Close this owned partial attempt before surfacing a fatal identity error."""
+    try:
+        db.rollback()
+    finally:
+        try:
+            rejects.close()
+        finally:
+            db.close()
+    raise SourceIdentityConflict(code)
+
+
 def sha(path):
     h=hashlib.sha256()
     with path.open('rb') as f:
@@ -167,10 +185,21 @@ def main(args):
                 if decision!='drop':
                     dialogue=stable_hash(record['messages'])
                     serialized=json.dumps(record,ensure_ascii=False,sort_keys=True,allow_nan=False,separators=(',',':'))
-                    before=db.total_changes
-                    db.execute('INSERT OR IGNORE INTO records VALUES(?,?,?,?,?,?,?,?)',(record['sample_id'],dialogue,group,decision,record['metadata']['task'],record['metadata']['language'],n,serialized))
-                    if db.total_changes==before:stats['exact_dialogue_duplicate']+=1
-                    else:stats['indexed_'+decision]+=1
+                    by_id=db.execute('SELECT dialogue,record FROM records WHERE id=?',(record['sample_id'],)).fetchone()
+                    if by_id is not None:
+                        if by_id[0]!=dialogue or by_id[1]!=serialized:
+                            _abort_source_identity_conflict(db,rejects,'E_SOURCE_SAMPLE_ID_CONTENT_CONFLICT')
+                        stats['exact_dialogue_duplicate']+=1
+                    else:
+                        by_dialogue=db.execute('SELECT record FROM records WHERE dialogue=?',(dialogue,)).fetchone()
+                        if by_dialogue is not None:
+                            prior=json.loads(by_dialogue[0])
+                            if prior.get('messages')!=record['messages']:
+                                _abort_source_identity_conflict(db,rejects,'E_SOURCE_DIALOGUE_HASH_COLLISION')
+                            stats['exact_dialogue_duplicate']+=1
+                        else:
+                            db.execute('INSERT INTO records VALUES(?,?,?,?,?,?,?,?)',(record['sample_id'],dialogue,group,decision,record['metadata']['task'],record['metadata']['language'],n,serialized))
+                            stats['indexed_'+decision]+=1
                 stats['decision_'+decision]+=1;reasons.update(why)
                 if why:rejects.write(json.dumps({'source':asset['source_id'],'file':asset['file'],'row':i,'decision':decision,'reasons':why})+'\n')
             except (KeyError,ValueError,TypeError) as exc:

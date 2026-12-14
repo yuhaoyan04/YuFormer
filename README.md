@@ -1,62 +1,37 @@
 # YuFormer
 
-当前后训练见 [V77](report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)：Main 完整 CPU 1065 项/62 子测试，两组顺序独占且416计划/419运行时/358公开源码 pins 一致。已修复采样收尾取消、重复取消线程结算和SFT/RL共同节点准入；独立诊断不与Main相加。数据重建及六类质量release、完整1.52B/GPU、online吞吐与能力仍OPEN，正式SFT/RL未启动。
+从零复现完整LLM训练流程：数据下载与治理、自训tokenizer、模型实现、八卡分布式预训练、长上下文、SFT、RL与统一评测。源码、实验结果和可复用排障经验一起维护。
 
-从数据治理、自训 tokenizer、模型实现，到八卡预训练、长上下文和后训练的可审计 LLM 工程项目。
+[项目目录](docs/PROJECT_LAYOUT.md) · [后训练接力](docs/POSTTRAIN_READINESS.md) · [技术报告](report/TECHNICAL_REPORT.md) · [轻量指标](report/metrics/README.md) · [工程手册](docs/engineering/PLAYBOOK.md)
 
-**2026-12-13 12:46 UTC：1.5166B 正式训练在16K阶段。** 4K 已完成218453步/916.258291712B labels，16K 观察器5010/7152步、同次日志5020步；累计937.271754752B/966.254395392B（97.0005%）。验证4736→4864→4992等权宏CE为2.043219977→2.042866793→2.042590810，九域区间末值均改善，code/QA在最后一小段轻微回升；每域64样本/1048576目标tokens，无CI。日志5020步loss1.81513、grad0.1720、TPS40606/卡、MFU43.80%、allocated峰值68.96GiB；八卡100%、55–68°C、ECC0，无观察器告警。1004个LR观测匹配，root复核最新余弦公式与4992步六计数/164Adam控制数量。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余约1.646天，约UTC12月15日04:19；64K实际速度及最终能力评测时长未知。 见[半日报告](report/PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)与[机器快照](report/metrics/pretrain_halfday_status_20261213T1246.json)。
+## 当前状态
 
-| 入口 | 内容 |
+正式模型为 **1,516,600,064 参数**：18L/H2560/FFN6912、40Q/10KV、tied embedding、滑窗/全局混合注意力、partial RoPE与65536词表BBPE。预训练使用锁定的TorchTitan v0.3.0、FSDP2、AdamW/BF16、确定性Flash全局attention与编译Flex滑窗，每次更新4,194,304 labels。
+
+总预算 **966,254,395,392 labels**，包含4K WSD与16K/64K扩展；原启动工期约束33天。4K为218453 updates，warmup/stable/decay为11921/170770/35762；16K/64K分别7152/4768 updates，阶段间weight-only加载并重置优化器，保留25%短样本replay。预算真源见[冻结预算](experiments/e4_curriculum/results/effective_total_training_budget.json)。
+
+**2026-12-14核查：16K完成7152/7152，但阶段链因能力门禁失败停止，64K尚未启动。** RULER与长BPB改善；RepoQA零分和academic/chinese短CE小幅回退正在诊断，见[实际结果与停止原因](report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。2026-12-13T12:46半日报告是历史快照，不能当作实时健康；原剩余一天预测需重新计算。GPU与冻结训练环境保留至阶段验收与交接。
+
+后训练[V78](report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)已完成同源完整CPU1069项/62子测试；独立数值、数据链和审计器实验分别记录。真实数据重建与六类质量release、完整1.52B/GPU、online rollout吞吐及能力改善均需分别验收，正式SFT/RL尚未启动。已确认的失败及回退保留，不把tiny/smoke、结构通过或训练loss当作下游能力收益。
+
+## 入口
+
+| 流程 | 目录 |
 |---|---|
-| [技术报告](report/TECHNICAL_REPORT.md) | 当前架构、数据、选型、预算、结果与限制 |
-| [实验数据](report/metrics/README.md) | 验证曲线、规模实测、机器快照与来源哈希 |
-| [工程经验手册](docs/engineering/PLAYBOOK.md) | 数据、内存、训练、恢复、评测与后训练排障 |
-| [异常案例库](docs/engineering/INCIDENTS.md) | 症状、根因、修复、验证及可迁移规则 |
-| [维护规范](docs/engineering/REPOSITORY_MAINTENANCE.md) | 发布、清理、证据保留与训练冻结边界 |
+| 下载、清洗、去重与数据配比 | [data-process](data-process/README.md) |
+| BBPE与聊天模板 | [tokenizer](tokenizer/README.md) |
+| 原生模型 | [model](model/README.md) |
+| 分布式预训练与恢复 | [pretrain](pretrain/README.md) |
+| 长上下文 | [midtrain](midtrain/README.md) |
+| 指令数据与监督微调 | [sft](sft/README.md) |
+| 问题集、verifier、rollout与GRPO/DAPO | [rl](rl/README.md) |
+| 冻结基准与结果审计 | [eval](eval/README.md) |
+| 配方、实际结果与限制 | [report](report/README.md) |
 
-[V66 长阶段诊断准备](report/LONG_CONTEXT_CPU_READINESS_20261212_v66.md)：阶段合同38项合成测试；实际production RoPE的4K/16K/64K CPU观测完成。完整阶段collector仍OPEN，非GPU或能力放行。
+生产依赖见[后端锁](pretrain/backends/torchtitan/backend.lock.json)。各阶段README说明入口，外部资产经环境变量和manifest声明。克隆仓库不自动获得语料/权重，也不构成启动重复正式训练的指令。RL环境与PT隔离，不原地混装依赖。
 
-[V65 审核工具与监测准备](report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)：隔离工具28/14/11项通过，三候选均保留review；长阶段观察器适配仍OPEN。运行时代码仍V64的755/29，未新增GPU或正式数据资格。
+## 研究与工程记录
 
-[V64 运行时代码CPU资格](report/POSTTRAIN_BOOTSTRAP_AND_ASSET_REUSE_20261210_v64.md)：755项/29子检查，临时模型生命周期和资产复用合同通过；1.52B/GPU/fullconstructor/正式数据与能力仍待验。
+[轻量指标](report/metrics/README.md)保存曲线、规模实测与来源身份；[异常索引](docs/engineering/INCIDENTS.md)和完整机器记录保留44条历史、268条近期案例。[历史索引](docs/engineering/HISTORY_INDEX.md)指向移出当前目录的117份旧报告与107份原始日志，Git历史中的原件不改写。原始语料、权重、DCP、运行日志和可再生缓存不继续堆进源码仓库。
 
-历史[V63 shadow DCP / 标注绑定](report/POSTTRAIN_SHADOW_DCP_AND_REVIEW_BINDING_20261210_v63.md)：主线完整CPU739项/25子检查；真实tiny独立worker的GRPO/DCP/实际权重ACK、加载失败保旧head和双向IPC边界通过。1.52B/GPU、fullconstructor、数据release和最终能力仍开放。
-
-历史[V62 Main CPU 资格](report/POSTTRAIN_TOOL_JSON_CONTRACT_20261210_v62.md)：709 项/21 子检查通过，含严格工具 JSON 校验；V60 五类独立控制保留原范围。[V56 全量数组审计](report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)：160.85 万条、六 scope、24.313 GB 机械检查完成。正式后训练的数据质量/使用权、完整异步 rollout 和 GPU 门禁仍待验收。
-
-[V61 真实样本核验](report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：8K/32K 共 19 条源记录与打包 mask 一致；私有语义抽审发现内容问题及审核误报，仍在复核，未签发正式后训练放行。
-
-## 当前训练
-
-- 模型：1,516,600,064 参数，18L/H2560/FFN6912，40 Q / 10 KV heads，混合滑窗与全局注意力，自训 65536 词表 BBPE。
-- 后端：锁定 TorchTitan v0.3.0、FSDP2、AdamW，确定性 Flash 全局 attention 与编译 Flex 滑窗。每次更新 4,194,304 labels。
-- 总预算：**966,254,395,392 labels（约 0.966T），包含 4K WSD、16K 和 64K**；启动工期上限 33 天。
-- 4K：218453 updates，warmup/stable/decay 为 11921/170770/35762，peak LR 1e-4、末端比例 0.1。
-- 16K/64K：7152/4768 updates，各自 warmup 与 cosine decay，25% 短样本 replay。阶段间只加载权重，同阶段恢复完整状态。
-- 4K实际完成；16K运行中，64K等待阶段与能力门禁。最终长短能力仍待验。
-
-预算真源：[effective_total_training_budget.json](experiments/e4_curriculum/results/effective_total_training_budget.json)。其中启动标记属于冻结前快照，不能随运行状态修改；当前状态见带时间的 [metrics](report/metrics/README.md)。
-
-## 目录与完成边界
-
-| 目录 | 作用与状态 |
-|---|---|
-| `data-process/`、`tokenizer/` | 正式三阶段数据和 64K tokenizer 已准备并验收 |
-| `model/`、`pretrain/` | 生产1.5166B已过八卡资格，4K完成、16K运行中 |
-| `midtrain/`、`eval/` | 长阶段数据和八卡系统/恢复已通过；最终能力待测 |
-| `sft/` | release gate、optimizer/RNG/DCP恢复与预更新窗口准入已接线，当前V74 SFT/RL完整CPU suite984项/56子检查通过；全量真实数据 release、正式 GPU 训练与能力验收仍待完成 |
-| `rl/` | 原生 CPU GRPO、actor/journal 恢复已有实测；tiny CPU独立缓存采样→GRPO→DCP/ACK及同次运行恢复、并发一致性已联合验证；1.52B/GPU与高吞吐异步rollout待验，外部verl/SGLang环境仍BLOCKED |
-
-E1 scaling NRMSE 3.663% 超过预注册 3% 门槛，保留 FAIL 和用户豁免。短时筛查、系统资格、训练期验证及最终能力分别报告。
-
-## 环境与复现
-
-生产依赖见 [backend.lock.json](pretrain/backends/torchtitan/backend.lock.json)，各目录 README 和 `docs/` 说明入口。RL 使用独立环境。源码、配置、测试、正式 tokenizer 和轻量指标进入 Git；大型语料、权重与运行归档通过外部资产和哈希管理。克隆源码不自动获得全部训练资产，也不构成启动重复正式训练的指令。
-
-参考工程：[ZGCM-1](https://github.com/zgcagi/ZGCM-1)。历史材料的日期表示当时事实，当前状态以上述快照为准。
-
-[V54 来源与划分审核](report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)保留完整来源/roster证据；V56补齐数组机械核对。答案语义、逐样本掩码保真、工具数据混合及正式release仍待完成。
-
-[V57 数据证据](report/POSTTRAIN_DATA_EVIDENCE_20261210_v57.md)：全量hash-only抽样框和来源/use聚合候选已构建并核验；逐row归因、语义/teacher、使用权与正式release仍待完成。
-
-[V59 实际分层抽样](report/POSTTRAIN_PILOT_FRAME_AUDIT_20261210_v59.md)：147条定位通过，实际读1.028GB hash-only数据、RSS约40MiB；原始回答语义与实际mask审核尚待完成。
+E1 scaling NRMSE 3.663%超过预注册3%门槛，保留FAIL和用户豁免。短时筛查、系统资格、训练验证和最终能力使用不同结果口径。参考工程：[ZGCM-1](https://github.com/zgcagi/ZGCM-1)。

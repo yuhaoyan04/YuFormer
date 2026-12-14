@@ -1,6 +1,6 @@
 # 长阶段观察合同与实际RoPE CPU复核：V66
 
-正式PT最近完整检查仍为2026-12-12 00:46UTC，212520步、92.2504%、4K decay，九域宏CE2.162971735且近期九域改善。本轮没有额外巡检、占用GPU或修改114项冻结执行输入。下一检查仍12:46UTC。[最近训练报告](PRETRAIN_HALF_DAY_REVIEW_20261212T0046.md)。
+正式PT最近完整检查仍为2026-12-12 00:46UTC，212520步、92.2504%、4K decay，九域宏CE2.162971735且近期九域改善。本轮没有额外巡检、占用GPU或修改114项冻结执行输入。下一检查仍12:46UTC。[最近训练报告](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/PRETRAIN_HALF_DAY_REVIEW_20261212T0046.md)。
 
 运行时代码保持V64的755项/29子检查、282个仓库source pins；本轮没有新的Main组合回归或GPU资格。新增的是独立阶段合同的38项合成测试，以及调用实际production RoPE函数的CPU观测。[机器摘要](metrics/long_context_cpu_readiness_20261212_v66.json)、[精确源码快照](../ops/posttrain_snapshots/20261212_long_v66/README.md)。
 

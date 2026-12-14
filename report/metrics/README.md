@@ -1,6 +1,6 @@
-最新PT阶段复核：[2026-12-13 12:46 UTC](pretrain_halfday_status_20261213T1246.json)，4K完成、16K观察器5010步/日志5020步，总labels97.0005%；16K等权宏CE2.042590810，几何平均PPL7.710560。4K[历史曲线CSV](pretrain_validation.csv)保留其step轴，不混入16K。
+当前PT：[2026-12-14阶段诊断](pretrain_stage_gate_diagnosis_20261214.json)，16K7152完成，进入64K的长短能力门禁FAIL；RULER/BPB改善，RepoQA零分与短academic/chinese回退正在诊断。此前Dec13T12:46快照是历史结果，不能当作实时健康。
 
-当前后训练：[V77 Main1065/62](posttrain_cpu_qualification_20261213_v77.json)及[独立深测](posttrain_readiness_diagnostics_20261213_v77.json)。613/46与452/16两组顺序独占、416计划/419运行时/358公开源码pins一致；pytest合计595.77秒。重复取消线程结算、缓存采样终点和共同节点准入已修复；独立原型不累计。实际数据重建/六类质量release、issuer/environment/sealing、完整1.52B/GPU、online吞吐和能力仍OPEN。旧[V76](posttrain_cpu_qualification_20261213_v76.json)保留1026/62冻结范围。
+当前后训练：[V78完整1069/62](posttrain_cpu_qualification_20261214_v78.json)及[独立诊断](posttrain_readiness_diagnostics_20261214_v78.json)。615/46与454/16两组顺序独占，420计划/423运行时/361公开仓库pins；排除各自计划后422共同身份完全一致。实际数据/生产GPU/能力仍OPEN。V77保留其当时冻结范围。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 
@@ -24,7 +24,7 @@
 
 [V52 真实 source/roster 身份核对](posttrain_data_identity_20261210_v52.json)：90 源/6 roster/9 scope，一次读取约 14.67 GB，163.71 秒；[谱系和源码](posttrain_data_identity_lineage_20261210_v52.json)。非数据 release；该V52时点Main框架595/14；随后V53已完成Main651/14。
 
-[动态后训练报告](../POSTTRAIN_PREPARATION_STATUS_20261209.md)。V53当时CPU suite为651项及14个subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
+[动态后训练报告](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_PREPARATION_STATUS_20261209.md)。V53当时CPU suite为651项及14个subtests；该资格不构成数据 release 或 GPU 准入。各回执保留其输入版本、时间和范围；历史候选系统 PASS 不能继承为新数据或 GPU 准入。
 
 - [V51 历史组件证据](posttrain_parallel_integration_20261210_v51.json)。
 - [V51 主分支完整CPU资格](posttrain_cpu_qualification_20261210_v51.json)。
@@ -32,7 +32,7 @@
 - [V50 历史组件证据](posttrain_parallel_integration_20261210_v50.json)。
 - [V50 历史完整CPU资格](posttrain_cpu_qualification_20261210_v50.json)。
 - [V50 原始失败谱系](recovery_dispatch_failure_lineage_20261210_v50.json)。
-- [V50 数据准备](../DATA_PREPARATION_20261210_v50.md)。
+- [V50 数据准备](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/DATA_PREPARATION_20261210_v50.md)。
 - [V49 历史组件证据](posttrain_parallel_integration_20261209_v49.json)。
 - [V49 历史完整CPU资格](posttrain_cpu_qualification_20261209_v49.json)。
 - [后训练完整准备快照](posttrain_preparation_20261204.json)。

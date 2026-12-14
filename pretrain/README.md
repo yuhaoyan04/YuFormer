@@ -1,8 +1,8 @@
 # YuFormer pretrain
 
-> 2026-11-13 当前用户要求：使用全部八张 H800 做分布式预训练，目标约 30 天，启动工期上限 33 天。配置为 world_size=8、microbatch=8、grad_accum=16，保持 4,194,304 tokens/update。此前 E1 waiver 继续有效；数据、数值、恢复与八卡吞吐门禁不可跳过。四卡配方与 canary 已归档并标为 STALE。详见 [八卡计划](../report/EIGHT_GPU_PRETRAIN_PLAN_20261113.md)。
+> 2026-11-13 当前用户要求：使用全部八张 H800 做分布式预训练，目标约 30 天，启动工期上限 33 天。配置为 world_size=8、microbatch=8、grad_accum=16，保持 4,194,304 tokens/update。此前 E1 waiver 继续有效；数据、数值、恢复与八卡吞吐门禁不可跳过。四卡配方与 canary 已归档并标为 STALE。详见 [八卡计划](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/EIGHT_GPU_PRETRAIN_PLAN_20261113.md)。
 
-> 2026-11-14 当前候选：1,516,600,064 参数、18L/H2560/FFN6912、40Q10KV、每六层一个全局注意力，峰值 LR=1e-4，后端 `cudnn_flex_swa`。200 步持续实测按 90% duty 预计约 32.43 天。候选配置已写入，**正式训练尚未启动**，完整数据、新资格、实际模型故障恢复和生产 canary 仍须通过。[实测与研究判断](../report/GPU_MODEL_SIZE_SWEEP_20261114.md)。
+> 2026-11-14 当前候选：1,516,600,064 参数、18L/H2560/FFN6912、40Q10KV、每六层一个全局注意力，峰值 LR=1e-4，后端 `cudnn_flex_swa`。200 步持续实测按 90% duty 预计约 32.43 天。候选配置已写入，**正式训练尚未启动**，完整数据、新资格、实际模型故障恢复和生产 canary 仍须通过。[实测与研究判断](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/GPU_MODEL_SIZE_SWEEP_20261114.md)。
 
 
 预训练运行闭包（宪法 1）：数据契约物化 → 分布式训练 → 实验追踪落盘。
@@ -15,7 +15,7 @@
 只有实际门禁齐全才能改成 `READY_FOR_PRETRAIN`。训练专用冻结通过原始数据身份档案复用
 既有 release、token 流和采样集合，不重新运行 S6 或改写数据身份。
 实时状态见 `data/health/authorized-pretrain-pipeline.json`；启动前先确认该入口没有实例运行。
-执行与门禁顺序见 [`FULL_PRETRAIN_EXECUTION_20261113`](../report/FULL_PRETRAIN_EXECUTION_20261113.md)。
+执行与门禁顺序见 [`FULL_PRETRAIN_EXECUTION_20261113`](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/FULL_PRETRAIN_EXECUTION_20261113.md)。
 正式主线已锁定 TorchTitan v0.3.0 / FSDP2 / DCP；本目录现有 trainer 标记为
 `pytorch-fsdp1-compat`，只用于旧 checkpoint 迁移、数据契约验证和数值对拍。
 
@@ -112,7 +112,7 @@ roster、tokenizer、物化器与逐文档长度证据；冻结器重新计算�
 训练/保存/加载中断恢复，以及 4→2/8 重分片。当前正式目标是八卡，4→8 必须通过；
 历史资格 PASS 在源码和拓扑输入变化后不能继续使用，需要锁定环境重新验收。
 2026-10-22 深审发现并修复了 meta 参数初始化和 FSDP 梯度重复除法等缺陷，
-历史训练结果已失效，详见 [`PRETRAIN_DEEP_AUDIT_20261022`](../report/PRETRAIN_DEEP_AUDIT_20261022.md)。
+历史训练结果已失效，详见 [`PRETRAIN_DEEP_AUDIT_20261022`](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/PRETRAIN_DEEP_AUDIT_20261022.md)。
 
 `scripts/launch.sh` 现仅运行显式 `backend: pytorch-fsdp1-compat` 的迁移/对拍配置；正式
 E1/E2 已全部声明 TorchTitan，因此同样会被拒绝。失效 E0-Q2 与混杂变量的旧 E2 配置已移到
@@ -164,7 +164,7 @@ checkpoint 绑定排列 manifest 的 SHA 与逻辑样本游标；恢复测试覆
 `PASS_OBSERVED_PREFIX` 只表示已观察部分通过，完整训练通过仍以最终完成标记和门禁为准。
 普通 CPU pytest 不启动 `tests/verify` 的 GPU 子任务；该旧兼容集成套件须显式
 `YUFORMER_RUN_GPU_VERIFY=1` 并选定空闲卡，不能与正式八卡工作负载共享。
-最新审计见 [`PRETRAIN_READINESS_AUDIT_20261113`](../report/PRETRAIN_READINESS_AUDIT_20261113.md)。
+最新审计见 [`PRETRAIN_READINESS_AUDIT_20261113`](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/PRETRAIN_READINESS_AUDIT_20261113.md)。
 
 | 键 | 语义 |
 |---|---|

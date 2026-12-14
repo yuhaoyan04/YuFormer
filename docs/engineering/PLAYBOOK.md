@@ -205,19 +205,19 @@ CLI结果汇总先核对producer实际mkdir/write及精确终态；*.json可能�
 
 为实际IO角色设置独立且有依据的AS/RSS上限，同时保留原宿主准入；不能为了让任务起跑而降低原17/32GiB门槛。controller拒绝-O与继承hard提升、目录逃逸、walk静默错误；worker另有累计写量硬预算。producer合法省略的字段用唯一canonical默认，不放行显式重定向。
 
-完整CPU回归是证据的一部分。继续反查实际tokenizer目录/模板选择、loader所有callback实现、运行origin与未来LR配方；回归通过但身份闭包未完整的候选继续隔离，不升级成GPU/能力或数据release。见[V52实测](../../report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
+完整CPU回归是证据的一部分。继续反查实际tokenizer目录/模板选择、loader所有callback实现、运行origin与未来LR配方；回归通过但身份闭包未完整的候选继续隔离，不升级成GPU/能力或数据release。见[V52实测](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_DATA_IDENTITY_20261210_v52.md)。
 
 
 ## V53：真实配置与更新/恢复接缝
 
 使用真实typed Config和ModelSpec建立快照；回调绑定源码和selector。启动随机HMAC只能检查本进程配置漂移，不能进入DP一致性身份。Adam tuple betas与JSON list在bind/live两侧一致规范化，保留LR/betas/decay漂移反例。
 
-分别通过更新与恢复还不足够：实际GRPO train_step→非恒定LR/Adam→同步DCP→独立worker安装ACK→游标激活→重启续训，比较参数、矩、时钟、RNG与来源游标。固定回答和方法壳不证明完整Trainer或模型能力。见[V53](../../report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
+分别通过更新与恢复还不足够：实际GRPO train_step→非恒定LR/Adam→同步DCP→独立worker安装ACK→游标激活→重启续训，比较参数、矩、时钟、RNG与来源游标。固定回答和方法壳不证明完整Trainer或模型能力。见[V53](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_FRAMEWORK_QUALIFICATION_20261210_v53.md)。
 
 
 ## V54：大文件审核的IO合同
 
-O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节一次read。把大synthetic输入与底层read计数纳入合同，批量缓冲同时保存SHA/偏移/行数。长任务先有metadata preflight和进度回执，发现不可扩展行为应停止自有任务，保留失败证据后新票重跑。partial索引不是checkpoint。数组核验、语义、mask、来源用途分别给证据，不能用空queue替代。见[V54](../../report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
+O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节一次read。把大synthetic输入与底层read计数纳入合同，批量缓冲同时保存SHA/偏移/行数。长任务先有metadata preflight和进度回执，发现不可扩展行为应停止自有任务，保留失败证据后新票重跑。partial索引不是checkpoint。数组核验、语义、mask、来源用途分别给证据，不能用空queue替代。见[V54](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)。
 
 
 ## 审核输入、显示与发布的边界（V65）
@@ -229,7 +229,7 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 - 记录durable发布与外围资格的不同结果；进程生命周期maxRSS不代表当前阶段/整棵树，不能回写旧PASS。
 - 只在显式源文件清单搜索；4K观察器不能替代16K/64K身份、LR/游标和能力门禁。
 
-见[V65与剩余门禁](../../report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)、P198–P202。
+见[V65与剩余门禁](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_REVIEW_TOOLING_20261212_v65.md)、P198–P202。
 
 
 ## 长阶段诊断的参考与信任边界（V66）
@@ -252,7 +252,7 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 - CPU方法壳、小模型FSDP探针、完整Trainer和实际GPU资格分别报告。隐藏GPU不意味着CUDA构建会自动选CPU。
 - 数据抽取先做完整合成端到端与fail-closed边界，再读新授权范围；负控满足无关先决条件。下载来源卡、行级归属、最终split和内容质量须分别举证。
 
-见[V67](../../report/POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)、P206–P213。
+见[V67](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_DISTRIBUTED_BOUNDARIES_20261212_v67.md)、P206–P213。
 
 
 发布审计也要流式读取subprocess stdout，并在相同内存上限下实测真实仓库；独立进程临时配置应只信任已授权的精确工作区。源码交付先保留只读字节与CAS，再执行；稳定SHA检查不能替代历史字节留存。FD稳定身份比较排除读取会变化的atime，保留dev/inode/size/mode/nlink/mtime/ctime。见P215/P216及P212补记。
@@ -264,14 +264,14 @@ O_NOFOLLOW稳定FD不要求禁用行缓冲；raw FileIO.readline可能每字节�
 
 审阅完整messages和reasoning/tool/unknown字段，明确task mode与域前提，分别记录最终结论、推理、指令、边界与事实依据。引用存在与高置信度都不能替代语义复核；有未知即保留不确定性，且不要把小型偏样本一致率称作总体质量。外部file/projection/messages身份每次对当前字节重算，防旧hash和bool/int别名。
 
-RNG解析以真实writer格式的已知合成正例校准，再谈实际checkpoint与engine恢复。限制GLOBAL到有界wrapper，尺寸在分配前检查；合法header常数只作精确、局部例外。所有层次读取均计次数与字节，先lstat再FD绑定，源码偏差不能补发追溯PASS。见[V68](../../report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)、P217–P221。
+RNG解析以真实writer格式的已知合成正例校准，再谈实际checkpoint与engine恢复。限制GLOBAL到有界wrapper，尺寸在分配前检查；合法header常数只作精确、局部例外。所有层次读取均计次数与字节，先lstat再FD绑定，源码偏差不能补发追溯PASS。见[V68](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_DATA_AND_CONTEXT_20261212_v68.md)、P217–P221。
 
 
 ## 独立数值 oracle 与真实序列化格式（V69）
 
 已有K批量decode要用完整前缀对照token/logprob、混合EOS和版本失效；速度只能由实际GPUprofile声明。目标函数使用独立标量有限差分核对clipping两侧、KL与不等长归一化，检查未评分NaN不会污染梯度、行为策略/参考/advantage不会反传。
 
-诊断器也要对真实writer产生的已知合成格式测试：stateless dataclass可能没有BUILD，控制项可能是TensorStorageMetadata，八卡location标签不可只支持四卡。先校验dtype/shape/chunk/FQN，再解析控制记录；raw backing storage必须按view窗口消费。测试夹具编码和oracle表示问题要与产品代码缺陷分开记录；保持旧失败，不能通过放宽安全边界换PASS。执行准入拒绝不是测试失败，也不能被同源其他路径的资格覆盖。见[V69](../../report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)、P222–P223。
+诊断器也要对真实writer产生的已知合成格式测试：stateless dataclass可能没有BUILD，控制项可能是TensorStorageMetadata，八卡location标签不可只支持四卡。先校验dtype/shape/chunk/FQN，再解析控制记录；raw backing storage必须按view窗口消费。测试夹具编码和oracle表示问题要与产品代码缺陷分开记录；保持旧失败，不能通过放宽安全边界换PASS。执行准入拒绝不是测试失败，也不能被同源其他路径的资格覆盖。见[V69](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_NUMERICS_AND_DCP_FORMAT_20261212_v69.md)、P222–P223。
 
 
 ## 从候选到消费链的回归
@@ -293,7 +293,7 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 
 ## Dec13：测试oracle、完整子集和逐字证据
 
-- 数值oracle先锁定autoregressive next-token标签、跨对话mask和真实loss wrapper，再比较loss及全部参数梯度；加入非零优势/非零梯度、双侧clip与全ignore分块。[P232/V72](../../report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
+- 数值oracle先锁定autoregressive next-token标签、跨对话mask和真实loss wrapper，再比较loss及全部参数梯度；加入非零优势/非零梯度、双侧clip与全ignore分块。[P232/V72](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_OBJECTIVE_AND_DATA_INTEGRITY_20261213_v72.md)。
 - 全记录subset证明保留所有metadata，按实际40–64hex revision和SFT/RL全pool构造；相同record也不能换课程/split/source文件路径。输入读取上界与实际读取、outer代码控制预算、SQLite pager IO分别说明，不把小metadata统计当29GB内容验证。
 - 审核者的quote是待验证输入：字面量、字段、role、Unicode codepoint、重叠occurrence都要核对，禁改写/模糊匹配。自定义review格式显式适配公开span格式；view hash、来源权威、semantic gold与数据release逐项保留各自结论。纳秒stat使用Python整数，不能容忍JS浮点舍入。
 
@@ -304,7 +304,7 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 - recipe spec hash与实现源码SHA分开；修改helper后，更新实际producer/CLI依赖闭包，并保留旧版本拒绝。
 - 作业的外层源码pins不能代替产物自带的实现来源链。新策略需要raw重建，消费端核对完整keyset与上游身份；不能给旧status补当前源码hash来伪造继承。
 
-详见 [P235–P238/V73](../../report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
+详见 [P235–P238/V73](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_CONTEXT_AND_REWARD_GATES_20261213_v73.md)。
 
 ## 数据来源闭包与可消费资格
 
@@ -312,7 +312,7 @@ raw authority与normalized结构不要混用键名；stat阶段异常也必须�
 
 短答案用任务语义判断；一位数字与上游整数标签相等仍不是语义gold，不能覆盖缺上下文、许可或其他review原因。测试真实raw到pack链，并保留无GT与错误stage负控。
 
-多进程测试启动器必须有main guard；只记录最外层terminal与实际计数。输入扫描每次读取前预留，失败不回滚；单次扫描状态在首次pread前消耗，按role核算，检测增长的额外字节也要记账。哈希读取与后续JSON/Parquet解析是不同pass；同FD、真实持有锁、解析预算、内核隔离和缓存行为均需另验。参见[V74报告](../../report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
+多进程测试启动器必须有main guard；只记录最外层terminal与实际计数。输入扫描每次读取前预留，失败不回滚；单次扫描状态在首次pread前消耗，按role核算，检测增长的额外字节也要记账。哈希读取与后续JSON/Parquet解析是不同pass；同FD、真实持有锁、解析预算、内核隔离和缓存行为均需另验。参见[V74报告](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_SOURCE_LINEAGE_20261213_v74.md)。
 
 隔离runner省略交互环境后，Git信任、HOME和依赖路径可能不同；先做同等环境的最小元数据probe。按进程选择仅含当前仓库safe.directory的独立配置并绑定SHA，审计器保持原逻辑；每次修正文档/index后再审。目录所有权失败不能当作已完成扫描，也不能由交互shell的成功覆盖。
 
@@ -327,14 +327,14 @@ rollout审计不能用double方差阈值猜测float32训练标准差判定。dty
 
 producer正例要求输出行与assistant目标非零，核对source/index/decision/output计数；进程成功而全部drop不是训练数据成功。DCP只读工具则分别统计raw、metadata、scalar envelope、内层RNG与子协议字节，验证负例确实到达目标分支。用真实writer与接近规模的线格式补齐手工夹具，并在固定OS上限下单独核算allocation/memo/edge/walk，不用放宽内存来掩盖预算设计问题。
 
-Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fake authority接线成功不证明生产issuer，任意代码grader与完整1.52B/GPU/能力依然各自验收。见[V75](../../report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)及P247–P251。
+Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fake authority接线成功不证明生产issuer，任意代码grader与完整1.52B/GPU/能力依然各自验收。见[V75](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_OBJECTIVE_PARITY_AND_READINESS_20261213_v75.md)及P247–P251。
 
 
 ## 数值与真实入口的边界验证
 
 有限输入不保证中间求和有限；均值反例同时覆盖1e308、正负抵消和最小subnormal。保持正常计算路径，只有已明确的溢出才进入精确比值fallback，避免预先除法造成下溢。诊断稳定性修复不能悄悄改变训练dtype、epsilon或目标。
 
-容量等声明先验证存在性、精确类型与正值，再验证消费者容量方向；bool属于Python int子类但不是合法序列长度。集成测试使用真实worker和精确回调签名，避免lambda *args把接口错误藏起来。负例同时断言目标分支、实际读取量和资源清理；提前失败不算撤销成功。缓存advice只证明向owned FD发送建议，不能据此宣称缓存已冷却或硬RSS受控。见[V76案例](../../report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。
+容量等声明先验证存在性、精确类型与正值，再验证消费者容量方向；bool属于Python int子类但不是合法序列长度。集成测试使用真实worker和精确回调签名，避免lambda *args把接口错误藏起来。负例同时断言目标分支、实际读取量和资源清理；提前失败不算撤销成功。缓存advice只证明向owned FD发送建议，不能据此宣称缓存已冷却或硬RSS受控。见[V76案例](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_NUMERIC_AND_ADMISSION_GATES_20261213_v76.md)。
 
 
 ## V77：异步终点、持有式输入与节点交接

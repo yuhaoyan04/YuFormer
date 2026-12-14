@@ -25,4 +25,4 @@ PYTHONPATH=eval/src python eval/scripts/audit_results.py \
 本次 1.5166B 生产训练的阶段评测另见 [CONTEXT_STAGE_PIPELINE.md](docs/CONTEXT_STAGE_PIPELINE.md)。
 其四组固定诊断案例、实际 native DCP 测量、八卡分片重建与量化准入服务于 4K→16K→64K
 阶段切换，不能作为完整公开 benchmark 或无污染评测的发布分数。完整案例和规则已在
-最终模型能力测量前冻结；当前全量 4K 正在运行，控制器保持等待，长能力尚未签发 PASS。
+最终模型能力测量前冻结。该流程说明中的运行阶段不作为实时状态；实际进度以带时间的半日复核为准，最终长短能力须单独验收。

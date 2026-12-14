@@ -14,4 +14,4 @@
 
 结构扫描已知本地 payload 读取 127,761,256 bytes，加此前明确的 64-byte prefix probe，共 127,761,320 bytes。后续完整归一诊断需要另立读取预算并同时生成 byte-span 索引，以便定向复核；此文不把待执行流程记作完成。原 prefix probe 对整份 stat（含 atime）的相等判断为 false，后续 dev/inode/size/mtime/ctime/mode/nlink 对账一致；原 false 回执保留，不据此声称文件损坏。
 
-机器证据随最新[后训练报告](../../report/POSTTRAIN_PREPARATION_STATUS_20261209_v42.md)发布。结构、语义质量、来源使用、去污染、监督策略及最终配方分别验收。
+机器证据随最新[后训练报告](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_PREPARATION_STATUS_20261209_v42.md)发布。结构、语义质量、来源使用、去污染、监督策略及最终配方分别验收。
