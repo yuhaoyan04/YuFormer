@@ -18,7 +18,7 @@ Qwen2.5-1M后续扩窗阶段报告75%当前最大长度序列、25%较短序列�
 
 保留原源码、配方和FAIL，另做隔离canary。对short来源行，在每层attention内部将S分成独立4096片段；每片段从位置0计算RoPE，并限制attention在片段内。long行继续用原S上下文。标签、来源占比、每更新4,194,304目标token与sample cursor保持原定义；checkpoint增加语义身份，防止旧状态被当作新语义恢复。
 
-候选使用原Flash/短Flex路径，避免构造64K平方的dense mask。拆分放在attention内部，FSDP包裹block在所有rank仍各调用一次，避免按rank不同分支多次调用整个block造成collective次数不一致。实现、CPU输出/梯度oracle、GPU/Flex反向与八卡吞吐均须分别验收，当前原型尚未运行。
+候选使用原Flash/短Flex路径，避免构造64K平方的dense mask。拆分放在attention内部，FSDP包裹block在所有rank仍各调用一次，避免按rank不同分支多次调用整个block造成collective次数不一致。[独立CPU实现/输出/梯度/loader及tiny Titan检查已实际21项通过](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)，显式恢复模型工厂及SFT兼容11项通过。GPU/Flex反向、八卡吞吐和同一canary全状态恢复仍待分别验收。
 
 对照必须固定同一封存model起点、model-only优化器重置、数据顺序、cursor和有效labels预算，只改变attention语义；学习率消融另行比较。原16K peak LR为2e-5、min ratio为.1，末期约2e-6；5e-6或1e-5只能称相对原peak降低，不能称低于原末期学习率。新256-update试验也不能误用旧7152步的resume时钟。
 

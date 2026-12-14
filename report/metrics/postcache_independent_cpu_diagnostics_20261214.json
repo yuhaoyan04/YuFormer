@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "scope": "Independent synthetic CPU qualifications; not additive to Main V78 1069/62; no actual corpus/GPU/production or semantic release",
+  "independent_targets": [
+    {
+      "name": "replay_helper_attention_loader_tiny_titan",
+      "passed": 21,
+      "status_sha256": "035df1905a957766015e20b8a2dc93ef876234757cbd3d692d7029a67e5474a3",
+      "plan_sha256": "39d124c7eb102968bc4fb7689ec1c908dba219dd7c8bdd9bfdeb9fea46030a9a",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 740872192
+    },
+    {
+      "name": "sft_global_target_gloo_and_zero_guard",
+      "passed": 2,
+      "status_sha256": "1d06ec1ef0caccd3a4ad6c61532e7129090c3f47abdaf3dd4491ec8210c154c0",
+      "plan_sha256": "ceabaa0be2411f15dbeef941f9e07c7f2c414cbe7472aa9c12a2152e4a0f1706",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 2110566400
+    },
+    {
+      "name": "recovery_config_factory_sft_compat",
+      "passed": 11,
+      "status_sha256": "e85d955545a0b10701055da7b84c71ef47f60ad0e09e4f50e12f422b735c9485",
+      "plan_sha256": "dd52fcfdcce2c447c7eac987af088de2257dc6fb4bcb63eb2a2d46071796b61f",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 948760576
+    },
+    {
+      "name": "selected_controller_synthetic",
+      "passed": 12,
+      "status_sha256": "859b7c8523dc6af2821b36eb5c1cc5eb8c2311943bc6ff91ce8f68fb179a184a",
+      "plan_sha256": "aa3609be41d9c67502286bbba4c29c4e0e66a50c3810b630b4ff9ec8909ef3ed",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 86687744
+    },
+    {
+      "name": "compact_key_whole_report_differential",
+      "passed": 1,
+      "status_sha256": "91236214470749a83a87c1156c527fa7add0d70982bc7fbcfe8f1f7caade181c",
+      "plan_sha256": "406b0012094614a86e6a3a1781b7eca067fe96f2e5d2fb38580844a3efb602ef",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 57589760
+    }
+  ],
+  "minimal_scale": {
+    "status_sha256": "cc92dbf382ac58a5688392c2cdb8726238b873086b16f75c52db89150d310578",
+    "rows": 100000,
+    "intentionally_schema_invalid": 100000,
+    "sources": 128,
+    "fixture_bytes": 10800000,
+    "wall_seconds": 11.268222821876407,
+    "rss_peak_bytes": 78508032,
+    "sampled_scratch_peak_bytes_lower_bound_only": 119910400,
+    "scratch_removed": true
+  },
+  "valid_schema_capacity_negative": {
+    "rows": 100000,
+    "expected_cohorts": 768,
+    "status": "FAIL_CLOSED_REPORT512KiB_CAP",
+    "report_cap_bytes": 524288,
+    "sampled_scratch_peak_bytes_lower_bound_only": 99110912,
+    "rss_peak_bytes": 61976576
+  },
+  "known_failed_baselines": [
+    "Missing DataloaderExhaustedError: real2PASS/1FAIL",
+    "V4 factory fixture:9PASS/2FAIL; keep_last_n must be>=2 and native FP64 product differs oneULP",
+    "Differential fixture omitted manifest/schema read allowance, then used unequal-length labels",
+    "Valid100k768-cohort report exceeded existing512KiB output cap"
+  ],
+  "remaining": [
+    "Full real90-file audit and six semantic/data releases",
+    "Same-canary identity-bound full-state resume implementation and tests",
+    "Eight-rank GPU numeric/gradient/checkpoint smoke and paired diagnostic",
+    "Original short_core/RepoQA gate re-evaluation;64K remains unstarted"
+  ],
+  "limitations": [
+    "Recovery11 tests actually passed, but443 plan omitted active midtrain runtime pins; add exact runtime import closure before new qualification/GPU. Pin stability only covers listed files."
+  ]
+}

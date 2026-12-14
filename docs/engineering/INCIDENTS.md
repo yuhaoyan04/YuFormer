@@ -1,6 +1,6 @@
 # 异常案例索引
 
-44 条历史记录与 273 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
+44 条历史记录与 277 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
 
 移出当前目录的报告和原始日志通过[历史索引](HISTORY_INDEX.md)追溯已发布 Git 原件；失败没有改成通过，历史适用版本保留。完整旧版 Markdown 见[018d19d](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/docs/engineering/INCIDENTS.md)。
 
@@ -278,10 +278,18 @@
 | <a id="p268"></a>P268 | posttrain_audit_integrity | stat同大小快速改写与SQLite临时空间审计盲区 | SYNTHETIC_AUDITOR_FIXED_REAL_POOL_AND_PROVIDER_OPEN |
 
 | <a id="p269"></a>P269 | posttrain_stream_io | 无缓冲RawIO逐行读取的逐字节系统调用风险 | SYNTHETIC_FIX_VERIFIED_SCALE_OPEN |
-| <a id="p270"></a>P270 | long_context_replay_semantics | 25%短来源窗口不等于25%独立4K上下文 | SOURCE_DIAGNOSIS_CAUSAL_AND_RUNTIME_TESTS_OPEN |
-| <a id="p271"></a>P271 | audit_controller_review | 控制器把计划自报值与不存在的quota当作执行证明 | SOURCE_REVIEW_REJECTED_REPLACEMENT_NOT_RUN |
+| <a id="p270"></a>P270 | long_context_replay_semantics | 25%短来源窗口不等于25%独立4K上下文 | CPU21_PASS_CAUSAL_GPU_AND_CAPABILITY_OPEN |
+| <a id="p271"></a>P271 | audit_controller_review | 控制器把计划自报值与不存在的quota当作执行证明 | ROOT_REPLACEMENT12_PASS_MINIMAL100K_PASS_REAL_POOL_OPEN |
 | <a id="p272"></a>P272 | repository_atomic_write | 跨文件系统原子替换触发EXDEV | FIX_VERIFIED |
-| <a id="p273"></a>P273 | replay_candidate_loader | 隔离候选的耗尽分支缺少异常类导入 | SOURCE_FIX_PREPARED_RUNTIME_PENDING |
+| <a id="p273"></a>P273 | replay_candidate_loader | 隔离候选的耗尽分支缺少异常类导入 | BASELINE_FAILURE_REPRODUCED_FIXED_CPU21_PASS |
+
+
+| <a id="p274"></a>P274 | recovery_model_registration | 仅覆盖attention源码而旧ModelSpec工厂静默忽略layout | EXPLICIT_CONFIG_BUILD_CPU11_PASS_GPU_OPEN |
+| <a id="p275"></a>P275 | attention_subclass_compatibility | 无layout时新增参数破坏SFT packed attention接口 | CPU_REAL_SFT_COMPAT_PASS |
+| <a id="p276"></a>P276 | recovery_canary_resume | checkpoint根目录检查遗漏原生子目录 | SOURCE_FIX_PENDING_NO_GPU_RELEASE |
+| <a id="p277"></a>P277 | audit_capacity_and_fixture | 简化10万条不能代表完整schema/分组报告容量 | VALID768_COHORT_REPORT_CAP_FAILURE_PRESERVED |
+
+详见[本次独立诊断与边界](../../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
 
 ## 历史记录
 

@@ -5259,7 +5259,7 @@
       "reusable_rule": "混合比例同时检查来源、有效labels、position范围和attention可见域。",
       "root_cause": "数据provenance标签没有传递为attention边界或position reset；EOD不是硬隔离。",
       "stage": "long_context_replay_semantics",
-      "status": "SOURCE_DIAGNOSIS_CAUSAL_AND_RUNTIME_TESTS_OPEN",
+      "status": "CPU21_PASS_CAUSAL_GPU_AND_CAPABILITY_OPEN",
       "symptom": "replay来源文档不超过4096，但仍被拼成S+1并以全S位置和正常attention训练。",
       "title": "25%短来源窗口不等于25%独立4K上下文",
       "validation": "源码链路已核对；尚未证明该差异导致短域回退，CPU/GPU与能力对照尚未运行。"
@@ -5273,10 +5273,10 @@
       "reusable_rule": "控制面数值必须来自执行时观测；没有部署的机制不能用PASS JSON替代。",
       "root_cause": "计划意图与可观测系统事实混同；还错误要求父FSIZE soft覆盖child，忽略soft可在既有hard以内调整。",
       "stage": "audit_controller_review",
-      "status": "SOURCE_REVIEW_REJECTED_REPLACEMENT_NOT_RUN",
+      "status": "ROOT_REPLACEMENT12_PASS_MINIMAL100K_PASS_REAL_POOL_OPEN",
       "symptom": "source-only V1要求已配置项目quota的自报ticket，并从plan读取内存admission。",
       "title": "控制器把计划自报值与不存在的quota当作执行证明",
-      "validation": "Root独立源码审查确认；原Luna补充scope曾超出270300B，停止且结论未追认；新授权只覆盖后续工作。"
+      "validation": "Root替代V3.1实际12项合成测试通过，简化10万条完成；不证明真实池、语义release或新源码资格。"
     },
     {
       "action": "改为目标同一父目录临时文件，再原子替换；修正文档避免重复建议跨挂载rename。",
@@ -5293,7 +5293,7 @@
       "validation": "私有状态同目录替换已成功；未覆盖冻结训练文件。"
     },
     {
-      "action": "准备单行import修复和真实iterator/state/梯度oracle；保留未改baseline等待资源执行。",
+      "action": "保留原版真实2PASS/1FAIL证据；单行导入修复纳入真实iterator/state/attention/梯度测试。",
       "evidence": [
         "report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md"
       ],
@@ -5301,10 +5301,70 @@
       "reusable_rule": "测试真实终止和恢复分支；测试自己的dtype与import路径也需审核，不能错测旧模块。",
       "root_cause": "源码正常批次未触发耗尽分支；独立Root测试加入真实cursor终止路径。",
       "stage": "replay_candidate_loader",
-      "status": "SOURCE_FIX_PREPARED_RUNTIME_PENDING",
+      "status": "BASELINE_FAILURE_REPRODUCED_FIXED_CPU21_PASS",
       "symptom": "canary iterator在StopIteration后引用未导入DataloaderExhaustedError。",
       "title": "隔离候选的耗尽分支缺少异常类导入",
-      "validation": "源码确认缺失导入；目前baseline与21项修复候选均未执行，不能写PASS。"
+      "validation": "原版真实2PASS/1FAIL复现缺失导入；修正版21项全部通过，仅隔离合成CPU范围。"
+    },
+    {
+      "action": "显式RecoveryCanaryTitanModel.Config、replay_mode和工厂类型断言；仅修改隔离候选。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P274",
+      "reusable_rule": "沿真实launcher/config registry到最终模型实例验证；参数存在不等于实际被消费。",
+      "root_cause": "单测手动构造类不能验证真正注册工厂及Config.build所选实现。",
+      "stage": "recovery_model_registration",
+      "status": "EXPLICIT_CONFIG_BUILD_CPU11_PASS_GPU_OPEN",
+      "symptom": "候选覆写模型内部实现，但旧wrapper会忽略新增layout参数，两臂可能仍走同一种attention。",
+      "title": "仅覆盖attention源码而旧ModelSpec工厂静默忽略layout",
+      "validation": "实际11项通过，含真实tiny工厂→ModelSpec.build与SFT兼容；未执行生产模型/GPU或能力对照。"
+    },
+    {
+      "action": "layout缺省保留五参数调用，仅显式replay使用扩展调用。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P275",
+      "reusable_rule": "扩展模型接口同时验证既有训练阶段的实际子类。",
+      "root_cause": "基础类签名变更未覆盖真实后训练子类。",
+      "stage": "attention_subclass_compatibility",
+      "status": "CPU_REAL_SFT_COMPAT_PASS",
+      "symptom": "候选block无条件传第六参数，实际SFT子类仍是五参数forward。",
+      "title": "无layout时新增参数破坏SFT packed attention接口",
+      "validation": "真实SFTConfig.build和PackedGQA的segment/position/梯度兼容测试通过；不代表GPU资格。"
+    },
+    {
+      "action": "在隔离候选按真实checkpoint目录筛选、绑定同attempt配置/源码/数据；分别验证fresh model-only及local full-state。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P276",
+      "reusable_rule": "新阶段从parent重置优化器，与同阶段完整恢复应分别验证真实目录及step/LR/cursor/RNG。",
+      "root_cause": "只检查配置表面路径，没有沿dump_folder与checkpointer.folder拼接后的真实目录核验。",
+      "stage": "recovery_canary_resume",
+      "status": "SOURCE_FIX_PENDING_NO_GPU_RELEASE",
+      "symptom": "候选入口检查out_dir/step-*，真实工厂与DCP解析到out_dir/checkpoint/step-*，未覆盖实际本地checkpoint。",
+      "title": "checkpoint根目录检查遗漏原生子目录",
+      "validation": "源码路径推导已确认；不能把原根目录检查描述成必然阻断合法resume。新测试与八卡恢复待执行。"
+    },
+    {
+      "action": "保留fail-closed结果及原上限，独立测完整格式128分组；差分夹具另修正控制字节预算和等长目录名。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P277",
+      "reusable_rule": "压力夹具覆盖真实字段长度/分组数，报告和临时DB也须独立有界；不能从简化行数推断全量通过。",
+      "root_cause": "记录字段、摘要索引和分组统计共同决定容量；合成规模不能仅按行数代表。",
+      "stage": "audit_capacity_and_fixture",
+      "status": "VALID768_COHORT_REPORT_CAP_FAILURE_PRESERVED",
+      "symptom": "简化无效记录10万条完成；完整格式预期768分组时512KiB报告上限触发拒绝。",
+      "title": "简化10万条不能代表完整schema及分组报告容量",
+      "validation": "简化10万条实际通过；768分组实际失败，128分组等待原内存准入；真实全池未验收。"
     }
   ],
   "schema_version": 1
