@@ -13,7 +13,7 @@
 | 数据交接 | 独立持有FD producer→global链3项通过；训练分支非空与身份冲突负例已覆盖 | 生产issuer、输出封存及剩余stage实际接线；不能继承旧数据资格 |
 | 问题预留 | 已确认真正质量drop的RL行不在survivor stream，无法从group flags恢复任务文本 | 质量筛选前导出只含任务引用的新流；同问题的heldout/RL标志全局归并 |
 | curation | 持有式输入adapter和格式接口候选已准备 | 实际worker尚需显式接入；代码奖励输入需新版typed导出 |
-| 全池审计工具 | [流式审计V5.1](../experiments/e8_posttrain_stream_audit/README.md)独立20项合成测试通过 | 100k规模、真实全池与生产controller尚未验收；真实候选内容读取为0 |
+| 全池审计工具 | [流式审计V5.1](../experiments/e8_posttrain_stream_audit/README.md)独立20项合成测试通过 | 100k规模、真实全池与生产controller尚未验收；该工具尚未读真实候选；另完成13条有偏前缀抽检 |
 
 表中独立实验不能与Main测试总数相加；工作区预期值不作为通过结果。
 

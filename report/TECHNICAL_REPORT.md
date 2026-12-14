@@ -2,11 +2,13 @@
 
 # YuFormer 阶段性技术报告
 
-当前后训练见 [V77](POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)：Main 完整 CPU 1065 项/62 子测试，两组顺序独占且416计划/419运行时/358公开源码 pins 一致。已修复采样收尾取消、重复取消线程结算和SFT/RL共同节点准入；独立诊断不与Main相加。数据重建及六类质量release、完整1.52B/GPU、online吞吐与能力仍OPEN，正式SFT/RL未启动。
+当前完整后训练框架资格为 [V78](POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)：CPU1069项/62子测试，420计划/423运行时pins，两组共同422pins、361公开运行源码身份一致。另有[流式数据审计器](../experiments/e8_posttrain_stream_audit/README.md)20项独立合成测试；它们不与Main相加。真实DAG重建及六类质量release、完整1.52B/GPU、online吞吐和能力增益仍未验收，正式SFT/RL未启动。
 
-数据见[V54](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)：160.85万候选的机械审核及旧API19条mask保留历史范围。新76条源绑定包已渲染，14条完整消息已由审阅者/root复核，用于误报和多轴规则校准；选样非总体代表、root非gold。使用条件、teacher、去污染、正式混合及全部六类release仍OPEN，正式SFT/RL未开始。
+预训练4K已完成218453更新、916.258291712B labels；16K已完成7152更新、29.997662208B labels。累计946.255953920B，原配方剩64K的19.998441472B。阶段链于2026-12-13 21:39 UTC在进入64K的能力门禁停止。RULER宏分数.082131→.389103、长文BPB .722405→.665304通过；短域宏CE改善，但academic/chinese分别回退约.13063%/.08116%，未满足逐域零回退规则；RepoQA官方pass@.8两端均0。保留原FAIL，64K未开始；等待诊断的时间使此前“约12月15日结束”的ETA失效。详见[原始停止原因与测量范围](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)及[replay语义复核](SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。
 
-最新PT阶段复核为 **2026-12-13 12:46 UTC**：4K 已完成218453步/916.258291712B labels，16K 观察器5010/7152步、同次日志5020步；累计937.271754752B/966.254395392B（97.0005%）。验证4736→4864→4992等权宏CE为2.043219977→2.042866793→2.042590810，九域区间末值均改善，code/QA在最后一小段轻微回升；每域64样本/1048576目标tokens，无CI。日志5020步loss1.81513、grad0.1720、TPS40606/卡、MFU43.80%、allocated峰值68.96GiB；八卡100%、55–68°C、ECC0，无观察器告警。1004个LR观测匹配，root复核最新余弦公式与4992步六计数/164Adam控制数量。非全张量finite/RNG engine/origin/capability资格，P201仍OPEN。训练更新预计余约1.646天，约UTC12月15日04:19；64K实际速度及最终能力评测时长未知。 见[本次报告](PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)/[指标](metrics/pretrain_halfday_status_20261213T1246.json)。冻结ETA顶层4K字段不用于当前16K；下文192k表保留历史范围。
+数据历史审核见[V54](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_SELECTED_SCOPE_AUDIT_20261210_v54.md)/[V56](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_PACK_ACCOUNTING_20261210_v56.md)/[V61](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/report/POSTTRAIN_SELECTED_MASK_AND_SEMANTICS_20261210_v61.md)，保留各自输入与版本范围，不套用于新DAG。2026-12-14另对历史候选的8个分片前缀作一次轻量只读检查：读取442375B、解析13条完整记录，均可解析；抽样有偏、未重算全文件hash/tokenizer或认证答案正确性，不能推断全池错误率。12条SFT包含40个assistant回合，当前encoder会监督全部历史；1条RL是question-only、assistant targets为0，符合问题集语义。使用条件、teacher、历史回答质量和去污染仍须独立验收。
+
+正式SFT配方尚未冻结。[curation配置](../sft/configs/posttrain_curation_v4.json)明确source row caps只是候选筛选；实际训练须按有效assistant targets审核来源/任务/语言配比。现有curator区分8K/32K桶，前缀中两条reported长度超过8192不因此直接判坏，也不能混入8K pack而静默截断。最终重编码、完整pack记账和各阶段loader身份仍需通过[后训练接力验收](../docs/POSTTRAIN_READINESS.md)。此前12月13日12:46的训练标量与GPU快照保留在[历史半日报告](PRETRAIN_HALF_DAY_REVIEW_20261213T1246.md)，不作为实时健康结论。
 
 ## 数据与架构
 
@@ -54,7 +56,7 @@ E1 24 点 × 3 seeds 拟合 NRMSE 3.663% > 3%，保留 FAIL。用户显式豁免
 
 实际 warmup→stable 边界已检查；训练数据使用独立 B8 block permutation，按 global sample cursor 恢复。全阶段总配比通过并不能排除时间漂移，因此另行验证实际消费切片、独立校准和恢复后的下一样本。
 
-16K 为 microbatch2/accum16，64K 为 microbatch1/accum8，均 HSDP 2×4、同一 global batch。peak LR=2e-5、warmup72/48、cosine 到 2e-6；25% 短样本 replay。64K 使用 MLP 重计算、32 路 loss chunk 和已资格验证的分配器/保存策略。跨阶段 weight-only，同阶段 full-state resume。
+16K 为 microbatch2/accum16，64K 为 microbatch1/accum8，均 HSDP 2×4、同一 global batch。peak LR=2e-5、warmup72/48、cosine 到 2e-6；25% 短来源窗口/labels replay，仍使用完整长attention；不等同于25%独立短上下文。64K 使用 MLP 重计算、32 路 loss chunk 和已资格验证的分配器/保存策略。跨阶段 weight-only，同阶段 full-state resume。
 
 ## 正式训练进展与可靠性
 
