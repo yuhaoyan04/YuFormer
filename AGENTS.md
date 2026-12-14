@@ -16,7 +16,7 @@
 2. 保持启动门槛raw≥17GiB、effective≥32GiB；只计1/4 clean inactive file，credit≤16GiB，排除active/shmem/dirty/writeback。nice≥15、CUDA隐藏、BLAS单线程；最多2个自有重任务，完整回归/双rank独占。不得降低门槛或清全局/PT缓存。
 3. stdlib测试AS/进程树128MiB；Torch父soft AS128MiB、child AS16GiB，树RSS4GiB（完整回归8GiB），wall≤600秒。selected流式controller专用AS/树512MiB，不能提高继承hardcap。源码准备与普通小文件编辑不伪装成已执行测试。
 4. 两个不可变guard：`sft/scripts/orchestrate_posttrain_cpu_pipeline.py` SHA `a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499`；`sft/configs/posttrain_cpu_pipeline_v2.json` SHA `93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232`。实际DAG未合格，不能直接运行旧生产入口。
-5. B=`/opt/yuformer-build`。禁止读取、重打印或复制 `B/recover_live_pretrain_supervisors_20261118.py`及副本（P205）。不广扫B、data/health或旧agent目录；依赖先用不输出字面量的AST检查。R内rename可能EPERM，原子临时文件放B。
+5. B=`/opt/yuformer-build`。禁止读取、重打印或复制 `B/recover_live_pretrain_supervisors_20261118.py`及副本（P205）。不广扫B、data/health或旧agent目录；依赖先用不输出字面量的AST检查。R内部分rename可能EPERM；原子替换的临时文件须与目标位于同一文件系统，跨B→R替换曾触发EXDEV。遇权限失败保留证据，不覆盖冻结文件。
 
 ## 数据、并行与证据
 

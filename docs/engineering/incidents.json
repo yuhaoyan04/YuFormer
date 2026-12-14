@@ -5220,20 +5220,91 @@
       "validation": "本地224旧报告/日志、6781已完成自有synthetic文件、250pyc移除；保护与当前源码未变化。"
     },
     {
-      "action": "V2保持未合格，准备parse同pass再hash与空间预算修复；真实候选内容尚未由工具读取。",
+      "action": "V3 parse遍同时hash，V3.1真实11项通过；V5.1分块I/O和索引查询真实20项通过。原V2失败保留；生产controller、100k和真实全池仍未合格。",
       "evidence": [
         "report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md",
         "report/metrics/posttrain_cpu_qualification_20261214_v78.json",
-        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json"
+        "report/metrics/posttrain_readiness_diagnostics_20261214_v78.json",
+        "report/metrics/posttrain_stream_auditor_synthetic_20261214.json"
       ],
       "id": "P268",
       "reusable_rule": "同FD+stat不等于两次读内容相同；listdir不能证明native临时文件总空间，真实全池前先有对抗验证。",
       "root_cause": "文件系统时间戳粒度允许同大小快速变化；hash后parse缺少第二pass内容hash。SQLite临时文件可unlink后仍开着。",
       "stage": "posttrain_audit_integrity",
-      "status": "OPEN_CANDIDATE_BLOCKED_NOT_MAIN_RUNTIME",
+      "status": "SYNTHETIC_AUDITOR_FIXED_REAL_POOL_AND_PROVIDER_OPEN",
       "symptom": "新流式审计V2真实9例8PASS/1FAIL：内容变化未被stat检查识别。",
       "title": "stat同大小快速改写与SQLite临时空间审计盲区",
       "validation": "实际失败回执和原稿保留；schema/cap/cleanup等八例通过不能替代完整资格。"
+    },
+    {
+      "action": "V5.1改为64KiB有界分块，保持剩余extent、行长、实际读取与parse hash预算。",
+      "evidence": [
+        "report/metrics/posttrain_stream_auditor_synthetic_20261214.json"
+      ],
+      "id": "P269",
+      "reusable_rule": "检查实际系统调用粒度和最慢规模桶；功能测试与吞吐资格分别记录。",
+      "root_cause": "RawIOBase默认readline可逐字节读取，细粒度I/O不能由小样本功能正确推出可扩展。",
+      "stage": "posttrain_stream_io",
+      "status": "SYNTHETIC_FIX_VERIFIED_SCALE_OPEN",
+      "symptom": "V5候选使用无缓冲readline，源码路径可能每字节read；规模吞吐未实测。",
+      "title": "无缓冲RawIO逐行读取的逐字节系统调用风险",
+      "validation": "20项实际合成测试通过，含真实os.read调用计数及不读取附加extent；100k仍未运行。"
+    },
+    {
+      "action": "保持原门禁FAIL与原训练源码，准备attention内部独立4K分块隔离canary。",
+      "evidence": [
+        "report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md"
+      ],
+      "id": "P270",
+      "reusable_rule": "混合比例同时检查来源、有效labels、position范围和attention可见域。",
+      "root_cause": "数据provenance标签没有传递为attention边界或position reset；EOD不是硬隔离。",
+      "stage": "long_context_replay_semantics",
+      "status": "SOURCE_DIAGNOSIS_CAUSAL_AND_RUNTIME_TESTS_OPEN",
+      "symptom": "replay来源文档不超过4096，但仍被拼成S+1并以全S位置和正常attention训练。",
+      "title": "25%短来源窗口不等于25%独立4K上下文",
+      "validation": "源码链路已核对；尚未证明该差异导致短域回退，CPU/GPU与能力对照尚未运行。"
+    },
+    {
+      "action": "未执行/未继承资格；新V2改为冻结guard现场观测，按实际SQLite/文件策略验证，不伪造quota。",
+      "evidence": [
+        "docs/POSTTRAIN_READINESS.md"
+      ],
+      "id": "P271",
+      "reusable_rule": "控制面数值必须来自执行时观测；没有部署的机制不能用PASS JSON替代。",
+      "root_cause": "计划意图与可观测系统事实混同；还错误要求父FSIZE soft覆盖child，忽略soft可在既有hard以内调整。",
+      "stage": "audit_controller_review",
+      "status": "SOURCE_REVIEW_REJECTED_REPLACEMENT_NOT_RUN",
+      "symptom": "source-only V1要求已配置项目quota的自报ticket，并从plan读取内存admission。",
+      "title": "控制器把计划自报值与不存在的quota当作执行证明",
+      "validation": "Root独立源码审查确认；原Luna补充scope曾超出270300B，停止且结论未追认；新授权只覆盖后续工作。"
+    },
+    {
+      "action": "改为目标同一父目录临时文件，再原子替换；修正文档避免重复建议跨挂载rename。",
+      "evidence": [
+        "AGENTS.md"
+      ],
+      "id": "P272",
+      "reusable_rule": "原子更新先核验挂载/权限，临时文件放在目标文件系统；权限与跨设备错误分别处理。",
+      "root_cause": "os.replace只保证同文件系统rename语义；不同挂载点不可直接原子替换。",
+      "stage": "repository_atomic_write",
+      "status": "FIX_VERIFIED",
+      "symptom": "build目录临时文件替换repo目标时返回EXDEV。",
+      "title": "跨文件系统原子替换触发EXDEV",
+      "validation": "私有状态同目录替换已成功；未覆盖冻结训练文件。"
+    },
+    {
+      "action": "准备单行import修复和真实iterator/state/梯度oracle；保留未改baseline等待资源执行。",
+      "evidence": [
+        "report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md"
+      ],
+      "id": "P273",
+      "reusable_rule": "测试真实终止和恢复分支；测试自己的dtype与import路径也需审核，不能错测旧模块。",
+      "root_cause": "源码正常批次未触发耗尽分支；独立Root测试加入真实cursor终止路径。",
+      "stage": "replay_candidate_loader",
+      "status": "SOURCE_FIX_PREPARED_RUNTIME_PENDING",
+      "symptom": "canary iterator在StopIteration后引用未导入DataloaderExhaustedError。",
+      "title": "隔离候选的耗尽分支缺少异常类导入",
+      "validation": "源码确认缺失导入；目前baseline与21项修复候选均未执行，不能写PASS。"
     }
   ],
   "schema_version": 1

@@ -13,6 +13,7 @@
 | 数据交接 | 独立持有FD producer→global链3项通过；训练分支非空与身份冲突负例已覆盖 | 生产issuer、输出封存及剩余stage实际接线；不能继承旧数据资格 |
 | 问题预留 | 已确认真正质量drop的RL行不在survivor stream，无法从group flags恢复任务文本 | 质量筛选前导出只含任务引用的新流；同问题的heldout/RL标志全局归并 |
 | curation | 持有式输入adapter和格式接口候选已准备 | 实际worker尚需显式接入；代码奖励输入需新版typed导出 |
+| 全池审计工具 | [流式审计V5.1](../experiments/e8_posttrain_stream_audit/README.md)独立20项合成测试通过 | 100k规模、真实全池与生产controller尚未验收；真实候选内容读取为0 |
 
 表中独立实验不能与Main测试总数相加；工作区预期值不作为通过结果。
 
@@ -35,5 +36,7 @@
 ## 运行与证据
 
 PT按半日解释性复核，轻量后台队列负责等待资源。最新[停止原因诊断](../report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)确认16K已完成但未通过进入64K的能力门禁；正式SFT/RL仍等待最终基模放行与资源交接。此前半日报告保留其历史范围。
+
+进一步发现[短来源replay与独立短上下文的语义差异](../report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。修复候选、CPU梯度/loader测试和隔离恢复实验仍在准备或等待资源；不能据此宣称已证实回退根因、已恢复训练或64K已放行。
 
 [目录结构](PROJECT_LAYOUT.md)负责导航，[技术报告](../report/TECHNICAL_REPORT.md)解释已测结果，[历史索引](engineering/HISTORY_INDEX.md)定位旧报告/日志，[工程手册](engineering/PLAYBOOK.md)与[异常索引](engineering/INCIDENTS.md)保留可复用经验。
