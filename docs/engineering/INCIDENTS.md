@@ -1,6 +1,6 @@
 # 异常案例索引
 
-44 条历史记录与 277 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
+44 条历史记录与 284 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
 
 移出当前目录的报告和原始日志通过[历史索引](HISTORY_INDEX.md)追溯已发布 Git 原件；失败没有改成通过，历史适用版本保留。完整旧版 Markdown 见[018d19d](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/docs/engineering/INCIDENTS.md)。
 
@@ -288,8 +288,16 @@
 | <a id="p275"></a>P275 | attention_subclass_compatibility | 无layout时新增参数破坏SFT packed attention接口 | CPU_REAL_SFT_COMPAT_PASS |
 | <a id="p276"></a>P276 | recovery_canary_resume | checkpoint根目录检查遗漏原生子目录 | SOURCE_FIX_PENDING_NO_GPU_RELEASE |
 | <a id="p277"></a>P277 | audit_capacity_and_fixture | 简化10万条不能代表完整schema/分组报告容量 | VALID768_COHORT_REPORT_CAP_FAILURE_PRESERVED |
+| <a id="p278"></a>P278 | prequality_reference_export | 质量前问题引用遇到未定义校验函数与空流文件缺失 | INDEPENDENT_25PASS_NOT_MAIN_DAG |
+| <a id="p279"></a>P279 | real_global_audit_capacity | 全池审计超时后缺失败receipt并遗留临时SQLite | REAL_ATTEMPT_INCOMPLETE_FRESH_PHASED_AUDIT_REQUIRED |
+| <a id="p280"></a>P280 | native_checkpoint_eval_interop | 完整训练DCP的模型键空间不能凭接口名称猜测 | CPU_TINY_ROUNDTRIPS_PASS_GPU_PRODUCER_OPEN |
+| <a id="p281"></a>P281 | checkpoint_metadata_binding | 声明metadata指纹不等于加载时执行了核验 | INDEPENDENT_REAL_BASELINE_FAIL_FIXED_5PASS |
+| <a id="p282"></a>P282 | dataset_identity_roles | 基础token数据集与长窗口dataset被候选混用 | ACTUAL_CONTROL_BINDING_BLOCKER_REPAIR_PENDING |
+| <a id="p283"></a>P283 | runtime_source_identity | 同版本Titan的CPU与PT副本仍有训练循环差异 | PRODUCTION_SOURCE_REQUALIFICATION_PENDING |
+| <a id="p284"></a>P284 | identity_dag_and_gate_binding | runtime identity与引用它的gate不能互相包含hash | SOURCE_CYCLE_FOUND_BEFORE_DEPLOYMENT |
 
 详见[本次独立诊断与边界](../../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
+
 
 ## 历史记录
 

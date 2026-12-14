@@ -2,7 +2,7 @@
 
 # YuFormer 阶段性技术报告
 
-当前完整后训练框架资格为 [V78](POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)：CPU1069项/62子测试，420计划/423运行时pins，两组共同422pins、361公开运行源码身份一致。另有[流式数据审计器](../experiments/e8_posttrain_stream_audit/README.md)20项独立合成测试；它们不与Main相加。真实DAG重建及六类质量release、完整1.52B/GPU、online吞吐和能力增益仍未验收，正式SFT/RL未启动。 新增[独立CPU诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)：回放21项、SFT双rank目标/零目标2项、恢复配置/兼容11项、审计控制器12项与紧凑键差分1项通过，均不计入Main；简化10万条机械测试通过，完整格式768分组触发报告大小上限，真实全池未放行。
+当前完整后训练框架资格为 [V78](POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)：CPU1069项/62子测试，420计划/423运行时pins，两组共同422pins、361公开运行源码身份一致。另有[流式数据审计器](../experiments/e8_posttrain_stream_audit/README.md)20项独立合成测试；它们不与Main相加。真实DAG重建及六类质量release、完整1.52B/GPU、online吞吐和能力增益仍未验收，正式SFT/RL未启动。 新增[独立CPU诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)：回放21项、SFT双rank目标/零目标2项、恢复工厂/原生helper37项、索引FD/问题引用25项、prompt6项、RL/SFT tiny权重桥接2/5项及启动器18项通过；有重叠，均不计入Main。完整格式10万条/128分组通过合成容量检查，768分组仍触发报告上限。真实90文件全池审计600秒超时且未生成报告；部分临时库已回收，分阶段全局索引方案待验。实际控制核对还拦下候选恢复入口的基础/长窗口dataset身份混用；真实native preflight、八卡probe/续训和完整SFT producer仍待完成。
 
 预训练4K已完成218453更新、916.258291712B labels；16K已完成7152更新、29.997662208B labels。累计946.255953920B，原配方剩64K的19.998441472B。阶段链于2026-12-13 21:39 UTC在进入64K的能力门禁停止。RULER宏分数.082131→.389103、长文BPB .722405→.665304通过；短域宏CE改善，但academic/chinese分别回退约.13063%/.08116%，未满足逐域零回退规则；RepoQA官方pass@.8两端均0。保留原FAIL，64K未开始；等待诊断的时间使此前“约12月15日结束”的ETA失效。详见[原始停止原因与测量范围](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)及[replay语义复核](SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。
 

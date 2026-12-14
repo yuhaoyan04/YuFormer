@@ -10,10 +10,10 @@
 | 工作区V78回归 | SFT/工具615项、46子测试通过；RL454项、16子测试通过，完整1069/62 | A/B共同源码身份完全一致；首次启动限制失败保留证据 |
 | 数值诊断 | tiny模型24条件完成，FP32选中LP216项满足现有容差；BF16误差已量化 | 完整模型/真实GPU同策略LP与采样分布验收 |
 | 停机恢复 | 真实tiny schema4 pool独立2项通过 | 正式模型/online吞吐/长期恢复仍待验；owner重启与worker替换不能混作同一重试协议 |
-| 数据交接 | 独立持有FD producer→global链3项通过；训练分支非空与身份冲突负例已覆盖 | 生产issuer、输出封存及剩余stage实际接线；不能继承旧数据资格 |
-| 问题预留 | 已确认真正质量drop的RL行不在survivor stream，无法从group flags恢复任务文本 | 质量筛选前导出只含任务引用的新流；同问题的heldout/RL标志全局归并 |
+| 数据交接 | 独立索引FD/provider/global/prequality链25项通过；仍是隔离合成范围 | 生产issuer、输出封存及剩余stage实际接线；不能继承旧数据资格 |
+| 问题预留 | 质量筛选前teacher-free引用候选及空流输出修复已在25项中通过 | Main接线与实际DAG仍待验；同问题heldout/RL标志全局归并 |
 | curation | 持有式输入adapter和格式接口候选已准备 | 实际worker尚需显式接入；代码奖励输入需新版typed导出 |
-| 全池审计工具 | [流式审计V5.1](../experiments/e8_posttrain_stream_audit/README.md)独立20项合成测试通过 | 另有控制器12项及简化10万条机械测试通过；完整格式768分组触发报告上限；真实全池未验收，该工具尚未读真实候选；另有13条有偏前缀抽检 |
+| 全池审计工具 | [流式审计V5.1](../experiments/e8_posttrain_stream_audit/README.md)独立20项合成测试通过 | 完整格式10万条/128分组已完成；768分组保留报告上限失败。真实90文件审计600秒超时，无聚合报告；须有界分阶段继续全局索引 |
 
 表中独立实验不能与Main测试总数相加；工作区预期值不作为通过结果。
 
@@ -37,6 +37,6 @@
 
 PT按半日解释性复核，轻量后台队列负责等待资源。最新[停止原因诊断](../report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)确认16K已完成但未通过进入64K的能力门禁；正式SFT/RL仍等待最终基模放行与资源交接。此前半日报告保留其历史范围。
 
-进一步发现[短来源replay与独立短上下文的语义差异](../report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。[新增独立CPU诊断](../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)中，回放21项、SFT双rank全局目标/零目标2项、恢复配置与兼容11项实际通过。同一canary全状态恢复、八卡smoke及能力对照仍待完成；不能据此宣称已证实回退根因、已恢复训练或64K已放行。
+进一步发现[短来源replay与独立短上下文的语义差异](../report/SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。[新增独立CPU诊断](../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)中，回放21项、SFT双rank全局目标/零目标2项、恢复配置与原生helper37项、索引FD/问题引用25项、prompt6项，以及RL/SFT tiny权重桥接2/5项实际通过，各范围有重叠。真实接线暴露基础与长窗口dataset双身份混用，正在修复；同一canary全状态恢复、八卡smoke、真实SFT producer与能力对照仍待完成；不能据此宣称已证实回退根因、已恢复训练或64K已放行。
 
 [目录结构](PROJECT_LAYOUT.md)负责导航，[技术报告](../report/TECHNICAL_REPORT.md)解释已测结果，[历史索引](engineering/HISTORY_INDEX.md)定位旧报告/日志，[工程手册](engineering/PLAYBOOK.md)与[异常索引](engineering/INCIDENTS.md)保留可复用经验。

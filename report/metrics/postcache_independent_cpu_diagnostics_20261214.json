@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-14",
-  "scope": "Independent synthetic CPU qualifications; not additive to Main V78 1069/62; no actual corpus/GPU/production or semantic release",
+  "scope": "Independent synthetic CPU targets are not additive to Main V78 1069/62. Separately record incomplete actual full90 audit; no GPU/production/semantic release.",
   "independent_targets": [
     {
       "name": "replay_helper_attention_loader_tiny_titan",
@@ -28,7 +28,8 @@
       "plan_sha256": "dd52fcfdcce2c447c7eac987af088de2257dc6fb4bcb63eb2a2d46071796b61f",
       "pins_stable": true,
       "no_descendants": true,
-      "rss_peak_bytes": 948760576
+      "rss_peak_bytes": 948760576,
+      "historical_scope": "Superseded by later37 synthetic tests;443-plan closure limitation remains a historical finding."
     },
     {
       "name": "selected_controller_synthetic",
@@ -37,7 +38,8 @@
       "plan_sha256": "aa3609be41d9c67502286bbba4c29c4e0e66a50c3810b630b4ff9ec8909ef3ed",
       "pins_stable": true,
       "no_descendants": true,
-      "rss_peak_bytes": 86687744
+      "rss_peak_bytes": 86687744,
+      "historical_scope": "Earlier controller fixture; not the actual full90 controller or corpus qualification."
     },
     {
       "name": "compact_key_whole_report_differential",
@@ -47,6 +49,83 @@
       "pins_stable": true,
       "no_descendants": true,
       "rss_peak_bytes": 57589760
+    },
+    {
+      "name": "recovery_native_helpers_factory_resume_v3_1",
+      "passed": 37,
+      "status_sha256": "7cba4b3aedb4d0d39fedb681b2267b4e2cedae82f29804801c2161dbe3c4742a",
+      "plan_sha256": "91ea03307edd483098ca36a55b4dca90abd21e0fa68b9ee66fb1a396326b534e",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 929460224,
+      "runtime_pin_count": 471,
+      "limits": "Synthetic37 includes priorfactory/policy cases; actual different physical/window IDs still block the real-entry recipe, and production Titan vendor needs fresh qualification."
+    },
+    {
+      "name": "manifest_only_controller",
+      "passed": 12,
+      "status_sha256": "4d98a015a4f30eec70452a8b5eb8654f6bfe428b5cceb29ff0b3877cf2d0d172",
+      "plan_sha256": "5f935de1d35afa9a21aa87865a0822b1b1f95608abdd37433d74fd42b28cfca7",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 85135360,
+      "runtime_pin_count": 15,
+      "limits": "Selected12 tests; real full90 timeout later exposed missing disk-scratch/failure-receipt coverage."
+    },
+    {
+      "name": "recovery_runner_planning_v5",
+      "passed": 18,
+      "status_sha256": "ef47027f2cba3468529013e2480fde47ea34cfd58624bb5fe034bc3a7f586dac",
+      "plan_sha256": "c2db2fcc1fe1a4542868b4f0c0786594b5546909ca032ca89d639a609ea894bf",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 43298816,
+      "runtime_pin_count": 11,
+      "limits": "18 planning/bootstrap/API wiring tests; native preflight API is stubbed in these tests; no GPU launch qualification."
+    },
+    {
+      "name": "indexed_fd_global_prequality_references_v4",
+      "passed": 25,
+      "status_sha256": "6bbfafa72ea45cb28345ed2f903f3ea0cf5e8cadd2bdea706ecb000c29e3c98c",
+      "plan_sha256": "bc7f719cd7289371769f53768c0ad61fb59db8dfbb9637e2529d0479522fb2a2",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 64618496,
+      "runtime_pin_count": 49,
+      "limits": "25 selected parser/provider/merge/reference cases; producer/curation/audit/pack production DAG and external issuer remain open."
+    },
+    {
+      "name": "prompt_training_prefix_protocol_v3_1",
+      "passed": 6,
+      "status_sha256": "ca5ac49ef85a01005806583d11142252c152a8b075a07c04f659f8c2e10eb613",
+      "plan_sha256": "58dad7437e978156aa21d25ea46c87742610cb47edff9fbc1ba94d6352ec7f7b",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 22044672,
+      "runtime_pin_count": 13,
+      "limits": "6 synthetic WordLevel/EOS0 prompt-prefix and typed-routing tests, no model capability measurement."
+    },
+    {
+      "name": "rl_native_dcp_bare_model_roundtrip_v2_2",
+      "passed": 2,
+      "status_sha256": "245515dfbbe12b095775d21f535f9c4bd25c1fe2b3332ca1254142190a22ad53",
+      "plan_sha256": "d110fa32f859d632527f8fb5fb56f90f5ea74cd37934d2ee1d0bef10af132963",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 885374976,
+      "runtime_pin_count": 427,
+      "limits": "2 tests: real RL manager with tinyLinear model and trainer state-method shell; no RL train_step/full-size/FSDP/GPU/CLI proof."
+    },
+    {
+      "name": "sft_tiny_native_dcp_metadata_guard_v2_1",
+      "passed": 5,
+      "status_sha256": "2840e65da03de5ebad5104cf9f02b86a89056b92aa108f717b26036bb03ed8c8",
+      "plan_sha256": "b9e9cb8aafe83463feeabb88c09d025be88b508a27c2609def069d5e0b311988",
+      "pins_stable": true,
+      "no_descendants": true,
+      "rss_peak_bytes": 894545920,
+      "runtime_pin_count": 466,
+      "limits": "5 tests: actual tiny SFT model bare-state roundtrip via native mapping/durable DCP writer and metadata guard. No SFTCheckpointManager or real producer/gate compatibility qualification."
     }
   ],
   "minimal_scale": {
@@ -72,15 +151,47 @@
     "Missing DataloaderExhaustedError: real2PASS/1FAIL",
     "V4 factory fixture:9PASS/2FAIL; keep_last_n must be>=2 and native FP64 product differs oneULP",
     "Differential fixture omitted manifest/schema read allowance, then used unequal-length labels",
-    "Valid100k768-cohort report exceeded existing512KiB output cap"
+    "Valid100k768-cohort report exceeded existing512KiB output cap",
+    "SFT candidate loader ignored binding metadata SHA: actual focused regression reached DCP load with changed metadata; fixed independent5 passed."
   ],
   "remaining": [
-    "Full real90-file audit and six semantic/data releases",
-    "Same-canary identity-bound full-state resume implementation and tests",
-    "Eight-rank GPU numeric/gradient/checkpoint smoke and paired diagnostic",
-    "Original short_core/RepoQA gate re-evaluation;64K remains unstarted"
+    "Fresh physical/window dataset identity separation and actual production-Titan source qualification",
+    "Actual-asset native recovery preflight, then8-rank checkpoint-commit probe and same-config full-state resume within256-step horizon",
+    "Phased real90-file global audit, complete downstream data DAG and six releases",
+    "Acyclic real SFT producer/accounting gate binding and RL generation identity/CLI integration",
+    "Original short_core/RepoQA capability re-evaluation;64K remains unstarted"
   ],
   "limitations": [
-    "Recovery11 tests actually passed, but443 plan omitted active midtrain runtime pins; add exact runtime import closure before new qualification/GPU. Pin stability only covers listed files."
-  ]
+    "Recovery11 tests actually passed, but443 plan omitted active midtrain runtime pins; add exact runtime import closure before new qualification/GPU. Pin stability only covers listed files.",
+    "Synthetic37 does not cover real physical/window dataset identity semantics; actual metadata exposed that mismatch before GPU launch.",
+    "CPU posttrain Titan trainer differs from actual PT trainer only at the zero-local-target metric guard; shared version string does not establish identical runtime source.",
+    "SFT5 proves tiny weight mapping/guard and manual accounting fixture only; including a gate own SHA in an identity embedded by that gate creates a cycle and is being repaired separately."
+  ],
+  "valid_schema_capacity_positive": {
+    "rows": 100000,
+    "sources": 128,
+    "cohorts": 128,
+    "schema_invalid": 0,
+    "fixture_bytes": 149179628,
+    "wall_seconds": 21.354046497493982,
+    "rss_peak_bytes": 58384384,
+    "sampled_scratch_peak_bytes_lower_bound_only": 98955264,
+    "scratch_removed": true,
+    "report_sha256": "e4405925fba260e658021f9c5d51531a28f1cff788c977fee08b6259826d522a",
+    "semantic_data_release": false
+  },
+  "actual_full90_attempt": {
+    "status": "INCOMPLETE_NOT_DATA_RELEASE",
+    "planned_files": 90,
+    "declared_rows": 1626453,
+    "declared_input_bytes": 14540436463,
+    "wall_timeout_seconds": 600,
+    "actual_elapsed_seconds": 600.140814255923,
+    "actual_payload_read_bytes": "UNKNOWN_PARTIAL_WITHIN_ENFORCED_GRANT",
+    "aggregate_produced": false,
+    "scope_exhausted": true,
+    "partial_scratch_bytes_removed_by_root": 1192493056,
+    "cleanup_input_payload_reads": 0,
+    "next_step": "Freshly qualified phased persistent global index; retain cross-file duplicates and split checks."
+  }
 }

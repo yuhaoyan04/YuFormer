@@ -5364,7 +5364,112 @@
       "status": "VALID768_COHORT_REPORT_CAP_FAILURE_PRESERVED",
       "symptom": "简化无效记录10万条完成；完整格式预期768分组时512KiB报告上限触发拒绝。",
       "title": "简化10万条不能代表完整schema及分组报告容量",
-      "validation": "简化10万条实际通过；768分组实际失败，128分组等待原内存准入；真实全池未验收。"
+      "validation": "简化10万条实际完成；768分组实际触发报告上限；完整格式128来源/128分组现已实测100000条、schema-invalid=0，仍是合成容量范围。真实90文件审计随后600秒超时。"
+    },
+    {
+      "action": "补严格lowercase SHA校验，零字节输出仍经exclusive budgeted writer显式创建；保留覆盖与质量拒绝规则。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P278",
+      "reusable_rule": "零记录是合法边界状态；流式输出协议应规定空产物，不让后续hash掩盖实际coverage结论。",
+      "root_cause": "仅在首个非空写入时创建输出，且候选helper遗漏定义；格式夹具修好后才暴露真实分支。",
+      "stage": "prequality_reference_export",
+      "status": "INDEPENDENT_25PASS_NOT_MAIN_DAG",
+      "symptom": "到达真实producer/reservation分支后，SHA helper未定义；无survivor时对不存在的空流文件计算hash。",
+      "title": "质量前问题引用遇到未定义校验函数与空流文件缺失",
+      "validation": "独立旧版实际18 PASS/5 ERROR；修正版25 PASS；Main生产DAG与issuer尚未验收。"
+    },
+    {
+      "action": "保留超时与未知部分读取事实，耗尽旧范围；Root只读stat留证后移除部分库，准备持久全局索引的有界分阶段协议。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P279",
+      "reusable_rule": "失败清理必须覆盖子进程、临时磁盘、receipt和消耗额度；分阶段仍须保留跨文件去重/split检查。",
+      "root_cause": "单次全量运行超出时限；失败路径只处理进程，没有统一写失败receipt或处理被SIGTERM打断的磁盘scratch。",
+      "stage": "real_global_audit_capacity",
+      "status": "REAL_ATTEMPT_INCOMPLETE_FRESH_PHASED_AUDIT_REQUIRED",
+      "symptom": "90文件审计600秒超时，未生成报告；父进程清完子进程后仍留下约1.19GB临时库。",
+      "title": "全池审计超时后缺失败receipt并遗留临时SQLite",
+      "validation": "真实elapsed约600.14秒；1192493056B部分库已移除；无全池质量结论，新分阶段实现尚未验收。"
+    },
+    {
+      "action": "按真实producer/consumer源码对齐裸模型键，使用真实DCP保存/加载及张量比较，保留基模/聊天prompt区分。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P280",
+      "reusable_rule": "复用原生保存路径证明键、shape、dtype和张量值；模型权重可读不等于完整训练状态或能力评测已放行。",
+      "root_cause": "实际Titan将裸模型张量键展平到完整DCP顶层；CPU state.pt和shadow DCP不是正式GPU导出。",
+      "stage": "native_checkpoint_eval_interop",
+      "status": "CPU_TINY_ROUNDTRIPS_PASS_GPU_PRODUCER_OPEN",
+      "symptom": "评测入口只接Midtrain handoff；候选RL桥接曾假定模型保存在model子字典。",
+      "title": "完整训练DCP的模型键空间不能凭接口名称猜测",
+      "validation": "独立真实RL manager tiny Linear往返2 PASS；真实tiny SFT模型经原生writer往返等5 PASS；完整GPU与producer/CLI身份仍开放。"
+    },
+    {
+      "action": "在DCP读取前和权重加载后核验真实metadata SHA，使用同FD且检查路径/文件身份；正例改用实际合成metadata hash。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P281",
+      "reusable_rule": "绑定字段必须在消费边界执行；加入篡改后不得触及反序列化/权重读取的负例。",
+      "root_cause": "消费函数未使用绑定字段；正例夹具还传了占位SHA，未检测这个遗漏。",
+      "stage": "checkpoint_metadata_binding",
+      "status": "INDEPENDENT_REAL_BASELINE_FAIL_FIXED_5PASS",
+      "symptom": "SFT候选loader接收带metadata SHA的binding，但元数据改变后仍进入DCP load。",
+      "title": "声明metadata指纹不等于加载时执行了核验",
+      "validation": "实际负例进入DCP load并FAIL；修正版5 PASS含该拒绝分支与真实tiny权重往返，尚未验证完整分片字节。"
+    },
+    {
+      "action": "保留window dataset ID作为loader/父run身份，另外绑定physical dataset ID和snapshot；renderer/worker/preflight/runner及resume须一起复验。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P282",
+      "reusable_rule": "为每个数据视图声明独立身份与来源关系；不能改写既有release/gate ID来通过检查，夹具必须使用不同合法ID。",
+      "root_cause": "合成工厂夹具将不同来源角色设置成同一ID，未覆盖真实多层数据身份。",
+      "stage": "dataset_identity_roles",
+      "status": "ACTUAL_CONTROL_BINDING_BLOCKER_REPAIR_PENDING",
+      "symptom": "实际控制显示gate与基础release同ID，长窗口另有ID且tokenizer一致；候选要求两者ID相同会拒绝真实接线。",
+      "title": "基础token数据集与长窗口dataset被候选混用",
+      "validation": "七项实际模型/tokenizer/父交接/预算控制绑定一致；身份混用在GPU启动前拦下；新修复尚待实际资格。"
+    },
+    {
+      "action": "保持PT原副本，分别记录关键源码与实际import origin；诊断恢复按实际生产副本重新验收。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P283",
+      "reusable_rule": "按环境和实际模块来源限定测试结论，不能把CPU副本资格直接套到另一个训练循环。",
+      "root_cause": "CPU后训练测试和实际PT使用不同源码副本；库版本字符串不能代表字节相同。",
+      "stage": "runtime_source_identity",
+      "status": "PRODUCTION_SOURCE_REQUALIFICATION_PENDING",
+      "symptom": "十个已固定关键模块中九个相同，trainer.py存在后训练zero-local-target日志分支补丁。",
+      "title": "同版本Titan的CPU与PT副本仍有训练循环差异",
+      "validation": "实际源码逐文件比较已完成；新GPU恢复配方重新资格仍待完成。"
+    },
+    {
+      "action": "保留既有runtime identity，将gate/resource receipt SHA独立绑定到会计sidecar并在准入/结束/消费时复核。",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ],
+      "id": "P284",
+      "reusable_rule": "构建无环的身份依赖图；实际gate格式和生成顺序必须进入测试，字段存在或hash可算不足以证明可生产。",
+      "root_cause": "身份前像形成循环；简单合成gate文本没有体现真实生产schema。",
+      "stage": "identity_dag_and_gate_binding",
+      "status": "SOURCE_CYCLE_FOUND_BEFORE_DEPLOYMENT",
+      "symptom": "候选SFT会计桥接拟把gate自身SHA纳入runtime identity，但实际gate内容又包含该identity。",
+      "title": "runtime identity与引用它的gate不能互相包含hash",
+      "validation": "源码分析在接入真实producer前发现；producer修复与真实格式回归尚未执行，不归入独立5项资格。"
     }
   ],
   "schema_version": 1
