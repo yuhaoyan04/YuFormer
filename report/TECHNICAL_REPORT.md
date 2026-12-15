@@ -2,6 +2,8 @@
 
 # YuFormer 阶段性技术报告
 
+2026-12-15按用户最新安排转入独立后训练GPU诊断：真实YuFormer SFTTrainer在8 H800／HSDP 2×4完成两次合成更新及完整恢复；第1步停止后续训，8个rank的参数、优化器、RNG、学习率和数据游标与连续训练逐项一致。CUDA pinned／PROCESS DCP、数据分流交叉核验及角色审样缺陷修复见[GPU验收与剩余门禁](POSTTRAIN_GPU_QUALIFICATION_20261215.md)。完整1.52B、真实数据release、在线RL和下游增益仍待验，正式SFT/RL未启动。
+
 当前完整 Main 后训练框架资格仍为 [V78](POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)：CPU 1069 项／62 子测试。SFT 独立候选两组回归共 1080 项／70 子测试，已发布[草稿 PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)，尚未合入 Main。恢复与数据诊断按版本分别记账。真实 1.52B／16K 八卡 full-S 恢复已完成 256 步，原生进程正常退出；六项实际标量确认 step／scheduler=256、labels=1,073,741,824、样本／游标=65,536、长度=16,384。这是系统恢复结果，尚非能力门禁通过。实际配方 save_every=256，末步保存走同步路径；之前关于待验 step128 异步保存的表述已更正，另建零训练 token 的异步全状态保存／恢复诊断；worker 8 项、启动器 10 项合成合同分别通过，真实签名封装与八卡实机仍待验。本轮冻结的 90 文件／1,626,453 行已完成全局机械审计及只读接收验收，数据库身份未变，无重扫语料或重复 SQL。接收端四字段 counts 与旧回执空值的兼容问题已修复，旧 FAIL 保留；六项语义质量 release 仍未完成。第二臂、原能力门禁、64K 与正式 SFT／RL 仍待完成，尚无有效新完工 ETA。详见[独立诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
 
 预训练4K已完成218453更新、916.258291712B labels；16K已完成7152更新、29.997662208B labels。累计946.255953920B，原配方剩64K的19.998441472B。阶段链于2026-12-13 21:39 UTC在进入64K的能力门禁停止。RULER宏分数.082131→.389103、长文BPB .722405→.665304通过；短域宏CE改善，但academic/chinese分别回退约.13063%/.08116%，未满足逐域零回退规则；RepoQA官方pass@.8两端均0。保留原FAIL，64K未开始；等待诊断的时间使此前“约12月15日结束”的ETA失效。详见[原始停止原因与测量范围](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)及[replay语义复核](SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。

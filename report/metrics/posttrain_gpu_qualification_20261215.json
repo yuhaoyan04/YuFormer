@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "scope": "Independent synthetic hardware and derived audit aggregates; not production/model-quality qualification",
+  "main_cpu_qualification_unchanged": {
+    "version": "V78",
+    "tests": 1069,
+    "subtests": 62
+  },
+  "sft_gpu": {
+    "devices": 8,
+    "device": "NVIDIA H800",
+    "topology": "HSDP2x4",
+    "model": "synthetic2layerYuFormer",
+    "training_packs": 16,
+    "updates": 2,
+    "native_full_dcp_restore": true,
+    "restored_step": 2,
+    "restored_scheduler": 2,
+    "restored_global_pack_cursor": 16,
+    "interrupted_continuation": {
+      "stop_after_updates": 1,
+      "resume_updates": 1,
+      "compared_ranks": 8,
+      "all_fields_bitwise_equal": true,
+      "fields": [
+        "model",
+        "optimizer",
+        "cpu_rng",
+        "cuda_rng",
+        "scheduler",
+        "cursor",
+        "step",
+        "input_positions",
+        "assistant_targets"
+      ]
+    },
+    "peak_sampled_training_process_tree_rss_bytes": 16940908544,
+    "capability_release": false,
+    "full_model_tested": false,
+    "intended_full_model_parameters": 1516600064,
+    "second_update_local_assistant_targets": [
+      12,
+      12,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "second_update_zero_target_ranks": 5,
+    "second_update_global_assistant_targets": 32
+  },
+  "cuda_tinynet_pinned_process": {
+    "tests": 1,
+    "actual_ce_backward": true,
+    "fresh_full_restore": true,
+    "next_update_bitwise_equal": true,
+    "peak_sampled_process_tree_rss_bytes": 2159968256
+  },
+  "role_view_synthetic_tests": 7,
+  "data_crosscheck": {
+    "synthetic_tests": 5,
+    "records": 1626453,
+    "sft_records_with_positive_reported_targets_and_assistant": 1608542,
+    "rl_question_only_records": 17911,
+    "sft_records_with_empty_intermediate_assistant_turn": 15,
+    "actual_retokenization": false,
+    "data_quality_release": false
+  },
+  "semantic_review": {
+    "diagnostic_records": 24,
+    "source_strata": 8,
+    "uniform_record_sample": false,
+    "llm_not_human": true,
+    "role_selection_false_blocks_retracted": 3,
+    "population_error_rate": null,
+    "release": false
+  },
+  "cache_advice_actions_during_posttrain_diagnostics": 0,
+  "formal_pretrain_complete": false,
+  "formal_64k_started": false,
+  "formal_sft_started": false,
+  "formal_rl_started": false,
+  "remaining": [
+    "full152b_checkpoint_bridge",
+    "selected_real_data_encoding_masks_and_release",
+    "gpu_global_gradient_oracle",
+    "actual_rl_gpu_update_and_online_sampler_weight_install_dcp_chain",
+    "downstream_fixed_baseline_and_after_sft_evaluation"
+  ],
+  "role_view_actual_coverage": {
+    "records": 24,
+    "message_roles_and_all_fields_preserved": true,
+    "semantic_quality_release": false
+  },
+  "node_control_live_diagnostic": {
+    "actual_branch_checks": 3,
+    "registered_output_and_stale_ticket_fences": true,
+    "closed_after_cleanup": true
+  },
+  "rl_gpu": {
+    "attempted_world_size": 8,
+    "status": "FAIL_BEFORE_UPDATE_FSDP_DTENSOR_LAYOUT",
+    "optimizer_updates": 0,
+    "reason": "RL configuration selects full_dtensor with plain actor tensors; successfulSFT explicitly usespartial_dtensor withsame parallelizer",
+    "owned_processes_cleaned": true,
+    "node_reservation_closed": true,
+    "source_fix_pending": true,
+    "online_sampler_and_dcp_qualification": false
+  }
+}

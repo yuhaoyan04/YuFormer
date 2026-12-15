@@ -5936,6 +5936,66 @@
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
       ]
+    },
+    {
+      "id": "P316",
+      "stage": "posttrain_async_checkpoint_ipc",
+      "title": "长TMPDIR触发Unix socket路径上限",
+      "symptom": "真实CUDA PROCESS+pinned DCP上传失败，resource_sharer报AF_UNIX path too long。",
+      "root_cause": "以长attempt目录作为临时目录，socket名称超过平台限制；不是OOM。",
+      "action": "诊断监督器使用短私有0700临时目录，子进程树完全退出后清理；正式启动继承环境须保持同一约束。",
+      "validation": "原实际CUDA保存、fresh restore及下一步bitwise连续性测试通过。",
+      "reusable_rule": "检查点异步路径必须在真实GPU与多进程环境测试，临时IPC目录和持久输出目录分别管理。",
+      "status": "FIXED_IN_DIAGNOSTIC_SUPERVISOR_PRODUCTION_ENVIRONMENT_CONSTRAINT_REMAINS",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
+    },
+    {
+      "id": "P317",
+      "stage": "semantic_review_role_selection",
+      "title": "按数组位置抽取回答导致审样误判",
+      "symptom": "三个含system消息的样本被误判为缺少答案。",
+      "root_cause": "审阅脚本把messages[0]/[1]硬标为user/assistant，漏掉真正的assistant。",
+      "action": "保留错误审阅和勘误，撤回三条BLOCK；新视图显式role/index，保留全部content/reasoning/tool字段及UTF8覆盖。",
+      "validation": "7项独立合成回归通过；Root已核对三条真实final包含解答。",
+      "reusable_rule": "审核工具也要验证；完整覆盖与角色正确是语义判断前提，LLM单审不能直接release。",
+      "status": "ROLE_VIEW_REGRESSION_PASSED_PRIOR_B_AGGREGATE_RETRACTED",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
+    },
+    {
+      "id": "P318",
+      "stage": "synthetic_gpu_update_accounting",
+      "title": "对话数量不能替代pack或更新数量",
+      "symptom": "初版诊断说明预设32对话等于4次八卡更新。",
+      "root_cause": "greedy packing和对齐padding改变pack数量，实际32对话产生16packs。",
+      "action": "由最终manifest.num_packs/global batch计算并检查实际训练步数。",
+      "validation": "真实八卡完成2次更新；step、scheduler、cursor与断点续训比较一致。",
+      "reusable_rule": "预算与warmup绑定最终实际update geometry，不从源样本数猜测。",
+      "status": "FIXED_MANIFEST_DERIVED_UPDATES",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
+    },
+    {
+      "id": "P319",
+      "stage": "rl_fsdp_dtensor_integration",
+      "title": "RL旧并行封装与锁定FSDP接口不兼容",
+      "symptom": "实际8卡构造Trainer时，dp_mesh_dims路径要求完整SPMD mesh的DTensor，收到普通Tensor后拒绝分片。",
+      "root_cause": "SFT与RL实际使用同一parallelizer；SFT显式partial_dtensor，RL配置遗漏该设置进入full_dtensor分支，与普通Tensor actor布局不匹配。CPU机制资格未覆盖实际CUDA分片初始化。",
+      "action": "在RL producer构造端明确兼容后端并验收，不修改被冻结PT函数；之后重跑实际GPU分布式入口。",
+      "validation": "8卡真实FAIL发生在优化器更新前；Root节点reservation、后代清理和最终GPU idle正常关闭。修复尚未实机验收。",
+      "reusable_rule": "CPU训练步骤与源级检查不能证明FSDP构造正确；使用实际锁定框架验证DTensor布局和通信拓扑。",
+      "status": "OPEN_REAL_GPU_REPRODUCED_SOURCE_FIX_IN_PROGRESS",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
     }
   ],
   "schema_version": 1
