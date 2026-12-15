@@ -5654,17 +5654,18 @@
     {
       "id": "P297",
       "stage": "phased_audit_progress_accounting",
-      "title": "逐行遥测写入超过按块估计的控制预算",
+      "title": "遥测与源码核验未共同计入单批控制份额",
       "symptom": "真实首批23文件已提交，遥测写742098bytes后控制份额超额。",
-      "root_cause": "read_bytes解析时逐行更新；保守估计却按大块读取次数计算。",
-      "action": "保留提交和全读取计费，准备按字节阈值发布遥测、commit及终点强制flush并修正估计。",
-      "validation": "真实39232行触发失败；全池未完成，不提高16MiB总控制预算。",
+      "root_cause": "内核每64KiB读取块更新一次遥测；旧公式准确预测742098B，单批896KiB份额不足以同时容纳该遥测和332355B控制核验。",
+      "action": "冻结独立1MiB发布间隔，同时用于上界计算；保留精确计数、commit/终点flush及失败整批读取预留。",
+      "validation": "独立15项回归通过，真实续接phase1/2成功，累计45文件121585行；剩余分片及最终全局检查未完成。",
       "reusable_rule": "旁路遥测也有累计I/O成本；用真实行长和调用次数压测，控制原始计数与发布频率。",
-      "status": "REAL_DATA_FAILURE_SOURCE_FIX_PENDING",
+      "status": "FIXED_IN_INDEPENDENT15_PARTIAL_REAL_RESUME_PASS",
       "evidence": [
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
-      ]
+      ],
+      "diagnostic_correction": "先前解释为逐行更新且公式低估不正确；完整chunk计算与实测均为35336次counter更新、742098B遥测，已更正。"
     },
     {
       "id": "P298",
@@ -5672,10 +5673,10 @@
       "title": "最终计费失败仍返回成功状态",
       "symptom": "worker提交后控制器异常回执沿用了成功status，外层访问缺失字段而停止。",
       "root_cause": "成功状态在所有终点检查前赋值，except未重置。",
-      "action": "准备先完成所有校验再设置成功，异常固定失败状态；外层校验完整schema与error。",
-      "validation": "失败与commit事实分别记录，保留数据库；全池与修复回归待完成。",
+      "action": "成功仅在全部终点检查完成后赋值，异常固定失败状态；driver校验完整schema/error/计费与提交事实。",
+      "validation": "15项回归含提交后status发布失败；真实phase1/2成功，保留全池未放行边界。",
       "reusable_rule": "成功应是终端原子结果；任意后置检查失败必须fail closed，不能只凭status字符串接力。",
-      "status": "REAL_DATA_FAILURE_SOURCE_FIX_PENDING",
+      "status": "FIXED_IN_INDEPENDENT15_REAL_RESUME_PARTIAL",
       "evidence": [
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
@@ -5691,6 +5692,66 @@
       "validation": "新完整索引核验成功；历史RSS字段明确不作为此次owned tree峰值。",
       "reusable_rule": "资源判断绑定当前PID/start identity和当前RSS；历史峰值单独标注来源。",
       "status": "FIXED_CURRENT_RSS_GUARD",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P300",
+      "stage": "native_namespace_origin",
+      "title": "将合法namespace package当作未知源码来源",
+      "symptom": "真实native函数返回后，来源校验因NamespaceLoader无常规origin而拒绝。",
+      "root_cause": "只支持有__file__的常规模块，忽略标准namespace多搜索路径。",
+      "action": "仅允许标准NamespaceLoader且全部规范搜索路径在冻结根内；混合外部路径仍拒绝。",
+      "validation": "核心13项与新真实native预检通过。",
+      "reusable_rule": "来源绑定应覆盖Python原生模块类型；所有搜索路径都要验证。",
+      "status": "FIXED_IN_NATIVE_V15",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P301",
+      "stage": "runtime_python_venv_identity",
+      "title": "解析解释器符号链接丢失venv环境",
+      "symptom": "原生启动的runtime_python拒绝真实venv符号链接或resolve后失去环境。",
+      "root_cause": "把可执行实体路径与应保留的venv调用入口混为同一身份。",
+      "action": "绑定调用路径、解释器实体与pyvenv.cfg，spawn继续使用原venv入口。",
+      "validation": "独立104项、实际prepare和八卡两步探针通过。",
+      "reusable_rule": "环境身份须同时绑定执行入口和底层实体，不能只比较resolve结果。",
+      "status": "FIXED_IN_RECOVERY_V16_1",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P302",
+      "stage": "resume_directory_identity",
+      "title": "创建子目录后误判父目录被替换",
+      "symptom": "续接driver创建子目录后检查父目录mtime/ctime/nlink而必然拒绝。",
+      "root_cause": "目录内容变化会合法更新这些字段，旧比较把变化当身份替换。",
+      "action": "目录比较dev/inode/type/uid/gid/mode；文件仍保留完整稳定身份。",
+      "validation": "4项合同测试与真实phase1/2续接通过。",
+      "reusable_rule": "目录身份与文件内容身份分开定义，并覆盖正常创建和失败回执路径。",
+      "status": "FIXED_IN_DRIVER_V16_1",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P303",
+      "stage": "checkpoint_host_resource_admission",
+      "title": "两步同步保存不能证明完整异步恢复内存足够",
+      "symptom": "真实两步探针成功，但raw余量一度约1.29GiB。",
+      "root_cause": "同步last_step探针与中途PROCESS异步暂存路径不同，起始余量不能直接作为恢复峰值证明。",
+      "action": "完整续跑增加56effective/32raw门槛；新执行授权，实测异步step128及最终状态。",
+      "validation": "已完成源码追踪和metadata item尺寸统计；完整254步和异步峰值仍OPEN。",
+      "reusable_rule": "恢复验收应覆盖常规异步保存，RSS共享重复计数与真实物理占用分别说明。",
+      "status": "OPEN_FULL_RESUME_ASYNC_PEAK",
       "evidence": [
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
