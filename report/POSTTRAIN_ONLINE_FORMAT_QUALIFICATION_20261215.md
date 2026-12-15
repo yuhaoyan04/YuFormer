@@ -4,7 +4,7 @@
 
 ## 完整模型的格式课程
 
-前一轮2042条真实子集SFT使固定507条heldout总体PPL从3.4708降至2.7303，但64条生成题仍全部不符合指定格式。新课程直接针对这个失败：8192条训练、512条独立验证，英语/中文各半，四种格式各占四分之一。全部答案由整数运算校验，不含教师推理链。训练与验证无数学family交叉，并排除原64题覆盖的63个唯一family。
+历史2042条真实子集（现已发现新增须隔离family）SFT使固定507条heldout总体PPL从3.4708降至2.7303，但64条生成题仍全部不符合指定格式。新课程直接针对这个失败：8192条训练、512条独立验证，英语/中文各半，四种格式各占四分之一。全部答案由整数运算校验，不含教师推理链。训练与验证无数学family交叉，并排除原64题覆盖的63个唯一family。
 
 最终tokenizer完整编码且无截断。512长度打包后，训练792 packs、60843 assistant targets，验证56 packs、3802 targets；全部8704监督回合保留EOS 0。训练使用八卡HSDP2×4和packed SDPA，从前一轮SFT权重导入，重置optimizer、scheduler和数据游标。前5次实际更新LR为6e-6、1.2e-5、1.8e-5、2.4e-5、3e-5，最后降至1e-6；loss、梯度和LR均有限。
 
@@ -22,18 +22,24 @@
 
 机器摘要见[课程结果](metrics/sft_format_curriculum_20261215.json)与[99步完整数值轨迹](metrics/sft_format_99_step_training_trace_20261215.json)。[生成与打包源码](../sft/experiments/format_curriculum/README.md)保留未release身份，语料、权重、私有计划和逐题回答不进入Git。
 
-## 在线 RL 的实际范围
+## 当前原生RL与完整模型桥接
 
-该项使用1,263,104参数模型、八个learner replicas、一个CPU cached rollout worker，合成奇偶奖励及非零组相对优势，显式关闭reference KL。它调用真实原生Trainer外循环，完成两次更新和16个有效group；第二轮采样使用新安装的策略。DCP step0/1/2的实际actor权重摘要三者不同，三代均收到worker安装ACK。
+Main V83固定两次更新的配方，使用三个不同八进程组：fresh完成step1并退出；continue真实恢复step1的optimizer／scheduler／数据游标／策略头后完成step2；restore再用第三组进程恢复step2，零更新、零采样。原生journal的step0／1／2对应三份不同实际actor权重，三代均有安装ACK。恢复保持权重／manifest／policy revision，推进lease epoch并重新计算head hash；不能要求恢复前后head hash相同。
 
-恢复先验证同进程完整状态，再由全新八进程加载同一step2 checkpoint。后一阶段零optimizer更新、零rollout请求，实际权重摘要与checkpoint manifest一致；journal epoch推进以失效旧lease，并重新绑定worker。严格lag0仍生效。
+该项仍是1,263,104参数、DP8 replicas、一个CPU cached rollout worker、合成奇偶reward、KL beta0；两次更新共有16个非零优势group。完整1.52B另完成八个独立GPU副本的SFT DCP FP32→BF16加载、动作logprob误差0与真实反向传播，尚没有完整模型RL optimizer更新或HSDP保存恢复。见[中途续训](metrics/native_online_rl_positive_resume_gpu_20261215.json)与[完整actor桥接](metrics/sft_to_rl_actor_bridge_gpu_20261215.json)。
 
-整合Main后重新通过完整CPU1152/68和八卡fresh/全新八进程restore，两轮GPU均保持全部441份CPU计划源码hash一致。首轮隔离结果不重复累加；当前代码与机器范围见[在线RL摘要](metrics/native_online_rl_gpu_20261215.json)、[CPU源码资格](metrics/posttrain_cpu_qualification_20261215_v82.json)及[公开入口](../rl/experiments/native_online_diagnostic/README.md)。CPU采样器的通过不能代表高效GPU rollout；1.52B完整online更新、HSDP传权、长期故障恢复和真实奖励质量仍需实测。
+## 新修复与统一源码验收
 
-## 本轮修复与剩余条件
+完整CPU1194项／74子测试（SFT/tools686／50、RL508／24）通过。450计划源码pin与四轮当前Main八卡作业逐项一致，388公开源码见[机器摘要](metrics/posttrain_cpu_qualification_20261215_v83.json)。历史结果不重复累加。
 
-实际组件暴露的问题包括DTensor转NumPy、DCP manifest字段名、reward参数ABI、CPU/GPU batch设备、恢复epoch与策略头身份，以及SFT权重加载False时未立即停止。修复保持来源、ownership和数值门禁，并分别增加实际DTensor、原生manifest、真实worker调用路径、设备与恢复身份测试。独立128MiB整数判题现在不再隐式加载Torch。可复用的故障边界见[工程手册](../docs/engineering/PLAYBOOK.md)。
+SFT显式`--resume`要求存在step>0的完整checkpoint，拒绝回退基模、从0重启或非bool加载结果；各rank在DCP前核对加载策略，失败后该Trainer终止。父进程把独立加载策略SHA传给worker，避免checkpoint兼容identity不变时丢失resume参数。完整1.5166B八卡99更新及全新进程恢复已经实际通过，34份native SFT运行源码等同当前Main；正式CLI批准仍独立。见[必需加载与完整恢复](metrics/sft_required_resume_gpu_20261215.json)。
 
-正式PT链在16K能力门禁停止，64K未启动。本轮使用用户授权的空闲八卡做独立诊断，未修改PT配方或把阶段FAIL改为PASS。总体八项语义质量、完整raw到pack身份、正式benchmark/旧域保持、完整1.52B在线与高效rollout都继续独立验收。
+新的逻辑权重摘要逐参数gather、逐16MiB块传CPU校验，保留worker同一名称／dtype／shape／字节合同，不累计完整模型CPU字典。真实NCCL2×4验证FP32／BF16不均匀分片与scalar，并在副本实际权重不同、单rank Tensor／DTensor布局不同时共同拒绝；布局错误不进入full_tensor。size1切片可能被PyTorch判contiguous却保留非1 stride，已用真实dense CPU目标修复uint8 view失败。该实测使用微小tensor，完整模型摘要和性能仍待验。见[摘要范围](metrics/actor_weight_digest_gpu_20261215.json)。
 
-SFT下一项边界修复是显式完整resume：本地SFT checkpoint缺失时拒绝回退基模/从0开始。该修复仍在独立source-only候选中，未把当前V82标为生产就绪。
+代码reward沙箱原来的findmnt／tac管道可掩盖前端失败，已改为显式依赖检查、逐命令状态检查、逐挂载只读确认，全部通过后才进入chroot。七种失败负例、成功mock控制和五项真实namespace／seccomp探针在当前Main通过；只读检查读取statvfs，保留有界可写tmpfs。见[沙箱修复](metrics/rl_sandbox_readonly_fence_20261215.json)，这不构成多租户安全认证或任务测试集质量证明。
+
+## 真实数据与正式启动边界
+
+历史11 family隔离后的候选再次审核：固定每源8条、共32条／45个assistant回合，Root独立确认5条／5个新增错误family，已补私有隔离清单。旧2042train／507val包未重新排除并打包前不得复用；历史96步NLL测量不据此改写为质量release。手工审计多计一条跨case HTML回答已纠正，含糊代词判据的BLOCK撤为REVIEW，其余LLM PASS并未全部独立确证。见[范围与计数](metrics/posttrain_retained_sample_quality_20261215.json)，不能据此推算全库错误率。
+
+正式PT链最近核验仍在16K能力门禁停止，64K未启动。本轮独立诊断未修改PT配方或把旧FAIL改PASS。完整raw到pack身份、八项语义质量、正式benchmark／旧域保持、native-SFT parent验证准入、完整1.52B原生online及高效GPU rollout继续验收。

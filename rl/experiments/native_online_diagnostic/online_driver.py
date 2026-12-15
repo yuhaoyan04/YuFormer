@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Root-invoked synthetic eight-rank online diagnostic; never a release."""
+"""Root-invoked fresh, positive-resume and zero-work-restore DP8 diagnostic; never a release."""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,9 @@ FACTORY_DEPS = (
     "yuformer_rl_ext.rl_online_gpu_worker:run_fresh_then_resume",
     "yuformer_rl_ext.rl_online_gpu_worker:run_restore_only",
     "yuformer_rl_ext.rl_online_gpu_rankzero_callbacks:configure_sampler_model",
+    "yuformer_rl_ext.rl_online_gpu_phases:run_fresh_step1",
+    "yuformer_rl_ext.rl_online_gpu_phases:run_continue_step1_to_step2",
+    "yuformer_rl_ext.rl_online_gpu_phases:run_restore_step2",
 )
 SYNTHETIC_CONTEXT = hashlib.sha256(
     b"yuformer-online-dp8-synthetic-diagnostic-v5-no-production-prompt-or-reward"
@@ -157,122 +160,155 @@ def _verify_restore_result_heads(prior, result):
     return _verify_restored_policy_head(prior["policy_head"],result["policy_head"])
 
 
+def _read_result(path: Path):
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_size > 65536:
+            raise ValueError("E_PHASE_RESULT_FILE")
+        raw = bytearray()
+        while len(raw) <= 65536:
+            piece = os.read(fd, min(4096, 65537 - len(raw)))
+            if not piece:
+                break
+            raw.extend(piece)
+        after = os.fstat(fd)
+        ident = lambda x: (x.st_dev, x.st_ino, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
+        if len(raw) != before.st_size or ident(before) != ident(after):
+            raise ValueError("E_PHASE_RESULT_CHANGED")
+    finally:
+        os.close(fd)
+    value = json.loads(raw)
+    if type(value) is not dict or json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode() + b"\n" != bytes(raw):
+        raise ValueError("E_PHASE_RESULT_NONCANONICAL")
+    return value, bytes(raw)
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--phase", choices=("fresh", "restore"), required=True)
-    ap.add_argument("--repo-root", required=True)
-    ap.add_argument("--candidate-backend-root", default=None,
-                    help="optional isolated backend; defaults to repository RL backend")
-    ap.add_argument("--run-root", required=True, help="Root-owned run; fresh creates it, restore reuses it")
-    ap.add_argument("--node-control-source-root", required=True)
-    ap.add_argument("--node-control-identity-sha256", required=True)
-    ap.add_argument("--gpu-indices", required=True, help="exact visible 8-GPU roster")
-    ap.add_argument("--training-seed", type=int, default=1729)
-    ap.add_argument("--timeout-seconds", type=int, default=540)
-    args = ap.parse_args()
-    repo = Path(args.repo_root)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--phase", choices=("fresh", "continue", "restore"), required=True)
+    parser.add_argument("--repo-root", required=True)
+    parser.add_argument("--candidate-backend-root", default=None,
+                        help="optional isolated backend; defaults to repository RL backend")
+    parser.add_argument("--run-root", required=True)
+    parser.add_argument("--node-control-source-root", required=True)
+    parser.add_argument("--node-control-identity-sha256", required=True)
+    parser.add_argument("--gpu-indices", required=True)
+    parser.add_argument("--training-seed", type=int, default=1729)
+    parser.add_argument("--timeout-seconds", type=int, default=540)
+    args = parser.parse_args()
+    repo, root, node_root = Path(args.repo_root), Path(args.run_root), Path(args.node_control_source_root)
     candidate = Path(args.candidate_backend_root) if args.candidate_backend_root else repo / "rl/backends/torchtitan"
-    run_root, node_root = Path(args.run_root), Path(args.node_control_source_root)
-    fixture_root = _fixture_root_for(run_root)
-    indices = [int(x) for x in args.gpu_indices.split(",")]
-    fresh = args.phase == "fresh"
+    prefix_path = root / "online-prefix-step1.json"
+    step2_path = root / "online-diagnostic-result.json"
+    restore_path = root / "online-fresh-process-restore-result.json"
     if (not repo.is_absolute() or repo.is_symlink() or not repo.is_dir()
-            or not candidate.is_absolute() or candidate.is_symlink() or not candidate.is_dir()
-            or not run_root.is_absolute() or os.path.normpath(str(run_root)) != str(run_root)
-            or run_root.is_symlink() or not run_root.parent.is_dir()
-            or (fresh and run_root.exists())
-            or (not fresh and (not run_root.is_dir() or not (run_root / "online-diagnostic-result.json").is_file()))
+            or not root.is_absolute() or os.path.normpath(str(root)) != str(root)
+            or root.is_symlink() or not root.parent.is_dir()
             or not node_root.is_absolute() or node_root.is_symlink() or not node_root.is_dir()
-            or os.path.normpath(str(node_root)) != str(node_root)
-            or len(indices) != 8 or len(set(indices)) != 8
-            or any(i < 0 or i > 7 for i in indices)
+            or os.path.normpath(str(node_root)) != str(node_root)):
+        raise ValueError("E_PHASE_PATH_BINDING")
+    if args.phase == "fresh":
+        if root.exists() or prefix_path.exists() or step2_path.exists() or restore_path.exists():
+            raise ValueError("E_FRESH_OUTPUT_PRESENT")
+    elif args.phase == "continue":
+        if (not root.is_dir() or step2_path.exists() or restore_path.exists()):
+            raise ValueError("E_CONTINUE_REQUIRES_STEP1_ONLY")
+    elif not (root.is_dir() and prefix_path.is_file() and step2_path.is_file()
+              and not restore_path.exists()):
+        raise ValueError("E_RESTORE_REQUIRES_PREFIX_AND_STEP2")
+    try:
+        indices = [int(value) for value in args.gpu_indices.split(",")]
+    except ValueError as exc:
+        raise ValueError("E_GPU_ROSTER") from exc
+    if (len(indices) != 8 or len(set(indices)) != 8 or any(i < 0 or i > 7 for i in indices)
             or os.environ.get("CUDA_VISIBLE_DEVICES") != ",".join(map(str, indices))
             or len(args.node_control_identity_sha256) != 64
             or any(c not in "0123456789abcdef" for c in args.node_control_identity_sha256)
             or not 120 <= args.timeout_seconds <= 540 or args.training_seed < 0):
-        raise ValueError("E_DIAGNOSTIC_INPUT_BOUND")
+        raise ValueError("E_PHASE_INPUT_CONTRACT")
     tmp, tmp_identity = _short_tmp()
     os.environ["TMPDIR"] = str(tmp)
     tempfile.tempdir = str(tmp)
     success = False
     try:
         _add_paths(repo, candidate)
-        if fresh:
-            tokenizer, model_yaml = _create_persistent_fixtures(run_root)
+        if args.phase == "fresh":
+            tokenizer, model_yaml = _create_persistent_fixtures(root)
         else:
-            tokenizer, model_yaml = _validate_persistent_fixtures(fixture_root)
+            tokenizer, model_yaml = _validate_persistent_fixtures(_fixture_root_for(root))
         from yuformer_rl_ext.rl_online_gpu_config import make_source_attestation
         from yuformer_rl_ext.rl_origin_launcher import make_fresh_origin, load_same_run_origin
+        from yuformer_rl_ext.rl_online_gpu_phases import intent_for_phase, read_step1_prefix
         from yuformer_rl_ext.rl_production_launcher import _factory_identity, launch
         attestation = make_source_attestation(tokenizer_path=str(tokenizer),
             model_config_path=str(model_yaml), context_handoff_sha256=SYNTHETIC_CONTEXT)
-        if fresh:
+        if args.phase == "fresh":
             origin = make_fresh_origin(model_config_path=str(model_yaml),
                 source_attestation_sha256=attestation.sha256, training_seed=args.training_seed,
                 initial_load_path=None, model_only=False, hf_load=False)
-            run_intent = "new_run"
         else:
-            prior_origin = load_same_run_origin(run_root,
-                source_attestation_sha256=attestation.sha256,
-                model_config_path=str(model_yaml))
-            if prior_origin.manifest.training_seed != args.training_seed:
-                raise ValueError("E_RESTORE_SEED_DIFFERS_FROM_STORED_ORIGIN")
+            prior = load_same_run_origin(root, source_attestation_sha256=attestation.sha256,
+                                         model_config_path=str(model_yaml))
+            if prior.manifest.training_seed != args.training_seed:
+                raise ValueError("E_PHASE_ORIGIN_SEED")
             origin = None
-            run_intent = "same_run_resume"
+        if args.phase != "fresh":
+            prefix, prefix_sha = read_step1_prefix(prefix_path, run_root=str(root))
+        else:
+            prefix = prefix_sha = None
+        if args.phase == "restore":
+            step2, _ = _read_result(step2_path)
+            if (step2.get("schema") != "rl-online-native-diagnostic-v3"
+                    or step2.get("phase") != "continue" or step2.get("step") != 2
+                    or step2.get("formal_release") is not False
+                    or step2.get("step1_prefix_sha256") != prefix_sha
+                    or step2.get("step1_manifest_sha256") != prefix["step1_manifest_sha256"]
+                    or step2.get("recipe_identity_sha256") != prefix["recipe_identity_sha256"]):
+                raise ValueError("E_RESTORE_PREFIX_RESULT_BINDING")
         _factory_identity(FACTORY, FACTORY_DEPS)
-        kwargs = {"model_config_path": str(model_yaml), "tokenizer_path": str(tokenizer),
+        factory_kwargs = {
+            "model_config_path": str(model_yaml), "tokenizer_path": str(tokenizer),
             "training_seed": args.training_seed, "source_attestation_sha256": attestation.sha256,
             "world_size": 8, "context_handoff_sha256": SYNTHETIC_CONTEXT,
-            "selected_gpu_indices": indices}
-        rc = launch(run_root=run_root, run_intent=run_intent, origin=origin,
+            "selected_gpu_indices": indices,
+        }
+        intent = intent_for_phase(args.phase)
+        code = launch(run_root=root, run_intent=intent, origin=origin,
             config_factory_selector=FACTORY, config_factory_dependencies=FACTORY_DEPS,
-            factory_kwargs=kwargs, nproc_per_node=8, timeout_seconds=args.timeout_seconds,
+            factory_kwargs=factory_kwargs, nproc_per_node=8, timeout_seconds=args.timeout_seconds,
             mode="gpu_qualification", gpu_indices=tuple(indices),
             node_control_source_root=str(node_root),
             node_control_identity_sha256=args.node_control_identity_sha256,
-            node_output_dir=str(run_root))
-        if rc != 0:
-            raise RuntimeError("E_ONLINE_LAUNCH_RETURN")
-        result_path = run_root / ("online-diagnostic-result.json" if fresh
-                                  else "online-fresh-process-restore-result.json")
-        st = result_path.lstat()
-        if not stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode) or st.st_size > 65536:
-            raise RuntimeError("E_RESULT_FILE")
-        result = json.loads(result_path.read_text(encoding="utf-8"))
-        if fresh:
-            if (result.get("schema") != "rl-online-native-diagnostic-v3"
-                    or result.get("step") != 2 or result.get("world_size") != 8
-                    or result.get("checked_grpo_groups") != 16
-                    or result.get("checked_nonzero_advantage_groups") != 16
-                    or result.get("reference_kl_mode") != "DISABLED_KL_BETA_ZERO"
-                    or result.get("formal_release") is not False
-                    or len(result.get("worker_process_identities", ())) != 8):
-                raise RuntimeError("E_FRESH_RESULT_CONTRACT")
+            node_output_dir=str(root), diagnostic_phase=args.phase)
+        if code != 0:
+            raise RuntimeError("E_PHASE_LAUNCH_RETURN")
+        if args.phase == "fresh":
+            prefix, _ = read_step1_prefix(prefix_path, run_root=str(root))
+        elif args.phase == "continue":
+            step2, _ = _read_result(step2_path)
+            if (step2.get("schema") != "rl-online-native-diagnostic-v3"
+                    or step2.get("phase") != "continue" or step2.get("step") != 2
+                    or step2.get("step1_prefix_sha256") != prefix_sha
+                    or step2.get("step1_manifest_sha256") != prefix["step1_manifest_sha256"]
+                    or step2.get("optimizer_updates_in_phase") != 1
+                    or step2.get("formal_release") is not False):
+                raise ValueError("E_CONTINUE_RESULT_CONTRACT")
         else:
-            prior_path = run_root / "online-diagnostic-result.json"
-            prior_stat = prior_path.lstat()
-            if (not stat.S_ISREG(prior_stat.st_mode) or stat.S_ISLNK(prior_stat.st_mode)
-                    or prior_stat.st_size > 65536):
-                raise RuntimeError("E_PRIOR_RESULT_FILE")
-            prior = json.loads(prior_path.read_text(encoding="utf-8"))
-            _verify_restore_result_heads(prior,result)
-            prior_pids = {(x["pid"], x["start_ticks"]) for x in prior["worker_process_identities"]}
-            current_pids = {(x["pid"], x["start_ticks"]) for x in result.get("worker_process_identities", ())}
-            if (result.get("schema") != "rl-online-fresh-process-restore-v1"
-                    or result.get("phase") != "restore_only" or result.get("step") != 2
-                    or result.get("world_size") != 8 or result.get("optimizer_updates") != 0
-                    or result.get("rollout_requests") != 0
-                    or result.get("fresh_process_restore") is not True
-                    or result.get("formal_release") is not False
-                    or result.get("step2_checkpoint_manifest_sha256") != prior.get("step2_checkpoint_manifest_sha256")
-                    or len(current_pids) != 8 or current_pids & prior_pids):
-                raise RuntimeError("E_FRESH_PROCESS_RESTORE_RESULT_CONTRACT")
+            restored, _ = _read_result(restore_path)
+            _verify_restore_result_heads(step2, restored)
+            prior_ids = {(x["pid"], x["start_ticks"]) for x in step2["worker_process_identities"]}
+            current_ids = {(x["pid"], x["start_ticks"]) for x in restored["worker_process_identities"]}
+            if (restored.get("schema") != "rl-online-fresh-process-restore-v1"
+                    or restored.get("phase") != "restore_only" or restored.get("step") != 2
+                    or restored.get("optimizer_updates") != 0 or restored.get("rollout_requests") != 0
+                    or restored.get("formal_release") is not False or len(current_ids) != 8
+                    or prior_ids.intersection(current_ids)):
+                raise ValueError("E_RESTORE_RESULT_CONTRACT")
         success = True
-        print(json.dumps({"status": ("SYNTHETIC_ONLINE_RL_DP8_DIAGNOSTIC_COMPLETE_NOT_RELEASE"
-            if fresh else "SYNTHETIC_ONLINE_RL_FRESH_PROCESS_RESTORE_COMPLETE_NOT_RELEASE"),
-            "phase": args.phase, "formal_release": False, "result": str(result_path), "step": 2,
-            "fixture_root_retained": str(fixture_root),
-            "rollout_scalability": "OPEN_TINY_CPU_WORKER_ONLY"}, sort_keys=True))
+        print(json.dumps({"phase": args.phase,
+            "status": "SYNTHETIC_ONLINE_POSITIVE_RESUME_DIAGNOSTIC_NOT_RELEASE",
+            "formal_release": False, "run_root": str(root)}, sort_keys=True))
         return 0
     finally:
         if success:
@@ -282,4 +318,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

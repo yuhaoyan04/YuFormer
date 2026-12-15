@@ -13,7 +13,8 @@ from yuformer_ext.checkpoint import DurableFileSystemWriter, YuFormerCheckpointM
 class SFTCheckpointManager(YuFormerCheckpointManager):
     @dataclass(kw_only=True, slots=True)
     class Config(YuFormerCheckpointManager.Config):
-        pass
+        require_initial_model_load: bool = False
+        require_full_state_resume: bool = False
 
     def dcp_save(self, state_dict, checkpoint_id, async_mode,
                  enable_garbage_collection=False, to_hf=False):
@@ -32,7 +33,19 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
         return result
 
     def __init__(self, config, *, states, **kwargs):
+        require_initial = getattr(config, "require_initial_model_load", False)
+        require_resume = getattr(config, "require_full_state_resume", False)
+        if type(require_initial) is not bool or type(require_resume) is not bool:
+            raise TypeError("SFT load requirement flags must be explicit bools")
+        initial_path = getattr(config, "initial_load_path", None)
+        initial_model_only = getattr(config, "initial_load_model_only", False)
+        if require_resume and (initial_path is not None or initial_model_only is not False):
+            raise ValueError("full-state resume cannot use an initial-model fallback")
         super().__init__(config=config, states=states, **kwargs)
+        self._sft_requires_initial_model_load = (
+            require_initial or require_resume or initial_path is not None
+        )
+        self._sft_requires_full_state_resume = require_resume
         self._sft_poisoned = False
         trainer = self.states.get("train_state")
         if trainer is not None and not hasattr(trainer, "_sft_checkpoint_poisoned"):
@@ -208,12 +221,51 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
 
     def _load(self, step: int = -1) -> bool:
         trainer = self.states.get("train_state")
-        if (self._sft_poisoned or getattr(trainer, "_sft_terminal", False)
-                or getattr(trainer, "_sft_checkpoint_poisoned", False)):
+        terminal = bool(self._sft_poisoned or getattr(trainer, "_sft_terminal", False)
+                        or getattr(trainer, "_sft_checkpoint_poisoned", False))
+        policy = (terminal, self._sft_requires_initial_model_load,
+                  self._sft_requires_full_state_resume, self.initial_load_path,
+                  self.initial_load_model_only, step)
+        policies = self._all_gather(policy)
+        if any(row[0] for row in policies):
+            self._poison()
             raise RuntimeError("SFT checkpoint manager/Trainer is terminal; construct a fresh Trainer")
+        if any(row[1:] != policies[0][1:] for row in policies):
+            self._poison()
+            raise RuntimeError("SFT checkpoint load policy differs across ranks before DCP")
         local_error = None
         loaded = False
         local_exception = None
+        if self._sft_requires_full_state_resume:
+            # Resolve the native local checkpoint on every rank before DCP is
+            # entered. Step zero is model-only in TorchTitan's DCP loader.
+            selected_step = -1
+            resume_checkpoint_step = None
+            try:
+                if self.initial_load_path is not None or self.initial_load_model_only is not False:
+                    raise ValueError("full-state resume fallback flags are invalid")
+                selected_step = self._find_load_step() if step == -1 else step
+                if type(selected_step) is not int or selected_step <= 0:
+                    raise FileNotFoundError("full-state resume requires an existing checkpoint step > 0")
+                resume_checkpoint_step = selected_step
+            except (KeyboardInterrupt, SystemExit):
+                self._poison()
+                raise
+            except BaseException as exc:
+                local_exception = exc
+                local_error = type(exc).__name__
+            preflight = (local_error, selected_step, self.folder, self.initial_load_path,
+                         self.initial_load_model_only, self._sft_requires_full_state_resume)
+            rows = self._all_gather(preflight)
+            if (any(row[0] is not None for row in rows)
+                    or any(row[1:] != rows[0][1:] for row in rows)):
+                self._poison()
+                raise RuntimeError("SFT full-state resume preflight failed or differed across ranks") from local_exception
+            step = selected_step
+            local_error = None
+            local_exception = None
+        else:
+            resume_checkpoint_step = None
         try:
             schedulers = self.states.get(LR_SCHEDULER)
             defer_target = schedulers if hasattr(schedulers, "_sft_defer_optimizer_lr_restore") else None
@@ -224,8 +276,12 @@ class SFTCheckpointManager(YuFormerCheckpointManager):
             finally:
                 if defer_target is not None:
                     defer_target._sft_defer_optimizer_lr_restore = False
+            if type(loaded) is not bool:
+                raise TypeError("base checkpoint manager returned a non-bool load result")
+            if not loaded and (self._sft_requires_initial_model_load or step >= 0):
+                raise FileNotFoundError("required SFT checkpoint was not loaded")
             if loaded:
-                self._validate_sft_clock()
+                self._validate_sft_clock(checkpoint_step=resume_checkpoint_step)
         except (KeyboardInterrupt, SystemExit):
             # A control signal is handled by the supervisor, not converted into
             # a DCP error fence that could delay shutdown.

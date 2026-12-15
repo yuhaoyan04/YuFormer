@@ -1,4 +1,5 @@
 """Complete fake-module launcher preflight tests; standard library only; not run here."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 
 RUN_LAUNCHER = r'''
@@ -28,8 +30,11 @@ def build_config(contract):
     import torchtitan
     assert Path(torchtitan.__file__).resolve().is_relative_to(expected), torchtitan.__file__
     assert Path(contract["source_roots"][0]).resolve() == expected
-    return SimpleNamespace(sft_identity="fake-identity", training=SimpleNamespace(
-        steps=2, global_batch_size=4, seq_len=16))
+    return SimpleNamespace(sft_identity="fake-identity",
+        checkpoint=SimpleNamespace(require_initial_model_load=False,
+            require_full_state_resume=False, initial_load_path=None,
+            initial_load_model_only=False),
+        training=SimpleNamespace(steps=2, global_batch_size=4, seq_len=16))
 '''
 
 
@@ -104,6 +109,40 @@ class LauncherSourceSelectionTests(unittest.TestCase):
         result = self._invoke(worker=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("PASS_CONFIG_PREFLIGHT_NOT_GPU_QUALIFICATION", result.stdout)
+
+    def test_load_policy_hash_changes_for_resume_without_changing_sft_identity(self):
+        spec = importlib.util.spec_from_file_location("sft_launcher_policy", self.launcher)
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+
+        def fresh_config():
+            return SimpleNamespace(sft_identity="fake-identity", checkpoint=SimpleNamespace(
+                require_initial_model_load=True, require_full_state_resume=False,
+                initial_load_path="/synthetic/parent", initial_load_model_only=True))
+
+        fresh = fresh_config()
+        fresh_sha = launcher.checkpoint_load_policy_sha256(fresh)
+        resumed = fresh_config()
+        launcher._apply_resume_mode(resumed, True)
+        resume_sha = launcher.checkpoint_load_policy_sha256(resumed)
+        self.assertEqual(fresh.sft_identity, resumed.sft_identity)
+        self.assertNotEqual(fresh_sha, resume_sha)
+        self.assertIsNone(resumed.checkpoint.initial_load_path)
+        self.assertTrue(resumed.checkpoint.require_full_state_resume)
+        self.assertFalse(resumed.checkpoint.initial_load_model_only)
+
+    def test_worker_policy_verifier_rejects_missing_and_changed_parent_digest(self):
+        spec = importlib.util.spec_from_file_location("sft_launcher_policy", self.launcher)
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+        config = SimpleNamespace(sft_identity="fake-identity", checkpoint=SimpleNamespace(
+            require_initial_model_load=False, require_full_state_resume=False,
+            initial_load_path=None, initial_load_model_only=False))
+        with self.assertRaisesRegex(RuntimeError, "missing or malformed"):
+            launcher._verify_worker_load_policy(config, {})
+        with self.assertRaisesRegex(RuntimeError, "differs from parent"):
+            launcher._verify_worker_load_policy(config,
+                {"YUFORMER_SFT_LOAD_POLICY_SHA256": "0" * 64})
 
     def test_missing_vendor_root_fails_before_config_import(self):
         missing = self.base / "not-created"

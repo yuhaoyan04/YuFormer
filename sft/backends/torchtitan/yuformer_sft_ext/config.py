@@ -163,6 +163,8 @@ def build_config(contract):
         activation_checkpoint=FullAC.Config() if train['activation_checkpointing'] else None,
         checkpoint=SFTCheckpointManager.Config(enable=True,interval=train['save_every'],last_save_model_only=False,
             initial_load_path=c['model'].get('base_checkpoint'),initial_load_model_only=True,
+            require_initial_model_load=c['model'].get('base_checkpoint') is not None,
+            require_full_state_resume=False,
             async_mode=checkpoint_mode,keep_latest_k=2,keep_every=train['keep_every']),
         metrics=YuFormerMetricsProcessor.Config(log_freq=train['log_every'],enable_tensorboard=True,
             bf16_peak_flops=c['hardware']['bf16_dense_peak_flops_per_device'],expected_gpu_name=c['hardware']['gpu_name']),

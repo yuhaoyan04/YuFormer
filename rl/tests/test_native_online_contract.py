@@ -226,11 +226,21 @@ class NativeOnlineContracts(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             _load_previous_fresh_result(self.root / "missing-fresh-result.json")
 
-    def _launch_spec(self, run_intent, *, selector=FACTORY, dependencies=FACTORY_DEPS):
+    def _launch_spec(self, run_intent, *, selector=FACTORY, dependencies=None,
+                     diagnostic_phase=None):
+        phase_dependencies = (
+            "yuformer_rl_ext.rl_online_gpu_phases:run_fresh_step1",
+            "yuformer_rl_ext.rl_online_gpu_phases:run_continue_step1_to_step2",
+            "yuformer_rl_ext.rl_online_gpu_phases:run_restore_step2",
+        )
+        if dependencies is None:
+            dependencies = tuple(dict.fromkeys(tuple(FACTORY_DEPS) + phase_dependencies))
+        if diagnostic_phase is None:
+            diagnostic_phase = ("fresh" if run_intent == "new_run" else "restore") if selector == FACTORY else ""
         name = selector.split(":", 1)[0].split(".")[-1]
         run_root = str((self.root / ("spec-" + run_intent + "-" + name)).resolve())
         return LaunchSpec(
-            schema="yuformer-rl-launch-spec-v4",
+            schema="yuformer-rl-launch-spec-v5",
             run_root=run_root,
             run_intent=run_intent,
             origin_manifest_sha256="a" * 64,
@@ -252,16 +262,32 @@ class NativeOnlineContracts(unittest.TestCase):
             node_control_source_root=str((self.root / "synthetic-node-control-src").resolve()),
             node_control_identity_sha256="8035c416bab7520fb630f954d7ed40e73bf2ccd326ce6368e63f1f10047cb8f5",
             node_output_dir=run_root,
+            diagnostic_phase=diagnostic_phase,
         )
 
-    def test_actual_launch_spec_admits_online_dp8_new_run_and_same_run_resume(self):
-        for intent in ("new_run", "same_run_resume"):
-            with self.subTest(intent=intent):
-                spec = self._launch_spec(intent)
+    def test_actual_launch_spec_admits_each_phase_with_bound_factory(self):
+        for phase, intent in (("fresh", "new_run"),
+                              ("continue", "same_run_resume"),
+                              ("restore", "same_run_resume")):
+            with self.subTest(phase=phase):
+                spec = self._launch_spec(intent, diagnostic_phase=phase)
                 self.assertEqual(spec.config_factory_selector, FACTORY)
                 self.assertEqual(spec.nproc_per_node, 8)
                 self.assertEqual(spec.mode, "gpu_qualification")
                 self.assertIsNone(spec.validate())
+
+    def test_actual_launch_spec_rejects_phase_intent_mismatch(self):
+        spec = self._launch_spec("new_run", diagnostic_phase="continue")
+        with self.assertRaisesRegex(ValueError, "phase/intent"):
+            spec.validate()
+
+    def test_actual_launch_spec_rejects_missing_phase_worker_dependency(self):
+        spec = self._launch_spec("new_run", dependencies=tuple(
+            value for value in FACTORY_DEPS
+            if not value.startswith("yuformer_rl_ext.rl_online_gpu_phases:")),
+                                 diagnostic_phase="fresh")
+        with self.assertRaisesRegex(ValueError, "worker functions"):
+            spec.validate()
 
     def test_actual_launch_spec_rejects_legacy_tiny_canary_same_run_resume(self):
         old_tiny = "yuformer_rl_ext.rl_gpu_tiny_config:build_config"

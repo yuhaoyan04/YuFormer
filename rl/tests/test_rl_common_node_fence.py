@@ -62,7 +62,7 @@ def _gpu_spec(run_root: Path, node_output: Path | None = None, *, identity=None,
     factory_kwargs_json = json.dumps(factory_kwargs, sort_keys=True,
                                      separators=(",", ":"), allow_nan=False)
     return LaunchSpec(
-        schema="yuformer-rl-launch-spec-v4", run_root=str(run_root),
+        schema="yuformer-rl-launch-spec-v5", run_root=str(run_root),
         run_intent="new_run", origin_manifest_sha256="1" * 64,
         config_factory_selector="yuformer_rl_ext.rl_gpu_tiny_config:build_config",
         config_factory_identity_sha256="2" * 64,
@@ -91,7 +91,7 @@ def _registered_env(ticket):
 class RLCommonNodeFenceDraft(unittest.TestCase):
     def test_cpu_launch_spec_remains_node_lease_free(self):
         spec = LaunchSpec(
-            schema="yuformer-rl-launch-spec-v4", run_root="/tmp/rl-run",
+            schema="yuformer-rl-launch-spec-v5", run_root="/tmp/rl-run",
             run_intent="new_run", origin_manifest_sha256="1" * 64,
             config_factory_selector="example.factory:build",
             config_factory_identity_sha256="2" * 64,

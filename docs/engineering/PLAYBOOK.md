@@ -375,3 +375,15 @@ Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fak
 - 同步完整DCP落盘后会留下大量文件缓存。只在durable、节点closed、八卡空闲、无目标FD使用时，按新的exact身份和总量范围建议回收自有诊断产物缓存；保留有效checkpoint、数据与原内存门槛，不清PT或全局缓存。
 
 本轮同题严格格式0→64/64，合规答案0→33/64；其中减法21/21、加法8/22、乘法4/21。格式修复不等于算术已达标。重复用于诊断的64题也不能升级成正式benchmark；后续须做独立评测和旧域保留能力检查。
+
+## 完整恢复、分布式摘要和沙箱失败传播：2026-12-15
+
+恢复模式应与checkpoint兼容identity分开绑定。否则父进程要求resume、worker丢失参数后仍可能接受同一identity并回退基模。当前以独立加载策略SHA约束父子进程，在各rank进入DCP前核对；完整resume要求正step、实际load=True及optimizer／scheduler／游标对齐，失败后不复用被部分改写的Trainer。真实中途续训要先校验load，再领取下一action window；“已结束后零步恢复”覆盖不了这个边界。
+
+策略头hash包含lease epoch。恢复时权重／run／model／revision应保持，epoch应推进、hash应重新计算；用旧hash相等当恢复条件会拒绝正确恢复。校验完整规范head，拒绝伪hash，而非简化双字段fixture。当前tiny八卡已实际跨三组进程完成1步、续训1步、零步恢复。
+
+DTensor的local shard不是完整策略身份。逐参数逻辑gather与有界CPU块可复用同一worker字节合同，先跨rank核名称／dtype／shape／mesh／placements再做collective。不得用各分片hash的复合值冒充完整字节hash；不得累积全部CPU参数。特别是size1切片的is_contiguous可能为真而stride仍非1，重新解释uint8前需真正dense目标。完整模型吞吐仍需另测。
+
+POSIX shell的set-e不能保证管道前端失败退出。findmnt或tac失败、空枚举、remount失败和核验仍RW都必须阻止chroot；测试既要确认目标错误原因，也要有成功控制到达fixture-only chroot，避免所有负例被无关早期错误掩盖。只读探针用statvfs或自有一次性bind目录，不对宿主二进制做写打开。tmpfs可写与runtime只读应分别验证。
+
+语义审计以固定case ID和assistant消息索引对齐；先验证逐case回合数、唯一性与全覆盖，再汇总。一次32条审核把下一case的HTML回答多计到前一case，已独立核回45回合；含糊语法判据不能直接当确定错误。新确认5个错误family后，旧诊断包须重新排除、编码和绑定，不能只更新文档后继续使用旧包。少量或有偏诊断不推总体错误率。

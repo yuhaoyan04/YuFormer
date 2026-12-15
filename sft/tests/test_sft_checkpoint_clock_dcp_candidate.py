@@ -82,7 +82,9 @@ def _inner_optimizer_for_parameter(container, parameter):
     return owners[0]
 
 
-def _build(root, *, tensor_lr=False):
+def _build(root, *, tensor_lr=False, folder="ckpt", initial_load_path=None,
+           initial_load_model_only=False, require_initial_model_load=False,
+           require_full_state_resume=False):
     model = TinyNet()
     if tensor_lr:
         group_lr = torch.tensor(0.1, dtype=torch.float32)
@@ -114,8 +116,12 @@ def _build(root, *, tensor_lr=False):
     trainer_state = TinyTrainState()
     cursor = TinyCursor()
     manager_config = SFTCheckpointManager.Config(
-        enable=True, folder="ckpt", interval=1, keep_latest_k=0,
-        async_mode="disabled", last_save_model_only=False, initial_load_model_only=False,
+        enable=True, folder=str(folder), interval=1, keep_latest_k=0,
+        async_mode="disabled", last_save_model_only=False,
+        initial_load_path=None if initial_load_path is None else str(initial_load_path),
+        initial_load_model_only=initial_load_model_only,
+        require_initial_model_load=require_initial_model_load,
+        require_full_state_resume=require_full_state_resume,
     )
     manager = manager_config.build(
         dataloader=cursor, model_parts=[model], optimizers=optimizers,
@@ -438,3 +444,119 @@ def test_checkpoint_save_rejects_corrupt_moments_and_poisons(tmp_path, field, va
         manager.save(step, last_step=True)
     assert manager._sft_poisoned and state._sft_checkpoint_poisoned
     manager.close()
+
+
+def test_fresh_missing_parent_is_allowed_but_declared_parent_must_load(tmp_path):
+    fresh = _build(tmp_path / "fresh")
+    _, _, _, fresh_state, _, fresh_manager = fresh
+    assert fresh_manager.load(step=-1) is False
+    assert not fresh_manager._sft_poisoned
+    assert not fresh_state._sft_checkpoint_poisoned
+    fresh_manager.close()
+
+    required = _build(tmp_path / "required", require_initial_model_load=True)
+    _, _, _, required_state, _, required_manager = required
+    with pytest.raises(RuntimeError, match="restore failed"):
+        required_manager.load(step=-1)
+    assert required_manager._sft_poisoned and required_state._sft_checkpoint_poisoned
+    assert required_state._sft_terminal
+    required_manager.close()
+
+
+def test_real_tiny_initial_model_only_dcp_loads_declared_parent(tmp_path):
+    source = _build(tmp_path / "parent")
+    source_model, _, _, _, _, source_manager = source
+    expected = {key: value.detach().clone() for key, value in source_model.state_dict().items()}
+    assert source_manager.save(0, last_step=True)
+    parent_path = source_manager._create_checkpoint_id(0)
+
+    target = _build(tmp_path / "target", initial_load_path=parent_path,
+        initial_load_model_only=True, require_initial_model_load=True)
+    target_model, target_optimizer, _, target_state, target_cursor, target_manager = target
+    assert target_manager.load(step=-1) is True
+    assert target_state.step == 0 and target_cursor.cursor == 0
+    assert set(_adam_steps(target_optimizer.state_dict())) == {0}
+    for key, value in expected.items():
+        torch.testing.assert_close(target_model.state_dict()[key], value, rtol=0, atol=0)
+    source_manager.close(); target_manager.close()
+
+
+def test_full_state_resume_rejects_empty_and_step_zero_but_restores_positive_step(tmp_path):
+    empty = _build(tmp_path / "empty", require_full_state_resume=True)
+    _, _, _, empty_state, _, empty_manager = empty
+    with pytest.raises(RuntimeError, match="preflight failed"):
+        empty_manager.load(step=-1)
+    assert empty_manager._sft_poisoned and empty_state._sft_terminal
+    empty_manager.close()
+
+    zero_source = _build(tmp_path / "step-zero")
+    assert zero_source[5].save(0, last_step=True)
+    zero_target = _build(tmp_path / "step-zero", require_full_state_resume=True)
+    with pytest.raises(RuntimeError, match="preflight failed"):
+        zero_target[5].load(step=-1)
+    assert zero_target[5]._sft_poisoned and zero_target[3]._sft_terminal
+    zero_source[5].close(); zero_target[5].close()
+
+    source = _build(tmp_path / "positive")
+    _update(source[0], source[1], source[2], source[3], source[4], grad=0.25)
+    assert source[5].save(1, last_step=True)
+    expected_model = {key: value.detach().clone() for key, value in source[0].state_dict().items()}
+    target = _build(tmp_path / "positive", require_full_state_resume=True)
+    assert target[5].load(step=-1) is True
+    assert target[3].step == 1 and target[4].cursor == 1
+    assert set(_adam_steps(target[1].state_dict())) == {1}
+    for key, value in expected_model.items():
+        torch.testing.assert_close(target[0].state_dict()[key], value, rtol=0, atol=0)
+    source[5].close(); target[5].close()
+
+
+def test_resume_launcher_operational_flags_do_not_rewrite_contract_identity(tmp_path):
+    import importlib.util
+    from types import SimpleNamespace
+    launcher_path = ROOT / "sft/scripts/launch_torchtitan_sft.py"
+    spec = importlib.util.spec_from_file_location("sft_launcher_candidate", launcher_path)
+    launcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launcher)
+
+    checkpoint = SimpleNamespace(require_initial_model_load=True,
+        require_full_state_resume=False, initial_load_path="/base/model",
+        initial_load_model_only=True)
+    config = SimpleNamespace(checkpoint=checkpoint, sft_identity="fixed-contract-sha")
+    assert launcher._apply_resume_mode(config, True) is config
+    assert config.sft_identity == "fixed-contract-sha"
+    assert checkpoint.require_full_state_resume is True
+    policy_after_resume = launcher.checkpoint_load_policy_sha256(config)
+    fresh_checkpoint = SimpleNamespace(require_initial_model_load=True,
+        require_full_state_resume=False, initial_load_path="/base/model",
+        initial_load_model_only=True)
+    fresh_config = SimpleNamespace(checkpoint=fresh_checkpoint,
+        sft_identity="fixed-contract-sha")
+    policy_before_resume = launcher.checkpoint_load_policy_sha256(fresh_config)
+    assert policy_after_resume != policy_before_resume
+    assert checkpoint.initial_load_path is None
+    assert checkpoint.initial_load_model_only is False
+    command = launcher._worker_command("launch.py", tmp_path / "config.json", 8, True)
+    assert command[-1] == "--resume"
+    assert launcher._worker_command("launch.py", tmp_path / "config.json", 8, False)[-1] == "--worker"
+
+
+
+def test_load_policy_disagreement_rejects_before_native_dcp(tmp_path, monkeypatch):
+    values = _build(tmp_path)
+    manager = values[5]
+    def disagree(policy):
+        peer=list(policy); peer[2]=not peer[2]
+        return [policy,tuple(peer)]
+    monkeypatch.setattr(manager,"_all_gather",disagree)
+    with pytest.raises(RuntimeError,match="load policy differs"):
+        manager.load(step=-1)
+    assert manager._sft_poisoned and values[3]._sft_terminal
+    assert values[3].step == 0 and values[4].cursor == 0
+    manager.close()
+
+
+def test_resume_flags_are_typed_and_cannot_keep_parent_fallback(tmp_path):
+    with pytest.raises(TypeError,match="explicit bools"):
+        _build(tmp_path/"typed",require_initial_model_load="true")
+    with pytest.raises(ValueError,match="cannot use an initial-model fallback"):
+        _build(tmp_path/"fallback",initial_load_path=tmp_path/"parent",require_full_state_resume=True)

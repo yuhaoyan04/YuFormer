@@ -170,5 +170,82 @@ print("three-node-context-rejections-ok")
             self.assertFalse((fx["events"]/"nvidia.query.parent").exists())
 
 
+    def test_resume_parent_worker_policy_matches_and_reaches_trainer(self):
+        with tempfile.TemporaryDirectory(prefix="sft-node-resume-e2e-") as td:
+            root=Path(td); fx=_fixture(root)
+            reservation=_reservation(root/"shared",fx["out_dir"]); reservation.acquire()
+            ticket=make_stage_ticket(reservation,expires_at_epoch=int(time.time())+180)
+            env=_context_env(fx,ticket); proc=None
+            try:
+                proc=spawn_registered_stage(reservation,
+                    [sys.executable,str(fx["launcher"]),"--config",str(fx["contract"]),"--resume"],
+                    env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                stdout,stderr=proc.communicate(timeout=30)
+                self.assertEqual(proc.returncode,0,stderr)
+                events=fx["events"]
+                for marker in ("config.build_config.parent","config.build_config.worker",
+                    "trainer.build.worker","trainer.train.worker","trainer.close.worker"):
+                    self.assertTrue((events/marker).is_file(),marker)
+                self.assertTrue((events/"torchrun_worker_identity").is_file())
+                self.assertIsNotNone(reservation.child_pid)
+            finally:
+                _finish_spawned(proc)
+                _cleanup_detached_worker(fx["events"])
+                if not reservation._closed:
+                    _finish(reservation)
+
+    def test_missing_changed_or_dropped_resume_policy_fails_before_trainer_ctor(self):
+        with tempfile.TemporaryDirectory(prefix="sft-node-policy-reject-") as td:
+            root=Path(td); fx=_fixture(root)
+            reservation=_reservation(root/"shared",fx["out_dir"]); reservation.acquire()
+            ticket=make_stage_ticket(reservation,expires_at_epoch=int(time.time())+180)
+            env=_context_env(fx,ticket)
+            env.update(FAKE_IDENTITY=fx["env"]["FAKE_IDENTITY"],
+                CANDIDATE=str(fx["launcher"]),CONFIG=str(fx["contract"]))
+            gate=root/"policy_gate.py"
+            gate.write_text(r'''import os,subprocess,sys
+from pathlib import Path
+candidate=os.environ["CANDIDATE"];config=os.environ["CONFIG"]
+expected=os.environ["EXPECTED_RESUME_POLICY"]
+events=Path(os.environ["FAKE_EVENTS_DIR"])
+for case in ("missing","changed","resume-flag-dropped"):
+    env=dict(os.environ);env["YUFORMER_SFT_LAUNCH_IDENTITY"]=env["FAKE_IDENTITY"]
+    env["FAKE_LAUNCH_ROLE"]="worker"
+    env.pop("YUFORMER_SFT_LOAD_POLICY_SHA256",None)
+    args=[sys.executable,candidate,"--config",config,"--worker"]
+    if case=="changed":env["YUFORMER_SFT_LOAD_POLICY_SHA256"]="0"*64
+    if case=="resume-flag-dropped":env["YUFORMER_SFT_LOAD_POLICY_SHA256"]=expected
+    proc=subprocess.run(args,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,text=True,timeout=10)
+    if proc.returncode==0 or "checkpoint load-policy SHA" not in proc.stderr:
+        raise SystemExit("expected load-policy rejection did not occur: "+case+" "+proc.stderr)
+    if (events/"trainer.build.worker").exists():
+        raise SystemExit("Trainer constructor ran before policy rejection: "+case)
+print("load-policy-rejections-ok")
+''',encoding="utf-8")
+            import importlib.util
+            from types import SimpleNamespace
+            spec=importlib.util.spec_from_file_location("candidate_launcher",fx["launcher"])
+            launcher=importlib.util.module_from_spec(spec);spec.loader.exec_module(launcher)
+            cfg=SimpleNamespace(sft_identity=fx["env"]["FAKE_IDENTITY"],checkpoint=SimpleNamespace(
+                require_initial_model_load=False,require_full_state_resume=False,
+                initial_load_path=None,initial_load_model_only=False))
+            launcher._apply_resume_mode(cfg,True)
+            env["EXPECTED_RESUME_POLICY"]=launcher.checkpoint_load_policy_sha256(cfg)
+            proc=None
+            try:
+                proc=spawn_registered_stage(reservation,[sys.executable,str(gate)],env=env,
+                    stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                stdout,stderr=proc.communicate(timeout=30)
+                self.assertEqual(proc.returncode,0,stderr)
+                self.assertIn("load-policy-rejections-ok",stdout)
+                self.assertTrue((fx["events"]/"config.build_config.worker").is_file())
+                self.assertFalse((fx["events"]/"trainer.build.worker").exists())
+            finally:
+                _finish_spawned(proc)
+                _cleanup_detached_worker(fx["events"])
+                if not reservation._closed:_finish(reservation)
+
+
 if __name__ == "__main__":
     unittest.main()

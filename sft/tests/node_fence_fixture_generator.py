@@ -80,6 +80,9 @@ class FakeConfig:
     def __init__(self):
         self.sft_identity=os.environ.get("FAKE_IDENTITY","synthetic-node-fenced-identity")
         self.training=SimpleNamespace(steps=1,global_batch_size=1,seq_len=16)
+        self.checkpoint=SimpleNamespace(require_initial_model_load=False,
+            require_full_state_resume=False,initial_load_path=None,
+            initial_load_model_only=False)
     def build(self):
         _event("trainer.build")
         return FakeTrainer()

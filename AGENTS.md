@@ -4,13 +4,16 @@
 
 ## 当前事实与接力
 
-- 当前Main V82完整资格：1152项/68子测试，A676/50、B476/18；441计划/444运行时pins、443共同pins完全一致，382公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v82.json。含22公开课程/6公开生成、17nativeonline及2轻量导入测试；不重复累加旧V80/V81。当前Main GPU online fresh及全新8进程restore已PASS，441份CPU计划源码在两轮GPU中hash一致；Main SFT显式完整resume拒绝基模fallback修复仍在B source-only准备，下一版本再集成。
+- 当前Main V83已完成统一资格：1194项／74子测试，A686／50、B508／24；450计划源码、453含控制器快照、452共同快照一致，388公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v83.json。当前Main四轮GPU（2×4微小DTensor摘要、native tiny fresh1／新进程continue1→2／第三组进程restore2零步）也与450共同源码完全一致，节点均closed、无遗留后代。正式全量后训练仍未放行。
+
+- 旧V821152／68只对应Git3a8aad4冻结范围，不与V83累加。V83显式SFT正step完整resume禁止基模fallback，required load=False即poison，父子加载策略独立SHA及rank共识通过；完整1.5166B八卡99更新／新进程恢复已实测，34份native SFT源码与当前Main一致。完整actor八GPU副本FP32→BF16加载／logprob误差0／真实反传通过，但该桥接没有RL optimizer更新或HSDP保存。
 - 完整1.5166B/8H800/HSDP2×4已完成2K/4K Flex合成更新/保存/恢复；冻结33份SFT源码逐字节等Main6b665f2的真实子集96更新、48/96同步全态保存及新进程恢复也通过。实际PSS训练16.23GB/恢复评测13.33GB，507条固定heldout总体PPL3.4708→2.7303、四域NLL均改善；不称正式benchmark或总体语义release。历史tiny8rank bitwise续训保留旧保存布局范围；全1.52B pinned异步保存仍需独立资格。
 - 自有格式课程已实测完整1.5166B/8H800/HSDP2x4/SDPA512共99更新，8192train/512heldout，50/99全态保存与全新8进程恢复99/cursor792/scheduler99/targets60843；PPL8.44688→1.21260且恢复NLL一致。原64题/63唯一family排除训练，同题同grader格式0→64/64、合规答案0→33/64（减21/21、加8/22、乘4/21）；保留一般推理和旧域保持OPEN，不能当正式benchmark。
-- RL隔离V8_6已实际1,263,104参数/8H800/DP8 replicas/CPU单采样worker，两次原生Trainer更新、16非零group、step0/1/2不同实际actor权重摘要+安装ACK、同进程及全新8进程零更新/零采样恢复通过。修复DTensor完整摘要、manifest trainer_step、leased spec reward ABI、batch设备及恢复epoch判定。6份运行代码已整合Main；Main完整1152/68已PASS；Main GPU fresh/restore亦已通过，机器范围见report/metrics/native_online_rl_gpu_20261215.json。完整1.52B online、高效GPU rollout和真实奖励质量仍OPEN。
+- RL当前tiny1,263,104参数／DP8／CPU单采样worker，共两次真实更新、16非零group；三组互异八进程核optimizer／scheduler／游标／策略头、DCP0／1／2三份不同实际权重及worker ACK，最终恢复零更新零采样。bounded digest逐参数／16MiB CPU块保持worker精确字节合同，小NCCL2×4及副本分歧／布局错误拒绝通过；完整1.52B摘要和native HSDP optimizer／保存／恢复、高效GPU rollout及真实奖励仍OPEN。
+- 代码reward沙箱已修复findmnt／tac管道掩盖失败：显式依赖／命令／逐mount只读检查后才chroot，7失败＋成功mock及5真实benign namespace探针在当前Main完整回归通过。只读测试用statvfs，禁止用宿主二进制写打开作探针；不宣称多租户安全认证。
 - Main 数据实现闭包仍30文件，独立持有FD交接链37文件；实际 raw→global→reservation→curation→audit→pack须按新身份重建，八项质量release、生产issuer/环境/封存、完整1.52B在线RL/GPU、online rollout吞吐及能力增益仍开放。合成结构通过不代表真实数据放行。
 - 2026-12-14新范围核查：16K step7152完成，链于Dec13T21:39在长短能力门禁停止；RULER/BPB PASS，RepoQA与short_core FAIL。64K尚未由该链启动；Root优先诊断，保留FAIL、不绕过门禁。最近完整PT复核Dec13T12:46已过时；不重复timer或调用旧4K reviewer/exporter。
-- 24条偏置语义诊断为13PASS/5BLOCK/6REVIEW，Root独立核验5BLOCK，11问题family已隔离；真实子集2042train/507val只作未release诊断。原始语料、旧97更新包及所有失败证据保留，不能由少量PASS推总体质量。
+- 历史24条诊断13PASS／5BLOCK／6REVIEW、11 family已隔离；新32条固定retained train诊断共45assistant回合，Root又确认5条／5新错误family，私有隔离清单已补。旧2042train／507val包不得未经新隔离重打包而复用；旧训练测量保留历史范围。多计跨case HTML回合已纠正，含糊代词BLOCK撤为REVIEW，其余LLM PASS未全部独立确证，不推全库错误率、不发数据release。
 - 权威私有工作状态：`data/health/posttrain-next-iteration-working-state-20261209.json`。只按任务明确范围读必要字段，不把整份私有状态加入Git/CAS。
 
 ## 正在训练时的边界

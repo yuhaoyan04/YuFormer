@@ -16,17 +16,53 @@ SETUP = r'''
 set -eu
 root="$1"
 ready="$2"
-last_cap="$(cat /proc/sys/kernel/cap_last_cap)"
-mount --make-rprivate /
-for directory in usr lib lib64; do
-    mount --rbind "/$directory" "$root/$directory"
-    findmnt -R -n -r -o TARGET "$root/$directory" | tac | while IFS= read -r target; do
-        mount -o remount,bind,ro "$target"
-    done
+fail() { printf '%s\n' "SANDBOX_SETUP_FAILURE:$1" >&2; exit 97; }
+
+# Helpers used below must be available before any bind mounts are created.
+for helper in cat findmnt tac mount chroot rm; do
+    command -v "$helper" >/dev/null 2>&1 || fail "required setup helper missing: $helper"
 done
-mount --bind "$root/work" "$root/work"
-mount -o remount,bind,ro "$root/work"
-mount -t tmpfs -o size=32m,nosuid,nodev,noexec tmpfs "$root/tmp"
+case "$root$ready" in *'
+'*) fail 'newline in setup path' ;; esac
+last_cap="$(cat /proc/sys/kernel/cap_last_cap)" || fail 'cannot read capability limit'
+mount --make-rprivate / || fail 'cannot make mount propagation private'
+
+remount_tree_readonly() {
+    bind_root="$1"
+    targets="$root/tmp/.yuformer-mount-targets.$$"
+    reversed="$root/tmp/.yuformer-mount-targets-reversed.$$"
+    findmnt -R -n -r -o TARGET "$bind_root" > "$targets" || fail 'cannot enumerate recursive bind mounts'
+    [ -s "$targets" ] || fail 'recursive bind mount list is empty'
+    tac "$targets" > "$reversed" || fail 'cannot reverse recursive bind mount list'
+    saw_bind_root=0
+    while IFS= read -r target; do
+        [ -n "$target" ] || fail 'empty mount target in recursive list'
+        case "$target" in
+            "$bind_root") saw_bind_root=1 ;;
+            "$bind_root"/*) ;;
+            *) fail 'mount target escaped recursive bind root' ;;
+        esac
+        mount -o remount,bind,ro "$target" || fail 'read-only remount failed'
+        options="$(findmnt -n -o OPTIONS --target "$target")" || fail 'cannot verify remounted options'
+        case ",$options," in
+            *,ro,*) ;;
+            *) fail 'remounted target is not read-only' ;;
+        esac
+    done < "$reversed"
+    [ "$saw_bind_root" -eq 1 ] || fail 'recursive list omitted bind root'
+    rm -f "$targets" "$reversed" || fail 'cannot remove mount-list scratch files'
+}
+
+for directory in usr lib lib64; do
+    mount --rbind "/$directory" "$root/$directory" || fail "cannot bind /$directory"
+    remount_tree_readonly "$root/$directory"
+done
+mount --bind "$root/work" "$root/work" || fail 'cannot bind work directory'
+mount -o remount,bind,ro "$root/work" || fail 'cannot make work directory read-only'
+work_options="$(findmnt -n -o OPTIONS --target "$root/work")" || fail 'cannot verify work mount'
+case ",$work_options," in *,ro,*) ;; *) fail 'work mount is not read-only' ;; esac
+# /tmp is intentionally a separate writable, bounded tmpfs for candidate scratch.
+mount -t tmpfs -o size=32m,nosuid,nodev,noexec tmpfs "$root/tmp" || fail 'cannot create bounded scratch tmpfs'
 exec chroot "$root" /usr/bin/python3.10 -I -S -B /work/bootstrap.py "$ready" "$last_cap"
 '''
 

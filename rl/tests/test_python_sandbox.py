@@ -12,7 +12,8 @@ class PythonSandboxTests(unittest.TestCase):
         self.assertEqual(result['status'],'RUNTIME_ERROR',result)
 
     def test_runtime_is_read_only_and_output_is_bounded(self):
-        result=run_python("try:\n open('/usr/bin/python3.10','ab')\nexcept OSError: print('readonly')\nelse: raise RuntimeError('runtime writable')")
+        probe = "import os\nfor path in ('/usr', '/lib', '/lib64', '/work'):\n assert os.statvfs(path).f_flag & os.ST_RDONLY, path\nassert not os.statvfs('/tmp').f_flag & os.ST_RDONLY\nprint('readonly')"
+        result=run_python(probe)
         self.assertEqual(result['status'],'OK',result);self.assertIn('readonly',result['stdout'])
         result=run_python("print('x'*1000000)")
         self.assertLessEqual(len(result['stdout'].encode()),256*1024)

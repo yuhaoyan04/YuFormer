@@ -29,7 +29,7 @@ from yuformer_rl_ext.rl_origin_launcher import (
     validate_origin_for_recipe, write_origin_once,
 )
 
-_LAUNCH_SPEC_SCHEMA = "yuformer-rl-launch-spec-v4"
+_LAUNCH_SPEC_SCHEMA = "yuformer-rl-launch-spec-v5"
 _MAX_SPEC_BYTES = 65_536
 _MAX_RANKS = 8
 _MAX_WAIT_SECONDS = 3600
@@ -221,6 +221,11 @@ def _require_common_node_context(output_dir: str, *, expected_root: str = "",
 _RUNTIME_LAUNCH_APPROVAL_SHA256 = ""
 _RUNTIME_RESOURCE_APPROVAL_SHA256 = ""
 _ONLINE_DIAGNOSTIC_FACTORY = 'yuformer_rl_ext.rl_online_gpu_config:build_config'
+_ONLINE_PHASE_WORKER_DEPENDENCIES = frozenset({
+    'yuformer_rl_ext.rl_online_gpu_phases:run_fresh_step1',
+    'yuformer_rl_ext.rl_online_gpu_phases:run_continue_step1_to_step2',
+    'yuformer_rl_ext.rl_online_gpu_phases:run_restore_step2',
+})
 
 
 def _sha(raw: bytes) -> str:
@@ -634,6 +639,7 @@ class LaunchSpec:
     node_control_source_root: str = ""
     node_control_identity_sha256: str = ""
     node_output_dir: str = ""
+    diagnostic_phase: str = ""
 
     def validate(self) -> None:
         if self.schema != _LAUNCH_SPEC_SCHEMA:
@@ -656,6 +662,8 @@ class LaunchSpec:
             raise ValueError("rendezvous timeout is out of bounds")
         if self.mode not in {"cpu_qualification", "gpu_qualification", "production"}:
             raise ValueError("launch mode must be explicit")
+        if self.mode != "gpu_qualification" and self.diagnostic_phase:
+            raise ValueError("diagnostic phase is restricted to online GPU qualification")
         if self.mode == "production":
             if (not _RUNTIME_LAUNCH_APPROVAL_SHA256
                     or self.production_approval_sha256 != _RUNTIME_LAUNCH_APPROVAL_SHA256
@@ -680,6 +688,17 @@ class LaunchSpec:
                     or self.run_intent not in {"new_run", "same_run_resume"}
                     or (self.run_intent == "same_run_resume" and not online)):
                 raise ValueError("GPU diagnostic factory/intent is not admitted")
+            phase_intent = {"fresh": "new_run", "continue": "same_run_resume",
+                            "restore": "same_run_resume"}
+            if online:
+                if (self.diagnostic_phase not in phase_intent
+                        or phase_intent[self.diagnostic_phase] != self.run_intent):
+                    raise ValueError("online diagnostic phase/intent is not admitted")
+                dependencies = json.loads(self.config_factory_dependencies_json)
+                if not _ONLINE_PHASE_WORKER_DEPENDENCIES.issubset(set(dependencies)):
+                    raise ValueError("online phase worker functions must be source-pinned dependencies")
+            elif self.diagnostic_phase:
+                raise ValueError("diagnostic phase requires the exact eight-rank online factory")
             if (self.cpu_runner_selector or self.cpu_runner_identity_sha256
                     or self.cpu_runner_dependencies_json != "[]" or self.cpu_runner_args_json != "{}"):
                 raise ValueError("GPU qualification cannot carry a CPU method-shell runner")
@@ -962,6 +981,31 @@ def worker_main(spec_path: str) -> None:
             != spec.cpu_runner_identity_sha256):
         raise ValueError("CPU qualification runner source identity mismatch")
     root = Path(spec.run_root)
+    online_diagnostic = (spec.mode == "gpu_qualification"
+        and spec.config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+    if online_diagnostic:
+        receipt_paths = {
+            "prefix": root / "online-prefix-step1.json",
+            "step2": root / "online-diagnostic-result.json",
+            "restore": root / "online-fresh-process-restore-result.json",
+        }
+        def regular_present(candidate):
+            try:
+                info = candidate.lstat()
+            except FileNotFoundError:
+                return False
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("online phase receipt must be a regular non-symlink file")
+            return True
+        prefix_present = regular_present(receipt_paths["prefix"])
+        step2_present = regular_present(receipt_paths["step2"])
+        restore_present = regular_present(receipt_paths["restore"])
+        if spec.diagnostic_phase == "fresh" and (prefix_present or step2_present or restore_present):
+            raise ValueError("fresh phase requires absent online receipts")
+        if spec.diagnostic_phase == "continue" and (not prefix_present or step2_present or restore_present):
+            raise ValueError("continue phase requires only the step-1 prefix")
+        if spec.diagnostic_phase == "restore" and (not prefix_present or not step2_present or restore_present):
+            raise ValueError("restore phase requires step-1 prefix and step-2 result")
     origin_path = root / "rl-origin-manifest.json"
     manifest = OriginManifest.parse(_read_bounded(origin_path, 65_536))
     if manifest.sha256 != spec.origin_manifest_sha256:
@@ -988,8 +1032,6 @@ def worker_main(spec_path: str) -> None:
         training_seed=getattr(config.debug, "seed", None),
         config_factory_selector=spec.config_factory_selector,
         config_factory_identity_sha256=spec.config_factory_identity_sha256)
-    online_diagnostic = (spec.mode == "gpu_qualification"
-        and spec.config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
     _validate_built_config(config, origin=origin, run_intent=spec.run_intent,
         gpu_diagnostic=(spec.mode == "gpu_qualification" and not online_diagnostic),
         online_diagnostic=online_diagnostic)
@@ -1008,8 +1050,8 @@ def worker_main(spec_path: str) -> None:
             runner_args=json.loads(spec.cpu_runner_args_json))
         return
     if online_diagnostic:
-        from yuformer_rl_ext.rl_online_gpu_worker import (
-            run_fresh_then_resume, run_restore_only)
+        from yuformer_rl_ext.rl_online_gpu_phases import (
+            run_fresh_step1, run_continue_step1_to_step2, run_restore_step2)
         def make_trainer(candidate_config):
             candidate = candidate_config.build()
             if node_context is not None:
@@ -1024,15 +1066,20 @@ def worker_main(spec_path: str) -> None:
             build_origin=lambda *, run_intent, **_extra: origin, make_trainer=make_trainer,
             origin_kwargs={}, config_kwargs=kwargs,
             model_config_path=kwargs["model_config_path"])
-        if spec.run_intent == "new_run":
-            run_fresh_then_resume(**common,
+        if spec.diagnostic_phase == "fresh":
+            run_fresh_step1(**common, run_root=str(root),
+                prefix_path=str(root / "online-prefix-step1.json"))
+        elif spec.diagnostic_phase == "continue":
+            run_continue_step1_to_step2(**common, run_root=str(root),
+                prefix_path=str(root / "online-prefix-step1.json"),
                 result_path=str(root / "online-diagnostic-result.json"))
-        elif spec.run_intent == "same_run_resume":
-            run_restore_only(**common,
-                result_path=str(root / "online-fresh-process-restore-result.json"),
-                prior_result_path=str(root / "online-diagnostic-result.json"))
+        elif spec.diagnostic_phase == "restore":
+            run_restore_step2(**common, run_root=str(root),
+                prefix_path=str(root / "online-prefix-step1.json"),
+                step2_result_path=str(root / "online-diagnostic-result.json"),
+                restore_result_path=str(root / "online-fresh-process-restore-result.json"))
         else:
-            raise ValueError("E_ONLINE_INTENT")
+            raise ValueError("E_ONLINE_DIAGNOSTIC_PHASE")
         return
     trainer = config.build()
     try:
@@ -1067,7 +1114,7 @@ def launch(*, run_root: str | Path, run_intent: str,
          gpu_indices: tuple[int, ...] = (),
          node_control_source_root: str = "",
          node_control_identity_sha256: str = "",
-         node_output_dir: str = "") -> int:
+         node_output_dir: str = "", diagnostic_phase: str = "") -> int:
     """Reserve output and invoke the pinned one-node torchrun worker.
 
     Production is disabled until its exact launcher qualification receipt is
@@ -1116,6 +1163,16 @@ def launch(*, run_root: str | Path, run_intent: str,
                 or run_intent not in {"new_run", "same_run_resume"}
                 or (run_intent == "same_run_resume" and not online)):
             raise ValueError("GPU qualification factory/intent is not admitted")
+        phase_intent = {"fresh": "new_run", "continue": "same_run_resume",
+                        "restore": "same_run_resume"}
+        if online:
+            if (diagnostic_phase not in phase_intent
+                    or phase_intent[diagnostic_phase] != run_intent):
+                raise ValueError("online diagnostic phase/intent is not admitted")
+            if not _ONLINE_PHASE_WORKER_DEPENDENCIES.issubset(set(config_factory_dependencies)):
+                raise ValueError("online phase worker functions must be source-pinned dependencies")
+        elif diagnostic_phase:
+            raise ValueError("diagnostic phase requires the exact eight-rank online factory")
         online = (nproc_per_node == 8
             and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
         if run_intent == "new_run":
@@ -1131,6 +1188,8 @@ def launch(*, run_root: str | Path, run_intent: str,
             raise ValueError("GPU qualification device roster is invalid")
     elif gpu_indices:
         raise ValueError("only GPU qualification may bind physical GPU indices")
+    elif diagnostic_phase:
+        raise ValueError("diagnostic phase is unavailable outside online GPU qualification")
     if cpu_runner_args is None:
         cpu_runner_args = {}
     if (type(cpu_runner_args) is not dict or len(_canonical(cpu_runner_args)) > 4096
@@ -1216,7 +1275,8 @@ def launch(*, run_root: str | Path, run_intent: str,
             cpu_runner_args_json=_canonical(cpu_runner_args).decode(),
             node_control_source_root=node_control_source_root,
             node_control_identity_sha256=node_control_identity_sha256,
-            node_output_dir=node_output_dir)
+            node_output_dir=node_output_dir,
+            diagnostic_phase=diagnostic_phase)
         spec_path = root.parent / f".{root.name}.rl-launch-spec-{launch_id}.json"
         fd = os.open(spec_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:
