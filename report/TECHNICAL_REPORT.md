@@ -2,7 +2,7 @@
 
 # YuFormer 阶段性技术报告
 
-当前完整 Main 后训练框架资格仍为 [V78](POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)：CPU 1069 项／62 子测试。SFT 独立候选完成两组完整回归，共 1080 项／70 子测试，已发布 [草稿 PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)，尚未合入 Main。恢复候选 85 项、分阶段审计合成 12 项、native profile 核心 9 项、配置渲染修复 4 项各自记账，不能相加成一份资格。实际 native 预检已运行一次，因把物理源清单误当阶段活跃源而停止；独立索引统计确认前缀保持 25% replay 且覆盖本阶段全部实际源，修复待新回归。真实 90 文件审计首批已提交 23 文件／39,232 行，但因遥测控制字节超额停止，并发现异常路径沿用成功状态的错误；全池未放行。GPU canary、64K、SFT／RL 正式训练和能力增益均未启动或获验收。详见 [独立诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
+当前完整 Main 后训练框架资格仍为 [V78](POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)：CPU 1069 项／62 子测试。SFT 独立候选完成两组完整回归，共 1080 项／70 子测试，已发布 [草稿 PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)，尚未合入 Main。恢复候选 104 项、分阶段审计 15 项、续接 driver 4 项、native profile 核心 13 项、配置渲染修复 4 项分别记账，不能相加成一份资格。新真实 native 预检与 1.52B／16K 八卡两步保存退出探针已通过，六项实际标量确认 step／scheduler=2、labels=8,388,608、样本／游标=512、长度=16,384；完整 GPU 续训已从 step 2 实际启动，新增合同核心 12 项／启动器 13 项分别通过；step 128 异步 checkpoint、最终计数与能力验证仍待完成。真实 90 文件审计修复计费及失败状态后，已核验同一数据库累计提交 48 文件／271,565 行；Root 准备漏算 schema 读取后被核对拦截，新 6 项合同及前瞻控制从 phase 4 接续，剩余分片与最终全局检查尚未完成，全池未放行。64K、SFT／RL 正式训练未启动，原能力门禁失败保留，尚无有效新完工 ETA。详见 [独立诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
 
 预训练4K已完成218453更新、916.258291712B labels；16K已完成7152更新、29.997662208B labels。累计946.255953920B，原配方剩64K的19.998441472B。阶段链于2026-12-13 21:39 UTC在进入64K的能力门禁停止。RULER宏分数.082131→.389103、长文BPB .722405→.665304通过；短域宏CE改善，但academic/chinese分别回退约.13063%/.08116%，未满足逐域零回退规则；RepoQA官方pass@.8两端均0。保留原FAIL，64K未开始；等待诊断的时间使此前“约12月15日结束”的ETA失效。详见[原始停止原因与测量范围](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)及[replay语义复核](SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。
 

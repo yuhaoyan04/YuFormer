@@ -5756,6 +5756,81 @@
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
       ]
+    },
+    {
+      "id": "P304",
+      "stage": "source_review_machine_meter",
+      "title": "自定义账本覆盖机器读取计量",
+      "symptom": "源码草案生成hash时绕过指定reader，另一轮又用自定义JSON覆盖机器ledger。",
+      "root_cause": "混淆机器控制文件与人工说明，产物自哈希也未使用同一计量路径。",
+      "action": "旧方法证据失效并保留；Root新范围独立capture／回归，后续machine meter放在草案目录外，人工说明另名。",
+      "validation": "未运行这些失效草案；当前恢复入口由Root新版本独立12／13项与真实check验收。",
+      "reusable_rule": "计量控制文件应独立命名和放置，不能事后重建账本继承资格。",
+      "status": "INVALID_DRAFT_METHOD_FRESH_ROOT_QUALIFICATION_REQUIRED",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P305",
+      "stage": "phase_schema_read_accounting",
+      "title": "Root分批读取预测遗漏schema字节",
+      "symptom": "phase3已提交但外层reservation比worker少5139bytes，核对停止。",
+      "root_cause": "准备工具只算2×输入与manifest原字节，底层还读取schema。",
+      "action": "保留旧FAIL，核对提交和实际费用；新控制要求显式manifest／schema大小及统一公式，从下一批继续。",
+      "validation": "新6项合同通过，旧提交未重放，原全局读／combined／控制预算不变；全池仍待最终检查。",
+      "reusable_rule": "读取预算要来自完整消费者契约；至少用非空schema覆盖准备器与worker交叉路径。",
+      "status": "FIXED_PROSPECTIVE_PHASE4_CONTRACT_NOT_GLOBAL_RELEASE",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P306",
+      "stage": "training_admission_vs_runtime_memory",
+      "title": "把启动内存余量误当训练期不可消耗余量",
+      "symptom": "源码审阅发现正常分配训练内存会触发持续56effective／32raw门槛而被误杀。",
+      "root_cause": "启动前预留条件被直接复用为运行期报警条件。",
+      "action": "保留全部启动门槛；运行期使用原credit算法的effective<8GiB或under_oom紧急停止并记录观测。",
+      "validation": "13项具体启动器合同覆盖两种条件区别，真实八卡已恢复并观察到step20；异步保存峰值仍待验。",
+      "reusable_rule": "资源准入预留允许被本任务使用，运行中另设明确的压力与终止策略。",
+      "status": "PRELAUNCH_FIXED_ACTUAL_RESUME_RUNNING",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P307",
+      "stage": "native_resume_import_context",
+      "title": "外部恢复入口遗漏原生lease导入路径",
+      "symptom": "源码审阅发现runner调用前未安装其RunLease依赖的PYTHONPATH。",
+      "root_cause": "只传给worker的环境不能覆盖controller更早发生的原生import。",
+      "action": "调用固定build_recovery_pythonpath，controller sys.path与worker环境同时绑定，并在终点恢复。",
+      "validation": "13项合同含路径安装／恢复；实际八卡native_full_state_resume从step2启动。",
+      "reusable_rule": "启动器本身也是执行闭包，预检和worker必须使用一致且有来源绑定的导入环境。",
+      "status": "PRELAUNCH_FIXED_CONCRETE13_AND_ACTUAL_START",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P308",
+      "stage": "root_control_attempt_schema",
+      "title": "真实签名控制的attempt字段层级与假设不一致",
+      "symptom": "首次真实check在任何GPU启动前拒绝attempt绑定。",
+      "root_cause": "候选从arm平层读取attempt_id，真实记录位于checkpoint_probe，ticket另有attempt_ids。",
+      "action": "同时校验冻结控制的checkpoint_probe与ticket的attempt_ids，不修改原签名或训练身份。",
+      "validation": "新增真实层级合同后13项通过，真实check通过并启动恢复。",
+      "reusable_rule": "控制文件也需要producer／consumer schema交叉验收，不能只靠手写理想fixture。",
+      "status": "FIXED_NESTED_SCHEMA_REAL_CHECK_PASS",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
     }
   ],
   "schema_version": 1
