@@ -43,6 +43,30 @@ Overall NLL fell 19.29%, and perplexity fell 21.34%. All listed cohort NLL value
 fixed pilot roster. It is not a benchmark accuracy result, an agentic-capability
 result, or proof that answers are correct.
 
+## Procedural generation: remaining capability failure
+
+Separate fresh eight-rank processes decoded the same 64 arithmetic prompts,
+16 each for integer-only, `Result: <integer>`, one-field JSON and answer tags,
+with greedy decoding and a 128-new-token cap. The PT base produced 0/64 valid
+chat responses; SFT96 produced 54/64, with ten truncated responses. **Both had
+0/64 strict-format successes and 0/64 strict-format-and-answer successes.**
+
+Own synthetic output inspection also found arithmetic errors: `77 - 45`
+produced `-2`, and `95 * 65` produced `6,250` instead of `6,175`. These examples
+show actual errors; they do not estimate overall math accuracy. The lower
+held-out NLL does not establish instruction or reasoning improvement.
+
+The first diagnostic loader failed before inference because it wrongly added
+a `model.` prefix. The pinned TorchTitan implementation flattens model keys on
+disk. The corrected loader passed a real native tiny DCP roundtrip and both
+full-model generation arms. Failed evidence was retained; no optimizer update
+occurred in any generation attempt. Portable source is in the
+[generation diagnostic](../sft/experiments/format_generation_diagnostic/README.md).
+
+A bounded, oracle-verified format curriculum is being prepared with disjoint
+question families, excluding these 64 prompts from training. Strict scores
+remain unchanged; this is not an official benchmark or a full-pool release.
+
 ## Data review and release status
 
 The biased 24-record semantic diagnostic led to isolation of 11 problem

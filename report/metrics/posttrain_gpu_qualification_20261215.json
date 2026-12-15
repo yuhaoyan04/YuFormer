@@ -189,5 +189,34 @@
       "stdlib_tests": 5,
       "actual_model_generation_executed": false
     }
+  },
+  "procedural_generation_diagnostic": {
+    "protocol": "64fixedproceduralarithmeticprompts;4formats16each;greedymax128newtokens;samechatencoder/parser;fresh8GPUmodel-onlyarms",
+    "official_benchmark": false,
+    "case_count": 64,
+    "baseline": {
+      "valid_chat_responses": 0,
+      "strict_format": 0,
+      "strict_format_and_answer": 0
+    },
+    "sft96": {
+      "valid_chat_responses": 54,
+      "strict_format": 0,
+      "strict_format_and_answer": 0,
+      "nonterminated_at_cap": 10
+    },
+    "status": "SYSTEM_PASS_INSTRUCTION_FORMAT_FAIL",
+    "independent_correctness_examples": {
+      "77_minus_45": {
+        "expected": 32,
+        "generated": -2
+      },
+      "95_times_65": {
+        "expected": 6175,
+        "generated": 6250
+      }
+    },
+    "next": "Disjointoracleverifiedformatcurriculum; keepstrictoriginalscores, testgenerationandretentionbeforepromotion",
+    "production_release": false
   }
 }

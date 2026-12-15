@@ -4,6 +4,8 @@
 
 2026-12-15独立后训练诊断已完成1.5166B／8 H800／HSDP2×4／4K Flex的真实子集96次SFT更新，48/96完整DCP保存及新进程恢复。固定507条heldout总体NLL1.24438→1.00439、PPL3.4708→2.7303，中文、英文、代码、数学四域均改善；这是teacher分布的拟合诊断，尚非正式生成能力或agentic基准。训练与恢复评测PSS分别16.23GB、13.33GB。tiny RL实际八卡构造和一次真实train_step通过，no-grad后FSDP reshard修复，完整online rollout/ACK/DCP链仍待验。详情见[GPU验收与剩余门禁](POSTTRAIN_GPU_QUALIFICATION_20261215.md)。
 
+新的64条程序生成题对照显示聊天协议有效回答0→54，但指定格式与格式合规答案均0/64；已发现77−45回答−2等算术错误。该结果是当前能力FAIL，不将PPL下降转为指令或数学提升结论。实际DCP扁平键加载问题已修复，并准备问题family不泄漏的可验证格式课程，见同一GPU报告。
+
 24条有偏语义诊断发现5个明确错误及6个待审family，11个family隔离后重新编码成2042train/507val子集。少量抽检不能推断总体错误率；当前Main质量release已增加答案正确性与指令遵循，覆盖全部受监督assistant回合。当前[V80完整CPU回归](metrics/posttrain_cpu_qualification_20261215_v80.json)1105项/66子测试通过，A648/50、B457/16，427共同运行时pins一致。独立29项语义门禁、55项typed-config/packer及15项容量定向结果不重复计入。正式数据质量、PT64K完成/能力准入、正式SFT/RL及能力增益仍开放。
 
 此前完整 Main 后训练框架资格为 [V79](metrics/posttrain_cpu_qualification_20261215_v79.json)：CPU 1073 项／62 子测试，A616/46与B457/16在同一424共同运行时pins上完整通过。SFT 独立候选两组回归共 1080 项／70 子测试，已发布[草稿 PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)，尚未合入 Main。恢复与数据诊断按版本分别记账。真实 1.52B／16K 八卡 full-S 恢复已完成 256 步，原生进程正常退出；六项实际标量确认 step／scheduler=256、labels=1,073,741,824、样本／游标=65,536、长度=16,384。这是系统恢复结果，尚非能力门禁通过。实际配方 save_every=256，末步保存走同步路径；之前关于待验 step128 异步保存的表述已更正，另建零训练 token 的异步全状态保存／恢复诊断；worker 8 项、启动器 10 项合成合同分别通过，真实签名封装与八卡实机仍待验。本轮冻结的 90 文件／1,626,453 行已完成全局机械审计及只读接收验收，数据库身份未变，无重扫语料或重复 SQL。接收端四字段 counts 与旧回执空值的兼容问题已修复，旧 FAIL 保留；六项语义质量 release 仍未完成。第二臂、原能力门禁、64K 与正式 SFT／RL 仍待完成，尚无有效新完工 ETA。详见[独立诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。

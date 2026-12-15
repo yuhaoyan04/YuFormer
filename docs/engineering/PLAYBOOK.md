@@ -360,3 +360,5 @@ Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fak
 - **把配置意图绑定到执行。** 声明seq_len必须等于pack geometry，未支持的warmup选项应提前拒绝；checkpoint保存模式是显式运行身份的一部分。新控制文件用固定run ID连结，并由外层分别hash scope/contract，避免二者互相包含对方digest而形成无法构造的哈希环。
 
 完整1.52B试训96步耗时约64秒，固定507条验证集PPL3.4708→2.7303且四域NLL下降。这是教师分布拟合结果，不能替代下游正确率、agentic能力、正式数据release或未完成的64K预训练验收。见[实测报告](../../report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。
+
+2026-12-15补充：模型组件名不等于DCP磁盘前缀。TorchTitan保存前会展开model state；评测适配器误加`model.`导致实机Missing key，纯结构fixture曾镜像了错误假设。修复后用实际原生转换与真实tiny DCP保存/加载检验，再跑完整模型。真实生成同时证明NLL下降、聊天边界学习和答案/格式正确性是不同测量：本次PPL下降但64条严格格式0分，保留FAIL并定向补数据。另有stdlib诊断因`yuformer_rl.__init__`间接引入Torch而碰到128MiB AS门槛；不能把轻量判题默认视为无Torch依赖，纯函数分析须明确依赖闭包。

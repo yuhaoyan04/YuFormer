@@ -6,6 +6,7 @@
 
 - 当前Main完整资格V80：CPU1105项/66子测试，A648/50、B457/16；425计划/428运行时pins、427共同pins完全一致，366公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v80.json。包含八项语义/全监督轮数门禁、分域target视图、显式checkpoint/seq_len/warmup选项检查；独立29项stdlib、55项typed-config/packer、15项容量定向结果不重复计入。V79保留历史范围，CPU通过不等于实际总体quality release。
 - 完整1.5166B/8H800/HSDP2×4已完成2K/4K Flex合成更新/保存/恢复；冻结33份SFT源码逐字节等Main6b665f2的真实子集96更新、48/96同步全态保存及新进程恢复也通过。实际PSS训练16.23GB/恢复评测13.33GB，507条固定heldout总体PPL3.4708→2.7303、四域NLL均改善；不称正式benchmark或总体语义release。历史tiny8rank bitwise续训保留旧保存布局范围；全1.52B pinned异步保存仍需独立资格。
+- 新64条自有程序生成题实际八卡前后对照：聊天协议有效0→54/64，但严格指定格式与格式合规答案均0/64，另见明确算术错误；保留能力FAIL，不用PPL下降推指令/推理提升。原评测loader误加model前缀已按实际TorchTitan扁平DCP修复，便携源码及6项独立测试见sft/experiments/format_generation_diagnostic；它们不重复计入Main1105。当前准备不泄漏64题family的自有可验证格式课程。
 - RL显式partial_dtensor、完整本地DTensor摘要以及no-grad后FSDP reshard已修复；10.75M tiny模型实际八卡构造和一次train_step通过，32全局action tokens。真实Trainer.train/两版本rollout/DCP install ACK/恢复链、完整1.52B online/GPU吞吐仍OPEN；保持严格ownership guard，不能把单step当online资格。
 - Main 数据实现闭包仍30文件，独立持有FD交接链37文件；实际 raw→global→reservation→curation→audit→pack须按新身份重建，八项质量release、生产issuer/环境/封存、完整1.52B在线RL/GPU、online rollout吞吐及能力增益仍开放。合成结构通过不代表真实数据放行。
 - 2026-12-14新范围核查：16K step7152完成，链于Dec13T21:39在长短能力门禁停止；RULER/BPB PASS，RepoQA与short_core FAIL。64K尚未由该链启动；Root优先诊断，保留FAIL、不绕过门禁。最近完整PT复核Dec13T12:46已过时；不重复timer或调用旧4K reviewer/exporter。

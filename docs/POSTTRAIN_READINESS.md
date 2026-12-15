@@ -9,7 +9,7 @@
 | 保存内存 | 同步逐item文件；真实pilot训练PSS16.23GB、恢复评测13.33GB | pinned异步全尺寸保存与长期文件数量负担 |
 | 数据 | 90文件／1,626,453行历史机械审计；24条有偏语义诊断发现11个须隔离family；隔离后重新编码并完整pack记账 | 八项质量release，包括答案正确性、指令遵循及全部历史assistant监督回合；未知不能算PASS |
 | RL | 10.75M tiny模型实际八卡构造和一次train_step通过，32全局action tokens；no-grad后FSDP reshard修复 | 实际Trainer.train、两版本online rollout/权重ACK/DCP恢复组合、完整1.52B及吞吐 |
-| 效果 | 固定507条heldout总体PPL3.4708→2.7303，中文/英文/代码/数学NLL均下降 | 正式固定任务/prompt/seed的生成能力评测；PPL下降不能替代正确率与agentic提升 |
+| 效果 | 固定507条heldout PPL3.4708→2.7303、四域NLL下降；64条程序生成题聊天协议有效0→54 | 指定格式仍0/64，并发现算术错误；须修复指令/答案质量，再做正式生成能力与保留能力对照 |
 
 真实pilot用33份逐文件字节等同Git `6b665f2`的冻结SFT源码，不替当前Main语义门禁签发资格。报告、逐域结果和96步曲线见[GPU验收](../report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)；当前CPU范围见[V80机器摘要](../report/metrics/posttrain_cpu_qualification_20261215_v80.json)。
 

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "status": "SYSTEM_PASS_STRICT_FORMAT_CAPABILITY_FAIL",
+  "model_parameters": 1516600064,
+  "world_size": 8,
+  "protocol": {
+    "procedural_cases": 64,
+    "formats": {
+      "integer": 16,
+      "result_line": 16,
+      "json": 16,
+      "tagged": 16
+    },
+    "seed": 0,
+    "decoding": "greedy",
+    "max_new_tokens": 128,
+    "context": 4096,
+    "chat_encoder_and_parser": "SAME_SFT_PROTOCOL",
+    "official_benchmark": false,
+    "globally_unseen_claim": false
+  },
+  "arms": {
+    "base16k_step7152": {
+      "valid_chat": 0,
+      "strict_format": 0,
+      "strict_format_and_answer": 0,
+      "status_sha256": "a74eb1d1a4d9ab9be747523be9aae408b058590fd362ae9e623d4e6df0583251"
+    },
+    "sft96": {
+      "valid_chat": 54,
+      "strict_format": 0,
+      "strict_format_and_answer": 0,
+      "nonterminated_at_cap": 10,
+      "status_sha256": "2258bf8167f4df9b6cb36b0109a0103bd5131ab01fda393d91cc401833c539ec"
+    }
+  },
+  "matching_cases_source_and_decoding_verified": true,
+  "optimizer_updates_in_evaluation": 0,
+  "protected_source_assets_unchanged": true,
+  "portable_source_byte_identical_to_qualified_worker": true,
+  "portable_source_sha256_map": {
+    "sft/experiments/format_generation_diagnostic/run_sft_synthetic_generation_arm.py": "bd298b17446bd68c4944a352a6a123e0aeb1aaa1b8921b12ac3fd2d94903db1d",
+    "sft/experiments/format_generation_diagnostic/test_native_dcp_flat_model_load.py": "5c0318f8e9cb0ba6b7f8f3363ed7042d1773cb937cdbf99bcbd008fbbc8e4558",
+    "sft/experiments/format_generation_diagnostic/test_synthetic_generation_draft.py": "cc6732e48c05ec1b36afe6dfb79804930b5f58f5237de8cd68ed946f308f7174"
+  },
+  "independent_cpu_tests": {
+    "passed": 6,
+    "included_in_main1105_total": false,
+    "status_sha256": "c2c92650bee471afa56c1848bc210d3d4078022361b27273abc1613553944e8d",
+    "scope": "5stdlibcontracts+actualnativeflatDCPtinyroundtrip"
+  },
+  "formal_posttrain_release": false,
+  "remaining": [
+    "oracleverifieddisjointformatcurriculum",
+    "fixedformalbenchmarkprotocol",
+    "fullpopulationqualityrelease",
+    "onlineRLqualification"
+  ],
+  "portable_worker_hardware_qualification": {
+    "arm": "SFT96_repeated_same64_with_bounded_output_capture",
+    "valid_chat": 54,
+    "strict_format": 0,
+    "strict_format_and_answer": 0,
+    "status_sha256": "50d527efe4ab56a931059688335895710673f5e47ac84f0aa7299aaaa770b9b9",
+    "paired_original_worker": "samegreedy/chat/caseprotocol; priorversionomittedresponsecapture"
+  }
+}
