@@ -1,3 +1,5 @@
+> 2026-12-15：Main 仍为 V78 1069／62。SFT 候选完整 1080／70 已发布[草稿 PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)，未合入 Main。真实 native 预检因物理／阶段活跃源断言停止；真实 90 文件审计首批 COMMIT 23 文件／39,232 行后因遥测计费和失败状态问题停止，未签发全池质量 release。原 PT 能力门禁保持，64K、GPU SFT／RL 均未启动。以[最新独立诊断](../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)为准。
+
 # 后训练就绪状态
 
 **2026-12-14 独立诊断快照。** Main V78保持独立基线；PT原能力门禁仍STOP。Recovery、SFT、data worker与metadata-helper结果是独立候选证据，不合并到Main。

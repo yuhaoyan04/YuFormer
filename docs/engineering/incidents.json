@@ -5605,6 +5605,96 @@
       "symptom": "原生window loader映射TB级只读token数组，实际读边缘和索引；16GiB虚拟地址上限不能表达其RSS工作集。",
       "title": "TB级token mmap虚拟地址不能套用通用16GiB AS限制",
       "validation": "已完成的metadata-only child仍AS128MiB；新原生AS-infinity过程未执行，真实native API和GPU仍OPEN。"
+    },
+    {
+      "id": "P294",
+      "stage": "active_budget_dependency",
+      "title": "清理后缺失的历史日志仍是活跃预算证明依赖",
+      "symptom": "原生预算加载重算每个 source input，发现一份已删除日志。",
+      "root_cause": "年龄与旧实验路径不能证明不再是运行依赖。",
+      "action": "从已发布 Git 原提交恢复原字节，hash匹配，加入补充保护集，保持原预算和证明不变。",
+      "validation": "恢复后27项活跃预算依赖维护hash通过；不代表数据质量放行。",
+      "reusable_rule": "依赖图包含预算、准入和恢复所引用的历史证据；删除前检查完整执行图。",
+      "status": "FIXED_ORIGINAL_BYTES_RESTORED",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P295",
+      "stage": "recovery_renderer_parent_topology",
+      "title": "配置渲染器错误假设父训练仅1×8",
+      "symptom": "实际渲染在读取父配置后拒绝2×4拓扑。",
+      "root_cause": "旧渲染器将历史候选拓扑当作实际父训练拓扑。",
+      "action": "独立候选仅接受已批准的原拓扑集合，同时绑定真实source manifest路径。",
+      "validation": "4项新测试和实际元数据渲染通过；无GPU训练。",
+      "reusable_rule": "跨阶段准备先核对父run的实际resolved config，不从旧草案推断。",
+      "status": "FIXED_SEPARATE_RENDERER_ONLY",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P296",
+      "stage": "native_prefix_active_sources",
+      "title": "物理源清单被误当作阶段活跃源",
+      "symptom": "真实预检拒绝覆盖实际三个源且25% replay的前缀。",
+      "root_cause": "清单有四个物理文件，但整个16K索引只引用stable、anneal和短回放；warmup未使用。",
+      "action": "准备分别绑定物理清单、阶段活跃集合与前缀覆盖的新校验，不改样本和顺序。",
+      "validation": "独立完整索引观察通过；修复源码与回归待完成。",
+      "reusable_rule": "检查实际消费索引的活跃集合与时间配比，不能强迫所有已注册文件在每一阶段出场。",
+      "status": "ROOT_CAUSE_MEASURED_SOURCE_FIX_PENDING",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P297",
+      "stage": "phased_audit_progress_accounting",
+      "title": "逐行遥测写入超过按块估计的控制预算",
+      "symptom": "真实首批23文件已提交，遥测写742098bytes后控制份额超额。",
+      "root_cause": "read_bytes解析时逐行更新；保守估计却按大块读取次数计算。",
+      "action": "保留提交和全读取计费，准备按字节阈值发布遥测、commit及终点强制flush并修正估计。",
+      "validation": "真实39232行触发失败；全池未完成，不提高16MiB总控制预算。",
+      "reusable_rule": "旁路遥测也有累计I/O成本；用真实行长和调用次数压测，控制原始计数与发布频率。",
+      "status": "REAL_DATA_FAILURE_SOURCE_FIX_PENDING",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P298",
+      "stage": "phased_controller_failure_status",
+      "title": "最终计费失败仍返回成功状态",
+      "symptom": "worker提交后控制器异常回执沿用了成功status，外层访问缺失字段而停止。",
+      "root_cause": "成功状态在所有终点检查前赋值，except未重置。",
+      "action": "准备先完成所有校验再设置成功，异常固定失败状态；外层校验完整schema与error。",
+      "validation": "失败与commit事实分别记录，保留数据库；全池与修复回归待完成。",
+      "reusable_rule": "成功应是终端原子结果；任意后置检查失败必须fail closed，不能只凭status字符串接力。",
+      "status": "REAL_DATA_FAILURE_SOURCE_FIX_PENDING",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P299",
+      "stage": "resource_observer_inherited_peak",
+      "title": "继承的ru_maxrss被误当作本次当前内存",
+      "symptom": "轻量索引观察在开始后误报RSS超限。",
+      "root_cause": "exec后的ru_maxrss包含前身历史峰值，不等于当前驻留。",
+      "action": "旧失败scope保留并消耗；新scope改用当前进程RSS执行。",
+      "validation": "新完整索引核验成功；历史RSS字段明确不作为此次owned tree峰值。",
+      "reusable_rule": "资源判断绑定当前PID/start identity和当前RSS；历史峰值单独标注来源。",
+      "status": "FIXED_CURRENT_RSS_GUARD",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
     }
   ],
   "schema_version": 1

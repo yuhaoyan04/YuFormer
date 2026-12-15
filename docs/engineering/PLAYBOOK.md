@@ -26,6 +26,8 @@ Parquet小输出batch不等于小内存。用真实最大row group及完整文�
 
 用最终 tokenizer 重算实际消费前缀，reference-token 估算不能代替训练 labels。EOS=0、特殊控制 token、chat template 和 tokenizer SHA 都是契约，不能随意把 0 当 padding 丢弃。
 
+物理文件清单、某阶段活跃源和实际消费前缀分开核验。注册文件可在某阶段不被引用；前缀应覆盖已规定的活跃源、混合比例和预算，而不是强制覆盖所有物理文件。增加全索引检查时同步计入逻辑扫描字节，不为通过断言重新采样或改顺序。
+
 检查 S+1 causal shift、阶段首末样本、global sample cursor、rank 分片、block permutation 和 resume 后下一批。按实际消费集合审计课程配比，同时约束重复与 held-out 重叠；抽样点查不能冒充全流审计。
 
 后训练行数占比不能替代监督目标权重。先用已审计元数据计算语言/任务/来源/长度联合供给，再全部重新编码对账；一个短样本跨两阶段分配时共享容量，不重复预算和真正重复replay分别声明。连续LP可诊断上界或供给矛盾，但可拆分一条回答，不能当完整记录可行或质量最优证明。完整记录选择与pack后仍需按实际assistant目标窗口重审；超过2^31的计数和游标不能用有符号32位保存。见[实际V5编码与供给](../../sft/docs/FULL_REENCODING_AND_SUPPLY_20261206.md)。
@@ -63,6 +65,8 @@ Pack的文件SHA、token/label/EOS一致及自有ID数据库集合一致，不�
 SFT 检查对话状态机、tool-call id、arguments JSON、reasoning/content 分离、assistant-only loss、packed 对话 attention 隔离和 position reset。存在 packing 模块不代表训练闭环完成。
 
 RL 使用独立环境验证模型/推理 adapter。更新前对账每题 G 个 rollout、重复 ID、reward 有限性、零方差组、截断、KL、importance ratio 和 clip。verifier 与 held-out evaluator 隔离；代码奖励使用受限执行环境与对抗测试排查 reward hacking。当前已有契约，尚无正式 SFT/RL 训练结论。
+
+持久分阶段审计要分别记录数据 COMMIT、控制回执和最终质量放行。遥测计数每行递增不意味着每行都应写文件；发布频率须有字节上限，commit、终点与异常保持真实计数／保守读取计费。最终检查完成前不设置成功状态，except 必须返回失败；外层核对 error、完整字段和累计计数，不能只识别成功字符串。
 
 ## 事故结束条件
 

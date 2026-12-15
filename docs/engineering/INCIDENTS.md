@@ -1,6 +1,6 @@
 # 异常案例索引
 
-44 条历史记录与 293 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
+44 条历史记录与 299 条近期案例的完整症状、根因、处置、验证和可复用规则保存在 [incidents.json](incidents.json)，通用做法见 [工程手册](PLAYBOOK.md)。本页只负责查找，避免同一案例全文在 Markdown/JSON 重复维护。
 
 移出当前目录的报告和原始日志通过[历史索引](HISTORY_INDEX.md)追溯已发布 Git 原件；失败没有改成通过，历史适用版本保留。完整旧版 Markdown 见[018d19d](https://github.com/yuhaoyan04/YuFormer/blob/018d19ddd64cd200913f1fe2684526b237e473c2/docs/engineering/INCIDENTS.md)。
 
@@ -305,6 +305,12 @@
 | <a id="p291"></a>P291 | metadata_receipt_role_binding | metadata复制回执复用验证循环的最后role | BYTE_PROOF_RETAINED_V14_ROLE_FIX_PENDING |
 | <a id="p292"></a>P292 | metadata_cli_exit_semantics | 正常SystemExit0被广义异常包装器记为失败 | V12_METADATA_CORE5_PASS_V14_FRESH_TESTS_PENDING |
 | <a id="p293"></a>P293 | native_mmap_resource_profile | TB级token mmap虚拟地址不能套用通用16GiB AS限制 | DEDICATED_SOURCE_PROFILE_PENDING_SYNTHETIC_PROCESS |
+| <a id="p294"></a>P294 | active_budget_dependency | 清理后缺失的历史日志仍是活跃预算证明依赖 | FIXED_ORIGINAL_BYTES_RESTORED |
+| <a id="p295"></a>P295 | recovery_renderer_parent_topology | 配置渲染器错误假设父训练仅1×8 | FIXED_SEPARATE_RENDERER_ONLY |
+| <a id="p296"></a>P296 | native_prefix_active_sources | 物理源清单被误当作阶段活跃源 | ROOT_CAUSE_MEASURED_SOURCE_FIX_PENDING |
+| <a id="p297"></a>P297 | phased_audit_progress_accounting | 逐行遥测写入超过按块估计的控制预算 | REAL_DATA_FAILURE_SOURCE_FIX_PENDING |
+| <a id="p298"></a>P298 | phased_controller_failure_status | 最终计费失败仍返回成功状态 | REAL_DATA_FAILURE_SOURCE_FIX_PENDING |
+| <a id="p299"></a>P299 | resource_observer_inherited_peak | 继承的ru_maxrss被误当作本次当前内存 | FIXED_CURRENT_RSS_GUARD |
 
 详见[本次独立诊断与边界](../../report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md)。
 
