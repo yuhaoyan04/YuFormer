@@ -1,47 +1,63 @@
 {
-  "actual_native_dcp_steps": [
+  "actual_durable_generations": [
     0,
     1,
     2
   ],
-  "all450_cpu_source_pins_match_all_three_gpu_phases": true,
-  "all_three_actor_weight_digests_different": true,
-  "both_restore_epochs_advance_with_new_valid_head_digest": true,
-  "date": "2026-12-15",
-  "formal_release": false,
-  "full152_native_online": "OPEN",
-  "nonzero_grpo_groups_total": 16,
-  "parameters": 1263104,
-  "peak_tree_pss_bytes": {
-    "continue": 16009932800,
-    "fresh": 16065961984,
-    "restore": 10388245504
-  },
-  "phase_actual_scheduler_clocks": [
-    1,
-    2
-  ],
-  "phase_optimizer_updates": [
+  "actual_updates_by_phase": [
     1,
     1,
     0
   ],
-  "qualification_source_map_sha256": "677896b150b178d2a1449f3d410bee3709d0b678f2a70f085ffd8cff09f520c8",
-  "real_reward_and_capability": "OPEN",
-  "replicate_degree": 8,
-  "restore_manifest_and_actual_weights_identical": true,
-  "restore_rollout_requests": 0,
-  "rollout": "one synthetic CPU cached worker",
-  "schema": "yuformer.native-online-positive-resume-gpu.v1",
-  "sealed_horizon": 2,
-  "shard_degree": 1,
-  "status": "PASS_CURRENT_MAIN_TINY_DP8_THREE_PHASE_NOT_PRODUCTION_RELEASE",
-  "supervisor_receipt_sha256": {
-    "continue": "61fc765417ab30e8101f6d23fbd7a5e5de2b2b27ba47483d070b8855806d4597",
-    "fresh": "f75ad387d5bd82c0b048c970d7572c3d545602ff189635fa82df211a69c004a1",
-    "restore": "153a1a11c7e31ba3c53bd32a192200e65d6e80d6ccc3c3cf28c6349c6606d6c4"
+  "actual_worker_install_ACK": true,
+  "all456_CPU_sources_byte_and_stat_identical_in_all3_GPU_jobs": true,
+  "all_generations_state": "ACTIVE",
+  "cpu_qualification": {
+    "included_subtests": 74,
+    "passed": 1217,
+    "planned_sources": 456,
+    "repository_public_sources": 394
   },
-  "three_disjoint_eight_process_rosters": true,
-  "worker_ack_for_each_committed_weight_version": true,
+  "date": "2026-12-15",
+  "distinct_actual_model_weight_digests": 3,
+  "distinct_rank_process_identities": 24,
+  "dtype": "float32",
+  "fixed_horizon": 2,
+  "formal_release": false,
+  "grpo_groups": 16,
+  "kl_beta": 0.0,
+  "lease_epoch_advances_and_head_hash_recomputed": true,
+  "model_parameters": 1263104,
+  "new_process_groups": 3,
+  "nodes_closed_and_no_descendants": true,
+  "nonzero_advantage_groups": 16,
+  "parallelism": {
+    "replicate": 8,
+    "shard": 1
+  },
+  "phase_status_sha256": {
+    "continue": "ddb2b2dd4ce0275aad9e0ab0dac376c247a7a406dbdf90dd1bd6d43546230335",
+    "fresh": "043dc35bdc8e99f3c1652b3abb0c1154eaf516a6254edb816001aabb13f0b95e",
+    "restore": "f0af1b429e9c8ec151394ae44619e87cacc4bf045f0d7d1196f6568b7b259e10"
+  },
+  "qualification_source_map_sha256": "223298c395658200d699b02d27851436a9119b42a78bedb1b6c43181cd39b208",
+  "remaining": [
+    "full1.52B HSDPaction updates+save+restore",
+    "GPU rollout/profilethroughput",
+    "realreward/dataquality release"
+  ],
+  "rollout_groups_by_phase": [
+    8,
+    8,
+    0
+  ],
+  "sampler_backend": "one CPU cached worker, synthetic prompts/parity rewards",
+  "scheduler_and_Adam_clocks_restored": [
+    1,
+    2
+  ],
+  "schema": "yuformer.public-native-online-positive-resume-gpu.v2",
+  "status": "PASS_CURRENT_MAIN_TINY8GPU_REAL_MIDRUN_FULL_RESUME_AND_ZERO_WORK_RESTORE_NOT_FULL152",
+  "weights_and_policy_revision_preserved_on_recovery": true,
   "world_size": 8
 }

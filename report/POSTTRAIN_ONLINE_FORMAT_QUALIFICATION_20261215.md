@@ -24,13 +24,13 @@
 
 ## 当前原生RL与完整模型桥接
 
-Main V83固定两次更新的配方，使用三个不同八进程组：fresh完成step1并退出；continue真实恢复step1的optimizer／scheduler／数据游标／策略头后完成step2；restore再用第三组进程恢复step2，零更新、零采样。原生journal的step0／1／2对应三份不同实际actor权重，三代均有安装ACK。恢复保持权重／manifest／policy revision，推进lease epoch并重新计算head hash；不能要求恢复前后head hash相同。
+Main V84在新同步逐item writer下固定两次更新的配方，使用三个不同八进程组：fresh完成step1并退出；continue真实恢复step1的optimizer／scheduler／数据游标／策略头后完成step2；restore再用第三组进程恢复step2，零更新、零采样。原生journal的step0／1／2对应三份不同实际actor权重，三代均有安装ACK。恢复保持权重／manifest／policy revision，推进lease epoch并重新计算head hash；不能要求恢复前后head hash相同。
 
 该项仍是1,263,104参数、DP8 replicas、一个CPU cached rollout worker、合成奇偶reward、KL beta0；两次更新共有16个非零优势group。完整1.52B另完成八个独立GPU副本的SFT DCP FP32→BF16加载、动作logprob误差0与真实反向传播，尚没有完整模型RL optimizer更新或HSDP保存恢复。见[中途续训](metrics/native_online_rl_positive_resume_gpu_20261215.json)与[完整actor桥接](metrics/sft_to_rl_actor_bridge_gpu_20261215.json)。
 
 ## 新修复与统一源码验收
 
-完整CPU1194项／74子测试（SFT/tools686／50、RL508／24）通过。450计划源码pin与四轮当前Main八卡作业逐项一致，388公开源码见[机器摘要](metrics/posttrain_cpu_qualification_20261215_v83.json)。历史结果不重复累加。
+完整CPU1217项／74子测试（SFT/tools686／50、RL531／24）通过。456计划源码pin与三轮当前Main八卡续训逐项一致；459含控制器快照、458 CPU共同快照一致，394公开源码见[机器摘要](metrics/posttrain_cpu_qualification_20261215_v84.json)。旧V83四轮GPU保留450源码范围，历史结果不累加。
 
 SFT显式`--resume`要求存在step>0的完整checkpoint，拒绝回退基模、从0重启或非bool加载结果；各rank在DCP前核对加载策略，失败后该Trainer终止。父进程把独立加载策略SHA传给worker，避免checkpoint兼容identity不变时丢失resume参数。完整1.5166B八卡99更新及全新进程恢复已经实际通过，34份native SFT运行源码等同当前Main；正式CLI批准仍独立。见[必需加载与完整恢复](metrics/sft_required_resume_gpu_20261215.json)。
 
@@ -38,8 +38,16 @@ SFT显式`--resume`要求存在step>0的完整checkpoint，拒绝回退基模、
 
 代码reward沙箱原来的findmnt／tac管道可掩盖前端失败，已改为显式依赖检查、逐命令状态检查、逐挂载只读确认，全部通过后才进入chroot。七种失败负例、成功mock控制和五项真实namespace／seccomp探针在当前Main通过；只读检查读取statvfs，保留有界可写tmpfs。见[沙箱修复](metrics/rl_sandbox_readonly_fence_20261215.json)，这不构成多租户安全认证或任务测试集质量证明。
 
+## 原生父模型与同步写盘接缝
+
+[原生SFT parent完整性](metrics/native_sft_parent_integrity_20261215.json)实测现有SFT99：FP32主权重、BF16计算配置、选定preset和真实identity／时钟一致，4119原文件不变，外部描述文件登记666个metadata/model/scalar文件。完整1.52B逐参数读取没有累计CPU权重字典；最大CPU驻留约1.67GiB。targets来自完成时accounting并与原生step/cursor/identity交叉核对，不虚构DCP标量或SFT journal。该证据不是模型/数据质量release，生产parent allowlist仍独立。
+
+21项接缝测试包含真实tiny SFT manager保存，训练时权重SHA、冷读取SHA与四参数parent proof一致；还覆盖FP32源dtype、chunk/storage映射、分配前上限、预留descriptor的读前预算、CRLF和create-only发布。工具放在RL目录，避免无关新文件改变冻结SFT训练根的resume identity。
+
+RL manager沿继承链原先仍使用按rank聚合的同步writer。新[sync writer](metrics/native_rl_sync_writer_20261215.json)仅对native同步路径逐item落盘，真实tiny GRPO／Adam状态与连续运行逐位一致；当前三组八卡续训亦通过。完整1.52B RL保存的PSS和受监督CUDA sampler仍待实测，不把tiny成功当作全尺寸结论。
+
 ## 真实数据与正式启动边界
 
-历史11 family隔离后的候选再次审核：固定每源8条、共32条／45个assistant回合，Root独立确认5条／5个新增错误family，已补私有隔离清单。旧2042train／507val包未重新排除并打包前不得复用；历史96步NLL测量不据此改写为质量release。手工审计多计一条跨case HTML回答已纠正，含糊代词判据的BLOCK撤为REVIEW，其余LLM PASS并未全部独立确证。见[范围与计数](metrics/posttrain_retained_sample_quality_20261215.json)，不能据此推算全库错误率。
+历史11 family隔离后的候选再次审核：固定每源8条、共32条／45个assistant回合，Root独立确认5条／5个新增错误family，已补私有隔离清单。新retained流已排除5条，保留2037train／507val，但未重打包或质量release；旧2042／507包不得直接复用；历史96步NLL测量不据此改写为质量release。手工审计多计一条跨case HTML回答已纠正，含糊代词判据的BLOCK撤为REVIEW，其余LLM PASS并未全部独立确证。见[范围与计数](metrics/posttrain_retained_sample_quality_20261215.json)，不能据此推算全库错误率。
 
 正式PT链最近核验仍在16K能力门禁停止，64K未启动。本轮独立诊断未修改PT配方或把旧FAIL改PASS。完整raw到pack身份、八项语义质量、正式benchmark／旧域保持、native-SFT parent验证准入、完整1.52B原生online及高效GPU rollout继续验收。

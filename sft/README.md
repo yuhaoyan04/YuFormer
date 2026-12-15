@@ -1,6 +1,6 @@
 # YuFormer SFT
 
-> 当前 Main V83 完整 CPU **1194项／74子测试**通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v83.json)。完整1.5166B八卡SFT99更新、必需初始加载及显式完整恢复通过，恢复99／scheduler99／cursor792／targets60843且验证NLL一致；父进程与worker另绑定加载策略SHA。真实数据新32条诊断又确认5个错误family，旧2042train／507val包须隔离重打包后才可复用。总体质量和正式能力仍OPEN，见[就绪状态](../docs/POSTTRAIN_READINESS.md)。
+> 当前 Main V84 完整 CPU **1217项／74子测试**通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v84.json)。完整1.5166B八卡SFT99更新及必需加载／完整恢复通过。原生SFT→RL[父模型完整性](../report/metrics/native_sft_parent_integrity_20261215.json)已实测，转接工具放在RL目录，保持旧SFT源码身份。新排除5个错误family后保留2037train／507val，尚未重打包或质量release，见[就绪状态](../docs/POSTTRAIN_READINESS.md)。
 
 SFT 使用锁定的 TorchTitan v0.3.0 独立源码副本，包含全padding rank的max-loss诊断补丁；活跃pretrain安装保持原样。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、

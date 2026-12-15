@@ -14,7 +14,11 @@ from pathlib import Path
 import uuid
 
 import torch.distributed as dist
+import torch.distributed.checkpoint as dcp
+from torchtitan.components.checkpointer.dcp import AsyncMode
 from torchtitan.tools import filesystem
+from torchtitan.tools.utils import GarbageCollection
+from yuformer_ext.checkpoint import DurableFileSystemWriter
 
 from yuformer_rl.durable_rollouts import canonical
 from yuformer_rl_ext.rl_rng_checkpoint import RLActionCheckpointManager
@@ -124,6 +128,26 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
         run_origin_kind: str = ''
         run_origin_manifest_sha256: str = ''
         expected_parent_weight_sha256_by_rank_json: str = '{}'
+
+    def dcp_save(self, state_dict, checkpoint_id, async_mode,
+                 enable_garbage_collection=False, to_hf=False):
+        """Use bounded per-item staging for synchronous native RL DCP only.
+
+        The async and HF paths retain the inherited YuFormer behavior. This
+        keeps the RL generation/marker transaction in the outer _save path;
+        it changes only the native synchronous writer's file grouping.
+        """
+        if to_hf or async_mode != AsyncMode.DISABLED:
+            return super().dcp_save(
+                state_dict, checkpoint_id, async_mode,
+                enable_garbage_collection=enable_garbage_collection,
+                to_hf=to_hf,
+            )
+        writer = DurableFileSystemWriter(checkpoint_id, single_file_per_rank=False)
+        result = dcp.save(state_dict, checkpoint_id=checkpoint_id, storage_writer=writer)
+        if enable_garbage_collection:
+            GarbageCollection.collect('GC collection invoked by checkpointer.')
+        return result
 
     def __init__(self, config, *, dataloader, **kwargs):
         if config.async_mode != 'disabled':

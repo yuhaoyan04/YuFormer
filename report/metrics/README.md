@@ -1,6 +1,6 @@
 当前PT：[2026-12-14阶段诊断](pretrain_stage_gate_diagnosis_20261214.json)，16K7152完成，进入64K的长短能力门禁FAIL；RULER/BPB改善，RepoQA零分与短academic/chinese回退正在诊断。此前Dec13T12:46快照是历史结果，不能当作实时健康。
 
-当前后训练：[V83完整1194／74](posttrain_cpu_qualification_20261215_v83.json)，A686／50、B508／24；450计划源码、453份含控制器快照、452共同快照一致，388公开源码映射。新证据包括[完整SFT必需加载与恢复](sft_required_resume_gpu_20261215.json)、[完整模型SFT→actor桥接](sft_to_rl_actor_bridge_gpu_20261215.json)、[八卡中途恢复后继续更新](native_online_rl_positive_resume_gpu_20261215.json)、[2×4逻辑权重摘要](actor_weight_digest_gpu_20261215.json)、[沙箱只读修复](rl_sandbox_readonly_fence_20261215.json)和[新32条质量诊断](posttrain_retained_sample_quality_20261215.json)。[旧格式课程](sft_format_curriculum_20261215.json)的64题严格格式64／64、合规答案33／64仍不是正式benchmark；旧2042／507包新增5个错误family须重打包。正式质量、完整1.52B原生RL与高效GPU rollout仍未放行，历史计数不累加。
+当前后训练：[V84完整1217／74](posttrain_cpu_qualification_20261215_v84.json)，A686／50、B531／24；456计划源码、459快照、458 CPU共同快照一致，394公开源码映射。新增[完整native SFT parent冷校验](native_sft_parent_integrity_20261215.json)及[RL同步逐item writer](native_rl_sync_writer_20261215.json)；[当前八卡中途完整恢复](native_online_rl_positive_resume_gpu_20261215.json)覆盖新写盘版本。已有[完整SFT恢复](sft_required_resume_gpu_20261215.json)、[完整actor桥接](sft_to_rl_actor_bridge_gpu_20261215.json)、[小DTensor摘要](actor_weight_digest_gpu_20261215.json)和[语义诊断](posttrain_retained_sample_quality_20261215.json)保留各自范围。新retained为2037train／507val且未重打包；正式质量、完整1.52B原生RL和高效GPU rollout仍未放行。历史计数不累加。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 

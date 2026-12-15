@@ -2,13 +2,13 @@
 
 # YuFormer 阶段性技术报告
 
-2026-12-15 Main V83通过完整CPU **1194项／74子测试**：SFT/tools686／50、RL508／24；450个计划源码pin及388份公开源码映射在CPU和四轮八卡诊断中一致。SFT显式完整resume、必需初始权重加载与父子加载策略绑定已修复；完整1.5166B／8H800／HSDP2×4完成99更新、50／99全态保存及全新进程恢复99，scheduler／cursor／累计targets完全一致，恢复后验证NLL不变。机器证据见[CPU资格](metrics/posttrain_cpu_qualification_20261215_v83.json)及[完整SFT恢复](metrics/sft_required_resume_gpu_20261215.json)。
+2026-12-15 Main V84通过完整CPU **1217项／74子测试**：SFT/tools686／50、RL531／24；456计划源码、394公开源码映射与三轮当前Main八卡续训逐项一致。新增原生SFT父模型reader实测完整1.52B逐参数冷校验，保留4119原文件，核对FP32主权重、identity、step99、scheduler99、cursor792及60843累计targets；CPU峰值约1.67GiB，没有完整CPU模型。见[CPU资格](metrics/posttrain_cpu_qualification_20261215_v84.json)、[parent完整性](metrics/native_sft_parent_integrity_20261215.json)及[已有完整SFT恢复](metrics/sft_required_resume_gpu_20261215.json)。
 
-1,263,104参数模型通过八卡原生“fresh更新1→全新八进程恢复并更新2→第三组八进程零更新／零采样恢复”。Native DCP0／1／2对应三份不同实际actor摘要，安装ACK齐全，恢复保留权重／manifest并推进lease epoch。完整1.52B八副本另通过FP32→BF16加载、动作logprob误差0和真实clipped-policy loss反传，但没有RL optimizer更新或HSDP保存恢复。分块摘要在真实NCCL2×4的FP32／BF16不均匀分片及跨副本错误负例中通过；代码沙箱修复辅助命令失败被管道掩盖的只读缺口。详见[最新实测](POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)。
+当前1,263,104参数模型在新RL同步逐item writer下通过八卡“fresh更新1→新八进程恢复并更新2→第三组八进程零更新／零采样恢复”。DCP0／1／2三份不同实际权重及安装ACK、Adam／scheduler／游标均核验，CPU tiny还与连续训练逐位一致。完整1.52B另完成actor桥接与反传，尚未完成原生RL optimizer更新／HSDP保存恢复或高效GPU rollout；小NCCL摘要与沙箱证据保留原范围。见[writer范围](metrics/native_rl_sync_writer_20261215.json)和[最新实测](POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)。
 
-历史24条有偏诊断发现11个应隔离family，得到2042train／507val候选；其96更新后PPL3.4708→2.7303属于历史诊断结果。新固定32条、45个assistant回合审核又由Root确认5个错误family，已补私有隔离清单，旧包未经重打包不得复用。审计中的跨case多计一条HTML回答已核回45回合，含糊代词判据的BLOCK已撤为REVIEW；其余LLM PASS仍不代表独立总体准入。见[质量范围](metrics/posttrain_retained_sample_quality_20261215.json)。程序格式课程的512条heldout PPL8.44688→1.21260、同64题格式0→64／64与答案0→33／64仍只证明相应诊断改善，未证明广泛推理或旧域保持。
+历史24条有偏诊断发现11个应隔离family，得到2042train／507val候选；其96更新后PPL3.4708→2.7303属于历史诊断结果。新固定32条、45个assistant回合审核又由Root确认5个错误family，已补私有隔离清单，retained流已实际排除这5条，保留2037train／507val，尚待重打包；旧包不得直接复用。审计中的跨case多计一条HTML回答已核回45回合，含糊代词判据的BLOCK已撤为REVIEW；其余LLM PASS仍不代表独立总体准入。见[质量范围](metrics/posttrain_retained_sample_quality_20261215.json)。程序格式课程的512条heldout PPL8.44688→1.21260、同64题格式0→64／64与答案0→33／64仍只证明相应诊断改善，未证明广泛推理或旧域保持。
 
-V79／V80／V82及旧独立候选只保留各自时间与源码范围，不叠加到当前1194项。12月14日的资源、恢复与机械审计历程见[历史诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)，完整GPU pilot见[历史96步范围](POSTTRAIN_GPU_QUALIFICATION_20261215.md)。当前正式数据质量、PT64K完成／能力、完整1.52B原生online与正式后训练能力增益仍OPEN；资格诊断不生成生产PASS。
+V79／V80／V82／V83和各独立候选保留各自时间与源码范围，不叠加到当前1217项。资源与历史GPU pilot见[历史诊断](POSTCACHE_CPU_DIAGNOSTICS_20261214.md)及[96步范围](POSTTRAIN_GPU_QUALIFICATION_20261215.md)。正式数据质量、PT64K／能力、完整1.52B原生online与正式后训练能力增益仍OPEN，诊断不生成生产PASS。
 
 预训练4K已完成218453更新、916.258291712B labels；16K已完成7152更新、29.997662208B labels。累计946.255953920B，原配方剩64K的19.998441472B。阶段链于2026-12-13 21:39 UTC在进入64K的能力门禁停止。RULER宏分数.082131→.389103、长文BPB .722405→.665304通过；短域宏CE改善，但academic/chinese分别回退约.13063%/.08116%，未满足逐域零回退规则；RepoQA官方pass@.8两端均0。保留原FAIL，64K未开始；等待诊断的时间使此前“约12月15日结束”的ETA失效。详见[原始停止原因与测量范围](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)及[replay语义复核](SHORT_REPLAY_SEMANTICS_DIAGNOSIS_20261214.md)。
 

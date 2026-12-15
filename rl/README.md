@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 当前 Main V83 完整 CPU **1194项／74子测试**通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v83.json)。tiny八卡已完成中途完整恢复后继续更新及第三组进程零更新恢复；完整1.52B另完成八副本SFT→actor加载、logprob对拍和反向传播。分块逻辑权重摘要与沙箱只读挂载修复已验收。完整模型原生RL optimizer／保存／恢复、GPU rollout和真实奖励质量仍OPEN，见[最新实测](../report/POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)。
+> 当前 Main V84 完整 CPU **1217项／74子测试**通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v84.json)。原生SFT父模型reader已核验完整1.52B checkpoint；[同步逐item writer](../report/metrics/native_rl_sync_writer_20261215.json)通过tiny真实GRPO/Adam逐位续训及当前源码三组八卡恢复。完整模型的native optimizer／HSDP保存恢复、受监督GPU sampler和真实奖励质量仍OPEN，见[最新实测](../report/POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 
