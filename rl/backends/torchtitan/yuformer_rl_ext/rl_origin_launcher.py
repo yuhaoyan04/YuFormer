@@ -27,11 +27,12 @@ _MAX_ORIGIN_BYTES = 65_536
 _MAX_SOURCE_BYTES = 16 << 20
 _PUBLICATION_MODULE_SHA256 = "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052"
 _ORIGIN_KEY = secrets.token_bytes(32)
-# Deliberately empty until a reviewed verifier implementation and its reader
-# contract have passed an explicit qualification.  Weight-only launches fail
-# closed while this list is empty; a caller-created approval record is not a
-# trust root.
-APPROVED_PARENT_VERIFIER_RELEASES: tuple[tuple[str, str, str, str], ...] = ()
+# Only Root-qualified, source-pinned reader closures are registered here.
+# Native SFT integrity qualification does not release a model or dataset.
+# Caller-created approval records never add entries to this trust root.
+APPROVED_PARENT_VERIFIER_RELEASES: tuple[tuple[str, str, str, str], ...] = (
+    ('yuformer_rl_ext.native_sft_checkpoint_reader:verify_native_sft_parent', 'fe61a675a3bd648626f374626bf9b7d4a0dbf4e0607a1140763d7da099b4dfdb', '90c7b07dab15c0f3823b7a5091da22183540f8ddf188c838e4ee60e721ee1d67', '8ea9b3842b33bf353f4af7b3818bc929b14264961f2579474035862484176dd9'),
+)
 
 
 def _canonical(value: Any) -> bytes:
@@ -146,9 +147,10 @@ class ParentVerifierApproval:
 class ParentWeightProof:
     """Exact proof returned by the approved parent reader.
 
-    The verifier contract must verify the parent's complete native marker,
-    manifest and journal head, and bind every expected rank-local actor digest
-    to the same loaded parent generation. The launcher independently checks
+    Native SFT proofs bind the enrolled descriptor, .metadata marker, source
+    model configuration and cold-read weights; SFT has no RL journal. Native
+    RL parent readers must additionally bind their durable journal head. Each
+    expected rank digest names the same verified generation. The launcher checks
     the proof schema, source path, model config and digest map.
     """
     schema: str

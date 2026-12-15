@@ -406,3 +406,12 @@ BF16计算不代表checkpoint保存BF16主权重。先检查真实DCP tensor pro
 rollout子进程不能依赖父进程模块全局配置，也不应加入训练NCCL组。既有CPU worker若采用spawn，CUDA扩展应使用独立且显式的execution profile与序列化factory spec；保留原默认检查、journal和真实ACK。BF16 autocast是线程局部状态，必须包住实际generate_group执行，不能只包住向队列提交任务的线程。
 
 主机MemAvailable包含可回收缓存，不能替代cgroup的原始余量。即便主机显示约1.9TiB可用，cgroup仍可能只剩16GiB而挡住17GiB的GPU准入；应使用运行时同一guard复核，并分别报告raw、保守credit和effective。fadvise建议量也不是实际释放量。本轮只对已结束自有输出做有界建议，原文件身份不变，不清PT或全局缓存。文件读取本身会改变atime，稳定性比较应使用dev/inode/size/mtime/ctime等约定身份，不能直接比较包含atime的整个stat_result。
+
+
+### 原生SFT到RL来源与进程退出边界
+
+原生SFT没有RL journal：parent proof应绑定原checkpoint的`.metadata`与外部登记descriptor，并冷读取权重。reader完整性资格、模型/数据质量与训练启动分别验收。source closure要覆盖真实model/config/attention/layers/transformer依赖；不要把存放approval tuple的origin模块放进自己的closure而形成循环哈希。
+
+weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行显式设置。完整续跑从本run的DCP恢复optimizer、scheduler、RNG、游标和策略头，不能再次依赖原SFT parent存在。测试既要有真实manager保存/加载，也要有未知receipt、依赖变化和proof/descriptor篡改的拒绝路径。
+
+进程退出时，`/proc/status`的内存字段可能先消失，而`/proc/stat`暂时仍显示运行状态。本轮GPU训练子进程返回0，监控器因此将整轮判FAIL；原失败记录保留。修复后只有在有界重查证明原PID/start-tick已消失、成为僵尸或被复用后才忽略这条退出采样；活进程即使RSS为0也必须保留完整字段要求。7项独立stdlib边界测试及三轮八卡重跑通过，内存/节点门槛未降低。这些监控测试不累加到主套件数量。

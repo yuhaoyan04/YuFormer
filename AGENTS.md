@@ -4,9 +4,9 @@
 
 ## 当前事实与接力
 
-- 当前Main V84统一资格1217项／74子测试：A686／50、B531／24，456计划源码、459含控制器快照、458共同快照一致，394公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v84.json。新RL同步逐item writer已通过CPU真实GRPO/Adam/RNG/游标逐位续训及三组当前源码八卡fresh1／continue1→2／restore2零步；456共同源码完全一致、节点closed无后代。旧V83四轮GPU保留450源码历史范围；正式后训练仍未放行。
+- 当前Main V85统一资格1221项／74子测试：A686／50、B535／24，459计划源码、462含控制器快照、461共同快照一致，396公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v85.json。新RL同步逐item writer已通过CPU真实GRPO/Adam/RNG/游标逐位续训及三组当前源码八卡fresh1／continue1→2／restore2零步；459共同源码完全一致、节点closed无后代。旧V83四轮GPU保留450源码历史范围；正式后训练仍未放行。
 
-- 旧V821152／68、V831194／74及仅parent工具455源码1215／74均保留各自历史范围，不累加。完整1.5166B八卡99更新及全新进程恢复已实测，34份native SFT训练源码保持不变。native parent工具位于RL后端，避免新增SFT训练根文件改变旧checkpoint identity；当前Main reader已实际逐参数冷核验完整SFT99原文件4119项不变。21项接缝测试包含真实tiny保存的live weight SHA＝冷读取SHA＝parent proof；allowlist及正式模型/数据release仍独立。完整actor八GPU副本FP32→BF16加载／logprob误差0／真实反传仍没有RL optimizer更新或HSDP保存。
+- 旧V821152／68、V831194／74、V841217／74及仅parent工具455源码1215／74均保留各自历史范围，不累加。完整1.5166B八卡99更新及全新进程恢复已实测，34份native SFT训练源码保持不变。native parent工具位于RL后端，避免新增SFT训练根文件改变旧checkpoint identity；当前Main reader已实际逐参数冷核验完整SFT99原文件4119项不变。21项接缝测试包含真实tiny保存的live weight SHA＝冷读取SHA＝parent proof；已注册源绑定parent reader完整性资格，正式模型/数据release仍独立。完整actor八GPU副本FP32→BF16加载／logprob误差0／真实反传仍没有RL optimizer更新或HSDP保存。
 - 完整1.5166B/8H800/HSDP2×4已完成2K/4K Flex合成更新/保存/恢复；冻结33份SFT源码逐字节等Main6b665f2的真实子集96更新、48/96同步全态保存及新进程恢复也通过。实际PSS训练16.23GB/恢复评测13.33GB，507条固定heldout总体PPL3.4708→2.7303、四域NLL均改善；不称正式benchmark或总体语义release。历史tiny8rank bitwise续训保留旧保存布局范围；全1.52B pinned异步保存仍需独立资格。
 - 自有格式课程已实测完整1.5166B/8H800/HSDP2x4/SDPA512共99更新，8192train/512heldout，50/99全态保存与全新8进程恢复99/cursor792/scheduler99/targets60843；PPL8.44688→1.21260且恢复NLL一致。原64题/63唯一family排除训练，同题同grader格式0→64/64、合规答案0→33/64（减21/21、加8/22、乘4/21）；保留一般推理和旧域保持OPEN，不能当正式benchmark。
 - RL当前tiny1,263,104参数／DP8／CPU单采样worker，共两次真实更新、16非零group；三组互异八进程核optimizer／scheduler／游标／策略头、DCP0／1／2三份不同实际权重及worker ACK，最终恢复零更新零采样。bounded digest逐参数／16MiB CPU块保持worker精确字节合同，小NCCL2×4及副本分歧／布局错误拒绝通过；完整1.52B摘要和native HSDP optimizer／保存／恢复、高效GPU rollout及真实奖励仍OPEN。

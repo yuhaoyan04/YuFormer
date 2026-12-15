@@ -24,13 +24,13 @@
 
 ## 当前原生RL与完整模型桥接
 
-Main V84在新同步逐item writer下固定两次更新的配方，使用三个不同八进程组：fresh完成step1并退出；continue真实恢复step1的optimizer／scheduler／数据游标／策略头后完成step2；restore再用第三组进程恢复step2，零更新、零采样。原生journal的step0／1／2对应三份不同实际actor权重，三代均有安装ACK。恢复保持权重／manifest／policy revision，推进lease epoch并重新计算head hash；不能要求恢复前后head hash相同。
+Main V85在已验证的同步逐item writer下固定两次更新的配方，使用三个不同八进程组：fresh完成step1并退出；continue真实恢复step1的optimizer／scheduler／数据游标／策略头后完成step2；restore再用第三组进程恢复step2，零更新、零采样。原生journal的step0／1／2对应三份不同实际actor权重，三代均有安装ACK。恢复保持权重／manifest／policy revision，推进lease epoch并重新计算head hash；不能要求恢复前后head hash相同。
 
 该项仍是1,263,104参数、DP8 replicas、一个CPU cached rollout worker、合成奇偶reward、KL beta0；两次更新共有16个非零优势group。完整1.52B另完成八个独立GPU副本的SFT DCP FP32→BF16加载、动作logprob误差0与真实反向传播，尚没有完整模型RL optimizer更新或HSDP保存恢复。见[中途续训](metrics/native_online_rl_positive_resume_gpu_20261215.json)与[完整actor桥接](metrics/sft_to_rl_actor_bridge_gpu_20261215.json)。
 
 ## 新修复与统一源码验收
 
-完整CPU1217项／74子测试（SFT/tools686／50、RL531／24）通过。456计划源码pin与三轮当前Main八卡续训逐项一致；459含控制器快照、458 CPU共同快照一致，394公开源码见[机器摘要](metrics/posttrain_cpu_qualification_20261215_v84.json)。旧V83四轮GPU保留450源码范围，历史结果不累加。
+完整CPU1221项／74子测试（SFT/tools686／50、RL535／24）通过。459计划源码pin与三轮当前Main八卡续训逐项一致；462含控制器快照、461 CPU共同快照一致，396公开源码见[机器摘要](metrics/posttrain_cpu_qualification_20261215_v85.json)。旧V83四轮GPU保留450源码范围，历史结果不累加。
 
 SFT显式`--resume`要求存在step>0的完整checkpoint，拒绝回退基模、从0重启或非bool加载结果；各rank在DCP前核对加载策略，失败后该Trainer终止。父进程把独立加载策略SHA传给worker，避免checkpoint兼容identity不变时丢失resume参数。完整1.5166B八卡99更新及全新进程恢复已经实际通过，34份native SFT运行源码等同当前Main；正式CLI批准仍独立。见[必需加载与完整恢复](metrics/sft_required_resume_gpu_20261215.json)。
 
@@ -51,3 +51,6 @@ RL manager沿继承链原先仍使用按rank聚合的同步writer。新[sync wri
 历史11 family隔离后的候选再次审核：固定每源8条、共32条／45个assistant回合，Root独立确认5条／5个新增错误family，已补私有隔离清单。新retained流已排除5条，保留2037train／507val，但未重打包或质量release；旧2042／507包不得直接复用；历史96步NLL测量不据此改写为质量release。手工审计多计一条跨case HTML回答已纠正，含糊代词判据的BLOCK撤为REVIEW，其余LLM PASS并未全部独立确证。见[范围与计数](metrics/posttrain_retained_sample_quality_20261215.json)，不能据此推算全库错误率。
 
 正式PT链最近核验仍在16K能力门禁停止，64K未启动。本轮独立诊断未修改PT配方或把旧FAIL改PASS。完整raw到pack身份、八项语义质量、正式benchmark／旧域保持、native-SFT parent验证准入、完整1.52B原生online及高效GPU rollout继续验收。
+
+
+原生SFT reader现已按精确源码与八个依赖selector完成[完整性资格注册](metrics/native_sft_parent_verifier_qualification_20261215.json)。新增四项真实tiny测试验证权重来源、篡改拒绝及旧parent移除后的同run来源校验；它们不替代当前run的完整DCP恢复、模型/数据release或完整1.52B online验收。三轮V85八卡复验还使用了修复退出采样竞态的监控器：只在证明原进程已退出后忽略缺失的内存字段，保留活进程的严格校验与原资源门槛。
