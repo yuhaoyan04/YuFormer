@@ -11,7 +11,7 @@
 | 渲染器修复 | 独立 4 项 PASS；实际元数据渲染成功 | 父训练实际已为 2×4，旧渲染器错误要求 1×8。新渲染保留 selective_recompute=none，未启动训练。 |
 | 分阶段全局审计 | 15 项 PASS，续接 driver 另有 4 项合同测试 | 覆盖真实子进程的进度计费及提交后失败；版本结果分别计数。稀疏大文件过程仍不代表真实行／journal 吞吐。 |
 | 真实 native CPU 预检 | 新尝试 PASS；旧失败保留 | 单次真实 native 调用完成，源码 pins 稳定且清理完成；不等于训练质量放行。 |
-| 真实 90 文件全局审计 | 已核验累计 48 文件／271,565 行提交 | 已核验 3,418,646,845 输入 bytes，沿用同一数据库。phase 3 的 Root 预测漏算 schema 读取后停止；新控制从 phase 4 继续，最终全局检查尚未完成。 |
+| 真实 90 文件全局审计 | 已核验累计 48 文件／271,565 行提交 | 已核验 3,418,646,845 输入 bytes，沿用同一数据库。phase 3 的 Root 预测漏算 schema 读取后停止；新控制从 phase 4 继续，其后 phase4–15 均在同一数据库成功提交，累计 90 文件／1,626,453 行；最终汇总 worker 与 controller 已完成，修复后的接收端已只读验收现有输出。 |
 | 真实八卡恢复探针 | 1.52B／16K，两步保存退出 PASS | 八 rank 受控 exit86；step／scheduler=2、labels=8,388,608、样本与游标=512、长度=16,384 的六项实际标量核验通过。完整状态恢复已从 step 2 实际启动，终点计数与能力评测未完成。 |
 
 ## 真实输入暴露的边界
@@ -20,7 +20,7 @@
 
 实际渲染也发现旧工具将父训练拓扑写死为 1×8。父配置核对证实实际为 2×4；独立修复保留已批准拓扑集合与模型／优化器非调度字段。缺失的一份预算证明日志从历史 Git 原字节恢复，未改预算／证明 hash。它属于活跃执行证明依赖，已加入补充保护集。
 
-真实数据审计使用同一个持久全局 SQLite，计划 16 个输入阶段加一个 finalizer，避免独立分片审计漏掉跨文件重复或 split 冲突。首阶段 worker 已 COMMIT，但每 64 KiB 读取块的 read_bytes 更新累计写入 742,098 bytes 遥测，加控制读取后超过分配份额。旧估计按 35,336 次块更新计算，预测值与实测完全相同；先前归因于逐行更新／估计低估不正确，已更正。控制器又在最终计费检查前设置成功状态，异常回执沿用了该状态；外层遇到缺失字段而停止。独立候选已将发布间隔设为明确的 1 MiB，并通过包含 39,232 行子进程与提交后 status 写失败的 15 项回归；保留精确累计计数及终点／commit 强制发布，任何异常返回失败状态。早期续接 driver 通过 4 项合同测试后，phase 1／2 成功提交。下一版真实 phase 3 也已 COMMIT，但 Root 控制准备少算 5,139 bytes schema 读取，worker／controller 正确计入后被外层计数核对拦下。Root 保留该 FAIL，独立核对清洁提交与累计实际费用后签发前瞻续接；没有重读已提交阶段或重置费用。新 phase 4 控制在执行前要求 reservation=2×本批输入＋27,918 manifest bytes＋5,139 schema bytes，6 项合同回归通过。仍保留原全局读预算、32 GiB combined 和 16 MiB 控制预算，最终全局检查尚未完成。
+真实数据审计使用同一个持久全局 SQLite，计划 16 个输入阶段加一个 finalizer，避免独立分片审计漏掉跨文件重复或 split 冲突。首阶段 worker 已 COMMIT，但每 64 KiB 读取块的 read_bytes 更新累计写入 742,098 bytes 遥测，加控制读取后超过分配份额。旧估计按 35,336 次块更新计算，预测值与实测完全相同；先前归因于逐行更新／估计低估不正确，已更正。控制器又在最终计费检查前设置成功状态，异常回执沿用了该状态；外层遇到缺失字段而停止。独立候选已将发布间隔设为明确的 1 MiB，并通过包含 39,232 行子进程与提交后 status 写失败的 15 项回归；保留精确累计计数及终点／commit 强制发布，任何异常返回失败状态。早期续接 driver 通过 4 项合同测试后，phase 1／2 成功提交。下一版真实 phase 3 也已 COMMIT，但 Root 控制准备少算 5,139 bytes schema 读取，worker／controller 正确计入后被外层计数核对拦下。Root 保留该 FAIL，独立核对清洁提交与累计实际费用后签发前瞻续接；没有重读已提交阶段或重置费用。新 phase 4 控制在执行前要求 reservation=2×本批输入＋27,918 manifest bytes＋5,139 schema bytes，6 项合同回归通过。仍保留原全局读预算、32 GiB combined 和 16 MiB 控制预算，其后 phase4–15 均在同一数据库成功提交，累计 90 文件／1,626,453 行；最终汇总 worker 与 controller 已完成，修复后的接收端已只读验收现有输出。
 
 一次索引观察器还把 exec 前继承的 ru_maxrss 当作当前驻留内存，提前误触发限额。失败授权已消耗；新授权改用当前进程 RSS 后完成。结果中的历史 ru_maxrss 不能当该次运行峰值。这两次独立索引观察只读索引，没有读取题面或 token 内容；实际 native 预检的窗口边缘读取另记在其范围中。
 
@@ -30,7 +30,7 @@
 
 原 RULER、长文 BPB 通过；short 逐域零回退和 RepoQA 门禁失败，保持原结果。两组候选门禁、case、评分和模型 RoPE base=5,000,000 不变。此前“约 12 月 15 日结束”的 ETA 已失效。
 
-恢复草案每臂 256 updates，每 update 4,194,304 labels，两臂新增 2,147,483,648 labels，规划总量 968,401,879,040。比较 full-S 与短来源独立 4K attention，使用同一前缀和顺序；peak LR 5e-6、warmup 16、cosine 至 5e-7。旧阶段 end 为 2e-6，新 peak 高于旧 end，不能声称全程更低。step2 保存退出后续 254 步包含在 256 内。其中 full-S 的两步真实 GPU 探针已完成，已通过新的单次授权启动余下 254 步完整状态恢复；两臂完整比较尚未完成。
+恢复草案每臂 256 updates，每 update 4,194,304 labels，两臂新增 2,147,483,648 labels，规划总量 968,401,879,040。比较 full-S 与短来源独立 4K attention，使用同一前缀和顺序；peak LR 5e-6、warmup 16、cosine 至 5e-7。旧阶段 end 为 2e-6，新 peak 高于旧 end，不能声称全程更低。step2 保存退出后续 254 步包含在 256 内。full-S 已完成全部 256 步，六项实际计数验收通过；另一臂仍待独立启动与验收，两臂能力比较尚未完成。
 
 追加定向缓存建议经用户授权执行，实际建议 84 GiB 后达到停止阈值；建议量不等于实际释放量。未改数据、未清全局缓存；单次授权已经消耗，不复用未用额度。新真实数据审计关闭了输入缓存建议。
 
@@ -38,8 +38,18 @@
 
 探针观察到 owned tree RSS 求和峰值约 53.14 GiB、raw 余量最低约 1.29 GiB，采样未报 under_oom；进程 RSS 求和可能重复计算共享映射，不能直接等同物理占用或据此判定泄漏。完整恢复启动前额外要求 effective≥56 GiB／raw≥32 GiB，并保留原始门槛与 16 GiB credit 上限；资源未达标时不启动。训练分配可以使用已预留内存，不能把启动余量当作必须始终空置的内存。运行期另监测原 guard 的 capped effective<8 GiB 或 under_oom 紧急条件，不放宽启动门槛。原冻结身份文件保持原字节，续跑须使用新的一次性 Root 执行授权和 I/O 范围。
 
-源码复核发现 step2 的 last_step 走同步 DCP 保存，未覆盖 step128 的 pinned／shared PROCESS 异步暂存。实际仅解析 step2 metadata，最大已存 tensor item 约 160 MiB；reader 按已存 item 分片读取后再 narrow，并非一次加载整个模型。这些证据不能替代异步保存／完整恢复的主机峰值测量。venv 可执行符号链接也必须保留调用路径，并绑定解释器实体和 pyvenv.cfg，避免 resolve 后丢失环境。
+源码复核发现 step2 的 last_step 走同步 DCP 保存，未覆盖 pinned／shared PROCESS 异步暂存。实查冻结配方 save_every=256，step2 探针和最后 step256 都走同步路径，不能把未实际配置的 step128 保存当成待到达的验收点。实际仅解析 step2 metadata，最大已存 tensor item 约 160 MiB；reader 按已存 item 分片读取后再 narrow，并非一次加载整个模型。这些证据不能替代异步保存／完整恢复的主机峰值测量。venv 可执行符号链接也必须保留调用路径，并绑定解释器实体和 pyvenv.cfg，避免 resolve 后丢失环境。
 
-仍开放：剩余真实数据审计与六类 release、生产 issuer／环境封存、真实 SFT gate、完整恢复双臂和异步保存验证、有效长上下文与后训练后的下游能力、RL online rollout 吞吐与权重更新验证。见 [指标](metrics/postcache_independent_cpu_diagnostics_20261214.json)。
+仍开放：六类语义质量 release、生产 issuer／环境封存、真实 SFT gate、完整恢复双臂和异步保存验证、有效长上下文与后训练后的下游能力、RL online rollout 吞吐与权重更新验证。见 [指标](metrics/postcache_independent_cpu_diagnostics_20261214.json)。
 
-2026-12-15 后续实际恢复：合同核心 12 项、具体启动器 13 项分别通过；真实 `--check` 完成签名、冻结身份、检查点 metadata、精确 argv 和实时资源检查后，八卡进入原生完整状态恢复，选择 step 2。初期观察到 step 20 loss=1.73216、grad norm=0.1716、训练日志显存峰值 67.78 GiB、日志 MFU=43.66%，八卡利用率约 99%–100%。这些是运行健康观察，尚非终点／下游能力结论；step 128 异步保存与 step 256 完整计数仍待验。新的用户授权定向建议执行 120 GiB 后达到 raw≥64 GiB 停止条件；建议量不等于实际释放量，授权已消耗。
+2026-12-15 后续实际恢复：合同核心 12 项、具体启动器 13 项分别通过；八卡从 step2 恢复到 step256，原生进程退出 0。独立 CPU 仅读取 checkpoint metadata 和六个有界 scalar storage，确认 step／scheduler=256、global labels=1,073,741,824、全局样本／数据游标=65,536、seq_len=16,384；没有物化完整 CPU 模型。初期 step20 loss=1.73216／grad norm=0.1716 是历史运行观察，不能替代终点下游评测。完整另一臂和能力验证仍 OPEN。新的用户授权定向建议执行 120 GiB 后达到 raw≥64 GiB 停止条件；建议量不等于实际释放量，授权已消耗。
+
+真实 90 文件最终汇总：16 个输入阶段全部 COMMIT，保留同一全局数据库。首轮 finalizer 的控制份额没有计入 controller 为最终 status 保留的 512 KiB，汇总生成后被控制清理；保留 FAIL，按原 16 MiB 总控制预算重新分配 finalizer 份额为 1.5 MiB。重试 worker／controller 均成功，汇总文件完整保留。Root 接收端随后因 counts 的实际第四字段 bytes_read_hash_plus_parse 而拒绝；这是接收契约与 producer 不一致，不能删除报告或重复 SQL 来掩盖。接收端 14 项合同及封存重试 10 项合同分别通过，实际只读验收已成功，保留旧失败及所有已付读取费用；新增进程实际测试数为 0，不计入合同总数。
+
+已生成汇总中的机械观察：schema／最小格式无效计数为 0，按 NFKC＋空白归一化规则未发现跨 train／heldout 或 SFT／RL prompt 组；这不检测释义重复，也不证明与外部评测集无污染。全部记录仍为 candidate。汇总覆盖 SFT 类 1,608,542 条、RL prompt 17,911 条，其中代码 RL 2,910 条、数学 RL 15,001 条；没有 assistant 的 17,911 条与 RL 总数相同，但总计相同不能证明逐条归属。工具调用计数为 0，不能据此宣布 agentic 数据已就绪；token 长度仍为记录报告值，没有重新 tokenizer 计算。六项质量 release、实际 packing／mask 和 RL verifier 有效性分别验收。
+
+零训练 token 异步恢复 worker 的 8 项合成合同已通过，包含 RNG 解码值比较、优化器参数组 LR／betas 摘要敏感性和游标／调度器扰动；不计入 Main。首轮脆弱 AST 引号断言曾失败，已以实际数值行为检查替换并保留旧 FAIL。实机 PROCESS／pinned／shared 异步保存、上传、扰动后完整恢复，以及主机峰值仍待独立八卡验证；此诊断不消费新训练标签，不宣称与训练重叠。
+
+接收端第一次封存实测仍被拒绝：旧 Root 失败分支把 owned_tree_cleanup_complete 固定写成 null，早先摘要误述为 true。冻结控制器在成功发布前检查 worker 退出 0、子进程为空并做额外安静窗口检查；其成功回执未提供该布尔字段。新的前瞻封存严格保留 null，依据固定源码、成功终态和现场无 progress／journal／数据库身份不变验收，并验证前次封存的控制、消费 claim、失败 supervisor 和精确拒绝日志。前次 2 MiB 读／32 KiB 写额度全额计入，新的最坏合计 16,178,782 bytes，仍低于原 16 MiB 控制总额。实际封存读取 606,473 bytes、输出回执 5,634 bytes，无 producer／SQL／语料重放。原失败记录未改；结果是机械接收，不是质量 release。
+
+新诊断入口继续独立验收。第二臂启动器在补齐 re／threading 导入后，14 项合成合同通过；独立审阅发现其签名 I/O 范围尚未落实读取预留，而且运行监控仍误用启动余量。修复前不启动该入口。异步启动器的 10 项合成合同覆盖运行预留区别，但原计划 schema 与固定签名 helper 的 schema 限定不兼容；须用经验证的签名 envelope 完成真实加密交叉测试。以上候选资格均不能继承为生产放行，Main 1069／62 保持不变。

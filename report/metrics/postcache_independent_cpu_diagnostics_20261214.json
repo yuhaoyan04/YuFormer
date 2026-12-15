@@ -252,8 +252,8 @@
     "v14_core_expected": 9
   },
   "remaining": [
-    "Real90 phases3..15 and finalizer, then production DAG and six quality releases",
-    "Finish same-attempt254-update full-state GPU resume, asynchronous128 save, final256 CPU counter validation, second comparison arm and unchanged capability gates",
+    "Production DAG/packing/assistant mask, six semantic quality releases, targeted source content and verifier validation after accepted frozen90 mechanical aggregate",
+    "Native zero-label PROCESS/pinned/shared asynchronous checkpoint roundtrip, second recovery arm and unchanged capability gates",
     "SFT draft PR independent review/integration qualification, actual gate authority, full-size GPU training and downstream gains",
     "RL real generation/accounting/online throughput and update validation",
     "64K remains unstarted; original short_core/RepoQA failures retained; no valid completion ETA"
@@ -316,25 +316,30 @@
       "token_payload_reads": 0
     },
     "real90": {
-      "status": "PHASE3_COMMITTED_NEW_PHASE4_CONTINUATION_NO_GLOBAL_RELEASE",
-      "completed_files": 48,
-      "completed_rows": 271565,
-      "completed_input_bytes": 3418646845,
+      "status": "ALL90_GLOBAL_MECHANICAL_AUDIT_AND_RECEIVER_ACCEPTED_NOT_QUALITY_RELEASE",
+      "completed_files": 90,
+      "completed_rows": 1626453,
+      "completed_input_bytes": 14540436463,
       "input_files": 90,
       "expected_input_rows": 1626453,
       "expected_input_bytes": 14540436463,
       "worker_progress_bytes_written": 742098,
       "global_quality_release": false,
       "database_preserved": true,
-      "next_phase_index": 3,
+      "next_phase_index": 16,
       "phase_count": 16,
-      "finalizer_complete": false,
+      "finalizer_complete": true,
       "phase0_reread": false,
-      "next_phase_index_at_last_verified_commit": 4,
+      "next_phase_index_at_last_verified_commit": 16,
       "schema_read_omitted_from_Root_prediction_bytes": 5139,
       "actual_worker_read_charge_at_phase3": 6837425918,
       "old_failure_retained": true,
-      "committed_phase3_replayed": false
+      "committed_phase3_replayed": false,
+      "finalizer_receiver_validated": true,
+      "aggregate_bytes": 164766,
+      "producer_rerun": false,
+      "SQL_rerun": false,
+      "database_identity_unchanged": true
     },
     "original_PT_capability_gates_unchanged": true,
     "GPU_SFT_RL_or_64K_launched": false,
@@ -377,10 +382,10 @@
     "concrete_resume_launcher_tests": 13,
     "phase4_continuation_contract_tests": 6,
     "actual_native_full_state_resume": {
-      "status": "RUNNING_NOT_FINAL_COUNTER_OR_CAPABILITY_QUALIFIED",
+      "status": "COMPLETED_256_SIX_COUNTERS_PASS_CAPABILITY_OPEN",
       "selected_step": 2,
       "arm": "legacy_fullS",
-      "observed_step": 20,
+      "observed_step": 256,
       "observed_step_loss": 1.73216,
       "observed_grad_norm": 0.1716,
       "training_log_GPU_peak_GiB": 67.78,
@@ -396,10 +401,15 @@
         99
       ],
       "async128_save_validated": false,
-      "final256_counter_validated": false,
+      "final256_counter_validated": true,
       "other_arm_started": false,
       "formal64K_allowed": false,
-      "original256_horizon_includes_probe": true
+      "original256_horizon_includes_probe": true,
+      "final_training_labels": 1073741824,
+      "final_global_samples_and_cursor": 65536,
+      "final_scheduler_step": 256,
+      "frozen_save_every": 256,
+      "async_midrun_exercised": false
     },
     "targeted_cache_exception_V3": {
       "user_authorized": true,
@@ -409,6 +419,67 @@
       "advice_not_measured_actual_reclamation": true,
       "payload_bytes_read_or_written": 0,
       "file_identity_unchanged": true
+    },
+    "zero_label_async_worker_contract": {
+      "tests": 8,
+      "status": "SYNTHETIC_CPU_PASS_NO_NATIVE_GPU_EXECUTION",
+      "state_groups": [
+        "model",
+        "optimizer",
+        "train_scalars",
+        "rng_values",
+        "scheduler",
+        "dataloader_cursor"
+      ],
+      "training_overlap_exercised": false,
+      "actual_ASYNC_PROCESS_roundtrip": "OPEN",
+      "status_sha256": "b335474c89504570b857420d7b31d75d1fa287e1e7c8c1f461452699d997707c"
+    },
+    "actual90_mechanical_quality_observations": {
+      "records": 1626453,
+      "curated_schema_invalid": 0,
+      "minimal_contract_invalid": 0,
+      "canonical_prompt_cross_train_heldout_groups": 0,
+      "canonical_prompt_cross_sft_rl_groups": 0,
+      "all_records_remain_candidate": true,
+      "SFT_category_records": 1608542,
+      "RL_prompt_records": 17911,
+      "tool_calls": 0,
+      "reported_token_lengths_retokenized": false,
+      "no_assistant_records": 17911,
+      "no_assistant_RL_intersection_not_established": true,
+      "paraphrase_or_external_benchmark_decontamination_not_proven": true,
+      "quality_release": false
+    },
+    "finalizer_receiver_contract_tests": 14,
+    "existing_output_sealer_retry_contract_tests": 10,
+    "actual_existing_output_seal": {
+      "status": "FINALIZER_RECEIVER_ACCEPTED_MECHANICAL_NOT_DATA_RELEASE",
+      "files": 90,
+      "rows": 1626453,
+      "input_bytes": 14540436463,
+      "control_read_bytes": 606473,
+      "receipt_bytes": 5634,
+      "worst_case_reserved_global_control_bytes": 16178782,
+      "global_control_cap_bytes": 16777216,
+      "old_failure_preserved": true,
+      "old_failure_cleanup_null_preserved": true,
+      "actual_process_added_tests": 0,
+      "semantic_release": false
+    },
+    "independent4k_launch_contract": {
+      "tests": 14,
+      "native_metadata_or_GPU_qualification": false,
+      "scope_enforcement": "FIX_REQUIRED_BEFORE_LAUNCH",
+      "runtime_startup_reserve_bug": "FIX_REQUIRED_BEFORE_LAUNCH",
+      "source_imports_re_threading_fixed": true
+    },
+    "zero_label_async_launcher_contract": {
+      "tests": 10,
+      "actual_GPU_executed": false,
+      "cryptographic_envelope_cross_check": "PENDING_FIXED_SIGNER_SCHEMA_COMPATIBILITY",
+      "resource_admission_vs_runtime_emergency_separated": true,
+      "not_additive_to_Main": true
     }
   }
 }

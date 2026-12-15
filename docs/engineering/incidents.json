@@ -5748,8 +5748,8 @@
       "title": "两步同步保存不能证明完整异步恢复内存足够",
       "symptom": "真实两步探针成功，但raw余量一度约1.29GiB。",
       "root_cause": "同步last_step探针与中途PROCESS异步暂存路径不同，起始余量不能直接作为恢复峰值证明。",
-      "action": "完整续跑增加56effective/32raw门槛；新执行授权，实测异步step128及最终状态。",
-      "validation": "已完成源码追踪和metadata item尺寸统计；完整254步和异步峰值仍OPEN。",
+      "action": "完整续跑增加56effective/32raw门槛并完成256步；实查save_every=256，step2及最终256同步，另建零训练标签异步恢复诊断。",
+      "validation": "完整续跑与六项实际计数PASS；零标签worker8项合成合同PASS；实际PROCESS异步及峰值仍OPEN。",
       "reusable_rule": "恢复验收应覆盖常规异步保存，RSS共享重复计数与真实物理占用分别说明。",
       "status": "OPEN_FULL_RESUME_ASYNC_PEAK",
       "evidence": [
@@ -5794,9 +5794,9 @@
       "symptom": "源码审阅发现正常分配训练内存会触发持续56effective／32raw门槛而被误杀。",
       "root_cause": "启动前预留条件被直接复用为运行期报警条件。",
       "action": "保留全部启动门槛；运行期使用原credit算法的effective<8GiB或under_oom紧急停止并记录观测。",
-      "validation": "13项具体启动器合同覆盖两种条件区别，真实八卡已恢复并观察到step20；异步保存峰值仍待验。",
+      "validation": "原13项具体启动器合同及真实full-S256恢复通过；后续第二臂草案重复引入运行期启动余量误杀，独立审阅拦截，修复后需新资格。",
       "reusable_rule": "资源准入预留允许被本任务使用，运行中另设明确的压力与终止策略。",
-      "status": "PRELAUNCH_FIXED_ACTUAL_RESUME_RUNNING",
+      "status": "ORIGINAL_RESUME_FIXED_FOLLOWON_CANDIDATE_REGRESSION_OPEN",
       "evidence": [
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
@@ -5827,6 +5827,111 @@
       "validation": "新增真实层级合同后13项通过，真实check通过并启动恢复。",
       "reusable_rule": "控制文件也需要producer／consumer schema交叉验收，不能只靠手写理想fixture。",
       "status": "FIXED_NESTED_SCHEMA_REAL_CHECK_PASS",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P309",
+      "stage": "checkpoint_save_coverage",
+      "title": "配置未含中途保存却把step128列作异步待验",
+      "symptom": "先前报告提及等待step128异步保存，实际冻结save_every=256。",
+      "root_cause": "把预想的检查点间隔当成实际生效配方，末步last_step走同步分支。",
+      "action": "更正状态；保留原配方，另建零标签原生异步全状态保存／扰动／恢复诊断。",
+      "validation": "full-S256及六计数PASS；8合成合同PASS；实机异步OPEN。",
+      "reusable_rule": "覆盖范围须同时核对生效配置、触发条件与实际保存分支。",
+      "status": "CORRECTED_ASYNC_NATIVE_VALIDATION_OPEN",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P310",
+      "stage": "finalizer_control_reservation",
+      "title": "最终汇总份额漏计status预留",
+      "symptom": "worker完成汇总后controller因最终控制份额超限拒绝并清理报告。",
+      "root_cause": "finalizer分配880KiB，但controller另预留512KiB给终态，来源读取已占大部分余量。",
+      "action": "原16MiB总额内前瞻分配1.5MiB给finalizer；旧费用保留并支付重试读取。",
+      "validation": "1.5MiB分配后worker/controller成功；后续只读机械接收已通过，旧失败保留。",
+      "reusable_rule": "预算应包括接收、输出与最终状态的完整消费者契约。",
+      "status": "ALLOCATION_FIXED_ACTUAL_MECHANICAL_RECEIVER_ACCEPTED",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P311",
+      "stage": "aggregate_producer_receiver_schema",
+      "title": "手写三字段fixture未覆盖实际四字段counts",
+      "symptom": "真实汇总生成成功但Root接收端exact counts校验拒绝。",
+      "root_cause": "receiver只接受三个总数；producer另有bytes_read_hash_plus_parse，理想fixture重复了同一遗漏。",
+      "action": "保留旧FAIL和汇总；按producer修exact四字段＋整数类型，新增缺失／未知／计费负例；独立只读验收现有结果。",
+      "validation": "receiver14项、封存重试10项分别通过；真实机械验收PASS，无SQL／语料重放，质量release仍OPEN。",
+      "reusable_rule": "严格schema需对齐producer输出，缺字段与新增字段都要有交叉测试。",
+      "status": "FIXED_ACTUAL_MECHANICAL_RECEIVER_ACCEPTED_NOT_QUALITY_RELEASE",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P312",
+      "stage": "historical_receipt_null_contract",
+      "title": "失败回执空值不能按成功字段假设处理",
+      "symptom": "首次封存因旧失败回执清理字段null而拒绝，早先Root摘要误述true。",
+      "root_cause": "旧Root except分支统一写null，冻结控制器的成功回执不含该布尔字段。",
+      "action": "保留null与旧FAIL；核对固定控制器退出／安静窗口契约，验证当前终态、数据库及旧封存完整证据，按全额失败grant前瞻重试。",
+      "validation": "封存重试10合同PASS，实际606473B只读接收成功，不重跑SQL。",
+      "reusable_rule": "历史空值与失败必须保留；接受依据来自完整producer契约和新证据，不能回填旧记录。",
+      "status": "FIXED_NULL_PRESERVED_ACTUAL_MECHANICAL_ACCEPTANCE",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P313",
+      "stage": "signed_scope_reservation",
+      "title": "签名范围存在不代表读取预算已执行",
+      "symptom": "第二臂候选只读scope路径／签名，未落实全部行与I/O额度预留。",
+      "root_cause": "授权元数据验证与实际消费控制被混淆，helper测试未覆盖完整执行路径。",
+      "action": "禁止该候选启动；补充精确输入roster、完整费用预留与一次性scope消费，区分逻辑上界与硬FD计费。",
+      "validation": "独立source审阅发现；新执行资格OPEN，未启动第二臂。",
+      "reusable_rule": "签名证明授权内容，仍需执行器兑现输入范围、费用和失败后消费语义。",
+      "status": "OPEN_BLOCKS_NEW_CANDIDATE_LAUNCH",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P314",
+      "stage": "python_critical_branch_imports",
+      "title": "新入口关键分支遗漏标准库导入",
+      "symptom": "13合同中三项实际调用失败，另一次静态检查发现运行监控缺threading。",
+      "root_cause": "源码可解析不代表名称可解析，路径和监控分支未全部执行。",
+      "action": "补齐re／threading，增加全源码global解析合同，保留旧FAIL。",
+      "validation": "第二臂14项合成合同PASS，实际GPU与I/O资格仍待。",
+      "reusable_rule": "动态路径测试配合静态未定义global检查；独立模式必须验完整关键分支。",
+      "status": "IMPORTS_FIXED_SYNTHETIC14_NOT_NATIVE_QUALIFICATION",
+      "evidence": [
+        "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
+        "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
+      ]
+    },
+    {
+      "id": "P315",
+      "stage": "signature_envelope_schema",
+      "title": "加密算法一致仍可能因签名对象schema不兼容",
+      "symptom": "异步计划使用新schema，固定signer只接受旧root授权schema。",
+      "root_cause": "10项helper合同没有完成真实签名helper与原生verifier交叉路径；Root初步接口推断也不正确。",
+      "action": "保持固定signer，使用含完整zero-label计划的明确授权envelope；签名后验全部内层字段，补临时Ed25519正负交叉测试。",
+      "validation": "source检查在真实签名/GPU前发现；envelope与实际签名闭环仍待资格。",
+      "reusable_rule": "签名协议应同时固定schema、canonical字节、字段排除和业务对象；不能仅比较算法名。",
+      "status": "OPEN_NATIVE_ENVELOPE_QUALIFICATION_REQUIRED",
       "evidence": [
         "report/POSTCACHE_CPU_DIAGNOSTICS_20261214.md",
         "report/metrics/postcache_independent_cpu_diagnostics_20261214.json"
