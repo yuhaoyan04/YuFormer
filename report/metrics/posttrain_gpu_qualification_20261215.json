@@ -2,11 +2,6 @@
   "schema_version": 1,
   "date": "2026-12-15",
   "scope": "Independent synthetic hardware and derived audit aggregates; not production/model-quality qualification",
-  "main_cpu_qualification_unchanged": {
-    "version": "V78",
-    "tests": 1069,
-    "subtests": 62
-  },
   "sft_gpu": {
     "devices": 8,
     "device": "NVIDIA H800",
@@ -50,7 +45,9 @@
       0
     ],
     "second_update_zero_target_ranks": 5,
-    "second_update_global_assistant_targets": 32
+    "second_update_global_assistant_targets": 32,
+    "scope_commit": "a4bdebd3d45d422a2d6b1231a8bb41bb5751ad69",
+    "historical_sync_layout": "single_file_per_rank"
   },
   "cuda_tinynet_pinned_process": {
     "tests": 1,
@@ -84,7 +81,6 @@
   "formal_sft_started": false,
   "formal_rl_started": false,
   "remaining": [
-    "full152b_checkpoint_bridge",
     "selected_real_data_encoding_masks_and_release",
     "gpu_global_gradient_oracle",
     "actual_rl_gpu_update_and_online_sampler_weight_install_dcp_chain",
@@ -102,12 +98,52 @@
   },
   "rl_gpu": {
     "attempted_world_size": 8,
-    "status": "FAIL_BEFORE_UPDATE_FSDP_DTENSOR_LAYOUT",
+    "status": "FAIL_BEFORE_UPDATE_OPTIMIZER_ACTOR_PARAMETER_ID_BINDING_AFTER_BEHAVIOR_FORWARD",
     "optimizer_updates": 0,
-    "reason": "RL configuration selects full_dtensor with plain actor tensors; successfulSFT explicitly usespartial_dtensor withsame parallelizer",
+    "reason": "After no_grad behavior forward, actual FSDP actor parameter identities do not match optimizer-owned parameters; explicit reshard candidate under review. Strict ownership guard preserved.",
     "owned_processes_cleaned": true,
     "node_reservation_closed": true,
     "source_fix_pending": true,
-    "online_sampler_and_dcp_qualification": false
+    "online_sampler_and_dcp_qualification": false,
+    "partial_dtensor_construction_passed": true,
+    "full_replica_DTENSOR_digest_CPU_test_passed": true,
+    "last_status_sha256": "bb04621ee1d8e6d8d93c91f454c983a45c8a11f829eeee7e7e0146cb1c9d16a6",
+    "sampled_tree_RSS_peak_bytes": 17634975744
+  },
+  "main_cpu_qualification": {
+    "version": "V79",
+    "tests": 1073,
+    "subtests": 62,
+    "independent_GPU_results_added_to_CPU_total": false
+  },
+  "full_model_sft_gpu": {
+    "parameters": 1516600064,
+    "world_size": 8,
+    "device": "NVIDIA H800",
+    "topology": "HSDP2x4",
+    "seq_len": 512,
+    "real_synthetic_packs": 24,
+    "padding_packs": 0,
+    "optimizer_updates": 3,
+    "global_assistant_targets": 5976,
+    "native_model_only_PT_base_load": true,
+    "sync_full_state_saves": 3,
+    "fresh_full_state_restore": true,
+    "restored_step": 3,
+    "restored_scheduler": 3,
+    "restored_pack_cursor": 24,
+    "new_labels_on_restore": 0,
+    "save_layout": "one_planned_item_per_file_durable_DCP",
+    "full_step3_checkpoint_files": 4119,
+    "full_step3_checkpoint_bytes": 18877531887,
+    "fresh_sampled_tree_RSS_peak_bytes": 19073343488,
+    "fresh_sampled_tree_PSS_peak_bytes": 15191106560,
+    "restore_sampled_tree_RSS_peak_bytes": 14621130752,
+    "restore_sampled_tree_PSS_peak_bytes": 10751682560,
+    "fresh_status_sha256": "c305b5316c8832ec9fdaae22d478a8a03aecc1e9a26b984ac0a0948829ef7a66",
+    "restore_status_sha256": "0b3b32dbbf3f971715a1343f0dd4820109e9e2ea226cf43d06b15bbb16c2fe98",
+    "original_sources_unchanged": true,
+    "capability_release": false,
+    "full_size_interrupted_next_update_bitwise": "NOT_MEASURED"
   }
 }

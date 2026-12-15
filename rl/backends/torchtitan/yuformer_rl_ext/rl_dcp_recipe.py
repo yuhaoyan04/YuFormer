@@ -601,6 +601,12 @@ def derive_rl_identity(*, attestation: RLSourceAttestation, preset: str,
     return _canonical_sha256(payload)
 
 
+def require_rl_parallelism_backend(parallelism_config):
+    """Validate the actor's supported backend before deriving IDs and seals."""
+    if getattr(parallelism_config, "spmd_backend", None) != "partial_dtensor":
+        raise ValueError("RLTitanActor supports only spmd_backend=partial_dtensor; full_dtensor/spmd_types are not admitted")
+
+
 def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
         tokenizer_path: str, attestation: RLSourceAttestation, rl_identity: str | None,
         source_identity: str, dcp_checkpoint_contract_sha256: str,
@@ -668,6 +674,7 @@ def build_rl_dcp_trainer_config(*, preset: str, model_config_path: str,
         resolved_debug_config = debug_config
     if not isinstance(parallelism_config, ParallelismConfig):
         raise TypeError('DCP recipe requires the typed TorchTitan parallelism config')
+    require_rl_parallelism_backend(parallelism_config)
     if checkpoint_config.async_mode != 'disabled' or checkpoint_config.interval != 1:
         raise ValueError('K=1 recipe requires synchronous checkpoint after every update')
     if not checkpoint_config.enable or checkpoint_config.load_only:

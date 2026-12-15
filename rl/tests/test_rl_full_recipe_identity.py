@@ -157,6 +157,7 @@ def _parts(tmp_path: Path):
         data_parallel_replicate_degree=1, data_parallel_shard_degree=1,
         tensor_parallel_degree=1, context_parallel_degree=1,
         pipeline_parallel_degree=1, expert_parallel_degree=1,
+        spmd_backend="partial_dtensor",
     )
     defaults = Trainer.Config()
     debug = DebugConfig(seed=913)
@@ -545,6 +546,15 @@ def test_new_run_origin_cannot_reuse_old_recipe_identity(tmp_path):
     kwargs, identity, origin = _parts(tmp_path)
     kwargs["run_origin"] = replace(origin, initial_state_identity_sha256="d" * 64)
     with pytest.raises(ValueError, match="DCP checkpoint contract"):
+        build_rl_dcp_trainer_config(**kwargs)
+
+
+@pytest.mark.parametrize("backend", ["full_dtensor", "spmd_types"])
+def test_direct_builder_rejects_unsupported_spmd_backend_before_recipe_checks(tmp_path, backend):
+    kwargs, _identity, _origin = _parts(tmp_path)
+    kwargs["parallelism_config"] = replace(
+        kwargs["parallelism_config"], spmd_backend=backend)
+    with pytest.raises(ValueError, match="RLTitanActor supports only spmd_backend=partial_dtensor"):
         build_rl_dcp_trainer_config(**kwargs)
 
 

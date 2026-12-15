@@ -2,16 +2,34 @@
 from dataclasses import dataclass
 
 import torch.distributed as dist
+import torch.distributed.checkpoint as dcp
 from torch.distributed.checkpoint.api import CheckpointException
 
-from torchtitan.components.checkpointer.dcp import LR_SCHEDULER, OPTIMIZER
-from yuformer_ext.checkpoint import YuFormerCheckpointManager
+from torchtitan.components.checkpointer.dcp import AsyncMode, LR_SCHEDULER, OPTIMIZER
+from torchtitan.tools.utils import GarbageCollection
+from yuformer_ext.checkpoint import DurableFileSystemWriter, YuFormerCheckpointManager
 
 
 class SFTCheckpointManager(YuFormerCheckpointManager):
     @dataclass(kw_only=True, slots=True)
     class Config(YuFormerCheckpointManager.Config):
         pass
+
+    def dcp_save(self, state_dict, checkpoint_id, async_mode,
+                 enable_garbage_collection=False, to_hf=False):
+        if to_hf or async_mode != AsyncMode.DISABLED:
+            return super().dcp_save(
+                state_dict, checkpoint_id, async_mode,
+                enable_garbage_collection=enable_garbage_collection, to_hf=to_hf,
+            )
+        # The serial DCP writer retains staged CPU tensors until each output
+        # file closes. One item per file avoids retaining an entire rank's
+        # model/Adam state in host memory while preserving standard DCP metadata.
+        writer = DurableFileSystemWriter(checkpoint_id, single_file_per_rank=False)
+        result = dcp.save(state_dict, checkpoint_id=checkpoint_id, storage_writer=writer)
+        if enable_garbage_collection:
+            GarbageCollection.collect("GC collection invoked by checkpointer.")
+        return result
 
     def __init__(self, config, *, states, **kwargs):
         super().__init__(config=config, states=states, **kwargs)

@@ -5985,13 +5985,58 @@
     {
       "id": "P319",
       "stage": "rl_fsdp_dtensor_integration",
-      "title": "RL旧并行封装与锁定FSDP接口不兼容",
+      "title": "RL遗漏并行后端导致FSDP构建失败",
       "symptom": "实际8卡构造Trainer时，dp_mesh_dims路径要求完整SPMD mesh的DTensor，收到普通Tensor后拒绝分片。",
       "root_cause": "SFT与RL实际使用同一parallelizer；SFT显式partial_dtensor，RL配置遗漏该设置进入full_dtensor分支，与普通Tensor actor布局不匹配。CPU机制资格未覆盖实际CUDA分片初始化。",
-      "action": "在RL producer构造端明确兼容后端并验收，不修改被冻结PT函数；之后重跑实际GPU分布式入口。",
-      "validation": "8卡真实FAIL发生在优化器更新前；Root节点reservation、后代清理和最终GPU idle正常关闭。修复尚未实机验收。",
+      "action": "RL诊断配置显式partial_dtensor，配方在封存前拒绝不兼容后端；不修改被冻结PT函数。",
+      "validation": "当前V79CPU457/16及实际八卡构建通过；首次GPU更新另被行为前向后的参数ownership边界拒绝。",
       "reusable_rule": "CPU训练步骤与源级检查不能证明FSDP构造正确；使用实际锁定框架验证DTensor布局和通信拓扑。",
-      "status": "OPEN_REAL_GPU_REPRODUCED_SOURCE_FIX_IN_PROGRESS",
+      "status": "FIXED_CONSTRUCTION_REAL_GPU_PASSED_UPDATE_REMAINS_OPEN",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
+    },
+    {
+      "id": "P320",
+      "stage": "sft_sync_dcp_host_staging",
+      "title": "同步DCP单文件保留整组CPU暂存导致保存峰值超预算",
+      "symptom": "完整基模首次更新成功，保存时PSS26.69GB触发24GiB保护。",
+      "root_cause": "serial writer把文件内多个CPU tensor保留到关闭；copy_ahead=0不代表总暂存有小窗口上限。",
+      "action": "SFT同步分支使用durable writer逐item文件；HF/async/PT保存方式不改。",
+      "validation": "真实tiny互读、完整1.5166B八卡3次更新/保存和fresh full-state恢复通过；训练保存PSS15.19GB，恢复10.75GB。",
+      "reusable_rule": "区分训练内存、保存暂存、进程树RSS与PSS；用真实模型诊断保存阶段，保持失败证据，不靠循环清缓存。",
+      "status": "FIXED_SFT_SYNC_DCP_REAL_FULLMODEL_VALIDATED",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
+    },
+    {
+      "id": "P321",
+      "stage": "rl_dtensor_diagnostic_digest",
+      "title": "DTensor不能直接转numpy生成诊断摘要",
+      "symptom": "八卡模型构建后，DTensor tensor-subclass numpy接口拒绝。",
+      "root_cause": "诊断函数按普通Tensor处理分布式参数。",
+      "action": "仅对完整本地副本使用to_local后计算bytes；发现真正分片形状则拒绝。",
+      "validation": "真实CPU/Gloo DTensor摘要回归及实际八卡该阶段通过；不证明跨rank全局分片摘要。",
+      "reusable_rule": "明确本地shard与逻辑完整tensor语义，诊断代码也要在真实DTensor上验证。",
+      "status": "FIXED_FULL_REPLICA_DIAGNOSTIC_ONLY",
+      "evidence": [
+        "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
+        "report/metrics/posttrain_gpu_qualification_20261215.json"
+      ]
+    },
+    {
+      "id": "P322",
+      "stage": "rl_behavior_forward_parameter_binding",
+      "title": "行为前向后actor与optimizer参数对象不一致",
+      "symptom": "真实八卡首次train_step被严格optimizer ownership guard拒绝。",
+      "root_cause": "正在核对FSDP no_grad行为前向后unsharded状态与optimizer持有sharded参数的边界，尚未实机验证原因修复。",
+      "action": "审查显式public reshard方案，保持ownership guard不放松。",
+      "validation": "V79 CPU1073/62通过仍未覆盖此实际八卡边界，GPU更新保持FAIL。",
+      "reusable_rule": "分布式训练须测试推理/行为概率前向到训练更新的状态转换，不只测构建或单独loss。",
+      "status": "OPEN_REAL_GPU_REPRODUCED",
       "evidence": [
         "report/POSTTRAIN_GPU_QUALIFICATION_20261215.md",
         "report/metrics/posttrain_gpu_qualification_20261215.json"

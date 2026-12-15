@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 当前工作区V78已完成完整CPU1069项/62子测试；[同源回归与范围](../report/POSTTRAIN_SOURCE_IDENTITY_AND_RECOVERY_20261214_v78.md)。真实数据、完整基模GPU与能力release尚未通过。
+> 当前 Main V79 完整 CPU 1073项/62子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v79.json)。完整1.5166B八卡SFT合成更新/保存/恢复已通过；真实数据、在线RL与能力release仍开放，见[当前就绪状态](../docs/POSTTRAIN_READINESS.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 

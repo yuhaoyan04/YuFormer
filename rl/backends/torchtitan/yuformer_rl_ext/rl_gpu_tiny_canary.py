@@ -196,7 +196,15 @@ def _sha_parameters(module) -> str:
         value = parameter.detach().contiguous()
         if value.dtype is not torch.float32:
             raise ValueError("tiny diagnostic parameter dtype changed from float32")
-        raw = value.view(torch.uint8).cpu().numpy().tobytes()
+        # Tiny diagnostics use replicate_degree=world_size and shard_degree=1.
+        # Do not confuse a true local shard with complete model state.
+        if hasattr(value, "to_local"):
+            local = value.to_local()
+            if tuple(local.shape) != tuple(value.shape):
+                raise ValueError("tiny diagnostic digest requires full replicated local parameters")
+        else:
+            local = value
+        raw = local.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
         h.update(index.to_bytes(4, "big"))
         h.update(raw)
     return h.hexdigest()

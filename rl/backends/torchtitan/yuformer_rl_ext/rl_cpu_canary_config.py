@@ -110,6 +110,7 @@ def build_config(*, run_root: str, run_intent: str, origin,
         data_parallel_replicate_degree=1, data_parallel_shard_degree=2,
         tensor_parallel_degree=1, context_parallel_degree=1,
         pipeline_parallel_degree=1, expert_parallel_degree=1,
+        spmd_backend="partial_dtensor",
     )
     checkpoint = RLActionDurableCheckpointManager.Config(
         enable=True, folder=checkpoint_root, interval=1, initial_load_path=None,

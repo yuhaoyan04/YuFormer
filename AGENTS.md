@@ -4,15 +4,16 @@
 
 ## 当前事实与接力
 
-- 最新完整 Main资格：V78，CPU1069项/62子测试，420计划/423运行时pins；361公开仓库源码map见report/metrics/posttrain_cpu_qualification_20261214_v78.json。发布前一次远端为V77 commit018d19d，历史资格不套用到未验改动。
-- 工作区 V78：源记录身份冲突保护、SFT 回归与真实 RL 停机测试已接入；SFT/工具 A 组615/46已通过，RL B首启因FSIZE hard8MiB/child64MiB冲突在exec前拒绝；新a2真实454/16通过；完整1069/62，两组共同422pins完全一致，361公开仓库pins稳定。独立数值诊断24条件与独立数据链路测试不得加到 Main 通过总数。
-- Main 数据实现闭包仍30文件，独立持有FD交接链37文件；实际 raw→global→reservation→curation→audit→pack须按新身份重建，六项质量release、生产issuer/环境/封存、完整1.52B/GPU、online rollout吞吐及能力增益仍开放。合成结构通过不代表真实数据放行。
+- 最新完整Main资格V79：CPU1073项/62子测试，A616/46、B457/16，同源422计划/425运行时pins、424共同pins完全一致；363公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v79.json。旧V78保持历史范围。
+- 完整1.5166B/8H800/HSDP2×4已完成PT model-only加载、24合成packs/3更新/3完整DCP保存、新进程全状态恢复；当前SFT同步DCP逐item文件、实测PSS15.19GB/恢复10.75GB，非真实数据能力release。历史tiny8rank bitwise续训另记其旧保存布局/source范围。
+- RL显式partial_dtensor构建和完整本地DTensor摘要已修复；实际八卡在behavior no_grad前向后的actor/optimizer参数ID绑定失败，首次GPU更新仍OPEN；保持严格ownership guard，勿把CPU通过当实机通过。
+- Main 数据实现闭包仍30文件，独立持有FD交接链37文件；实际 raw→global→reservation→curation→audit→pack须按新身份重建，六项质量release、生产issuer/环境/封存、完整1.52B在线RL/GPU、online rollout吞吐及能力增益仍开放。合成结构通过不代表真实数据放行。
 - 2026-12-14新范围核查：16K step7152完成，链于Dec13T21:39在长短能力门禁停止；RULER/BPB PASS，RepoQA与short_core FAIL。64K尚未由该链启动；Root优先诊断，保留FAIL、不绕过门禁。最近完整PT复核Dec13T12:46已过时；不重复timer或调用旧4K reviewer/exporter。
 - 权威私有工作状态：`data/health/posttrain-next-iteration-working-state-20261209.json`。只按任务明确范围读必要字段，不把整份私有状态加入Git/CAS。
 
 ## 正在训练时的边界
 
-1. 八卡与PT配方、模型、窗口、数据、冻结源码、driver和lease不动，直到PT→16K→64K→最终能力评测及资源交接完成。不安装混装依赖，不物化完整1.52B权重/DCP，不启动后训练GPU。
+1. PT配方、冻结源码、数据和旧driver/lease不动，原能力FAIL保留。用户最新授权空闲八卡优先后训练框架诊断，可在Root专用节点reservation/资源scope下运行独立SFT/RL GPU，不伪造PT完成或production release；不安装混装依赖、不在CPU构建完整1.52B。全尺寸原生诊断保持32GiBraw/48GiBeffective、48GiBRSS/24GiBPSS；tiny八卡RL诊断24RSS/20PSS、原17/32准入；均单GPU任务独占、固定wall≤600与实际资产逐次scope。
 2. 保持启动门槛raw≥17GiB、effective≥32GiB；只计1/4 clean inactive file，credit≤16GiB，排除active/shmem/dirty/writeback。nice≥15、CUDA隐藏、BLAS单线程；最多2个自有重任务，完整回归/双rank独占。不得降低门槛或清全局/PT缓存。
 3. stdlib测试AS/进程树128MiB；Torch父soft AS128MiB、child AS16GiB，树RSS4GiB（完整回归8GiB），wall≤600秒。selected流式controller专用AS/树512MiB，不能提高继承hardcap。源码准备与普通小文件编辑不伪装成已执行测试。
 4. 两个不可变guard：`sft/scripts/orchestrate_posttrain_cpu_pipeline.py` SHA `a6feed06cab90082ec58a357bc08f180b3849dd42d1f54f613ec5c2e9db8e499`；`sft/configs/posttrain_cpu_pipeline_v2.json` SHA `93953471db4d2959e03117a9c556ecccf2ade573d4254c827a8981c7c8f29232`。实际DAG未合格，不能直接运行旧生产入口。
