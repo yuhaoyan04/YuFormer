@@ -6,12 +6,15 @@ import torch
 import torch.distributed as dist
 from torchtitan.trainer import Trainer
 from yuformer_ext.runtime import capture_rng, restore_rng
+from .sft_producer_binding import build_sft_eval_binding, identity_sha256
 
 
 class SFTTrainer(Trainer):
     @dataclass(kw_only=True, slots=True)
     class Config(Trainer.Config):
         sft_identity: str = ''
+        sft_identity_payload_json: str = ''
+        sft_approval_sha256_json: str = ''
 
     def train_step(self, data_iterator):
         local_error = None
@@ -104,10 +107,28 @@ class SFTTrainer(Trainer):
         # async completion outstanding. Never run it from exception cleanup or close.
         self.checkpointer.finalize_async()
         if getattr(self,'_resumed_final',False) and self.config.validator.enable:self.validator.validate(self.model_parts,self.step)
+        sft_binding=None
+        if self.config.sft_identity_payload_json:
+            local_error=None;local_binding=None
+            try:
+                local_binding=build_sft_eval_binding(
+                    checkpointer=self.checkpointer,step=self.step,
+                    runtime_identity_payload=json.loads(self.config.sft_identity_payload_json),
+                    sft_identity=self.config.sft_identity,
+                    approval_sha256=json.loads(self.config.sft_approval_sha256_json))
+            except Exception as exc:
+                local_error=type(exc).__name__
+            local_digest=identity_sha256(local_binding) if local_binding is not None else None
+            rows=[None]*dist.get_world_size();dist.all_gather_object(rows,(local_error,local_digest))
+            if any(row[0] is not None for row in rows) or any(row[1]!=rows[0][1] for row in rows):
+                raise RuntimeError('SFT final eval binding failed or differed across ranks')
+            if dist.get_rank()==0:sft_binding=local_binding
         local=[None]*dist.get_world_size();dist.all_gather_object(local,getattr(self,'_assistant_targets',0))
         if dist.get_rank()==0:
             from pathlib import Path
             import os
             path=Path(self.config.dump_folder)/'sft_training_accounting.json';temp=path.with_suffix('.tmp')
-            temp.write_text(json.dumps({'status':'PASS_ACCOUNTING_NOT_CAPABILITY','identity':self.config.sft_identity,
-                'step':self.step,'global_pack_cursor':cursor,'global_assistant_targets':sum(local)},sort_keys=True)+'\n');os.replace(temp,path)
+            report={'status':'PASS_ACCOUNTING_NOT_CAPABILITY','identity':self.config.sft_identity,
+                'step':self.step,'global_pack_cursor':cursor,'global_assistant_targets':sum(local)}
+            if sft_binding is not None:report['sft_eval_binding']=sft_binding
+            temp.write_text(json.dumps(report,sort_keys=True)+'\n');os.replace(temp,path)

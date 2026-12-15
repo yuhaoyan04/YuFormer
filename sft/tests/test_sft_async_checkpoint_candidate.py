@@ -257,6 +257,7 @@ def test_sft_train_method_wires_finalize_only_after_complete_budget(tmp_path, mo
         config = SimpleNamespace(
             training=SimpleNamespace(steps=2, global_batch_size=2),
             dump_folder=str(tmp_path), sft_identity="fixture-identity",
+            sft_identity_payload_json="", sft_approval_sha256_json="{}",
             validator=SimpleNamespace(enable=False),
         )
         trainer = object.__new__(SFTTrainer)

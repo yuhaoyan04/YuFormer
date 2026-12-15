@@ -26,11 +26,15 @@ from .sft_clocked_optim import sft_adamw_config
 from .runtime import SFTTrainer
 from .validation import SFTValidator
 from .backend_contract import validate_torchtitan_source
+from .sft_producer_binding import capture_approval_sha256
 
 
-def runtime_identity(contract):
+def runtime_identity_payload(contract):
     c=contract;data=c['data'];model=c['model']
-    artifacts={path:file_sha(path) for path in [data['train_manifest'],data['tokenizer'],model['configs'],*data['validation_manifests']]}
+    paths=[data['train_manifest'],data['tokenizer'],model['configs'],*data['validation_manifests']]
+    if data.get('release_manifest'):
+        paths.append(data['release_manifest'])
+    artifacts={path:file_sha(path) for path in paths}
     if model.get('base_checkpoint'):
         metadata=str(Path(model['base_checkpoint'])/'.metadata');artifacts[metadata]=file_sha(metadata)
     sources={}
@@ -42,9 +46,13 @@ def runtime_identity(contract):
     titan_spec=importlib.util.find_spec('torchtitan')
     if titan_spec is None or titan_spec.origin is None:raise ValueError('pinned TorchTitan implementation cannot be located')
     sources.update({str(p):file_sha(p) for p in Path(titan_spec.origin).parent.rglob('*.py')})
-    payload={'contract':c,'artifact_sha256':artifacts,'source_sha256':sources,'torch_version':torch.__version__,
+    return {'contract':c,'artifact_sha256':artifacts,'source_sha256':sources,'torch_version':torch.__version__,
         'torch_git_version':torch.version.git_version,'torch_cuda_build':torch.version.cuda,'python_version':list(sys.version_info[:3]),
         'chat_contract_sha256':chat_contract_sha256()}
+
+
+def runtime_identity(contract):
+    payload=runtime_identity_payload(contract)
     return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 
@@ -106,9 +114,12 @@ def build_config(contract):
         raise ValueError('SFT loss chunk count must be a positive divisor of packed sequence length')
     if backend not in ('sdpa','flex'):
         raise ValueError('SFT packed attention backend must be sdpa or flex')
-    identity=runtime_identity(c)
+    identity_payload=runtime_identity_payload(c)
+    identity=hashlib.sha256(json.dumps(identity_payload,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    if c['mode']=='production' and not c['model'].get('base_checkpoint'):
+        raise ValueError('formal SFT requires an admitted base checkpoint')
+    approval_sha256=capture_approval_sha256(c) if c['mode']=='production' else {}
     if c['mode']=='production':
-        if not c['model'].get('base_checkpoint'):raise ValueError('formal SFT requires an admitted base checkpoint')
         gate=json.loads(Path(c['production_gate']).read_text())
         required={'gpu_forward_backward_parity','eight_gpu_throughput','native_sigkill_resume',
             'base_checkpoint_admission','data_quality_release','downstream_baseline_protocol'}
@@ -133,10 +144,15 @@ def build_config(contract):
             or base.get('checkpoint_path')!=str(Path(c['model']['base_checkpoint']).resolve())
             or base.get('checkpoint_metadata_sha256')!=file_sha(Path(c['model']['base_checkpoint'])/'.metadata')):
             raise ValueError('SFT base handoff does not match the completed context chain/checkpoint/tokenizer')
+        if capture_approval_sha256(c)!=approval_sha256:
+            raise ValueError('SFT gate/release receipt changed during config validation')
     model=ModelSpec(name='yuformer_sft',flavor=c['model']['preset'],
         model=SFTTitanModel.Config(preset=c['model']['preset'],config_path=c['model']['configs'],packed_backend=c['attention']['backend']),
         parallelize_fn=parallelize_yuformer,pipelining_fn=None,post_optimizer_build_fn=None,state_dict_adapter=None)
-    return SFTTrainer.Config(sft_identity=identity,model_spec=model,hf_assets_path=str(Path(data['tokenizer']).parent),
+    return SFTTrainer.Config(sft_identity=identity,
+        sft_identity_payload_json=json.dumps(identity_payload,sort_keys=True,separators=(',',':')) if c['mode']=='production' else '',
+        sft_approval_sha256_json=json.dumps(approval_sha256,sort_keys=True,separators=(',',':')) if c['mode']=='production' else '{}',
+        model_spec=model,hf_assets_path=str(Path(data['tokenizer']).parent),
         dump_folder=c['out_dir'],tokenizer=HuggingFaceTokenizer.Config(),
         dataloader=PackedSFTDataLoader.Config(manifest=data['train_manifest'],manifest_sha256=file_sha(data['train_manifest']),
             qualification_only=c['mode']=='qualification',release_manifest=data.get('release_manifest','')),
