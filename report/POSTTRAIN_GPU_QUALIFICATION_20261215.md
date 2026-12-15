@@ -1,5 +1,7 @@
 # SFT pilot GPU and held-out diagnostic update — 2026-12-15
 
+Follow-up: the [99-update format curriculum](POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md) improved strict formatting to 64/64 and format-compliant correct answers to 33/64. The zero-format result below is the preserved pre-curriculum failure. General reasoning and retention remain open.
+
 **Status: verified diagnostic pilot; formal data release and benchmark
 capability qualification remain open.** The pilot used a bounded real-data subset. It does not replace
 the separate semantic-data review, the Main CPU qualification, or the paused
@@ -43,7 +45,7 @@ Overall NLL fell 19.29%, and perplexity fell 21.34%. All listed cohort NLL value
 fixed pilot roster. It is not a benchmark accuracy result, an agentic-capability
 result, or proof that answers are correct.
 
-## Procedural generation: remaining capability failure
+## Procedural generation: historical pre-curriculum failure
 
 Separate fresh eight-rank processes decoded the same 64 arithmetic prompts,
 16 each for integer-only, `Result: <integer>`, one-field JSON and answer tags,

@@ -488,6 +488,24 @@ class JournalActionWindowDataLoader(BaseDataLoader):
                 if (not isinstance(incarnations, Mapping)
                         or set(incarnations) != set(journal.config['workers'])):
                     raise ValueError('recovery pool must start the complete immutable worker roster')
+            elif self.sampler_mode == 'legacy_callbacks':
+                # The source-attested DP8 adapter owns exactly one pool in rank
+                # zero. On same-run restore it must rotate worker incarnation
+                # and invalidate the old ACK/leases after journal reconciliation.
+                bridge_state = journal.meta('dcp_bridge_state')
+                if bridge_state not in ('RECOVERING', 'INSTALL_PENDING'):
+                    raise ValueError('callback-owned restore requires a journal-fenced reinstall state')
+                if self.worker_incarnation_provider is None:
+                    raise ValueError('callback-owned restore lacks its source-pinned worker owner')
+                incarnations = self.worker_incarnation_provider(
+                    journal=journal, trainer=trainer)
+                if (not isinstance(incarnations, Mapping)
+                        or set(incarnations) != set(journal.config['workers'])):
+                    raise ValueError('callback-owned restore must restart the complete worker roster')
+                actual = {worker: journal.worker_binding(worker)['incarnation']
+                          for worker in journal.config['workers']}
+                if dict(incarnations) != actual:
+                    raise ValueError('callback-owned restore returned a stale worker incarnation roster')
         elif journal.meta('dcp_bridge_state') != 'ACTIVE':
             raise ValueError('fresh RL bootstrap must create and ACK a complete step-0 DCP baseline')
         elif trainer.step != journal.meta('dispatch_next_update'):

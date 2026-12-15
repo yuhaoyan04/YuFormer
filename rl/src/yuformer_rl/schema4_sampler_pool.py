@@ -299,7 +299,7 @@ class Schema4SamplerPoolConfig:
       journal_factory(config: dict) -> non-owner schema-4 RolloutJournal
       model_factory(config: dict) -> fresh CPU torch.nn.Module
       prompt_resolver(prompt_id: str) -> immutable token-ID sequence
-      reward_function(prompt_id, response_ids, terminated) -> finite numeric reward
+      reward_function(leased_task_spec: dict, response_ids, terminated) -> finite numeric reward
 
     The prompt/reward factories are separately bound in ``WorkerFactoryPin``;
     verifier truth and task data remain the journal/task producer's contract.
@@ -322,6 +322,7 @@ class Schema4SamplerPoolConfig:
     sampler_max_estimated_kv_bytes: int
     sampler_max_output_buffer_bytes: int
     trainer_dp_world_size: int = 1
+    trainer_topology_variant: str = "single_rank_v1"
     lease_seconds: int = 30
     rpc_timeout_seconds: float = 30.0
     child_start_timeout_seconds: float = 30.0
@@ -362,8 +363,15 @@ class Schema4SamplerPoolConfig:
             value = getattr(self, name)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
+        topology_ok = (
+            (self.trainer_dp_world_size == 1
+             and self.trainer_topology_variant == "single_rank_v1")
+            or (self.trainer_dp_world_size == 8
+                and self.trainer_topology_variant == "replica8_shard1_v1"
+                and self.install_mode == "tiny_inplace_v1")
+        )
         if (type(self.eos_token_id) is not int or self.eos_token_id < 0
-                or type(self.trainer_dp_world_size) is not int or self.trainer_dp_world_size != 1
+                or type(self.trainer_dp_world_size) is not int or not topology_ok
                 or self.group_size > self.sampler_max_group_size
                 or self.max_new_tokens > self.sampler_max_new_tokens
                 or self.lease_seconds > 3600
@@ -409,9 +417,11 @@ class Schema4SamplerPoolConfig:
 
     def identity_dict(self) -> dict[str, Any]:
         body = {
-            "schema": ("schema4-sampler-process-pool-config-v1"
-                if self.install_mode == "tiny_inplace_v1"
-                else "schema4-sampler-process-pool-shadow-v2"),
+            "schema": ("schema4-sampler-process-pool-replica8-v1"
+                if self.trainer_topology_variant == "replica8_shard1_v1"
+                else ("schema4-sampler-process-pool-config-v1"
+                    if self.install_mode == "tiny_inplace_v1"
+                    else "schema4-sampler-process-pool-shadow-v2")),
             "worker_ids": list(self.worker_ids),
             "factories": {name: {"selector": getattr(self, name).selector,
                                   "module_file_sha256": getattr(self, name).module_file_sha256}
@@ -433,6 +443,8 @@ class Schema4SamplerPoolConfig:
             "child_stop_timeout_seconds": self.child_stop_timeout_seconds,
             "max_install_state_bytes": self.max_install_state_bytes,
         }
+        if self.trainer_topology_variant == "replica8_shard1_v1":
+            body["trainer_topology_variant"] = self.trainer_topology_variant
         if self.install_mode == "shadow_cpu_v2":
             body["shadow_profile"] = {
                 "staging_root": self.shadow_staging_root,
@@ -508,6 +520,8 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
     schema = body.get("schema") if type(body) is dict else None
     if schema == "schema4-sampler-process-pool-config-v1":
         identity_fields = base_identity_fields
+    elif schema == "schema4-sampler-process-pool-replica8-v1":
+        identity_fields = base_identity_fields | {"trainer_topology_variant"}
     elif schema == "schema4-sampler-process-pool-shadow-v2":
         identity_fields = base_identity_fields | {"shadow_profile"}
     else:
@@ -902,6 +916,19 @@ class Schema4SamplerPool:
     def worker_incarnations(self, *, journal: RolloutJournal, trainer) -> Mapping[str, str]:
         if self._terminal:
             raise RuntimeError("sampler pool is terminal")
+        if self.config.trainer_topology_variant == "replica8_shard1_v1":
+            import torch.distributed as dist
+            parallelism = getattr(getattr(trainer, "config", None), "parallelism", None)
+            if (not dist.is_available() or not dist.is_initialized()
+                    or dist.get_world_size() != 8 or dist.get_rank() != 0
+                    or getattr(parallelism, "data_parallel_replicate_degree", None) != 8
+                    or getattr(parallelism, "data_parallel_shard_degree", None) != 1
+                    or getattr(parallelism, "tensor_parallel_degree", None) != 1
+                    or getattr(parallelism, "context_parallel_degree", None) != 1
+                    or getattr(parallelism, "pipeline_parallel_degree", None) != 1
+                    or getattr(parallelism, "expert_parallel_degree", None) != 1
+                    or getattr(parallelism, "spmd_backend", None) != "partial_dtensor"):
+                raise ValueError("replica8 pool requires the actual sealed DP8 Trainer topology")
         if not isinstance(journal, RolloutJournal) or journal.schema_version != 4 or not journal.owner:
             raise ValueError("pool startup requires the real owner schema-4 journal")
         if set(journal.config["workers"]) != set(self.config.worker_ids):
@@ -1153,6 +1180,12 @@ def build_schema4_sampler_pool(config_json: str) -> Schema4SamplerPool:
     if body.get("schema") == "schema4-sampler-process-pool-config-v1":
         expected = base_expected
         install_mode = "tiny_inplace_v1"
+        profile_values = {}
+    elif body.get("schema") == "schema4-sampler-process-pool-replica8-v1":
+        expected = base_expected | {"trainer_topology_variant"}
+        install_mode = "tiny_inplace_v1"
+        if body.get("trainer_topology_variant") != "replica8_shard1_v1":
+            raise ValueError("replica8 topology tag mismatch")
         profile_values = {}
     elif body.get("schema") == "schema4-sampler-process-pool-shadow-v2":
         expected = base_expected | {"shadow_profile"}

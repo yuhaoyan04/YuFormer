@@ -362,3 +362,16 @@ Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fak
 完整1.52B试训96步耗时约64秒，固定507条验证集PPL3.4708→2.7303且四域NLL下降。这是教师分布拟合结果，不能替代下游正确率、agentic能力、正式数据release或未完成的64K预训练验收。见[实测报告](../../report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。
 
 2026-12-15补充：模型组件名不等于DCP磁盘前缀。TorchTitan保存前会展开model state；评测适配器误加`model.`导致实机Missing key，纯结构fixture曾镜像了错误假设。修复后用实际原生转换与真实tiny DCP保存/加载检验，再跑完整模型。真实生成同时证明NLL下降、聊天边界学习和答案/格式正确性是不同测量：本次PPL下降但64条严格格式0分，保留FAIL并定向补数据。另有stdlib诊断因`yuformer_rl.__init__`间接引入Torch而碰到128MiB AS门槛；不能把轻量判题默认视为无Torch依赖，纯函数分析须明确依赖闭包。
+
+## 八卡 online 与格式课程：实际边界修复
+
+- DTensor不能直接转NumPy。策略身份须对全局逻辑张量按固定FQN/dtype/shape/bytes求摘要，不能用某个rank的本地shard代替。当前小模型适配器显式限制完整状态大小；不能直接扩成1.52B CPU副本。
+- 接缝测试要调用真实组件：原生DCP manifest字段是`trainer_step`；采样worker把完整leased task spec交给reward callback。假设字段名或用字符串prompt ID代替真实参数，会让孤立单测通过而实际在线链失败。
+- rollout转换的全部输入、response mask、behavior/reference logp和advantages必须在learner设备上。先构建CPU batch再期待Trainer自动搬运，会被更新前的设备门禁拒绝；应保留门禁并修复生产者。
+- 恢复会更新journal epoch以拒绝旧lease/ACK，因此完整policy-head哈希应变化。严格恢复检查要固定实际权重、policy revision、模型/采样契约、run身份与checkpoint manifest，并验证epoch推进及新worker ACK，不能只比较一个旧哈希。
+- SFT模型仅权重加载返回False或任一rank异常时，应在baseline验证和第一次更新前全rank一致失败。成功后再核验step、optimizer/scheduler和新数据游标均为0；完整恢复另核验共同终点，避免把随机初始化试训当作成功导入。
+- 纯整数判题不应隐式加载Torch。包入口改为延迟导入，并用独立128MiB进程实际运行判题作为回归；仅在已导入Torch的测试进程里检查模块，发现不了这个问题。
+- 父进程和torchrun子进程混用Main/隔离源码时，source-attestation应失败。保持原身份检查，把已验证分支整合Main并用同一源码重跑完整回归；不能为了让混合测试通过而放宽来源断言。
+- 同步完整DCP落盘后会留下大量文件缓存。只在durable、节点closed、八卡空闲、无目标FD使用时，按新的exact身份和总量范围建议回收自有诊断产物缓存；保留有效checkpoint、数据与原内存门槛，不清PT或全局缓存。
+
+本轮同题严格格式0→64/64，合规答案0→33/64；其中减法21/21、加法8/22、乘法4/21。格式修复不等于算术已达标。重复用于诊断的64题也不能升级成正式benchmark；后续须做独立评测和旧域保留能力检查。

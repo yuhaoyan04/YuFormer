@@ -220,6 +220,7 @@ def _require_common_node_context(output_dir: str, *, expected_root: str = "",
 
 _RUNTIME_LAUNCH_APPROVAL_SHA256 = ""
 _RUNTIME_RESOURCE_APPROVAL_SHA256 = ""
+_ONLINE_DIAGNOSTIC_FACTORY = 'yuformer_rl_ext.rl_online_gpu_config:build_config'
 
 
 def _sha(raw: bytes) -> str:
@@ -542,7 +543,8 @@ def stable_config_sha256(config: Any) -> str:
 
 
 def _validate_built_config(config: Any, *, origin: VerifiedRunOrigin,
-                           run_intent: str, gpu_diagnostic: bool = False) -> None:
+                           run_intent: str, gpu_diagnostic: bool = False,
+                           online_diagnostic: bool = False) -> None:
     """Check the actual typed owners, rather than trusting the factory label."""
     from torchtitan.config.configs import DebugConfig
     from yuformer_rl_ext.actor import RLTitanActor
@@ -558,7 +560,10 @@ def _validate_built_config(config: Any, *, origin: VerifiedRunOrigin,
     if config.window_source_identity != origin.manifest.source_attestation_sha256:
         raise ValueError("typed Trainer.Config has a different source-attestation identity")
     dataloader_owner = getattr(config.dataloader, "_owner", None)
-    if gpu_diagnostic:
+    if online_diagnostic:
+        if dataloader_owner is not JournalActionWindowDataLoader:
+            raise TypeError("online diagnostic requires the typed native journal loader")
+    elif gpu_diagnostic:
         from yuformer_rl_ext.rl_gpu_tiny_canary import SyntheticOneStepWindowDataLoader
         if dataloader_owner is not SyntheticOneStepWindowDataLoader:
             raise TypeError("GPU diagnostic requires its explicitly typed synthetic one-window loader")
@@ -666,9 +671,15 @@ class LaunchSpec:
         if self.mode == "gpu_qualification":
             if self.nproc_per_node not in {1, 2, 8}:
                 raise ValueError("GPU qualification supports only 1/2/8 ranks")
-            if (self.run_intent != "new_run"
-                    or self.config_factory_selector != "yuformer_rl_ext.rl_gpu_tiny_config:build_config"):
-                raise ValueError("GPU diagnostic admits only its fresh tiny canary config factory")
+            online = (self.nproc_per_node == 8
+                and self.config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+            allowed = {"yuformer_rl_ext.rl_gpu_tiny_config:build_config"}
+            if self.nproc_per_node == 8:
+                allowed.add(_ONLINE_DIAGNOSTIC_FACTORY)
+            if (self.config_factory_selector not in allowed
+                    or self.run_intent not in {"new_run", "same_run_resume"}
+                    or (self.run_intent == "same_run_resume" and not online)):
+                raise ValueError("GPU diagnostic factory/intent is not admitted")
             if (self.cpu_runner_selector or self.cpu_runner_identity_sha256
                     or self.cpu_runner_dependencies_json != "[]" or self.cpu_runner_args_json != "{}"):
                 raise ValueError("GPU qualification cannot carry a CPU method-shell runner")
@@ -977,8 +988,11 @@ def worker_main(spec_path: str) -> None:
         training_seed=getattr(config.debug, "seed", None),
         config_factory_selector=spec.config_factory_selector,
         config_factory_identity_sha256=spec.config_factory_identity_sha256)
+    online_diagnostic = (spec.mode == "gpu_qualification"
+        and spec.config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
     _validate_built_config(config, origin=origin, run_intent=spec.run_intent,
-                           gpu_diagnostic=(spec.mode == "gpu_qualification"))
+        gpu_diagnostic=(spec.mode == "gpu_qualification" and not online_diagnostic),
+        online_diagnostic=online_diagnostic)
     observed_config_sha = stable_config_sha256(config)
     if observed_config_sha != spec.expected_config_sha256:
         raise ValueError("worker typed config differs from launcher preflight")
@@ -992,6 +1006,33 @@ def worker_main(spec_path: str) -> None:
         invoke_cpu_method_shell_runner(runner, config=config, run_root=root,
             rank=rank, world_size=world, launch_id=spec.launch_id,
             runner_args=json.loads(spec.cpu_runner_args_json))
+        return
+    if online_diagnostic:
+        from yuformer_rl_ext.rl_online_gpu_worker import (
+            run_fresh_then_resume, run_restore_only)
+        def make_trainer(candidate_config):
+            candidate = candidate_config.build()
+            if node_context is not None:
+                from yuformer_posttrain_control.runtime_context import install_train_step_fence
+                install_train_step_fence(candidate, node_context, terminal_attribute="_rl_terminal")
+            return candidate
+        common = dict(
+            build_config=lambda *, origin, run_intent, **extra: factory(
+                run_root=str(root), run_intent=run_intent, origin=origin,
+                config_factory_selector=spec.config_factory_selector,
+                config_factory_identity_sha256=spec.config_factory_identity_sha256, **extra),
+            build_origin=lambda *, run_intent, **_extra: origin, make_trainer=make_trainer,
+            origin_kwargs={}, config_kwargs=kwargs,
+            model_config_path=kwargs["model_config_path"])
+        if spec.run_intent == "new_run":
+            run_fresh_then_resume(**common,
+                result_path=str(root / "online-diagnostic-result.json"))
+        elif spec.run_intent == "same_run_resume":
+            run_restore_only(**common,
+                result_path=str(root / "online-fresh-process-restore-result.json"),
+                prior_result_path=str(root / "online-diagnostic-result.json"))
+        else:
+            raise ValueError("E_ONLINE_INTENT")
         return
     trainer = config.build()
     try:
@@ -1066,14 +1107,25 @@ def launch(*, run_root: str | Path, run_intent: str,
     if mode == "gpu_qualification":
         if nproc_per_node not in {1, 2, 8} or len(gpu_indices) != nproc_per_node:
             raise ValueError("GPU qualification requires an exact 1/2/8 physical device roster")
-        if (run_intent != "new_run"
-                or config_factory_selector != "yuformer_rl_ext.rl_gpu_tiny_config:build_config"):
-            raise ValueError("GPU qualification admits only a new run using the tiny diagnostic factory")
-        if (not isinstance(origin, VerifiedRunOrigin)
-                or origin.manifest.origin_kind != "fresh_initialization"
-                or origin.manifest.parent_proof is not None
-                or origin.manifest.training_seed is None):
-            raise ValueError("GPU tiny diagnostic cannot accept a parent or weight-only origin")
+        online = (nproc_per_node == 8
+            and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+        allowed = {"yuformer_rl_ext.rl_gpu_tiny_config:build_config"}
+        if nproc_per_node == 8:
+            allowed.add(_ONLINE_DIAGNOSTIC_FACTORY)
+        if (config_factory_selector not in allowed
+                or run_intent not in {"new_run", "same_run_resume"}
+                or (run_intent == "same_run_resume" and not online)):
+            raise ValueError("GPU qualification factory/intent is not admitted")
+        online = (nproc_per_node == 8
+            and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+        if run_intent == "new_run":
+            if (not isinstance(origin, VerifiedRunOrigin)
+                    or origin.manifest.origin_kind != "fresh_initialization"
+                    or origin.manifest.parent_proof is not None
+                    or origin.manifest.training_seed is None):
+                raise ValueError("GPU diagnostic requires producer-issued fresh synthetic origin")
+        elif not online or origin is not None:
+            raise ValueError("only the V5 eight-rank online factory may restore its own run")
         if (any(type(i) is not int or not 0 <= i < 8 for i in gpu_indices)
                 or len(set(gpu_indices)) != len(gpu_indices)):
             raise ValueError("GPU qualification device roster is invalid")
@@ -1124,8 +1176,11 @@ def launch(*, run_root: str | Path, run_intent: str,
             preflight_config = factory(run_root=str(root), run_intent=run_intent,
                 origin=origin, config_factory_selector=config_factory_selector,
                 config_factory_identity_sha256=callback_identity, **factory_kwargs)
+            online_diagnostic = (mode == "gpu_qualification"
+                and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
             _validate_built_config(preflight_config, origin=origin, run_intent=run_intent,
-                                   gpu_diagnostic=(mode == "gpu_qualification"))
+                gpu_diagnostic=(mode == "gpu_qualification" and not online_diagnostic),
+                online_diagnostic=online_diagnostic)
             validate_origin_for_recipe(origin.manifest, run_intent=run_intent,
                 model_config_path=factory_kwargs["model_config_path"],
                 source_attestation_sha256=preflight_config.window_source_identity,

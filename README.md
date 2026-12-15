@@ -12,7 +12,9 @@
 
 **2026-12-14核查：16K完成7152/7152，但阶段链因能力门禁失败停止，64K尚未启动。** RULER与长BPB改善；RepoQA零分和academic/chinese短CE小幅回退正在诊断，见[实际结果与停止原因](report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。2026-12-13T12:46半日报告是历史快照，不能当作实时健康；原剩余一天预测需重新计算。GPU与冻结训练环境保留至阶段验收与交接。
 
-后训练[V80](report/metrics/posttrain_cpu_qualification_20261215_v80.json)已完成同源完整CPU1105项/66子测试；完整1.5166B基模在八张H800上通过SFT合成更新、完整DCP保存及新进程恢复，见[实际GPU范围](report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。96步真实子集SFT及新进程完整恢复已通过，固定验证集PPL从3.4708降至2.7303、四域NLL均改善；新增64条程序生成题中聊天协议有效0→54，但严格指定格式仍0/64且有算术错误；正在准备排除这些题目的正确性可验证课程。八项总体质量release、正式下游准确率及online RL仍需分别验收，正式SFT/RL尚未启动。已确认的失败及回退保留，不把tiny/smoke、结构通过或训练loss当作下游能力收益。
+后训练[V82](report/metrics/posttrain_cpu_qualification_20261215_v82.json)已完成同源完整CPU **1152项/68子测试**。完整1.5166B基模八卡SFT真实子集96更新及新进程恢复后，固定507条heldout PPL3.4708→2.7303、四域NLL均改善；另完成8192条可验证格式课程的99更新、完整保存与恢复。同一64题严格格式0→64/64、合规答案0→33/64，广泛数学推理和旧域保持仍需验证。
+
+tiny八卡RL已完成两次原生在线更新、三代实际权重安装ACK及全新八进程零更新恢复，公开运行代码已整合Main。完整1.52B online、高效GPU rollout、八项总体质量release及正式下游能力仍分别验收；SFT显式完整恢复与基模fallback边界正在补强，正式全量后训练尚未放行。见[实测与剩余条件](report/POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)。
 
 ## 入口
 

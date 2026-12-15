@@ -1,6 +1,6 @@
 当前PT：[2026-12-14阶段诊断](pretrain_stage_gate_diagnosis_20261214.json)，16K7152完成，进入64K的长短能力门禁FAIL；RULER/BPB改善，RepoQA零分与短academic/chinese回退正在诊断。此前Dec13T12:46快照是历史结果，不能当作实时健康。
 
-当前后训练：[V80完整1105/66](posttrain_cpu_qualification_20261215_v80.json)，SFT/tools648/50、RL457/16，同源425计划/428运行时/427共同pins，366份公开源码映射。完整1.5166B／八卡4K Flex真实子集96步及新进程恢复已测，[固定heldout总体PPL3.4708→2.7303、四域NLL改善](posttrain_gpu_qualification_20261215.json)，[96步loss/LR/梯度轨迹](sft_96_step_pilot_training_trace_20261215.json)。独立代码判题适配器12项（含真实沙箱正反例）与生成合同5项不重复计入Main。[64条程序生成题](sft_procedural_generation_20261215.json)聊天协议有效0→54，但严格指定格式仍0/64，算术也有明确错误；便携生成脚本6项独立测试通过。实际总体质量release、正式生成能力与online RL仍OPEN；V78/V79保留历史冻结范围。
+当前后训练：[V82完整1152/68](posttrain_cpu_qualification_20261215_v82.json)，SFT/tools/课程/生成676/50、RL476/18，441计划/444运行时/443共同pins一致，382公开源码映射。完整1.5166B八卡[真实子集96更新](posttrain_gpu_qualification_20261215.json)后，另完成[格式课程99更新/保存/新进程恢复](sft_format_curriculum_20261215.json)；[99步loss/LR/梯度](sft_format_99_step_training_trace_20261215.json)。严格格式0→64/64、合规答案0→33/64。[tiny八卡online](native_online_rl_gpu_20261215.json)两更新/三代权重ACK/全新八进程零更新恢复已测，完整1.52B online及GPU rollout效率仍OPEN。正式数据质量/benchmark、旧域保持及显式SFT完整resume边界继续独立验收；V80/V81和最初64题失败保留历史范围，不叠加计数。
 
 [V66长阶段CPU诊断](long_context_cpu_readiness_20261212_v66.json)：独立38项合成合同与production RoPE CPU测量，非Main组合回归/GPU/能力。
 

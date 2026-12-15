@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 当前 Main V80 完整 CPU 1105项/66子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v80.json)。完整1.5166B八卡SFT真实子集96更新/保存/恢复及四域heldout NLL改善已实测；10.75M tiny RL八卡一次train_step通过，在线RL与总体质量/能力release仍开放，见[当前就绪状态](../docs/POSTTRAIN_READINESS.md)。
+> 当前 Main V82 完整 CPU1152项/68子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v82.json)。1,263,104参数模型八卡完成原生在线两更新、三代DCP/权重ACK及全新八进程零更新/零采样恢复。完整1.52B online、高效GPU rollout、真实奖励与能力release仍开放，见[最新实测](../report/POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 
@@ -8,10 +8,12 @@
 
 ## 实现入口
 
+[八卡原生online诊断](experiments/native_online_diagnostic/README.md)使用Main同一套actor/Trainer/journal/pool，默认两更新，奖励仅为合成奇偶控制，不是正式任务训练。
+
 - `src/yuformer_rl/objectives.py`：GRPO分组优势、非对称裁剪、token/sequence归一化与reference KL。
 - `online_training.py`、`cached_policy.py`：原生KV rollout、真实AdamW更新和完整权重ACK；严格同策略组。
 - `scripts/durable_cpu_online.py`：实际持久在线CPU runner及默认关闭的组内prefill计算复用，配置/source/checkpoint身份与恢复绑定。
-- `backends/torchtitan/yuformer_rl_ext/actor.py`：原生动作logprob分块重算、显式DP归约与dummy rank边界；[22项专项及真实双CPU rank/DCP候选验证](docs/NATIVE_ACTOR_20261205.md)，GPU与分布式在线尚未合格。
+- `backends/torchtitan/yuformer_rl_ext/actor.py`：原生动作logprob分块重算、显式DP归约与dummy rank边界；[22项专项及真实双CPU rank/DCP候选验证](docs/NATIVE_ACTOR_20261205.md)，完整1.52B在线与高效rollout尚未合格。
 - `backends/torchtitan/yuformer_rl_ext/online_cpu.py`：[原生actor/cache rollout/journal候选接口](docs/NATIVE_ONLINE_20261205.md)，保留core.*，实际CPU重启/强杀验证；完整GPU准入另做。
 - `durable_rollouts.py`、`online_checkpoint.py`：有界租约、整组持久结果、actor checkpoint绑定与恢复消费；仅已验证的单机本地文件系统/CPU路径。
 - `verifiers.py`、`python_sandbox.py`：严格整数答案及隔离Python stdio校验；literal-call当前关闭并返回GRADER_BLOCKED/None，可信函数判题仍待实现。

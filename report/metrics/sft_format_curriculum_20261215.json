@@ -1,0 +1,200 @@
+{
+  "schema": "yuformer.public-sft-format-curriculum-diagnostic.v1",
+  "date": "2026-12-15",
+  "formal_release": false,
+  "scope": "OWN_PROCEDURAL_FORMAT_AND_ARITHMETIC_DIAGNOSTIC_ONLY",
+  "model_parameters": 1516600064,
+  "world_size": 8,
+  "hsdp": [
+    2,
+    4
+  ],
+  "attention": "packed_SDPA",
+  "seq_len": 512,
+  "training_records": 8192,
+  "validation_records": 512,
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "formats": [
+    "integer",
+    "result_line",
+    "json",
+    "tagged"
+  ],
+  "train_heldout_family_overlap": 0,
+  "original_eval_prompts": 64,
+  "original_eval_unique_mathematical_families": 63,
+  "original_eval_families_excluded_from_training": true,
+  "truncation": false,
+  "train_packs": {
+    "total": 792,
+    "real": 788,
+    "padding": 4,
+    "assistant_targets": 60843,
+    "supervised_turns": 8192
+  },
+  "validation_packs": {
+    "total": 56,
+    "real": 50,
+    "padding": 6,
+    "assistant_targets": 3802,
+    "supervised_turns": 512
+  },
+  "actual_optimizer_updates": 99,
+  "fresh_parent_load_mode": "OWN_SFT96_WEIGHTS_ONLY_NEW_OPTIMIZER_SCHEDULER_CURSOR",
+  "warmup_actual_update_lrs": [
+    6e-06,
+    1.2e-05,
+    1.8e-05,
+    2.4e-05,
+    3e-05
+  ],
+  "final_actual_update_lr": 1e-06,
+  "all_training_metrics_finite": true,
+  "full_state_save_steps": [
+    50,
+    99
+  ],
+  "checkpoint_files_per_generation": 4119,
+  "full_state_fresh_process_restore": true,
+  "restored_step": 99,
+  "restored_pack_cursor": 792,
+  "restore_new_labels": 0,
+  "restored_validation_nll_identical": true,
+  "heldout_nll_before": 2.1337976290137437,
+  "heldout_nll_after": 0.1927661429199026,
+  "heldout_ppl_before": 8.446884110222031,
+  "heldout_ppl_after": 1.2125991854536964,
+  "generation_protocol": {
+    "same_cases": true,
+    "same_grader": true,
+    "same_decode": "greedy",
+    "context": 4096,
+    "max_new_tokens": 128,
+    "independent_root_regrade": true
+  },
+  "before": {
+    "case_count": 64,
+    "valid_response_count": 54,
+    "format_valid_count": 0,
+    "exact_answer_count": 0,
+    "eos_terminated_count": 54,
+    "by_format": {
+      "integer": {
+        "count": 16,
+        "exact": 0,
+        "format_valid": 0
+      },
+      "json": {
+        "count": 16,
+        "exact": 0,
+        "format_valid": 0
+      },
+      "result_line": {
+        "count": 16,
+        "exact": 0,
+        "format_valid": 0
+      },
+      "tagged": {
+        "count": 16,
+        "exact": 0,
+        "format_valid": 0
+      }
+    }
+  },
+  "after": {
+    "case_count": 64,
+    "valid_response_count": 64,
+    "format_valid_count": 64,
+    "exact_answer_count": 33,
+    "eos_terminated_count": 64,
+    "by_format": {
+      "integer": {
+        "count": 16,
+        "exact": 7,
+        "format_valid": 16
+      },
+      "json": {
+        "count": 16,
+        "exact": 8,
+        "format_valid": 16
+      },
+      "result_line": {
+        "count": 16,
+        "exact": 9,
+        "format_valid": 16
+      },
+      "tagged": {
+        "count": 16,
+        "exact": 9,
+        "format_valid": 16
+      }
+    }
+  },
+  "by_operation_after": {
+    "+": {
+      "count": 22,
+      "format_valid": 22,
+      "exact": 8
+    },
+    "-": {
+      "count": 21,
+      "format_valid": 21,
+      "exact": 21
+    },
+    "*": {
+      "count": 21,
+      "format_valid": 21,
+      "exact": 4
+    }
+  },
+  "sft_runtime_repository_sha256_map": {
+    "sft/backends/torchtitan/prepare_source.py": "8540df544dee18cd94622512da2ff1ff0c175a391bbd5f51351b75afe55a1a20",
+    "sft/backends/torchtitan/yuformer_sft_ext/__init__.py": "deafa003f474a34614a3f4142de7066ab423afbf67228de6f9b87c06f4d19478",
+    "sft/backends/torchtitan/yuformer_sft_ext/backend_contract.py": "2cff41b217ad3cbf15efec8cbba3ae95b4faac816e4cdc4bfe92a93461d5e844",
+    "sft/backends/torchtitan/yuformer_sft_ext/checkpoint.py": "82973dce6498fb71b874c8a131ae1c98f64190b2fbe3075f274f4d39c83678aa",
+    "sft/backends/torchtitan/yuformer_sft_ext/config.py": "8ecdd7424d88d97c286084b4ba5e22de1169eba95d2eca3c9a1dbc297723812b",
+    "sft/backends/torchtitan/yuformer_sft_ext/data.py": "a09ca943e18616d40252a0d085b5476f14840ee871744c4cad6f969d55e2c1d3",
+    "sft/backends/torchtitan/yuformer_sft_ext/lr.py": "b79b043daa16f03f630ca020dd84dcdb365f4b0a9e0dd407688cc297d82a5d17",
+    "sft/backends/torchtitan/yuformer_sft_ext/model.py": "8616ffd852a42b22bb0da6e253be943cb4cce02f8502cca32b8b0f0ae81baa2e",
+    "sft/backends/torchtitan/yuformer_sft_ext/runtime.py": "e3a2e949d09dfdbadda3d1726da60c35b9ee03f071c1bf512a1796429dc7291a",
+    "sft/backends/torchtitan/yuformer_sft_ext/sft_clocked_optim.py": "3e7ad48b9321546b5d015c128aa17541660742739a0370a72fe04e0f6283d1ab",
+    "sft/backends/torchtitan/yuformer_sft_ext/validation.py": "c638c79acb0d9d31d25dfd397d94bc77182c8a05cd36b0ea685bed62d26db7fc",
+    "sft/src/yuformer_sft/__init__.py": "e62914fee12116026ef0e4ac3d77b204119642ec3b2888ad4e032f6679ffdc0c",
+    "sft/src/yuformer_sft/canonical_benchmarks.py": "c636bbf7a204720111d0957494ff2d29513325a9019af8f090af93b3cdc8cc74",
+    "sft/src/yuformer_sft/curated_reader.py": "36c9057d26e2ad868f4b897396da304f8887b76f06c6159d066dbdbb1bda6c77",
+    "sft/src/yuformer_sft/curation.py": "d8e139f2bb4b875b01cdb0c9716bb96594f58a53d2a4d158f94e0b1075d5997d",
+    "sft/src/yuformer_sft/data_contract.py": "208edca65d2b75ad78bbfeab7c96f49e75f1fe73146c10dea89d40b58f40489e",
+    "sft/src/yuformer_sft/decontamination.py": "f80c9d04908a2ce97995a19016eb37c607f6f02373948e644a493b90251b2d00",
+    "sft/src/yuformer_sft/domain_target_view.py": "45aafa472bd78aeed65732ce36c03967449ef76b8286ba11543a91444c059301",
+    "sft/src/yuformer_sft/generation.py": "43085949f54ef3070b43a41c7bd4155df4325679339c85aeb29f285f5a9359e5",
+    "sft/src/yuformer_sft/global_corpus.py": "f4fd37477321c7feb599f0fefd1d6260575d51ad8b03516feab63980b90233c4",
+    "sft/src/yuformer_sft/governance.py": "b0708d6c75884b13a3c2424a938d28c20f00924dcbcc88db76a9284b1cf57451",
+    "sft/src/yuformer_sft/missing_context.py": "102b81a33d8342be4e681eca72b3baf6478d754d6ab9b8a2dcf2c3675bf3b2ea",
+    "sft/src/yuformer_sft/offline_dataset.py": "3f94acebd4f2f4fb5084ddebeb707acfec225a5094a2a240f51890c66249cb7a",
+    "sft/src/yuformer_sft/packed_attention.py": "c5b21c2d45a222aa52e0db4415c86d7922d8dac5b1c4c6752eeb4e58a83ef338",
+    "sft/src/yuformer_sft/packing.py": "be7e0b77916b4de66ab132ff4f7b07aeb34d6039f471109dd0d44ef697835b0e",
+    "sft/src/yuformer_sft/publication.py": "78fd3417797078b17127b0164bf6f97ec601a2a989b12843831e76ee303c0052",
+    "sft/src/yuformer_sft/question_reservation.py": "61affab96b9ae17ca04383459e7236ff3432d6105258a7451364c2c3b140acda",
+    "sft/src/yuformer_sft/release_gate.py": "6b962419fc2fcd9960e546b0addcebc56b490391e7a36c6e1a0c90ab849b4f3b",
+    "sft/src/yuformer_sft/reward_sources.py": "6dd760f1ea4bd72ff7ea9be9e406b00cc98e81b0883aa98609a848db11941ea7",
+    "sft/src/yuformer_sft/source_lineage.py": "b08e82734ed049f351913c3d418934afce8ad8bef809508bfc3d26f6d4b3424d",
+    "sft/src/yuformer_sft/tool_context.py": "544a5444d3ad164e99440dd3649b10b97b3a64546eff2ab2ad5b97c99070ee49",
+    "sft/src/yuformer_sft/toolace_research.py": "9c1208fc94b842c4b65ea34523d1db5b2bc1bb20657b8aef7e501cf65c2b34e5",
+    "sft/src/yuformer_sft/training.py": "8955fd35d5987b7cc0478f2e5dab498c3445513976ee2cea74d1af505ca06fc5",
+    "sft/src/yuformer_sft/ultraif_research.py": "84ba4dd5e3c4e20dee2f94cc2fd01ade92738662c9b223bbbec90b7e2cc964d2"
+  },
+  "curriculum_repository_sha256_map": {
+    "sft/experiments/format_curriculum/generate_synthetic_sft_curriculum.py": "d4ffa8cbf50470121c55914baac775d30f1faedb2f8fd4335f485b6a1da465f5",
+    "sft/experiments/format_curriculum/pack_format_curriculum.py": "efdbad1f6a5ced5379b875c2e4954c1e8b32a0df7da1f9016c9e3302840f3705",
+    "sft/experiments/format_curriculum/test_format_curriculum_packer.py": "1ec08462379da6938c601b5683442738260887380c90e10ee064effc0e581c4c",
+    "sft/experiments/format_curriculum/test_synthetic_sft_curriculum.py": "641475e514abce808483ceedb023ef456de83985e4691a65dfc698b28b8dba86"
+  },
+  "broader_retention_evaluation": "OPEN",
+  "formal_benchmarks": "OPEN",
+  "general_reasoning_capability": "OPEN",
+  "population_data_quality_release": "OPEN",
+  "raw_response_publication": false
+}

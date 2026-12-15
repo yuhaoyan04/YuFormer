@@ -1,18 +1,21 @@
 # 后训练就绪状态
 
-2026-12-15当前快照。八卡用于独立后训练诊断。正式PT链仍在16K step7152能力门禁停止，64K未启动；正式数据release与全量后训练未放行。
+2026-12-15当前快照。Main V82通过同源完整CPU1152项/68子测试及tiny八卡online两更新/全新八进程恢复。正式PT链仍在16K step7152能力门禁停止，64K未启动；本轮使用单独授权的空闲八卡做诊断，正式全量后训练未放行。
 
 | 环节 | 已执行结果 | 尚未完成 |
 |---|---|---|
-| Main CPU | V80完整1105项／66子测试，A648/50、B457/16；425计划、428运行时、427共同pins一致 | CPU结构资格不能替代实际总体数据质量和GPU能力 |
-| 完整基模SFT | 1.5166B、8 H800、HSDP2×4、4K Flex；真实2042条子集完成96更新，48/96全态保存，新进程恢复96/游标768/调度器96 | 完整总体语义release、正式配方与更长持续负载 |
-| 保存内存 | 同步逐item文件；真实pilot训练PSS16.23GB、恢复评测13.33GB | pinned异步全尺寸保存与长期文件数量负担 |
-| 数据 | 90文件／1,626,453行历史机械审计；24条有偏语义诊断发现11个须隔离family；隔离后重新编码并完整pack记账 | 八项质量release，包括答案正确性、指令遵循及全部历史assistant监督回合；未知不能算PASS |
-| RL | 10.75M tiny模型实际八卡构造和一次train_step通过，32全局action tokens；no-grad后FSDP reshard修复 | 实际Trainer.train、两版本online rollout/权重ACK/DCP恢复组合、完整1.52B及吞吐 |
-| 效果 | 固定507条heldout PPL3.4708→2.7303、四域NLL下降；64条程序生成题聊天协议有效0→54 | 指定格式仍0/64，并发现算术错误；须修复指令/答案质量，再做正式生成能力与保留能力对照 |
+| Main CPU | V82完整1152/68，A676/50、B476/18；441计划、444运行时、443共同pins一致，382公开源码map | CPU结构资格不替代总体数据质量或能力 |
+| 完整基模SFT | 1.5166B、8 H800、HSDP2×4；真实子集96更新；格式课程99更新；同步完整保存与新进程恢复均通过 | 总体语义release、正式配方、旧域保持和更长持续负载 |
+| 格式课程 | 8192train/512heldout；完整最终tokenizer/EOS/目标记账；99步warmup→cosine；恢复99/cursor792/scheduler99/targets60843 | 全量真实训练数据的八项质量验收 |
+| 生成效果 | 相同64题、同严格grader：聊天协议54→64、指定格式0→64、合规答案0→33 | 加法8/22、乘法4/21仍弱；正式独立benchmark和一般推理 |
+| RL | 1,263,104参数、DP8 replicas、CPU单采样worker；原生Trainer两更新/16有效group，三代不同实际权重摘要+安装ACK，全新八进程step2零更新/零采样恢复 | 完整1.52B online、HSDP传权、高效GPU rollout、长期负载和真实奖励质量 |
+| 数据 | 历史90文件/1,626,453行机械审计；有偏24条语义诊断发现11须隔离family，真实子集已隔离和重打包 | 八项质量release，包括全部监督回合的答案正确性/指令遵循；未知保持OPEN |
+| 保存与恢复 | 完整SFT同步逐item文件；完整状态、LR/数据游标与目标计数已实际恢复 | pinned异步全尺寸保存、长期文件数量；显式SFT完整resume拒绝基模fallback正在下一版本补强 |
 
-真实pilot用33份逐文件字节等同Git `6b665f2`的冻结SFT源码，不替当前Main语义门禁签发资格。报告、逐域结果和96步曲线见[GPU验收](../report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)；当前CPU范围见[V80机器摘要](../report/metrics/posttrain_cpu_qualification_20261215_v80.json)。
+[最新八卡实测](../report/POSTTRAIN_ONLINE_FORMAT_QUALIFICATION_20261215.md)、[CPU同源机器摘要](../report/metrics/posttrain_cpu_qualification_20261215_v82.json)、[当前Main RL GPU范围](../report/metrics/native_online_rl_gpu_20261215.json)、[格式课程结果](../report/metrics/sft_format_curriculum_20261215.json)。旧96步验证PPL3.4708→2.7303与新程序课程PPL8.44688→1.21260属于不同heldout，不能互相比绝对数值。
 
-全量数据仍须按当前源码重新绑定raw→global→reservation→curation→audit→pack身份；训练按有效assistant targets核验来源、任务、语言与长度配比。qualification子集不能变成正式质量release，最终答案匹配也不能证明全部推理和历史回答正确。候选评估框架[草稿PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)尚未合入Main。
+真实96步pilot使用33份逐文件等同Git `6b665f2`的冻结SFT源码；99步课程绑定当时Main的34份SFT运行源码。旧V80/V81与最初格式0/64结果保留历史范围，不叠加到V82计数。反复用于诊断的64题虽然按63个family排除训练，也不升级为正式benchmark。
 
-原PT停止原因见[长阶段诊断](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。旧工作记录保留于[历史快照](https://github.com/yuhaoyan04/YuFormer/blob/6b665f2039d614b511d12c6702ff331ab39c0bcb/docs/POSTTRAIN_READINESS.md)，不作为当前训练状态。
+正式启动仍需按当前源码绑定raw→global→reservation→curation→audit→pack，以及有效assistant targets的来源/任务/语言/长度配比。当前代码目录中的qualification入口不签发生产数据release；正式issuer/环境/封存、长阶段PT验收继续独立。候选正式评测框架[草稿PR #1](https://github.com/yuhaoyan04/YuFormer/pull/1)仍未合入Main。
+
+原PT停止原因见[长阶段诊断](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。历史状态保留于[早期快照](https://github.com/yuhaoyan04/YuFormer/blob/6b665f2039d614b511d12c6702ff331ab39c0bcb/docs/POSTTRAIN_READINESS.md)，不作为当前运行状态。

@@ -1,0 +1,69 @@
+{
+  "schema": "yuformer.public-main-native-online-gpu-diagnostic.v82",
+  "date": "2026-12-15",
+  "status": "PASS_MAIN_NATIVE_GPU8_TWO_UPDATES_AND_FRESH_PROCESS_RESTORE_NOT_RELEASE",
+  "formal_release": false,
+  "main_runtime": true,
+  "model_parameters": 1263104,
+  "world_size": 8,
+  "replicate_degree": 8,
+  "shard_degree": 1,
+  "actual_optimizer_updates": 2,
+  "nonzero_group_relative_advantage_groups": 16,
+  "native_full_state_generations": [
+    0,
+    1,
+    2
+  ],
+  "distinct_actual_actor_weight_digests": 3,
+  "checkpoint_worker_install_ack_generations": [
+    0,
+    1,
+    2
+  ],
+  "next_rollout_uses_new_installed_policy": true,
+  "strict_policy_lag": 0,
+  "reward": "SYNTHETIC_PARITY_INFRASTRUCTURE_ONLY",
+  "reference_kl_beta": 0.0,
+  "rollout_workers": 1,
+  "rollout_backend": "CPU_CACHED",
+  "fresh_process_restore": {
+    "world_size": 8,
+    "process_identities_disjoint": true,
+    "step": 2,
+    "optimizer_updates": 0,
+    "rollout_requests": 0,
+    "checkpoint_manifest_identical": true,
+    "actual_actor_weight_digest_identical": true,
+    "run_model_sampler_policy_revision_identical": true,
+    "recovery_epoch_advanced": true,
+    "worker_reinstall_acknowledged": true
+  },
+  "source_binding": {
+    "all_441_cpu_plan_source_hashes_identical_in_both_gpu_attempts": true,
+    "pins_stable": true,
+    "six_node_sdk_sources_unchanged": true,
+    "public_main_source_map": "posttrain_cpu_qualification_20261215_v82.json"
+  },
+  "observed_rss_max_bytes": {
+    "fresh-supervisor": 20653268992,
+    "restore-supervisor": 14524973056
+  },
+  "limits": {
+    "wall_seconds": 600,
+    "rss_bytes": 25769803776,
+    "pss_bytes": 21474836480,
+    "raw_headroom_min_bytes": 18253611008,
+    "effective_headroom_min_bytes": 34359738368,
+    "nice": 15
+  },
+  "all_nodes_closed_and_no_descendants": true,
+  "remaining": {
+    "full152_online_rl": "OPEN",
+    "gpu_rollout_scalability": "OPEN",
+    "real_task_reward_quality": "OPEN",
+    "formal_capability": "OPEN",
+    "population_data_release": "OPEN"
+  },
+  "older_isolated_prototype_not_added_to_main_counts": true
+}
