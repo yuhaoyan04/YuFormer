@@ -59,9 +59,14 @@ class ReleaseGateTests(unittest.TestCase):
 
     def _write_bundle(self, sample_ids, *, omit_gate=None, wrong_gate_identity=False,
                       wrong_registry_identity=False, roster_bytes_override=None,
-                      sampled_gate=None, unresolved_gate=None):
+                      sampled_gate=None, unresolved_gate=None, assistant_turn_counts=None):
+        if assistant_turn_counts is None:
+            assistant_turn_counts = [1 for _ in sample_ids]
         roster = (roster_bytes_override if roster_bytes_override is not None else
-                  (json.dumps({"pack": 0, "sample_ids": sample_ids}, separators=(",", ":")) + "\n").encode())
+                  (json.dumps({"pack": 0, "sample_ids": sample_ids,
+                               "assistant_turn_counts": assistant_turn_counts,
+                               "padding_only": False}, separators=(",", ":")) + "\n").encode())
+        assistant_turn_total = sum(assistant_turn_counts)
         self.roster_path.write_bytes(roster)
         base_identity = {"stage": "8k", "split": "train",
                          "release_blocker_registry_sha256": ("d" * 64 if wrong_registry_identity else self.registry_sha)}
@@ -105,7 +110,7 @@ class ReleaseGateTests(unittest.TestCase):
             "source_asset_sha256s": ["e" * 64],
             "source_asset_sha256s_complete": True,
             "training_uses": ["sft"],
-            "counts": {"records": len(sample_ids)},
+            "counts": {"records": len(sample_ids), "assistant_turns": assistant_turn_total},
             "audit_files": {"pack_records.jsonl": {
                 "path": self.roster_path.name,
                 "bytes": len(roster),
@@ -130,7 +135,8 @@ class ReleaseGateTests(unittest.TestCase):
             artifact_path = self.root / (name + "-underlying-audit.json")
             artifact_path.write_text(json.dumps({"fixture_audit_artifact": name}, sort_keys=True))
             method = {"kind": ("stratified_semantic_audit" if name == sampled_gate
-                                else "full_population_deterministic"),
+                                else ("full_population_source_verifier" if name in gate.SEMANTIC_RELEASE_GATES
+                                      else "full_population_deterministic")),
                       "description": "synthetic binding fixture only; no semantic truth claim",
                       "method_sha256": sha(artifact_path.read_bytes())}
             gate_coverage = {"status": "COMPLETE_SELECTED_SCOPE",
@@ -139,6 +145,19 @@ class ReleaseGateTests(unittest.TestCase):
                              "unresolved_selected": 1 if name == unresolved_gate else 0,
                              "held_out_unresolved": 0,
                              "held_out_scope_sha256": "9" * 64}
+            if name in gate.SEMANTIC_RELEASE_GATES:
+                gate_coverage["semantic_turn_coverage"] = {
+                    "schema_version": gate.SEMANTIC_COVERAGE_SCHEMA,
+                    "scope": gate.SEMANTIC_COVERAGE_SCOPE,
+                    "selection": "FULL_POPULATION_NO_SAMPLING",
+                    "records_covered": len(sample_ids),
+                    "assistant_turns_total": assistant_turn_total,
+                    "assistant_turns_covered": assistant_turn_total,
+                    "assistant_turns_unverified": 0,
+                    "incorrect_assistant_turns": 0,
+                    "constraint_violating_assistant_turns": 0,
+                    "sampled_records": 0,
+                }
             source_receipt = {
                 "schema_version": gate.SOURCE_EVIDENCE_SCHEMA,
                 "gate": name, "status": "PASS", "policy": policy,
@@ -197,7 +216,7 @@ class ReleaseGateTests(unittest.TestCase):
         result = gate.verify_sft_release(self.packed_path, self.release_path)
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["packed_records_rechecked"], 1)
-        self.assertEqual(len(result["release_gates"]), 6)
+        self.assertEqual(len(result["release_gates"]), 8)
 
     def test_blocked_exact_sample_is_refused_even_if_roster_was_rehashed(self):
         self._write_bundle([self.blocked_id])

@@ -1,10 +1,10 @@
 # YuFormer SFT
 
-> 当前 Main V79 完整 CPU 1073项/62子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v79.json)。完整1.5166B八卡SFT合成更新/保存/恢复已通过；真实数据、在线RL与能力release仍开放，见[当前就绪状态](../docs/POSTTRAIN_READINESS.md)。
+> 当前 Main V80 完整 CPU 1105项/66子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v80.json)。完整1.5166B八卡已完成96步真实子集试训、完整保存与新进程恢复；固定验证集PPL 3.4708→2.7303，四域NLL均改善。总体数据质量、正式能力与在线RL release仍开放，见[当前就绪状态](../docs/POSTTRAIN_READINESS.md)。
 
 SFT 使用锁定的 TorchTitan v0.3.0 独立源码副本，包含全padding rank的max-loss诊断补丁；活跃pretrain安装保持原样。训练入口在 YuFormer BaseModel adapter、
 正式 tokenizer 与 base checkpoint 通过门禁后开放。候选实现已经包含离线二进制pack、DP游标、
-segment-aware attention及独立TorchTitan model/loader/trainer/validator/config；正式八卡资格尚未完成。
+segment-aware attention及独立TorchTitan model/loader/trainer/validator/config；真实子集GPU诊断已通过，正式数据及能力门禁仍独立验收。
 
 候选入口是 `scripts/launch_torchtitan_sft.py --config ... --preflight-only`，
 配置模板见 `configs/sft_torchtitan_candidate_v1.json`。外部依赖经
@@ -14,7 +14,7 @@ segment-aware attention及独立TorchTitan model/loader/trainer/validator/config
 完整4K/16K/64K链路结束前launcher拒绝GPU点火。来源与限制见
 [SOURCE_PROVENANCE.md](docs/SOURCE_PROVENANCE.md)。
 
-SFT V5 release gate 现在贯通 `materialize_curated_packs.py`、`build_packs` 与 `PackedSFTDataLoader(qualification_only=False)`。Loader 会核验 pack identity、release manifest、blocker registry 与完整 packed-record roster；缺少正式 release 证据时拒绝 production-mode 加载。六类 typed evidence 分别覆盖 review、quarantine、teacher target、history supervision、split contamination 和 use rights，并绑定选中 population、方法、coverage 与源回执。Gate 验证证据契约和输入身份；语义判断及许可签收仍由证据签发方负责。当前测试使用合成 receipt，不代表实际语料已取得 release。
+SFT v2 release gate 现在贯通 `materialize_curated_packs.py`、`build_packs` 与 `PackedSFTDataLoader(qualification_only=False)`。Loader 会核验 pack identity、release manifest、blocker registry 与完整 packed-record roster；缺少正式 release 证据时拒绝 production-mode 加载。v2 release要求八类typed evidence：review、quarantine、teacher target、history supervision、split contamination、use rights，以及label correctness和instruction adherence；后两项必须覆盖每个监督assistant轮次，包含多轮历史，并绑定选中 population、方法、coverage 与源回执。Gate 验证证据契约和输入身份；语义判断及许可签收仍由证据签发方负责。当前测试使用合成 receipt，不代表实际语料已取得 release。
 
 本地 UltraIF blocker registry 仅包含两个已知 sample-ID hash，并绑定冻结的 normalized asset SHA；packer 和 loader 按这两个 ID hash 阻挡已知反例。当前实现不逐条重验 registry 中的 normalized line bytes。它不是全池质量结论或 allowlist；未知行、其他来源及全池错误率仍需独立审查。
 
@@ -42,7 +42,7 @@ tokenizer/chat-template hash、逐 split 内容 hash、去污染结果和人工�
 `tojson` 模板逐字节一致的排序、ASCII/HTML-safe JSON；tool response
 保留 `tool_call_id`；`reasoning_content`、最终内容、tool call 与 assistant 结束边界参与监督，
 system/user/tool 全部为 `IGNORE_INDEX=-100`。它按完整对话做 greedy packing，并输出
-`tokens/targets/cu_seqlens`；超长对话直接报错，不静默截断。正式tokenizer已包含 `<|think_start|>/<|think_end|>` 与
+`tokens/targets/cu_seqlens`；超长完整对话单列为overlength；没有有效pack时拒绝，不静默截断。正式tokenizer已包含 `<|think_start|>/<|think_end|>` 与
 `<|tool_call_start|>/<|tool_call_end|>`；保持冻结的65536词表及chat模板身份，不在运行中修改或重训。
 
 TorchTitan SFT 使用 assistant-only loss mask 与 packed block-causal attention；每个
@@ -72,3 +72,9 @@ python3 sft/backends/torchtitan/prepare_source.py \
 `tool_context.prepare_record(record, input_identity)` is the shared preprocessing step used by default `build_packs`. `metadata.source_tool_schemas` is rendered into a leading system context, then encoded by the frozen chat contract. Normalize before calculating curated token counts; a newly changed message invalidates old counts, while an already normalized or ordinary message retains its count checks. Nonempty schemas always bind the exact recipe spec. Existing unbound tool caches do not inherit this identity.
 
 At inference, call `generation_prompt(messages, tokenizer, tool_definitions=definitions)` with the same supported declarations. Definitions are escaped JSON text and system tokens remain unsupervised. The supported primitive schema subset is explicit in `tool_context.py`; unsupported nested/union/reference schemas raise `UnsupportedToolSchema` for review rather than silently losing definitions. This is not full JSON Schema support or a release of the ToolACE/xLAM candidate pools.
+
+### 显式启动配置与分域评测
+
+`train.seq_len`如有声明，必须与pack manifest一致；不支持的optim选项（包括未实现的warmup_ratio）提前拒绝。正式运行必须显式给出`checkpoint.async_mode`；模板使用已实测的`disabled`同步全状态保存。全1.52B的pinned异步保存仍需独立验收。
+
+`yuformer_sft.domain_target_view`提供仅评测用的来源target视图：保持input/segment/position及原始pack不变，只把其他来源的labels设为ignore。完整来源映射和各域target计数必须先校验；分域加权NLL需重组回总体NLL。真实子集结果与限制见[GPU报告](../report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。

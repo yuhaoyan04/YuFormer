@@ -22,6 +22,9 @@ _MISSING = object()
 def _formal_contract(tmp_path, *, model_capacity, admitted_capacity=_MISSING):
     contract = fixture_contract(tmp_path)
     contract["mode"] = "production"
+    # This fixture exercises capacity admission after the independent explicit
+    # checkpoint-mode check, using the qualified synchronous save path.
+    contract["checkpoint"] = {"async_mode": "disabled"}
     contract["source_roots"][-1] = str(Path(config_module.__file__).resolve().parents[1])
     model_path = Path(contract["model"]["configs"])
     model_yaml = yaml.safe_load(model_path.read_text())

@@ -102,7 +102,8 @@ def _issue_synthetic_release(pack_dir, registry_path, registry, release_path, *,
         artifact_bytes = ("fixture-only:" + name).encode("ascii")
         artifact.write_bytes(artifact_bytes)
         method = {
-            "kind": "full_population_deterministic",
+            "kind": ("full_population_source_verifier" if name in {
+                "label_correctness", "instruction_adherence"} else "full_population_deterministic"),
             "description": "synthetic binding fixture only; no semantic truth claim",
             "method_sha256": _sha(artifact_bytes),
         }
@@ -114,6 +115,19 @@ def _issue_synthetic_release(pack_dir, registry_path, registry, release_path, *,
             "held_out_unresolved": 0,
             "held_out_scope_sha256": "9" * 64,
         }
+        if name in {"label_correctness", "instruction_adherence"}:
+            gate_coverage["semantic_turn_coverage"] = {
+                "schema_version": "yuformer-sft-semantic-turn-coverage-v1",
+                "scope": "ALL_ASSISTANT_TURNS_INCLUDING_HISTORY",
+                "selection": "FULL_POPULATION_NO_SAMPLING",
+                "records_covered": manifest["counts"]["records"],
+                "assistant_turns_total": manifest["counts"]["assistant_turns"],
+                "assistant_turns_covered": manifest["counts"]["assistant_turns"],
+                "assistant_turns_unverified": 0,
+                "incorrect_assistant_turns": 0,
+                "constraint_violating_assistant_turns": 0,
+                "sampled_records": 0,
+            }
         source_receipt = {
             "schema_version": SOURCE_EVIDENCE_SCHEMA,
             "gate": name,
@@ -174,7 +188,7 @@ def _issue_synthetic_release(pack_dir, registry_path, registry, release_path, *,
     return packed_sha
 
 
-def _pack_one(tmp_path, sample_id="safe-id"):
+def _pack_one(tmp_path, sample_id="safe-id", record=None):
     registry_path = tmp_path / "registry.json"
     registry, registry_sha = _registry(registry_path, "blocked-id")
     tokenizer_raw = b"synthetic FixtureTokenizer identity for source-lineage fixture"
@@ -203,7 +217,8 @@ def _pack_one(tmp_path, sample_id="safe-id"):
     )
     pack_dir = tmp_path / "packs"
     manifest = build_packs(
-        [_row(sample_id)], pack_dir, tokenizer=FixtureTokenizer(), tokenizer_sha256=tokenizer_sha,
+        [record if record is not None else _row(sample_id)], pack_dir,
+        tokenizer=FixtureTokenizer(), tokenizer_sha256=tokenizer_sha,
         input_identity=identity, seq_len=64, alignment_packs=1, split="train",
         blocker_registry_path=registry_path, blocker_registry_sha256=registry_sha,
     )
@@ -235,12 +250,36 @@ def test_actual_builder_registry_pack_loader_targets_and_cursor_roundtrip(tmp_pa
     assert bool((labels != -100).any())
     assert bool((labels == 0).any())  # EOS=0 is supervised by the real packer.
     assert values["input"].shape == labels.shape
+    assert manifest["counts"]["assistant_turns"] == 1
+    roster_row = json.loads((pack_dir / "pack_records.jsonl").read_text().splitlines()[0])
+    assert roster_row["assistant_turn_counts"] == [1]
     cursor = loader.state_dict()
     assert cursor["consumed_global_packs"] == 1
     restored = _loader(pack_dir, release_path)
     restored.load_state_dict(cursor)
     with pytest.raises(StopIteration):
         next(iter(restored))
+
+
+def test_actual_builder_and_eight_gate_verifier_bind_every_assistant_history_turn(tmp_path):
+    record = _row("multi-turn-id")
+    record["messages"] = [
+        {"role": "user", "content": "q"},
+        {"role": "assistant", "content": "a"},
+        {"role": "user", "content": "r"},
+        {"role": "assistant", "content": "b"},
+    ]
+    pack_dir, registry_path, registry, manifest = _pack_one(
+        tmp_path, sample_id="multi-turn-id", record=record,
+    )
+    assert manifest["counts"]["assistant_turns"] == 2
+    roster_row = json.loads((pack_dir / "pack_records.jsonl").read_text().splitlines()[0])
+    assert roster_row["sample_ids"] == ["multi-turn-id"]
+    assert roster_row["assistant_turn_counts"] == [2]
+    release_path = tmp_path / "release.json"
+    _issue_synthetic_release(pack_dir, registry_path, registry, release_path)
+    loader = _loader(pack_dir, release_path)
+    next(iter(loader))
 
 
 def test_actual_builder_rejects_blocked_candidate_and_registry_identity_mismatch(tmp_path):

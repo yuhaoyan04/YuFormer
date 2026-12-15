@@ -12,7 +12,7 @@
 
 **2026-12-14核查：16K完成7152/7152，但阶段链因能力门禁失败停止，64K尚未启动。** RULER与长BPB改善；RepoQA零分和academic/chinese短CE小幅回退正在诊断，见[实际结果与停止原因](report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。2026-12-13T12:46半日报告是历史快照，不能当作实时健康；原剩余一天预测需重新计算。GPU与冻结训练环境保留至阶段验收与交接。
 
-后训练[V79](report/metrics/posttrain_cpu_qualification_20261215_v79.json)已完成同源完整CPU1073项/62子测试；完整1.5166B基模在八张H800上通过SFT合成更新、完整DCP保存及新进程恢复，见[实际GPU范围](report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。真实数据重编码与六类质量release、RL GPU更新和online rollout及能力改善仍需分别验收，正式SFT/RL尚未启动。已确认的失败及回退保留，不把tiny/smoke、结构通过或训练loss当作下游能力收益。
+后训练[V80](report/metrics/posttrain_cpu_qualification_20261215_v80.json)已完成同源完整CPU1105项/66子测试；完整1.5166B基模在八张H800上通过SFT合成更新、完整DCP保存及新进程恢复，见[实际GPU范围](report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。96步真实子集SFT及新进程完整恢复已通过，固定验证集PPL从3.4708降至2.7303、四域NLL均改善；八项总体质量release、正式下游准确率及online RL仍需分别验收，正式SFT/RL尚未启动。已确认的失败及回退保留，不把tiny/smoke、结构通过或训练loss当作下游能力收益。
 
 ## 入口
 

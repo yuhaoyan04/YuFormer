@@ -150,10 +150,10 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         ids.execute('CREATE TABLE ids(id TEXT PRIMARY KEY)')
         names={'tokens':'tokens.u32','targets':'targets.i32','boundaries':'boundaries.u32','offsets':'offsets.u64'}
         handles={k:resources.enter_context((out/v).open('xb')) for k,v in names.items()}
-        counts={'real_packs':0,'padding_packs':0,'records':0,'overlength_records':0,'assistant_targets':0,'real_tokens':0}
+        counts={'real_packs':0,'padding_packs':0,'records':0,'overlength_records':0,'assistant_targets':0,'assistant_turns':0,'real_tokens':0}
         maximum_token=eos
-        offset=0;handles['offsets'].write(np.asarray([0],dtype='<u8').tobytes())
-        tokens=[];targets=[];boundaries=[0];sample_ids=[]
+        offset=0;roster_assistant_turns=0;handles['offsets'].write(np.asarray([0],dtype='<u8').tobytes())
+        tokens=[];targets=[];boundaries=[0];sample_ids=[];assistant_turn_counts=[]
         mapping=resources.enter_context((out/'pack_records.jsonl').open('x'))
         overflow=resources.enter_context((out/'overlength.jsonl').open('x'))
         mixture=resources.enter_context((out/'assistant_target_mix_windows.jsonl').open('x'))
@@ -170,9 +170,14 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
             'source_targets':dict(window_sources),'partial':partial},sort_keys=True)+'\n')
         window_index+=1;window_sources=Counter();window_used=0
     def flush(dummy=False):
-        nonlocal tokens,targets,boundaries,sample_ids,offset
+        nonlocal tokens,targets,boundaries,sample_ids,assistant_turn_counts,offset,roster_assistant_turns
         if not tokens and not dummy:return
         n=len(tokens);width=seq_len+1
+        if len(sample_ids)!=len(assistant_turn_counts):raise ValueError('packed sample IDs/assistant-turn counts differ')
+        if dummy:
+            if sample_ids or assistant_turn_counts:raise ValueError('padding-only pack contains samples or assistant turns')
+        elif not sample_ids or any(type(value) is not int or value<=0 for value in assistant_turn_counts):
+            raise ValueError('real pack lacks a positive assistant-turn count for every sample')
         if n<width:
             if n and boundaries[-1]!=n:raise ValueError('invalid real pack boundaries')
             tokens.extend([eos]*(width-n));targets.extend([-100]*(width-n));boundaries.append(width)
@@ -180,11 +185,12 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         handles['targets'].write(np.asarray(targets,dtype='<i4').tobytes())
         handles['boundaries'].write(np.asarray(boundaries,dtype='<u4').tobytes())
         offset+=len(boundaries);handles['offsets'].write(np.asarray([offset],dtype='<u8').tobytes())
-        mapping.write(json.dumps({'pack':counts['real_packs']+counts['padding_packs'],'sample_ids':sample_ids,'padding_only':dummy},sort_keys=True)+'\n')
+        mapping.write(json.dumps({'pack':counts['real_packs']+counts['padding_packs'],'sample_ids':sample_ids,'assistant_turn_counts':assistant_turn_counts,'padding_only':dummy},sort_keys=True)+'\n')
+        roster_assistant_turns+=sum(assistant_turn_counts)
         counts['padding_packs' if dummy else 'real_packs']+=1
         counts['assistant_targets']+=sum(t!=-100 for t in targets[1:])
         counts['real_tokens']+=n
-        tokens=[];targets=[];boundaries=[0];sample_ids=[]
+        tokens=[];targets=[];boundaries=[0];sample_ids=[];assistant_turn_counts=[]
     try:
         for record in record_iterator:
             record,manifest_identity=prepare_record(record,manifest_identity)
@@ -217,7 +223,10 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
             while remaining:
                 take=min(remaining,window_size-window_used);window_sources[source]+=take;window_used+=take;remaining-=take
                 if window_used==window_size:finish_window()
-            tokens.extend(encoded.input_ids);targets.extend(encoded.labels);boundaries.append(len(tokens));sample_ids.append(record['sample_id']);counts['records']+=1
+            assistant_turn_count=sum(1 for message in record['messages'] if message.get('role')=='assistant')
+            if type(assistant_turn_count) is not int or assistant_turn_count<=0:
+                raise ValueError('selected SFT record lacks an assistant turn')
+            tokens.extend(encoded.input_ids);targets.extend(encoded.labels);boundaries.append(len(tokens));sample_ids.append(record['sample_id']);assistant_turn_counts.append(assistant_turn_count);counts['records']+=1;counts['assistant_turns']+=assistant_turn_count
             if counts['records']%1000==0:ids.commit()
     except BaseException as primary:
         _close_pack_resources_preserving_primary(resources,primary)
@@ -234,6 +243,7 @@ def build_packs(records, out, *, tokenizer, tokenizer_sha256, input_identity,
         while (counts['real_packs']+counts['padding_packs'])%alignment_packs:flush(dummy=True)
         for handle in [*handles.values(),mapping,overflow,mixture]:handle.flush();os.fsync(handle.fileno())
         if sum(source_targets.values())!=counts['assistant_targets']:raise ValueError('packed source target accounting differs from actual loss targets')
+        if roster_assistant_turns!=counts['assistant_turns']:raise ValueError('packed roster assistant-turn sum differs from manifest counter')
         ids.commit()
         resources.close()
         if materialize_start is not None:

@@ -21,6 +21,19 @@ LOCAL_BATCH = 2
 FIXTURE_SCHEMA = "yuformer-gpu-tiny-single-window-v1"
 
 
+def _reshard_fsdp_tree_after_diagnostic_forward(root) -> int:
+    """Restore optimizer-owned parameters after the no-grad priming forward."""
+    from torch.distributed.fsdp import FSDPModule
+
+    # reshard() is deliberately nonrecursive. The root parallelizer retains
+    # unsharded parameters after forward, so visit each wrapper while IDLE.
+    wrappers = tuple(module for module in root.modules()
+                     if isinstance(module, FSDPModule))
+    for module in wrappers:
+        module.reshard()
+    return len(wrappers)
+
+
 class SyntheticOneStepWindowDataLoader(BaseDataLoader):
     """Typed diagnostic loader with fail-closed DCP construction hooks.
 
@@ -125,6 +138,7 @@ class SyntheticOneStepWindowDataLoader(BaseDataLoader):
         inputs = shifted_actions(tokens, keep, response)
         with torch.no_grad():
             behavior = module(**inputs).detach()
+        _reshard_fsdp_tree_after_diagnostic_forward(module)
         responses = ((4, 0), (5, 0))
         reward_values = [_reward(verification=_verifier(response_ids=row)) for row in responses]
         rewards = torch.tensor(reward_values, dtype=torch.float32, device=device)

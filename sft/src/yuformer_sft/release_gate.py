@@ -33,13 +33,17 @@ SOURCEBYTE_TOP_KEYS = frozenset({
     "root_review_inventory_sha256", "records",
 })
 MAX_SOURCE_FILE_BYTES = 1 << 40
-RELEASE_SCHEMA = "yuformer-sft-data-release-v1"
+RELEASE_SCHEMA = "yuformer-sft-data-release-v2"
 GATE_EVIDENCE_SCHEMA = "yuformer-sft-release-gate-evidence-v1"
 SOURCE_EVIDENCE_SCHEMA = "yuformer-sft-gate-source-evidence-v1"
 REQUIRED_RELEASE_GATES = frozenset({
     "review", "quarantine", "teacher", "history_supervision",
-    "split_contamination", "use_rights",
+    "split_contamination", "use_rights", "label_correctness",
+    "instruction_adherence",
 })
+SEMANTIC_RELEASE_GATES = frozenset({"label_correctness", "instruction_adherence"})
+SEMANTIC_COVERAGE_SCHEMA = "yuformer-sft-semantic-turn-coverage-v1"
+SEMANTIC_COVERAGE_SCOPE = "ALL_ASSISTANT_TURNS_INCLUDING_HISTORY"
 SFT_TRAINING_USES = frozenset({"sft", "sft_math", "sft_code", "sft_bilingual"})
 REQUIRED_POLICIES = {
     "review": "no_unresolved_review_rows",
@@ -48,6 +52,8 @@ REQUIRED_POLICIES = {
     "history_supervision": "all_supervised_assistant_turns_reviewed",
     "split_contamination": "all_input_split_and_component_review_passed",
     "use_rights": "all_selected_uses_and_licenses_cleared",
+    "label_correctness": "every_selected_assistant_turn_correct_or_excluded",
+    "instruction_adherence": "every_selected_assistant_turn_adheres_to_constraints_or_excluded",
 }
 MAX_REGISTRY_BYTES = 4 << 20
 MAX_RELEASE_BYTES = 1 << 20
@@ -61,6 +67,41 @@ MAX_PACK_MANIFEST_BYTES = 1 << 20
 MAX_PACK_ROSTER_BYTES = 8 << 30
 MAX_REGISTRY_ROWS = 4_000
 MAX_LINE_BYTES = 8 << 20
+
+
+def _validate_semantic_turn_coverage(coverage, *, record_count, assistant_turn_count, gate_name):
+    """Require explicit complete all-turn evidence for semantic release gates.
+
+    This validates the receipt shape and claimed counts. It does not run or
+    certify the referenced verifier; that remains an issuer responsibility.
+    """
+    summary = coverage.get("semantic_turn_coverage") if isinstance(coverage, dict) else None
+    expected_keys = {
+        "schema_version", "scope", "selection", "records_covered",
+        "assistant_turns_total", "assistant_turns_covered",
+        "assistant_turns_unverified", "incorrect_assistant_turns",
+        "constraint_violating_assistant_turns", "sampled_records",
+    }
+    if not isinstance(summary, dict) or set(summary) != expected_keys:
+        raise ValueError("semantic gate lacks exact all-assistant-turn coverage: " + gate_name)
+    if (summary.get("schema_version") != SEMANTIC_COVERAGE_SCHEMA
+            or summary.get("scope") != SEMANTIC_COVERAGE_SCOPE
+            or summary.get("selection") != "FULL_POPULATION_NO_SAMPLING"):
+        raise ValueError("semantic gate coverage is sampled or excludes assistant history: " + gate_name)
+    records = summary.get("records_covered")
+    total = summary.get("assistant_turns_total")
+    covered = summary.get("assistant_turns_covered")
+    unverified = summary.get("assistant_turns_unverified")
+    incorrect = summary.get("incorrect_assistant_turns")
+    violations = summary.get("constraint_violating_assistant_turns")
+    sampled = summary.get("sampled_records")
+    values = (records, total, covered, unverified, incorrect, violations, sampled)
+    if any(type(value) is not int or value < 0 for value in values):
+        raise ValueError("semantic gate counts must be nonnegative exact integers: " + gate_name)
+    if (records != record_count or total != assistant_turn_count or total <= 0
+            or covered != assistant_turn_count or unverified != 0
+            or incorrect != 0 or violations != 0 or sampled != 0):
+        raise ValueError("semantic gate has incomplete, incorrect, violating, or sampled targets: " + gate_name)
 
 
 def _unique_object(pairs):
@@ -495,6 +536,10 @@ def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sh
             or not isinstance(record_entry.get("sha256"), str)
             or not HEX64.fullmatch(record_entry["sha256"])):
         raise ValueError("packed record roster/count metadata is missing")
+    assistant_turn_total = counts.get("assistant_turns")
+    if (type(assistant_turn_total) is not int or assistant_turn_total < 0
+            or (counts["records"] > 0 and assistant_turn_total <= 0)):
+        raise ValueError("packed manifest lacks an exact assistant-turn total")
     scope = {
         "input_identity_sha256": identity_sha,
         "split": manifest.get("split"),
@@ -577,6 +622,14 @@ def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sh
                 or not isinstance(gate_coverage.get("held_out_scope_sha256"), str)
                 or not HEX64.fullmatch(gate_coverage["held_out_scope_sha256"])):
             raise ValueError("gate evidence lacks complete selected-scope coverage or held-out accounting: " + name)
+        if name in SEMANTIC_RELEASE_GATES:
+            _validate_semantic_turn_coverage(
+                gate_coverage, record_count=counts["records"],
+                assistant_turn_count=assistant_turn_total, gate_name=name,
+            )
+            if method["kind"] not in {
+                    "full_population_source_verifier", "full_population_human_review"}:
+                raise ValueError("semantic gate requires a source verifier or full-population review: " + name)
         limitations = evidence.get("remaining_limitations")
         if (not isinstance(limitations, list) or not limitations
                 or any(not isinstance(value, str) or not value.strip() for value in limitations)):
@@ -669,7 +722,7 @@ def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sh
 
     record_path = packed_manifest_path.parent / record_entry.get("path", "pack_records.jsonl")
     roster_digest = hashlib.sha256()
-    roster_bytes = packed_count = 0
+    roster_bytes = packed_count = packed_assistant_turns = 0
     with _StableOpen(record_path, MAX_PACK_ROSTER_BYTES) as (stream, before):
         while True:
             raw_line = stream.readline(MAX_LINE_BYTES + 1)
@@ -683,16 +736,28 @@ def verify_sft_release(packed_manifest_path, release_path, *, expected_packed_sh
             roster_digest.update(raw_line)
             row = _loads(raw_line)
             ids = row.get("sample_ids") if isinstance(row, dict) else None
-            if not isinstance(ids, list):
+            turn_counts = row.get("assistant_turn_counts") if isinstance(row, dict) else None
+            padding_only = row.get("padding_only") if isinstance(row, dict) else None
+            if (not isinstance(ids, list) or not isinstance(turn_counts, list)
+                    or len(ids) != len(turn_counts) or type(padding_only) is not bool):
                 raise ValueError("invalid packed record roster row")
-            for sample_id in ids:
+            if padding_only and (ids or turn_counts):
+                raise ValueError("padding-only roster row carries sample targets")
+            if not padding_only and not ids:
+                raise ValueError("real packed roster row has no sample IDs")
+            for sample_id, turn_count in zip(ids, turn_counts):
+                if type(turn_count) is not int or turn_count <= 0:
+                    raise ValueError("packed roster assistant-turn count is not a positive integer")
                 registry.check_record({"sample_id": sample_id})
                 packed_count += 1
+                packed_assistant_turns += turn_count
         if (roster_bytes != before.st_size or roster_bytes != record_entry["bytes"]
                 or roster_digest.hexdigest() != record_entry["sha256"]):
             raise ValueError("packed record roster changed or has a different digest")
     if packed_count != counts["records"]:
         raise ValueError("packed roster count differs from pack manifest")
+    if packed_assistant_turns != assistant_turn_total:
+        raise ValueError("packed roster assistant-turn sum differs from pack manifest")
     return {"status": "PASS", "packed_manifest_sha256": packed_sha,
             "registry_sha256": registry.sha256, "packed_records_rechecked": packed_count,
             "release_gates": sorted(REQUIRED_RELEASE_GATES)}

@@ -1,149 +1,193 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "date": "2026-12-15",
-  "scope": "Independent synthetic hardware and derived audit aggregates; not production/model-quality qualification",
-  "sft_gpu": {
-    "devices": 8,
-    "device": "NVIDIA H800",
-    "topology": "HSDP2x4",
-    "model": "synthetic2layerYuFormer",
-    "training_packs": 16,
-    "updates": 2,
-    "native_full_dcp_restore": true,
-    "restored_step": 2,
-    "restored_scheduler": 2,
-    "restored_global_pack_cursor": 16,
-    "interrupted_continuation": {
-      "stop_after_updates": 1,
-      "resume_updates": 1,
-      "compared_ranks": 8,
-      "all_fields_bitwise_equal": true,
-      "fields": [
-        "model",
-        "optimizer",
-        "cpu_rng",
-        "cuda_rng",
-        "scheduler",
-        "cursor",
-        "step",
-        "input_positions",
-        "assistant_targets"
-      ]
+  "status": "ROOT_VALIDATED_DIAGNOSTIC_NOT_FORMAL_RELEASE",
+  "scope": "Bounded real-data SFT pilot and held-out next-token evaluation; no formal data release or downstream capability claim.",
+  "formal_pretrain": {
+    "status": "STOPPED_AT_16K_CAPABILITY_GATE",
+    "completed_step": 7152,
+    "formal_64k_started": false
+  },
+  "pilot_identity_summary": {
+    "training_records": 2042,
+    "validation_records": 507,
+    "training_assistant_target_tokens": 2090929,
+    "validation_assistant_target_tokens": 523073,
+    "frozen_sft_source_file_count": 33,
+    "current_main_semantic_gate_qualification_inherited": false,
+    "frozen_sft_files_individually_byte_identical_to_git_commit": "6b665f2039d614b511d12c6702ff331ab39c0bcb",
+    "assistant_target_tokens_by_source": {
+      "train": {
+        "infinity_core": 149662,
+        "opencoder": 197609,
+        "openr1_math": 1277867,
+        "smoltalk": 465791
+      },
+      "validation": {
+        "infinity_core": 35424,
+        "opencoder": 51206,
+        "openr1_math": 320432,
+        "smoltalk": 116011
+      }
     },
-    "peak_sampled_training_process_tree_rss_bytes": 16940908544,
-    "capability_release": false,
-    "full_model_tested": false,
-    "intended_full_model_parameters": 1516600064,
-    "second_update_local_assistant_targets": [
-      12,
-      12,
-      8,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "second_update_zero_target_ranks": 5,
-    "second_update_global_assistant_targets": 32,
-    "scope_commit": "a4bdebd3d45d422a2d6b1231a8bb41bb5751ad69",
-    "historical_sync_layout": "single_file_per_rank"
+    "mixture_scope": "Bounded diagnostic only; not final production mixture. Record balancing does not imply target-token balancing."
   },
-  "cuda_tinynet_pinned_process": {
-    "tests": 1,
-    "actual_ce_backward": true,
-    "fresh_full_restore": true,
-    "next_update_bitwise_equal": true,
-    "peak_sampled_process_tree_rss_bytes": 2159968256
-  },
-  "role_view_synthetic_tests": 7,
-  "data_crosscheck": {
-    "synthetic_tests": 5,
-    "records": 1626453,
-    "sft_records_with_positive_reported_targets_and_assistant": 1608542,
-    "rl_question_only_records": 17911,
-    "sft_records_with_empty_intermediate_assistant_turn": 15,
-    "actual_retokenization": false,
-    "data_quality_release": false
-  },
-  "semantic_review": {
-    "diagnostic_records": 24,
-    "source_strata": 8,
-    "uniform_record_sample": false,
-    "llm_not_human": true,
-    "role_selection_false_blocks_retracted": 3,
-    "population_error_rate": null,
-    "release": false
-  },
-  "cache_advice_actions_during_posttrain_diagnostics": 0,
-  "formal_pretrain_complete": false,
-  "formal_64k_started": false,
-  "formal_sft_started": false,
-  "formal_rl_started": false,
-  "remaining": [
-    "selected_real_data_encoding_masks_and_release",
-    "gpu_global_gradient_oracle",
-    "actual_rl_gpu_update_and_online_sampler_weight_install_dcp_chain",
-    "downstream_fixed_baseline_and_after_sft_evaluation"
-  ],
-  "role_view_actual_coverage": {
-    "records": 24,
-    "message_roles_and_all_fields_preserved": true,
-    "semantic_quality_release": false
-  },
-  "node_control_live_diagnostic": {
-    "actual_branch_checks": 3,
-    "registered_output_and_stale_ticket_fences": true,
-    "closed_after_cleanup": true
-  },
-  "rl_gpu": {
-    "attempted_world_size": 8,
-    "status": "FAIL_BEFORE_UPDATE_OPTIMIZER_ACTOR_PARAMETER_ID_BINDING_AFTER_BEHAVIOR_FORWARD",
-    "optimizer_updates": 0,
-    "reason": "After no_grad behavior forward, actual FSDP actor parameter identities do not match optimizer-owned parameters; explicit reshard candidate under review. Strict ownership guard preserved.",
-    "owned_processes_cleaned": true,
-    "node_reservation_closed": true,
-    "source_fix_pending": true,
-    "online_sampler_and_dcp_qualification": false,
-    "partial_dtensor_construction_passed": true,
-    "full_replica_DTENSOR_digest_CPU_test_passed": true,
-    "last_status_sha256": "bb04621ee1d8e6d8d93c91f454c983a45c8a11f829eeee7e7e0146cb1c9d16a6",
-    "sampled_tree_RSS_peak_bytes": 17634975744
-  },
-  "main_cpu_qualification": {
-    "version": "V79",
-    "tests": 1073,
-    "subtests": 62,
-    "independent_GPU_results_added_to_CPU_total": false
-  },
-  "full_model_sft_gpu": {
-    "parameters": 1516600064,
+  "training": {
+    "model_parameters": 1516600064,
     "world_size": 8,
     "device": "NVIDIA H800",
     "topology": "HSDP2x4",
-    "seq_len": 512,
-    "real_synthetic_packs": 24,
-    "padding_packs": 0,
-    "optimizer_updates": 3,
-    "global_assistant_targets": 5976,
-    "native_model_only_PT_base_load": true,
-    "sync_full_state_saves": 3,
-    "fresh_full_state_restore": true,
-    "restored_step": 3,
-    "restored_scheduler": 3,
-    "restored_pack_cursor": 24,
-    "new_labels_on_restore": 0,
-    "save_layout": "one_planned_item_per_file_durable_DCP",
-    "full_step3_checkpoint_files": 4119,
-    "full_step3_checkpoint_bytes": 18877531887,
-    "fresh_sampled_tree_RSS_peak_bytes": 19073343488,
-    "fresh_sampled_tree_PSS_peak_bytes": 15191106560,
-    "restore_sampled_tree_RSS_peak_bytes": 14621130752,
-    "restore_sampled_tree_PSS_peak_bytes": 10751682560,
-    "fresh_status_sha256": "c305b5316c8832ec9fdaae22d478a8a03aecc1e9a26b984ac0a0948829ef7a66",
-    "restore_status_sha256": "0b3b32dbbf3f971715a1343f0dd4820109e9e2ea226cf43d06b15bbb16c2fe98",
-    "original_sources_unchanged": true,
-    "capability_release": false,
-    "full_size_interrupted_next_update_bitwise": "NOT_MEASURED"
+    "sequence_length": 4096,
+    "attention_backend": "flex",
+    "updates": 96,
+    "warmup_learning_rates": [
+      2e-06,
+      4e-06,
+      6e-06,
+      8e-06,
+      1e-05
+    ],
+    "final_decay_learning_rate": 1e-06,
+    "elapsed_seconds": 63.8111,
+    "peak_training_pss_bytes": 16228827136,
+    "peak_post_restore_evaluation_pss_bytes": 13325972480,
+    "aggregate_figure": "../figures/sft_pilot_96_steps_20261215.png"
+  },
+  "checkpoints": {
+    "full_dcp_save_steps": [
+      48,
+      96
+    ],
+    "files_per_save": 4119,
+    "bytes_per_save": 18877531872,
+    "fresh_eight_rank_full_state_restore": true,
+    "restored_step": 96,
+    "restored_global_pack_cursor": 768,
+    "restored_scheduler_step": 96,
+    "post_restore_optimizer_updates": 0,
+    "evaluation_only_after_restore": true
+  },
+  "heldout_next_token": {
+    "overall": {
+      "target_tokens": 523073,
+      "before_nll": 1.244380517564216,
+      "after_nll": 1.0043942019482766,
+      "before_perplexity": 3.4707840434745343,
+      "after_perplexity": 2.7302527899144207,
+      "nll_reduction_percent": 19.285605345677954,
+      "ppl_reduction_percent": 21.33613743420297
+    },
+    "cohorts": {
+      "chinese_infinity_core": {
+        "before_nll": 1.1841944356490173,
+        "after_nll": 1.0205903741839832,
+        "before_perplexity": 3.26805313370426,
+        "after_perplexity": 2.7748324699421976
+      },
+      "english_smoltalk": {
+        "before_nll": 1.2148334366942861,
+        "after_nll": 1.1035791319936636,
+        "before_perplexity": 3.3697327437500286,
+        "after_perplexity": 3.014937595616593
+      },
+      "code_opencoder": {
+        "before_nll": 1.111997878295865,
+        "after_nll": 0.9345268129776294,
+        "before_perplexity": 3.0404267330963557,
+        "after_perplexity": 2.5460084345107585
+      },
+      "math_openr1": {
+        "before_nll": 1.2828866847474416,
+        "after_nll": 0.9778592444968579,
+        "before_perplexity": 3.6070370903442215,
+        "after_perplexity": 2.6587583935927412
+      }
+    },
+    "all_reported_cohort_nll_decreased": true,
+    "formal_benchmark_accuracy": false,
+    "agentic_capability_claim": false
+  },
+  "data_quality": {
+    "semantic_diagnostic_records": 24,
+    "biased_nonuniform_sample": true,
+    "problem_families_isolated": 11,
+    "full_pool_quality_release": false,
+    "population_error_rate_estimated": false
+  },
+  "main_qualification": {
+    "historical_version": "V79",
+    "historical_tests": 1073,
+    "historical_subtests": 62,
+    "current_eight_gate_cpu_acceptance": "PASS_COMPLETE_CURRENT_SOURCE_CPU",
+    "current_semantic_gate_pass_claim": false,
+    "formal_data_release": false,
+    "historical_git_commit": "6b665f2039d614b511d12c6702ff331ab39c0bcb",
+    "current_semantic_gate_targeted_test_passed": 29,
+    "current_config_and_multiturn_targeted_test_passed": 55,
+    "current_capacity_targeted_test_passed": 15,
+    "current_version": "V80",
+    "current_tests": 1105,
+    "current_subtests": 66,
+    "current_semantic_gate_implementation_tests_passed": true,
+    "current_actual_population_semantic_release": false,
+    "current_common_runtime_pins": 427,
+    "current_public_repository_pins": 366,
+    "current_metric": "posttrain_cpu_qualification_20261215_v80.json"
+  },
+  "remaining": [
+    "Complete full candidate-pool quality review and formal SFT data release",
+    "Run fixed-protocol downstream capability evaluation",
+    "Resume 64K pretraining only under the original capability gates"
+  ],
+  "additional_hardware_checks": {
+    "full152_flex_synthetic": {
+      "sequence_lengths": [
+        2048,
+        4096
+      ],
+      "updates_each": 3,
+      "fresh_full_state_restore_each": true,
+      "formal_release": false
+    },
+    "tiny_gpu8_gradient_oracle": {
+      "topology": "HSDP2x4",
+      "global_targets": 42,
+      "rank_targets": [
+        10,
+        14,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "relative_preclip_gradient_L2_error": 6.147261199467097e-07,
+      "relative_postclip_gradient_L2_error": 5.755939005170333e-07,
+      "max_absolute_parameter_error": 1.1920928955078125e-07,
+      "full_model_oracle": false
+    },
+    "rl_gpu8_canary": {
+      "parameters": 10750208,
+      "real_constructor_and_train_step": true,
+      "optimizer_updates": 1,
+      "global_action_tokens": 32,
+      "all_rank_weights_changed_and_consistent": true,
+      "full_Trainer_train_loop": false,
+      "online_rollout_install_ACK_chain": false,
+      "full152_online_scaling": false
+    }
+  },
+  "independent_isolated_diagnostics": {
+    "executable_verifier_adapter": {
+      "synthetic_tests": 12,
+      "actual_sandbox_positive_and_wrong_program": true,
+      "full_trace_verified": false,
+      "production_integration": false
+    },
+    "synthetic_generation_plan_contract": {
+      "stdlib_tests": 5,
+      "actual_model_generation_executed": false
+    }
   }
 }

@@ -60,6 +60,17 @@ def build_config(contract):
     data=c['data'];train=c['train'];parallel=c['parallel'];optim=c['optim']
     manifest=json.loads(Path(data['train_manifest']).read_text())
     if manifest['split']!='train':raise ValueError('SFT train manifest is not a train split')
+    if 'seq_len' in train and (type(train['seq_len']) is not int or train['seq_len']!=manifest['seq_len']):
+        raise ValueError('declared SFT sequence length differs from the packed manifest')
+    allowed_optim={'schedule','lr','warmup_steps','min_lr_ratio','weight_decay','clip_grad','adam_betas','adam_eps'}
+    if set(optim)-allowed_optim:
+        raise ValueError('unsupported SFT optimizer fields: '+','.join(sorted(set(optim)-allowed_optim)))
+    checkpoint=c.get('checkpoint')
+    if checkpoint is not None and (not isinstance(checkpoint,dict) or set(checkpoint)!={'async_mode'}):
+        raise ValueError('SFT checkpoint config requires only an explicit async_mode')
+    checkpoint_mode='async_with_pinned_mem' if checkpoint is None else checkpoint['async_mode']
+    if checkpoint_mode not in ('disabled','async','async_with_pinned_mem'):
+        raise ValueError('unsupported SFT checkpoint async_mode')
     world=parallel['world_size'];micro=train['micro_batch_size'];accum=train['grad_accum']
     if any(type(v) is not int or v<1 for v in (world,micro,accum)):
         raise ValueError('SFT DP/microbatch/accumulation geometry requires positive integers')
@@ -109,6 +120,7 @@ def build_config(contract):
     identity=runtime_identity(c)
     if c['mode']=='production':
         if not c['model'].get('base_checkpoint'):raise ValueError('formal SFT requires an admitted base checkpoint')
+        if checkpoint is None:raise ValueError('formal SFT requires an explicit checkpoint async_mode')
         gate=json.loads(Path(c['production_gate']).read_text())
         required={'gpu_forward_backward_parity','eight_gpu_throughput','native_sigkill_resume',
             'base_checkpoint_admission','data_quality_release','downstream_baseline_protocol'}
@@ -151,7 +163,7 @@ def build_config(contract):
         activation_checkpoint=FullAC.Config() if train['activation_checkpointing'] else None,
         checkpoint=SFTCheckpointManager.Config(enable=True,interval=train['save_every'],last_save_model_only=False,
             initial_load_path=c['model'].get('base_checkpoint'),initial_load_model_only=True,
-            async_mode='async_with_pinned_mem',keep_latest_k=2,keep_every=train['keep_every']),
+            async_mode=checkpoint_mode,keep_latest_k=2,keep_every=train['keep_every']),
         metrics=YuFormerMetricsProcessor.Config(log_freq=train['log_every'],enable_tensorboard=True,
             bf16_peak_flops=c['hardware']['bf16_dense_peak_flops_per_device'],expected_gpu_name=c['hardware']['gpu_name']),
         debug=DebugConfig(seed=c['seed'],deterministic=False),

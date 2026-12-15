@@ -1,6 +1,6 @@
 # YuFormer RLVR
 
-> 当前 Main V79 完整 CPU 1073项/62子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v79.json)。完整1.5166B八卡SFT合成更新/保存/恢复已通过；真实数据、在线RL与能力release仍开放，见[当前就绪状态](../docs/POSTTRAIN_READINESS.md)。
+> 当前 Main V80 完整 CPU 1105项/66子测试通过；[同源资格](../report/metrics/posttrain_cpu_qualification_20261215_v80.json)。完整1.5166B八卡SFT真实子集96更新/保存/恢复及四域heldout NLL改善已实测；10.75M tiny RL八卡一次train_step通过，在线RL与总体质量/能力release仍开放，见[当前就绪状态](../docs/POSTTRAIN_READINESS.md)。
 
 历史 V46.1（2026-12-09 18:21 UTC）完整CPU套件489项/14subtests通过（214 source pins）；fresh native与research durable各8updates/4SIGKILL，zero/infra另2SIGKILL、driver21控制及prefill5case测量均已完成。严格lag0/权重ACK为CPU参考路径；**正式1.52B GPU RL、长期负载/RPC、高效GPU backend及真实STEM-agentic能力仍待资格。** 新数据保持隔离review，工业异步对照与C0/C1/C2协议仍是计划。
 
@@ -34,4 +34,4 @@ PYTHONPATH=rl/src python rl/scripts/audit_rollouts.py \
 
 原生模型含QK norm、部分RoPE、门控SWA和稀疏全局层，高效推理adapter必须逐token logits/logprob对拍。paged KV、continuous batching、跨GPU权重传输/FSDP-DCP恢复、非零lag校正、长期journaled online服务与GPU负载故障均待实测。训练reward、heldout pass@1/pass@k、长度、KL/ratio/clip、熵、零方差及base/SFT回归需分别报告。
 
-所有GPU后训练必须等待真实4K WSD→16K→64K完整训练和能力链通过并完成资源交接。当前八卡仍服务pretrain；数据与CPU准备保持nice15/CUDA隐藏和原内存守卫。
+正式GPU后训练须等待真实4K WSD→16K→64K完整训练与能力链、数据质量release及资源交接通过。当前PT链在16K能力门禁停止，用户已授权空闲八卡进行独立qualification诊断；须使用Root节点reservation、独占GPU及逐次资源/资产scope，不能伪造正式准入。CPU准备保持nice15/CUDA隐藏和原内存守卫。

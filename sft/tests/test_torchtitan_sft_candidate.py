@@ -55,6 +55,50 @@ def test_typed_config_and_loader_build_with_owner_and_exact_identity(tmp_path):
     with pytest.raises(ValueError,match='admitted base'):build_config(c)
 
 
+@pytest.mark.parametrize('declared',[16,64,True,32.0])
+def test_declared_sequence_length_cannot_silently_override_packed_geometry(tmp_path,declared):
+    c=fixture_contract(tmp_path);c['train']['seq_len']=declared
+    with pytest.raises(ValueError,match='sequence length differs'):
+        build_config(c)
+
+
+def test_explicit_matching_sequence_length_uses_exact_packed_budget(tmp_path):
+    c=fixture_contract(tmp_path);c['train']['seq_len']=32
+    cfg=build_config(c)
+    assert cfg.training.seq_len==32
+
+
+def test_unknown_optimizer_option_cannot_silently_change_warmup_intent(tmp_path):
+    c=fixture_contract(tmp_path);c['optim']['warmup_ratio']=.05
+    with pytest.raises(ValueError,match='unsupported SFT optimizer fields: warmup_ratio'):
+        build_config(c)
+
+
+@pytest.mark.parametrize('mode',['disabled','async','async_with_pinned_mem'])
+def test_checkpoint_mode_is_explicit_typed_and_part_of_runtime_identity(tmp_path,mode):
+    c=fixture_contract(tmp_path);c['checkpoint']={'async_mode':mode}
+    cfg=build_config(c)
+    assert cfg.checkpoint.async_mode==mode
+    first=cfg.sft_identity
+    c['checkpoint']['async_mode']='async' if mode=='disabled' else 'disabled'
+    assert build_config(c).sft_identity!=first
+
+
+@pytest.mark.parametrize('checkpoint',[{'async_mode':'typo'},{'async_mode':'disabled','unused':True},False])
+def test_invalid_checkpoint_settings_fail_before_trainer_construction(tmp_path,checkpoint):
+    c=fixture_contract(tmp_path);c['checkpoint']=checkpoint
+    with pytest.raises(ValueError,match='checkpoint'):
+        build_config(c)
+
+
+def test_production_cannot_inherit_a_hidden_checkpoint_mode(tmp_path):
+    c=fixture_contract(tmp_path);c['mode']='production'
+    path=tmp_path/'negative-only-base';path.mkdir();(path/'.metadata').write_bytes(b'NEGATIVE_FIXTURE_NO_DCP')
+    c['model']['base_checkpoint']=str(path)
+    with pytest.raises(ValueError,match='explicit checkpoint async_mode'):
+        build_config(c)
+
+
 def test_actual_titan_sft_model_chunked_loss_and_gradients_match_full_logits(tmp_path):
     c=fixture_contract(tmp_path);cfg=build_config(c);torch.manual_seed(23)
     model=cfg.model_spec.model.build();reference=copy.deepcopy(model)
@@ -113,7 +157,7 @@ def test_two_real_cpu_ranks_native_dcp_optimizer_rng_and_pack_cursor_resume(tmp_
 
 def test_formal_base_handoff_rejects_same_weight_shapes_with_wrong_rope(tmp_path):
     from yuformer_model.config import ModelConfig
-    c=fixture_contract(tmp_path);c['mode']='production';checkpoint=tmp_path/'fake-base-negative-fixture';checkpoint.mkdir()
+    c=fixture_contract(tmp_path);c['mode']='production';c['checkpoint']={'async_mode':'disabled'};checkpoint=tmp_path/'fake-base-negative-fixture';checkpoint.mkdir()
     (checkpoint/'.metadata').write_bytes(b'NEGATIVE_TEST_ONLY_NEVER_LOAD')
     c['model']['base_checkpoint']=str(checkpoint);c['production_gate']=str(tmp_path/'fake-gate-negative-fixture.json')
     c['resource_release_receipt']=str(tmp_path/'fake-chain-negative-fixture.json')

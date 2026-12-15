@@ -348,3 +348,15 @@ Main1002/56与独立桥接10、纯解析22+4分别保留范围，不加总；fak
 分布式新session/rank必须独立验节点身份；打开FD后先登记清理责任，再做fstat等可失败检查。执行已核验源码字节，覆盖pyc/preload及同inode变化。step后fence只能阻止后续使用，不能回滚已完成更新。
 
 路径注册不是held-FD I/O证明；producer/sealer小链路不等于生产issuer或完整DAG。依赖缺失/候选草案必须保持未运行，完整数据和GPU资格单独取得。准备拒绝、fixture故障与产品bug分别记录，修复后用相同源码身份重跑完整回归。见[V77](../../report/POSTTRAIN_CANCELLATION_AND_NODE_GATES_20261213_v77.md)及[P255–P261](INCIDENTS.md)。
+
+## 全尺寸后训练与语义门禁：2026-12-15实测
+
+- **文件缓存与真正驻留分开测量。** 1.95TB cgroup中raw余量把clean file cache全部扣除；DCP完成后文件仍在缓存可使下次准入排队。只针对已完成自有输出做有界、只读的cache advice，前置节点closed、八卡idle、无FD使用及文件身份复验。不要循环清全局缓存或把checkpoint删掉；保留`oom_kill=0`等原始证据，释放量只作观测。
+- **保存实现要实际测全尺寸。** 同步单rank文件writer可在close前保留全部CPU items；完整1.52B试验曾达26.69GB PSS并被24GiB门槛停止。SFT同步路径逐item持久文件后，96真实更新含保存PSS峰值16.23GB，新进程恢复评测13.33GB。pinned异步不能继承同步结论，正式recipe必须显式选择checkpoint mode。
+- **格式正确不代表监督正确。** 最终tokenizer重编码、revision/license、mask和split检查均通过的候选，仍发现算术、代码shape、题答矛盾和明确系统约束违背。偏置24条审查不能估计总体错误率；按sample ID与规范问题family同时隔离已知BLOCK/REVIEW，保留旧包，成功重包后原子发布新身份。
+- **审核所有被监督的assistant轮次。** 多轮最后一轮正确不能修复此前被监督的错误。packer把每条对话的assistant轮数写入hash绑定的pack roster；语义release用既有一次roster流校验实际总轮数。新增答案正确性与指令遵循门禁拒绝只末轮、抽样、unknown或语法检查冒充全量语义证据；上游correct标记/最终整数匹配也不能自动证明整段推理。
+- **数值对拍必须覆盖不等长和空rank。** 真实HSDP2×4以3个不同target数rank加5个padding rank，与原模型逐segment SDPA核对更新前梯度、主动clipping及AdamW结果；零梯度不能用过宽atol蒙混。tiny对拍、完整模型运行、真实数据拟合和正式能力分别报告。
+- **no-grad仍会改变FSDP参数视图。** behavior forward后root wrapper可能保持unsharded参数，optimizer仍持原DTensor对象。通过public `FSDPModule.reshard()`恢复正确绑定，保持native ownership检查。DTensor摘要只能对完整本地replica使用`to_local()`，分片不能冒充全模型摘要。
+- **把配置意图绑定到执行。** 声明seq_len必须等于pack geometry，未支持的warmup选项应提前拒绝；checkpoint保存模式是显式运行身份的一部分。新控制文件用固定run ID连结，并由外层分别hash scope/contract，避免二者互相包含对方digest而形成无法构造的哈希环。
+
+完整1.52B试训96步耗时约64秒，固定507条验证集PPL3.4708→2.7303且四域NLL下降。这是教师分布拟合结果，不能替代下游正确率、agentic能力、正式数据release或未完成的64K预训练验收。见[实测报告](../../report/POSTTRAIN_GPU_QUALIFICATION_20261215.md)。
