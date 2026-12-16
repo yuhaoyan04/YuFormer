@@ -14,6 +14,8 @@
 
 2026-12-16 合并候选通过同一份 504 项绑定源码快照下的完整 CPU **1517 项／74 子测试**：数据/SFT/tools 861／50、RL 656／24。完整 **1.5166B 八卡原生 RL** 已实测“更新1→新进程恢复并更新2→第三组进程零更新/零采样恢复”，状态、ACK和版本时钟通过；使用合成任务、KL=0，仍需真实奖励与高效GPU rollout验收。见[最新诊断与边界](report/PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)及[轻量结果](report/metrics/pretrain_posttrain_diagnostics.json)。
 
+独立 **4K 注意力诊断臂已完成 256 步**，消费 1,073,741,824 labels；最后 240→256 的八卡原生保存、全 rank 取样前状态及原始 accounting 已独立核验。完整事件结果汇总与 legacy 对照仍未完成，原 short_core／RepoQA FAIL 保留，正式 64K 尚未开始。OpenCoder 四片已完成结构合并与独立输出对账，但固定 24 条诊断已落地私有题族 hold：9 BLOCK／2 REVIEW，另 13 条 UNKNOWN；这不能估计全库错误率或放行。数学十片已完成源侧处理及元数据复核；过滤沿用源布尔标记，未在本地重跑 MathVerify，详见[最新诊断](report/PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)。
+
 合并候选改变了原生SFT身份源码中的三份，旧版完整SFT99步GPU证据不自动转移；新身份资格仍待完成。当前2037 train／507 validation retained流尚待当前源码重建、重打包和质量release。正式后训练继续等待64K基模及数据放行，CPU/合成RL诊断不代表正式能力增益。旧[V85资格](report/metrics/posttrain_cpu_qualification_20261215_v85.json)、[SFT父模型冷校验](report/metrics/native_sft_parent_integrity_20261215.json)保留历史源码范围。
 
 ## 入口

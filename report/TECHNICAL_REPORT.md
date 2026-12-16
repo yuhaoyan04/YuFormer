@@ -4,6 +4,10 @@
 
 2026-12-16 合并候选完整CPU回归为 **1517项／74子测试**，A861／50、B656／24，同504项源码绑定。完整1.5166B八卡原生RL更新1、新进程更新2及第三组进程零更新/零采样恢复全部通过。它使用合成奖励、KL=0，不代表高效rollout或正式能力release。三份SFT身份源码变化需独立原生资格；实际数据DAG与64K仍未放行。详见[当前诊断](PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)和[轻量结果](metrics/pretrain_posttrain_diagnostics.json)。以下V85结果保留历史版本范围。
 
+最新独立 4K 注意力诊断已完成 256 步、1,073,741,824 labels；最后 240→256 八 H800／完整 1.5166B 原生保存、八 rank 取样前全态与原始七字段 accounting 均独立复核通过。完整事件结果汇总仍 OPEN，legacy 对照零步未启动，原 short_core／RepoQA FAIL 不变，正式 64K 尚未开始；正式 PT 累计仍为 946,255,953,920 labels。最终 reviewer 源闭包接线修复的 64 项独立 owned CPU 资格、V1／V2 accounting 边界修复的 71 项组件资格均不与公开 1517／74 累加。V1 无 accounting 键、V2 必须有，未知协议不得以默认值兼容。最终帧 RSS 21,254,017,024 字节、PSS 16,405,021,696 字节；19 段实际 JSON 全态链 0→256 初核一致，完整事件 producer 仍 OPEN，不能写成完整结果链或能力放行。
+
+OpenCoder 四片 400,404 raw→398,874 global 的六 JSONL 全哈希／行数和新恢复副本计数已对账。原 2 GiB 主库与 822,080,112 字节 WAL 均保留，新副本 TRUNCATE／quick_check／封存后 2,347,085,824 字节、无 sidecar；原文件前后不变。这是结构完整性，不是语义通过：私有固定24现已落地局部 hold：9 BLOCK／2 REVIEW／13 UNKNOWN，16 个旧 manual pairs 保留，partial canonical pairs27、global pairs11；完整继承原203,262个 benchmark／component held families 的门槛仍在，不外推总体错误率或放行。数学十片源侧完成并独立复核元数据：93,733 raw、64,913 candidate、28,619 drop、201条 adapter 异常未入候选，DB总1,406,398,464字节。过滤依据源携带的 correctness_math_verify／reasoning_complete 布尔，未本地重跑 MathVerify；global／benchmark／本地独立解题／pack／quality仍未放行。详细边界与复用经验统一维护在[诊断报告](PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)与[工程手册](../docs/engineering/PLAYBOOK.md)，不另增运行报告。
+
 历史：2026-12-15 Main V85通过完整CPU **1221项／74子测试**：SFT/tools686／50、RL535／24；459计划源码、396公开源码映射与三轮当前Main八卡续训逐项一致。新增原生SFT父模型reader实测完整1.52B逐参数冷校验，保留4119原文件，核对FP32主权重、identity、step99、scheduler99、cursor792及60843累计targets；CPU峰值约1.67GiB，没有完整CPU模型。见[CPU资格](metrics/posttrain_cpu_qualification_20261215_v85.json)、[parent完整性](metrics/native_sft_parent_integrity_20261215.json)及[已有完整SFT恢复](metrics/sft_required_resume_gpu_20261215.json)。
 
 原生SFT parent verifier现已按精确源码与八个依赖selector注册；[完整性资格](metrics/native_sft_parent_verifier_qualification_20261215.json)只证明原生checkpoint读取与权重身份。新增四项真实tiny接力测试覆盖正向来源、未知receipt、依赖/descriptor/proof篡改及删除旧parent后续跑的来源元信息校验，不签发模型、数据或完整RL训练release。

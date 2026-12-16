@@ -116,14 +116,48 @@
       "benchmark_acquisitions": [],
       "benchmark_or_semantic_release": false,
       "closed_parent_and_input_connections": true,
+      "fixed24_private_QA": {
+        "Root_confirmed_BLOCK": 9,
+        "Root_confirmed_REVIEW": 2,
+        "UNKNOWN": 13,
+        "actual_partial_hold_applied_and_independently_verified": true,
+        "complete_family_ledger": false,
+        "complete_inherited_benchmark_component_held_families_still_required": 203262,
+        "old_manual_canonical_pairs_retained": 16,
+        "original_samples_unchanged": true,
+        "original_source_global_status_bytes_restamped": false,
+        "partial_canonical_hold_pairs": 27,
+        "partial_global_hold_pairs": 11,
+        "population_error_rate_inference": false,
+        "quality_release": false,
+        "samples": 24,
+        "seed": 20261216,
+        "true_marker_parent_child_passed": true,
+        "unreviewed_complement_released": false,
+        "whole_asset_terminal_component_tests_passed": 27
+      },
       "global_index_bytes": 2147483648,
-      "global_index_readonly_integrity_check": "PENDING",
+      "global_index_readonly_integrity_check": "PASS_ON_SEPARATE_RECOVERED_COPY_NOT_ORIGINAL_MAIN_ALONE",
+      "independent_audit_jsonl_files": 6,
       "merged_records": 398874,
       "original_input_database_shared_two_hash_application_bytes": 4033069056,
+      "original_main_alone_immutable_complete": false,
+      "original_three_files_retained_unchanged": true,
+      "original_wal_bytes": 822080112,
       "output_jsonl_bytes": 1679044111,
-      "output_payload_hash_independent": "PENDING",
+      "output_payload_hash_independent": "PASS_ALL_SIX_JSONL_FULL_SHA_LINECOUNTS_AND_RECOVERED_DATABASE_COUNTS",
       "packed_training_release": false,
       "peak_tree_rss_bytes": 751751168,
+      "recovered_copy": {
+        "bytes": 2347085824,
+        "checkpoint": "TRUNCATE_VERIFIED",
+        "closed_sealed": true,
+        "native_SQL_bytes": null,
+        "original_three_files_pre_post_hashes_equal": true,
+        "quick_check": "ok",
+        "records": 398874,
+        "sidecars_present": false
+      },
       "sft_test_candidates": 2043,
       "sft_test_review": 6,
       "sft_train_candidates": 392993,
@@ -132,6 +166,42 @@
       "sft_validation_review": 6,
       "source_rows": 400404,
       "sqlite_native_read_bytes": null
+    },
+    "openr1_math_all_ten_aggregate": {
+      "adapter_exceptions_in_candidates": false,
+      "adapter_exceptions_pending": 201,
+      "candidates": 64913,
+      "database_total_bytes": 1406398464,
+      "drops": 28619,
+      "filter_source": "SOURCE_SUPPLIED_SELECTED_METADATA_BOOLEANS",
+      "full_benchmark_review_complete": false,
+      "global_merged": false,
+      "independent_metadata_reviewed": true,
+      "local_MathVerify_rerun": false,
+      "local_independent_problem_solving_verified": false,
+      "packed_release": false,
+      "parts_completed": 10,
+      "quality_release": false,
+      "source_boolean_fields": [
+        "correctness_math_verify",
+        "reasoning_complete"
+      ],
+      "source_processing_complete": true,
+      "source_rows": 93733
+    },
+    "openr1_math_first_part": {
+      "adapter_review": 22,
+      "all_ten_parts_complete": false,
+      "candidates": 6513,
+      "historical_snapshot_superseded_by_all_ten_aggregate": true,
+      "local_MathVerify_rerun": false,
+      "local_independent_problem_solving_verified": false,
+      "quality_release": false,
+      "remaining_parts": 9,
+      "remaining_parts_status": "HISTORICAL_FIRST_PART_SNAPSHOT_NOT_CURRENT_ALL_TEN_STATUS",
+      "selected_MathVerify_rejected": 2839,
+      "source_filter_scope": "SOURCE_SUPPLIED_SELECTED_CORRECTNESS_AND_REASONING_BOOLEANS_NOT_LOCAL_MATHVERIFY",
+      "source_rows": 9374
     },
     "portable_source_preparation_io": {
       "actual_current_source_dag_rebuilt": false,
@@ -267,11 +337,22 @@
     },
     "explicitly_not_run_native_cuda": 6,
     "final_native_completion_chain": {
+      "accounting_protocol_boundary": {
+        "additive_to_64_or_public1517": false,
+        "complete_event_producer": "OPEN",
+        "component_tests_passed": 71,
+        "unknown_protocol_default_allowed": false,
+        "v1_accounting_key": "ABSENT_BY_PROTOCOL",
+        "v2_accounting_key": "REQUIRED"
+      },
       "actual_event_Node_writer_and_span_provenance": "OPEN",
+      "complete_event_result_summary": "OPEN",
+      "final_v1_v2_protocol_fix": "PASS_71_OWNED_COMPONENTS_NOT_COMPLETE_EVENT_OR_COMPLETION_CHAIN",
       "finite_event_reader": "PASS_9_GENUINE_SYNTHETIC_RECORD_PROTOBUF_AND_ORIGINAL_PRODUCER_TESTS_NOT_ACTUAL_EVENT_PROVENANCE_RELEASE",
       "handwritten_pass_marker_allowed": false,
       "original_cli_completion_and_full_audit": "OPEN",
-      "original_result_collector_located": true
+      "original_result_collector_located": true,
+      "original_seven_field_accounting_independently_verified": true
     },
     "first_real_eight_rank_native_prefix": {
       "PSS_limit_bytes": 25769803776,
@@ -331,7 +412,7 @@
       "status": "PASS_BOUNDED_NATIVE_SAVE_RESTORE_NOT_RELEASE",
       "world_size": 8
     },
-    "native_io": "Actual full 1.52B/8GPU same-five-source repair chain restored and saved through112; paired256, final result origin, capability and64K remain open.",
+    "native_io": "Independent 4K-attention diagnostic arm completed256 native updates, 1073741824 labels, with final240to256 all8 prefetch/fullsave and original7field accounting independently verified. Full event summary, zero-step legacy comparison, original capability gates and64K remain OPEN; formal PT labels unchanged.",
     "native_precision_probe": "Precision change alone did not remove academic/Chinese regressions; bounded diagnostic, not full admission.",
     "official_repoqa_scoring": "Static review found existing formal scorer aligned with locked official algorithm; original zero scores remain failures.",
     "output_metadata_counter_stdlib_contracts": {
@@ -353,9 +434,26 @@
       "streaming_single_rank_file_candidate": "PASS_REAL_NATIVE_SYNC_SAVE_AND_NEW_PROCESS_RESUME_BOUNDED_SCOPE"
     },
     "v2_native_frames": {
+      "actual_JSON_fullstate_chain_initial_review": {
+        "complete_event_producer": "OPEN",
+        "full_completion_chain_pass": false,
+        "initial_review_consistent": true,
+        "segments": 19,
+        "start_step": 0,
+        "stop_step": 256
+      },
       "actual_five_source_dynamic_guard_entry_clone_AS128_passed": 1,
       "bounded_repair_frame_profile_stdlib_passed": 5,
       "cpu_five_source_closure_passed": 110,
+      "final_reviewer_source_closure_qualification": {
+        "actual_materialize_seam_verified": true,
+        "owned_CPU_passed": 64,
+        "separate_private_scope_not_additive_to_public1517": true,
+        "source_capacity_boundaries": [
+          498,
+          499
+        ]
+      },
       "finite_executor_contracts": {
         "actual_current_tests": 42,
         "durable_cursor_commit_fix": true,
@@ -378,7 +476,23 @@
         "stop_step": 32,
         "training_RSS_or_PSS_limit_exceeded": false
       },
+      "independent_arm_updates_completed": 256,
       "independent_uninterrupted_step3_reference": "NOT_RUN",
+      "latest_actual_frame": {
+        "all8_before_fetch_state_verified": true,
+        "final_frame_PSS_bytes": 16405021696,
+        "final_frame_RSS_bytes": 21254017024,
+        "gpu": "H800",
+        "independent_arm_total_labels": 1073741824,
+        "original_accounting_field_count": 7,
+        "original_accounting_independently_verified": true,
+        "parameters": 1516600064,
+        "start_step": 240,
+        "status": "INDEPENDENT_4K_ATTENTION_DIAGNOSTIC256_COMPLETE_NOT_CAPABILITY_RELEASE",
+        "stop_step": 256,
+        "synchronous_native_full_state_save_verified": true,
+        "world_size": 8
+      },
       "latest_completed_frame": {
         "actual_updates": [
           113,
@@ -400,6 +514,7 @@
         ],
         "all8_prefetch_fullstate_equals_saved112": true,
         "heldout_scope_budget_unchanged": true,
+        "historical_projection_not_latest_actual": true,
         "node_closed_no_descendants_eight_gpu_idle_at_completion": true,
         "peak_tree_PSS_bytes": 16146685952,
         "real_domain_windows_per_rank": [
@@ -421,9 +536,11 @@
         "stop_step": 128,
         "synchronous_full_state_save_passed": true
       },
+      "legacy_comparison_started": false,
+      "legacy_comparison_updates_completed": 0,
       "next_frame": {
         "start_step": 128,
-        "status": "PENDING_NEXT_BOUNDED_CONTINUATION_QUALIFICATION_NOT_RELEASE",
+        "status": "HISTORICAL_128_TO144_PLAN_SUPERSEDED_INDEPENDENT_ARM256_DONE_NOT_LEGACY_OR64K_AUTHORIZATION",
         "stop_step": 144
       },
       "old_80_included_not_additive": true,
@@ -462,7 +579,7 @@
     "validation_domains": 9
   },
   "remaining_release_blockers": [
-    "frame_v2_native_full256_final_original_accounting_cli_and_audit",
+    "independent256_complete_event_summary_final_protocol_cli_and_audit",
     "paired_256_update_short_repair_and_full_frozen_capability_gates",
     "64k_microbatch_attention_recompute_resume_throughput_canary",
     "complete_64k_stage",
