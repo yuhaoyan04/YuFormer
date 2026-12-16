@@ -17,6 +17,8 @@ HEX = frozenset("0123456789abcdef")
 STAGE_FILES = {
     "source_prepare": (
         "sft/scripts/prepare_posttrain_corpus.py",
+        "sft/src/yuformer_sft/asset_shards.py",
+        "sft/src/yuformer_sft/global_corpus.py",
         "sft/src/yuformer_sft/__init__.py",
         "sft/src/yuformer_sft/governance.py",
         "sft/src/yuformer_sft/missing_context.py",
@@ -25,6 +27,7 @@ STAGE_FILES = {
     ),
     "rl_source_prepare": (
         "rl/scripts/prepare_code_rewards.py",
+        "sft/src/yuformer_sft/global_corpus.py",
         "rl/src/yuformer_rl/__init__.py",
         "rl/src/yuformer_rl/diagnostics.py",
         "rl/src/yuformer_rl/objectives.py",

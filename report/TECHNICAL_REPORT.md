@@ -2,7 +2,7 @@
 
 # YuFormer 阶段性技术报告
 
-2026-12-16 合并候选完整CPU回归为 **1494项／74子测试**，A838／50、B656／24，同499项源码绑定。完整1.5166B八卡原生RL更新1、新进程更新2及第三组进程零更新/零采样恢复全部通过。它使用合成奖励、KL=0，不代表高效rollout或正式能力release。三份SFT身份源码变化需独立原生资格；实际数据DAG与64K仍未放行。详见[当前诊断](PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)和[轻量结果](metrics/pretrain_posttrain_diagnostics.json)。以下V85结果保留历史版本范围。
+2026-12-16 合并候选完整CPU回归为 **1509项／74子测试**，A853／50、B656／24，同503项源码绑定。完整1.5166B八卡原生RL更新1、新进程更新2及第三组进程零更新/零采样恢复全部通过。它使用合成奖励、KL=0，不代表高效rollout或正式能力release。三份SFT身份源码变化需独立原生资格；实际数据DAG与64K仍未放行。详见[当前诊断](PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)和[轻量结果](metrics/pretrain_posttrain_diagnostics.json)。以下V85结果保留历史版本范围。
 
 历史：2026-12-15 Main V85通过完整CPU **1221项／74子测试**：SFT/tools686／50、RL535／24；459计划源码、396公开源码映射与三轮当前Main八卡续训逐项一致。新增原生SFT父模型reader实测完整1.52B逐参数冷校验，保留4119原文件，核对FP32主权重、identity、step99、scheduler99、cursor792及60843累计targets；CPU峰值约1.67GiB，没有完整CPU模型。见[CPU资格](metrics/posttrain_cpu_qualification_20261215_v85.json)、[parent完整性](metrics/native_sft_parent_integrity_20261215.json)及[已有完整SFT恢复](metrics/sft_required_resume_gpu_20261215.json)。
 

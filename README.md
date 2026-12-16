@@ -12,7 +12,7 @@
 
 **2026-12-14核查：16K完成7152/7152，但阶段链因能力门禁失败停止，64K尚未启动。** RULER与长BPB改善；RepoQA零分和academic/chinese短CE小幅回退正在诊断，见[实际结果与停止原因](report/PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。2026-12-13T12:46半日报告是历史快照，不能当作实时健康；原剩余一天预测需重新计算。GPU与冻结训练环境保留至阶段验收与交接。
 
-2026-12-16 合并候选通过同一份 499 项绑定源码快照下的完整 CPU **1494 项／74 子测试**：数据/SFT/tools 838／50、RL 656／24。完整 **1.5166B 八卡原生 RL** 已实测“更新1→新进程恢复并更新2→第三组进程零更新/零采样恢复”，状态、ACK和版本时钟通过；使用合成任务、KL=0，仍需真实奖励与高效GPU rollout验收。见[最新诊断与边界](report/PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)及[轻量结果](report/metrics/pretrain_posttrain_diagnostics.json)。
+2026-12-16 合并候选通过同一份 503 项绑定源码快照下的完整 CPU **1509 项／74 子测试**：数据/SFT/tools 853／50、RL 656／24。完整 **1.5166B 八卡原生 RL** 已实测“更新1→新进程恢复并更新2→第三组进程零更新/零采样恢复”，状态、ACK和版本时钟通过；使用合成任务、KL=0，仍需真实奖励与高效GPU rollout验收。见[最新诊断与边界](report/PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)及[轻量结果](report/metrics/pretrain_posttrain_diagnostics.json)。
 
 合并候选改变了原生SFT身份源码中的三份，旧版完整SFT99步GPU证据不自动转移；新身份资格仍待完成。当前2037 train／507 validation retained流尚待当前源码重建、重打包和质量release。正式后训练继续等待64K基模及数据放行，CPU/合成RL诊断不代表正式能力增益。旧[V85资格](report/metrics/posttrain_cpu_qualification_20261215_v85.json)、[SFT父模型冷校验](report/metrics/native_sft_parent_integrity_20261215.json)保留历史源码范围。
 

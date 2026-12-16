@@ -8,7 +8,7 @@
 
 这条链使用合成任务与奖励，KL 系数为零。它证明完整尺寸的真实更新、保存与恢复接缝，不证明正式能力增益、奖励可靠性或高效 GPU rollout。此前失败记录与相应源码范围继续保留。
 
-当前合并候选在同一份 499 项计划源码快照下通过数据/SFT/tools 838/50 与 RL 656/24，合计 **1494 项测试、74 项子测试**。包含真实 SFT 恢复计数、缓存采样器失效检查和 shutdown 夹具清理修复；437 份公开源码映射见[当前 CPU 资格](metrics/posttrain_cpu_qualification_current.json)。独立候选及旧 Main 的资格保留原范围，不能转移为新路径的原生 GPU 或正式训练资格。此前 1490/74 版本见[历史提交](https://github.com/yuhaoyan04/YuFormer/blob/fd053c824d063b4bca21372b03cfb889f66f180f/report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md)。
+当前合并候选在同一份 503 项计划源码快照下通过数据/SFT/tools 853/50 与 RL 656/24，合计 **1509 项测试、74 项子测试**。包含真实 SFT 恢复计数、缓存采样器失效检查和 shutdown 夹具清理修复；441 份公开源码映射见[当前 CPU 资格](metrics/posttrain_cpu_qualification_current.json)。独立候选及旧 Main 的资格保留原范围，不能转移为新路径的原生 GPU 或正式训练资格。此前 1490/74 版本见[历史提交](https://github.com/yuhaoyan04/YuFormer/blob/fd053c824d063b4bca21372b03cfb889f66f180f/report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md)。
 
 ## 预训练修复进度
 
@@ -35,7 +35,7 @@ MFU 来源已继续沿实际子类核查：基类初始化会打印 A100 fallbac
 
 OpenCoder 四个固定资产的 400,404 条记录已完整处理，输出 394,803 条 train candidate、2,016 条 validation candidate、2,049 条 test candidate 和 6 条 train review。耗时 580.10 秒，进程树 RSS 峰值约 661 MiB、输出与临时目录合计峰值约 3.13 GiB。它证明完整来源结构处理，语义正确性、跨来源去重、近似评测污染与打包仍未放行。
 
-独立的完整资产分片候选通过 12 项真实流程测试及 3 个子测试，调用真实 producer、Arrow、Rust tokenizer、SQLite 与 merge。覆盖非连续分片和反序 parts 的原流程等价性、生成时数据库封存、两次核验共享预算、错误 SHA、sidecar 及篡改拒绝。该实现尚未应用到当前 Main；实际大库容量、完整合并工期及新来源链仍开放，历史完整来源结果不会自动继承新资格。
+独立的完整资产分片候选通过 12 项真实流程测试及 3 个子测试，调用真实 producer、Arrow、Rust tokenizer、SQLite 与 merge。覆盖非连续分片和反序 parts 的原流程等价性、生成时数据库封存、两次核验共享预算、错误 SHA、sidecar 及篡改拒绝。该实现现已纳入新的集成候选，并由下述 13 项数据测试及完整回归覆盖；Main 与正式数据 release 仍未放行。实际大库容量、完整合并工期及新来源链仍开放，历史完整来源结果不会自动继承新资格。
 
 数据集成与恢复修复共改变原生 SFT 34 份身份源码中的三份。旧完整 SFT GPU 结果不能自动认证新身份；需要新源码的原生资格核验，并明确 model-only 导入与 full-state resume 的身份语义。合并路径变化也会改变训练身份，独立 RL 候选的 GPU 身份资格也不自动转移到新源码路径。正式 SFT/RL 还依赖 64K 基模与真实数据放行、固定下游评测、真实奖励和 rollout 效率验证。
 
@@ -54,4 +54,6 @@ OpenCoder 四个固定资产的 400,404 条记录已完整处理，输出 394,80
 
 预训练读取接缝另保留 153 项修复/真实合成 mmap/bridge 回归（6 项 native/CUDA 测试明确未运行）、15 项 guard 合同和 13 项 stdlib I/O glue 合同。这些范围不叠加成实际 Trainer 资格。源码复核确认第一步必执行九域、每域 64 个全局 16K 验证样本，须保留并覆盖真实 heldout 读取。数据 controller 的协议为 11 类阶段，节点总数随 source 实例变化；不能固定假设 13 节点，也不能把 selected benchmark 状态替代全量参考评测。
 
-数据源审核另确认一个未放行的隔离缺口：仅存在于 drop-only holdout/RL 样本中的规范化题族约束，可能没有传递给同族唯一存活训练样本。正在补 drop 前 keys-only family fence、分片合并传播及 Infinity/RL 入口测试；旧处理结果不能继承新代码资格。
+数据源审核另确认一个未放行的隔离缺口：仅存在于 drop-only holdout/RL 样本中的规范化题族约束，可能没有传递给同族唯一存活训练样本。候选现已在 drop 前保存 keys-only family fence，并在全源与分片合并时先联合约束；Infinity 显式分片和独立 RL producer 入口也已修复。13 项真实 producer/Arrow/tokenizer/SQLite/CLI 测试通过，并计入本轮 1509 项完整回归，不能重复累加；旧处理结果不能继承新代码资格。首次完整回归因测试 AST 夹具只识别常量、无法识别真实 producer 的 full/shard 条件状态而出现 16 FAIL；修复夹具解析，并新增两项直接从实际源码提取 shard 状态的拒绝测试，生产状态阈值未放宽。
+
+第 16→32 步的新尝试在第 30 步仍正常计算，但独立事件 FD 诊断器在 214 次采样后耗尽 1 GiB 元数据请求预算，外层按规则停止。未出现训练内存超限；没有成功的第 32 步保存或恢复资格，有效锚点仍为第 16 步。节点已关闭、无后代且八卡空闲，诊断器预算失败保留；后续将降低其采样开销，再在新计划中从有效锚点恢复。

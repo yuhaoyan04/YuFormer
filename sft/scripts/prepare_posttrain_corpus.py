@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'sft/src'))
 from yuformer_sft.governance import adapt, quality, stable_hash
 from yuformer_sft.packing import encode_chat
+from yuformer_sft.global_corpus import record_family_fence, SOURCE_FAMILY_FENCE_SCHEMA
 from yuformer_sft.source_lineage import implementation_closure, add_lineage
+from yuformer_sft.asset_shards import (AssetShardError, SHARD_STATUS, select_assets,
+    parquet_footer_rows, shard_observation, seal_candidate_database)
 
 
 
@@ -110,7 +113,13 @@ def main(args):
     os.environ['TOKENIZERS_PARALLELISM']='false'
     raw=json.loads((args.acquisition/'source_assets.lock.json').read_text())
     state=json.loads((args.acquisition/'download_status.json').read_text())
-    selected=[a for a in raw['assets'] if not args.source_id or a['source_id']==args.source_id]
+    asset_files=getattr(args,'asset_file',[]) or []
+    is_asset_shard=bool(asset_files)
+    full_source_data=None
+    if is_asset_shard:
+        full_source_data,selected=select_assets(raw,args.source_id,asset_files)
+    else:
+        selected=[a for a in raw['assets'] if not args.source_id or a['source_id']==args.source_id]
     if not selected:raise ValueError('source selection contains no assets')
     if not args.source_id and state['status']!='VERIFIED_ALL_DOWNLOADS':
         raise ValueError('acquisition incomplete; do not count missing shards as success')
@@ -127,6 +136,7 @@ def main(args):
     db=sqlite3.connect(db_path)
     db.executescript('''PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA cache_size=-65536;
       CREATE TABLE groups(id TEXT PRIMARY KEY, holdout INTEGER NOT NULL, rl INTEGER NOT NULL);
+      CREATE TABLE family_fences(id TEXT PRIMARY KEY, split INTEGER NOT NULL, rl INTEGER NOT NULL);
       CREATE TABLE records(id TEXT PRIMARY KEY, dialogue TEXT UNIQUE, group_id TEXT, decision TEXT, task TEXT, language TEXT, token_count INTEGER, record TEXT);
       CREATE INDEX record_group ON records(group_id);
       CREATE TABLE completed_assets(path TEXT PRIMARY KEY, sha TEXT, rows INTEGER);
@@ -134,7 +144,8 @@ def main(args):
     tokenizer=Tokenizer.from_file(str(args.tokenizer))
     stats=Counter();sources=Counter();reasons=Counter();verified_assets=[]
     status={'status':'BUILDING_STRUCTURAL_CANDIDATE','started_at':datetime.now(timezone.utc).isoformat(),
-            'source_lock_sha256':sha(args.acquisition/'source_assets.lock.json'),'tokenizer_sha256':sha(args.tokenizer)}
+            'source_lock_sha256':sha(args.acquisition/'source_assets.lock.json'),'tokenizer_sha256':sha(args.tokenizer),
+            'family_fence_schema':SOURCE_FAMILY_FENCE_SCHEMA}
     rejects=(args.out/'decisions.jsonl').open('w')
     for asset in selected:
         if asset['kind']!='data':continue
@@ -145,6 +156,7 @@ def main(args):
         digest=sha(path)
         verified_assets.append({'source_id':asset['source_id'],'revision':asset['revision'],'file':asset['file'],'sha256':digest,'bytes':path.stat().st_size})
         if digest!=receipt['actual_sha256'] or (asset['sha256'] and digest!=asset['sha256']):raise ValueError('source file changed')
+        footer_rows=parquet_footer_rows(path) if is_asset_shard else None
         rows=0
         for i,row in source_rows(path):
             rows+=1;stats['source_rows']+=1;sources[asset['source_id']]+=1
@@ -164,6 +176,11 @@ def main(args):
                         row[field]={'artifact_sha256':identity,'bytes':len(payload),'path':str(blob.relative_to(args.out)),
                                     'status':'UPSTREAM_ASSET_NOT_EXECUTED_OR_LOCALLY_VERIFIED'}
                 record=adapt(row,{**asset,'actual_sha256':digest},i)
+                # Record prompt fences before quality/drop/dedup can remove the
+                # only row that links this normalized family to holdout/RL.
+                family, family_split, family_rl = record_family_fence(record)
+                db.execute('INSERT INTO family_fences VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET split=max(split,excluded.split),rl=max(rl,excluded.rl)',
+                           (family, family_split, family_rl))
                 decision,why=quality(record)
                 if decision!='drop':
                     if record['metadata']['use'].startswith('rl_'):
@@ -210,6 +227,10 @@ def main(args):
                     if line.startswith('VmRSS:') and int(line.split()[1])>8*1024**2:
                         raise MemoryError('posttrain worker exceeds8GiB RSS budget; no release issued')
                 db.commit();rejects.flush();atomic(args.out/'preparation_status.json',{**status,'updated_at':datetime.now(timezone.utc).isoformat(),'counts':dict(stats),'sources':dict(sources),'current_asset':asset['file']})
+        if is_asset_shard:
+            if type(footer_rows) is not int or rows!=footer_rows or rows<1:
+                raise AssetShardError('E_ASSET_SHARD_STREAM_NOT_FULLY_EXHAUSTED')
+            verified_assets[-1].update(rows=rows,footer_rows=footer_rows,stream_exhausted=True)
         if rows==0:raise ValueError('selected source file contained no records')
         db.execute('INSERT INTO completed_assets VALUES(?,?,?)',(str(path),digest,rows));db.commit()
     rejects.close()
@@ -228,13 +249,20 @@ def main(args):
         outputs[key].write(json.dumps(record,ensure_ascii=False,sort_keys=True,allow_nan=False,separators=(',',':'))+'\n');out_counts[key]+=1
     for f in outputs.values():f.close()
     db.close()
-    status.update(status='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE',updated_at=datetime.now(timezone.utc).isoformat(),counts=dict(stats),sources=dict(sources),reasons=dict(reasons),outputs={k:{'rows':out_counts[k],'file':k+'.jsonl','sha256':sha(args.out/(k+'.jsonl'))} for k in outputs},
+    if is_asset_shard:
+        status['candidate_database']=seal_candidate_database(db_path,
+            read_cap=getattr(args,'candidate_db_seal_read_cap',None))
+    status.update(status=SHARD_STATUS if is_asset_shard else 'STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE',updated_at=datetime.now(timezone.utc).isoformat(),counts=dict(stats),sources=dict(sources),reasons=dict(reasons),outputs={k:{'rows':out_counts[k],'file':k+'.jsonl','sha256':sha(args.out/(k+'.jsonl'))} for k in outputs},
         source_selection=args.source_id or 'ALL_PINNED_SOURCES',
         remaining_gates=['cross-source global prompt split protection/dedup and SFT/RL separation','semantic answer correctness/local verifiers','public benchmark decontamination including near duplicates','independent content review and source/license scope','actual packed training and resume qualifications'],
         scope='Full selected source assets processed; exact dialogue dedup and normalized prompt-group split protection. No claim of semantic quality, near dedup, certified contamination freedom or full production readiness.')
-    add_lineage(ROOT, lineage_stage, status, lineage_start, input_bindings=[{'name':'source_lock','sha256':sha(args.acquisition/'source_assets.lock.json')},{'name':'download_status','sha256':sha(args.acquisition/'download_status.json')},{'name':'tokenizer','sha256':sha(args.tokenizer)},{'name':'verified_asset_set','sha256':hashlib.sha256(json.dumps(verified_assets,sort_keys=True,separators=(',',':')).encode()).hexdigest()}])
+    if is_asset_shard:
+        status['scope']='SHARD_NOT_FULL_SOURCE; every selected original asset exhausted, full source coverage NOT established here.'
+        status['asset_shard']=shard_observation(args.source_id,full_source_data,selected,verified_assets)
+    database_bindings=([{'name':'candidate_database_sha256','sha256':status['candidate_database']['sha256']}] if is_asset_shard else [])
+    add_lineage(ROOT, lineage_stage, status, lineage_start, input_bindings=[{'name':'source_lock','sha256':sha(args.acquisition/'source_assets.lock.json')},{'name':'download_status','sha256':sha(args.acquisition/'download_status.json')},{'name':'tokenizer','sha256':sha(args.tokenizer)},{'name':'verified_asset_set','sha256':hashlib.sha256(json.dumps(verified_assets,sort_keys=True,separators=(',',':')).encode()).hexdigest()}]+database_bindings)
     atomic(args.out/'preparation_status.json',status);print(json.dumps(status,ensure_ascii=False),flush=True)
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--acquisition',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--tokenizer',type=Path,required=True);p.add_argument('--source-id');main(p.parse_args())
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--acquisition',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--tokenizer',type=Path,required=True);p.add_argument('--source-id');p.add_argument('--candidate-db-seal-read-cap',type=int,help='Explicit separate output-DB read allowance required in asset-shard mode');p.add_argument('--asset-file',action='append',default=[],help='Repeat exact complete parquet asset file; requires --source-id; SHARD_NOT_FULL_SOURCE');main(p.parse_args())

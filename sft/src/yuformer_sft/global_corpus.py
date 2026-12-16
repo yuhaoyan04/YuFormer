@@ -59,6 +59,32 @@ def inspect_record(record, benchmark_index):
     return record
 
 
+SOURCE_FAMILY_FENCE_SCHEMA = 'yuformer-source-family-fences-v1'
+
+
+def record_family_fence(record):
+    """Keys only, from every adapted row before answer/quality suppression."""
+    meta = record['metadata']
+    split = record['split']
+    if split not in ('train', 'validation', 'test'):
+        raise ValueError('invalid source family split')
+    split = 2 if meta['upstream_split'] == 'test' else ('train', 'validation', 'test').index(split)
+    return family_id(record['messages']), split, int(meta['use'].startswith('rl_'))
+
+
+def ingest_family_fences(db, rows):
+    """Import source-wide holdout/RL fences before record ingest; no QA text."""
+    for family, split, reserved_rl in rows:
+        if (type(family) is not str or len(family) != 64
+                or any(char not in '0123456789abcdef' for char in family)
+                or type(split) is not int or split not in (0, 1, 2)
+                or type(reserved_rl) is not int or reserved_rl not in (0, 1)):
+            raise ValueError('invalid source family fence row')
+        db.execute('INSERT INTO families VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET '
+                   'split=max(split,excluded.split),rl=max(rl,excluded.rl)',
+                   (family, split, reserved_rl))
+
+
 def initialize(db):
     db.executescript('''PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA cache_size=-65536;
         CREATE TABLE families(id TEXT PRIMARY KEY, split INTEGER NOT NULL, rl INTEGER NOT NULL, risk INTEGER NOT NULL);

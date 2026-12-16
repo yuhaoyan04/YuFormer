@@ -51,27 +51,40 @@
   "combined_candidate_cpu": {
     "after_strict_actual_SFT_counter_fix": true,
     "data_sft_tools": {
-      "passed": 838,
+      "passed": 853,
       "subtests": 50
     },
     "main_unchanged": true,
-    "passed": 1494,
+    "passed": 1509,
+    "public_source_map": 441,
     "rl": {
       "passed": 656,
       "subtests": 24
     },
-    "same_source_pins": 499,
+    "same_source_pins": 503,
     "subtests": 74
   },
   "data": {
     "actual_current_source_full_dag_rebuilt": false,
     "controller_stage_kinds": 11,
     "drop_only_family_fence": {
-      "Infinity_and_independent_RL_producer_entrypoints_under_review": true,
+      "Infinity_and_independent_RL_producer_entrypoints_under_review": false,
+      "entrypoints_actual_tests_passed": true,
+      "full_cpu_includes_tests": true,
       "keys_only_before_drop_required": true,
       "old_400404_qualification_transfers": false,
-      "status": "CONFIRMED_SOURCE_DEFECT_REPAIR_CANDIDATE_UNRUN_NOT_DATA_RELEASE",
+      "real_producer_pipeline_tests": 13,
+      "source_generation_schema": "yuformer-source-family-fences-v1",
+      "status": "PASS_CANDIDATE_CPU_WITH_NEW_GENERATION_REQUIRED_NOT_DATA_RELEASE",
       "whole_asset_and_shard_global_union_required": true
+    },
+    "family_fence_first_full_regression_failure": {
+      "cause": "AST test fixture did not inspect real full/shard conditional status; fixture and two source-derived shard rejection negatives corrected",
+      "failed": 16,
+      "failure_preserved": true,
+      "passed": 835,
+      "producer_threshold_relaxed": false,
+      "subtests": 50
     },
     "fixed_13_nodes_assumption_valid": false,
     "fresh_present_assets": 42,
@@ -94,6 +107,12 @@
       "train_candidates": 394803,
       "train_review": 6,
       "validation_candidates": 2016
+    },
+    "portable_source_preparation_io": {
+      "actual_current_source_dag_rebuilt": false,
+      "real_pipeline_tests": 13,
+      "repository_module": true,
+      "separately_pinned_execution_tickets_required": true
     },
     "presence_is_quality_release": false,
     "present_asset_bytes": 5584162773,
@@ -308,9 +327,15 @@
         "synchronous_full_state_save_passed": true
       },
       "next_frame": {
+        "maximum_metadata_requested_bytes": 1073741824,
+        "metadata_samples_before_failure": 214,
+        "node_closed_no_descendants_eight_idle": true,
+        "observed_training_log_step": 30,
+        "recovery_anchor_step": 16,
         "start_step": 16,
-        "status": "PREPARING_NOT_STARTED_AT_REPORT_CUTOFF",
-        "stop_step": 32
+        "status": "FAILED_EVENT_FD_METADATA_BUDGET_NOT_NATIVE_SAVE32_QUALIFIED",
+        "stop_step": 32,
+        "training_RSS_or_PSS_limit_exceeded": false
       },
       "old_80_included_not_additive": true,
       "original_256_horizon_preserved": true,
@@ -364,6 +389,7 @@
     "absolute_source_path_is_identity_sensitive": true,
     "changed_by_data_integration": 2,
     "changed_by_restore_hardening": 1,
+    "count_scope": "Previous integrated C identity comparison; newest data candidate requires fresh native identity review",
     "old_gpu_sft_qualification_transfers": false,
     "original_native_training_source_count": 34,
     "total_changed_original_native_sources": 3

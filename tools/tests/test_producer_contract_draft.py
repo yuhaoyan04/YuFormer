@@ -47,9 +47,13 @@ def final_shape(kind):
    fields={item.arg:item.value for item in node.keywords}
   if fields is None or 'status'not in fields:continue
   status=fields['status']
-  value=status.value if isinstance(status,ast.Constant) else names.get(status.id) if isinstance(status,ast.Name) else None
-  if value==expected:
-   result={'status':value}
+  def scalar_choices(expression):
+   if isinstance(expression,ast.Constant):return [expression.value]
+   if isinstance(expression,ast.Name):return [names[expression.id]] if expression.id in names else []
+   if isinstance(expression,ast.IfExp):return scalar_choices(expression.body)+scalar_choices(expression.orelse)
+   return []
+  if expected in scalar_choices(status):
+   result={'status':expected}
    for key in ('final_data_release_issued','semantic_release'):
     if key in fields:
      assert isinstance(fields[key],ast.Constant)
@@ -63,6 +67,16 @@ def final_shape(kind):
 def test_exact_real_producer_final_status_shapes_are_accepted(kind):
  marker=final_shape(kind)
  assert controller._accept_candidate_marker(marker,kind)
+
+
+@pytest.mark.parametrize('kind',['source_prepare','infinity_source_prepare'])
+def test_actual_partial_shard_marker_is_not_full_source_completion(kind):
+ tree=ast.parse((CANDIDATE/'sft/scripts/prepare_posttrain_corpus.py').read_bytes())
+ shard_tree=ast.parse((CANDIDATE/'sft/src/yuformer_sft/asset_shards.py').read_bytes())
+ shard_status=constants(shard_tree)['SHARD_STATUS']
+ assert any(isinstance(node,ast.IfExp) and any(isinstance(branch,ast.Name) and branch.id=='SHARD_STATUS' for branch in (node.body,node.orelse)) for node in ast.walk(tree))
+ assert shard_status!=controller.STAGE_STATUS[kind]
+ assert controller._accept_candidate_marker({'status':shard_status},kind) is False
 
 
 @pytest.mark.parametrize('key',['final_data_release_issued','semantic_release'])
