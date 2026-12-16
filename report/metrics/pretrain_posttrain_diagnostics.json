@@ -1,0 +1,158 @@
+{
+  "cache_diagnostic": {
+    "cumulative_reserved_GiB": 228,
+    "future_headroom_not_guaranteed": true,
+    "latest_observed_raw_GiB": 80.56460952758789,
+    "maximum_cumulative_GiB": 256,
+    "previous_failed_reserved_GiB_not_replayed": 20,
+    "remaining_GiB": 28,
+    "same_user_window_preserved": true,
+    "stdlib_contracts_passed": 26,
+    "target_payload_read_or_write_bytes": 0
+  },
+  "combined_candidate_cpu": {
+    "after_strict_actual_SFT_counter_fix": true,
+    "data_sft_tools": {
+      "passed": 838,
+      "subtests": 50
+    },
+    "main_unchanged": true,
+    "passed": 1494,
+    "rl": {
+      "passed": 656,
+      "subtests": 24
+    },
+    "same_source_pins": 499,
+    "subtests": 74
+  },
+  "data": {
+    "actual_current_source_full_dag_rebuilt": false,
+    "controller_stage_kinds": 11,
+    "fixed_13_nodes_assumption_valid": false,
+    "fresh_present_assets": 42,
+    "isolated_whole_asset_shard_tests": {
+      "actual_large_merge_capacity_and_wall_time": "OPEN",
+      "current_main_implementation": false,
+      "included_subtests": 3,
+      "passed": 12,
+      "scope": "Genuine producer/Arrow/tokenizer/SQLite/merge on synthetic temporary assets; generation DB seal, noncontinuous reversed parts, budget/SHA/sidecar negatives"
+    },
+    "opencoder_complete_source": {
+      "assets": 4,
+      "cross_source_merge_and_near_decontamination": "OPEN",
+      "elapsed_seconds": 580.101708387956,
+      "peak_outputs_and_tmp_bytes": 3361614912,
+      "peak_tree_rss_bytes": 692592640,
+      "quality_release": false,
+      "source_rows": 400404,
+      "test_candidates": 2049,
+      "train_candidates": 394803,
+      "train_review": 6,
+      "validation_candidates": 2016
+    },
+    "presence_is_quality_release": false,
+    "present_asset_bytes": 5584162773,
+    "quality_release": false,
+    "retained_train": 2037,
+    "retained_validation": 507
+  },
+  "date_utc": "2026-12-16",
+  "isolated_candidates_cpu": {
+    "data_sft_tools": {
+      "passed": 813,
+      "subtests": 50
+    },
+    "qualification_transfers_to_merged_source": false,
+    "rl": {
+      "passed": 652,
+      "subtests": 24
+    }
+  },
+  "model_parameters": 1516600064,
+  "native_rl_diagnostic": {
+    "all_stages_passed": true,
+    "behavior_logprob_max_absolute_error": 0.0,
+    "efficient_gpu_rollout_qualified": false,
+    "kl_enabled": false,
+    "nonzero_advantage_groups_in_second_update": 8,
+    "parameters": 1516600064,
+    "production_release": false,
+    "qualification_scope": "Independent RL candidate; no automatic transfer to merged candidate or Main source path",
+    "same_source_snapshot": true,
+    "stages": [
+      "fresh_update_1",
+      "new_process_resume_update_2",
+      "new_process_restore_2_zero_updates_zero_rollouts"
+    ],
+    "task_reward_scope": "SYNTHETIC_DIAGNOSTIC",
+    "world_size": 8
+  },
+  "pretrain": {
+    "64k_started": false,
+    "completed_16k_labels": 29997662208,
+    "completed_4k_labels": 916258291712,
+    "completed_labels": 946255953920,
+    "original_capability_gate": "FAIL_RETAINED",
+    "remaining_64k_labels": 19998441472,
+    "repair_256_updates_per_arm_started": false
+  },
+  "pretrain_diagnosis": {
+    "IO_glue_stdlib_contracts": 13,
+    "actual_io_bootstrap": {
+      "attempted": true,
+      "failure": "Node SDK witness read was denied by the preflight IO scope",
+      "model_constructed": false,
+      "node_closed": true,
+      "optimizer_constructed": false,
+      "original_preflight_function_executed": false,
+      "repair_status": "OPEN",
+      "source_token_payload_reads": 0,
+      "updates": 0
+    },
+    "balanced_repair_block": "Exactly one of 27 complete candidate blocks satisfied unchanged nine-domain tolerances.",
+    "current_helper_cpu_passed": 153,
+    "explicitly_not_run_native_cuda": 6,
+    "global_samples_per_domain": 64,
+    "guard_spine_synthetic_contracts": 15,
+    "native_io": "Shared bounded-reader/bridge synthetic tests passed; full native Trainer integration still open.",
+    "native_precision_probe": "Precision change alone did not remove academic/Chinese regressions; bounded diagnostic, not full admission.",
+    "official_repoqa_scoring": "Static review found existing formal scorer aligned with locked official algorithm; original zero scores remain failures.",
+    "step1_real_heldout_validation_required": true,
+    "validation_domains": 9
+  },
+  "remaining_release_blockers": [
+    "real_native_pretrain_two_step_save_and_new_process_resume",
+    "paired_256_update_short_repair_and_full_frozen_capability_gates",
+    "64k_microbatch_attention_recompute_resume_throughput_canary",
+    "complete_64k_stage",
+    "actual_posttrain_data_dag_rebuild_and_quality_release",
+    "new_native_sft_source_identity_qualification",
+    "efficient_rollout_and_real_reward_validation",
+    "fixed_downstream_benchmark_improvement"
+  ],
+  "rl_sampler_terminal_fix": {
+    "efficient_gpu_rollout_qualified": false,
+    "included_in_current_full_cpu": true,
+    "standalone_tests_passed": 4
+  },
+  "schema_version": 1,
+  "sft_source_evolution": {
+    "absolute_source_path_is_identity_sensitive": true,
+    "changed_by_data_integration": 2,
+    "changed_by_restore_hardening": 1,
+    "old_gpu_sft_qualification_transfers": false,
+    "original_native_training_source_count": 34,
+    "total_changed_original_native_sources": 3
+  },
+  "shutdown_fixture_fix": {
+    "included_in_current_full_cpu": true,
+    "old_full_suite_failure_preserved": {
+      "cause": "FIFO path encoding overflow before finally leaked a real process group",
+      "failed": 16,
+      "passed": 637
+    },
+    "production_prompt_id_limit_unchanged": true,
+    "targeted_tests_passed": 5
+  },
+  "status": "DIAGNOSTIC_CANDIDATE_NOT_FORMAL_RELEASE"
+}

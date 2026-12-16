@@ -5,9 +5,10 @@
   "formal_release": false,
   "full_state_identity_uses_absolute_paths": true,
   "included_subtests": 74,
+  "includes_terminal_sampler_and_shutdown_cleanup_fixes": true,
   "native_source_evolution_qualified": false,
   "non_repository_dependency_and_root_control_pins_not_exported": 62,
-  "passed": 1490,
+  "passed": 1494,
   "public_repository_source_count": 437,
   "public_repository_source_sha256": {
     "model/configs/model_configs.yaml": "743d3d6040e2416b7a1f6fdafdc9db69c282d93ac1905b312f731cfc86c4009b",
@@ -101,15 +102,15 @@
     "rl/src/yuformer_rl/schema4_sampler_worker.py": "0381fc2c78586a01be44614918a3ed7463b1d1b36b039a8eb1911d0bf7884885",
     "rl/src/yuformer_rl/schema4_shadow_dcp_installer.py": "824c0b5be7d59a8bafae88e1b6308b577510c639b280b93b4f8861969dd677ad",
     "rl/src/yuformer_rl/schema4_shadow_dcp_stage.py": "1a04b9d77a0f42107e3ab266c0d103188128360907e015c2abc0351e346f6ae8",
-    "rl/src/yuformer_rl/tensor_cached_sampler.py": "ecfd7b6a0a85bc1e26b216c674db89590012c33b7f1413bc803fc7e7783e689c",
+    "rl/src/yuformer_rl/tensor_cached_sampler.py": "363b3e907a84310aa7ed2b0a4b235e0b2813786f2936f56fba878032b47a12aa",
     "rl/src/yuformer_rl/verifiers.py": "e3a79f6d7b933412ff04c66bf1150f54e44bba96f08956b42cbd0ba676d88d5e",
     "rl/tests/schema4_sampler_test_factories.py": "3cb948ebc4517716de0ed1022cf3a52c72608450af36997801c11e2ecd110026",
-    "rl/tests/schema4_shutdown_test_factories.py": "ca8c129d19b16aef4114a766ee94cc94bf5e3691c59c90d3d606d7f48f47bca4",
+    "rl/tests/schema4_shutdown_test_factories.py": "98b001d3fc7978c6d5bcb4ed271bb4a16ed8cd1763c3c2890c98fe6dead995e1",
     "rl/tests/test_actor_weight_digest.py": "8ecf260ecd628f4f71e147344c6521c4566eef58d1ccb0e6a9c08b53320ab20f",
     "rl/tests/test_audit_training_eligibility.py": "fa2f9c6f3bc50c04331e084c526177b7cff418f1098b531a0818f58d789b4982",
     "rl/tests/test_bf16_compute_view.py": "49b26210f3428ec218ab83b40be0c868e02f14aada04e2ca1e8214126a593ff2",
     "rl/tests/test_cached_policy.py": "fdb21a0f7bf8ecce78b4aa0e4b17d9f8c166a3bf2a3307ea0abb213b8510d74e",
-    "rl/tests/test_cached_sampler_final_cancel_and_mode.py": "d9e6b48592afacca86332540a2ecf53c86124968891d386c343d5df8e27039b5",
+    "rl/tests/test_cached_sampler_final_cancel_and_mode.py": "cbcb62d6d55482bd49a6567106ccb6b65d5a955dbddd8f8538098798c0d2f42d",
     "rl/tests/test_code_reward_preparation.py": "3e5af8e7e851dbcf6575431082e07dab2ba61dcfbae1a196a305e03fd837849d",
     "rl/tests/test_cuda_shadow_state_accounting.py": "f4c1663ef7acba3a3faaf8e77f7e9647fd97e0565bc895bbb19ccecc7542cfd6",
     "rl/tests/test_diagnostics.py": "9bef491fb9f53c5692eb910cea65c543353de0558eae62ec60a4603eef5ab2b3",
@@ -188,7 +189,7 @@
     "rl/tests/test_schema4_shadow_pipe_deadline.py": "d9754563aedabb6621c56f0fda1fd19b6f04b530decb83e7c7d6cf1130ee6777",
     "rl/tests/test_schema4_shadow_pool_spawned.py": "220cedba01845be46d1a73509389c36db85182e01fa518882d6acadb69bcbdc3",
     "rl/tests/test_schema4_shadow_pool_wire.py": "21ffecccd391242190c0d9dde0f20628bc4a957fca3f950318b6e74bcc8d5df0",
-    "rl/tests/test_schema4_shutdown_e2e.py": "cb67cea0edfd033d179302296f6ef06b5a9b16c6f31154b51e9b48e82616ded6",
+    "rl/tests/test_schema4_shutdown_e2e.py": "80281ea84e5e177b0c796b0b13af5b6bb2d4d85f79511c3c6b0400d25dc25dd1",
     "rl/tests/test_schema4_trainer_train_lifecycle.py": "ad92b1090c7e38dcf0a094c9d2a9f05ae2ec4fca90a123de17048a3912c8943c",
     "rl/tests/test_status_bounded_digest.py": "26c5e7c608b437ffc72561d3ee9b5b87ac86b3fc76f860ad357334bc293c9f70",
     "rl/tests/test_tiny_actual_grpo_trainstep_dcp.py": "1ca125eda267cb5e4a7c04711e57958841704445b154744967c02cfa00d72d4c",
@@ -448,12 +449,12 @@
     "tools/tests/test_tiny_posttrain_native_dcp_bridge.py": "a8ec3c7b7ef9f6ed29fd853014510a2401f0f59ae0a73f6b7106108f8329b335",
     "tools/tests/test_tiny_posttrain_objective_references.py": "25d8d3d4046206c23a38e039123854fe0064c8647d0b894666553197b0cba67e"
   },
-  "schema": "yuformer.public-current-candidate-cpu-qualification.v90",
+  "schema": "yuformer.public-current-candidate-cpu-qualification.v105",
   "scope": "Actual tests in isolated combined candidate path. Public source bytes and dependency locks are reviewable; final Main path native identity and GPU qualification remain separate. Private controls/input hashes/corpora/checkpoints are not exported.",
   "stages": {
     "rl": {
       "included_subtests": 24,
-      "passed": 652
+      "passed": 656
     },
     "sft_tools": {
       "included_subtests": 50,

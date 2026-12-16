@@ -251,6 +251,8 @@ class TensorCachedSampler:
         self._state_lock = threading.Lock()
 
     def _assert_model_snapshot(self) -> None:
+        if getattr(self.model, "_yuformer_sampler_install_terminal", False):
+            raise RuntimeError("sampler is terminal after a failed DCP mutation")
         if (self._parameter_snapshot is None or self._config_snapshot is None
                 or parameter_object_snapshot(self.model) != self._parameter_snapshot
                 or model_config_sha256(self.model) != self._config_snapshot
@@ -289,6 +291,8 @@ class TensorCachedSampler:
                 or head.sampler_contract_sha256 != SAMPLER_CONTRACT_SHA256
                 or observed_weight_sha256 != head.actor_weight_sha256):
             raise ValueError("head, actual model config, worker binding, or observed SHA mismatch")
+        if getattr(self.model, "_yuformer_sampler_install_terminal", False):
+            raise RuntimeError("terminal sampler requires a newly staged model")
         previous = self.head
         if previous is not None and head == previous and worker_binding == self.binding:
             self._assert_model_snapshot()

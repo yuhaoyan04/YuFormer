@@ -8,10 +8,10 @@ def barrier_reward_function(spec, response_ids, terminated):
     prefix = "tiny-prompt-shutdown|"
     if type(prompt_id) is not str or not prompt_id.startswith(prefix):
         raise ValueError("unexpected synthetic shutdown prompt")
-    fields = prompt_id[len(prefix):].split("|", 1)
-    if len(fields) != 2 or not all(fields):
-        raise ValueError("shutdown prompt must bind both FIFOs")
-    entered_fifo, release_fifo = fields
+    stem = prompt_id[len(prefix):]
+    if not stem or "|" in stem:
+        raise ValueError("shutdown prompt must bind one common FIFO stem")
+    entered_fifo, release_fifo = stem + ".entered", stem + ".release"
     pid = os.getpid()
     with open(f"/proc/{pid}/stat", encoding="ascii") as f:
         raw = f.read(8193)
