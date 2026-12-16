@@ -446,6 +446,18 @@ weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行�
 
 编译并发需要按 rank 累计。真实八卡预训练诊断完成原 checkpoint 读取和每 rank 165 项初始化比较后，进程树 RSS 触及约 91.82 GiB；安装版 Inductor 默认每 rank 最多 32 个编译 worker。限制每 rank 编译并发为 1 保留 torch.compile/Inductor，真实对照将 RSS 峰值降到约 28.49 GiB，并完成第 1 步及原九域验证。RSS 的快速峰值与每秒 PSS 不一定是同时采样，不能用早一秒的 PSS 解释触线瞬间。
 
-最终全态保存也需要单独压测。上述对照在第 2 步完整保存触发约 25.33 GiB PSS，原 24 GiB 门槛保留。当前安装版 DCP 的 TORCH_SAVE 路径仍往用于 SAFETENSORS 的 tensor_dict 保留 CPU tensor，累积到整 rank 文件关闭。此前 SFT/RL 的逐 item 多文件修复不自动覆盖 PT 共享 manager；切换文件布局还会影响严格 reader、roster 和恢复绑定。正在准备保持每 rank 单文件的流式写方案，须以真实 DCP 全态往返、临时 tensor 生命周期和八卡保存/恢复重新验收，不能把源码原因定位写成修复成功。
-
+最终全态保存也需要单独压测。原第 2 步聚合保存触发约 25.33 GiB PSS，原 24 GiB 门槛保留。安装版 DCP 的 TORCH_SAVE 路径仍将 CPU tensor 留在整 rank 的 tensor_dict；此前 SFT/RL 逐 item 多文件修复不自动覆盖 PT。外部 scoped 同步 writer 改为逐 tensor 即写即释放，保留每 rank 单文件、九成员与 fsync。完整 1.52B 八卡 fresh2 / 全新进程 resume3 已通过，真实第 3 次更新与全态保存成功；异步/HF 路径与其他源码身份不能自动继承。原失败全部保留。
 控制面与数据面分开执行节点断言。取得真实 preflight getter 时的 SDK witness 读取应在数据桥外完成，原 producer 调用及数据源验证仍在桥内；不能为了修一个 getter 顺序把控制目录加入无界数据白名单。真实单进程 bootstrap 需核两次原 preflight、实际 Config owner、真实 maps 生命周期和首批样本读取；这些证据仍不替代八进程训练或完整 DCP 恢复。
+
+## 有界帧接力与诊断保护：2026-12-16
+
+- **保持学习目标，改变执行边界。** 原 256 步 horizon、warmup 16、验证步 1/128/256 不变；600 秒诊断 controller 无法容纳整段时，显式按最多 16 步分帧，plan 与 scope 的真实起止和更新数必须一致，不能仍写旧 3 步预算。旧 profile 继续最多 3 步，未知 profile 拒绝。每次全新进程在取下一批前逐 rank 核模型、Adam、scheduler、数据游标和 RNG。
+- **保存必须覆盖验证后的 RNG。** 原循环先保存再验证，验证可能消费 RNG。边界保存诚实返回 False 延后，原 Trainer.train 真正返回后同步全态保存，再返回原 YuFormer 最终 accounting postlude；predicate 不做 I/O，不用 True 冒充已有 checkpoint。中间帧不发完成凭据，最终也须由原 producer 和独立 bounded 文件核验共同确认；原 CLI/completion/audit 仍需实接。
+- **逻辑配方与物理源码分别绑定。** V1 到 V2 仅在显式迁移中移除 operational io_adapter 键，其余 recipe、旧源身份和全态证据精确匹配；不能伪称源码未变。V2 连续帧额外绑定真实五源码物理文件、上轮 prefix 和八份关闭记录。110 项 CPU 闭包包含旧 80 项，不能相加，更不能替代真实八卡资格。
+- **checkpoint 保留与缓存回收分别操作。** 新保存核验、节点关闭后才处理精确旧产物；同文件系统归档保留九个有效文件，不等于删除或清全局缓存。自有归档产物的干净缓存建议与旧 PT token-file advice 分开记账，余量变化不全归因于建议，原授权期限和已预留额度不重置。第 3→8、8→16 步 V2 都已实测恢复、更新与同步保存；后者再次核验完整 recipe、五份物理运行源码和八 rank 的取样前全态。第 2/3 步旧产物均归档保留，不作为实时输出目录中的额外副本。
+- **null 不是摘要。** 保护脚本一度把 sha256:null 当应哈希，对 stat-only 文件多读约 18.3 MB 后失败；没有解码、打印内容或改数据，仍须保留失败与实际读取记录。修复应严格检查摘要字符串类型，stat-only 条目只取元数据，不把“修好后通过”改写成从未误读。
+- **扫描数量与训练资源是两类边界。** 全局 FD census 的 4096 进程门槛曾先拒绝，改为有界流式 32768 PID / 1,048,576 FD / 120 秒后观察到 3244 FD；不是提高 48 GiB RSS / 24 GiB PSS 或准入门槛。必须把扫描本身的失败和新预算单独保留。
+
+独立 uninterrupted step3 参考尚未运行，两臂 256 步未完成，原 academic/中文短域与 RepoQA FAIL 均保留。小队列 loss、框架微基准和恢复接缝通过不代表正式下游能力提升；64K 尚未启动。
+
+数据隔离不能只记在存活样本上。producer group 折叠空白，而全局题族键删除空白时，同题族的 holdout/RL 行若提前 drop，其约束可能完全消失。应在 drop/质量过滤之前保留 keys-only family fence，合并全部源与分片约束后再决定训练可用性；反例应只保留一个可训练拼写，避免另一条存活 holdout 恰好掩盖缺口。该修复仍在候选审核，未放行旧数据。

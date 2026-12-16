@@ -1,8 +1,46 @@
 {
   "cache_diagnostic": {
+    "archived_owned_checkpoint_cache": {
+      "PT_original_deadline_unchanged": true,
+      "additional_older_step3_archive_and_cache_advice": {
+        "advised_bytes": 18877490800,
+        "checkpoint_payload_read_or_write_bytes": 0,
+        "effective_members_retained": 9,
+        "exclusive_causation_claimed": false,
+        "new_PT_advice": false,
+        "observed_raw_GiB_after": 44.218624114990234,
+        "observed_raw_GiB_before": 26.553176879882812
+      },
+      "clean_file_cache_advice_approx_GB": 18.877,
+      "effective_checkpoint_members_retained": 9,
+      "exclusive_causation_claimed": false,
+      "fd_metadata_census": {
+        "actual_observed_fds": 3244,
+        "initial_process_cap_rejected": 4096,
+        "streaming_max_fds": 1048576,
+        "streaming_max_pids": 32768,
+        "training_resource_limits_changed": false,
+        "wall_seconds": 120
+      },
+      "hash_read_bytes": 88911362,
+      "hashed_files": 421,
+      "new_pt_token_file_advice": false,
+      "observed_raw_GiB_after": 40.24,
+      "observed_raw_GiB_before": 22.38,
+      "protection_failure_retained": {
+        "cause": "sha256:null incorrectly selected hashing for one stat-only file",
+        "data_modified": false,
+        "decoded_or_printed_payload": false,
+        "strict_string_type_and_stat_only_no_payload_fix": true,
+        "unexpected_read_approx_MB": 18.3
+      },
+      "same_filesystem_archive": true,
+      "stat_only_files": 18
+    },
     "cumulative_reserved_GiB": 228,
     "future_headroom_not_guaranteed": true,
-    "latest_observed_raw_GiB": 80.56460952758789,
+    "historical_pt_stop_raw_GiB": 80.56460952758789,
+    "latest_observed_raw_GiB": 44.218624114990234,
     "maximum_cumulative_GiB": 256,
     "previous_failed_reserved_GiB_not_replayed": 20,
     "remaining_GiB": 28,
@@ -28,6 +66,13 @@
   "data": {
     "actual_current_source_full_dag_rebuilt": false,
     "controller_stage_kinds": 11,
+    "drop_only_family_fence": {
+      "Infinity_and_independent_RL_producer_entrypoints_under_review": true,
+      "keys_only_before_drop_required": true,
+      "old_400404_qualification_transfers": false,
+      "status": "CONFIRMED_SOURCE_DEFECT_REPAIR_CANDIDATE_UNRUN_NOT_DATA_RELEASE",
+      "whole_asset_and_shard_global_union_required": true
+    },
     "fixed_13_nodes_assumption_valid": false,
     "fresh_present_assets": 42,
     "isolated_whole_asset_shard_tests": {
@@ -68,6 +113,11 @@
       "subtests": 24
     }
   },
+  "main_cpu": {
+    "passed": 1221,
+    "subtests": 74,
+    "unchanged": true
+  },
   "model_parameters": 1516600064,
   "native_rl_diagnostic": {
     "all_stages_passed": true,
@@ -92,9 +142,10 @@
     "completed_16k_labels": 29997662208,
     "completed_4k_labels": 916258291712,
     "completed_labels": 946255953920,
+    "completed_labels_scope": "Original 4K and 16K stages; bounded repair diagnostics are separate",
     "original_capability_gate": "FAIL_RETAINED",
-    "remaining_64k_labels": 19998441472,
-    "repair_256_updates_per_arm_started": false
+    "paired_256_updates_complete": false,
+    "remaining_64k_labels": 19998441472
   },
   "pretrain_diagnosis": {
     "IO_glue_stdlib_contracts": 13,
@@ -142,6 +193,13 @@
       "scope": "genuine temporary mmap/loader, required keys, cumulative before-debit quotas, short bridge; no real corpus quality claim"
     },
     "explicitly_not_run_native_cuda": 6,
+    "final_native_completion_chain": {
+      "actual_event_Node_writer_and_span_provenance": "OPEN",
+      "finite_event_reader": "PASS_9_GENUINE_SYNTHETIC_RECORD_PROTOBUF_AND_ORIGINAL_PRODUCER_TESTS_NOT_ACTUAL_EVENT_PROVENANCE_RELEASE",
+      "handwritten_pass_marker_allowed": false,
+      "original_cli_completion_and_full_audit": "OPEN",
+      "original_result_collector_located": true
+    },
     "first_real_eight_rank_native_prefix": {
       "PSS_limit_bytes": 25769803776,
       "RSS_limit_bytes": 51539607552,
@@ -187,7 +245,20 @@
       "model_constructed": false,
       "not_full_native_qualification": true
     },
-    "native_io": "Real original preflight/factory/first-loader batch and eight-rank parent model initialization passed. Full two-update save/new-process resume remains open after RSS failure.",
+    "native_fresh2_resume3": {
+      "PSS_limit_bytes": 25769803776,
+      "RSS_limit_bytes": 51539607552,
+      "actual_next_update_and_full_state_save_passed": true,
+      "all_rank_before_fetch_model_adam_scheduler_data_rng_equal": true,
+      "compile_threads_per_rank": 1,
+      "fresh_stop_step": 2,
+      "limits_unchanged": true,
+      "new_process_resume_stop_step": 3,
+      "parameters": 1516600064,
+      "status": "PASS_BOUNDED_NATIVE_SAVE_RESTORE_NOT_RELEASE",
+      "world_size": 8
+    },
+    "native_io": "Real native fresh2/new-process resume3 and V2 3to8/8to16 passed with exact restored state and full synchronous saves. Paired256, final original CLI/audit, capability gates and64K remain open.",
     "native_precision_probe": "Precision change alone did not remove academic/Chinese regressions; bounded diagnostic, not full admission.",
     "official_repoqa_scoring": "Static review found existing formal scorer aligned with locked official algorithm; original zero scores remain failures.",
     "output_metadata_counter_stdlib_contracts": {
@@ -198,16 +269,83 @@
     },
     "step1_real_heldout_validation_required": true,
     "sync_checkpoint_memory": {
+      "async_and_hf_paths_qualified_by_this_result": false,
       "existing_sft_per_item_fix_not_automatically_inherited_by_pt": true,
       "frozen_project_or_installed_framework_modified": false,
+      "fsync_retained": true,
       "installed_writer_retains_tensor_dict_for_torch_save": true,
+      "native_member_files": 9,
       "nine_member_layout_must_remain_compatible_with_current_reader": true,
-      "streaming_single_rank_file_candidate": "SOURCE_ONLY_PENDING_CPU_AND_GPU"
+      "single_file_per_rank": true,
+      "streaming_single_rank_file_candidate": "PASS_REAL_NATIVE_SYNC_SAVE_AND_NEW_PROCESS_RESUME_BOUNDED_SCOPE"
+    },
+    "v2_native_frames": {
+      "actual_five_source_dynamic_guard_entry_clone_AS128_passed": 1,
+      "bounded_repair_frame_profile_stdlib_passed": 5,
+      "cpu_five_source_closure_passed": 110,
+      "frozen_project_training_source_changed": false,
+      "independent_uninterrupted_step3_reference": "NOT_RUN",
+      "latest_completed_frame": {
+        "actual_updates": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "all_rank_prefetch_state_equal_to_v2_step8": true,
+        "node_closed_no_descendants_eight_gpu_idle": true,
+        "peak_tree_PSS_bytes": 15565385728,
+        "peak_tree_RSS_bytes": 20928376832,
+        "same_five_physical_source_bindings_and_recipe": true,
+        "sampled_aggregate_output_logical_bytes": 56937122988,
+        "sampled_output_cap_bytes": 68719476736,
+        "start_step": 8,
+        "stop_step": 16,
+        "synchronous_full_state_save_passed": true
+      },
+      "next_frame": {
+        "start_step": 16,
+        "status": "PREPARING_NOT_STARTED_AT_REPORT_CUTOFF",
+        "stop_step": 32
+      },
+      "old_80_included_not_additive": true,
+      "original_256_horizon_preserved": true,
+      "original_validation_steps": [
+        1,
+        128,
+        256
+      ],
+      "paired_256_complete": false,
+      "previous_completed_frames": [
+        {
+          "actual_updates": [
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "all_rank_prefetch_state_equal_to_v1_step3": true,
+          "node_closed_no_descendants_eight_gpu_idle": true,
+          "peak_tree_PSS_bytes": 15656814592,
+          "peak_tree_RSS_bytes": 20863041536,
+          "start_step": 3,
+          "stop_step": 8,
+          "synchronous_full_state_save_passed": true
+        }
+      ],
+      "production_qualification": false,
+      "recipe_migration_only_removes_operational_io_adapter_key": true,
+      "warmup_updates": 16
     },
     "validation_domains": 9
   },
   "remaining_release_blockers": [
-    "real_native_pretrain_two_step_save_and_new_process_resume",
+    "frame_v2_native_full256_final_original_accounting_cli_and_audit",
     "paired_256_update_short_repair_and_full_frozen_capability_gates",
     "64k_microbatch_attention_recompute_resume_throughput_canary",
     "complete_64k_stage",

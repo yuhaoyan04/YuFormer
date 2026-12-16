@@ -18,10 +18,15 @@
 
 真实读取 bootstrap 已完成：原始 preflight 两次执行、真实 registry factory、原始 loader 的首批 CPU 样本读取与游标 0→16 均通过，批形状为 2×16K，逻辑读取量为 65,604 字节。实际 mmap 正常关闭，未提供受控 reader 的原始 DCP 调用被拒绝且 artifact 读取增量为零。这轮为单进程、八路数据几何，零模型、零 optimizer、零更新；不能称八进程训练通过。早期 getter 在数据桥内调用节点 SDK、canonical JSON 换行、环境根、惰性导入和审计打开次数不足等真实失败继续保留，最终修复保持原始验证规模与严格桥接边界。
 
-后续真实八卡已完成完整 1.52B 模型加载，并由八个 rank 各自报告 165 个状态项初始化比较通过、游标为 0。随后进程树 RSS 采样达到 98,592,473,088 字节，触发原 48 GiB 上限停止；最后记录的 PSS 峰值约 13.04 GiB，不代表捕获了 RSS 触线瞬间的 PSS。节点已正常关闭、无后代、八卡空闲，尚无完成更新或保存/恢复通过的证据。
+完整 1.52B 模型的八卡 fresh2 与全新八进程 resume3 已实测通过：恢复后、领取下一批样本前，八个 rank 的模型、Adam、scheduler、数据游标和 RNG 全部一致；随后完成真实第 3 次更新与完整全态保存。逐 tensor 同步 writer 保持原九文件布局与 fsync，每 rank 编译并发为 1，原 48 GiB RSS / 24 GiB PSS 门槛未放宽。此前编译并发导致 RSS 超限、聚合保存导致 PSS 超限，以及保存后发布失败等记录保留，不能将最终修复写成所有尝试一直通过。
 
-当前正在对照检查编译 worker 的乘法并发：已核查安装版 Inductor 默认最多 32 个 worker，且真实冷进程确认设置每 rank 编译并发为 1 后不使用异步进程池。八卡对照保留原 torch.compile/Inductor、256 步 horizon、16K、HSDP 2×4、九域验证及 48/24 GiB RSS/PSS 门槛。对照已完成第 1 步（loss 1.72070、grad norm 0.1676）及原九域验证（loss 2.0396），并到达第 2 步完整保存：RSS 峰值降至约 28.49 GiB，但保存时 PSS 达约 25.33 GiB，触发原 24 GiB 上限；完整保存及新进程恢复仍未通过。安装版 DCP writer 即使采用 TORCH_SAVE 也在整 rank 文件关闭前保留所有 CPU tensor_dict 项；正在准备保持每 rank 单文件布局的逐 tensor 保存修复，尚未认证。不能用 SFT 已通过的逐 item 多文件方案直接替换，因为当前 PT reader 严格绑定九个成员。原读取门禁之外，当前 27 项入口/guard 接线测试、25 项真实合成 mmap/bridge 测试及 6 项有界元数据输出计数器测试均通过，各自不叠加成完整 Trainer 资格。之后仍依次为两步更新/全态保存、新进程恢复、成对 256 更新修复与冻结能力门禁，再决定进入 64K。
+V2 已完成从第 3 步恢复、真实更新 4–8 和第 8 步同步全态保存；八 rank 恢复摘要与 V1 第 3 步一致。该次进程树 RSS 峰值为 20,863,041,536 字节、PSS 为 15,656,814,592 字节，节点已关闭、无后代、八卡空闲。迁移只显式移除 recipe 中的 operational io_adapter 键，目标、冻结训练源码和其余 recipe 不变。随后全新八进程从第 8 步恢复到第 16 步也已通过：取下一批前全态一致，五份物理运行源码与完整 recipe 一致，完成真实第 9–16 次更新和九文件同步保存。RSS 峰值 20,928,376,832 字节、PSS 15,565,385,728 字节，节点关闭、无后代、八卡空闲；最近一次输出目录与临时目录合计采样峰值 56,937,122,988 字节，低于原 64 GiB 上限。
 
+V2 五源码闭包通过 **110 项 CPU 测试**，其中包含旧 80 项，不能重复累加；真实五源码动态加载→Guard→克隆 entry factory 的单项 AS128 MiB 接缝与 bounded-repair-frame profile 的 5 项 stdlib 测试分别通过。后者仅允许 plan/scope 一致声明每帧 1–16 步，保留原资源、节点、独占锁、一次性与读写上限。它们不是正式 256 步训练资格。每帧必须在 600 秒内完成，仍按原 256 步 horizon、warmup 16 和验证步 1/128/256 接力；验证先消费 RNG，再同步保存，下一进程全态恢复后才取样本。两臂各 256 步尚未完成，独立 uninterrupted step3 参考仍为 NOT_RUN。
+
+旧第 2 步诊断 checkpoint 在 421 项哈希、18 项仅 stat 核验（哈希读取共 88,911,362 字节）、回归 pins、无目标 FD 和八卡空闲保护后同文件系统归档，九个有效成员均保留。仅建议回收这份自有已归档产物约 18.877 GB 的干净文件缓存；观测 raw 余量约 22.38→40.24 GiB，不将变化全部独占归因于建议。原 PT 定向方案累计预留 228 GiB、剩余 28 GiB，原截止时间不延长，本轮未新增 PT advice。保护脚本曾把 sha256:null 误判为应哈希，对一个仅需 stat 的文件多读约 18.3 MB 后失败；没有解码、打印内容或修改数据，失败记录保留。修复为严格字符串类型与 18 项 stat-only 不读。全局 FD 元数据 census 的 4096 进程上限也曾拒绝；后改为有界流式 32768 PID / 1,048,576 FD / 120 秒，实际观察 3244 FD。这是元数据扫描预算修正，训练内存和资源门槛未改。
+
+原 result collector 已定位；有限事件读取已通过 9 项真实合成 TFRecord/protobuf 与原 result producer 测试，但真实作业事件归属及最终 CLI/completion/audit 接力仍为 OPEN，不能用手写 PASS 文件替代真实 producer。之后也归档了已验证恢复链中的旧第 3 步，并仅对其自有干净缓存提出约 18.877 GB 建议，观测 raw 约 26.55→44.22 GiB；有效文件保留，PT 额度未消耗。下一步仍须完成两臂修复、原冻结能力套件与长阶段 canary，才可决定 64K。
 MFU 来源已继续沿实际子类核查：基类初始化会打印 A100 fallback，但自有 MetricsProcessor 随后用已锁定 H800 硬件合同的 989 TFLOPS 覆盖分母；日志 80.02 TFLOPS 对应约 8.09%，与实际覆盖值一致。因此这条初始化 warning 本身不是最终 MFU 错误。首步包含编译和 warmup，仍不能用于稳态工期估计。
 
 ## 后训练交接的剩余门槛
@@ -47,4 +52,6 @@ OpenCoder 四个固定资产的 400,404 条记录已完整处理，输出 394,80
 
 真实 SFT 恢复方法另补了 25 项 CPU 测试：旧身份在反序列化前拒绝；step、input positions、pack cursor 和各 rank assistant targets 拒绝布尔/浮点/越界值；所有 rank 元数据与 RNG 格式校验后才恢复本地 RNG 和计数。CPU 使用真实 pickle、单 rank Gloo 与 CPU RNG；不构造完整模型，也不声称整个 DCP restore 原子。
 
-预训练读取接缝的当前独立资格为 153 项修复/真实合成 mmap/bridge 回归（6 项 native/CUDA 测试明确未运行）、15 项 guard 合同和 13 项 stdlib I/O glue 合同。这些范围不叠加成实际 Trainer 资格。源码复核确认第一步必执行九域、每域 64 个全局 16K 验证样本，须保留并覆盖真实 heldout 读取。数据 controller 的协议为 11 类阶段，节点总数随 source 实例变化；不能固定假设 13 节点，也不能把 selected benchmark 状态替代全量参考评测。
+预训练读取接缝另保留 153 项修复/真实合成 mmap/bridge 回归（6 项 native/CUDA 测试明确未运行）、15 项 guard 合同和 13 项 stdlib I/O glue 合同。这些范围不叠加成实际 Trainer 资格。源码复核确认第一步必执行九域、每域 64 个全局 16K 验证样本，须保留并覆盖真实 heldout 读取。数据 controller 的协议为 11 类阶段，节点总数随 source 实例变化；不能固定假设 13 节点，也不能把 selected benchmark 状态替代全量参考评测。
+
+数据源审核另确认一个未放行的隔离缺口：仅存在于 drop-only holdout/RL 样本中的规范化题族约束，可能没有传递给同族唯一存活训练样本。正在补 drop 前 keys-only family fence、分片合并传播及 Infinity/RL 入口测试；旧处理结果不能继承新代码资格。
