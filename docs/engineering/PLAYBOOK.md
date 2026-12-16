@@ -432,13 +432,20 @@ weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行�
 
 - **完整来源与前缀试跑分别记账。** OpenCoder 四个固定资产的 400,404 条记录已在一次有界运行中全部处理：394,803 条 train candidate、2,016 条 validation candidate、2,049 条 test candidate，另有 6 条 review。耗时 580.10 秒，进程树 RSS 峰值约 661 MiB，输出与临时目录合计峰值约 3.13 GiB。这里的 candidate 仅表示结构筛选，答案正确性、跨来源去重、近似基准污染、既有人工隔离和重新打包仍未放行。不能把 400,077 条逐行 candidate 与去重后实际输出数量混用。
 - **输入和输出需要不同的有限预算。** 通用小日志文件上限会阻止真实 SQLite 数据产物；独立数据准备 profile 使用每文件 4 GiB、输出与 TMPDIR 合计 16 GiB 的有限上限，同时保持 AS、RSS、准入及 600 秒墙钟限制。总输出为采样观测，不是对任意 native/unlinked I/O 的硬证明。输入 requested/returned、native SQLite 和物理存储读取分别报告。
-- **失效标记与参数版本必须同时检查。** DCP 安装失败可能先设置 terminal，而尚未改变 tensor 版本；此前保存的采样 callable 若只比较版本仍可执行。最小修复在激活及每次调用时检查 terminal/in-progress。独立小模型的三种缓存数值对拍及保存 callable 失效负例共 4 项通过；当前集成源码的完整回归仍排队，不能继承旧版本全部 PASS。测试夹具曾使用错误的模型配置参数名及不满足约束的词表大小，最初四项在目标前失败，保留该失败并修正真实夹具。
-- **分片结果不能直接摊平后全局去重。** 原 source producer 对相同 dialogue 保留最早原始行，而全局 ingest 可以把 review 升为 candidate 并增加 provenance。完整来源分片化必须按原始资产顺序与 source_row 重建 source-local 代表，再执行原全局算法；drop 行的 holdout/RL group 标记也必须合并。非连续分片与倒序 parts 的真实流程等价测试已准备，尚未执行。
-- **生成时封存与消费时现算摘要分别使用。** 只在 merge 时计算当前 DB SHA 无法证明它仍是 producer 的原产物。候选协议在真实 db.close 后、最终状态发布前记录整个 DB 的 SHA、大小、文件身份及无 journal/WAL/SHM 条件；merge 在完成表读取前和 records/groups 扫描前验证同一封存值。两次全 DB 哈希共用明确的累计预算，不能每次重置额度，也不能计入 raw 输入预算冒充完整 native I/O。协议目前只有源码审阅，真实容量、工期及测试资格仍待取得；历史完整来源结果不会因新源码自动获得新来源链或封存。
+- **失效标记与参数版本必须同时检查。** DCP 安装失败可能先设置 terminal，而尚未改变 tensor 版本；此前保存的采样 callable 若只比较版本仍可执行。最小修复在激活及每次调用时检查 terminal/in-progress。独立小模型的三种缓存数值对拍及保存 callable 失效负例共 4 项通过；当前集成源码已通过同一 499 项计划 pins 的 1494/74 完整 CPU 回归；仍不能继承独立路径的原生 GPU 资格。测试夹具曾使用错误的模型配置参数名及不满足约束的词表大小，最初四项在目标前失败，保留该失败并修正真实夹具。
+- **分片结果不能直接摊平后全局去重。** 原 source producer 对相同 dialogue 保留最早原始行，而全局 ingest 可以把 review 升为 candidate 并增加 provenance。完整来源分片化必须按原始资产顺序与 source_row 重建 source-local 代表，再执行原全局算法；drop 行的 holdout/RL group 标记也必须合并。独立分片候选的非连续分片、倒序 parts、真实 producer/merge 与封存负测共 12 项及 3 个子测试通过；当前 Main 尚未应用，也未重建实际完整来源链。
+- **生成时封存与消费时现算摘要分别使用。** 只在 merge 时计算当前 DB SHA 无法证明它仍是 producer 的原产物。候选协议在真实 db.close 后、最终状态发布前记录整个 DB 的 SHA、大小、文件身份及无 journal/WAL/SHM 条件；merge 在完成表读取前和 records/groups 扫描前验证同一封存值。两次全 DB 哈希共用明确的累计预算，不能每次重置额度，也不能计入 raw 输入预算冒充完整 native I/O。协议已有独立真实小资产的 12 项测试及 3 个子测试；实际大库容量、工期和新来源链仍待取得，历史完整来源结果不会因新源码自动获得新来源链或封存。
 - **共享文件缓存会阻塞下一项任务。** 实际准入由共享 cgroup headroom 判断，不能从八卡空闲或宿主 MemAvailable 推断。只读 residency 观察与可回收量不是同一事实；缓存 advice 不承诺释放，也不能重复使用已耗尽的授权。后台顺序队列等待准入，维持原始门槛，避免人工高频轮询。
 
 64K 尚未启动；原 RepoQA 与短域能力失败保留。上述数据、代码和系统诊断均不构成正式后训练或能力提升放行。
 
-初始化异常也必须进入清理范围。本轮真实 shutdown 回归因 FIFO 两条绝对路径使 prompt ID 达到260字节而在 try 外失败，遗留 Gloo 进程组并触发后续15项连锁错误。单stem编码保持生产256字节限制，清理先释放 owned worker/loader 再销毁自身进程组；真实 FIFO 对齐、两种 shutdown 和两种真实初始化故障恢复共5项验收通过。完整新源码回归仍需独立完成。
+初始化异常也必须进入清理范围。本轮真实 shutdown 回归因 FIFO 两条绝对路径使 prompt ID 达到260字节而在 try 外失败，遗留 Gloo 进程组并触发后续15项连锁错误。单stem编码保持生产256字节限制，清理先释放 owned worker/loader 再销毁自身进程组；真实 FIFO 对齐、两种 shutdown 和两种真实初始化故障恢复共5项验收通过。当前同一 499 项计划 pins 的完整新源码回归已通过 1494 项及 74 个子测试；原生 GPU 身份仍按各自路径另验。
 
 缓存扫描不能假定进程在两次 /proc 读取间存活。保持原无writer谓词，最多3次完整重扫，每次先持久扣除metadata额度；persist、权限或真实writer错误不重试。重试后、实际hint前再核原授权期限，final census后再核冻结文件身份，失败不退回chunk、不把failed ledger改成可复用。新候选26项stdlib合约通过，原24小时窗口与累计额度不重置。
+
+
+编译并发需要按 rank 累计。真实八卡预训练诊断完成原 checkpoint 读取和每 rank 165 项初始化比较后，进程树 RSS 触及约 91.82 GiB；安装版 Inductor 默认每 rank 最多 32 个编译 worker。限制每 rank 编译并发为 1 保留 torch.compile/Inductor，真实对照将 RSS 峰值降到约 28.49 GiB，并完成第 1 步及原九域验证。RSS 的快速峰值与每秒 PSS 不一定是同时采样，不能用早一秒的 PSS 解释触线瞬间。
+
+最终全态保存也需要单独压测。上述对照在第 2 步完整保存触发约 25.33 GiB PSS，原 24 GiB 门槛保留。当前安装版 DCP 的 TORCH_SAVE 路径仍往用于 SAFETENSORS 的 tensor_dict 保留 CPU tensor，累积到整 rank 文件关闭。此前 SFT/RL 的逐 item 多文件修复不自动覆盖 PT 共享 manager；切换文件布局还会影响严格 reader、roster 和恢复绑定。正在准备保持每 rank 单文件的流式写方案，须以真实 DCP 全态往返、临时 tensor 生命周期和八卡保存/恢复重新验收，不能把源码原因定位写成修复成功。
+
+控制面与数据面分开执行节点断言。取得真实 preflight getter 时的 SDK witness 读取应在数据桥外完成，原 producer 调用及数据源验证仍在桥内；不能为了修一个 getter 顺序把控制目录加入无界数据白名单。真实单进程 bootstrap 需核两次原 preflight、实际 Config owner、真实 maps 生命周期和首批样本读取；这些证据仍不替代八进程训练或完整 DCP 恢复。

@@ -98,26 +98,112 @@
   },
   "pretrain_diagnosis": {
     "IO_glue_stdlib_contracts": 13,
+    "MFU_metric_source_check": {
+      "base_constructor_logs_A100_fallback": true,
+      "declared_bf16_dense_peak_flops_per_device": 989000000000000,
+      "declared_gpu": "H800",
+      "final_custom_processor_overrides_peak_after_super": true,
+      "logged_step1_MFU_percent": 8.09,
+      "step1_80_02_TFLOPS_div_declared_peak_percent": 8.091001011122344,
+      "warmup_compile_step_not_steady_state_throughput": true
+    },
     "actual_io_bootstrap": {
-      "attempted": true,
-      "failure": "Node SDK witness read was denied by the preflight IO scope",
+      "cursor_after": 16,
+      "cursor_before": 0,
+      "data_rank": 0,
+      "data_world_size": 8,
+      "earlier_failed_attempts_retained": true,
+      "logical_sample_read_bytes": 65604,
+      "maps_closed": true,
       "model_constructed": false,
-      "node_closed": true,
+      "native_disk_io_measured": false,
+      "node_closed_no_descendants_idle": true,
       "optimizer_constructed": false,
-      "original_preflight_function_executed": false,
-      "repair_status": "OPEN",
-      "source_token_payload_reads": 0,
+      "original_preflight_executions": 2,
+      "raw_dcp_without_reader_rejected": true,
+      "raw_probe_artifact_read_delta_bytes": 0,
+      "real_loader_cpu_batch_shape": [
+        2,
+        16384
+      ],
+      "real_registry_factory": true,
+      "single_process": true,
+      "status": "PASS_ORIGINAL_IO_BOOTSTRAP_NOT_NATIVE_TRAINING_QUALIFICATION",
       "updates": 0
     },
     "balanced_repair_block": "Exactly one of 27 complete candidate blocks satisfied unchanged nine-domain tolerances.",
+    "current_forward_factory_cpu_contracts": {
+      "passed": 27,
+      "scope": "spine15, entry9, real stdlib wrapper/glue/dependency construction1, getter-before-data-bridge ordering2; no Trainer qualification"
+    },
     "current_helper_cpu_passed": 153,
+    "current_loader_and_bridge_cpu_contracts": {
+      "passed": 25,
+      "scope": "genuine temporary mmap/loader, required keys, cumulative before-debit quotas, short bridge; no real corpus quality claim"
+    },
     "explicitly_not_run_native_cuda": 6,
+    "first_real_eight_rank_native_prefix": {
+      "PSS_limit_bytes": 25769803776,
+      "RSS_limit_bytes": 51539607552,
+      "all_rank_initial_cursor": 0,
+      "all_rank_initialization_receipts_passed": true,
+      "cause": "OPEN; multiplicative Inductor compile-worker pools under investigation",
+      "compile_backend_retained": "inductor",
+      "compile_one_rerun": {
+        "PSS_exceeded": true,
+        "PSS_limit_bytes": 25769803776,
+        "RSS_exceeded": false,
+        "RSS_limit_bytes": 51539607552,
+        "new_process_resume_passed": false,
+        "node_closed_no_descendants_idle": true,
+        "original_step1_validation_loss": 2.0396,
+        "sampled_peak_tree_PSS_bytes": 27202276352,
+        "sampled_peak_tree_RSS_bytes": 30587256832,
+        "step1_grad_norm": 0.1676,
+        "step1_loss": 1.7207,
+        "step2_full_save_entered": true,
+        "step2_full_save_finished": false
+      },
+      "completed_optimizer_updates_proven": 0,
+      "limits_unchanged": true,
+      "node_closed_no_descendants_idle": true,
+      "parameters": 1516600064,
+      "parent_model_load_completed": true,
+      "parent_state_tensors_compared_per_rank": 165,
+      "rerun_compile_threads_per_rank": 1,
+      "rerun_result": "FAIL_PSS_LIMIT_DURING_FULL_STEP2_SAVE_PRESERVED",
+      "sampled_peak_tree_PSS_bytes": 13996929024,
+      "sampled_peak_tree_RSS_bytes": 98592473088,
+      "status": "FAIL_RSS_LIMIT_PRESERVED",
+      "world_size": 8
+    },
     "global_samples_per_domain": 64,
     "guard_spine_synthetic_contracts": 15,
-    "native_io": "Shared bounded-reader/bridge synthetic tests passed; full native Trainer integration still open.",
+    "inductor_compile_one_cold_probe": {
+      "CUDA_initialized": false,
+      "actual_installed_runtime": true,
+      "async_process_pool_used": false,
+      "compile_threads": 1,
+      "model_constructed": false,
+      "not_full_native_qualification": true
+    },
+    "native_io": "Real original preflight/factory/first-loader batch and eight-rank parent model initialization passed. Full two-update save/new-process resume remains open after RSS failure.",
     "native_precision_probe": "Precision change alone did not remove academic/Chinese regressions; bounded diagnostic, not full admission.",
     "official_repoqa_scoring": "Static review found existing formal scorer aligned with locked official algorithm; original zero scores remain failures.",
+    "output_metadata_counter_stdlib_contracts": {
+      "AS_bytes": 134217728,
+      "native_write_quota": false,
+      "passed": 6,
+      "peak_RSS_bytes": 21835776
+    },
     "step1_real_heldout_validation_required": true,
+    "sync_checkpoint_memory": {
+      "existing_sft_per_item_fix_not_automatically_inherited_by_pt": true,
+      "frozen_project_or_installed_framework_modified": false,
+      "installed_writer_retains_tensor_dict_for_torch_save": true,
+      "nine_member_layout_must_remain_compatible_with_current_reader": true,
+      "streaming_single_rank_file_candidate": "SOURCE_ONLY_PENDING_CPU_AND_GPU"
+    },
     "validation_domains": 9
   },
   "remaining_release_blockers": [
