@@ -1,16 +1,17 @@
 {
-  "common_plan_source_pins": 503,
+  "common_plan_source_pins": 504,
   "data_release": false,
   "date_utc": "2026-12-16",
   "formal_release": false,
   "full_state_identity_uses_absolute_paths": true,
   "included_subtests": 74,
   "includes_drop_only_family_fences_and_whole_asset_shards": true,
+  "includes_effective_rope_semantics_and_packed_attention_tests": true,
   "includes_terminal_sampler_and_shutdown_cleanup_fixes": true,
   "native_source_evolution_qualified": false,
   "non_repository_dependency_and_root_control_pins_not_exported": 62,
-  "passed": 1509,
-  "public_repository_source_count": 441,
+  "passed": 1517,
+  "public_repository_source_count": 442,
   "public_repository_source_sha256": {
     "model/configs/model_configs.yaml": "743d3d6040e2416b7a1f6fdafdc9db69c282d93ac1905b312f731cfc86c4009b",
     "model/src/yuformer_model/__init__.py": "9229a98a77f311c981ae49cfc8438c7411883eb4e2e17451695d88fb072e5db6",
@@ -292,6 +293,7 @@
     "sft/tests/test_data_contract.py": "e88239de26b081c661679aa6c52f3c93bd5542072029f855c9d2e3979037f015",
     "sft/tests/test_decontamination.py": "58045ad4802caaae81756a00015055b157a3a095909763f930e77c494acdae94",
     "sft/tests/test_domain_target_view.py": "56724f1fa8b8086770c932e3654437a0a541a34926653827ec37176f4d6796fa",
+    "sft/tests/test_effective_rope_handoff.py": "5732269d5cc3316cd82531bb66ec90d3023f33b000798795c18f983304e00585",
     "sft/tests/test_family_materializer_contract.py": "0d1234a39f3cf6400b53aeed1bee6970675cb703cb8da8b48d83e9bb4c0f9c54",
     "sft/tests/test_full_pack_audit.py": "55b1c525a9b06927661a1a920fd7e4d8bf775415a52cbccb3d176c3cbd0354e2",
     "sft/tests/test_generation.py": "3ec3f1afbc6429e82acdbb994cd550173b8490dc0eec5dd97f1dcfed7adadb4f",
@@ -454,7 +456,7 @@
     "tools/tests/test_tiny_posttrain_native_dcp_bridge.py": "a8ec3c7b7ef9f6ed29fd853014510a2401f0f59ae0a73f6b7106108f8329b335",
     "tools/tests/test_tiny_posttrain_objective_references.py": "25d8d3d4046206c23a38e039123854fe0064c8647d0b894666553197b0cba67e"
   },
-  "schema": "yuformer.public-current-candidate-cpu-qualification.v105",
+  "schema": "yuformer.public-current-candidate-cpu-qualification.v137",
   "scope": "Actual tests in isolated combined candidate path. Public source bytes and dependency locks are reviewable; final Main path native identity and GPU qualification remain separate. Private controls/input hashes/corpora/checkpoints are not exported.",
   "source_preparation_io_scope": "Public module separately pinned in execution tickets; data release independent",
   "stages": {
@@ -464,7 +466,7 @@
     },
     "sft_tools": {
       "included_subtests": 50,
-      "passed": 853
+      "passed": 861
     }
   },
   "status": "PASS_CURRENT_COMBINED_CANDIDATE_CPU_NOT_NATIVE_GPU_OR_DATA_RELEASE"

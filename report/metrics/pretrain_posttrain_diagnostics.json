@@ -37,31 +37,33 @@
       "same_filesystem_archive": true,
       "stat_only_files": 18
     },
-    "cumulative_reserved_GiB": 228,
+    "cumulative_reserved_GiB": 256,
+    "current_budget_exhausted": true,
     "future_headroom_not_guaranteed": true,
     "historical_pt_stop_raw_GiB": 80.56460952758789,
-    "latest_observed_raw_GiB": 44.218624114990234,
+    "latest_observed_raw_GiB": 33.47532272338867,
     "maximum_cumulative_GiB": 256,
     "previous_failed_reserved_GiB_not_replayed": 20,
-    "remaining_GiB": 28,
+    "remaining_GiB": 0,
     "same_user_window_preserved": true,
     "stdlib_contracts_passed": 26,
-    "target_payload_read_or_write_bytes": 0
+    "target_payload_read_or_write_bytes": 0,
+    "v6_known_advised_GiB": 236
   },
   "combined_candidate_cpu": {
     "after_strict_actual_SFT_counter_fix": true,
     "data_sft_tools": {
-      "passed": 853,
+      "passed": 861,
       "subtests": 50
     },
     "main_unchanged": true,
-    "passed": 1509,
-    "public_source_map": 441,
+    "passed": 1517,
+    "public_source_map": 442,
     "rl": {
       "passed": 656,
       "subtests": 24
     },
-    "same_source_pins": 503,
+    "same_source_pins": 504,
     "subtests": 74
   },
   "data": {
@@ -89,7 +91,7 @@
     "fixed_13_nodes_assumption_valid": false,
     "fresh_present_assets": 42,
     "isolated_whole_asset_shard_tests": {
-      "actual_large_merge_capacity_and_wall_time": "OPEN",
+      "actual_large_merge_capacity_and_wall_time": "PASS_CURRENT_REAL400404_STRUCTURAL_MERGE_UNDER600S_4GiB_RSS_NOT_QUALITY_RELEASE",
       "current_main_implementation": false,
       "included_subtests": 3,
       "passed": 12,
@@ -102,11 +104,34 @@
       "peak_outputs_and_tmp_bytes": 3361614912,
       "peak_tree_rss_bytes": 692592640,
       "quality_release": false,
+      "scope": "HISTORICAL_SOURCE_PREPARATION_NOT_NEW_FAMILY_FENCE_OR_GLOBAL_MERGE_RELEASE",
       "source_rows": 400404,
       "test_candidates": 2049,
       "train_candidates": 394803,
       "train_review": 6,
       "validation_candidates": 2016
+    },
+    "opencoder_fresh_four_part_merge": {
+      "assets": 4,
+      "benchmark_acquisitions": [],
+      "benchmark_or_semantic_release": false,
+      "closed_parent_and_input_connections": true,
+      "global_index_bytes": 2147483648,
+      "global_index_readonly_integrity_check": "PENDING",
+      "merged_records": 398874,
+      "original_input_database_shared_two_hash_application_bytes": 4033069056,
+      "output_jsonl_bytes": 1679044111,
+      "output_payload_hash_independent": "PENDING",
+      "packed_training_release": false,
+      "peak_tree_rss_bytes": 751751168,
+      "sft_test_candidates": 2043,
+      "sft_test_review": 6,
+      "sft_train_candidates": 392993,
+      "sft_train_review": 1816,
+      "sft_validation_candidates": 2010,
+      "sft_validation_review": 6,
+      "source_rows": 400404,
+      "sqlite_native_read_bytes": null
     },
     "portable_source_preparation_io": {
       "actual_current_source_dag_rebuilt": false,
@@ -118,7 +143,30 @@
     "present_asset_bytes": 5584162773,
     "quality_release": false,
     "retained_train": 2037,
-    "retained_validation": 507
+    "retained_validation": 507,
+    "scoped_base_acquisition_download_metadata": {
+      "asset_targets": 67,
+      "assets_present": 60,
+      "data_present": 51,
+      "data_present_bytes": 9375745354,
+      "data_targets": 58,
+      "independent_raw_sha_or_quality_release": false,
+      "missing_data_assets": 7,
+      "missing_data_bytes": 1235186216,
+      "missing_data_scope": "Infinity only in this frozen base acquisition; other acquisitions not audited here",
+      "other_agentic_science_acquisitions": "OPEN",
+      "provenance_card_sha_comparison": "UNKNOWN_NOT_CORRUPTION",
+      "provenance_cards_with_no_lock_sha": 9
+    },
+    "separate_isolated_runtime_qualification": {
+      "genuine_four_part_merge_tests": 7,
+      "genuine_tiny_parent_child": true,
+      "not_additive_to_public_cpu1517": true,
+      "persistent_builder_tests": 3,
+      "private_IO_profile_not_automatically_public_module_qualification": true,
+      "source_profile_subtests": 21,
+      "source_profile_tests": 36
+    }
   },
   "date_utc": "2026-12-16",
   "isolated_candidates_cpu": {
@@ -211,6 +259,12 @@
       "passed": 25,
       "scope": "genuine temporary mmap/loader, required keys, cumulative before-debit quotas, short bridge; no real corpus quality claim"
     },
+    "effective_rope_contract": {
+      "actual_attention_and_DCP_roundtrip": true,
+      "actual_tests": 8,
+      "formal64k_base_exporter_and_RL_semantics_handoff": "OPEN",
+      "included_in_current1517": true
+    },
     "explicitly_not_run_native_cuda": 6,
     "final_native_completion_chain": {
       "actual_event_Node_writer_and_span_provenance": "OPEN",
@@ -277,7 +331,7 @@
       "status": "PASS_BOUNDED_NATIVE_SAVE_RESTORE_NOT_RELEASE",
       "world_size": 8
     },
-    "native_io": "Real native fresh2/new-process resume3 and V2 3to8/8to16 passed with exact restored state and full synchronous saves. Paired256, final original CLI/audit, capability gates and64K remain open.",
+    "native_io": "Actual full 1.52B/8GPU same-five-source repair chain restored and saved through112; paired256, final result origin, capability and64K remain open.",
     "native_precision_probe": "Precision change alone did not remove academic/Chinese regressions; bounded diagnostic, not full admission.",
     "official_repoqa_scoring": "Static review found existing formal scorer aligned with locked official algorithm; original zero scores remain failures.",
     "output_metadata_counter_stdlib_contracts": {
@@ -302,31 +356,18 @@
       "actual_five_source_dynamic_guard_entry_clone_AS128_passed": 1,
       "bounded_repair_frame_profile_stdlib_passed": 5,
       "cpu_five_source_closure_passed": 110,
-      "frozen_project_training_source_changed": false,
-      "independent_uninterrupted_step3_reference": "NOT_RUN",
-      "latest_completed_frame": {
-        "actual_updates": [
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16
-        ],
-        "all_rank_prefetch_state_equal_to_v2_step8": true,
-        "node_closed_no_descendants_eight_gpu_idle": true,
-        "peak_tree_PSS_bytes": 15565385728,
-        "peak_tree_RSS_bytes": 20928376832,
-        "same_five_physical_source_bindings_and_recipe": true,
-        "sampled_aggregate_output_logical_bytes": 56937122988,
-        "sampled_output_cap_bytes": 68719476736,
-        "start_step": 8,
-        "stop_step": 16,
-        "synchronous_full_state_save_passed": true
+      "finite_executor_contracts": {
+        "actual_current_tests": 42,
+        "durable_cursor_commit_fix": true,
+        "includes_previous33": true,
+        "protected_hash_bytes": 88911362,
+        "protected_hash_checks": 421,
+        "protected_rows_checked": 439,
+        "protected_stat_only_checks": 18,
+        "protection_sets_may_overlap_only_with_exact_identity_and_SHA": true
       },
-      "next_frame": {
+      "frozen_project_training_source_changed": false,
+      "historical_failed_frame16to32": {
         "maximum_metadata_requested_bytes": 1073741824,
         "metadata_samples_before_failure": 214,
         "node_closed_no_descendants_eight_idle": true,
@@ -337,11 +378,61 @@
         "stop_step": 32,
         "training_RSS_or_PSS_limit_exceeded": false
       },
+      "independent_uninterrupted_step3_reference": "NOT_RUN",
+      "latest_completed_frame": {
+        "actual_updates": [
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128
+        ],
+        "all8_prefetch_fullstate_equals_saved112": true,
+        "heldout_scope_budget_unchanged": true,
+        "node_closed_no_descendants_eight_gpu_idle_at_completion": true,
+        "peak_tree_PSS_bytes": 16146685952,
+        "real_domain_windows_per_rank": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "real_validation_batches_per_rank": 36,
+        "real_validation_sessions_per_rank": 1,
+        "real_validation_windows_per_rank": 72,
+        "same_five_physical_source_bindings_and_recipe": true,
+        "start_step": 112,
+        "stop_step": 128,
+        "synchronous_full_state_save_passed": true
+      },
+      "next_frame": {
+        "start_step": 128,
+        "status": "PENDING_NEXT_BOUNDED_CONTINUATION_QUALIFICATION_NOT_RELEASE",
+        "stop_step": 144
+      },
       "old_80_included_not_additive": true,
       "original_256_horizon_preserved": true,
       "original_validation_steps": [
         1,
+        64,
         128,
+        192,
         256
       ],
       "paired_256_complete": false,
@@ -365,6 +456,7 @@
       ],
       "production_qualification": false,
       "recipe_migration_only_removes_operational_io_adapter_key": true,
+      "validation_schedule_correction": "Previous static summary omitted64/192; unchanged frozen eval_every64 and real64 validation72 windows were verified",
       "warmup_updates": 16
     },
     "validation_domains": 9
