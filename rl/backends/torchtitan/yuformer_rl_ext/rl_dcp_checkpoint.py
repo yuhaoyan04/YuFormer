@@ -311,7 +311,7 @@ class RLActionDurableCheckpointManager(RLActionCheckpointManager):
                             raise ValueError('verified weight-only parent checkpoint did not load')
                         rank = self._rl_dataloader.dp_rank
                         expected = self._rl_expected_parent_weight_sha256_by_rank[str(rank)]
-                        actual = self._rl_dataloader.actor_weight_digest_factory(trainer)
+                        actual = self._rl_dataloader.actor_weight_digest_factory(trainer=trainer)
                         if actual != expected:
                             raise ValueError('loaded model shard differs from verified parent weight digest')
                     except (KeyboardInterrupt, SystemExit):

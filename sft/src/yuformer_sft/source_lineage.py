@@ -110,13 +110,39 @@ STAGE_FILES = {
 # source identity only; trusted execution/input authority remains external.
 PIPELINE_FILES = tuple(sorted(set().union(*STAGE_FILES.values())))
 STAGE_FILES = {stage: PIPELINE_FILES for stage in STAGE_FILES}
+# Infinity uses the same base adapter plus its dedicated variant wrapper.
+# Keep this extra wrapper out of the legacy pipeline union so legacy stages do
+# not acquire an unrelated source file. The SELF_PATH digest still changes, so
+# old receipts must be rebuilt under the updated lineage implementation.
+STAGE_FILES["infinity_source_prepare"] = tuple(sorted(set(STAGE_FILES["source_prepare"]) | {
+    "sft/scripts/prepare_infinity_addon.py",
+}))
+
+STAGE_FILES["family_curation"] = tuple(sorted(set(PIPELINE_FILES) | {
+    "tools/curate_posttrain_with_family_policy.py",
+    "tools/posttrain_family_policy.py",
+    "tools/manual_family_overlay.py",
+    "tools/audit_all_posttrain_benchmarks.py",
+    "tools/audit_science_benchmark_overlaps.py",
+    "tools/review_posttrain_components.py",
+    "tools/stream_jsonl_questions.py",
+    "tools/prepare_science_benchmark_catalog.py",
+    "sft/scripts/orchestrate_posttrain_cpu_pipeline.py",
+}))
+# A materialized family candidate retains its own policy stage. Its consumer
+# closure includes the actual family implementation as well as the reader and
+# packer; the legacy curation/scoped_candidate selectors stay explicit.
+STAGE_FILES["materialize"] = tuple(sorted(set(STAGE_FILES["materialize"]) |
+                                           set(STAGE_FILES["family_curation"])))
 
 POLICY_IDS = {
     "source_prepare": "yuformer-source-adaptation-and-context-review-v1",
+    "infinity_source_prepare": "yuformer-infinity-source-adaptation-v1",
     "rl_source_prepare": "yuformer-code-reward-review-and-literal-block-v1",
     "question_reservation": "yuformer-global-rl-task-reservation-v1",
     "global_merge": "yuformer-cross-source-split-dedup-quarantine-v1",
     "curation": "yuformer-candidate-scope-and-tool-recipe-v5",
+    "family_curation": "yuformer-current-full-family-holds-candidate-v1",
     "candidate_audit": "yuformer-full-selected-pool-contract-audit-v1",
     "materialize": "yuformer-offline-pack-and-recipe-v5-v1",
     "scoped_candidate": "yuformer-explicit-scoped-subset-v2-v1",
@@ -463,7 +489,7 @@ def validate_candidate_audit(root, audit, *, candidate, candidate_status_sha256,
     This validates hash/contract consistency, not independent execution or
     source/license authority. Actual inputs still require root-owned locks.
     """
-    if candidate_stage not in ("curation", "scoped_candidate"):
+    if candidate_stage not in ("curation", "scoped_candidate", "family_curation"):
         raise LineageError("candidate audit stage selector is unsupported")
     if not _hex64(candidate_status_sha256) or not _hex64(tokenizer_sha256):
         raise LineageError("candidate audit input digest is invalid")

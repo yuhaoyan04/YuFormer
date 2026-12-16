@@ -104,7 +104,7 @@ def json_records(path):
 
 
 def main(args):
-    lineage_stage = "source_prepare"
+    lineage_stage = getattr(args, "lineage_stage", "source_prepare")
     lineage_start = implementation_closure(ROOT, lineage_stage)
     from tokenizers import Tokenizer
     os.environ['TOKENIZERS_PARALLELISM']='false'
@@ -232,7 +232,7 @@ def main(args):
         source_selection=args.source_id or 'ALL_PINNED_SOURCES',
         remaining_gates=['cross-source global prompt split protection/dedup and SFT/RL separation','semantic answer correctness/local verifiers','public benchmark decontamination including near duplicates','independent content review and source/license scope','actual packed training and resume qualifications'],
         scope='Full selected source assets processed; exact dialogue dedup and normalized prompt-group split protection. No claim of semantic quality, near dedup, certified contamination freedom or full production readiness.')
-    add_lineage(ROOT, 'source_prepare', status, lineage_start, input_bindings=[{'name':'source_lock','sha256':sha(args.acquisition/'source_assets.lock.json')},{'name':'download_status','sha256':sha(args.acquisition/'download_status.json')},{'name':'tokenizer','sha256':sha(args.tokenizer)},{'name':'verified_asset_set','sha256':hashlib.sha256(json.dumps(verified_assets,sort_keys=True,separators=(',',':')).encode()).hexdigest()}])
+    add_lineage(ROOT, lineage_stage, status, lineage_start, input_bindings=[{'name':'source_lock','sha256':sha(args.acquisition/'source_assets.lock.json')},{'name':'download_status','sha256':sha(args.acquisition/'download_status.json')},{'name':'tokenizer','sha256':sha(args.tokenizer)},{'name':'verified_asset_set','sha256':hashlib.sha256(json.dumps(verified_assets,sort_keys=True,separators=(',',':')).encode()).hexdigest()}])
     atomic(args.out/'preparation_status.json',status);print(json.dumps(status,ensure_ascii=False),flush=True)
 
 

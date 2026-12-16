@@ -62,7 +62,7 @@ def main(args):
             relative=item['directory'];expected_stage=item['lineage_stage']
             if not isinstance(relative,str) or not relative:
                 raise ValueError('prepared source directory is invalid')
-            if expected_stage not in ('source_prepare','rl_source_prepare'):
+            if expected_stage not in ('source_prepare','rl_source_prepare','infinity_source_prepare'):
                 raise ValueError('prepared source lineage_stage is unsupported')
             prepared_specs.append((relative,expected_stage))
     db=sqlite3.connect(args.out/'question_roster.sqlite');db.execute('CREATE TABLE questions(id TEXT PRIMARY KEY, source TEXT, record TEXT)')

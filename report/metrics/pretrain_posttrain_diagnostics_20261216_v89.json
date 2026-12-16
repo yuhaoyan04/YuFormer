@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date_utc": "2026-12-16",
+  "status": "DIAGNOSTIC_CANDIDATE_NOT_FORMAL_RELEASE",
+  "model_parameters": 1516600064,
+  "pretrain": {
+    "completed_4k_labels": 916258291712,
+    "completed_16k_labels": 29997662208,
+    "completed_labels": 946255953920,
+    "remaining_64k_labels": 19998441472,
+    "64k_started": false,
+    "original_capability_gate": "FAIL_RETAINED",
+    "repair_256_updates_per_arm_started": false
+  },
+  "native_rl_diagnostic": {
+    "parameters": 1516600064,
+    "world_size": 8,
+    "stages": [
+      "fresh_update_1",
+      "new_process_resume_update_2",
+      "new_process_restore_2_zero_updates_zero_rollouts"
+    ],
+    "all_stages_passed": true,
+    "same_source_snapshot": true,
+    "behavior_logprob_max_absolute_error": 0.0,
+    "nonzero_advantage_groups_in_second_update": 8,
+    "kl_enabled": false,
+    "task_reward_scope": "SYNTHETIC_DIAGNOSTIC",
+    "efficient_gpu_rollout_qualified": false,
+    "production_release": false,
+    "qualification_scope": "Independent RL candidate; no automatic transfer to merged candidate or Main source path"
+  },
+  "isolated_candidates_cpu": {
+    "data_sft_tools": {
+      "passed": 813,
+      "subtests": 50
+    },
+    "rl": {
+      "passed": 652,
+      "subtests": 24
+    },
+    "qualification_transfers_to_merged_source": false
+  },
+  "combined_candidate_cpu": {
+    "data_sft_tools": {
+      "passed": 838,
+      "subtests": 50
+    },
+    "rl": {
+      "passed": 652,
+      "subtests": 24
+    },
+    "main_unchanged": true,
+    "passed": 1490,
+    "subtests": 74,
+    "same_source_pins": 499,
+    "after_strict_actual_SFT_counter_fix": true
+  },
+  "sft_source_evolution": {
+    "original_native_training_source_count": 34,
+    "changed_by_data_integration": 2,
+    "old_gpu_sft_qualification_transfers": false,
+    "changed_by_restore_hardening": 1,
+    "total_changed_original_native_sources": 3,
+    "absolute_source_path_is_identity_sensitive": true
+  },
+  "data": {
+    "retained_train": 2037,
+    "retained_validation": 507,
+    "actual_current_source_full_dag_rebuilt": false,
+    "quality_release": false,
+    "fresh_present_assets": 42,
+    "present_asset_bytes": 5584162773,
+    "presence_is_quality_release": false,
+    "controller_stage_kinds": 11,
+    "fixed_13_nodes_assumption_valid": false
+  },
+  "pretrain_diagnosis": {
+    "native_precision_probe": "Precision change alone did not remove academic/Chinese regressions; bounded diagnostic, not full admission.",
+    "balanced_repair_block": "Exactly one of 27 complete candidate blocks satisfied unchanged nine-domain tolerances.",
+    "official_repoqa_scoring": "Static review found existing formal scorer aligned with locked official algorithm; original zero scores remain failures.",
+    "native_io": "Shared bounded-reader/bridge synthetic tests passed; full native Trainer integration still open.",
+    "current_helper_cpu_passed": 143,
+    "explicitly_not_run_native_cuda": 6,
+    "guard_spine_synthetic_contracts": 15,
+    "IO_glue_stdlib_contracts": 13,
+    "step1_real_heldout_validation_required": true,
+    "validation_domains": 9,
+    "global_samples_per_domain": 64
+  },
+  "remaining_release_blockers": [
+    "real_native_pretrain_two_step_save_and_new_process_resume",
+    "paired_256_update_short_repair_and_full_frozen_capability_gates",
+    "64k_microbatch_attention_recompute_resume_throughput_canary",
+    "complete_64k_stage",
+    "actual_posttrain_data_dag_rebuild_and_quality_release",
+    "new_native_sft_source_identity_qualification",
+    "efficient_rollout_and_real_reward_validation",
+    "fixed_downstream_benchmark_improvement"
+  ]
+}

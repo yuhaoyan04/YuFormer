@@ -21,6 +21,7 @@ from typing import Any, Iterator, Mapping
 
 
 MAX_FILES = 4096
+MAX_CUDA_FILES = 8192
 MAX_CHUNK_BYTES = 8 << 20
 MAX_GENERATION_BYTES = 64 << 30
 MAX_MANIFEST_BYTES = 8 << 20
@@ -41,7 +42,8 @@ def _sha(value: Any, label: str) -> str:
     return value
 
 
-def _manifest_rows(manifest: Mapping[str, Any], *, max_total_bytes: int) -> tuple[list[dict], int]:
+def _manifest_rows(manifest: Mapping[str, Any], *, max_total_bytes: int,
+        max_files: int = MAX_FILES) -> tuple[list[dict], int]:
     required = {"schema", "generation_id", "trainer_step", "files", "manifest_sha256"}
     if not isinstance(manifest, Mapping) or set(manifest) != required:
         raise ValueError("DCP manifest fields differ from the native manifest schema")
@@ -50,8 +52,10 @@ def _manifest_rows(manifest: Mapping[str, Any], *, max_total_bytes: int) -> tupl
     generation_id = _sha(manifest["generation_id"], "DCP generation ID")
     if type(manifest["trainer_step"]) is not int or manifest["trainer_step"] < 0:
         raise ValueError("DCP trainer step is invalid")
+    if type(max_files) is not int or max_files not in {MAX_FILES, MAX_CUDA_FILES}:
+        raise ValueError("DCP file cap must select a fixed CPU or CUDA profile")
     files = manifest["files"]
-    if type(files) is not list or not 1 <= len(files) <= MAX_FILES:
+    if type(files) is not list or not 1 <= len(files) <= max_files:
         raise ValueError("DCP manifest file count is outside the bounded range")
     rows, total, names = [], 0, set()
     for item in files:
@@ -78,7 +82,7 @@ def _manifest_rows(manifest: Mapping[str, Any], *, max_total_bytes: int) -> tupl
     if ".metadata" not in names:
         raise ValueError("DCP manifest has no required .metadata entry")
     # All variable-size fields have per-field bounds above and the row count is
-    # capped, so canonicalization itself is bounded before allocating its bytes.
+    # capped by the selected CPU/CUDA profile, so canonicalization remains bounded.
     if len(_canonical(dict(manifest))) > MAX_MANIFEST_BYTES:
         raise ValueError("DCP manifest exceeds its fixed 8 MiB memory bound")
     body = {key: manifest[key] for key in ("schema", "generation_id", "trainer_step", "files")}
@@ -140,7 +144,7 @@ class DCPGenerationStage:
             generation_id: str, manifest: Mapping[str, Any], marker_bytes: bytes,
             marker_sha256: str, worker_id: str, worker_incarnation: str,
             sync_epoch: int, policy_head_sha256: str, chunk_bytes: int,
-            max_total_bytes: int):
+            max_total_bytes: int, max_files: int = MAX_FILES):
         if (type(max_total_bytes) is not int
                 or not 1 <= max_total_bytes <= MAX_GENERATION_BYTES):
             raise ValueError("total generation bytes require an explicit 1..64 GiB cap")
@@ -148,8 +152,11 @@ class DCPGenerationStage:
         self.transaction_id = _sha(transaction_id, "transaction ID")
         self.generation_id = _sha(generation_id, "generation ID")
         self.manifest = dict(manifest)
+        if type(max_files) is not int or max_files not in {MAX_FILES, MAX_CUDA_FILES}:
+            raise ValueError("stage file cap must select a fixed CPU or CUDA profile")
+        self.max_files = max_files
         self.rows, self.total_bytes = _manifest_rows(self.manifest,
-            max_total_bytes=max_total_bytes)
+            max_total_bytes=max_total_bytes, max_files=max_files)
         if self.manifest["generation_id"] != self.generation_id:
             raise ValueError("manifest generation differs from the transaction")
         if (type(worker_id) is not str or not worker_id or len(worker_id.encode()) > 128

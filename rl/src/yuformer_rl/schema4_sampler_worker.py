@@ -331,6 +331,15 @@ def _live_actor_weight_digest(model: torch.nn.Module) -> str:
         actor_state = {"core." + name: value for name, value in state.items()}
     else:
         raise ValueError("live sampler model mixes wrapped and bare actor state names")
+    devices = {value.device.type for value in actor_state.values()}
+    if devices == {"cuda"}:
+        from yuformer_rl_ext.full152_gpu_sampler import _worker_compatible_local_digest
+
+        return _worker_compatible_local_digest(
+            actor_state, max_block_bytes=16 << 20, require_cuda=True,
+        )
+    if devices != {"cpu"}:
+        raise ValueError("live sampler actor state must be entirely CPU or CUDA")
     return _prefixed_weight_digest(actor_state)
 
 
@@ -613,16 +622,17 @@ async def handle_one_install_message(connection, *, worker: NativeRolloutWorker,
         journal: RolloutJournal, sampler_limits: SamplerLimits,
         max_state_bytes: int = MAX_TINY_WORKER_STATE_BYTES,
         install_mode: str = "tiny_inplace_v1", model_factory_pin=None,
-        model_config=None, shadow_profile=None,
+        model_config=None, shadow_profile=None, factory_spec=None, node_context=None,
         pipe_send_timeout_seconds: float = 30.0) -> bool:
     """Handle one bounded Pipe command in the independent sampler process."""
     if not connection.poll(0):
         return False
-    if install_mode == "shadow_cpu_v2":
+    if install_mode in {"shadow_cpu_v2", "cuda_full152_v1"}:
         return await handle_one_shadow_install_message(connection, worker=worker,
             journal=journal, sampler_limits=sampler_limits,
             model_factory_pin=model_factory_pin, model_config=model_config,
-            shadow_profile=shadow_profile,
+            shadow_profile=shadow_profile, factory_spec=factory_spec,
+            node_context=node_context,
             pipe_send_timeout_seconds=pipe_send_timeout_seconds)
     if install_mode != "tiny_inplace_v1":
         raise ValueError("sampler service install mode is unsupported")
@@ -745,7 +755,7 @@ def _shadow_status_response(packet: Mapping[str, Any], worker: NativeRolloutWork
 
 async def handle_one_shadow_install_message(connection, *, worker: NativeRolloutWorker,
         journal: RolloutJournal, sampler_limits: SamplerLimits,
-        model_factory_pin, model_config, shadow_profile,
+        model_factory_pin, model_config, shadow_profile, factory_spec=None, node_context=None,
         pipe_send_timeout_seconds: float = 30.0) -> bool:
     """Serialize all Pipe receive/response frames for one child worker."""
     import asyncio
@@ -757,23 +767,27 @@ async def handle_one_shadow_install_message(connection, *, worker: NativeRollout
         return await _handle_one_shadow_install_message_locked(connection,
             worker=worker, journal=journal, sampler_limits=sampler_limits,
             model_factory_pin=model_factory_pin, model_config=model_config,
-            shadow_profile=shadow_profile,
+            shadow_profile=shadow_profile, factory_spec=factory_spec,
+            node_context=node_context,
             pipe_send_timeout_seconds=pipe_send_timeout_seconds)
 
 
 async def _handle_one_shadow_install_message_locked(connection, *, worker: NativeRolloutWorker,
         journal: RolloutJournal, sampler_limits: SamplerLimits,
-        model_factory_pin, model_config, shadow_profile,
+        model_factory_pin, model_config, shadow_profile, factory_spec=None, node_context=None,
         pipe_send_timeout_seconds: float = 30.0) -> bool:
     """Version-2 manifest install route; refusal keeps the old worker alive."""
     from .schema4_sampler_pool import WorkerFactoryPin
+    from .schema4_shadow_dcp_stage import MAX_CUDA_FILES, MAX_FILES
     from .schema4_shadow_dcp_installer import (
-        ShadowCPUInstallProfile, ShadowDCPInstallRequestV2,
-        install_shadow_cpu_dcp_generation,
+        CudaFull152InstallProfile, ShadowCPUInstallProfile, ShadowDCPInstallRequestV2,
+        install_cuda_full152_dcp_generation, install_shadow_cpu_dcp_generation,
     )
+    is_cuda = isinstance(shadow_profile, CudaFull152InstallProfile)
     if (not isinstance(model_factory_pin, WorkerFactoryPin)
             or not isinstance(model_config, dict)
-            or not isinstance(shadow_profile, ShadowCPUInstallProfile)
+            or not isinstance(shadow_profile, (ShadowCPUInstallProfile, CudaFull152InstallProfile))
+            or (is_cuda and (type(factory_spec) is not dict or node_context is None))
             or isinstance(pipe_send_timeout_seconds, bool)
             or not isinstance(pipe_send_timeout_seconds, (int, float))
             or not math.isfinite(pipe_send_timeout_seconds)
@@ -794,12 +808,20 @@ async def _handle_one_shadow_install_message_locked(connection, *, worker: Nativ
                 raise ValueError("shadow status packet is not canonical")
             response = _shadow_status_response(control, worker)
         else:
-            envelope = ShadowDCPInstallRequestV2.decode(raw)
+            envelope = ShadowDCPInstallRequestV2.decode(raw,
+                max_files=MAX_CUDA_FILES if is_cuda else MAX_FILES)
             if envelope.request.worker_id != worker.name:
                 raise StaleLease("shadow request targets another worker ID")
-            ack = await install_shadow_cpu_dcp_generation(worker, journal, envelope,
-                model_factory_pin=model_factory_pin, model_config=model_config,
-                sampler_limits=sampler_limits, profile=shadow_profile, progress=progress)
+            if is_cuda:
+                node_context.assert_current()
+                ack = await install_cuda_full152_dcp_generation(worker, journal, envelope,
+                    model_factory_pin=model_factory_pin, model_config=model_config,
+                    factory_spec=factory_spec, node_context=node_context,
+                    sampler_limits=sampler_limits, profile=shadow_profile, progress=progress)
+            else:
+                ack = await install_shadow_cpu_dcp_generation(worker, journal, envelope,
+                    model_factory_pin=model_factory_pin, model_config=model_config,
+                    sampler_limits=sampler_limits, profile=shadow_profile, progress=progress)
             response = {**ack, "request_sha256": hashlib.sha256(raw).hexdigest()}
     except (asyncio.CancelledError, KeyboardInterrupt, SystemExit):
         raise
@@ -848,10 +870,39 @@ def _worker_service_mode_snapshot(journal, worker) -> str:
                     and resume["step"] not in (journal.meta("dispatch_next_update"),
                         journal.meta("dispatch_next_update") + 1))
                 or binding["incarnation"] != worker.worker_incarnation
-                or type(binding["sync_epoch"]) is not int or binding["sync_epoch"] < 1
-                or binding["policy_head_sha"] is not None
-                or binding["acknowledged_epoch"] is not None):
-            raise StaleLease("recovering sampler process is not the newly registered unacknowledged incarnation")
+                or type(binding["sync_epoch"]) is not int or binding["sync_epoch"] < 1):
+            raise StaleLease("recovering sampler process differs from the registered durable incarnation")
+        unacknowledged = (binding["policy_head_sha"] is None
+            and binding["acknowledged_epoch"] is None)
+        if not unacknowledged:
+            # Owner ACK and bridge activation use separate committed SQLite
+            # transactions. An exact installed/recorded ACK in between is still
+            # fenced: WAIT, never claim a rollout before bridge ACTIVE.
+            head = journal.sampler_policy_head()
+            local = worker.journal_binding
+            installed = worker.journal_head
+            ack = journal.db.execute('SELECT * FROM dcp_install_acks '
+                'WHERE transaction_id=? AND worker=?', (resume["transaction_id"], worker.name)).fetchone()
+            expected_ack = (resume["transaction_id"], worker.name, binding["incarnation"],
+                binding["sync_epoch"], head["policy_head_sha256"], tx["manifest_sha"],
+                tx["actor_weight_sha"], journal.config["sampler_contract_sha256"])
+            acknowledged_wait = (
+                local is not None and installed is not None
+                and local.worker_incarnation == binding["incarnation"]
+                and local.sync_epoch == binding["sync_epoch"]
+                and installed.digest == head["policy_head_sha256"]
+                and installed.actor_weight_sha256 == tx["actor_weight_sha"]
+                and worker.journal_dcp_transaction_id == resume["transaction_id"]
+                and worker.journal_dcp_generation_id == resume["generation_id"]
+                and worker.journal_dcp_manifest_sha256 == resume["manifest_sha256"]
+                and binding["policy_head_sha"] == head["policy_head_sha256"]
+                and binding["acknowledged_epoch"] == journal.meta("epoch")
+                and binding["version"] == head["policy_revision"]
+                and binding["weights"] == head["actor_weight_sha256"]
+                and binding["sampler_contract_sha"] == head["sampler_contract_sha256"]
+                and ack is not None and tuple(ack) == expected_ack)
+            if not acknowledged_wait:
+                raise StaleLease("recovering sampler ACK differs from its exact installed durable binding")
         return "WAIT"
     if state in DCP_ADMISSION_WAIT_STATES:
         return "WAIT"
@@ -899,7 +950,7 @@ async def serve_schema4_sampler_worker(connection, *, worker: NativeRolloutWorke
         prompt_resolver, reward_function, stop_event,
         lease_seconds: int = 30, poll_seconds: float = 0.05,
         install_mode: str = "tiny_inplace_v1", model_factory_pin=None,
-        model_config=None, shadow_profile=None,
+        model_config=None, shadow_profile=None, factory_spec=None, node_context=None,
         pipe_send_timeout_seconds: float = 30.0) -> None:
     """Run one already-created worker loop inside its separate process.
 
@@ -921,12 +972,15 @@ async def serve_schema4_sampler_worker(connection, *, worker: NativeRolloutWorke
     if install_mode == "tiny_inplace_v1":
         if any(value is not None for value in (model_factory_pin, model_config, shadow_profile)):
             raise ValueError("legacy sampler wire rejects shadow-v2 fields")
-    elif install_mode == "shadow_cpu_v2":
+    elif install_mode in {"shadow_cpu_v2", "cuda_full152_v1"}:
         from .schema4_sampler_pool import WorkerFactoryPin
-        from .schema4_shadow_dcp_installer import ShadowCPUInstallProfile
+        from .schema4_shadow_dcp_installer import CudaFull152InstallProfile, ShadowCPUInstallProfile
+        profile_ok = (isinstance(shadow_profile, CudaFull152InstallProfile)
+            if install_mode == "cuda_full152_v1" else isinstance(shadow_profile, ShadowCPUInstallProfile))
         if (not isinstance(model_factory_pin, WorkerFactoryPin)
                 or not isinstance(model_config, dict)
-                or not isinstance(shadow_profile, ShadowCPUInstallProfile)
+                or not profile_ok
+                or (install_mode == "cuda_full152_v1" and (type(factory_spec) is not dict or node_context is None))
                 or isinstance(pipe_send_timeout_seconds, bool)
                 or not isinstance(pipe_send_timeout_seconds, (int, float))
                 or not math.isfinite(pipe_send_timeout_seconds)
@@ -935,18 +989,25 @@ async def serve_schema4_sampler_worker(connection, *, worker: NativeRolloutWorke
     else:
         raise ValueError("unsupported sampler install wire mode")
     while not stop_event.is_set():
+        if node_context is not None:
+            node_context.assert_current()
         handled = await handle_one_install_message(connection, worker=worker,
             journal=journal, sampler_limits=sampler_limits,
             install_mode=install_mode, model_factory_pin=model_factory_pin,
             model_config=model_config, shadow_profile=shadow_profile,
+            factory_spec=factory_spec, node_context=node_context,
             pipe_send_timeout_seconds=pipe_send_timeout_seconds)
         if stop_event.is_set():
             break
         mode = _worker_service_mode(journal, worker)
         if mode == "ACTIVE":
+            if node_context is not None:
+                node_context.assert_current()
             result = await _process_once_or_wait_for_install(worker, journal,
                 prompt_resolver=prompt_resolver, reward_function=reward_function,
                 lease_seconds=lease_seconds)
+            if node_context is not None:
+                node_context.assert_current()
             if result is _ADMISSION_FENCED or result is None or result.get("status") == "VERIFIER_INFRA_RETRY":
                 await asyncio.sleep(float(poll_seconds))
         elif not handled:

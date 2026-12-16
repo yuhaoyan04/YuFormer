@@ -36,7 +36,7 @@ def main(args):
     root=Path(os.environ['YUFORMER_ROOT']);curation_path=args.corpus/'curation_status.json';curation_raw=curation_path.read_bytes();state=json.loads(curation_raw)
     if state['status']!='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':raise ValueError('candidate curation is incomplete')
     candidate_stage=args.expected_lineage_stage
-    if candidate_stage not in ('curation','scoped_candidate'):
+    if candidate_stage not in ('curation','scoped_candidate','family_curation'):
         raise ValueError('expected lineage stage must be explicitly pinned by the invocation')
     if state.get('lineage',{}).get('stage')!=candidate_stage:
         raise ValueError('candidate lineage stage differs from invocation pin')
@@ -137,4 +137,4 @@ def main(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--corpus',required=True,type=Path);p.add_argument('--roster',required=True,type=Path)
     p.add_argument('--schema',required=True,type=Path);p.add_argument('--tokenizer',required=True,type=Path);p.add_argument('--scratch',required=True,type=Path)
-    p.add_argument('--out',required=True,type=Path);p.add_argument('--expected-lineage-stage',required=True,choices=['curation','scoped_candidate']);main(p.parse_args())
+    p.add_argument('--out',required=True,type=Path);p.add_argument('--expected-lineage-stage',required=True,choices=['curation','scoped_candidate','family_curation']);main(p.parse_args())

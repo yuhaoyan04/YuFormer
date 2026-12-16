@@ -182,3 +182,7 @@
 
 
 [V62 Main709/21](posttrain_cpu_qualification_20261210_v62.json) 与[候选范围](posttrain_candidate_boundaries_20261210_v62.json)：隔离RL85/14、工具候选10项均不代替正式GPU或来源资格。
+
+- [2026-12-16预训练/后训练诊断](pretrain_posttrain_diagnostics_20261216_v89.json)：合并候选CPU1490/74、完整八卡RL接力及未放行条件，保留各项实测范围。
+
+- [当前合并候选CPU资格与公开源码映射](posttrain_cpu_qualification_20261216_v90.json)：1490／74，同499计划pins；不转移最终Main路径的native GPU身份资格。

@@ -914,7 +914,7 @@ def test_owned_pool_recovers_marker_complete_pending_update_and_refusal_stays_fe
             old_worker = NativeRolloutWorker(WORKER, actor.core, seed=17,
                 group_size=2, max_new_tokens=2, eos_token_id=0,
                 worker_incarnation=old_incarnation)
-            with pytest.raises(StaleLease, match="newly registered unacknowledged incarnation"):
+            with pytest.raises(StaleLease, match="differs from the registered durable incarnation"):
                 _worker_service_mode(journal, old_worker)
             return incarnations
         loader.worker_incarnation_provider = check_old_worker_is_fenced

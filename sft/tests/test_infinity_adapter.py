@@ -55,6 +55,9 @@ def test_real_parquet_adapter_full_accounting_license_schema_and_short_review(tm
     module.main(args)
     assert module.base.quality is original
     state = json.loads((args.out/'preparation_status.json').read_text())
+    from yuformer_sft.source_lineage import validate_embedded
+    binding = validate_embedded(ROOT, state, expected_stage='infinity_source_prepare')
+    assert 'sft/scripts/prepare_infinity_addon.py' in binding['implementation_files']
     assert state['expected_parquet_rows'] == state['counts']['source_rows'] == state['full_output_schema_audited_rows'] == 7
     assert state['counts']['decision_candidate'] == 6 and state['counts']['decision_review'] == 1
     assert state['quality_policy'] == 'sole_length_drop_to_review_no_automatic_promotion'
@@ -93,6 +96,9 @@ def test_variants_keep_distinct_source_cohorts_and_upstream_labels(tmp_path, sub
     assert module.base.adapt is original
     state = json.loads((args.out/'preparation_status.json').read_text())
     assert state['source_subset'] == subset and state['expected_parquet_rows'] == 15
+    from yuformer_sft.source_lineage import validate_embedded
+    binding = validate_embedded(ROOT, state, expected_stage='infinity_source_prepare')
+    assert 'sft/scripts/prepare_infinity_addon.py' in binding['implementation_files']
     assert state['counts']['decision_candidate'] == 14 and state['counts']['decision_review'] == 1
     records = [json.loads(line) for path in args.out.glob('sft.*.jsonl') for line in path.read_text().splitlines()]
     assert len(records) == 15 and all(r['metadata']['source_id'] == module.SUBSETS[subset][0] for r in records)

@@ -110,7 +110,7 @@ def main(args):
         base.adapt = adapt_variant
     try:
         base.main(argparse.Namespace(acquisition=args.acquisition, out=args.out,
-            tokenizer=args.tokenizer, source_id=source_id))
+            tokenizer=args.tokenizer, source_id=source_id, lineage_stage='infinity_source_prepare'))
     finally:
         base.atomic, base.quality, base.adapt = original_atomic, original_quality, original_adapt
         owner.close()

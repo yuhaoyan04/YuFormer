@@ -258,23 +258,14 @@ class MaterializerCompatibilityTests(unittest.TestCase):
             recipe = status["scoped_recipe"]
             self.assertFalse(any(key.startswith("release_blocker_") for key in recipe))
 
-            package = types.ModuleType("yuformer_sft"); package.__path__ = []
-            reader = types.ModuleType("yuformer_sft.curated_reader")
-            reader.curated_records = lambda *a, **k: iter(())
-            offline = types.ModuleType("yuformer_sft.offline_dataset")
-            offline.build_packs = lambda *a, **k: None
-            offline.file_sha = lambda *a, **k: "0" * 64
-            modules = {"yuformer_sft": package,
-                       "yuformer_sft.curated_reader": reader,
-                       "yuformer_sft.offline_dataset": offline}
+
             source = Path(__file__).resolve().parents[2] / "sft/scripts/materialize_curated_packs.py"
             old_path = list(sys.path)
             try:
-                with patch.dict(sys.modules, modules):
-                    spec = importlib.util.spec_from_file_location("materializer_v5_helper", source)
-                    materializer = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(materializer)
-                    self.assertEqual(materializer.blocker_identity_fields(status, None, None), {})
+                spec = importlib.util.spec_from_file_location("materializer_v5_helper", source)
+                materializer = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(materializer)
+                self.assertEqual(materializer.blocker_identity_fields(status, None, None), {})
             finally:
                 sys.path[:] = old_path
 

@@ -45,7 +45,7 @@ def main(args):
         if status['status']!='STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':
             raise ValueError('selected source not complete: '+entry['id'])
         stage=entry.get('lineage_stage')
-        if stage not in ('source_prepare','rl_source_prepare'):
+        if stage not in ('source_prepare','rl_source_prepare','infinity_source_prepare'):
             raise ValueError('merge config must explicitly pin each source lineage_stage')
         if status.get('lineage',{}).get('stage')!=stage:
             raise ValueError('selected source lineage differs from configured stage')

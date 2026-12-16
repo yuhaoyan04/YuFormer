@@ -26,6 +26,7 @@ from yuformer_sft.governance import stable_hash
 from yuformer_sft.question_reservation import QuestionReservations
 from posttrain_family_policy import FamilyPolicy, io
 import audit_all_posttrain_benchmarks as all_references
+from yuformer_sft.source_lineage import implementation_closure,add_lineage,status_upstream,validate_embedded
 
 
 def sha(path):
@@ -91,6 +92,7 @@ def load_science_sources(root,c,policy,tokenizer_sha):
 
 
 def main(args):
+    lineage_start=implementation_closure(ROOT,'family_curation')
     from tokenizers import Tokenizer
     admission=cpu_admission()
     if args.out.exists() or args.scratch.exists():raise ValueError('immutable output/scratch attempt already exists')
@@ -108,9 +110,11 @@ def main(args):
     ancestor=next(p for p in (args.scratch.parent,*args.scratch.parents) if p.exists())
     if subprocess.check_output(['stat','-f','-c','%T',str(ancestor)],text=True).strip() in ('nfs','nfs4','cifs','smb2'):
         raise ValueError('selection scratch must be local')
-    parent=root/c['global_pool'];parent_status=json.loads((parent/'merge_status.json').read_text())
+    parent=root/c['global_pool'];parent_raw=(parent/'merge_status.json').read_bytes();parent_status=json.loads(parent_raw)
+    validate_embedded(ROOT,parent_status,expected_stage='global_merge')
     if parent_status['status']!='GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE':raise ValueError('global pool not complete')
-    roster=root/c['reservation_roster'];roster_status=json.loads((roster/'reservation_status.json').read_text())
+    roster=root/c['reservation_roster'];roster_raw=(roster/'reservation_status.json').read_bytes();roster_status=json.loads(roster_raw)
+    validate_embedded(ROOT,roster_status,expected_stage='question_reservation')
     if roster_status['status']!='PASS_SELECTED_RL_TASK_RESERVATION_ROSTER_NOT_TRAINING_RELEASE':raise ValueError('RL task roster incomplete')
     roster_path=roster/roster_status['output']['file']
     if sha(roster_path)!=roster_status['output']['sha256']:raise ValueError('RL question roster changed')
@@ -265,6 +269,11 @@ def main(args):
         remaining_gates=['independent semantic/content and broader near-duplicate review','independent full selected-pool schema/hash/split/reservation audit',
             'actual offline packed release and qualified GPU training','broader adversarial code verifier qualification beyond local gold/negative controls'],
         scope=c['scope'])
+    add_lineage(ROOT,'family_curation',status,lineage_start,
+        input_bindings=[{'name':'curation_config','sha256':config_sha},
+                        {'name':'actual_family_policy_and_external_inputs','sha256':hashlib.sha256(json.dumps(input_pins,sort_keys=True,separators=(',',':')).encode()).hexdigest()}],
+        upstream_statuses=[status_upstream('global_merge','global_pool',str(Path(c['global_pool'])/'merge_status.json'),parent_raw,parent_status),
+                           status_upstream('question_reservation','reservation_roster',str(Path(c['reservation_roster'])/'reservation_status.json'),roster_raw,roster_status)])
     policy.close()
     atomic(args.out/'curation_status.json',status);print(json.dumps({'status':status['status'],'counts':dict(stats),'source_train_counts':dict(selected)}),flush=True)
 

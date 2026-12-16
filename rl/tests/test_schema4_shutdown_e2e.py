@@ -285,7 +285,10 @@ def test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely(
         close_thread.join(20.0)
         assert not close_thread.is_alive(), "bounded forced close exceeded its deadline"
         assert len(outcome) == 1 and isinstance(outcome[0], RuntimeError)
-        assert "sampler child exited unexpectedly" in str(outcome[0])
+        from yuformer_rl.schema4_sampler_pool import SamplerPoolCleanupError
+        assert isinstance(outcome[0], SamplerPoolCleanupError)
+        assert outcome[0].cleanup_diagnostic['reason_codes'] == ['child_exit_failed']
+        assert outcome[0].cleanup_diagnostic['failed_exit_codes'] == sorted(pool.failed_exitcodes.values())
         assert worker_id in pool.failed_exitcodes and pool.failed_exitcodes[worker_id] != 0
         assert pool._processes == {} and pool._connections == {} and pool._events == {}
         _assert_owned_pid_exited(owned_pid, owned_start)
@@ -294,9 +297,13 @@ def test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely(
         assert killed_row[0] == "LEASED" and killed_row[1] == 1
         assert killed_row[2] is None and killed_row[3] is None
 
-        # The old direct child is gone. Close its owner context and reopen the
-        # same run through the real manager/pool restore and higher-epoch bind.
-        _finish(base, manager, loader, active)
+        # Retiring the failed context must retain its original strict failure.
+        # All handles/journal still close before an independent higher-epoch recovery.
+        with pytest.raises(SamplerPoolCleanupError) as retired:
+            _finish(base, manager, loader, active)
+        assert retired.value is outcome[0]
+        assert not any(item[0] is manager and item[1] is loader for item in active)
+        assert loader.journal is None and loader._resume_journal is None
         trainer, actor, _optim, _sched, loader, manager = base._make_context(
             run_root, run_intent="same_run_resume"
         )

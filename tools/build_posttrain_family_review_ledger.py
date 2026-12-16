@@ -5,6 +5,7 @@ This is an explicit review policy input for future curation, never a selected
 dataset or a declaration that the remaining examples are clean.
 """
 import argparse
+import hashlib
 from collections import Counter
 from datetime import datetime, timezone
 import importlib.util
@@ -28,6 +29,8 @@ def module(name, path):
 
 io = module('family_review_ledger_io', ROOT/'tools/review_posttrain_components.py')
 paths = module('family_review_ledger_paths', ROOT/'tools/index_science_canonical_references.py')
+lineage = module('family_review_ledger_lineage', ROOT/'sft/src/yuformer_sft/source_lineage.py')
+overlay = module('family_review_ledger_manual_overlay', ROOT/'tools/manual_family_overlay.py')
 BENCHMARK_SOURCES = {'gsm8k_eval', 'math500_eval', 'humaneval_eval', 'ifeval_eval', 'ceval_eval',
     'cmmlu_eval', 'hellaswag_eval', 'arc_eval', 'apps_eval', 'mbpp_eval', 'taco_eval', 'mmlu_eval',
     'mmlu_pro_eval', 'gpqa_eval', 'hle_eval'}
@@ -144,12 +147,40 @@ def validate_parents(science, canonical, benchmark, curated, audit, components, 
         raise ValueError('complete identity-bound parent review/audit contracts required')
 
 
-def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, components_dir, out, scratch, admission=None):
+def validate_selected_benchmark_parent(selected,curated,audit,*,curated_sha,audit_sha):
+    if (selected.get('status')!='ALL_DECLARED_BENCHMARK_SELECTED_TEXT_REVIEW_COMPUTED_NOT_TRAINING_RELEASE'
+            or set(selected.get('reference_counts',{}))!=BENCHMARK_SOURCES
+            or any(type(v) is not int or v<=0 for v in selected['reference_counts'].values())
+            or selected.get('final_data_release_issued') is not False
+            or selected.get('semantic_release') is not False):
+        raise ValueError('actual selected-pool all15 review protocol required')
+    parent=selected.get('selected_pool_parent',{})
+    if (parent.get('schema')!='yuformer-selected-benchmark-parent-v1'
+            or parent.get('proof_kind') not in {'CURRENT_CURATION_AND_CANDIDATE_AUDIT_LINEAGE','EXISTING_FULL_FAMILY_CURATION_CONTROLLER'}
+            or parent.get('curation_status_sha256')!=curated_sha
+            or parent.get('candidate_audit_sha256')!=audit_sha
+            or parent.get('tokenizer_sha256')!=curated['tokenizer_sha256']
+            or type(parent.get('rows')) is not int or parent['rows']!=audit['counts']['rows']
+            or selected.get('counts',{}).get('records')!=parent['rows']
+            or parent.get('curation_lineage_sha256')!=curated['lineage']['binding_sha256']
+            or parent.get('candidate_audit_lineage_sha256')!=audit['lineage']['binding_sha256']):
+        raise ValueError('selected-pool review belongs to another actual curation/audit')
+    reviews=selected.get('counts',{}).get('review_required')
+    if type(reviews) is not int or reviews!=0:
+        raise ValueError('selected benchmark reviews require an explicit family overlay before ledger use')
+    return True
+
+
+def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, components_dir, out, scratch, admission=None, *, previous_ledger_dir=None, previous_status_sha256=None, previous_controller_sha256=None, manual_overlay_dir=None, manual_profile_path=None, manual_profile_sha256=None, selected_benchmark_dir=None):
     science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, components_dir, out, scratch = [
         Path(p).absolute() for p in (science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, components_dir, out, scratch)]
-    paths.disjoint([science_dir, canonical_dir, benchmark_dir, curated_dir, components_dir, out, scratch])
+    if any(x is None for x in (previous_ledger_dir, previous_status_sha256, previous_controller_sha256, manual_overlay_dir, manual_profile_path, manual_profile_sha256)):
+        raise ValueError('previous validated ledger and externally pinned manual profile/overlay are required')
+    previous_ledger_dir, manual_overlay_dir, manual_profile_path = [Path(x).absolute() for x in (previous_ledger_dir, manual_overlay_dir, manual_profile_path)]
+    paths.disjoint([science_dir, canonical_dir, benchmark_dir, curated_dir, components_dir, out, scratch,
+                    previous_ledger_dir, manual_overlay_dir, manual_profile_path])
     if out.exists() or scratch.exists():raise ValueError('new immutable review ledger attempt required')
-    out.mkdir(parents=True);db = raw_index = None
+    out.mkdir(parents=True);db = raw_index = previous_db = None
     state = {'status': 'BUILDING_FAMILY_REVIEW_LEDGER_NOT_RELEASED', 'started_at': datetime.now(timezone.utc).isoformat(),
              'counts': {}, 'final_data_release_issued': False}
 
@@ -165,8 +196,60 @@ def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, co
         values = {k: json.loads(p.read_text()) for k, p in parent_paths.items()}
         parent_pins = {k: io.sha(p) for k, p in parent_paths.items()}
         validate_parents(**values, pins=parent_pins)
+        if selected_benchmark_dir is not None:
+            lineage.validate_embedded(ROOT,values['audit'],expected_stage='candidate_audit')
+            selected_path=Path(selected_benchmark_dir).absolute()/'all_reference_selected_status.json'
+            selected=json.loads(selected_path.read_text())
+            validate_selected_benchmark_parent(selected,values['curated'],values['audit'],
+                curated_sha=parent_pins['curated'],audit_sha=parent_pins['audit'])
+            parent_paths['selected_benchmark']=selected_path
+            parent_pins['selected_benchmark']=io.sha(selected_path)
         canonical, benchmark, curated, audit, components = [values[k] for k in ('canonical', 'benchmark', 'curated', 'audit', 'components')]
+        lineage.validate_embedded(ROOT, curated, expected_stage='curation')
+        global_refs = [r for r in curated['lineage']['upstream_statuses'] if r['stage'] == 'global_merge' and r['artifact_id'] == 'global_pool']
+        if len(global_refs) != 1:
+            raise ValueError('curation must bind exactly one current global-pool parent')
+        current_global_sha = global_refs[0]['status_sha256']
+        global_relative = Path(global_refs[0]['path'])
+        if global_relative.is_absolute() or '..' in global_relative.parts:
+            raise ValueError('global-pool lineage path must stay inside the configured data root')
+        data_root = Path(os.environ['YUFORMER_ROOT']).absolute()
+        global_status_path = io.safe_file(data_root, str(global_relative))
+        if global_status_path.stat().st_size > 1 << 20:
+            raise ValueError('global-pool status exceeds the control bound')
+        global_status_raw = global_status_path.read_bytes()
+        if hashlib.sha256(global_status_raw).hexdigest() != current_global_sha:
+            raise ValueError('current global-pool status differs from curation lineage')
+        global_status = json.loads(global_status_raw)
+        if global_status.get('status') != 'GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE':
+            raise ValueError('current global-pool parent is not a structural candidate')
+        lineage.validate_embedded(ROOT, global_status, expected_stage='global_merge')
+        if global_status['lineage']['binding_sha256'] != global_refs[0]['lineage_sha256']:
+            raise ValueError('current global-pool lineage digest differs from curation parent')
+        parent_pins['global'] = current_global_sha
+        profile, profile_proof = overlay.load_manual_profile(manual_profile_path,
+            expected_profile_sha256=manual_profile_sha256, expected_global_sha256=current_global_sha,
+            expected_canonical_sha256=parent_pins['canonical'], expected_previous_status_sha256=previous_status_sha256)
+        previous_db, previous_proof = overlay.open_previous_ledger(previous_ledger_dir,
+            expected_status_sha256=previous_status_sha256, expected_controller_sha256=previous_controller_sha256,
+            profile=profile, current_semantic_pins=curated['lineage']['implementation_files'], source_root=ROOT)
+        manual_rows, manual_proof = overlay.load_manual_family_overlay(manual_overlay_dir, manual_profile_path,
+            expected_profile_sha256=manual_profile_sha256, expected_global_sha256=current_global_sha,
+            expected_canonical_sha256=parent_pins['canonical'], expected_previous_status_sha256=previous_status_sha256,
+            profile=profile, profile_proof=profile_proof)
         pins = {str(p): parent_pins[k] for k, p in parent_paths.items()}
+        pins[str(global_status_path)] = current_global_sha
+        previous_status_path = previous_ledger_dir/'family_review_status.json'
+        previous_controller_path = previous_ledger_dir.with_suffix('.controller.json')
+        pins[str(previous_status_path)] = previous_proof['status_sha256']
+        pins[str(previous_controller_path)] = previous_proof['controller_sha256']
+        pins[previous_proof['database_path']] = previous_proof['database_sha256']
+        pins[str(manual_profile_path)] = profile_proof['profile_sha256']
+        pins[str(manual_profile_path.with_suffix('.controller.json'))] = profile_proof['controller_sha256']
+        overlay_status_path = manual_overlay_dir/'manual_family_overlay_status.json'
+        pins[str(overlay_status_path)] = manual_proof['status_sha256']
+        pins[str(manual_overlay_dir.with_suffix('.controller.json'))] = manual_proof['controller_sha256']
+        pins[str(manual_overlay_dir/'manual_family_overlay.jsonl')] = manual_proof['data_sha256']
         for value, origin, expected in [
                 (canonical, 'science', parent_pins['science']), (benchmark, 'science', parent_pins['science']),
                 (components, 'curated', parent_pins['curated']), (components, 'audit', parent_pins['audit'])]:
@@ -192,7 +275,10 @@ def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, co
         pins[str(index)] = canonical['database']['sha256']
         for p in [Path(__file__).resolve(), ROOT/'tools/index_science_canonical_references.py',
                   ROOT/'tools/review_posttrain_components.py', ROOT/'sft/scripts/orchestrate_posttrain_cpu_pipeline.py',
-                  ROOT/'sft/configs/posttrain_cpu_pipeline_v2.json']:
+                  ROOT/'sft/configs/posttrain_cpu_pipeline_v2.json', ROOT/'tools/manual_family_overlay.py',
+                  ROOT/'sft/src/yuformer_sft/source_lineage.py', ROOT/'sft/src/yuformer_sft/curation.py',
+                  ROOT/'sft/src/yuformer_sft/decontamination.py', ROOT/'sft/scripts/prepare_posttrain_corpus.py',
+                  ROOT/'sft/scripts/prepare_infinity_addon.py', ROOT/'sft/scripts/merge_posttrain_corpus.py']:
             pins[str(p)] = io.sha(p)
         if any(io.sha(Path(p)) != h for p, h in pins.items()):raise ValueError('parent/source pins changed')
         stamps = {p: io.stamp(Path(p)) for p in pins}
@@ -200,10 +286,14 @@ def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, co
         raw_index.execute('PRAGMA cache_size=-32768');db, path = create_index(scratch)
         for family, reason in raw_index.execute('SELECT family,reason FROM canonical_holds'):
             add_hold(db, family, reason)
+        inherited_counts = overlay.inherit_hold_pairs(previous_db, db, add_hold, provenance=previous_proof)
+        manual_counts = overlay.add_manual_holds(db, manual_rows, add_hold, proof=manual_proof)
+        state.update(inherited_ledger=previous_proof, manual_overlay=manual_proof,
+                     counts={**inherited_counts, **manual_counts});publish()
         state['phase'] = 'complete_benchmark_overlay';publish()
-        entry = benchmark['output'];overlay = io.safe_file(benchmark_dir, entry['file'])
-        pins[str(overlay)] = entry['sha256'];stamps[str(overlay)] = io.stamp(overlay)
-        counts = benchmark_holds(db, raw_index, io.records(overlay, entry), parent_pins['benchmark'])
+        entry = benchmark['output'];benchmark_overlay_path = io.safe_file(benchmark_dir, entry['file'])
+        pins[str(benchmark_overlay_path)] = entry['sha256'];stamps[str(benchmark_overlay_path)] = io.stamp(benchmark_overlay_path)
+        counts = benchmark_holds(db, raw_index, io.records(benchmark_overlay_path, entry), parent_pins['benchmark'])
         if (counts['benchmark_overlay_rows'] != benchmark['counts']['review_required']
                 or counts['benchmark_matched_rows'] != benchmark['counts']['matched_records']
                 or counts['benchmark_budget_rows'] != benchmark['counts']['budget_review_records']):
@@ -238,6 +328,9 @@ def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, co
                 if (cohort_counts[f'{branch}.{split}'] != audit['counts'].get(f'{branch}.{split}', 0)
                         or cohort_counts[f'{branch}.{split}'] != curated['counts'].get(f'selected_{branch}_{split}', 0)):
                     raise ValueError('audited whole-pool branch/split count differs')
+        counts['inherited_hold_reason_pairs'] = overlay.verify_previous_hold_pairs(previous_db, db)
+        counts['inherited_hold_families'] = previous_proof['family_count']
+        counts.update(manual_counts)
         counts['held_families'] = db.execute('SELECT count(DISTINCT family) FROM holds').fetchone()[0]
         counts['hold_reason_rows'] = db.execute('SELECT count(*) FROM holds').fetchone()[0]
         reasons = dict(db.execute('SELECT reason,count(*) FROM holds GROUP BY reason'))
@@ -249,7 +342,7 @@ def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, co
         state.update(status=STATUS, phase='complete', counts=counts, hold_reason_families=reasons,
             cohort_rows=dict(cohort_counts), parent_status_pins=parent_pins, source_and_input_pins=pins,
             database={'path': str(path), 'bytes': path.stat().st_size, 'sha256': io.sha(path), 'writer_closed': True},
-            memory_admission=admission,
+            memory_admission=admission, inherited_ledger=previous_proof, manual_overlay=manual_proof,
             remaining_gates=['new curation explicitly consumes this whole-family ledger before selection',
                 'preserve original full-pool held-out and RL reservation fences, reconcile new source duplicates',
                 'independent actual selected-pool all15/contract/near-component and supervision-token audits',
@@ -264,12 +357,18 @@ def build(science_dir, canonical_dir, benchmark_dir, curated_dir, audit_path, co
     finally:
         if db is not None:db.close()
         if raw_index is not None:raw_index.close()
+        if previous_db is not None:previous_db.close()
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('science', 'canonical', 'benchmark', 'curated', 'audit', 'components', 'out', 'scratch'):
+    for name in ('science', 'canonical', 'benchmark', 'curated', 'audit', 'components', 'out', 'scratch',
+                 'previous-ledger-dir', 'manual-overlay-dir', 'manual-profile'):
         parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--previous-status-sha256', required=True)
+    parser.add_argument('--previous-controller-sha256', required=True)
+    parser.add_argument('--manual-profile-sha256', required=True)
+    parser.add_argument('--selected-benchmark',type=Path)
     args = parser.parse_args()
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':raise ValueError('family ledger requires CUDA hidden')
     os.nice(max(0, 15-os.getpriority(os.PRIO_PROCESS, 0)))
@@ -278,5 +377,9 @@ if __name__ == '__main__':
     if not memory['admitted']:raise RuntimeError('original raw16/effective32GiB admission refused family ledger')
     signal.signal(signal.SIGTERM, lambda signum, frame: (_ for _ in ()).throw(KeyboardInterrupt('ledger SIGTERM')))
     result = build(args.science, args.canonical, args.benchmark, args.curated, args.audit,
-                   args.components, args.out, args.scratch, memory)
+                   args.components, args.out, args.scratch, memory,
+                   previous_ledger_dir=args.previous_ledger_dir, previous_status_sha256=args.previous_status_sha256,
+                   previous_controller_sha256=args.previous_controller_sha256, manual_overlay_dir=args.manual_overlay_dir,
+                   manual_profile_path=args.manual_profile, manual_profile_sha256=args.manual_profile_sha256,
+                    selected_benchmark_dir=args.selected_benchmark)
     print(json.dumps({'status': result['status'], 'counts': result['counts']}), flush=True)

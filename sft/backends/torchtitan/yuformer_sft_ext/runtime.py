@@ -1,11 +1,50 @@
 from dataclasses import dataclass
 import json
 import pickle
+import math
+import random
+import numpy as np
 
 import torch
 import torch.distributed as dist
 from torchtitan.trainer import Trainer
 from yuformer_ext.runtime import capture_rng, restore_rng
+
+
+def _validate_rank_rng_state(state):
+    """Validate using private engines; never mutate any global RNG here."""
+    if type(state) is not dict or set(state) != {'python','numpy','torch_cpu','torch_cuda'}:
+        raise ValueError('SFT rank RNG structure differs')
+    py = state['python']
+    if (type(py) is not tuple or len(py) != 3 or type(py[0]) is not int or py[0] != 3
+            or type(py[1]) is not tuple or len(py[1]) != 625
+            or any(type(value) is not int or not 0 <= value < 2**32 for value in py[1][:-1])
+            or type(py[1][-1]) is not int or not 0 <= py[1][-1] <= 624
+            or (py[2] is not None and (type(py[2]) not in (int,float) or not math.isfinite(py[2])))):
+        raise ValueError('SFT Python RNG state is malformed')
+    random.Random(0).setstate(py)
+    value = state['numpy']
+    if (type(value) is not tuple or len(value) != 5 or type(value[0]) is not str or value[0] != 'MT19937'
+            or type(value[1]) is not np.ndarray or value[1].dtype != np.dtype('uint32')
+            or value[1].shape != (624,) or not value[1].flags.c_contiguous
+            or type(value[2]) is not int or not 0 <= value[2] <= 624
+            or type(value[3]) is not int or value[3] not in (0,1)
+            or type(value[4]) not in (int,float) or not math.isfinite(value[4])):
+        raise ValueError('SFT NumPy RNG state is malformed')
+    np.random.RandomState(0).set_state(value)
+    cpu = state['torch_cpu']
+    if (type(cpu) is not torch.Tensor or cpu.device.type != 'cpu' or cpu.dtype != torch.uint8
+            or cpu.ndim != 1 or not cpu.is_contiguous() or cpu.numel() == 0):
+        raise ValueError('SFT CPU RNG state is malformed')
+    torch.Generator(device='cpu').set_state(cpu)
+    cuda = state['torch_cuda']
+    if not torch.cuda.is_available():
+        if cuda is not None:raise ValueError('SFT CUDA RNG state cannot restore in a CPU-only process')
+    else:
+        if (type(cuda) is not torch.Tensor or cuda.device.type != 'cpu' or cuda.dtype != torch.uint8
+                or cuda.ndim != 1 or not cuda.is_contiguous() or cuda.numel() == 0):
+            raise ValueError('SFT CUDA RNG state is malformed')
+        torch.Generator(device=torch.device('cuda',torch.cuda.current_device())).set_state(cuda)
 
 
 class SFTTrainer(Trainer):
@@ -72,13 +111,47 @@ class SFTTrainer(Trainer):
             'identity':self.config.sft_identity,'rank_states':pickle.dumps(rank_states)}
 
     def load_state_dict(self,state):
-        if state['identity']!=self.config.sft_identity:raise ValueError('SFT model/data/source/optimizer identity differs')
-        ranks=pickle.loads(state['rank_states'])
-        if len(ranks)!=dist.get_world_size():raise ValueError('SFT topology reshard not yet qualified')
-        self.step=int(state['step']);total=int(state['global_input_positions'])
-        if total%dist.get_world_size():raise ValueError('unaligned input-position counter')
-        self.ntokens_seen=total//dist.get_world_size();self._restored_cursor=state['global_pack_cursor']
-        local=ranks[dist.get_rank()];self._assistant_targets=local['assistant_targets'];restore_rng(local['rng'])
+        # Reject source/data/model/optimizer evolution before unpickling or
+        # consuming any saved counters/RNG. This is a method-local guarantee;
+        # native DCP may already have loaded model/Adam tensors elsewhere.
+        if (type(state) is not dict or type(state.get('identity')) is not str
+                or state['identity'] != self.config.sft_identity):
+            raise ValueError('SFT model/data/source/optimizer identity differs')
+        if set(state) != {'identity','step','global_input_positions','global_pack_cursor','rank_states'}:
+            raise ValueError('SFT train-state fields differ')
+        step, total, cursor = (state['step'],state['global_input_positions'],state['global_pack_cursor'])
+        horizon = self.config.training.steps
+        batch = self.config.training.global_batch_size
+        if (type(horizon) is not int or horizon < 0 or type(batch) is not int or batch <= 0
+                or type(step) is not int or not 0 <= step <= horizon
+                or type(total) is not int or total < 0
+                or type(cursor) is not int or cursor < 0 or cursor != step*batch):
+            raise ValueError('SFT step/input/pack counters are malformed or inconsistent')
+        world, rank = dist.get_world_size(),dist.get_rank()
+        if (type(world) is not int or world <= 0 or type(rank) is not int or not 0 <= rank < world
+                or total % world):
+            raise ValueError('SFT topology/input-position counter is unaligned')
+        if type(state['rank_states']) is not bytes:
+            raise ValueError('SFT rank-state serialization must be exact bytes')
+        ranks = pickle.loads(state['rank_states'])
+        if type(ranks) is not list or len(ranks) != world:
+            raise ValueError('SFT topology reshard not yet qualified')
+        local_positions = total//world
+        for entry in ranks:
+            if (type(entry) is not dict or set(entry) != {'rng','assistant_targets'}
+                    or type(entry['assistant_targets']) is not int
+                    or not 0 <= entry['assistant_targets'] <= local_positions):
+                raise ValueError('SFT rank assistant-target accounting is malformed')
+            _validate_rank_rng_state(entry['rng'])
+        # Every rank's structure, scalar values and RNG format passed before
+        # mutating the local global RNG or any Trainer counters. Runtime RNG
+        # restore failure still poisons/discards the Trainer via the manager.
+        local = ranks[rank]
+        restore_rng(local['rng'])
+        self.step = step
+        self.ntokens_seen = local_positions
+        self._restored_cursor = cursor
+        self._assistant_targets = local['assistant_targets']
 
     def batch_generator(self,dataloader):
         if getattr(self, "_sft_terminal", False) or getattr(self, "_sft_checkpoint_poisoned", False):

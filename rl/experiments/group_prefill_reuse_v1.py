@@ -41,5 +41,6 @@ class GroupPrefillReusePolicy(CachedYuFormerPolicy):
             else:
                 layers.append((keys.expand(count, -1, -1, -1).clone(), values.expand(count, -1, -1, -1).clone()))
         promoted = CacheState(policy_version=original.policy_version,cursor=original.cursor,
-            batch_size=count,max_tokens=original.max_tokens,layers=layers)
+            batch_size=count,max_tokens=original.max_tokens,layers=layers,
+            owner_token=original.owner_token)
         return logits.expand(count, -1).clone(), promoted

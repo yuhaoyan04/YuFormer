@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'sft/src'))
-from yuformer_sft.curated_reader import curated_records
+from yuformer_sft.curated_reader import curated_records, family_policy_identity
 from yuformer_sft.offline_dataset import build_packs, file_sha
 from yuformer_sft.source_lineage import implementation_closure, add_lineage, validate_embedded, status_upstream, validate_candidate_audit
 from yuformer_sft.tool_context import RECIPE_BINDING
@@ -66,7 +66,7 @@ def build_parser():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--corpus',type=Path,required=True);p.add_argument('--tokenizer',type=Path,required=True)
     p.add_argument('--stage',required=True,choices=['8k','32k']);p.add_argument('--split',required=True,choices=['train','validation','test'])
     p.add_argument('--seq-len',required=True,type=int);p.add_argument('--alignment-packs',required=True,type=int);p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--blocker-registry',type=Path);p.add_argument('--blocker-registry-sha256');p.add_argument('--candidate-audit-status',type=Path,required=True);p.add_argument('--candidate-lineage-stage',required=True,choices=['curation','scoped_candidate']);return p
+    p.add_argument('--blocker-registry',type=Path);p.add_argument('--blocker-registry-sha256');p.add_argument('--candidate-audit-status',type=Path,required=True);p.add_argument('--candidate-lineage-stage',required=True,choices=['curation','scoped_candidate','family_curation']);return p
 
 
 def main(args):
@@ -98,6 +98,7 @@ def main(args):
         input_bindings=[{'name':'curation_status','sha256':hashlib.sha256(source_raw).hexdigest()},{'name':'candidate_audit_status','sha256':hashlib.sha256(audit_raw).hexdigest()},{'name':'tokenizer','sha256':digest}],
         upstream_statuses=[status_upstream(lineage_stage,'curation',str(Path(args.corpus.name)/'curation_status.json'),source_raw,source),status_upstream('candidate_audit','audit',str(Path(args.candidate_audit_status.name)),audit_raw,audit)])['lineage']
     identity['posttrain_lineage']=lineage
+    identity.update(family_policy_identity(source,lineage_stage))
     identity.update(blocker_identity_fields(source,args.blocker_registry,args.blocker_registry_sha256))
     manifest=build_packs(records,args.out,tokenizer=Tokenizer.from_file(str(args.tokenizer)),
         tokenizer_sha256=digest,input_identity=identity,seq_len=args.seq_len,alignment_packs=args.alignment_packs,split=args.split,

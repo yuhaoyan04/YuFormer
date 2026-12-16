@@ -415,3 +415,15 @@ rollout子进程不能依赖父进程模块全局配置，也不应加入训练N
 weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行显式设置。完整续跑从本run的DCP恢复optimizer、scheduler、RNG、游标和策略头，不能再次依赖原SFT parent存在。测试既要有真实manager保存/加载，也要有未知receipt、依赖变化和proof/descriptor篡改的拒绝路径。
 
 进程退出时，`/proc/status`的内存字段可能先消失，而`/proc/stat`暂时仍显示运行状态。本轮GPU训练子进程返回0，监控器因此将整轮判FAIL；原失败记录保留。修复后只有在有界重查证明原PID/start-tick已消失、成为僵尸或被复用后才忽略这条退出采样；活进程即使RSS为0也必须保留完整字段要求。7项独立stdlib边界测试及三轮八卡重跑通过，内存/节点门槛未降低。这些监控测试不累加到主套件数量。
+
+## 2026-12-16：完整模型接力与源码身份演进
+
+完整1.5166B八卡RL接力已验证更新1、全新进程更新2与第三组进程零更新零采样恢复；合成任务和KL=0的结论不能扩展为真实奖励/效率/能力release。详见[当前诊断](../../report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md)。
+
+观察器也可能改变状态：容器state_dict可能初始化Adam状态，应检查已存在的底层optimizer状态，核对零步与正步时钟。ACK写入与ACTIVE提交之间存在合法等待窗口，只能在头、事务、代际和安装证明完全匹配时等待；激活前不得rollout。清理时先释放所有自有资源，再传播原始失败；不得用清理异常覆盖训练失败。
+
+源码根identity可能包含数据CLI/reader。合并前将新文件与已验证原生SFT闭包逐项比较；两份数据文件变化也要重新核验，不能给旧checkpoint修改身份来通过full-state resume。逻辑trainer身份、物理进程身份和journal epoch按各自协议验证，避免核验器假设错误被误记为产品故障。
+
+真实mmap生命周期必须跨过loader构造并保持到训练结束，临时I/O桥退出只能关闭未交接的maps。index、token和layout读取在实际访问/游标变化前预扣额，DCP读取与临时文件patch scope分离。合成桥测试通过后仍需真实Trainer/save/new-process-resume资格。
+
+真实生产方法也要直接测试：此前SFT恢复方法用int()静默接收布尔/浮点计数，严格的TinyTrainState测试没有覆盖它。改为直接调用真实SFTTrainer方法，检查身份先于pickle、全部rank元数据/RNG先于本地状态写入；DCP其他组件可能已经修改模型/Adam，因此失败仍须poison并弃用实例，不能宣称整个restore原子。第一步验证也是实际I/O路径：两步canary仍会触发九域验证，不能为了缩短诊断而关闭。tokenizer Rust from_file、模型配置的重复读取、token文件head/tail对小文件的重复读取都须分别计入，Python open审计不能代表所有native I/O。

@@ -4,6 +4,8 @@
 
 ## 当前事实与接力
 
+- 2026-12-16集成候选（尚非Main正式release）同499项绑定源码完整CPU1490/74=A838/50+B652/24。完整1.5166B八卡RL fresh1→continue2→restore2零更新零采样三轮通过，合成任务/KL=0；高效rollout/真实奖励与能力release仍OPEN。三份SFT身份源码变化不得转移旧34源码GPU资格；需新原生资格。真实数据DAG未重建、64K尚未启动，原PT FAIL保留。最新公开范围见report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md。下列Main V85是历史发布资格。
+
 - 当前Main V85统一资格1221项／74子测试：A686／50、B535／24，459计划源码、462含控制器快照、461共同快照一致，396公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v85.json。新RL同步逐item writer已通过CPU真实GRPO/Adam/RNG/游标逐位续训及三组当前源码八卡fresh1／continue1→2／restore2零步；459共同源码完全一致、节点closed无后代。旧V83四轮GPU保留450源码历史范围；正式后训练仍未放行。
 
 - 旧V821152／68、V831194／74、V841217／74及仅parent工具455源码1215／74均保留各自历史范围，不累加。完整1.5166B八卡99更新及全新进程恢复已实测，34份native SFT训练源码保持不变。native parent工具位于RL后端，避免新增SFT训练根文件改变旧checkpoint identity；当前Main reader已实际逐参数冷核验完整SFT99原文件4119项不变。21项接缝测试包含真实tiny保存的live weight SHA＝冷读取SHA＝parent proof；已注册源绑定parent reader完整性资格，正式模型/数据release仍独立。完整actor八GPU副本FP32→BF16加载／logprob误差0／真实反传仍没有RL optimizer更新或HSDP保存。
