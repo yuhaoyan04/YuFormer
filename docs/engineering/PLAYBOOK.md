@@ -481,7 +481,11 @@ weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行�
 - **源路径、源码角色与实际加载必须闭合。** final reviewer 的名字出现在逻辑配置里，并不代表它已进入 GPU 父进程 source-pin 闭包。以真实文件 materialize、动态加载和完整父命令走正负例，覆盖 498／499 这样的实际容量边界，才能发现闭包漏绑定。缺一个角色即拒绝；不能靠 mock 复制同一个错误假设通过。独立 64 项资格属于自身版本与范围，不与公开 1517／74 重复计数。
 - **最终协议要按 V1／V2 的真实字段复核。** 相邻版本的 completion、frame、源身份与 accounting 字段并非可互换，不能凭字段名相似迁移 PASS。保存／恢复、原七字段 accounting、完整事件结果汇总、最终 CLI／audit 是分开的证据；71 项组件通过也不等于实际结果链已跑通。V1 没有 accounting 键，V2 必须有，未知协议不可用 get 默认值抹平；按实际版本与精确字段作类型化分支。当前独立 256 步完成，legacy 对照仍零步，原能力 FAIL 与 64K 门禁保持。
 - **格式、验证器决策和语义分别记账。** OpenCoder 完整输出哈希／行数和 SQLite 对账通过后，固定私有 24 条诊断仍由 Root 确认 9 条 BLOCK。这不是总体错误率估计，也不应只隔离有偏样本后宣称其余全通过。保留原样本和固定 seed，以明确需求、最小反例及独立裁定形成单向 hold；未审核记录仍未知。数学全十片的 candidate／drop 来自源携带的 correctness_math_verify 与 reasoning_complete 布尔，本地没有重跑 MathVerify，更没有独立解题；不要把源的验证标签改写成本地验证结果。201 条 adapter 异常未入候选、仍待查，源侧完成也不等于 global／benchmark／pack／quality完成。
-- **正式预算与诊断预算分账。** 独立 4K 注意力诊断的 256 步和 1,073,741,824 labels 不加入正式 946,255,953,920 labels，也不证明原 short_core／RepoQA 已改善。最终帧保存与取样前全态核验通过后，仍等待完整事件归属、legacy 对照、冻结能力套件和正式长阶段准入；历史第 128 步的 RSS／PSS 不能复制成第 256 步测量。
+- **正式预算与诊断预算分账。** 独立 4K 注意力诊断的 256 步和 1,073,741,824 labels 不加入正式 946,255,953,920 labels，也不证明原 short_core／RepoQA 已改善。最终帧保存、取样前全态核验及后 15 段事件归属通过后，仍等待 legacy 对照、冻结能力套件和正式长阶段准入；历史第 128 步的 RSS／PSS 不能复制成第 256 步测量。
 
 
 补充实测：私有 fixed24 的局部 hold 已通过27项组件与真实 whole-asset marker 父子进程正例，并执行独立复核；9 BLOCK／2 REVIEW、13 UNKNOWN，旧16 manual canonical pairs不减，partial canonical pairs27/global pairs11。完整ledger还须继承全部203,262个 benchmark/component held families，不能只继承手动子集就声明完成。两套规范化 family 按真实函数分别派生，保持全局题族与curation题族的独立字段；真实whole-asset shard状态只接受明确stage/schema/完整所选资产耗尽证明，不能因消费端只认旧full-source terminal而改写原source/global status。Root控制中的reason code也须遵守原schema，拒绝后发新票，不改原样本或旧状态。
+
+- **执行目录也是运行合同。** 外层父进程要求 PYTHONPATH 属于 cwd，源目录与工作目录分离时，应选择真实工程根目录；内部子进程仍可使用自身工具目录。用真实临时目录验证正负例，不能靠虚构绝对路径测试通过。
+- **启动检查要覆盖实际产物。** 新 fresh 配方重建输出白名单时，必须包含真实 Trainer 的日志目录与逐 rank 迁移／恢复凭据；保持条目和 checkpoint 总量上限，对未知文件继续拒绝，避免在训练若干步后才因合法产物触发保护。
+- **指标覆盖按实有事件记录。** 连续状态链完成不等于每一段都有可信日志；此次仅后 15 段取得关闭事件资格，早期四段保持缺失，step256 保存不能冒充 step256 train log。验证 PPL 基本持平也不能写成能力改善。
