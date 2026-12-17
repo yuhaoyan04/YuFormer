@@ -479,7 +479,7 @@ weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行�
 
 - **退出零不等于 SQLite 完整封存。** 本轮原主库达到 2 GiB 文件上限后仍有大 WAL，不能单独用 immutable 主文件证明完整，也不能直接删 WAL 或断言损坏／唯一根因。先保留原主库、WAL 和 SHM，核无 writer／FD 与精确身份；只把 MAIN＋WAL 流式复制到新自有目录，旧 SHM 不复制。对新副本显式检查 TRUNCATE checkpoint 的 busy 返回、quick_check、关闭、无 sidecar、实际全库封存及输出计数，并复核原文件前后未改。写上限和副本总量须由新票据显式给出，不能继承旧 2 GiB 预算或抬旧守卫；SQLite native I/O 未计量就写 UNKNOWN。
 - **源路径、源码角色与实际加载必须闭合。** final reviewer 的名字出现在逻辑配置里，并不代表它已进入 GPU 父进程 source-pin 闭包。以真实文件 materialize、动态加载和完整父命令走正负例，覆盖 498／499 这样的实际容量边界，才能发现闭包漏绑定。缺一个角色即拒绝；不能靠 mock 复制同一个错误假设通过。独立 64 项资格属于自身版本与范围，不与公开 1517／74 重复计数。
-- **最终协议要按 V1／V2 的真实字段复核。** 相邻版本的 completion、frame、源身份与 accounting 字段并非可互换，不能凭字段名相似迁移 PASS。保存／恢复、原七字段 accounting、完整事件结果汇总、最终 CLI／audit 是分开的证据；71 项组件通过也不等于实际结果链已跑通。V1 没有 accounting 键，V2 必须有，未知协议不可用 get 默认值抹平；按实际版本与精确字段作类型化分支。当前独立 256 步完成，legacy 对照已完成80步并继续接力，原能力 FAIL 与 64K 门禁保持。
+- **最终协议要按 V1／V2 的真实字段复核。** 相邻版本的 completion、frame、源身份与 accounting 字段并非可互换，不能凭字段名相似迁移 PASS。保存／恢复、原七字段 accounting、完整事件结果汇总、最终 CLI／audit 是分开的证据；71 项组件通过也不等于实际结果链已跑通。V1 没有 accounting 键，V2 必须有，未知协议不可用 get 默认值抹平；按实际版本与精确字段作类型化分支。当前独立 256 步完成，legacy对照已完成256步及完整结果链复核，原能力 FAIL 与 64K 门禁保持。
 - **格式、验证器决策和语义分别记账。** OpenCoder 完整输出哈希／行数和 SQLite 对账通过后，固定私有 24 条诊断仍由 Root 确认 10 条 BLOCK、6 条 REVIEW及8条仅样本级静态接受。这不是总体错误率估计，也不应只隔离有偏样本后宣称其余全通过。保留原样本和固定 seed，以明确需求、最小反例及独立裁定形成单向 hold；未审核记录仍未知。数学全十片的 candidate／drop 来自源携带的 correctness_math_verify 与 reasoning_complete 布尔，本地没有重跑 MathVerify，更没有独立解题；不要把源的验证标签改写成本地验证结果。201 条 adapter 异常未入候选、仍待查，源侧完成也不等于 global／benchmark／pack／quality完成。
 - **正式预算与诊断预算分账。** 独立 4K 注意力诊断的 256 步和 1,073,741,824 labels 不加入正式 946,255,953,920 labels，也不证明原 short_core／RepoQA 已改善。最终帧保存、取样前全态核验及后 15 段事件归属通过后，仍等待 legacy 对照、冻结能力套件和正式长阶段准入；历史第 128 步的 RSS／PSS 不能复制成第 256 步测量。
 
@@ -495,3 +495,6 @@ weight-only来源的`training_seed`保持None，新RL训练的Debug seed另行�
 - **资源负控必须满足真实先决条件。** 继承AS128 MiB硬限制时，完整资源批次正确先拒AS，不能误断言必须先拒FSIZE。分别以真实子进程验证AS优先失败与合法较低AS后FSIZE失败，并确认所有限制未部分修改。
 - **输出位置应能满足输入隔离。** 数据分处不同目录而共同data root为/opt时，强制输出也在/opt会与输入根隔离条件冲突。新独立consumer支持严格命名、无符号链、当前owner及0700的一次性/var/tmp目录；保持原data root隔离、资源及旧producer上限。
 - **直接接口也执行终止token校验。** 底层generate应在prefill前拒绝bool、float、负数及越vocab的EOS，同时保留合法0。缓存采样器本身已有head、版本、owner和revision防护；journal提交时还须验证当前lease／worker incarnation。局部契约与合成奖励资格不能替代完整工具执行和native冻结reference。
+
+- **必须核真正工厂输出和构造时副作用。** YAML写disabled不代表typed config或实际stager已关闭。本次标准工厂硬编码pinned模式，已修复为严格读取原字段并保留缺省默认；真实工厂正负测试覆盖三种模式及非法类型，保存时临时切换不能替代构造前正确选择。冻结源保持不变，新生产源须重新绑定资格。
+- **完整性与语义分别验收。** 合并库的全DB独立哈希、六JSONL哈希／行数、SQL计数、sidecar和关闭均通过后，新固定24仍发现明确代码／证明错误。最终答案匹配不能证明推导有效；旧partial工具也未自动联合所有global holds与完整component族，必须显式做两层namespace联合及完整传承，不能只删除抽中的错误行。

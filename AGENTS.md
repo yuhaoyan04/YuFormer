@@ -4,7 +4,7 @@
 
 ## 当前事实与接力
 
-- 2026-12-16集成候选（尚非Main正式release）同499项绑定源码完整CPU1490/74=A838/50+B652/24。完整1.5166B八卡RL fresh1→continue2→restore2零更新零采样三轮通过，合成任务/KL=0；高效rollout/真实奖励与能力release仍OPEN。三份SFT身份源码变化不得转移旧34源码GPU资格；需新原生资格。真实数据DAG未重建、64K尚未启动，原PT FAIL保留。最新公开范围见report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md。下列Main V85是历史发布资格。
+- 2026-12-16集成基线完整CPU1517/74=A861/50+B656/24，504源码绑定资格保留原范围。2026-12-17当前checkpoint async_mode工厂修复另有4项真实测试，不重盖旧完整回归或原生GPU资格；冻结PT源未改。两臂256步结构／数值链已闭合，原short_core／RepoQA FAIL仍在，64K未启动。真实14片合并及约6.83GB独立全量完整性审计通过；语义、完整题族传承、benchmark、pack及正式后训练仍未放行。当前事实见report/PRETRAIN_POSTTRAIN_DIAGNOSTICS.md。下列Main V85保留历史资格。
 
 - 当前Main V85统一资格1221项／74子测试：A686／50、B535／24，459计划源码、462含控制器快照、461共同快照一致，396公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v85.json。新RL同步逐item writer已通过CPU真实GRPO/Adam/RNG/游标逐位续训及三组当前源码八卡fresh1／continue1→2／restore2零步；459共同源码完全一致、节点closed无后代。旧V83四轮GPU保留450源码历史范围；正式后训练仍未放行。
 

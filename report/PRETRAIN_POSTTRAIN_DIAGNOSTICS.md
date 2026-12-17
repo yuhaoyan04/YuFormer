@@ -8,7 +8,7 @@
 
 这条链使用合成任务与奖励，KL 系数为零。它证明完整尺寸的真实更新、保存与恢复接缝，不证明正式能力增益、奖励可靠性或高效 GPU rollout。此前失败记录与相应源码范围继续保留。
 
-当前合并候选在同一份 504 项计划源码快照下通过数据/SFT/tools 861/50 与 RL 656/24，合计 **1517 项测试、74 项子测试**。包含真实 SFT 恢复计数、缓存采样器失效检查和 shutdown 夹具清理修复；442 份公开源码映射见[当前 CPU 资格](metrics/posttrain_cpu_qualification_current.json)。独立候选及旧 Main 的资格保留原范围，不能转移为新路径的原生 GPU 或正式训练资格。此前 1490/74 版本见[历史提交](https://github.com/yuhaoyan04/YuFormer/blob/fd053c824d063b4bca21372b03cfb889f66f180f/report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md)。
+2026-12-16 合并基线在同一份 504 项计划源码快照下通过数据/SFT/tools 861/50 与 RL 656/24，合计 **1517 项测试、74 项子测试**。包含真实 SFT 恢复计数、缓存采样器失效检查和 shutdown 夹具清理修复；该基线442份公开源码映射见[历史完整 CPU 资格](metrics/posttrain_cpu_qualification_current.json)。独立候选及旧 Main 的资格保留原范围，不能转移为新路径的原生 GPU 或正式训练资格。此前 1490/74 版本见[历史提交](https://github.com/yuhaoyan04/YuFormer/blob/fd053c824d063b4bca21372b03cfb889f66f180f/report/PRETRAIN_POSTTRAIN_DIAGNOSTICS_20261216_v89.md)。
 
 ## 预训练修复进度
 
@@ -22,7 +22,7 @@
 
 V2 已完成从第 3 步恢复、真实更新 4–8 和第 8 步同步全态保存；八 rank 恢复摘要与 V1 第 3 步一致。该次进程树 RSS 峰值为 20,863,041,536 字节、PSS 为 15,656,814,592 字节，节点已关闭、无后代、八卡空闲。迁移只显式移除 recipe 中的 operational io_adapter 键，目标、冻结训练源码和其余 recipe 不变。随后全新八进程从第 8 步恢复到第 16 步也已通过：取下一批前全态一致，五份物理运行源码与完整 recipe 一致，完成真实第 9–16 次更新和九文件同步保存。RSS 峰值 20,928,376,832 字节、PSS 15,565,385,728 字节，节点关闭、无后代、八卡空闲；最近一次输出目录与临时目录合计采样峰值 56,937,122,988 字节，低于原 64 GiB 上限。
 
-V2 五源码闭包通过 **110 项 CPU 测试**，其中包含旧 80 项，不能重复累加；真实五源码动态加载→Guard→克隆 entry factory 的单项 AS128 MiB 接缝与 bounded-repair-frame profile 的 5 项 stdlib 测试分别通过。后者仅允许 plan/scope 一致声明每帧 1–16 步，保留原资源、节点、独占锁、一次性与读写上限。它们不是正式 256 步训练资格。每帧必须在 600 秒内完成，仍按原 256 步 horizon、warmup 16 和验证步 1/64/128/192/256 接力；验证先消费 RNG，再同步保存，下一进程全态恢复后才取样本。独立诊断臂现已完成 256 步，legacy 对照臂已完成80步，真实fresh8及8→16恢复和16→80四段接力均独立核验通过，因此成对诊断尚未完成；独立 uninterrupted step3 参考仍为 NOT_RUN。
+V2 五源码闭包通过 **110 项 CPU 测试**，其中包含旧 80 项，不能重复累加；真实五源码动态加载→Guard→克隆 entry factory 的单项 AS128 MiB 接缝与 bounded-repair-frame profile 的 5 项 stdlib 测试分别通过。后者仅允许 plan/scope 一致声明每帧 1–16 步，保留原资源、节点、独占锁、一次性与读写上限。它们不是正式 256 步训练资格。每帧必须在 600 秒内完成，仍按原 256 步 horizon、warmup 16 和验证步 1/64/128/192/256 接力；验证先消费 RNG，再同步保存，下一进程全态恢复后才取样本。独立诊断臂现已完成 256 步，legacy对照臂已完成256步，17帧连续恢复及136份关闭记录均独立核验通过；成对结构／数值诊断已完成，不能据此宣称能力门禁通过；独立 uninterrupted step3 参考仍为 NOT_RUN。
 
 旧第 2 步诊断 checkpoint 在 421 项哈希、18 项仅 stat 核验（哈希读取共 88,911,362 字节）、回归 pins、无目标 FD 和八卡空闲保护后同文件系统归档，九个有效成员均保留。仅建议回收这份自有已归档产物约 18.877 GB 的干净文件缓存；观测 raw 余量约 22.38→40.24 GiB，不将变化全部独占归因于建议。原 PT 定向方案当时累计预留 228 GiB。此后在同一授权期限内用完剩余 28 GiB，累计预留 256 GiB、剩余零；其中旧失败预留 20 GiB 不重放，已知成功 advice 为 236 GiB，未改数据或延长期限。保护脚本曾把 sha256:null 误判为应哈希，对一个仅需 stat 的文件多读约 18.3 MB 后失败；没有解码、打印内容或修改数据，失败记录保留。修复为严格字符串类型与 18 项 stat-only 不读。全局 FD 元数据 census 的 4096 进程上限也曾拒绝；后改为有界流式 32768 PID / 1,048,576 FD / 120 秒，实际观察 3244 FD。这是元数据扫描预算修正，训练内存和资源门槛未改。
 
@@ -76,9 +76,9 @@ MFU 来源已继续沿实际子类核查：基类初始化会打印 A100 fallbac
 
 ## 最新聚合结果与未完成边界
 
-独立 4K 注意力诊断臂已实际完成 **256 步**，消费 **1,073,741,824 labels**。最后第 240→256 步使用八张 H800 与完整 1,516,600,064 参数原生模型；完整保存、八个 rank 取下一批前的全态核验及原始七字段 accounting 均通过独立复核。19 段状态链及后 15 段真实关闭事件已通过最终结果汇总；legacy 原始 preflight 连续两次通过，训练对照已完成80步并继续接力，不能写成两臂比较完成。原 short_core／RepoQA 能力 FAIL 保留，正式 64K 尚未开始。正式 PT 累计 labels 仍为 **946,255,953,920**，独立诊断 labels 不并入正式预算。最终第 240→256 帧实际 RSS 为 21,254,017,024 字节、PSS 为 16,405,021,696 字节，不能复用旧 128 步测量。19 段实际 JSON 全态接力 0→256 已最终核验。后 15 段事件共 30,539 字节，两次实际读取共 61,078 字节；校验 writer PID、节点、时间窗与 TFRecord/protobuf 后，原数值 producer 的显式闭合链 origin 返回 PASS，未生成旧 completion 标记。早期 0→16 没有此次关闭事件资格，不补造指标；最后 train log 在 step250。step64→256 总体验证 NLL 2.040606→2.040362、PPL 7.69527→7.69339，基本持平。稳态吞吐和下游能力仍须独立对照。
+独立 4K 注意力诊断臂已实际完成 **256 步**，消费 **1,073,741,824 labels**。最后第 240→256 步使用八张 H800 与完整 1,516,600,064 参数原生模型；完整保存、八个 rank 取下一批前的全态核验及原始七字段 accounting 均通过独立复核。19 段状态链及后 15 段真实关闭事件已通过最终结果汇总；legacy对照也完成256步、17帧全态和15事件完整复核；两臂结构／数值对照已完成，能力门禁仍需独立评测。原 short_core／RepoQA 能力 FAIL 保留，正式 64K 尚未开始。正式 PT 累计 labels 仍为 **946,255,953,920**，独立诊断 labels 不并入正式预算。最终第 240→256 帧实际 RSS 为 21,254,017,024 字节、PSS 为 16,405,021,696 字节，不能复用旧 128 步测量。19 段实际 JSON 全态接力 0→256 已最终核验。后 15 段事件共 30,539 字节，两次实际读取共 61,078 字节；校验 writer PID、节点、时间窗与 TFRecord/protobuf 后，原数值 producer 的显式闭合链 origin 返回 PASS，未生成旧 completion 标记。早期 0→16 没有此次关闭事件资格，不补造指标；最后 train log 在 step250。step64→256 总体验证 NLL 2.040606→2.040362、PPL 7.69527→7.69339，基本持平。稳态吞吐和下游能力仍须独立对照。
 
-最终执行前发现 final reviewer 未进入 GPU 父控制器的 source-pin 闭包，已修复并用真实 materialize 接缝验收。相关 **64 项 owned CPU 测试**包含 498／499 源容量边界，属于独立私有资格，不能与公开 **1517／74** 相加；公开 442 源映射、504 项共同源码绑定及 Main 未合并的范围保持原样。最终 V1／V2 协议的 accounting 边界修复已通过独立 71 项组件测试，不能与 64 项或公开 1517／74 累加，更不等于完整结果链 PASS。V1 实际协议没有 accounting 键，V2 必须有；未知协议或缺字段不能用 get 默认值抹平。
+最终执行前发现 final reviewer 未进入 GPU 父控制器的 source-pin 闭包，已修复并用真实 materialize 接缝验收。相关 **64 项 owned CPU 测试**包含 498／499 源容量边界，属于独立私有资格，不能与公开 **1517／74** 相加；442源映射与504项共同源码绑定保留原历史资格；新增checkpoint配置修复使用独立4项真实工厂资格，不转移旧完整回归或GPU资格。最终 V1／V2 协议的 accounting 边界修复已通过独立 71 项组件测试，不能与 64 项或公开 1517／74 累加，更不等于完整结果链 PASS。V1 实际协议没有 accounting 键，V2 必须有；未知协议或缺字段不能用 get 默认值抹平。
 
 OpenCoder 全四片的 **400,404 raw→398,874 global** 已完成独立结构对账。原主文件 2,147,483,648 字节与 WAL 822,080,112 字节均保留；不把 WAL 残留直接称为损坏，也不删原 WAL。新副本显式 TRUNCATE checkpoint、quick_check、关闭与封存后为 **2,347,085,824 字节**、398,874 条记录，无 sidecar；原三文件前后哈希核对相等。六份 JSONL 共 **1,679,044,111 字节**，全文件哈希、行数与恢复副本计数一致。SQLite 原生页 I/O 字节仍未知，这不是语义质量证明。固定 seed 的私有 24 条样本中，Root 已确认 **10 条 BLOCK／6 条 REVIEW／8 条仅样本级静态接受**；只作该固定诊断的局部发现，不能外推总体错误率或放行未审核记录、全 benchmark、pack 或正式训练。
 
@@ -87,10 +87,13 @@ OpenCoder 全四片的 **400,404 raw→398,874 global** 已完成独立结构对
 
 私有题族工具现已显式接受真实 whole-asset shard terminal，保留其 SHARD_NOT_FULL_SOURCE 语义及原 global upstream SHA／lineage 绑定，不把分片状态重盖成 full-source。27 项 owned 组件及真实 marker 父子进程正例均通过；actual 固定24已执行并独立复核，形成 **10 BLOCK＋6 REVIEW＋8条仅样本级静态接受，未知项为0** 的局部 hold。16 个旧 manual canonical pairs 全部保留，当前 partial canonical hold pairs 为 **32**、global pairs 为 **16**。该产物没有完成全库过滤或完整 ledger：原有 **203,262 个 benchmark／component held families** 仍必须完整继承，未审记录不自动 PASS。原样本及原 global／source status bytes 完全未改；新数据库恢复也没有重写原状态。
 
-原始 legacy preflight 在未构建模型的独立节点内实际执行两次并一致返回，全部映射、补丁和子进程均关闭，进程树 RSS 峰值 961,912,832 字节。为保留原完整源映射，使用原生 AS 无上限的已批准外层，内部仍限制 RSS 4 GiB／540 秒；没有截短数据映射或降低内存准入。当前源合同 97 项及 DCP 隔离 2 项独立验收通过；当前legacy接力执行器76项、seed 8→16 composer及CLI合计12项也通过，均不与公开 1517／74 累加，真实fresh8、resume16以及16→80均已完成；每个续跑进程在取样前逐rank核验模型、Adam、scheduler、数据游标和RNG。
+原始 legacy preflight 在未构建模型的独立节点内实际执行两次并一致返回，全部映射、补丁和子进程均关闭，进程树 RSS 峰值 961,912,832 字节。为保留原完整源映射，使用原生 AS 无上限的已批准外层，内部仍限制 RSS 4 GiB／540 秒；没有截短数据映射或降低内存准入。当前源合同 97 项及 DCP 隔离 2 项独立验收通过；当前legacy接力执行器76项、seed 8→16 composer及CLI合计12项也通过，均不与公开 1517／74 累加，真实fresh8、resume16及后续接力至256均已完成；每个续跑进程在取样前逐rank核验模型、Adam、scheduler、数据游标和RNG。
 
-2026-12-17 补充：legacy真实80步闭合记录已复核，第64步验证按原计划执行；当前继续接力至144步，尚未完成成对256步诊断。续跑缓存策略只对已关闭、已保存且无FD使用的本次诊断checkpoint，逐帧最多建议回收40 GiB、raw达到48 GiB即停；持有原协调／GPU独占锁并复验文件身份，不读写PT数据、不清全局缓存、不删有效checkpoint。
+2026-12-17 两臂各256步的完整结构／数值对照已闭合。legacy有17帧、独立注意力臂有19帧；两者均覆盖原模型／Adam／scheduler／数据游标／RNG逐rank恢复、最终原生计数与真实writer事件。两臂事件均只覆盖16→256，0→16不补造；最后周期train log为250，原生完成计数为256。固定验证集legacy step64→256的NLL为2.040271→2.039923、PPL为7.69270→7.69002；独立注意力臂最终NLL2.040362、PPL7.69339，较legacy高约0.000439 NLL。差异很小，不能证明短域保持或RepoQA问题已经修复，原能力FAIL保留。续跑只对已关闭、无使用者的本次诊断checkpoint做有限只读缓存建议；未删除有效文件，未清全局或PT缓存。
 
-版本化数据消费已实际核验全部14份原处理任务、原source lineage及当前36项组件资格，真实正例与错误plan、错误data root、伪造独立review三项拒绝均通过。原生产状态和源码闭包保持原字节；这只是元数据资格，不代表数据库合并、质量、benchmark、pack或数据release。独立4 GiB消费profile的8项真实SQLite封存、资源限制与输出路径测试通过；完整消费运行仍待验收，原producer的2 GiB输入数据库边界未扩大。
+代码四片与数学十片的真实全量consumer已合并494,137源记录为463,787全局记录：训练候选457,264、603,517,670 serialized tokens，另有独立验证／测试候选及1,828 review记录。数据库3,803,721,728字节已TRUNCATE、quick_check、关闭且无sidecar；独立审计重新流式核完该DB及六份JSONL，共6,827,751,889字节，哈希、行数与SQL分支计数一致。新审计器8项owned测试及真实父子进程链先行通过；JSONL／DB各4 GiB、共享8 GiB，读取前扣额，原producer上限不变。SQLite原生页I/O和物理盘读取量未测，明确记UNKNOWN。新固定24样本Root确认4 BLOCK及6 REVIEW，其余14仅子进程静态样本通过；旧canonical32／global16局部约束和原203,262个完整component族仍需联合传承，本地数学验证、去污染、packing及quality release仍未通过。抽样结果不估计全库错误率。
+
+发现标准checkpoint工厂硬编码async pinned而忽略YAML的async_mode；当前集成代码已修复，字段缺省仍沿用历史默认，三种合法模式进入真实typed config，非mapping／错误类型／未知值在资产读取前拒绝。4组真实工厂测试在隔离候选和当前项目源上分别通过。该源码变化未重盖旧504源／1517项历史资格，未修改冻结训练源；完整Trainer／RankBound stager及新64K保存恢复仍须独立验收。新64K Guard／I/O 13项与真实Tiny Torch／DCP／RoPE 9项通过，尚非六合同、实际节点或八卡64K资格；实际完整回执还需单独测大小，旧64 KiB上限已被真实最小prefix超过，不能沿用或静默扩额。正式64K仍NOT_STARTED。
+
 
 RL新增隔离验收：现有真实Torch缓存采样边界14项通过，直接生成EOS类型／范围修复候选17项通过（包含原14项，尚未改公开候选代码）；另5项真实owned SQLite schema2完成事务及4项Torch objective测试通过。覆盖替换worker、截止时刻、陈旧head／混版本、幂等重试及正KL系数必须提供独立reference输入。参考回合契约测试不代表tool executor接通，schema2不转移为schema4／GPU资格；CPU AsyncReferenceGRPO已有冻结reference实现，native合成诊断仍使用behavior clone／KL=0，正式reference接线待验收。各项独立测试不与公开1517／74累加。
