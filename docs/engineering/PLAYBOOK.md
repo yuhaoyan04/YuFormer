@@ -2,6 +2,16 @@
 
 依据本项目实际故障与验证整理。历史原文见 [工程经验记录](../research/工程经验记录.md)，案例索引见 [异常案例库](INCIDENTS.md)。迁移到新模型、数据和硬件后，必须重新做资格验证。
 
+## 全局目标归一化与基模验收
+
+有效 assistant target 数跨 rank／累积组不均时，使用各组 CE sum 除以同一个全局有效 target 数，并确保 FSDP 做梯度求和而非再次平均。只看 Adam 参数增量可能掩盖常数尺度错误；用真实 HSDP reducer 和 SGD 更新对照拼接 oracle 更直接。本项目八卡 2×4／两轮累积／四个有效 target 的数值对照已通过；局部零 target 允许，全局零 target 在模型计算和优化器前拒绝。该实验没有执行完整 Trainer 分母组装，后者保留独立门禁。测试源码位于 tools/diagnostics，不改变冻结 SFT 训练根的 checkpoint 身份。
+
+评测历史 checkpoint 先核完整训练源码身份，再核模型／tokenizer／权重。后续诊断分支即使 state dict 名称和形状相同，forward 语义也可能变化，不能直接替代原版用于判定基模退化。metadata／dtype／词表／EOS／编码往返通过后仍要实际加载权重，检查生成、复读、数值、知识与基础推理，base completion 和 instruction prompt 分开解释。
+
+逐 tensor 字节摘要需先将零维 tensor reshape(-1)，再 view(uint8)；直接对标量整型做 dtype-view 会在真实 DCP 测试中报错。修复摘要工具不代表模型权重损坏或恢复正常。外层结果 writer 也必须创建其精确输出目录：目标数值断言通过但结果写入失败时，整轮仍记 FAIL，修复后新进程重跑，不改写旧 receipt。
+
+版本化来源重放应比较稳定语义字段，并分别验证原运行和本次重放的读账本与各自 binding hash。只替换读账本后仍要求两个 hash 相等，会拒绝合法的重放；也不能为兼容旧下游补造 classic lineage。
+
 ## 数据治理与预处理
 
 先对账来源、分片、成功/失败和实际字节，再看总 token。任务尝试数不能充当成功数，上游缺分片时拒绝聚合。`sampled=0`、空文件和缺域必须有明确语义。幂等 skip 绑定输入、模型与策略指纹。

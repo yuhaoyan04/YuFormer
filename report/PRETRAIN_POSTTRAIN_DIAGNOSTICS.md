@@ -1,5 +1,24 @@
 # 预训练诊断与后训练接力：2026-12-16
 
+## 2026-12-17：当前分板块验收
+
+| 板块 | 已实测或核对 | 尚未通过的门禁 |
+| --- | --- | --- |
+| 长上下文／anneal | 4K＋16K 完成；两条 256 步诊断数值链闭合 | 原 short_core／RepoQA FAIL 保留，正式 64K 未启动，不能宣称预训练收尾完成 |
+| 基模合法性与能力 | 完整 165 个 state tensor 名称／形状／dtype；1,516,600,064 unique parameters；原训练源码聚合身份；实际 Rust tokenizer 词表 65,536、EOS=0、八项中英文／代码往返 | 实际权重完整受控加载、生成退化／世界知识／基础推理及冻结能力评测仍 OPEN；metadata 正确不证明权重表现 |
+| SFT 数据 | 14 片真实结构合并与完整输出审计；旧 203,262 个隔离题族、203,275 条原因已完整导出并独立重数 | 向新 versioned 数据池继承约束、语义质量／覆盖面、benchmark 去污染与重新 pack 尚未放行 |
+| SFT 数值框架 | 八卡 HSDP 2×4、两轮累积、global target=4；真实生产 loss 与 FSDP reducer 的 SGD 更新对照通过；局部零 target 合法，全局零 target 拒绝 | 本试验未执行完整 Trainer 的分母组装／完整数据加载器，也不转移为当前基模＋数据的完整训练与下游收益资格 |
+| RL／agentic | 历史完整模型同步恢复、合成任务与 KL=0 诊断保留原范围 | 完整模型独立 frozen reference、真实奖励、高效 GPU rollout／有界异步版本、tool sandbox 与 harness、能力增益仍 OPEN |
+
+八卡数值对照源码见 [独立诊断脚本](../tools/diagnostics/hsdp_global_token_gradient_oracle.py)。须在锁定环境和独占八卡 Node scope 内用 torchrun 运行；配置通过 `YUFORMER_CANDIDATE_ROOT`、`YUFORMER_TORCHTITAN_ROOT` 指定。脚本无真实训练数据、tokenizer 或基模输入；它不是正式训练入口，也未与旧完整 CPU 1517／74 资格相加。
+
+本轮 first attempt 在数值断言通过后因 Root 结果目录未创建而退出失败；失败保留。修复外层 writer 后的新进程八卡重跑完整通过，数值试验源码与训练实现未改。结果写入成功、进程树关闭、Node closed 和 source pins 稳定均是验收条件，控制器返回成功不能代替目标分支证明。
+
+基模评测另发现训练原版与后续诊断分支的 forward 源码不同。原版源码聚合摘要与已完成 checkpoint 记录一致，后续行为评测锁定该原版；不能因参数名／形状一致就切换 inference 实现。目前严格 full-native 主机余量准入仍阻止实际权重评测，未降低 32／48 GiB 门槛或把候选元数据资格写成基模能力通过。
+
+完整 hold 导出使用 canonical task hash；新全局数据池还有 global prompt hash。两种空间须分别继承全部原因。版本化 global status 不具有 classic lineage，禁止补造旧 stage binding；offline provenance replay 的读取量不同，需分别校验原运行与重放各自的 binding，不能要求两个合法但读取量不同的摘要相等。
+
+
 正式 64K 预训练尚未启动。4K 与 16K 已累计消费 946.255953920B labels，原计划还剩 19.998441472B 的 64K 阶段。原长短能力门禁的 FAIL 保留；不能把诊断框架通过写成预训练结束或正式后训练放行。
 
 ## 已完成的实测

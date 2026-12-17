@@ -1,5 +1,7 @@
 > 2026-12-14状态更正：16K已完成7152个更新，但实际长短能力门禁未通过，阶段链已停止、64K尚未启动。详见[停止原因与已测结果](PRETRAIN_STAGE_DIAGNOSIS_20261214.md)。本文旧日期的运行状态保留其历史范围，不能当作实时健康或最终放行。
 
+2026-12-17补充：真实八卡HSDP2×4全局有效token梯度oracle通过，覆盖两轮累积、跨rank目标数不均、local-zero与global-zero拒绝，SGD更新与单体拼接oracle一致。该接缝资格不覆盖完整Trainer分母组装或当前基模／数据训练。旧203,262隔离题族的完整导出已独立核对；继承和数据语义仍未放行。基模结构与tokenizer检查通过，实际权重生成／知识／推理评测仍OPEN，使用匹配原训练源码身份的实现；正式64K和后训练未启动。见[最新分板块验收](PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)。
+
 # YuFormer 阶段性技术报告
 
 2026-12-16 合并基线的完整CPU回归为 **1517项／74子测试**，A861／50、B656／24，同504项源码绑定。完整1.5166B八卡原生RL更新1、新进程更新2及第三组进程零更新/零采样恢复全部通过。它使用合成奖励、KL=0，不代表高效rollout或正式能力release。三份SFT身份源码变化需独立原生资格；实际数据DAG与64K仍未放行。详见[当前诊断](PRETRAIN_POSTTRAIN_DIAGNOSTICS.md)和[轻量结果](metrics/pretrain_posttrain_diagnostics.json)。以下V85结果保留历史版本范围。

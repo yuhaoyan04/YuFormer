@@ -6,6 +6,8 @@
 
 ## 当前状态
 
+2026-12-17新增八卡 **HSDP 2×4 的真实全局 token 梯度对照**：两轮累积、跨 rank 不同 target 数与局部零 target，生产 loss／FSDP 归约后的 SGD 更新与拼接批次 oracle 一致；全局零 target 被 SFT guard 拒绝。这只验收选定的数值接缝，未执行完整 Trainer 分母组装。基模全部 165 个 state tensor 的名称／形状／dtype 与配置、实际 tokenizer SHA／词表／EOS／往返编码已核对；实际权重行为评测及正式 64K、SFT／RL 仍待放行。
+
 正式模型为 **1,516,600,064 参数**：18L/H2560/FFN6912、40Q/10KV、tied embedding、滑窗/全局混合注意力、partial RoPE与65536词表BBPE。预训练使用锁定的TorchTitan v0.3.0、FSDP2、AdamW/BF16、确定性Flash全局attention与编译Flex滑窗，每次更新4,194,304 labels。
 
 总预算 **966,254,395,392 labels**，包含4K WSD与16K/64K扩展；原启动工期约束33天。4K为218453 updates，warmup/stable/decay为11921/170770/35762；16K/64K分别7152/4768 updates，阶段间weight-only加载并重置优化器，保留25%短样本replay。预算真源见[冻结预算](experiments/e4_curriculum/results/effective_total_training_budget.json)。
