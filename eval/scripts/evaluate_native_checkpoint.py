@@ -92,7 +92,6 @@ def evaluate(args):
     started = time.monotonic()
     import torch
     from tokenizers import Tokenizer
-    from yuformer_eval.native_inference import NativeCheckpointEvaluator
     from yuformer_eval.source_binding import actual_training_source
     if torch.cuda.device_count() != 1:
         raise ValueError('each independent evaluation worker must see exactly one explicitly assigned GPU')
@@ -109,17 +108,25 @@ def evaluate(args):
     if digest(tokenizer_path) != manifest['tokenizer_sha256']:
         raise ValueError('evaluation tokenizer differs from the frozen cases')
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
-    for path in [Path(__file__), ROOT/'eval/src/yuformer_eval/native_inference.py', tokenizer_path]:
+    precision_sources=[ROOT/'eval/src/yuformer_eval/native_inference.py',
+        ROOT/'eval/src/yuformer_eval/forward_precision.py',
+        ROOT/'eval/src/yuformer_eval/forward_precision_policy.py']
+    for path in [Path(__file__), *precision_sources, tokenizer_path]:
         pins[str(path.resolve())] = digest(path)
+    from yuformer_eval.native_inference import NativeCheckpointEvaluator
     handoff = json.loads(args.handoff.read_bytes())
     identity_file = Path(handoff['checkpoint']).parent.parent/'run_identity.json'
     identity = json.loads(identity_file.read_bytes())
     pins.update(actual_training_source(ROOT, identity['source_sha256']))
     evaluator = NativeCheckpointEvaluator(handoff_file=args.handoff, model_file=args.model,
-        preset=args.preset, seq_len=args.seq_len, device=torch.device('cuda:0'))
+        preset=args.preset, seq_len=args.seq_len, device=torch.device('cuda:0'),
+        forward_precision=args.forward_precision)
     if evaluator.identity['tokenizer_sha256'] != manifest['tokenizer_sha256']:
         raise ValueError('actual checkpoint tokenizer differs from the evaluation cases')
-    pins.update(evaluator.inputs)
+    for name,sha in evaluator.inputs.items():
+        if name in pins and pins[name]!=sha:
+            raise ValueError('native evaluator source changed between source pinning and construction')
+        pins[name]=sha
 
     def guard():
         if any(digest(name) != sha for name, sha in pins.items()):
@@ -163,6 +170,7 @@ def evaluate(args):
         'wallclock_seconds_including_load': time.monotonic()-started,
         'decoding': 'DETERMINISTIC_GREEDY_ACTUAL_EOS_NO_SAMPLING',
         'inference_attention': 'flash_flex_swa',
+        'forward_precision_proof': evaluator.forward_precision_proof,
         'measurements': str(predictions), 'measurements_sha256': digest(predictions),
         'source_inputs': pins}
     with (output/'receipt.json').open('x') as handle:
@@ -185,5 +193,6 @@ if __name__ == '__main__':
     parser.add_argument('--seq-len', type=int, choices=[4096, 16384, 65536], required=True)
     parser.add_argument('--worker-index', type=int, required=True)
     parser.add_argument('--workers', type=int, required=True)
+    parser.add_argument('--forward-precision', choices=['training','fp32_autocast'], default='training')
     result = evaluate(parser.parse_args())
     print(json.dumps({key: result[key] for key in ('status', 'scope', 'measured_cases')}, sort_keys=True))

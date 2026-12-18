@@ -1,0 +1,98 @@
+{
+  "canonical_bf16_subsets": {
+    "arc_challenge": {
+      "correct_16k": 86,
+      "correct_4k": 93,
+      "paired_right_to_wrong": 10,
+      "paired_wrong_to_right": 3
+    },
+    "arc_easy": {
+      "correct_16k": 148,
+      "correct_4k": 146,
+      "paired_right_to_wrong": 7,
+      "paired_wrong_to_right": 9
+    },
+    "hellaswag": {
+      "correct_16k": 128,
+      "correct_4k": 126,
+      "paired_right_to_wrong": 3,
+      "paired_wrong_to_right": 5
+    },
+    "piqa": {
+      "correct_16k": 183,
+      "correct_4k": 181,
+      "paired_right_to_wrong": 4,
+      "paired_wrong_to_right": 6
+    }
+  },
+  "ceval_preflight": {
+    "actual_bundle_payload_bytes_read": 1051179,
+    "bundle_manifest_bytes": 290991,
+    "choices_checked_per_shot": 5384,
+    "choices_per_question": 4,
+    "development": 260,
+    "empty_targets": 0,
+    "eval_only_bundles_built": true,
+    "max_full_tokens_per_shot": [
+      334,
+      1231
+    ],
+    "model_scores_available": false,
+    "prefix_mismatches": 0,
+    "shots": [
+      0,
+      5
+    ],
+    "subjects": 52,
+    "truncations": 0,
+    "validation": 1346
+  },
+  "classification": "PUBLIC_AGGREGATES_DIAGNOSTIC_NOT_RELEASE",
+  "current_source_cpu_qualifications": {
+    "historical_totals_not_accumulated": true,
+    "precision_subtests": 5,
+    "precision_tests": 25,
+    "repoqa_unicode_tests": 10
+  },
+  "data_sample": {
+    "common_subwindow_tokens": 4097,
+    "consumed16k_parent_windows": 32,
+    "independence_claim": false,
+    "long_repeated_4gram": {
+      "mean": [
+        0.2201,
+        0.296
+      ],
+      "median": [
+        0.1332,
+        0.0945
+      ],
+      "p90": [
+        0.5757,
+        0.7474
+      ]
+    },
+    "nested_measurements": 704,
+    "planned64k_parent_windows": 32,
+    "population_quality_claim": false,
+    "selected_cross_stage_overlap_target_tokens": 16384,
+    "selected_within_stage_target_overlap_pairs": 0
+  },
+  "date": "2026-12-18",
+  "evaluation_context": 4096,
+  "formal_release": false,
+  "full_split": false,
+  "metric": "character-normalized accuracy",
+  "model_unique_parameters": 1516600064,
+  "precision": "BF16 resident parameters; FP32 buffers preserved",
+  "rows_per_task_checkpoint": 240,
+  "training_status": {
+    "completed_contexts": [
+      4096,
+      16384
+    ],
+    "context64k": "NOT_STARTED",
+    "formal_rl": "PAUSED",
+    "formal_sft": "PAUSED"
+  }
+}

@@ -19,13 +19,12 @@ def test_reference_preserves_exact_crlf_bytes():
     assert reference_function({'content': {'a.py': text}}, needle) == text[:-1]
 
 
-def test_nonascii_byte_and_character_offset_disagreement_is_rejected():
+def test_nonascii_reference_uses_utf8_byte_offsets():
     text = '# 中文\ndef f():\n    return 3\n'
     start = text.encode().index(b'def')
     needle = {'path': 'a.py', 'start_byte': start, 'end_byte': len(text.encode())-1,
               'start_line': 1, 'end_line': 3}
-    with pytest.raises(ValueError, match='references disagree'):
-        reference_function({'content': {'a.py': text}}, needle)
+    assert reference_function({'content': {'a.py': text}}, needle) == 'def f():\n    return 3'
 
 
 def test_first_line_indentation_is_the_only_permitted_line_range_difference():

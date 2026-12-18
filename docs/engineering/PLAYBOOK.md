@@ -2,6 +2,14 @@
 
 依据本项目实际故障与验证整理。历史原文见 [工程经验记录](../research/工程经验记录.md)，案例索引见 [异常案例库](INCIDENTS.md)。迁移到新模型、数据和硬件后，必须重新做资格验证。
 
+## 评测精度、Unicode 与诊断归因
+
+“BF16 autocast”不保证参数与训练前向相同。FSDP训练可将FP32主参数转为BF16参与前向，未分片评测若仍保留FP32参数，归一化乘法可能提升dtype。先明确resident参数、autocast和buffer三者，再用同checkpoint、同输入逐选项对拍；不同协议的分数分开保存，不能混拼成一条学习曲线。真实因果suffix测试只排除所测位置的未来泄漏，不能替代过去可见范围、全局层路由或梯度检查。
+
+Tree-sitter的byte offset必须在UTF-8字节上切片；Python字符串按字符索引。RepoQA适配器曾因此拒绝合法非ASCII函数。现在先校验字节边界及行区间，再仅为上游字符串构造器转换一份metadata副本，原始参考和scorer不变。当前10项合成回归覆盖Unicode、CRLF、截断码点、越界、metadata保真与ASCII兼容；这不证明旧实际样本受影响，也不抹去旧RepoQA失败。
+
+比较不同上下文的数据重复率，应先按相同token窗口长度计算；均值、分位数和尾部一起报告。嵌套子窗口不能当作独立样本，跨阶段回放重叠也不等于同阶段重复。质量筛查需辨别模板生成物与合法代码/公式，不能简单删除所有高重复内容。阶段计划语言占比须与实际消耗token分开记录。见[基模系统诊断](../../report/BASE_MODEL_DIAGNOSTICS.md)。
+
 ## 全局目标归一化与基模验收
 
 有效 assistant target 数跨 rank／累积组不均时，使用各组 CE sum 除以同一个全局有效 target 数，并确保 FSDP 做梯度求和而非再次平均。只看 Adam 参数增量可能掩盖常数尺度错误；用真实 HSDP reducer 和 SGD 更新对照拼接 oracle 更直接。本项目八卡 2×4／两轮累积／四个有效 target 的数值对照已通过；局部零 target 允许，全局零 target 在模型计算和优化器前拒绝。该实验没有执行完整 Trainer 分母组装，后者保留独立门禁。测试源码位于 tools/diagnostics，不改变冻结 SFT 训练根的 checkpoint 身份。
@@ -11,6 +19,10 @@
 逐 tensor 字节摘要需先将零维 tensor reshape(-1)，再 view(uint8)；直接对标量整型做 dtype-view 会在真实 DCP 测试中报错。修复摘要工具不代表模型权重损坏或恢复正常。外层结果 writer 也必须创建其精确输出目录：目标数值断言通过但结果写入失败时，整轮仍记 FAIL，修复后新进程重跑，不改写旧 receipt。
 
 版本化来源重放应比较稳定语义字段，并分别验证原运行和本次重放的读账本与各自 binding hash。只替换读账本后仍要求两个 hash 相等，会拒绝合法的重放；也不能为兼容旧下游补造 classic lineage。
+
+资源遥测必须区分宿主机与容器：宿主机MemFree充足，不代表当前cgroup的limit减usage充足。文件缓存占配额与under_oom也不是一回事；复合准入断言失败时分别记录raw/effective、OOM与进程巡检，未采集到失败瞬间的分量就保持原因未定，不统一写成OOM。小型公开参考数据准备与全模型评测分别声明范围，不冒充另一项资源或能力资格。
+
+父进程低soft AS与子进程较高的授权AS可以共存，但继承hard AS必须预先容纳子上限，且不能提高既有hard限制。否则Popen会在preexec阶段失败，尚未执行worker；不能误判为数据或模型错误。源码迁入仓库后也要重新核对测试相对路径及basename解析，保留setup失败，再用新收据重跑实际正分支。
 
 ## 数据治理与预处理
 

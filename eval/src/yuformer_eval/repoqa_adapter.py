@@ -73,19 +73,39 @@ def context_builder(source, tokenizer):
 
 
 def reference_function(repo, needle):
+    """Validate Tree-sitter byte offsets against source lines, without char-index aliasing."""
     text = repo['content'][needle['path']]
+    raw = text.encode('utf8')
     start, end = needle['start_byte'], needle['end_byte']
-    if type(start) is not int or type(end) is not int or not 0 <= start < end:
-        raise ValueError('invalid original RepoQA reference range')
+    if (type(start) is not int or type(end) is not int
+            or not 0 <= start < end <= len(raw)):
+        raise ValueError('invalid original RepoQA reference byte range')
+    start_line, end_line = needle['start_line'], needle['end_line']
+    lines = text.split('\n')
+    if (type(start_line) is not int or type(end_line) is not int
+            or not 0 <= start_line < end_line <= len(lines)):
+        raise ValueError('invalid original RepoQA reference line range')
     try:
-        byte_slice = text.encode('utf8')[start:end].decode('utf8')
+        byte_slice = raw[start:end].decode('utf8')
     except UnicodeDecodeError as error:
         raise ValueError('RepoQA byte boundary splits a UTF-8 codepoint') from error
-    line_slice = '\n'.join(text.split('\n')[needle['start_line']:needle['end_line']])
-    char_slice = text[start:end]
-    if not byte_slice or byte_slice != char_slice or byte_slice != line_slice.lstrip(' \t'):
-        raise ValueError('RepoQA byte, character and line references disagree')
+    line_slice = '\n'.join(lines[start_line:end_line])
+    if not byte_slice or byte_slice != line_slice.lstrip(' \t'):
+        raise ValueError('RepoQA byte and line references disagree')
     return byte_slice
+
+
+def _upstream_string_index_needle(text, needle):
+    """Clone byte-indexed RepoQA metadata for the pinned str-slicing builder."""
+    raw = text.encode('utf8')
+    start, end = needle['start_byte'], needle['end_byte']
+    # reference_function has checked range and UTF-8 boundaries before this call.
+    start_char = len(raw[:start].decode('utf8'))
+    end_char = len(raw[:end].decode('utf8'))
+    cloned = dict(needle)
+    cloned['start_byte'] = start_char
+    cloned['end_byte'] = end_char
+    return cloned
 
 
 def render_prompt(template, instruction, description, context):
@@ -98,6 +118,10 @@ def paired_contexts(env, tokenizer, repo, needle, *, language, contexts, generat
     reference = reference_function(repo, needle)
     if not reference or len(tokenizer.encode(reference, add_special_tokens=False).ids) > 512:
         raise ValueError('reference exceeds the predeclared 512 native tokens')
+    # The pinned upstream builder slices Python strings using fields named
+    # start_byte/end_byte. Convert only a private clone; keep scorer/data bytes intact.
+    upstream_needle = _upstream_string_index_needle(
+        repo['content'][needle['path']], needle)
     paths = env['topological_sort'](repo['dependency'])
     files = [(path, repo['content'][path]) for path in paths]
     position = (repo['needles'].index(needle)+0.5)/len(repo['needles'])
@@ -111,7 +135,7 @@ def paired_contexts(env, tokenizer, repo, needle, *, language, contexts, generat
         admitted = None
         for numerator in (100, 103, 106, 109, 112):
             requested_budget = budget*numerator//100
-            built = env['make_code_context'](needle, files, position, requested_budget, language)
+            built = env['make_code_context'](upstream_needle, files, position, requested_budget, language)
             context = built['code_context']
             prompt = render_prompt(env['TEMPLATE'], env['INSTRUCTION'], needle['description'], context)
             count = len(tokenizer.encode(prompt, add_special_tokens=False).ids)
