@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'rl/src'),str(ROOT/'sft/src'),str(ROOT/'sft/scripts')]
 from yuformer_rl.verifiers import grade_stdio, grade_literal_calls, literal_call_cases, validate_stdio_tests
 from yuformer_sft.governance import stable_hash
+from yuformer_sft.global_corpus import record_family_fence, SOURCE_FAMILY_FENCE_SCHEMA
 from yuformer_sft.packing import REQUIRED_SPECIAL_TOKENS
 from prepare_posttrain_corpus import source_rows
 from yuformer_sft.source_lineage import implementation_closure, add_lineage
@@ -116,11 +117,13 @@ def main(args):
     args.out.mkdir(parents=True);db=sqlite3.connect(args.out/'candidate_index.sqlite')
     db.executescript('''PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;
         CREATE TABLE groups(id TEXT PRIMARY KEY,holdout INTEGER,rl INTEGER);
+        CREATE TABLE family_fences(id TEXT PRIMARY KEY,split INTEGER NOT NULL,rl INTEGER NOT NULL);
         CREATE TABLE records(id TEXT PRIMARY KEY,dialogue TEXT UNIQUE,group_id TEXT,decision TEXT,task TEXT,language TEXT,token_count INTEGER,record TEXT);
         CREATE INDEX record_group ON records(group_id);''')
     tokenizer=Tokenizer.from_file(str(args.tokenizer));stats=Counter();reasons=Counter();outputs={};out_counts=Counter()
     status={'status':'BUILDING_CODE_REWARD_CALIBRATED_CANDIDATE','started_at':datetime.now(timezone.utc).isoformat(),
         'source_lock_sha256':sha(args.acquisition/'source_assets.lock.json'),'tokenizer_sha256':sha(args.tokenizer),
+        'family_fence_schema':SOURCE_FAMILY_FENCE_SCHEMA,
         'source_pins':pins,'workers':2,'scope':'CPU gold calibration; global benchmark/split fencing and final training release still required'}
     def jobs():
         for asset,path in verified:
@@ -132,6 +135,9 @@ def main(args):
             except StopIteration:break
         while pending:
             record,bundle=pending.popleft().result();meta=record['metadata'];decision=meta['quality']['decision']
+            family, family_split, family_rl = record_family_fence(record)
+            db.execute('INSERT INTO family_fences VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET split=max(split,excluded.split),rl=max(rl,excluded.rl)',
+                       (family, family_split, family_rl))
             if bundle:
                 payload=json.dumps(bundle,ensure_ascii=False,sort_keys=True,allow_nan=False).encode();digest=hashlib.sha256(payload).hexdigest()
                 path=args.out/'verifier_assets'/digest[:2]/(digest+'.json');path.parent.mkdir(parents=True,exist_ok=True)

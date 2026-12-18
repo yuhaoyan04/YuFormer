@@ -1,4 +1,4 @@
-"""Unrun CPU regression drafts for V2 cache-mode and final-cancel behavior."""
+"""CPU regressions for cache-mode, terminal state and final cancellation."""
 from __future__ import annotations
 
 import threading
@@ -152,3 +152,24 @@ def test_root_train_mode_after_policy_creation_rejects_before_cache_mutation():
     with torch.no_grad():
         expected = model(torch.tensor([[1, 2]]))[:, -1]
     torch.testing.assert_close(logits, expected, rtol=1e-5, atol=2e-6)
+
+
+def test_saved_callable_rejects_terminal_without_parameter_mutation():
+    model = _model()
+    sampler, head = _sampler(model)
+    saved = sampler.generate_group
+    # Real generation succeeds before the DCP failure marker is set.
+    _generate_one(sampler, head)
+    versions = tuple(parameter._version for parameter in model.parameters())
+    model._yuformer_sampler_install_terminal = True
+    assert versions == tuple(parameter._version for parameter in model.parameters())
+    with pytest.raises(RuntimeError, match="terminal"):
+        saved(task_id="synthetic-task", prompt_id="synthetic-prompt",
+              sampling_seed=7, prompt_ids=torch.tensor([1, 2]), group_size=2,
+              max_new_tokens=1, eos_token_id=0,
+              expected_head_sha256=head.digest)
+    with pytest.raises(RuntimeError, match="terminal"):
+        sampler.activate_after_install(head, worker_binding=sampler.binding,
+                                       observed_weight_sha256=head.actor_weight_sha256)
+    with pytest.raises(RuntimeError, match="terminal"):
+        sampler._assert_model_snapshot()

@@ -31,7 +31,8 @@ from .schema4_sampler_worker import (
     serve_schema4_sampler_worker,
 )
 from .tensor_cached_sampler import SamplerLimits, model_config_sha256
-from .schema4_shadow_dcp_stage import cleanup_empty_incarnation_stage_root
+from .schema4_shadow_dcp_stage import (cleanup_empty_incarnation_stage_root,
+    MAX_CUDA_FILES, MAX_FILES)
 
 _MAX_CONFIG_BYTES = 32 << 10
 _MAX_CONTROL_BYTES = 4096
@@ -335,6 +336,7 @@ class Schema4SamplerPoolConfig:
     shadow_max_generation_bytes: int | None = None
     shadow_chunk_bytes: int | None = None
     shadow_lock_timeout_seconds: float = 30.0
+    cuda_full152_profile_json: str | None = None
 
     def __post_init__(self):
         if (not isinstance(self.worker_ids, tuple) or not self.worker_ids
@@ -369,6 +371,9 @@ class Schema4SamplerPoolConfig:
             or (self.trainer_dp_world_size == 8
                 and self.trainer_topology_variant == "replica8_shard1_v1"
                 and self.install_mode == "tiny_inplace_v1")
+            or (self.trainer_dp_world_size == 8
+                and self.trainer_topology_variant == "hsdp2x4_cuda_child_v1"
+                and self.install_mode == "cuda_full152_v1")
         )
         if (type(self.eos_token_id) is not int or self.eos_token_id < 0
                 or type(self.trainer_dp_world_size) is not int or not topology_ok
@@ -381,17 +386,75 @@ class Schema4SamplerPoolConfig:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value <= 3600:
                 raise ValueError(f"{name} must be finite, positive and bounded")
-        if self.install_mode not in {"tiny_inplace_v1", "shadow_cpu_v2"}:
-            raise ValueError("install_mode must explicitly select the legacy or shadow-v2 wire")
+        if self.install_mode not in {"tiny_inplace_v1", "shadow_cpu_v2", "cuda_full152_v1"}:
+            raise ValueError("install_mode must explicitly select legacy, CPU shadow, or CUDA full152 wire")
         shadow_values = (self.shadow_staging_root, self.shadow_max_model_state_bytes,
             self.shadow_max_two_actor_resident_bytes, self.shadow_max_generation_bytes,
             self.shadow_chunk_bytes)
         if self.install_mode == "tiny_inplace_v1":
-            if any(value is not None for value in shadow_values):
-                raise ValueError("legacy install mode rejects shadow profile fields")
+            if any(value is not None for value in shadow_values) or self.cuda_full152_profile_json is not None:
+                raise ValueError("legacy install mode rejects shadow/full152 profile fields")
             if self.shadow_lock_timeout_seconds != 30.0:
                 raise ValueError("legacy install mode rejects shadow-only timeout changes")
+        elif self.install_mode == "cuda_full152_v1":
+            if self.trainer_topology_variant != "hsdp2x4_cuda_child_v1" or self.trainer_dp_world_size != 8:
+                raise ValueError("CUDA full152 child mode requires the exact HSDP2x4 profile")
+            if len(self.worker_ids) != 1:
+                raise ValueError("CUDA full152 diagnostic is limited to one owned sampler child")
+            if not isinstance(self.cuda_full152_profile_json, str) or len(self.cuda_full152_profile_json.encode()) > 32768:
+                raise ValueError("CUDA full152 profile must be bounded canonical JSON")
+            cuda_profile = json.loads(self.cuda_full152_profile_json)
+            required_cuda = {"schema", "factory_spec", "node_context_contract", "staging_root",
+                "max_model_state_bytes", "max_two_actor_resident_bytes", "max_generation_bytes",
+                "chunk_bytes", "lock_timeout_seconds"}
+            if type(cuda_profile) is not dict or set(cuda_profile) != required_cuda or _canonical(cuda_profile).decode() != self.cuda_full152_profile_json:
+                raise ValueError("CUDA full152 profile schema/canonical JSON mismatch")
+            if cuda_profile.get("schema") != "schema4-cuda-full152-profile-v1":
+                raise ValueError("CUDA full152 profile schema mismatch")
+            contract = cuda_profile.get("node_context_contract")
+            if (type(contract) is not dict or set(contract) != {"out_dir"}
+                    or type(contract["out_dir"]) is not str or not os.path.isabs(contract["out_dir"])
+                    or os.path.normpath(contract["out_dir"]) != contract["out_dir"]
+                    or str(Path(contract["out_dir"]).resolve(strict=True)) != contract["out_dir"]
+                    or not Path(contract["out_dir"]).is_dir()):
+                raise ValueError("CUDA child requires an exact absolute NodeContext out_dir contract")
+            if type(cuda_profile.get("factory_spec")) is not dict or not cuda_profile["factory_spec"]:
+                raise ValueError("CUDA child factory spec must be a nonempty object")
+            factory_spec = cuda_profile["factory_spec"]
+            if (set(factory_spec) != {"schema", "model_config", "semantic_sha256",
+                    "initial_actor_sha256", "parent_checkpoint_path", "preset", "model_config_path"}
+                    or factory_spec.get("schema") != "full152-gpu-sampler-factory-spec-v1"):
+                raise ValueError("CUDA child factory spec schema mismatch")
+            if any(type(cuda_profile.get(key)) is not int or cuda_profile[key] < 1 for key in
+                    ("max_model_state_bytes", "max_two_actor_resident_bytes", "max_generation_bytes", "chunk_bytes")):
+                raise ValueError("CUDA child resource limits must be positive integers")
+            if (cuda_profile["max_model_state_bytes"] > 8 << 30
+                    or cuda_profile["max_two_actor_resident_bytes"] > 16 << 30
+                    or cuda_profile["max_generation_bytes"] > 64 << 30
+                    or cuda_profile["chunk_bytes"] > 8 << 20
+                    or cuda_profile["max_two_actor_resident_bytes"] < cuda_profile["max_model_state_bytes"]
+                    or isinstance(cuda_profile["lock_timeout_seconds"], bool)
+                    or not isinstance(cuda_profile["lock_timeout_seconds"], (int, float))
+                    or not 0 < cuda_profile["lock_timeout_seconds"] <= 3600):
+                raise ValueError("CUDA full152 state, generation, or lock caps exceed the fixed profile")
+            if not self.shadow_staging_root or any(value is None for value in shadow_values[1:]):
+                raise ValueError("CUDA profile requires explicit private staging and shadow caps")
+            stage_root = Path(self.shadow_staging_root)
+            out_dir = Path(cuda_profile["node_context_contract"]["out_dir"])
+            if (not stage_root.is_absolute() or os.path.normpath(str(stage_root)) != str(stage_root)
+                    or str(stage_root.resolve(strict=False)) != str(stage_root)
+                    or stage_root.parent != out_dir or stage_root.name != "sampler-stage"):
+                raise ValueError("CUDA stage root must be the fixed private child of the NodeContext output")
+            if (self.shadow_staging_root != cuda_profile["staging_root"]
+                    or self.shadow_max_model_state_bytes != cuda_profile["max_model_state_bytes"]
+                    or self.shadow_max_two_actor_resident_bytes != cuda_profile["max_two_actor_resident_bytes"]
+                    or self.shadow_max_generation_bytes != cuda_profile["max_generation_bytes"]
+                    or self.shadow_chunk_bytes != cuda_profile["chunk_bytes"]
+                    or self.shadow_lock_timeout_seconds != cuda_profile["lock_timeout_seconds"]):
+                raise ValueError("CUDA shadow and factory profile caps must match exactly")
         else:
+            if self.cuda_full152_profile_json is not None:
+                raise ValueError("CPU shadow profile refuses CUDA-only fields")
             if len(self.worker_ids) != 1:
                 raise ValueError("shadow CPU v2 qualification profile is limited to one worker process")
             root = self.shadow_staging_root
@@ -404,10 +467,10 @@ class Schema4SamplerPoolConfig:
                 value = getattr(self, name)
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{name} is required and must be a positive integer")
-            if (self.shadow_max_model_state_bytes > 256 << 20
-                    or self.shadow_max_two_actor_resident_bytes > 512 << 20
-                    or self.shadow_max_generation_bytes > 1 << 30
-                    or self.shadow_chunk_bytes > 8 << 20
+            if (self.shadow_max_model_state_bytes > (8 << 30 if self.install_mode == "cuda_full152_v1" else 256 << 20)
+                    or self.shadow_max_two_actor_resident_bytes > (16 << 30 if self.install_mode == "cuda_full152_v1" else 512 << 20)
+                    or self.shadow_max_generation_bytes > (64 << 30 if self.install_mode == "cuda_full152_v1" else 1 << 30)
+                    or self.shadow_chunk_bytes > (8 << 20 if self.install_mode == "cuda_full152_v1" else 8 << 20)
                     or self.shadow_max_two_actor_resident_bytes < self.shadow_max_model_state_bytes
                     or isinstance(self.shadow_lock_timeout_seconds, bool)
                     or not isinstance(self.shadow_lock_timeout_seconds, (int, float))
@@ -417,11 +480,13 @@ class Schema4SamplerPoolConfig:
 
     def identity_dict(self) -> dict[str, Any]:
         body = {
-            "schema": ("schema4-sampler-process-pool-replica8-v1"
-                if self.trainer_topology_variant == "replica8_shard1_v1"
-                else ("schema4-sampler-process-pool-config-v1"
-                    if self.install_mode == "tiny_inplace_v1"
-                    else "schema4-sampler-process-pool-shadow-v2")),
+            "schema": ("schema4-sampler-process-pool-cuda-full152-v1"
+                if self.install_mode == "cuda_full152_v1"
+                else ("schema4-sampler-process-pool-replica8-v1"
+                    if self.trainer_topology_variant == "replica8_shard1_v1"
+                    else ("schema4-sampler-process-pool-config-v1"
+                        if self.install_mode == "tiny_inplace_v1"
+                        else "schema4-sampler-process-pool-shadow-v2"))),
             "worker_ids": list(self.worker_ids),
             "factories": {name: {"selector": getattr(self, name).selector,
                                   "module_file_sha256": getattr(self, name).module_file_sha256}
@@ -443,9 +508,11 @@ class Schema4SamplerPoolConfig:
             "child_stop_timeout_seconds": self.child_stop_timeout_seconds,
             "max_install_state_bytes": self.max_install_state_bytes,
         }
-        if self.trainer_topology_variant == "replica8_shard1_v1":
+        if self.trainer_topology_variant in {"replica8_shard1_v1", "hsdp2x4_cuda_child_v1"}:
             body["trainer_topology_variant"] = self.trainer_topology_variant
-        if self.install_mode == "shadow_cpu_v2":
+        if self.install_mode == "cuda_full152_v1":
+            body["cuda_full152_profile"] = json.loads(self.cuda_full152_profile_json)
+        if self.install_mode in {"shadow_cpu_v2", "cuda_full152_v1"}:
             body["shadow_profile"] = {
                 "staging_root": self.shadow_staging_root,
                 "max_model_state_bytes": self.shadow_max_model_state_bytes,
@@ -524,6 +591,8 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
         identity_fields = base_identity_fields | {"trainer_topology_variant"}
     elif schema == "schema4-sampler-process-pool-shadow-v2":
         identity_fields = base_identity_fields | {"shadow_profile"}
+    elif schema == "schema4-sampler-process-pool-cuda-full152-v1":
+        identity_fields = base_identity_fields | {"trainer_topology_variant", "shadow_profile", "cuda_full152_profile"}
     else:
         raise ValueError("worker bootstrap install profile/schema is unsupported")
     required = identity_fields | {
@@ -546,33 +615,65 @@ def _decode_worker_bootstrap(raw: bytes) -> dict[str, Any]:
             or type(body["expected_journal_config"]) is not dict
             or type(body["model_config"]) is not dict):
         raise ValueError("worker bootstrap typed field shapes mismatch")
-    if schema == "schema4-sampler-process-pool-shadow-v2":
+    if schema in {"schema4-sampler-process-pool-shadow-v2", "schema4-sampler-process-pool-cuda-full152-v1"}:
         profile = body["shadow_profile"]
         if type(profile) is not dict or set(profile) != {
                 "staging_root", "max_model_state_bytes", "max_two_actor_resident_bytes",
                 "max_generation_bytes", "chunk_bytes", "lock_timeout_seconds"}:
             raise ValueError("worker shadow profile shape mismatch")
+    if schema == "schema4-sampler-process-pool-cuda-full152-v1":
+        cp = body["cuda_full152_profile"]
+        if type(cp) is not dict or set(cp) != {"schema", "factory_spec", "node_context_contract", "staging_root",
+                "max_model_state_bytes", "max_two_actor_resident_bytes", "max_generation_bytes", "chunk_bytes", "lock_timeout_seconds"}:
+            raise ValueError("worker CUDA profile shape mismatch")
     return body
 
 
 def _build_worker_from_bootstrap_model(model_factory, model_config, *, expected_model_config_sha256: str,
         worker_id: str, incarnation: str, seed: int, group_size: int,
-        max_new_tokens: int, eos_token_id: int):
-    """Build the worker's owned copy, then drop the temporary factory model."""
-    bootstrap_model = model_factory(model_config)
-    if not isinstance(bootstrap_model, torch.nn.Module):
-        raise TypeError("worker model factory did not return a torch module")
-    if any(parameter.device.type != "cpu" for parameter in bootstrap_model.parameters()):
-        raise ValueError("C2 worker pool is CPU-only")
+        max_new_tokens: int, eos_token_id: int, cuda_profile=None, node_context=None):
+    """Keep CPU defaults; CUDA allocation exists only under full152 child profile."""
+    if cuda_profile is None:
+        bootstrap_model = model_factory(model_config)
+        if not isinstance(bootstrap_model, torch.nn.Module):
+            raise TypeError("worker model factory did not return a torch module")
+        if any(parameter.device.type != "cpu" for parameter in bootstrap_model.parameters()):
+            raise ValueError("C2 worker pool is CPU-only")
+    else:
+        if node_context is None:
+            raise RuntimeError("CUDA child cannot allocate before verified NodeContext")
+        node_context.assert_current()
+        import torch.distributed as dist
+        if dist.is_available() and dist.is_initialized():
+            raise RuntimeError("CUDA sampler child must not join learner NCCL")
+        if (not torch.cuda.is_available() or torch.cuda.device_count() < 1
+                or torch.cuda.current_device() != 0):
+            raise RuntimeError("CUDA sampler requires managed visible cuda:0")
+        bootstrap_model = model_factory(model_config, factory_spec=cuda_profile["factory_spec"])
+        if not isinstance(bootstrap_model, torch.nn.Module):
+            raise TypeError("CUDA worker model factory did not return a torch module")
+        params = tuple(bootstrap_model.parameters())
+        state_bytes = sum(param.numel() * param.element_size() for param in params)
+        if (not params or any(param.device != torch.device("cuda:0") or param.dtype != torch.float32
+                              for param in params)
+                or state_bytes > cuda_profile["max_model_state_bytes"]):
+            raise ValueError("CUDA child model violates FP32/device/state cap")
+        if 2 * state_bytes > cuda_profile["max_two_actor_resident_bytes"]:
+            raise ValueError("bootstrap copy plus DCP shadow exceeds the two-actor resident cap")
+        del params
+        node_context.assert_current()
     if model_config_sha256(bootstrap_model) != expected_model_config_sha256:
         raise ValueError("worker model config SHA differs from immutable journal")
     worker = NativeRolloutWorker(worker_id, bootstrap_model, seed=seed,
         group_size=group_size, max_new_tokens=max_new_tokens,
         eos_token_id=eos_token_id, worker_incarnation=incarnation)
+    del bootstrap_model
+    if cuda_profile is not None:
+        # Keep startup unactivated: step-0 DCP shadow install creates the sampler.
+        worker._posttrain_node_context = node_context
     worker_model_sha = model_config_sha256(worker.model)
     if worker_model_sha != expected_model_config_sha256:
         raise ValueError("worker-owned model config SHA differs from immutable journal")
-    del bootstrap_model
     return worker, worker_model_sha
 
 
@@ -586,7 +687,8 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
     try:
         bootstrap_hint = json.loads(bootstrap_packet)
         shadow_wire = (type(bootstrap_hint) is dict
-            and bootstrap_hint.get("schema") == "schema4-sampler-process-pool-shadow-v2")
+            and bootstrap_hint.get("schema") in {"schema4-sampler-process-pool-shadow-v2",
+                "schema4-sampler-process-pool-cuda-full152-v1"})
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError):
         shadow_wire = False
     try:
@@ -594,6 +696,16 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
         if (config["worker_id"] != worker_id
                 or config["worker_incarnation"] != incarnation):
             raise ValueError("bootstrap packet does not match the spawn identity")
+        node_context = None
+        cuda_profile = config.get("cuda_full152_profile")
+        if config.get("schema") == "schema4-sampler-process-pool-cuda-full152-v1":
+            stage = "node_context"
+            from yuformer_posttrain_control.runtime_context import require_node_context
+            node_context = require_node_context(cuda_profile["node_context_contract"])
+            node_context.assert_current()
+            import torch.distributed as dist
+            if dist.is_available() and dist.is_initialized():
+                raise RuntimeError("CUDA sampler process must not join NCCL")
         stage = "source_bindings"
         pins = config["factories"]
         journal_factory = _resolve_source_bound(pins["journal_factory"]["selector"],
@@ -619,10 +731,11 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
             seed=int.from_bytes(os.urandom(8), "big"),
             group_size=config["group_size"],
             max_new_tokens=config["max_new_tokens"],
-            eos_token_id=config["eos_token_id"])
+            eos_token_id=config["eos_token_id"],
+            cuda_profile=cuda_profile, node_context=node_context)
         ready_packet = _control_packet("READY", worker_id, incarnation,
             model_sha=worker_model_sha)
-        if config["schema"] == "schema4-sampler-process-pool-shadow-v2":
+        if config["schema"] in {"schema4-sampler-process-pool-shadow-v2", "schema4-sampler-process-pool-cuda-full152-v1"}:
             _send_pipe_bytes_until(connection, ready_packet,
                 deadline=time.monotonic() + float(config["child_start_timeout_seconds"]))
         else:
@@ -641,25 +754,37 @@ def _worker_process_main(connection, *, bootstrap_packet: bytes, worker_id: str,
             "stop_event": stop_event,
             "lease_seconds": config["lease_seconds"],
         }
-        if config["schema"] == "schema4-sampler-process-pool-shadow-v2":
+        if config["schema"] in {"schema4-sampler-process-pool-shadow-v2", "schema4-sampler-process-pool-cuda-full152-v1"}:
             profile = config["shadow_profile"]
             worker_root = (Path(profile["staging_root"])
                 / hashlib.sha256(worker_id.encode()).hexdigest() / incarnation)
-            from .schema4_shadow_dcp_installer import ShadowCPUInstallProfile
-            service_kwargs.update(
-                install_mode="shadow_cpu_v2",
-                model_factory_pin=WorkerFactoryPin(**pins["model_factory"]),
-                model_config=config["model_config"],
-                shadow_profile=ShadowCPUInstallProfile(
-                    staging_root=str(worker_root),
-                    max_model_state_bytes=profile["max_model_state_bytes"],
-                    max_two_actor_resident_bytes=profile["max_two_actor_resident_bytes"],
-                    max_generation_bytes=profile["max_generation_bytes"],
-                    chunk_bytes=profile["chunk_bytes"],
-                    lock_timeout_seconds=profile["lock_timeout_seconds"],
-                ),
-                pipe_send_timeout_seconds=config["rpc_timeout_seconds"],
-            )
+            from .schema4_sampler_pool import WorkerFactoryPin
+            if config["schema"] == "schema4-sampler-process-pool-cuda-full152-v1":
+                from .schema4_shadow_dcp_installer import CudaFull152InstallProfile
+                cp = config["cuda_full152_profile"]
+                service_kwargs.update(install_mode="cuda_full152_v1",
+                    model_factory_pin=WorkerFactoryPin(**pins["model_factory"]),
+                    model_config=config["model_config"], factory_spec=cp["factory_spec"],
+                    node_context=node_context,
+                    shadow_profile=CudaFull152InstallProfile(staging_root=str(worker_root),
+                        max_model_state_bytes=cp["max_model_state_bytes"],
+                        max_two_actor_resident_bytes=cp["max_two_actor_resident_bytes"],
+                        max_generation_bytes=cp["max_generation_bytes"],
+                        chunk_bytes=cp["chunk_bytes"],lock_timeout_seconds=cp["lock_timeout_seconds"]),
+                    pipe_send_timeout_seconds=config["rpc_timeout_seconds"])
+            else:
+                from .schema4_shadow_dcp_installer import ShadowCPUInstallProfile
+                service_kwargs.update(install_mode="shadow_cpu_v2",
+                    model_factory_pin=WorkerFactoryPin(**pins["model_factory"]),
+                    model_config=config["model_config"],
+                    shadow_profile=ShadowCPUInstallProfile(staging_root=str(worker_root),
+                        max_model_state_bytes=profile["max_model_state_bytes"],
+                        max_two_actor_resident_bytes=profile["max_two_actor_resident_bytes"],
+                        max_generation_bytes=profile["max_generation_bytes"],
+                        chunk_bytes=profile["chunk_bytes"],lock_timeout_seconds=profile["lock_timeout_seconds"]),
+                    pipe_send_timeout_seconds=config["rpc_timeout_seconds"])
+            if node_context is not None:
+                service_kwargs["node_context"] = node_context
         asyncio.run(serve_schema4_sampler_worker(connection, worker=worker, journal=journal,
             **service_kwargs))
     except (KeyboardInterrupt, SystemExit):
@@ -710,7 +835,7 @@ class PipeShadowDCPInstallCoordinator:
     def __init__(self, *, journal: RolloutJournal, worker_connections: Mapping[str, Any],
             config: Schema4SamplerPoolConfig, timeout_seconds: float):
         if (not isinstance(journal, RolloutJournal) or journal.schema_version != 4
-                or not journal.owner or config.install_mode != "shadow_cpu_v2"
+                or not journal.owner or config.install_mode not in {"shadow_cpu_v2", "cuda_full152_v1"}
                 or set(worker_connections) != set(config.worker_ids)):
             raise ValueError("shadow coordinator requires the owner schema-v4 journal and exact typed roster")
         self.journal = journal
@@ -789,7 +914,9 @@ class PipeShadowDCPInstallCoordinator:
             head = self.journal.sampler_policy_head()
             if head["actor_weight_sha256"] != tx["actor_weight_sha"]:
                 raise ValueError("shadow DCP actor SHA differs from the journal head")
-            rows, _ = _manifest_rows(manifest, max_total_bytes=self.config.shadow_max_generation_bytes)
+            max_files = MAX_CUDA_FILES if self.config.install_mode == "cuda_full152_v1" else MAX_FILES
+            rows, _ = _manifest_rows(manifest, max_total_bytes=self.config.shadow_max_generation_bytes,
+                max_files=max_files)
             if manifest["trainer_step"] != tx["expected_post_step"]:
                 raise ValueError("shadow manifest step differs from the journal transaction")
             source = Path(generation_path)
@@ -818,7 +945,7 @@ class PipeShadowDCPInstallCoordinator:
                     policy_head_sha256=head["policy_head_sha256"],
                 )
                 envelope = ShadowDCPInstallRequestV2.from_manifest(
-                    request, manifest, marker_sha)
+                    request, manifest, marker_sha, max_files=max_files)
                 raw = envelope.encode()
                 if len(raw) > _SHADOW_MAX_CONTROL_BYTES:
                     raise ValueError("shadow install envelope exceeds the configured Pipe bound")
@@ -916,19 +1043,20 @@ class Schema4SamplerPool:
     def worker_incarnations(self, *, journal: RolloutJournal, trainer) -> Mapping[str, str]:
         if self._terminal:
             raise RuntimeError("sampler pool is terminal")
-        if self.config.trainer_topology_variant == "replica8_shard1_v1":
+        if self.config.trainer_topology_variant in {"replica8_shard1_v1", "hsdp2x4_cuda_child_v1"}:
             import torch.distributed as dist
             parallelism = getattr(getattr(trainer, "config", None), "parallelism", None)
+            replicate, shard = ((8, 1) if self.config.trainer_topology_variant == "replica8_shard1_v1" else (2, 4))
             if (not dist.is_available() or not dist.is_initialized()
                     or dist.get_world_size() != 8 or dist.get_rank() != 0
-                    or getattr(parallelism, "data_parallel_replicate_degree", None) != 8
-                    or getattr(parallelism, "data_parallel_shard_degree", None) != 1
+                    or getattr(parallelism, "data_parallel_replicate_degree", None) != replicate
+                    or getattr(parallelism, "data_parallel_shard_degree", None) != shard
                     or getattr(parallelism, "tensor_parallel_degree", None) != 1
                     or getattr(parallelism, "context_parallel_degree", None) != 1
                     or getattr(parallelism, "pipeline_parallel_degree", None) != 1
                     or getattr(parallelism, "expert_parallel_degree", None) != 1
                     or getattr(parallelism, "spmd_backend", None) != "partial_dtensor"):
-                raise ValueError("replica8 pool requires the actual sealed DP8 Trainer topology")
+                raise ValueError("sampler pool requires the actual sealed eight-rank topology")
         if not isinstance(journal, RolloutJournal) or journal.schema_version != 4 or not journal.owner:
             raise ValueError("pool startup requires the real owner schema-4 journal")
         if set(journal.config["workers"]) != set(self.config.worker_ids):
@@ -1041,7 +1169,7 @@ class Schema4SamplerPool:
                         or set(packet) != common | {"model_config_sha256"}
                         or packet["model_config_sha256"] != journal.config["model_config_sha256"]):
                     raise RuntimeError("sampler worker startup identity/config ACK mismatch")
-            if self.config.install_mode == "shadow_cpu_v2":
+            if self.config.install_mode in {"shadow_cpu_v2", "cuda_full152_v1"}:
                 self._coordinator = PipeShadowDCPInstallCoordinator(journal=journal,
                     worker_connections=self._connections, config=self.config,
                     timeout_seconds=self.config.rpc_timeout_seconds)
@@ -1080,9 +1208,9 @@ class Schema4SamplerPool:
             raise
 
     def worker_status(self, worker_id: str) -> dict[str, Any]:
-        if (self._terminal or self.config.install_mode != "shadow_cpu_v2"
+        if (self._terminal or self.config.install_mode not in {"shadow_cpu_v2", "cuda_full152_v1"}
                 or not isinstance(self._coordinator, PipeShadowDCPInstallCoordinator)):
-            raise RuntimeError("bounded shadow worker status is available only for a live shadow-v2 pool")
+            raise RuntimeError("bounded worker status is available only for a live shadow-v2 pool or CUDA full152 pool")
         process = self._processes.get(worker_id)
         if process is None or not process.is_alive():
             raise RuntimeError("shadow worker process is not alive")
@@ -1096,64 +1224,158 @@ class Schema4SamplerPool:
 
     def close(self) -> None:
         """Bounded shutdown; any surviving child makes the pool terminal."""
-        if self._terminal and not self._processes:
-            return
-        for event in self._events.values():
-            event.set()
-        deadline = time.monotonic() + self.config.child_stop_timeout_seconds
-        for process in self._processes.values():
-            process.join(max(0.0, deadline - time.monotonic()))
-        alive = [worker for worker, process in self._processes.items() if process.is_alive()]
-        for worker in alive:
-            self._processes[worker].terminate()
-        kill_deadline = time.monotonic() + 2.0
-        for worker in alive:
-            self._processes[worker].join(max(0.0, kill_deadline - time.monotonic()))
-        stubborn = [worker for worker, process in self._processes.items() if process.is_alive()]
-        for worker in stubborn:
-            self._processes[worker].kill()
-        final_deadline = time.monotonic() + 2.0
-        for worker in stubborn:
-            self._processes[worker].join(max(0.0, final_deadline - time.monotonic()))
-        surviving = [worker for worker, process in self._processes.items() if process.is_alive()]
-        failed_exits = {worker: process.exitcode for worker, process in self._processes.items()
-                        if process.exitcode not in (0, None)}
-        self.failed_exitcodes = dict(failed_exits)
-        for conn in self._connections.values():
-            try:
-                conn.close()
-            except OSError:
-                pass
-        if self._coordinator is not None:
-            self._coordinator.close()
-        self._terminal = True
-        if surviving:
-            raise RuntimeError("sampler children survived bounded terminate; caller must quarantine run output")
-        if self.config.install_mode == "shadow_cpu_v2":
-            for worker_id, incarnation in self._incarnations.items():
-                process = self._processes.get(worker_id)
-                if process is None or process.exitcode is None:
-                    self.stage_cleanup_errors[worker_id] = "child exit was not verified"
-                    continue
-                stage_root = (Path(self.config.shadow_staging_root)
-                    / hashlib.sha256(worker_id.encode()).hexdigest() / incarnation)
+        previous_failure = getattr(self, '_cleanup_failure', None)
+        if previous_failure is not None:
+            raise previous_failure
+        try:
+            if self._terminal and not self._processes:
+                return
+            for event in self._events.values():
+                event.set()
+            deadline = time.monotonic() + self.config.child_stop_timeout_seconds
+            for process in self._processes.values():
+                process.join(max(0.0, deadline - time.monotonic()))
+            alive = [worker for worker, process in self._processes.items() if process.is_alive()]
+            for worker in alive:
+                self._processes[worker].terminate()
+            kill_deadline = time.monotonic() + 2.0
+            for worker in alive:
+                self._processes[worker].join(max(0.0, kill_deadline - time.monotonic()))
+            stubborn = [worker for worker, process in self._processes.items() if process.is_alive()]
+            for worker in stubborn:
+                self._processes[worker].kill()
+            final_deadline = time.monotonic() + 2.0
+            for worker in stubborn:
+                self._processes[worker].join(max(0.0, final_deadline - time.monotonic()))
+            surviving = [worker for worker, process in self._processes.items() if process.is_alive()]
+            failed_exits = {worker: process.exitcode for worker, process in self._processes.items()
+                            if process.exitcode not in (0, None)}
+            self.failed_exitcodes = dict(failed_exits)
+            pipe_close_errors = []
+            for conn in self._connections.values():
                 try:
-                    cleanup_empty_incarnation_stage_root(stage_root)
+                    conn.close()
+                except OSError as exc:
+                    pipe_close_errors.append(exc)
+            coordinator_close_error = None
+            if self._coordinator is not None:
+                try:
+                    self._coordinator.close()
                 except BaseException as exc:
-                    # Unknown/orphan files are retained; cleanup never recurses.
-                    self.stage_cleanup_errors[worker_id] = type(exc).__name__
-        for process in self._processes.values():
-            process.close()
-        self._processes.clear()
-        self._connections.clear()
-        self._events.clear()
-        self._incarnations.clear()
-        self._coordinator = None
-        if self.stage_cleanup_errors:
-            raise RuntimeError("shadow private stage roots require operator-owned quarantine cleanup")
-        if failed_exits:
-            raise RuntimeError("sampler child exited unexpectedly; failed worker exit codes are retained")
+                    coordinator_close_error = exc
+            self._terminal = True
+            if surviving:
+                raise SamplerPoolCleanupError('children_survived', failed_exitcodes=self.failed_exitcodes,
+                    stage_cleanup_errors=self.stage_cleanup_errors, surviving_children=len(surviving))
+            if self.config.install_mode in {"shadow_cpu_v2", "cuda_full152_v1"}:
+                for worker_id, incarnation in self._incarnations.items():
+                    process = self._processes.get(worker_id)
+                    if process is None or process.exitcode is None:
+                        self.stage_cleanup_errors[worker_id] = "child exit was not verified"
+                        continue
+                    stage_root = (Path(self.config.shadow_staging_root)
+                        / hashlib.sha256(worker_id.encode()).hexdigest() / incarnation)
+                    try:
+                        cleanup_empty_incarnation_stage_root(stage_root)
+                    except BaseException as exc:
+                        # Unknown/orphan files are retained; cleanup never recurses.
+                        self.stage_cleanup_errors[worker_id] = type(exc).__name__
+            handle_close_errors = []
+            for process in self._processes.values():
+                try:
+                    process.close()
+                except BaseException as exc:
+                    handle_close_errors.append(exc)
+            self._processes.clear()
+            self._connections.clear()
+            self._events.clear()
+            self._incarnations.clear()
+            self._coordinator = None
+            if coordinator_close_error is not None:
+                raise SamplerPoolCleanupError('coordinator_close_failed',
+                    failed_exitcodes=self.failed_exitcodes,
+                    stage_cleanup_errors=self.stage_cleanup_errors,
+                    cause=coordinator_close_error) from coordinator_close_error
+            if self.stage_cleanup_errors:
+                raise SamplerPoolCleanupError('stage_cleanup_failed',
+                    failed_exitcodes=self.failed_exitcodes, stage_cleanup_errors=self.stage_cleanup_errors)
+            if failed_exits:
+                raise SamplerPoolCleanupError('child_exit_failed',
+                    failed_exitcodes=self.failed_exitcodes, stage_cleanup_errors=self.stage_cleanup_errors)
 
+            if pipe_close_errors:
+                raise SamplerPoolCleanupError('pipe_close_failed',
+                    failed_exitcodes=self.failed_exitcodes, cause=pipe_close_errors[0])
+            if handle_close_errors:
+                raise SamplerPoolCleanupError('child_handle_close_failed',
+                    failed_exitcodes=self.failed_exitcodes, cause=handle_close_errors[0])
+
+        except BaseException as exc:
+            self._cleanup_failure = exc
+            raise
+
+
+_CLEANUP_REASON_CODES = frozenset({
+    'children_survived', 'stage_cleanup_failed', 'child_exit_failed',
+    'coordinator_close_failed', 'child_handle_close_failed', 'pool_close_unclassified',
+    'pipe_close_failed',
+})
+
+
+def _cleanup_safe_error_type(value):
+    name = type(value).__name__ if isinstance(value, BaseException) else value
+    return (name if type(name) is str and 1 <= len(name) <= 64 and name.isascii()
+            and name.replace('_', '').isalnum() else 'UnknownError')
+
+
+def validate_pool_cleanup_diagnostic(value):
+    """Accept only fixed schema/enums/bounded numeric exit data, never messages."""
+    fields = {'schema', 'reason_codes', 'error_types', 'failed_exit_codes',
+              'surviving_children', 'stage_cleanup_error_count'}
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError('invalid pool cleanup diagnostic schema')
+    if value['schema'] != 'yuformer-sampler-pool-cleanup-diagnostic-v1':
+        raise ValueError('invalid pool cleanup diagnostic schema')
+    reasons, types, exits = value['reason_codes'], value['error_types'], value['failed_exit_codes']
+    if (type(reasons) is not list or not 1 <= len(reasons) <= 7
+            or any(type(code) is not str or code not in _CLEANUP_REASON_CODES for code in reasons)
+            or len(set(reasons)) != len(reasons)
+            or type(types) is not list or len(types) > 64
+            or any(_cleanup_safe_error_type(name) != name for name in types)
+            or type(exits) is not list or len(exits) > 64
+            or any(type(code) is not int or not -65535 <= code <= 65535 for code in exits)
+            or any(type(value[key]) is not int or not 0 <= value[key] <= 64
+                   for key in ('surviving_children', 'stage_cleanup_error_count'))):
+        raise ValueError('invalid bounded pool cleanup diagnostic fields')
+    return dict(value, reason_codes=list(reasons), error_types=list(types), failed_exit_codes=list(exits))
+
+
+class SamplerPoolCleanupError(RuntimeError):
+    """Typed, fixed-field pool teardown evidence; text contains no worker paths."""
+    def __init__(self, reason, *, failed_exitcodes=None, stage_cleanup_errors=None,
+                 surviving_children=0, cause=None):
+        failed = {} if failed_exitcodes is None else failed_exitcodes
+        stages = {} if stage_cleanup_errors is None else stage_cleanup_errors
+        types = ([] if cause is None else [_cleanup_safe_error_type(cause)])
+        types.extend(_cleanup_safe_error_type(value) for value in stages.values())
+        report = {'schema':'yuformer-sampler-pool-cleanup-diagnostic-v1',
+            'reason_codes':[reason], 'error_types':sorted(set(types)),
+            'failed_exit_codes':sorted(failed.values()),
+            'surviving_children':surviving_children,
+            'stage_cleanup_error_count':len(stages)}
+        self.cleanup_diagnostic = validate_pool_cleanup_diagnostic(report)
+        super().__init__('sampler pool cleanup failed: ' + _canonical(self.cleanup_diagnostic).decode())
+
+
+def pool_cleanup_diagnostic(error, pool=None):
+    if isinstance(error, SamplerPoolCleanupError):
+        return validate_pool_cleanup_diagnostic(error.cleanup_diagnostic)
+    # Preserve numeric evidence for an otherwise unclassified failure. Never
+    # derive reason codes by parsing arbitrary exception text or worker paths.
+    return SamplerPoolCleanupError('pool_close_unclassified',
+        failed_exitcodes=getattr(pool, 'failed_exitcodes', {}),
+        stage_cleanup_errors=getattr(pool, 'stage_cleanup_errors', {}),
+        cause=error).cleanup_diagnostic
 
 def make_pool_callbacks(config: Schema4SamplerPoolConfig):
     """Factory exposed to a typed Loader.Config selector; no global registry."""
@@ -1187,6 +1409,33 @@ def build_schema4_sampler_pool(config_json: str) -> Schema4SamplerPool:
         if body.get("trainer_topology_variant") != "replica8_shard1_v1":
             raise ValueError("replica8 topology tag mismatch")
         profile_values = {}
+    elif body.get("schema") == "schema4-sampler-process-pool-cuda-full152-v1":
+        expected = base_expected | {"trainer_topology_variant", "shadow_profile", "cuda_full152_profile"}
+        install_mode = "cuda_full152_v1"
+        profile = body.get("shadow_profile")
+        cuda_profile = body.get("cuda_full152_profile")
+        if type(profile) is not dict or type(cuda_profile) is not dict:
+            raise ValueError("CUDA child profile is malformed")
+        if (type(profile) is not dict or set(profile) != {
+                "staging_root", "max_model_state_bytes", "max_two_actor_resident_bytes",
+                "max_generation_bytes", "chunk_bytes", "lock_timeout_seconds"}
+                or any(profile[key] != cuda_profile.get(cuda_key) for key, cuda_key in (
+                    ("staging_root", "staging_root"),
+                    ("max_model_state_bytes", "max_model_state_bytes"),
+                    ("max_two_actor_resident_bytes", "max_two_actor_resident_bytes"),
+                    ("max_generation_bytes", "max_generation_bytes"),
+                    ("chunk_bytes", "chunk_bytes"),
+                    ("lock_timeout_seconds", "lock_timeout_seconds")))):
+            raise ValueError("CUDA profile and shadow caps diverged")
+        profile_values = {
+            "shadow_staging_root": profile.get("staging_root"),
+            "shadow_max_model_state_bytes": profile.get("max_model_state_bytes"),
+            "shadow_max_two_actor_resident_bytes": profile.get("max_two_actor_resident_bytes"),
+            "shadow_max_generation_bytes": profile.get("max_generation_bytes"),
+            "shadow_chunk_bytes": profile.get("chunk_bytes"),
+            "shadow_lock_timeout_seconds": profile.get("lock_timeout_seconds"),
+            "cuda_full152_profile_json": _canonical(cuda_profile).decode(),
+        }
     elif body.get("schema") == "schema4-sampler-process-pool-shadow-v2":
         expected = base_expected | {"shadow_profile"}
         install_mode = "shadow_cpu_v2"
@@ -1226,6 +1475,6 @@ def build_schema4_sampler_pool(config_json: str) -> Schema4SamplerPool:
         **profile_values,
         **{key: body[key] for key in expected - {
             "schema", "worker_ids", "factories", "worker_journal_config",
-            "model_config", "shadow_profile"}},
+            "model_config", "shadow_profile", "cuda_full152_profile"}},
     )
     return config.build()

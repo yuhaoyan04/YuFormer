@@ -99,9 +99,16 @@ class JournalActionWindowDataLoader(BaseDataLoader):
                 if not callable(getattr(sampler_pool, 'worker_incarnations', None)) or not callable(
                         getattr(sampler_pool, 'install_checkpoint', None)):
                     raise TypeError('sampler pool factory returned an invalid typed owner')
-                if (dp_world_size != 1
-                        or getattr(getattr(sampler_pool, 'config', None), 'trainer_dp_world_size', None) != 1):
-                    raise ValueError('owned_pool Pipe roster is qualified for one trainer DP rank only')
+                pool_config = getattr(sampler_pool, 'config', None)
+                cuda_full152 = (getattr(pool_config, 'install_mode', None) == 'cuda_full152_v1'
+                    and getattr(pool_config, 'trainer_topology_variant', None) == 'hsdp2x4_cuda_child_v1'
+                    and getattr(pool_config, 'trainer_dp_world_size', None) == 8)
+                if cuda_full152:
+                    if (dp_world_size != 8 or dp_rank not in range(8)):
+                        raise ValueError('CUDA full152 owned_pool requires exact HSDP2x4 DP8')
+                elif (dp_world_size != 1
+                        or getattr(pool_config, 'trainer_dp_world_size', None) != 1):
+                    raise ValueError('default owned_pool remains limited to one trainer DP rank')
                 checkpoint_installer = sampler_pool.install_checkpoint
                 worker_incarnation_provider = sampler_pool.worker_incarnations
             # The factory must defer opening/ACK until it can bind the restored

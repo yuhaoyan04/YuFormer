@@ -50,6 +50,15 @@ def _load_contract() -> dict:
 
 def yuformer_from_yaml() -> Trainer.Config:
     cfg = _load_contract()
+    # Honor an explicit raw checkpoint mode; missing fields retain the
+    # historical pinned-memory default. Validate before any asset/model build.
+    checkpoint = cfg.get("checkpoint", {})
+    if type(checkpoint) is not dict:
+        raise ValueError("checkpoint must be a mapping")
+    checkpoint_async_mode = checkpoint.get("async_mode", "async_with_pinned_mem")
+    if (type(checkpoint_async_mode) is not str
+            or checkpoint_async_mode not in {"disabled", "async", "async_with_pinned_mem"}):
+        raise ValueError("checkpoint.async_mode must be disabled, async or async_with_pinned_mem")
     sdpa_backend = str((cfg.get("attention") or {}).get("sdpa_backend", "auto"))
     if sdpa_backend not in {"auto", "cudnn", "cudnn_flex_swa", "flash_flex_swa"}:
         raise ValueError("attention.sdpa_backend must be auto, cudnn, cudnn_flex_swa or flash_flex_swa")
@@ -169,7 +178,7 @@ def yuformer_from_yaml() -> Trainer.Config:
             enable=int(train.get("save_every", 0)) > 0,
             interval=max(1, int(train.get("save_every", 1))),
             last_save_model_only=False,
-            async_mode="async_with_pinned_mem",
+            async_mode=checkpoint_async_mode,
             keep_latest_k=int(train.get("keep_last_n", 2)),
             keep_every=int(train.get("keep_every", 0)),
         ),

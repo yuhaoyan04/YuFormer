@@ -59,11 +59,12 @@ def _bind_barrier_reward(monkeypatch):
 
 def _make_fifos(tmp_path, name):
     short_root = Path(tempfile.mkdtemp(prefix="s4-", dir=tmp_path.parent))
-    entered = short_root / f"{name}.entered"
-    release = short_root / f"{name}.release"
+    stem = short_root / name
+    entered = Path(str(stem) + ".entered")
+    release = Path(str(stem) + ".release")
     os.mkfifo(entered, 0o600)
     os.mkfifo(release, 0o600)
-    prompt_id = f"tiny-prompt-shutdown|{entered}|{release}"
+    prompt_id = f"tiny-prompt-shutdown|{stem}"
     assert len(prompt_id.encode("utf-8")) <= 256
     return entered, release, prompt_id
 
@@ -100,6 +101,8 @@ def _release_fifo(path):
 
 
 def _release_fifo_if_reader_exists(path):
+    if path is None:
+        return
     try:
         fd = os.open(path, os.O_WRONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
     except OSError:
@@ -191,13 +194,52 @@ def _finish(base, manager, loader, active):
     base._finish(manager, loader, active)
 
 
-def test_stop_during_reward_drains_one_real_group_and_claims_no_next_task(tmp_path, monkeypatch):
-    _bind_barrier_reward(monkeypatch)
-    _start_gloo(tmp_path)
-    active = []
-    entered, release, prompt_id = _make_fifos(tmp_path, "graceful")
-    close_thread = None
+def _cleanup_shutdown_fixture(active, *, release, close_thread,
+                              release_if_reader, preexisting_process_group):
+    """Release owned resources before destroying this test's real Gloo group."""
+    primary = sys.exc_info()[1]
+    errors = []
+    if release_if_reader:
+        try:
+            _release_fifo_if_reader_exists(release)
+        except BaseException as error:
+            errors.append(error)
+    if close_thread is not None:
+        try:
+            close_thread.join(20.0)
+        except BaseException as error:
+            errors.append(error)
     try:
+        base._cleanup_active_contexts_preserving_primary(active)
+    except BaseException as error:
+        errors.append(error)
+    # Even failed initialization may have created a default process group.
+    # Never destroy a process group inherited from an unrelated test.
+    if not preexisting_process_group and dist.is_initialized():
+        try:
+            dist.destroy_process_group()
+        except BaseException as error:
+            errors.append(error)
+    if primary is not None:
+        for error in errors:
+            if error is not primary:
+                primary.add_note("shutdown fixture cleanup: " + type(error).__name__)
+    elif errors:
+        first = errors[0]
+        for error in errors[1:]:
+            first.add_note("additional shutdown fixture cleanup: " + type(error).__name__)
+        raise first
+
+
+def test_stop_during_reward_drains_one_real_group_and_claims_no_next_task(tmp_path, monkeypatch):
+    active = []
+    release = None
+    close_thread = None
+    preexisting_process_group = dist.is_initialized()
+    try:
+        _bind_barrier_reward(monkeypatch)
+        _start_gloo(tmp_path)
+        entered, release, prompt_id = _make_fifos(tmp_path, "graceful")
         run_root = tmp_path / "graceful-run"
         run_root.mkdir()
         trainer, actor, _optim, _sched, loader, manager = base._make_context(
@@ -236,25 +278,21 @@ def test_stop_during_reward_drains_one_real_group_and_claims_no_next_task(tmp_pa
         assert untouched[0] == "QUEUED" and untouched[1] == 0
         assert untouched[2] is None and untouched[3] is None
     finally:
-        _release_fifo_if_reader_exists(release)
-        if close_thread is not None:
-            close_thread.join(20.0)
-        try:
-            base._cleanup_active_contexts_preserving_primary(active)
-        finally:
-            if dist.is_initialized():
-                dist.destroy_process_group()
+        _cleanup_shutdown_fixture(active, release=release, close_thread=close_thread,
+            release_if_reader=True, preexisting_process_group=preexisting_process_group)
 
 
 def test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely(
         tmp_path, monkeypatch):
-    _bind_barrier_reward(monkeypatch)
-    _start_gloo(tmp_path)
     active = []
-    entered, release, prompt_id = _make_fifos(tmp_path, "forced")
+    release = None
     close_thread = None
     resumed_entered = False
+    preexisting_process_group = dist.is_initialized()
     try:
+        _bind_barrier_reward(monkeypatch)
+        _start_gloo(tmp_path)
+        entered, release, prompt_id = _make_fifos(tmp_path, "forced")
         run_root = tmp_path / "forced-run"
         run_root.mkdir()
         trainer, actor, _optim, _sched, loader, manager = base._make_context(
@@ -285,7 +323,10 @@ def test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely(
         close_thread.join(20.0)
         assert not close_thread.is_alive(), "bounded forced close exceeded its deadline"
         assert len(outcome) == 1 and isinstance(outcome[0], RuntimeError)
-        assert "sampler child exited unexpectedly" in str(outcome[0])
+        from yuformer_rl.schema4_sampler_pool import SamplerPoolCleanupError
+        assert isinstance(outcome[0], SamplerPoolCleanupError)
+        assert outcome[0].cleanup_diagnostic['reason_codes'] == ['child_exit_failed']
+        assert outcome[0].cleanup_diagnostic['failed_exit_codes'] == sorted(pool.failed_exitcodes.values())
         assert worker_id in pool.failed_exitcodes and pool.failed_exitcodes[worker_id] != 0
         assert pool._processes == {} and pool._connections == {} and pool._events == {}
         _assert_owned_pid_exited(owned_pid, owned_start)
@@ -294,9 +335,13 @@ def test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely(
         assert killed_row[0] == "LEASED" and killed_row[1] == 1
         assert killed_row[2] is None and killed_row[3] is None
 
-        # The old direct child is gone. Close its owner context and reopen the
-        # same run through the real manager/pool restore and higher-epoch bind.
-        _finish(base, manager, loader, active)
+        # Retiring the failed context must retain its original strict failure.
+        # All handles/journal still close before an independent higher-epoch recovery.
+        with pytest.raises(SamplerPoolCleanupError) as retired:
+            _finish(base, manager, loader, active)
+        assert retired.value is outcome[0]
+        assert not any(item[0] is manager and item[1] is loader for item in active)
+        assert loader.journal is None and loader._resume_journal is None
         trainer, actor, _optim, _sched, loader, manager = base._make_context(
             run_root, run_intent="same_run_resume"
         )
@@ -342,15 +387,78 @@ def test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely(
         old_row = _task_row(loader.journal, task_id)
         assert old_row[0] == "DISCARDED" and old_row[3] is None and old_row[4] is None
     finally:
-        if not resumed_entered:
-            _release_fifo_if_reader_exists(release)
-        if close_thread is not None:
-            close_thread.join(20.0)
-        try:
-            base._cleanup_active_contexts_preserving_primary(active)
-        finally:
-            if dist.is_initialized():
-                dist.destroy_process_group()
+        _cleanup_shutdown_fixture(active, release=release, close_thread=close_thread,
+            release_if_reader=not resumed_entered,
+            preexisting_process_group=preexisting_process_group)
+
+
+def test_long_base_single_stem_matches_real_reward_fifo_paths(tmp_path):
+    # Reproduce the real ~100-byte parent case without shortening basetemp.
+    extra = max(1, 105 - len(str(tmp_path).encode("utf-8")) - 1)
+    long_parent = tmp_path / ("b" * extra)
+    long_parent.mkdir()
+    case = long_parent / "case"
+    case.mkdir()
+    entered, release, prompt_id = _make_fifos(case, "barrier")
+    assert len(str(long_parent).encode("utf-8")) >= 100
+    assert len(prompt_id.encode("utf-8")) <= 256
+    prefix, stem = prompt_id.split("|", 1)
+    assert prefix == "tiny-prompt-shutdown" and "|" not in stem
+    assert entered == Path(stem + ".entered")
+    assert release == Path(stem + ".release")
+    # Real FIFOs and real callback. RDWR anchors avoid a background thread or
+    # blocking writer handshake. P also makes accidentally swapped FIFO reads
+    # fail promptly rather than hang waiting for an empty pipe.
+    entered_fd = release_fd = None
+    try:
+        entered_fd = os.open(entered, os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
+        release_fd = os.open(release, os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
+        assert os.write(entered_fd, b"P") == 1
+        assert os.write(release_fd, b"R") == 1
+        result = shutdown_factories.barrier_reward_function(
+            {"task_id": "long-base-path-check", "prompt_id": prompt_id}, (1,), False)
+        assert result == 1.0
+        assert os.read(entered_fd, 2) == b"PE"
+        with pytest.raises(BlockingIOError):
+            os.read(release_fd, 1)
+    finally:
+        if release_fd is not None:
+            os.close(release_fd)
+        if entered_fd is not None:
+            os.close(entered_fd)
+
+
+@pytest.mark.parametrize("shutdown_case", [
+    test_stop_during_reward_drains_one_real_group_and_claims_no_next_task,
+    test_deadline_kill_fences_old_epoch_and_same_run_recomputes_safely,
+], ids=["graceful-init-failure", "forced-init-failure"])
+def test_fifo_failure_after_real_gloo_is_destroyed_and_can_reinitialize(
+        tmp_path, monkeypatch, shutdown_case):
+    assert not dist.is_initialized()
+    expected = RuntimeError("injected FIFO initialization failure")
+    reached = []
+
+    def fail_make_fifos(*_args, **_kwargs):
+        # The genuine E2E initialized real Gloo; no fake backend or early
+        # pre-initialization failure can satisfy this proof.
+        assert dist.is_initialized()
+        reached.append(True)
+        raise expected
+
+    monkeypatch.setattr(sys.modules[__name__], "_make_fifos", fail_make_fifos)
+    with pytest.raises(RuntimeError) as caught:
+        shutdown_case(tmp_path, monkeypatch)
+    assert caught.value is expected
+    assert reached == [True]
+    assert not dist.is_initialized()
+    fresh = tmp_path / "independent-real-gloo-reinit"
+    fresh.mkdir()
+    try:
+        _start_gloo(fresh)
+        assert dist.is_initialized()
+    finally:
+        if dist.is_initialized():
+            dist.destroy_process_group()
 
 
 if __name__ == "__main__":

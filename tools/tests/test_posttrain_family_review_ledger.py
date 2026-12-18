@@ -1,6 +1,7 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sqlite3
 
@@ -78,16 +79,93 @@ def fixture(tmp_path):
     write(components/'component_review_status.json', {'status': 'COMPONENT_REVIEW_FENCES_COMPUTED_NOT_TRAINING_RELEASE',
         'counts': {'rows_scanned': 2, 'review_member_rows': 1}, 'outputs': {entry['file']: entry},
         'source_and_input_pins': {str(curated_marker): m.io.sha(curated_marker), str(audit): m.io.sha(audit)}})
+    os.environ['YUFORMER_ROOT'] = str(tmp_path)
+    global_dir = tmp_path/'global'; global_dir.mkdir()
+    global_binding = m.lineage.make_binding_from_closure('global_merge',
+        m.lineage.implementation_closure(m.ROOT, 'global_merge'))
+    global_status = {'status':'GLOBAL_STRUCTURAL_POOL_PREPARED_NOT_TRAINING_RELEASE',
+                     'lineage':global_binding}
+    m.io.atomic(global_dir/'merge_status.json', global_status)
+    global_sha = m.io.sha(global_dir/'merge_status.json')
+    curated_value = json.loads(curated_marker.read_text())
+    curated_value['lineage'] = m.lineage.make_binding_from_closure('curation',
+        m.lineage.implementation_closure(m.ROOT, 'curation'),
+        upstream_statuses=[{'stage':'global_merge','artifact_id':'global_pool',
+            'path':'global/merge_status.json','status_sha256':global_sha,
+            'lineage_sha256':global_binding['binding_sha256']}])
+    m.io.atomic(curated_marker, curated_value)
+    audit_value = json.loads(audit.read_text()); audit_value['curation_status_sha256'] = m.io.sha(curated_marker)
+    m.io.atomic(audit, audit_value)
+    component_status = components/'component_review_status.json'
+    component_value = json.loads(component_status.read_text())
+    component_value['source_and_input_pins'] = {str(curated_marker):m.io.sha(curated_marker), str(audit):m.io.sha(audit)}
+    write(component_status, component_value)
     return science, canonical, benchmark, curated, audit, components
+
+
+def _atomic_sha(path, value):
+    m.io.atomic(path, value)
+    return m.io.sha(path)
+
+
+def _build_with_empty_synthetic_manual(args, out, scratch):
+    root = out.parent
+    science, canonical, benchmark, curated, audit, components = args
+    previous = root/'previous-ledger'; previous.mkdir()
+    database = previous/'family_index.sqlite'
+    db = sqlite3.connect(database)
+    db.execute('CREATE TABLE holds(family TEXT,reason TEXT,PRIMARY KEY(family,reason))'); db.commit(); db.close()
+    closure = m.lineage.implementation_closure(m.ROOT, 'curation')
+    prior = {'status':m.overlay.PREVIOUS_STATUS,'final_data_release_issued':False,
+        'database':{'path':str(database),'bytes':database.stat().st_size,'sha256':m.io.sha(database),'writer_closed':True},
+        'counts':{'hold_reason_rows':0,'held_families':0},
+        'source_and_input_pins':closure['implementation_files']}
+    prior_sha = _atomic_sha(previous/'family_review_status.json', prior)
+    prior_controller_sha = _atomic_sha(previous.with_suffix('.controller.json'),
+        {'status':m.overlay.PREVIOUS_CONTROLLER,'result_sha256':prior_sha})
+    global_sha = m.io.sha(root/'global/merge_status.json')
+    canonical_sha = m.io.sha(canonical/'reference_index_status.json')
+    profile = {'schema':m.overlay.PROFILE_SCHEMA,'status':m.overlay.PROFILE_STATUS,
+        'final_data_release_issued':False,
+        'parent_status_pins':{'global':global_sha,'canonical':canonical_sha,'previous_ledger':prior_sha},
+        'origins':{'synthetic_empty':{'expected_rows':0,'decisions':{},'reason_codes':['no_rows']}},
+        'evidence_bindings':[{'origin':'synthetic_empty','source_evidence_kind':'synthetic_empty_fixture',
+            'source_evidence_sha256':'a'*64,'mapping_receipt_sha256':'b'*64,'expected_rows':0}],
+        'expected_counts':{'rows':0,'unique_canonical_families':0,
+            'origins':{'synthetic_empty':0},'decisions':{}},
+        'canonical_semantics_sources':{
+            'family':{'path':'sft/src/yuformer_sft/curation.py',
+                'sha256':closure['implementation_files']['sft/src/yuformer_sft/curation.py']},
+            'benchmark':{'path':'sft/src/yuformer_sft/decontamination.py',
+                'sha256':closure['implementation_files']['sft/src/yuformer_sft/decontamination.py']}}}
+    profile_path=root/'manual-profile.json'
+    profile_sha=_atomic_sha(profile_path,profile)
+    m.io.atomic(profile_path.with_suffix('.controller.json'),
+        {'status':m.overlay.PROFILE_CONTROLLER,'result_sha256':profile_sha})
+    overlay_dir=root/'manual-overlay';overlay_dir.mkdir()
+    data=overlay_dir/'manual_family_overlay.jsonl';data.write_bytes(b'')
+    overlay_status={'schema':m.overlay.OVERLAY_SCHEMA,'status':m.overlay.OVERLAY_STATUS,
+        'final_data_release_issued':False,'profile_sha256':profile_sha,
+        'parent_status_pins':profile['parent_status_pins'],
+        'output':{'file':data.name,'rows':0,'bytes':0,'sha256':m.io.sha(data)}}
+    status_sha=_atomic_sha(overlay_dir/'manual_family_overlay_status.json',overlay_status)
+    m.io.atomic(overlay_dir.with_suffix('.controller.json'),
+        {'status':m.overlay.OVERLAY_CONTROLLER,'result_sha256':status_sha})
+    return m.build(*args,out,scratch,previous_ledger_dir=previous,
+        previous_status_sha256=prior_sha,previous_controller_sha256=prior_controller_sha,
+        manual_overlay_dir=overlay_dir,manual_profile_path=profile_path,manual_profile_sha256=profile_sha)
 
 
 def test_complete_parent_bound_family_union_does_not_release_unflagged_complement(tmp_path):
     args = fixture(tmp_path)
-    result = m.build(*args, tmp_path/'out', tmp_path/'ledger')
+    result = _build_with_empty_synthetic_manual(args, tmp_path/'out', tmp_path/'ledger')
     assert result['status'] == m.STATUS and result['final_data_release_issued'] is False
     assert result['counts'] == {'benchmark_overlay_rows': 1, 'benchmark_matched_rows': 1,
         'benchmark_budget_rows': 0, 'component_members': 1, 'curated_records': 2,
-        'component_members_bound': 1, 'held_families': 2, 'hold_reason_rows': 3}
+        'component_members_bound': 1, 'held_families': 2, 'hold_reason_rows': 3,
+        'inherited_hold_reason_pairs': 0, 'inherited_hold_families': 0,
+        'manual_rows': 0, 'manual_origin_counts': {'synthetic_empty': 0},
+        'manual_decision_counts': {}}
     db = sqlite3.connect(result['database']['path'])
     assert db.execute('SELECT 1 FROM holds WHERE family=?', ('3'*64,)).fetchone() is None
     assert db.execute('SELECT count(*) FROM evidence').fetchone()[0] == 2
@@ -139,7 +217,7 @@ def test_parent_or_whole_pool_integrity_failure_retains_no_release_marker(tmp_pa
             v = json.loads(audit.read_text());v['curation_status_sha256'] = m.io.sha(path);write(audit, v)
             p = components/'component_review_status.json';v = json.loads(p.read_text());v['source_and_input_pins'] = {str(path): m.io.sha(path), str(audit): m.io.sha(audit)};write(p, v)
     with pytest.raises((ValueError, sqlite3.IntegrityError)):
-        m.build(*args, tmp_path/'out', tmp_path/'ledger')
+        _build_with_empty_synthetic_manual(args, tmp_path/'out', tmp_path/'ledger')
     state = json.loads((tmp_path/'out/family_review_status.json').read_text())
     assert state['status'] == 'FAIL_FAMILY_REVIEW_LEDGER_NO_RELEASE' and state['final_data_release_issued'] is False
 

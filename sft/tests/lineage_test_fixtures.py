@@ -44,7 +44,7 @@ def copy_full_materialize_closure(source_root: Path, isolated_root: Path):
     isolated_root.mkdir(parents=True, exist_ok=True)
     isolated_root = isolated_root.resolve()
     api = load_lineage_api(source_root)
-    relative_paths = tuple(sorted(set(api.PIPELINE_FILES) | {api.SELF_PATH}))
+    relative_paths = tuple(sorted(set(api.STAGE_FILES['materialize']) | {api.SELF_PATH}))
     total = 0
     for relative in relative_paths:
         source = source_root / relative

@@ -455,6 +455,34 @@ class RolloutJournal:
     def setmeta(self, key, value):
         self.db.execute('INSERT OR REPLACE INTO meta VALUES(?,?)', (key, canonical(value).decode()))
 
+    def allocate_dispatch_candidate_seed(self):
+        """Reserve a unique run-wide seed durably before enqueue.
+
+        A crash may leave a harmless gap. The persisted cursor survives owner
+        and module restarts, unlike a callback-local counter.
+        """
+        self.coordinator()
+        if self.schema_version < 3:
+            raise ValueError('candidate seed allocation requires dispatch journal schema v3')
+        with self.transaction():
+            self.ready()
+            self._require_rollout_admission_open()
+            largest = self.db.execute(
+                'SELECT max(sampling_seed) FROM dispatch_task_inputs').fetchone()[0]
+            largest = -1 if largest is None else largest
+            row = self.db.execute(
+                'SELECT value FROM meta WHERE key=?', ('dispatch_candidate_next_seed',)).fetchone()
+            if row is None:
+                seed = largest + 1
+            else:
+                seed = json.loads(row[0])
+                if type(seed) is not int or seed <= largest:
+                    raise ValueError('durable candidate seed cursor regressed')
+            if not 0 <= seed < 2**63:
+                raise ValueError('durable candidate seed space exhausted')
+            self.setmeta('dispatch_candidate_next_seed', seed + 1)
+            return seed
+
     def event(self, event, detail):
         self.db.execute('INSERT INTO events(event,detail) VALUES(?,?)', (event, canonical(detail).decode()))
 

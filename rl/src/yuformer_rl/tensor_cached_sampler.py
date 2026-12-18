@@ -15,7 +15,8 @@ from typing import Tuple
 
 import torch
 
-from yuformer_rl.cached_policy import CachedYuFormerPolicy
+from yuformer_rl.cached_policy import (CachedYuFormerPolicy, BF16_GPU_CACHED_VIEW_V1,
+    MAX_BF16_GPU_CACHED_VIEW_BYTES)
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -244,13 +245,21 @@ class TensorCachedSampler:
         self.head: PolicyHead | None = None
         self._parameter_snapshot: tuple | None = None
         self._config_snapshot: str | None = None
+        self._compute_profile_snapshot = None
+        self._compute_view_cap_snapshot = None
         self._busy = False
         self._state_lock = threading.Lock()
 
     def _assert_model_snapshot(self) -> None:
+        if getattr(self.model, "_yuformer_sampler_install_terminal", False):
+            raise RuntimeError("sampler is terminal after a failed DCP mutation")
         if (self._parameter_snapshot is None or self._config_snapshot is None
                 or parameter_object_snapshot(self.model) != self._parameter_snapshot
-                or model_config_sha256(self.model) != self._config_snapshot):
+                or model_config_sha256(self.model) != self._config_snapshot
+                or getattr(self.model, "_yuformer_sampler_compute_profile", None)
+                   != self._compute_profile_snapshot
+                or getattr(self.model, "_yuformer_sampler_compute_view_max_bytes", None)
+                   != self._compute_view_cap_snapshot):
             raise RuntimeError("installed model parameters/config changed after ACK")
 
     def activate_after_install(self, head: PolicyHead, *, worker_binding: WorkerBinding,
@@ -282,6 +291,8 @@ class TensorCachedSampler:
                 or head.sampler_contract_sha256 != SAMPLER_CONTRACT_SHA256
                 or observed_weight_sha256 != head.actor_weight_sha256):
             raise ValueError("head, actual model config, worker binding, or observed SHA mismatch")
+        if getattr(self.model, "_yuformer_sampler_install_terminal", False):
+            raise RuntimeError("terminal sampler requires a newly staged model")
         previous = self.head
         if previous is not None and head == previous and worker_binding == self.binding:
             self._assert_model_snapshot()
@@ -305,6 +316,20 @@ class TensorCachedSampler:
             elif head.journal_epoch <= previous.journal_epoch:
                 raise ValueError("journal epoch must increase across trainer incarnations")
 
+        # Capture the explicit compute profile only after external installation.
+        profile = getattr(self.model, "_yuformer_sampler_compute_profile", None)
+        cap = getattr(self.model, "_yuformer_sampler_compute_view_max_bytes", None)
+        if profile is not None:
+            if (profile != BF16_GPU_CACHED_VIEW_V1 or type(cap) is not int
+                    or not 1 <= cap <= MAX_BF16_GPU_CACHED_VIEW_BYTES):
+                raise ValueError("unsupported or unbounded cached compute profile")
+            parameters = list(self.model.parameters())
+            if not parameters or any(p.dtype != torch.float32 for p in parameters):
+                raise ValueError("BF16 cached compute profile requires FP32 master parameters")
+        elif cap is not None:
+            raise ValueError("compute-view cap set without an explicit profile")
+        self._compute_profile_snapshot = profile
+        self._compute_view_cap_snapshot = cap
         # Record actual local parameter object/storage/version and config
         # *after* external installation. Later local drift is rejected.
         self._parameter_snapshot = parameter_object_snapshot(self.model)
@@ -442,7 +467,9 @@ class TensorCachedSampler:
             # kernel/backend qualification, not assumed by this code.
             generator = torch.Generator(device=self.device).manual_seed(sampling_seed)
             policy = CachedYuFormerPolicy(
-                self.model, policy_version=self.head.policy_revision
+                self.model, policy_version=self.head.policy_revision,
+                compute_profile=self._compute_profile_snapshot,
+                compute_view_max_bytes=self._compute_view_cap_snapshot,
             )
             batch_prompt = prompt_ids.unsqueeze(0).expand(group_size, -1).contiguous()
             logits, cache = policy.prefill(

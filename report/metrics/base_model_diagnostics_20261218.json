@@ -1,0 +1,270 @@
+{
+  "canonical_eager_bf16_prefixes": {
+    "arc_challenge": {
+      "correct_16k": 261,
+      "correct_4k": 264,
+      "count": 720
+    },
+    "arc_easy": {
+      "correct_16k": 451,
+      "correct_4k": 459,
+      "count": 720
+    },
+    "evaluation_context": 4096,
+    "full_split": false,
+    "hellaswag": {
+      "correct_16k": 249,
+      "correct_4k": 251,
+      "count": 480
+    },
+    "metric": "character_normalized_accuracy",
+    "piqa": {
+      "correct_16k": 362,
+      "correct_4k": 364,
+      "count": 480
+    }
+  },
+  "ceval_letter_prefix": {
+    "count": 240,
+    "equivalence_or_causality_established": false,
+    "five_minus_zero_correct": {
+      "16k": 0,
+      "4k": 17
+    },
+    "five_shot": {
+      "correct_16k": 61,
+      "correct_4k": 73,
+      "correct_only_16k": 14,
+      "correct_only_4k": 26,
+      "paired_exact_p_descriptive": 0.08069046775
+    },
+    "full_split": false,
+    "gain_difference_exploratory_clustered_interval_crosses_zero": true,
+    "zero_shot": {
+      "correct_16k": 61,
+      "correct_4k": 56
+    }
+  },
+  "classification": "PUBLIC_AGGREGATES_DIAGNOSTIC_NOT_RELEASE",
+  "cloze_diagnostic": {
+    "cases": 1346,
+    "construction": "PASS_EVAL_ONLY_NOT_RELEASE",
+    "model_scored": true,
+    "official_ceval_or_arc_result": false,
+    "possible_relative_reference_flagged": 99,
+    "scored_ordered_prefix_rows": 240
+  },
+  "cloze_first240_independent_eager": {
+    "cases": 240,
+    "character_normalized_correct": {
+      "16k": 84,
+      "4k": 88
+    },
+    "flag_free_cases": 228,
+    "flag_free_character_normalized_correct": {
+      "16k": 79,
+      "4k": 83
+    },
+    "official_ceval_or_arc_result": false,
+    "prompt_and_answer_format_changed_together": true,
+    "raw_likelihood_choice_correct": {
+      "16k": 67,
+      "4k": 70
+    },
+    "token_normalized_correct": {
+      "16k": 75,
+      "4k": 77
+    }
+  },
+  "data_sample": {
+    "common_subwindow_tokens": 4097,
+    "consumed_16k_parent_windows": 32,
+    "nested_measurements_independent": false,
+    "planned_64k_parent_windows": 32,
+    "population_quality_claim": false,
+    "repeat_fourgram_mean": [
+      0.2201,
+      0.296
+    ],
+    "repeat_fourgram_median": [
+      0.1332,
+      0.0945
+    ],
+    "repeat_fourgram_p90": [
+      0.5757,
+      0.7474
+    ]
+  },
+  "date": "2026-12-18",
+  "delimiter_hypothesis": {
+    "demonstration_vs_scored_continuation_space_mismatch_ruled_out": true,
+    "other_causal_questions_resolved": false
+  },
+  "diagnostic_tooling_qualification": {
+    "combined_with_historical_1517_or_V85": false,
+    "fast480_queue_CPU_tests": 17,
+    "generation_semantics_CPU_tests": 7,
+    "generation_worker_contract_CPU_tests": 4,
+    "generic_queue_main_CPU_tests": 6,
+    "preserved_failed_test_fixtures": [
+      "AST unparse quote comparison",
+      "negative fixture reached count guard before later matrix guard",
+      "source-text adjacency assertion invalid after an added deadline check"
+    ]
+  },
+  "eager_compiled_bf16_emulated": {
+    "canonical_replaced": false,
+    "choices": 959,
+    "cross_backend_gate": "FAIL_RETAINED",
+    "dense_versus_fused": "SAMPLED_ATTENTION_INTERVENTION_SUPPORTS_CAUSE_NOT_GLOBAL_PARITY",
+    "max_abs_mean_nll_difference": 0.197998,
+    "max_abs_sum_nll_difference": 0.503007,
+    "mean_differences_over_0_01": 652,
+    "prediction_changes_raw_character_token": [
+      2,
+      3,
+      1
+    ],
+    "questions": 240,
+    "scoring_seconds_compiled": 20.527,
+    "scoring_seconds_eager": 376.878,
+    "speed_ratio_approx": 18.36,
+    "sum_differences_over_0_05": 653
+  },
+  "formal_release": false,
+  "full_ceval_compiled_independent": {
+    "answer_imbalance_proves_knowledge_absent": false,
+    "canonical_eager_replaced": false,
+    "earlier_eager_first240_generalizes_to_full_split": false,
+    "equivalence_or_causality_established": false,
+    "five_shot_correct": {
+      "16k": 331,
+      "4k": 359
+    },
+    "five_shot_option_d_predictions": {
+      "16k": 4,
+      "4k": 2
+    },
+    "five_shot_paired_exact_p_descriptive": 0.098908,
+    "gold_option_d_count": 353,
+    "questions_per_arm": 1346,
+    "same_independent_compiled_protocol": true,
+    "zero_shot_correct": {
+      "16k": 344,
+      "4k": 346
+    }
+  },
+  "full_generation_diagnostic": {
+    "all_length_capped": true,
+    "compiled_probes_per_checkpoint": 12,
+    "compiled_repeat_first4_exact": true,
+    "eager_compiled_exact_token_matches_first4": {
+      "16k": 4,
+      "4k": 3
+    },
+    "formal_release": false,
+    "limits": [
+      "owned document continuations, not instruction or official capability benchmark",
+      "manual examples do not estimate population accuracy",
+      "older FP32 prompts/protocols differ; no controlled precision-effect claim"
+    ],
+    "max_new_tokens": 48,
+    "observed_at_both_stages": [
+      "readable English/Chinese factual continuation",
+      "initial simple addition/parity code",
+      "same incorrect elementary apple arithmetic answer",
+      "invalid explanation after valid syllogism completion",
+      "content loops"
+    ],
+    "paired_eager_probes_per_checkpoint": 4,
+    "saved_continuations_reviewed": 40,
+    "status": "PAIRED_REVIEW_COMPLETE_CAPABILITY_NOT_ACCEPTED",
+    "unicode_replacement_count": 0
+  },
+  "kernel_localization": {
+    "global_parity_or_training_bug_proven": false,
+    "hidden_max_abs_A_B_A_C_B_C": [
+      0.5,
+      0.5,
+      0.0
+    ],
+    "logit_max_abs_A_B_A_C_B_C": [
+      0.25,
+      0.25,
+      0.0
+    ],
+    "peak_cuda_allocated_bytes_A_B_C": [
+      20858500608,
+      3702637568,
+      3498972160
+    ],
+    "real_input_rows": 2,
+    "same_loaded_model": true,
+    "selected_positions": 2,
+    "timing_includes_lazy_compile": true
+  },
+  "model_unique_parameters": 1516600064,
+  "prepared_16k_index_geometry": {
+    "content_uniqueness_or_actual_language_exposure_proven": false,
+    "duplicate_start_rows_within_source": 0,
+    "initial_memory_peak_assertions_failed": 2,
+    "label_positions": 29997662208,
+    "original_failures_retained": true,
+    "overlapping_label_positions_within_source": 0,
+    "records": 1830912,
+    "replay_exact_per_eight": true,
+    "replay_fraction": 0.25,
+    "short_replay_records": 457728,
+    "supplemental_kernel_VmHWM_bytes": 90828800,
+    "supplemental_kernel_VmPeak_bytes": 97579008,
+    "supplemental_memory_review_passed": true,
+    "unchanged_AS_RSS_cap_bytes": 134217728
+  },
+  "public_sources": [
+    "https://arxiv.org/html/2502.02737v1",
+    "https://github.com/pytorch/pytorch/blob/main/torch/nn/attention/flex_attention.py",
+    "https://evalplus.github.io/repoqa.html",
+    "https://github.com/evalplus/repoqa/blob/main/repoqa/compute_score.py",
+    "https://github.com/jzhang38/TinyLlama/blob/main/EVAL.md",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B",
+    "https://arxiv.org/abs/2501.00656"
+  ],
+  "repoqa_saved_output_forensics": {
+    "all_generated_tokens": 768,
+    "any_eos_zero": false,
+    "any_unicode_replacement": false,
+    "candidate_context_literal_reference_outputs": 1,
+    "conditions": [
+      "context",
+      "no_context"
+    ],
+    "context_prompts_with_literal_reference": 48,
+    "context_repeat_fourgram_median_4k_16k": [
+      0.801307,
+      0.43268
+    ],
+    "functions": 48,
+    "generations": 192,
+    "languages": 6,
+    "no_context_prompts_with_literal_reference": 0,
+    "official_score_changed": false,
+    "semantic_capability_pass": false
+  },
+  "reported_completed_labels": 946255953920,
+  "status_boundaries": {
+    "actual_public_aggregates": true,
+    "full_split_capability_release": false,
+    "historical_execution_provenance": "OPEN",
+    "initial_preparation_failures": "TOOLING_NOT_EVIDENCE_OF_MODEL_CORRUPTION",
+    "kernel_cause": "SAMPLED_ATTENTION_INTERVENTION_SUPPORTS_CAUSE_NOT_GLOBAL_PARITY"
+  },
+  "training_status": {
+    "completed_contexts": [
+      4096,
+      16384
+    ],
+    "context64k": "NOT_STARTED",
+    "formal_rl": "PAUSED",
+    "formal_sft": "PAUSED"
+  }
+}

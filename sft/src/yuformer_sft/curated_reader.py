@@ -3,6 +3,7 @@ from collections import defaultdict
 import hashlib
 import heapq
 import json
+import re
 from pathlib import Path
 from .source_lineage import validate_embedded
 
@@ -14,14 +15,39 @@ def sha(path):
     return digest.hexdigest()
 
 
+def family_policy_identity(status,expected_lineage_stage):
+    if expected_lineage_stage!='family_curation':return {}
+    digest=status.get('family_review_ledger_status_sha256')
+    if type(digest) is not str or re.fullmatch(r'[0-9a-f]{64}',digest) is None:
+        raise ValueError('family candidate lacks a bound review-ledger status digest')
+    return {'family_review_ledger_status_sha256':digest}
+
+
+def _validate_family_candidate(record,policy_identity):
+    metadata=record['metadata'];curation=metadata.get('curation',{})
+    family=curation.get('canonical_question_sha256')
+    if type(family) is not str or re.fullmatch(r'[0-9a-f]{64}',family) is None:
+        raise ValueError('family candidate has no reservable canonical family')
+    proof=curation.get('family_review_policy')
+    if (not isinstance(proof,dict) or set(proof)!={'ledger_status_sha256','status','reason_codes'}
+            or proof.get('ledger_status_sha256')!=policy_identity['family_review_ledger_status_sha256']
+            or proof.get('status')!='NO_HOLD_UNDER_BOUND_POLICY_NOT_RELEASE'
+            or type(proof.get('reason_codes')) is not list or proof['reason_codes']):
+        raise ValueError('held, unbound or unreviewed family cannot enter packing')
+    reasons=metadata['quality'].get('reasons',[])
+    if type(reasons) is not list or any(not isinstance(reason,str)or reason.startswith('family_policy:') for reason in reasons):
+        raise ValueError('held family quality reason cannot enter packing')
+
+
 def curated_records(directory,*,branch,stage,split,expected_lineage_stage):
     directory=Path(directory);path=directory/'curation_status.json';raw=path.read_bytes();status=json.loads(raw)
     if status['status']!='CURATED_CANDIDATE_POOL_NOT_TRAINING_RELEASE':raise ValueError('curated candidate pool is incomplete')
-    if expected_lineage_stage not in ('curation','scoped_candidate'):
+    if expected_lineage_stage not in ('curation','scoped_candidate','family_curation'):
         raise ValueError('reader requires an invocation-pinned lineage stage')
     if status.get('lineage',{}).get('stage')!=expected_lineage_stage:
         raise ValueError('candidate lineage stage differs from invocation pin')
     validate_embedded(Path(__file__).resolve().parents[3],status,expected_stage=expected_lineage_stage)
+    policy_identity=family_policy_identity(status,expected_lineage_stage)
     prefix=f'{branch}/{stage}/{split}/';streams=defaultdict(list)
     for relative,entry in status['outputs'].items():
         if not relative.startswith(prefix):continue
@@ -42,6 +68,7 @@ def curated_records(directory,*,branch,stage,split,expected_lineage_stage):
                     if previous is not None and key<=previous:raise ValueError('cohort is not strictly sorted by independent shuffle hash')
                     if record['split']!=split or record['metadata']['quality']['decision']!='candidate':raise ValueError('curated shard contains wrong split/noncandidate')
                     if (record['metadata']['use'].startswith('rl_'))!=(branch=='rl'):raise ValueError('curated branch metadata mismatch')
+                    if expected_lineage_stage=='family_curation':_validate_family_candidate(record,policy_identity)
                     previous=key;yield key,record
             if rows!=entry['rows']:raise ValueError('curated shard row count mismatch')
     iterators=[iter(stream(files)) for _,files in sorted(streams.items())];heap=[]

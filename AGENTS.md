@@ -4,6 +4,12 @@
 
 ## 当前事实与接力
 
+- 2026-12-18基模系统诊断见report/BASE_MODEL_DIAGNOSTICS.md。统一resident BF16协议四任务各240题的4K/16K配对子集已独立复算，全量尚未完成；C-Eval实际tokenizer预检及16K/64K同尺度数据抽检完成，不代表能力release。最新eval参数精度策略／转换／mock接线／生成CPU25／5、RepoQA Unicode CPU10通过，独立于历史1517／74；新wrapper完整GPU资格OPEN。禁止混拼旧FP32+autocast与新BF16分数，旧能力FAIL、64K未启动与正式SFT/RL暂停保持。
+
+- 2026-12-17新增真实八卡HSDP2×4全局token梯度oracle已通过：两轮累积、global targets=4、跨rank不同有效目标和local-zero、真实loss/reducer/SGD更新对照，以及global-zero实际SFT guard拒绝。不是完整Trainer分母组装或全1.52B／真实数据资格；不与1517／74相加。基模165 tensor结构与实际tokenizer检查通过，实际权重行为／64K／正式后训练仍OPEN；评测须使用与已完成checkpoint源码聚合身份一致的原版，不能替换成后续诊断分支。
+
+- 2026-12-16集成基线完整CPU1517/74=A861/50+B656/24，504源码绑定资格保留原范围。2026-12-17当前checkpoint async_mode工厂修复另有4项真实测试，不重盖旧完整回归或原生GPU资格；冻结PT源未改。两臂256步结构／数值链已闭合，原short_core／RepoQA FAIL仍在，64K未启动。真实14片合并及约6.83GB独立全量完整性审计通过；语义、完整题族传承、benchmark、pack及正式后训练仍未放行。当前事实见report/PRETRAIN_POSTTRAIN_DIAGNOSTICS.md。下列Main V85保留历史资格。
+
 - 当前Main V85统一资格1221项／74子测试：A686／50、B535／24，459计划源码、462含控制器快照、461共同快照一致，396公开源码map见report/metrics/posttrain_cpu_qualification_20261215_v85.json。新RL同步逐item writer已通过CPU真实GRPO/Adam/RNG/游标逐位续训及三组当前源码八卡fresh1／continue1→2／restore2零步；459共同源码完全一致、节点closed无后代。旧V83四轮GPU保留450源码历史范围；正式后训练仍未放行。
 
 - 旧V821152／68、V831194／74、V841217／74及仅parent工具455源码1215／74均保留各自历史范围，不累加。完整1.5166B八卡99更新及全新进程恢复已实测，34份native SFT训练源码保持不变。native parent工具位于RL后端，避免新增SFT训练根文件改变旧checkpoint identity；当前Main reader已实际逐参数冷核验完整SFT99原文件4119项不变。21项接缝测试包含真实tiny保存的live weight SHA＝冷读取SHA＝parent proof；已注册源绑定parent reader完整性资格，正式模型/数据release仍独立。完整actor八GPU副本FP32→BF16加载／logprob误差0／真实反传仍没有RL optimizer更新或HSDP保存。

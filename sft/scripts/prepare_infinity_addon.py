@@ -33,6 +33,11 @@ def main(args):
     schema_path = ROOT/'sft/schemas/posttrain.schema.json'
     state = json.loads(state_path.read_text())
     subset = getattr(args, 'subset', '0625')
+    asset_files = getattr(args, 'asset_file', []) or []
+    shard_mode = bool(asset_files)
+    seal_cap = getattr(args, 'candidate_db_seal_read_cap', None)
+    if shard_mode and (type(seal_cap) is not int or seal_cap <= 0):
+        raise ValueError('E_INFINITY_SHARD_EXPLICIT_DB_SEAL_CAP_REQUIRED')
     source_id, shards = SUBSETS[subset]
     roster = json.loads(lock_path.read_text())['assets']
     assets = [a for a in roster if a['source_id'] == source_id]
@@ -43,11 +48,18 @@ def main(args):
     if (len(assets) != shards+1 or {a['file'] for a in assets if a['kind'] == 'data'} != files
             or [(a['file'], a['kind']) for a in assets if a['kind'] != 'data'] != [('README.md', 'provenance')]):
         raise ValueError('unexpected pinned source roster')
+    if shard_mode:
+        _full, selected = base.select_assets({'assets': roster}, source_id, asset_files)
+        selected_names = {a['file'] for a in selected}
+    else:
+        selected_names = {a['file'] for a in assets if a['kind'] == 'data'}
     expected_rows = 0
     for a in assets:
         if (a['source_id'], a['repo'], a['revision'], a['license'], a['use']) != (
                 source_id, 'BAAI/Infinity-Instruct', REVISION, 'cc-by-sa-4.0', 'sft_bilingual'):
             raise ValueError('unqualified Infinity identity/license')
+        if shard_mode and a['kind'] == 'data' and a['file'] not in selected_names:
+            continue  # full frozen roster identity checked; this shard reads only its exact assets
         path = args.acquisition/'raw'/a['source_id']/a['revision']/a['file']
         receipt = json.loads(path.with_name(path.name+'.receipt.json').read_text())
         digest = base.sha(path)
@@ -56,7 +68,9 @@ def main(args):
                 or receipt['revision'] != a['revision'] or receipt['source_id'] != a['source_id']):
             raise ValueError('source asset/receipt changed')
         if a['kind'] == 'data':
-            expected_rows += pq.ParquetFile(path).metadata.num_rows
+            parquet = pq.ParquetFile(path)
+            try: expected_rows += parquet.metadata.num_rows
+            finally: parquet.close(force=True)
     if expected_rows < 1:
         raise ValueError('empty Infinity source')
     dependencies = [Path(__file__).resolve(), ROOT/'sft/scripts/prepare_posttrain_corpus.py', schema_path,
@@ -84,8 +98,14 @@ def main(args):
         if any(base.sha(p) != digest for p, digest in identities.items()):
             raise ValueError('source/tokenizer contract changed')
         value = {**value, 'source_pins': pins, 'source_subset': subset, 'expected_parquet_rows': expected_rows,
-            'quality_policy': 'sole_length_drop_to_review_no_automatic_promotion'}
-        if value['status'] == 'STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE':
+            'quality_policy': 'sole_length_drop_to_review_no_automatic_promotion',
+            'full_source_data_asset_count': shards, 'selected_data_asset_count': len(selected_names),
+            'processed_asset_scope': 'SHARD_NOT_FULL_SOURCE' if shard_mode else 'FULL_SELECTED_SOURCE'}
+        if value['status'] in {'STRUCTURAL_CANDIDATE_PREPARED_NOT_TRAINING_RELEASE', base.SHARD_STATUS}:
+            if shard_mode and (value['status'] != base.SHARD_STATUS
+                    or not isinstance(value.get('candidate_database'), dict)
+                    or value['candidate_database'].get('schema') != 'yuformer-prepared-candidate-database-seal-v1'):
+                raise ValueError('E_INFINITY_SHARD_GENERATION_SEAL_REQUIRED')
             counts = value['counts']
             decisions = sum(counts.get('decision_'+key, 0) for key in ('candidate', 'review', 'drop'))
             if counts['source_rows'] != expected_rows or decisions + counts.get('adapter_review', 0) != expected_rows:
@@ -110,7 +130,8 @@ def main(args):
         base.adapt = adapt_variant
     try:
         base.main(argparse.Namespace(acquisition=args.acquisition, out=args.out,
-            tokenizer=args.tokenizer, source_id=source_id))
+            tokenizer=args.tokenizer, source_id=source_id, lineage_stage='infinity_source_prepare',
+            asset_file=asset_files, candidate_db_seal_read_cap=seal_cap))
     finally:
         base.atomic, base.quality, base.adapt = original_atomic, original_quality, original_adapt
         owner.close()
@@ -122,4 +143,6 @@ if __name__ == '__main__':
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--tokenizer', required=True, type=Path)
     parser.add_argument('--subset', choices=sorted(SUBSETS), default='0625')
+    parser.add_argument('--asset-file', action='append', default=[], help='Exact complete asset; explicit shard, never full source')
+    parser.add_argument('--candidate-db-seal-read-cap', type=int, help='Required finite output-DB hash allowance in shard mode')
     main(parser.parse_args())

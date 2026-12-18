@@ -45,6 +45,17 @@ _NODE_MAX_FILE_BYTES = 128 * 1024
 _NODE_MAX_TOTAL_BYTES = 512 * 1024
 
 
+def _require_full152_weight_only_origin(manifest: OriginManifest) -> None:
+    """A model-only parent has no parent RNG seed; RL seed is separately explicit."""
+    if not isinstance(manifest, OriginManifest):
+        raise TypeError("full152 diagnostic requires the typed persisted OriginManifest")
+    manifest.validate()
+    if (manifest.origin_kind != "weight_only_new_run"
+            or type(manifest.parent_proof) is not dict
+            or manifest.training_seed is not None):
+        raise ValueError("full152 diagnostic requires a legal weight-only origin with no inherited seed")
+
+
 def _directory_key(st):
     return (st.st_dev, st.st_ino, st.st_mode, st.st_uid, st.st_gid)
 
@@ -225,6 +236,12 @@ _ONLINE_PHASE_WORKER_DEPENDENCIES = frozenset({
     'yuformer_rl_ext.rl_online_gpu_phases:run_fresh_step1',
     'yuformer_rl_ext.rl_online_gpu_phases:run_continue_step1_to_step2',
     'yuformer_rl_ext.rl_online_gpu_phases:run_restore_step2',
+})
+_FULL152_NATIVE_FACTORY = 'yuformer_rl_ext.full152_native_config:build_config'
+_FULL152_PHASE_WORKER_DEPENDENCIES = frozenset({
+    'yuformer_rl_ext.full152_native_phases:run_fresh_step1',
+    'yuformer_rl_ext.full152_native_phases:run_continue_step1_to_step2',
+    'yuformer_rl_ext.full152_native_phases:run_restore_step2',
 })
 
 
@@ -680,10 +697,11 @@ class LaunchSpec:
             if self.nproc_per_node not in {1, 2, 8}:
                 raise ValueError("GPU qualification supports only 1/2/8 ranks")
             online = (self.nproc_per_node == 8
-                and self.config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+                and self.config_factory_selector in {_ONLINE_DIAGNOSTIC_FACTORY,
+                    _FULL152_NATIVE_FACTORY})
             allowed = {"yuformer_rl_ext.rl_gpu_tiny_config:build_config"}
             if self.nproc_per_node == 8:
-                allowed.add(_ONLINE_DIAGNOSTIC_FACTORY)
+                allowed.update({_ONLINE_DIAGNOSTIC_FACTORY, _FULL152_NATIVE_FACTORY})
             if (self.config_factory_selector not in allowed
                     or self.run_intent not in {"new_run", "same_run_resume"}
                     or (self.run_intent == "same_run_resume" and not online)):
@@ -694,8 +712,11 @@ class LaunchSpec:
                 if (self.diagnostic_phase not in phase_intent
                         or phase_intent[self.diagnostic_phase] != self.run_intent):
                     raise ValueError("online diagnostic phase/intent is not admitted")
-                dependencies = json.loads(self.config_factory_dependencies_json)
-                if not _ONLINE_PHASE_WORKER_DEPENDENCIES.issubset(set(dependencies)):
+                dependencies = set(json.loads(self.config_factory_dependencies_json))
+                required = (_FULL152_PHASE_WORKER_DEPENDENCIES
+                    if self.config_factory_selector == _FULL152_NATIVE_FACTORY
+                    else _ONLINE_PHASE_WORKER_DEPENDENCIES)
+                if not required.issubset(dependencies):
                     raise ValueError("online phase worker functions must be source-pinned dependencies")
             elif self.diagnostic_phase:
                 raise ValueError("diagnostic phase requires the exact eight-rank online factory")
@@ -983,12 +1004,16 @@ def worker_main(spec_path: str) -> None:
     root = Path(spec.run_root)
     online_diagnostic = (spec.mode == "gpu_qualification"
         and spec.config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
-    if online_diagnostic:
-        receipt_paths = {
-            "prefix": root / "online-prefix-step1.json",
-            "step2": root / "online-diagnostic-result.json",
-            "restore": root / "online-fresh-process-restore-result.json",
-        }
+    full152_diagnostic = (spec.mode == "gpu_qualification"
+        and spec.config_factory_selector == _FULL152_NATIVE_FACTORY)
+    phased_online = online_diagnostic or full152_diagnostic
+    if phased_online:
+        receipt_names = ("online-prefix-step1.json", "online-diagnostic-result.json",
+            "online-fresh-process-restore-result.json") if online_diagnostic else (
+            "full152-prefix-step1.json", "full152-step2-result.json",
+            "full152-restore-result.json")
+        receipt_paths = dict(zip(("prefix", "step2", "restore"),
+            (root / name for name in receipt_names)))
         def regular_present(candidate):
             try:
                 info = candidate.lstat()
@@ -1010,10 +1035,16 @@ def worker_main(spec_path: str) -> None:
     manifest = OriginManifest.parse(_read_bounded(origin_path, 65_536))
     if manifest.sha256 != spec.origin_manifest_sha256:
         raise ValueError("launch spec and persisted run-origin manifest disagree")
-    if spec.mode == "gpu_qualification" and (
-            manifest.origin_kind != "fresh_initialization" or manifest.parent_proof is not None
-            or manifest.training_seed is None):
-        raise ValueError("GPU tiny diagnostic requires a producer-issued fresh origin and no parent proof")
+    if spec.mode == "gpu_qualification":
+        if online_diagnostic and (manifest.origin_kind != "fresh_initialization"
+                or manifest.parent_proof is not None or manifest.training_seed is None):
+            raise ValueError("GPU tiny diagnostic requires its exact fresh synthetic origin")
+        if full152_diagnostic:
+            _require_full152_weight_only_origin(manifest)
+        if not phased_online and not online_diagnostic and (
+                manifest.origin_kind != "fresh_initialization"
+                or manifest.parent_proof is not None or manifest.training_seed is None):
+            raise ValueError("GPU tiny diagnostic requires a producer-issued fresh origin")
     if (manifest.config_factory_selector != spec.config_factory_selector
             or manifest.config_factory_identity_sha256 != spec.config_factory_identity_sha256):
         raise ValueError("persisted origin and launch spec factory bindings differ")
@@ -1033,8 +1064,8 @@ def worker_main(spec_path: str) -> None:
         config_factory_selector=spec.config_factory_selector,
         config_factory_identity_sha256=spec.config_factory_identity_sha256)
     _validate_built_config(config, origin=origin, run_intent=spec.run_intent,
-        gpu_diagnostic=(spec.mode == "gpu_qualification" and not online_diagnostic),
-        online_diagnostic=online_diagnostic)
+        gpu_diagnostic=(spec.mode == "gpu_qualification" and not phased_online),
+        online_diagnostic=phased_online)
     observed_config_sha = stable_config_sha256(config)
     if observed_config_sha != spec.expected_config_sha256:
         raise ValueError("worker typed config differs from launcher preflight")
@@ -1049,9 +1080,20 @@ def worker_main(spec_path: str) -> None:
             rank=rank, world_size=world, launch_id=spec.launch_id,
             runner_args=json.loads(spec.cpu_runner_args_json))
         return
-    if online_diagnostic:
-        from yuformer_rl_ext.rl_online_gpu_phases import (
-            run_fresh_step1, run_continue_step1_to_step2, run_restore_step2)
+    if phased_online:
+        if online_diagnostic:
+            from yuformer_rl_ext.rl_online_gpu_phases import (
+                run_fresh_step1, run_continue_step1_to_step2, run_restore_step2)
+            phase_functions = (run_fresh_step1, run_continue_step1_to_step2, run_restore_step2)
+            phase_receipts = (root / "online-prefix-step1.json",
+                root / "online-diagnostic-result.json",
+                root / "online-fresh-process-restore-result.json")
+        else:
+            from yuformer_rl_ext.full152_native_phases import (
+                run_fresh_step1, run_continue_step1_to_step2, run_restore_step2)
+            phase_functions = (run_fresh_step1, run_continue_step1_to_step2, run_restore_step2)
+            phase_receipts = (root / "full152-prefix-step1.json",
+                root / "full152-step2-result.json", root / "full152-restore-result.json")
         def make_trainer(candidate_config):
             candidate = candidate_config.build()
             if node_context is not None:
@@ -1067,17 +1109,15 @@ def worker_main(spec_path: str) -> None:
             origin_kwargs={}, config_kwargs=kwargs,
             model_config_path=kwargs["model_config_path"])
         if spec.diagnostic_phase == "fresh":
-            run_fresh_step1(**common, run_root=str(root),
-                prefix_path=str(root / "online-prefix-step1.json"))
+            phase_functions[0](**common, run_root=str(root),
+                prefix_path=str(phase_receipts[0]))
         elif spec.diagnostic_phase == "continue":
-            run_continue_step1_to_step2(**common, run_root=str(root),
-                prefix_path=str(root / "online-prefix-step1.json"),
-                result_path=str(root / "online-diagnostic-result.json"))
+            phase_functions[1](**common, run_root=str(root),
+                prefix_path=str(phase_receipts[0]), result_path=str(phase_receipts[1]))
         elif spec.diagnostic_phase == "restore":
-            run_restore_step2(**common, run_root=str(root),
-                prefix_path=str(root / "online-prefix-step1.json"),
-                step2_result_path=str(root / "online-diagnostic-result.json"),
-                restore_result_path=str(root / "online-fresh-process-restore-result.json"))
+            phase_functions[2](**common, run_root=str(root),
+                prefix_path=str(phase_receipts[0]), step2_result_path=str(phase_receipts[1]),
+                restore_result_path=str(phase_receipts[2]))
         else:
             raise ValueError("E_ONLINE_DIAGNOSTIC_PHASE")
         return
@@ -1155,10 +1195,11 @@ def launch(*, run_root: str | Path, run_intent: str,
         if nproc_per_node not in {1, 2, 8} or len(gpu_indices) != nproc_per_node:
             raise ValueError("GPU qualification requires an exact 1/2/8 physical device roster")
         online = (nproc_per_node == 8
-            and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+            and config_factory_selector in {_ONLINE_DIAGNOSTIC_FACTORY,
+                _FULL152_NATIVE_FACTORY})
         allowed = {"yuformer_rl_ext.rl_gpu_tiny_config:build_config"}
         if nproc_per_node == 8:
-            allowed.add(_ONLINE_DIAGNOSTIC_FACTORY)
+            allowed.update({_ONLINE_DIAGNOSTIC_FACTORY, _FULL152_NATIVE_FACTORY})
         if (config_factory_selector not in allowed
                 or run_intent not in {"new_run", "same_run_resume"}
                 or (run_intent == "same_run_resume" and not online)):
@@ -1169,20 +1210,26 @@ def launch(*, run_root: str | Path, run_intent: str,
             if (diagnostic_phase not in phase_intent
                     or phase_intent[diagnostic_phase] != run_intent):
                 raise ValueError("online diagnostic phase/intent is not admitted")
-            if not _ONLINE_PHASE_WORKER_DEPENDENCIES.issubset(set(config_factory_dependencies)):
+            required = (_FULL152_PHASE_WORKER_DEPENDENCIES
+                if config_factory_selector == _FULL152_NATIVE_FACTORY
+                else _ONLINE_PHASE_WORKER_DEPENDENCIES)
+            if not required.issubset(set(config_factory_dependencies)):
                 raise ValueError("online phase worker functions must be source-pinned dependencies")
         elif diagnostic_phase:
             raise ValueError("diagnostic phase requires the exact eight-rank online factory")
-        online = (nproc_per_node == 8
-            and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+        full152 = (nproc_per_node == 8
+            and config_factory_selector == _FULL152_NATIVE_FACTORY)
         if run_intent == "new_run":
-            if (not isinstance(origin, VerifiedRunOrigin)
-                    or origin.manifest.origin_kind != "fresh_initialization"
+            if not isinstance(origin, VerifiedRunOrigin):
+                raise ValueError("GPU diagnostic requires a producer-issued run origin")
+            if full152:
+                _require_full152_weight_only_origin(origin.manifest)
+            elif (origin.manifest.origin_kind != "fresh_initialization"
                     or origin.manifest.parent_proof is not None
                     or origin.manifest.training_seed is None):
-                raise ValueError("GPU diagnostic requires producer-issued fresh synthetic origin")
+                raise ValueError("tiny GPU diagnostic requires producer-issued fresh synthetic origin")
         elif not online or origin is not None:
-            raise ValueError("only the V5 eight-rank online factory may restore its own run")
+            raise ValueError("only an admitted eight-rank online diagnostic may resume its own run")
         if (any(type(i) is not int or not 0 <= i < 8 for i in gpu_indices)
                 or len(set(gpu_indices)) != len(gpu_indices)):
             raise ValueError("GPU qualification device roster is invalid")
@@ -1236,7 +1283,8 @@ def launch(*, run_root: str | Path, run_intent: str,
                 origin=origin, config_factory_selector=config_factory_selector,
                 config_factory_identity_sha256=callback_identity, **factory_kwargs)
             online_diagnostic = (mode == "gpu_qualification"
-                and config_factory_selector == _ONLINE_DIAGNOSTIC_FACTORY)
+                and config_factory_selector in {_ONLINE_DIAGNOSTIC_FACTORY,
+                    _FULL152_NATIVE_FACTORY})
             _validate_built_config(preflight_config, origin=origin, run_intent=run_intent,
                 gpu_diagnostic=(mode == "gpu_qualification" and not online_diagnostic),
                 online_diagnostic=online_diagnostic)
