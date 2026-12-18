@@ -15,13 +15,39 @@ The eager diagnostic uses resident BF16 parameters, preserved FP32 buffers, a fi
 
 The figures use character-normalized accuracy under the same eager BF16 protocol. They show task-dependent capability on the measured subsets; they neither establish full-split performance nor prove equivalent checkpoints or a causal effect of the 16K stage. Full evaluation and matched held-out domain likelihood remain open.
 
-## Chinese evaluation and answer format
+## Chinese evaluation: full compiled letter-choice protocol
 
-On the same first 240 C-Eval questions, 0-shot scores were 56/240 for the 4K checkpoint and 61/240 for 16K; 5-shot scores were 73/240 and 61/240 respectively. For the 5-shot checkpoint comparison, 26 answers were correct only at 4K and 14 only at 16K; the descriptive paired exact p-value is 0.08069. This result does not demonstrate equivalence or isolate a training cause. The observed 5-shot gain over 0-shot was 17 questions for 4K and zero for 16K; an exploratory clustered interval for the gain difference crosses zero, so it is not reported as a significant difference.
+A complete 1,346-question C-Eval run compared the 4K and 16K checkpoints under the same independent compiled evaluation protocol. The aggregate correct counts were:
 
-C-Eval input preparation covered 52 subjects and 1,346 validation questions. An independent answer-text cloze diagnostic has also been built from validation rows and aligned to the letter-choice roster and gold labels. It retains all 1,346 cases; 99 were flagged for possible references to option labels or relative choices. Those flags are conservative review aids, not automatic evidence of invalid cases. No cloze model score is available. The cloze protocol is separate and must not be presented as official C-Eval or ARC.
+| Shot setting | 4K | 16K |
+| --- | ---: | ---: |
+| 0-shot | 346 / 1,346 (25.71%) | 344 / 1,346 (25.56%) |
+| 5-shot | 359 / 1,346 (26.67%) | 331 / 1,346 (24.59%) |
 
-[SmolLM2's paper](https://arxiv.org/html/2502.02737v1) discusses the difficulty of letter-choice formulations for small models and reports an above-chance multiple-choice result later in its own training. That observation motivates a format comparison; its architecture, data and protocol differ, and it does not prove why this model scores as observed.
+The paired exact p-value for the 5-shot checkpoint comparison was 0.098908. This is descriptive and does not establish equivalence or a causal effect of context-length training. A separate answer-bias review found that option D was selected 2 times at 4K and 4 times at 16K, while 353 gold answers used D. This aggregate imbalance warrants protocol-aware interpretation; it does not show that the model lacks the underlying knowledge. The earlier eager first-240 results remain a separate historical subset and must not be generalized to the full split.
+
+The full-split compiled results do not erase the earlier cross-backend numerical failure: compiled BF16 scoring differed materially from the canonical eager BF16 protocol on the 240-question comparison. The compiled results are their own protocol and do not replace eager results.
+
+## Cloze diagnostic: first 240 rows
+
+An independent eager cloze diagnostic on the first 240 rows produced these correct counts:
+
+| Metric | 4K | 16K | Cases |
+| --- | ---: | ---: | ---: |
+| Unnormalized answer-likelihood accuracy | 70 | 67 | 240 |
+| Character-normalized | 88 | 84 | 240 |
+| Token-normalized | 77 | 75 | 240 |
+| Character-normalized, flag-free subset | 83 | 79 | 228 |
+
+The cloze prompt and answer format changed together. The difference cannot be attributed to letter formatting alone. This is a separate answer-text diagnostic, not an official C-Eval or ARC score, and it is only a 240-row prefix. The changed prompt and answer format must remain explicit when interpreting this contrast; neither pool its scores with letter-choice scores nor treat the flag-free subset as a replacement benchmark.
+
+Source review ruled out the proposed demonstration/continuation delimiter mismatch: both insert the same leading ASCII space between the prompt and answer. That does not resolve other prompt, answer-format, checkpoint, or capability questions.
+
+The earlier eager first-240 letter-choice counts were 56/61 (4K/16K) at 0-shot and 73/61 at 5-shot. They remain a historical subset under a different backend. They do not establish a general loss of in-context learning or represent the full validation split. [SmolLM2](https://arxiv.org/html/2502.02737v1) motivates examining how answer formulations affect small models; it does not identify this model's cause.
+
+A matched BF16 generation review is complete for twelve owned document-continuation probes per checkpoint, with the first four also evaluated eagerly. The 40 saved continuations contain no Unicode replacement characters; all reach the 48-token limit without EOS. English and Chinese factual continuations and the initial simple addition/parity code are readable. Both checkpoints nevertheless answer the same elementary apple word problem incorrectly and give invalid explanations after initially completing a valid syllogism. Clear content loops occur in both stages. These are weaknesses already present at 4K, not evidence of an extension-only collapse.
+
+The repeated compiled run exactly reproduces the first four compiled continuations. Eager versus compiled generated token sequences agree on three of four probes at 4K and four of four at 16K; one later continuation diverges. This small comparison does not establish backend parity or whole-output correctness. Manual examples are not a benchmark accuracy, and the older FP32 probe set is not a controlled precision comparison because its prompts and protocol differ. Base capability is **not accepted**; all existing failures and training holds are retained.
 
 ## Precision, compiled execution and causal checks
 
